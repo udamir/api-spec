@@ -76,7 +76,7 @@ Value assertions skip an absent subject, as Spectral and Redocly do (D-69); writ
 
 ## Dialects
 
-**`dialect: spectral`** makes the rule's checks behave as Spectral's runner and core functions: `field` selects Spectral's targets (`@key`: each key of the object; a JSONPath `$.a[*].b`; else a lodash path `a.b`), a field on a value that is not an object is that value itself, and `schema` reports an absent subject (`"x" property must exist`). `aspec lint convert` writes converted Spectral rules in this dialect so their results stay Spectral's; `property` and `keys` are not part of it.
+**`dialect: spectral`** makes the rule's checks behave as Spectral's runner and core functions: `field` selects Spectral's targets (`@key`: each key of the object; a JSONPath `$.a[*].b`; else a lodash path `a.b`), a field on a value that is not an object is that value itself, and `schema` reports an absent subject (`"x" property must exist`). `key: true` (this dialect only) checks the node's own key, as a Spectral `given` ending in `~` gives it to the functions. `aspec lint convert` writes converted Spectral rules in this dialect so their results stay Spectral's; `property` and `keys` are not part of it.
 
 **`dialect: redocly`** is a Redocly configurable rule (`rule/…` of `redocly.yaml`) written in `aspec-lint.yaml`: `subject`, `assertions`, `where`, `message`, `severity` (`error`, `warn`, `off`), `suggest`, `reference` as Redocly reads them, and `versions` (Redocly's spec versions: `oas2`, `oas3_0`, `oas3_1`, `oas3_2`, `async2`, `async3`, `arazzo1`; default all). It is compiled by the same Redocly dialect as `redocly.yaml`'s rules, with Redocly's messages and locations. Plugin assertion functions are not available here (they stay with `redocly.yaml`).
 

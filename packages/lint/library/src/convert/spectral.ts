@@ -9,6 +9,7 @@ import { FORMATS } from "@aspec/lint-functions/assert"
 import { familyOf } from "@aspec/lint-model"
 import type { Certified, Step } from "@aspec/lint-query"
 import type { Certification } from "./certify.ts"
+import { filterPosition } from "./filters.ts"
 import type { MutationTarget } from "./mutate.ts"
 
 type Json = Readonly<Record<string, unknown>>
@@ -42,20 +43,36 @@ const segmentName = (name: string | number, alternative: boolean): string => {
   return escapePathKey(text)
 }
 
-/** A step as a pattern segment: `*` (a wildcard; a last filter's level, its test is the filter), a name, `{a,b}`. */
-const stepSegment = (step: Step): string => {
+/** A step as a pattern segment: `*` (a wildcard; a last filter's level, `name` when the filter names its key), `{a,b}`. */
+const stepSegment = (step: Step, name?: string): string => {
   const deep = step.deep ? "**/" : ""
-  const names = step.kind === "member" ? [step.name] : step.kind === "union" ? step.names : []
+  const names =
+    step.kind === "member" ? [step.name] : step.kind === "union" ? step.names : name === undefined ? [] : [name]
   if (names.length === 0) return `${deep}*`
   const alternative = names.length > 1
-  const text = names.map((name) => segmentName(name, alternative))
+  const text = names.map((item) => segmentName(item, alternative))
   return `${deep}${alternative ? `{${text.join(",")}}` : text.join("")}`
 }
 
-/** The compact pattern of a certified expression (`/` for the root). */
-export const patternOf = (certified: Certified): string => {
-  if (certified.filter !== undefined) refuse(`the filter ${certified.filter.source} has no declarative form`)
-  return `/${certified.steps.map(stepSegment).join("/")}`
+/** A certified expression as a position: its compact pattern (`/` for the root), its filter's `when`, a key match. */
+interface Given {
+  readonly pattern: string
+  readonly when: Json | undefined
+  readonly key: boolean
+}
+
+/** The position of a certified expression (a last filter as the position's `when` and key name). */
+const givenOf = (certified: Certified): Given => {
+  const filter = certified.filter === undefined ? undefined : filterPosition(certified.filter.source)
+  if (certified.filter !== undefined && filter === undefined)
+    refuse(`the filter ${certified.filter.source} has no declarative form`)
+  const last = certified.steps.length - 1
+  const segments = certified.steps.map((step, i) => stepSegment(step, i === last ? filter?.name : undefined))
+  return {
+    pattern: `/${segments.join("/")}`,
+    when: filter?.schema === undefined ? undefined : { schema: filter.schema },
+    key: certified.key,
+  }
 }
 
 const FAMILY_OF_FORMAT = (format: Format): string => familyOf(new Set([format]))
@@ -135,17 +152,49 @@ const metadata = (rule: SpectralRule): Json => ({
 const familiesOf = (rule: SpectralRule): readonly string[] =>
   rule.formats === null ? PATH_FAMILIES : [...new Set(rule.formats.map(FAMILY_OF_FORMAT))]
 
-const definitionOf = (rule: SpectralRule, patterns: readonly string[], core: ReadonlySet<string>): Json => {
-  const checks = rule.then.map((clause) => checkOf(clause, core))
-  if (checks.length === 0) refuse("it has no then items")
-  const positions = Object.fromEntries(patterns.map((pattern) => [pattern, {}]))
+/** The checks of a key match (`~`): the key is the value Spectral's functions get (`key: true`). */
+const keyChecks = (rule: SpectralRule, core: ReadonlySet<string>): Json[] =>
+  rule.then.map((clause) => {
+    if (clause.field !== undefined) refuse("a key match (~) with a field has no declarative form")
+    return { key: true, ...checkOf(clause, core) }
+  })
+
+const single = (checks: readonly Json[]): Json | readonly Json[] => {
+  const [first] = checks
+  return checks.length === 1 && first !== undefined ? first : checks
+}
+
+/** The positions of the givens: their `when`, and their own `then` where they differ from the rule's. */
+const positionsOf = (givens: readonly Given[], own: (given: Given) => readonly Json[] | undefined): Json => {
+  const positions: Record<string, Json> = {}
+  for (const given of givens) {
+    const then = own(given)
+    const position: Json = {
+      ...(given.when === undefined ? {} : { when: given.when }),
+      // oxlint-disable-next-line unicorn/no-thenable -- the position member `then`
+      ...(then === undefined ? {} : { then: single(then) }),
+    }
+    const known = positions[given.pattern]
+    if (known !== undefined && JSON.stringify(known) !== JSON.stringify(position))
+      refuse(`two givens at ${given.pattern} check differently`)
+    positions[given.pattern] = position
+  }
+  return positions
+}
+
+const definitionOf = (rule: SpectralRule, givens: readonly Given[], core: ReadonlySet<string>): Json => {
+  if (rule.then.length === 0) refuse("it has no then items")
+  const allKeys = givens.every((given) => given.key)
+  const keys = givens.some((given) => given.key) ? keyChecks(rule, core) : []
+  const checks = allKeys ? keys : rule.then.map((clause) => checkOf(clause, core))
+  const positions = positionsOf(givens, (given) => (given.key && !allKeys ? keys : undefined))
   return {
     ...metadata(rule),
     dialect: "spectral",
     ...(rule.formats === null ? {} : { formats: formatNames(rule.formats) }),
     follow: rule.resolved ? "resolved" : "written",
     // oxlint-disable-next-line unicorn/no-thenable -- the rule member `then`
-    then: checks.length === 1 ? checks[0] : checks,
+    then: single(checks),
     paths: Object.fromEntries(familiesOf(rule).map((family) => [family, positions])),
   }
 }
@@ -158,14 +207,14 @@ const converted = (
   certified: readonly Certified[],
   core: ReadonlySet<string>,
 ): SpectralConversion => {
-  // a key match (`~`) gives the functions the key, which a check of the Spectral dialect cannot select
-  if (certified.some((item) => item.key)) refuse("a key match (~) has no declarative form")
-  const patterns = [...new Set(certified.map(patternOf))]
-  const definition = definitionOf(rule, patterns, core)
+  const givens = certified.map(givenOf)
+  const patterns = [...new Set(givens.map((given) => given.pattern))]
+  const definition = definitionOf(rule, givens, core)
   const target: MutationTarget = {
     code: rule.name,
     patterns,
-    fields: rule.then.map((clause) => clause.field),
+    // a key match checks the key, which is not mutated
+    fields: givens.every((given) => given.key) ? [] : rule.then.map((clause) => clause.field),
   }
   return rule.formats === null
     ? { fidelity: "approximate", reason: NO_FORMATS, definition, target }

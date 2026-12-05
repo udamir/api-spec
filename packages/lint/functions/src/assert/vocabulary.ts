@@ -319,4 +319,4 @@ export const ASSERTIONS: readonly AssertionKeyword[] = [
 ]
 
 /** Keys of a check that select or qualify its subject rather than assert. */
-export const SUBJECT_KEYS = ["property", "field", "keys", "formats", "optional", "message", "not"] as const
+export const SUBJECT_KEYS = ["property", "field", "keys", "key", "formats", "optional", "message", "not"] as const

@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vite-plus/test"
+import { filterPosition } from "./filters.ts"
+
+const TRUTHY = { not: { enum: [false, 0, "", null] } }
+
+describe("certified filters as positions", () => {
+  it("reads member tests on @ as a schema of the node", () => {
+    expect(filterPosition("@.deprecated")).toEqual({
+      name: undefined,
+      schema: { type: "object", required: ["deprecated"], properties: { deprecated: TRUTHY } },
+    })
+    expect(filterPosition("?(!@['x-a'].b)")?.schema).toEqual({
+      not: {
+        type: "object",
+        required: ["x-a"],
+        properties: { "x-a": { type: "object", required: ["b"], properties: { b: TRUTHY } } },
+      },
+    })
+    expect(filterPosition('@["in"] === "query" && @.required !== true')?.schema).toEqual({
+      allOf: [
+        { type: "object", required: ["in"], properties: { in: { const: "query" } } },
+        { not: { type: "object", required: ["required"], properties: { required: { const: true } } } },
+      ],
+    })
+    expect(filterPosition("@.a === -1.5 && @.b === null && @.c === false")?.schema).toMatchObject({
+      allOf: [
+        { properties: { a: { const: -1.5 } } },
+        { properties: { b: { const: null } } },
+        { properties: { c: { const: false } } },
+      ],
+    })
+  })
+
+  it("names the position by @property", () => {
+    expect(filterPosition("@property === 'get'")).toEqual({ name: "get", schema: undefined })
+    expect(filterPosition("@property === 'get' && @.tags")?.name).toBe("get")
+  })
+
+  it("keeps on the fallback route what JavaScript reads its own way", () => {
+    for (const source of [
+      "@.length",
+      "@.toString",
+      "@[0]",
+      "@",
+      "@.a == 1",
+      "@.a > 1",
+      "@.a || @.b",
+      "(@.a)",
+      "@.a === b",
+      "@.a === 'x\\'y'",
+      "@property === 0",
+      "@property === '0'",
+      "@property !== 'get'",
+      "@property === 'get' && @property === 'put'",
+      "@.a = 1",
+      "@.x.",
+      "@path === 'a'",
+      "a",
+      "x === 1",
+    ])
+      expect(filterPosition(source), source).toBeUndefined()
+  })
+})

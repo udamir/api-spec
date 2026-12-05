@@ -124,6 +124,7 @@ const check: Schema = {
     property: { enum: CANONICAL_PROPERTIES },
     field: { type: "string", minLength: 1 },
     keys: { type: "boolean" },
+    key: { const: true },
     formats,
     optional: { type: "boolean" },
     message: string,

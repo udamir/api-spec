@@ -83,6 +83,7 @@ const baseSelector = (property: string | undefined, field: string | undefined, k
 }
 
 const subjectSelector = (definition: Definition, context: Context): SelectSubject => {
+  if ("key" in definition) throw error(`"key" is part of the Spectral dialect only`, [...context.path, "key"])
   const property = stringMember(definition, "property", context)
   const field = stringMember(definition, "field", context)
   const keys = definition["keys"] === true
@@ -182,12 +183,21 @@ const mustExist =
   (subject, env) =>
     subject.value === undefined ? [fail(`${PROPERTY}must exist`, subject.path)] : assertion(subject, env)
 
-/** Spectral's lint targets of a check (`field` as Spectral reads it), each a subject. */
+/** The node's key as the subject (`key: true`): what Spectral's functions get from a `given` ending in `~`. */
+const keySubject = (env: CheckEnv): Subject[] => [
+  { value: env.node.key, path: [], atValue: true, raw: env.node.key, keys: false },
+]
+
+/** Spectral's lint targets of a check (`field` as Spectral reads it, or the node's key), each a subject. */
 const spectralSelector = (definition: Definition, context: Context): ((env: CheckEnv) => Subject[]) => {
   const field = stringMember(definition, "field", context)
   const unsupported = ["property", "keys"].find((key) => key in definition)
   if (unsupported !== undefined)
     throw error(`"${unsupported}" is not part of the Spectral dialect`, [...context.path, unsupported])
+  if (definition["key"] === true) {
+    if (field !== undefined) throw error(`"key" and "field" exclude each other`, context.path)
+    return keySubject
+  }
   return (env) =>
     selectField(env.node.value, field).map((target) => ({
       value: target.value,

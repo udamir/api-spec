@@ -135,6 +135,13 @@ describe("place assertions on model nodes", () => {
     expect(reports).toEqual([{ message: '#{{print("value")}} is not defined at /tags/*/name', path: ["x-t"] }])
   })
 
+  it("selects the node's key with key: true in the Spectral dialect only", () => {
+    expect(() => compileCheck({ key: true, truthy: true })).toThrow('"key" is part of the Spectral dialect only')
+    expect(() => compileCheck({ key: true, field: "a", truthy: true }, { spectral: true })).toThrow(
+      '"key" and "field" exclude each other',
+    )
+  })
+
   it("rejects invalid values", () => {
     for (const check of [
       { definedAt: "" },
