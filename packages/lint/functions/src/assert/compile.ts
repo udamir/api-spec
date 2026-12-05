@@ -18,7 +18,15 @@ import {
   type Failure,
   type Subject,
 } from "./types.ts"
-import { ASSERTIONS, CANONICAL_PROPERTIES, FAMILIES, FORMATS, PRESENCE_ASSERTIONS, SUBJECT_KEYS } from "./vocabulary.ts"
+import {
+  ASSERTIONS,
+  CANONICAL_PROPERTIES,
+  FAMILIES,
+  FORMATS,
+  PLACE_ASSERTIONS,
+  PRESENCE_ASSERTIONS,
+  SUBJECT_KEYS,
+} from "./vocabulary.ts"
 
 export interface CheckOptions {
   /** `unique` is allowed (top-level `then` items only: it keeps state across nodes). */
@@ -38,7 +46,10 @@ interface Context {
 type Definition = Readonly<Record<string, unknown>>
 type SelectSubject = (env: CheckEnv) => Subject | null
 
-const PRESENCE: ReadonlySet<string> = new Set(PRESENCE_ASSERTIONS)
+/** Assertions that run on an absent subject too. */
+const PRESENCE: ReadonlySet<string> = new Set([...PRESENCE_ASSERTIONS, ...PLACE_ASSERTIONS])
+/** Assertions that keep state across nodes: top-level `then` items only. */
+const STATEFUL: ReadonlySet<string> = new Set(["unique", "definedAt"])
 const PROPERTIES: ReadonlySet<string> = new Set(CANONICAL_PROPERTIES)
 const KNOWN: ReadonlySet<string> = new Set([...ASSERTIONS, ...SUBJECT_KEYS, ...CANONICAL_PROPERTIES])
 
@@ -84,12 +95,13 @@ const compileAssertions = (definition: Definition, context: Context): Assertions
   const others: Assertion[] = []
   for (const keyword of ASSERTIONS) {
     if (!(keyword in definition)) continue
-    if (keyword === "unique" && !context.unique)
-      throw error(`"unique" is only allowed in a top-level "then" item`, [...context.path, keyword])
+    if (STATEFUL.has(keyword) && !context.unique)
+      throw error(`"${keyword}" is only allowed in a top-level "then" item`, [...context.path, keyword])
     const assertion = KEYWORDS[keyword](definition[keyword], {
       keyword,
       path: [...context.path, keyword],
       nextId: context.nextId,
+      message: typeof definition["message"] === "string" ? definition["message"] : undefined,
     })
     ;(PRESENCE.has(keyword) ? presence : others).push(assertion)
   }

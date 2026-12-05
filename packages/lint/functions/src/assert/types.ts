@@ -22,6 +22,18 @@ export interface Failure {
   readonly path: JsonPath
 }
 
+/** The values a `definedAt` assertion saw: each must occur at the pattern's places (checked after the walk). */
+export interface DefinedAt {
+  /** The pattern as written (for the message). */
+  readonly text: string
+  /** The values found at the pattern's places in a document. */
+  readonly valuesIn: (root: unknown) => readonly unknown[]
+  /** The check's `message`, replacing the assertion's. */
+  readonly message: string | undefined
+  /** Each value seen, with its absolute path and whether the document holds it there. */
+  readonly items: { readonly value: unknown; readonly path: JsonPath; readonly atValue: boolean }[]
+}
+
 /** Per document state of one rule: the model root, the reference index, the values `unique` has seen. */
 export interface RunState {
   root: unknown
@@ -29,6 +41,8 @@ export interface RunState {
   referenced: ReadonlySet<string> | undefined
   /** `unique` assertions by id: scope pointer → value key → first path. */
   readonly unique: Map<number, Map<string, Map<string, JsonPath>>>
+  /** `definedAt` assertions by id (absent: the rule has none). */
+  readonly defined?: Map<number, DefinedAt>
 }
 
 /** What a check needs besides the node. */

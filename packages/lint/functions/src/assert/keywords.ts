@@ -4,14 +4,9 @@
 import { isPlainObject } from "@aspec/lint-core"
 import type { CasingOptions } from "../core/casing.ts"
 import { memberAssertion, presenceAssertion, type MemberKeyword, type PresenceKeyword } from "./basic.ts"
-import {
-  formatAssertion,
-  refAssertion,
-  referencesAssertion,
-  schemaAssertion,
-  uniqueAssertion,
-  type UniqueScope,
-} from "./document.ts"
+import { formatAssertion, refAssertion, referencesAssertion, schemaAssertion, uniqueAssertion } from "./document.ts"
+import { parsePattern } from "./patterns.ts"
+import { countAssertion, definedAtAssertion, isCountOptions } from "./structure.ts"
 import { AssertionDefinitionError, type Assertion } from "./types.ts"
 import {
   casingAssertion,
@@ -27,14 +22,23 @@ import {
   type LengthRange,
   type SortOrder,
 } from "./values.ts"
-import { CASINGS, REFERENCE_STATES, STRING_FORMATS, UNIQUE_SCOPES, type AssertionKeyword } from "./vocabulary.ts"
+import {
+  CANONICAL_KINDS,
+  CASINGS,
+  FORMAT_KINDS,
+  REFERENCE_STATES,
+  STRING_FORMATS,
+  type AssertionKeyword,
+} from "./vocabulary.ts"
 
 /** What a keyword compiler gets besides the value. */
 export interface KeywordContext {
   readonly keyword: string
   readonly path: readonly (string | number)[]
-  /** A new id for a stateful assertion (`unique`). */
+  /** A new id for a stateful assertion (`unique`, `definedAt`). */
   readonly nextId: () => number
+  /** The check's `message` (`definedAt` reports after the walk, so it applies the message itself). */
+  readonly message?: string | undefined
 }
 
 type Compiler = (value: unknown, context: KeywordContext) => Assertion
@@ -149,7 +153,25 @@ const sortOrder: Compiler = (value, context) => {
 
 const ref: Compiler = (value, context) => refAssertion(typeof value === "boolean" ? value : regExpText(value, context))
 
-const unique = choice<UniqueScope>(UNIQUE_SCOPES, (scope, context) => uniqueAssertion(scope, context.nextId()))
+/** Kinds and labels a `unique` assertion can be scoped to. */
+const SCOPES: ReadonlySet<string> = new Set<string>([...CANONICAL_KINDS, ...FORMAT_KINDS])
+
+const unique: Compiler = (value, context) => {
+  if (typeof value !== "string" || !SCOPES.has(value)) throw invalid(context, "a kind or a canonical kind")
+  return uniqueAssertion(value, context.nextId())
+}
+
+const definedAt: Compiler = (value, context) => {
+  if (typeof value !== "string" || value === "") throw invalid(context, "a path pattern")
+  parsePattern(value, context.path)
+  return definedAtAssertion(value, context.nextId(), context.message)
+}
+
+const places: Compiler = (value, context) => {
+  if (!isCountOptions(value)) throw invalid(context, "{ path, min, max } with a path pattern and at least one bound")
+  parsePattern(value.path, [...context.path, "path"])
+  return countAssertion(value)
+}
 
 /** The compiler of every assertion keyword. */
 export const KEYWORDS: Readonly<Record<AssertionKeyword, Compiler>> = {
@@ -179,4 +201,6 @@ export const KEYWORDS: Readonly<Record<AssertionKeyword, Compiler>> = {
   ref,
   references: choice(REFERENCE_STATES, (state) => referencesAssertion(state)),
   unique,
+  definedAt,
+  count: places,
 }

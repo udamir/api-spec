@@ -1,5 +1,5 @@
 // The engine route of each native rule (design chapter 16 §16.6.1, stage T1): `engine: "model"` crawls the model with
-// every rule's v1 `check`; `"tree"` runs every rule on the tree engine's walk (its tree-rule port, else `check` through
+// every rule's v1 `check` (except rules with `route: "tree"`, which have none: declarative path rules, stage T5); `"tree"` runs every rule on the tree engine's walk (its tree-rule port, else `check` through
 // the v1 adapter); `"auto"` runs every rule on the tree engine except those whose `route` is `"model"`, so the model is
 // crawled only when such a rule is active. The lists are cached per rule list (a plan's), because the tree engine
 // compiles one program per rule list object.
@@ -18,13 +18,17 @@ export interface Routes {
 
 const NO_RULES: readonly NativeRule[] = []
 
+/** The rules the model crawls under an engine choice (rules with `route: "tree"` never: they have no v1 form). */
+const onModel = (rule: NativeRule, engine: EngineChoice): boolean =>
+  engine === "model" ? rule.route !== "tree" : rule.route === "model"
+
 const build = (rules: readonly NativeRule[], engine: EngineChoice): Routes => {
   if (engine === "tree") return { tree: rules, model: NO_RULES }
-  if (engine === "model") return { tree: NO_RULES, model: rules }
-  const model = rules.filter((rule) => rule.route === "model")
+  const model = rules.filter((rule) => onModel(rule, engine))
+  if (model.length === rules.length) return { tree: NO_RULES, model: rules }
   return model.length === 0
     ? { tree: rules, model: NO_RULES }
-    : { tree: rules.filter((r) => r.route !== "model"), model }
+    : { tree: rules.filter((r) => !onModel(r, engine)), model }
 }
 
 const routes = new WeakMap<readonly NativeRule[], Map<EngineChoice, Routes>>()

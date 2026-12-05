@@ -70,6 +70,10 @@ const setOperation = (name: string, value: unknown, place: Place): Operation => 
   return { kind: "set", name, value: value["severity"], place, ...(isPlainObject(options) ? { options } : {}) }
 }
 
+/** A declarative rule (it names targets: `on`, `kinds` or `paths`), not a setting. */
+export const isDefinition = (value: unknown): value is Readonly<Record<string, unknown>> =>
+  isPlainObject(value) && ("on" in value || "kinds" in value || "paths" in value)
+
 /** The rule definitions and settings of one file's `rules`, in order (`formats`: the file's default formats). */
 export const ruleOperations = (
   rules: unknown,
@@ -79,7 +83,7 @@ export const ruleOperations = (
 ): Operation[] =>
   Object.entries(isPlainObject(rules) ? rules : {}).map(([name, value]): Operation => {
     const place = { context, path: [...base, name] }
-    return isPlainObject(value) && "on" in value
+    return isDefinition(value)
       ? { kind: "define", name, definition: value, place, formats }
       : setOperation(name, value, place)
   })

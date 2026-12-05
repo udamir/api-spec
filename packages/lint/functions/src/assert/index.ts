@@ -5,6 +5,7 @@
 
 export { compileCheck, failuresOf, passes, type CheckOptions } from "./compile.ts"
 export { declarativeRule, type DeclarativeRuleDefinition } from "./rule.ts"
+export { matchPattern, mergeTrees, parsePattern, patternTree, type Match, type Pattern } from "./patterns.ts"
 export { fieldPath, propertyPath } from "./subject.ts"
 export {
   AssertionDefinitionError,
@@ -25,6 +26,8 @@ export {
   FORMAT_KINDS,
   FORMATS,
   MEMBER_ASSERTIONS,
+  PATH_FAMILIES,
+  PLACE_ASSERTIONS,
   PRESENCE_ASSERTIONS,
   REFERENCE_STATES,
   STRING_FORMATS,

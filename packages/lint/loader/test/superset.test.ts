@@ -1,0 +1,248 @@
+/* oxlint-disable unicorn/no-thenable -- declarative rules name their checks `then` */
+// The declarative superset of `aspec-lint.yaml` (design chapter 16 §16.4.6): `kinds`, `paths` with compact patterns and
+// nested keys, `follow`, `definedAt`, `count` and scoped `unique`, linted end to end on every engine choice.
+
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { parseDocument } from "@aspec/lint-adapters"
+import type { LintResult } from "@aspec/lint-core"
+import { lint } from "@aspec/lint-engine"
+import { bundle } from "@aspec/lint-resolver"
+import { afterAll, describe, expect, it } from "vite-plus/test"
+import { loadRuleset } from "../src/index.ts"
+
+const dir = mkdtempSync(join(tmpdir(), "superset-"))
+afterAll(() => rmSync(dir, { recursive: true, force: true }))
+
+let count = 0
+
+/** Loads a configuration from its text (a new file per call). */
+const load = async (config: string) => {
+  const base = join(dir, String(count++))
+  mkdirSync(base)
+  const file = join(base, "aspec-lint.yaml")
+  writeFileSync(file, config)
+  return loadRuleset(file)
+}
+
+const ENGINES = ["auto", "model", "tree"] as const
+
+const lintWith = async (
+  config: string,
+  document: string,
+  engine: (typeof ENGINES)[number] = "auto",
+): Promise<string[]> => {
+  const ruleset = await load(config)
+  const source = join(dir, "api.yaml")
+  const bundled = await bundle(parseDocument(document, source), {
+    readFile: () => Promise.reject(new Error("no files")),
+    parse: (text, uri) => parseDocument(text, uri, { referenced: true }),
+  })
+  const results: LintResult[] = await lint(bundled, ruleset.forSource(source, []), { engine })
+  return results.map((r) => `${r.code} ${r.path.join("/")} ${r.message}`)
+}
+
+/** The results on every engine, which must agree. */
+const lintAll = async (config: string, document: string): Promise<string[]> => {
+  const [first, ...others] = await Promise.all(ENGINES.map((engine) => lintWith(config, document, engine)))
+  for (const other of others) expect(other).toEqual(first)
+  return first ?? []
+}
+
+const errorsOf = async (config: string): Promise<string[]> => {
+  try {
+    await load(config)
+  } catch (error) {
+    if (!(error instanceof AggregateError)) throw error
+    return error.errors.map((item: { path: readonly unknown[]; message: string }) =>
+      `${item.path.join("/")}: ${item.message}`.replace(/^.*?\/rules\//, ""),
+    )
+  }
+  return []
+}
+
+const API = `openapi: 3.1.0
+info: { title: t, version: "1" }
+tags: [{ name: a }]
+paths:
+  /pets/:
+    get:
+      operationId: x
+      tags: [a, b]
+      x-a/b: 1
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pet" }
+    post:
+      operationId: x
+      responses:
+        "400": { description: bad }
+        "401": { description: bad }
+components:
+  schemas:
+    Pet:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string, description: The name }
+`
+
+describe("path targets", () => {
+  it("expands compact patterns with alternatives, prefixes and escapes", async () => {
+    const config = `rules:
+  trailing:
+    paths:
+      openapi:
+        /paths/*:
+          then: { field: "@key", notPattern: "/$", message: "ends with a slash" }
+  methods:
+    paths:
+      openapi:
+        /paths/*/{get,put}:
+          then: { field: operationId, pattern: "^y" }
+        /paths/*/po*/responses/4*:
+          then: { field: description, pattern: "^good" }
+        /paths/*/get/x-a~1b:
+          then: { const: 2 }
+`
+    expect(await lintAll(config, API)).toEqual([
+      "trailing paths//pets/ ends with a slash",
+      'methods paths//pets//get/operationId "x" must match the pattern "^y"',
+      "methods paths//pets//get/x-a/b 1 must be equal to 2",
+      'methods paths//pets//post/responses/400/description "bad" must match the pattern "^good"',
+      'methods paths//pets//post/responses/401/description "bad" must match the pattern "^good"',
+    ])
+  })
+
+  it("nests positions, inherits the rule's checks and runs every matching position", async () => {
+    const config = `rules:
+  nested:
+    then: { field: description, defined: true }
+    paths:
+      openapi:
+        /paths:
+          /*:
+            /get/responses/*: {}
+            /*/responses/400:
+              when: { field: description, const: bad }
+              then: { field: description, notPattern: "bad" }
+`
+    expect(await lintAll(config, API)).toEqual([
+      'nested paths//pets//post/responses/400/description "bad" must not match the pattern "bad"',
+    ])
+  })
+
+  it("limits positions to kinds and matches any depth with **", async () => {
+    const config = `rules:
+  deep:
+    paths:
+      openapi:
+        /**/properties/*:
+          kinds: oas:Schema
+          then: { field: description, truthy: true }
+`
+    expect(await lintAll(config, API)).toEqual([
+      'deep components/schemas/Pet/properties/id "id.description" property must be truthy',
+    ])
+  })
+
+  it("follows references for follow: resolved (and resolved: true)", async () => {
+    for (const follow of ["follow: resolved", "resolved: true\n    follow: resolved"]) {
+      const config = `rules:
+  resolved:
+    ${follow}
+    paths:
+      openapi:
+        /paths/*/*/responses/*/content/*/schema/properties/*:
+          then: { field: description, truthy: true }
+`
+      expect(await lintAll(config, API)).toHaveLength(1)
+    }
+  })
+
+  it("combines kind and path targets", async () => {
+    const config = `rules:
+  both:
+    kinds: oas:Tag
+    then: { field: description, defined: true }
+    paths:
+      openapi:
+        /info:
+          then: { field: contact, defined: true }
+`
+    expect(await lintAll(config, API)).toEqual([
+      'both info "info.contact" property must be defined',
+      'both tags/0 "[0].description" property must be defined',
+    ])
+  })
+})
+
+describe("place assertions", () => {
+  it("definedAt reports values not found at the pattern, on kind and path rules", async () => {
+    const config = `rules:
+  kind-tags:
+    kinds: oas:Operation
+    then: { field: tags, definedAt: /tags/*/name }
+  path-tags:
+    paths:
+      openapi:
+        /paths/*/*/tags/*:
+          then: { definedAt: /tags/*/name, message: "tag {{value}} is unknown" }
+`
+    expect(await lintAll(config, API)).toEqual([
+      'kind-tags paths//pets//get/tags/1 "b" is not defined at /tags/*/name',
+      "path-tags paths//pets//get/tags/1 tag b is unknown",
+    ])
+  })
+
+  it("count checks the number of places below the subject", async () => {
+    const config = `rules:
+  some-4xx:
+    on: oas:Operation
+    then: { count: { path: "responses/4*", min: 1 } }
+  few-4xx:
+    on: oas:Operation
+    then: { field: responses, count: { path: "{4*,5*}", max: 1 } }
+  absent:
+    on: oas:Operation
+    then: { field: callbacks, count: { path: "*", min: 1 } }
+`
+    expect(await lintAll(config, API)).toEqual([
+      'absent paths//pets//get "get.callbacks" property must have at least 1 place matching "*"',
+      'some-4xx paths//pets//get "get" property must have at least 1 place matching "responses/4*"',
+      'absent paths//pets//post "post.callbacks" property must have at least 1 place matching "*"',
+      'few-4xx paths//pets//post/responses "responses" property must have at most 1 place matching "{4*,5*}"',
+    ])
+  })
+
+  it("unique takes any kind as its scope", async () => {
+    const config = `rules:
+  op-ids:
+    on: oas:Operation
+    then: { field: operationId, unique: oas:PathItem }
+`
+    expect(await lintAll(config, API)).toEqual([
+      'op-ids paths//pets//post/operationId "x" must be unique in the oas:PathItem (also at #/paths/~1pets~1/get/operationId)',
+    ])
+  })
+})
+
+describe("definition errors", () => {
+  it.each([
+    ["paths: { swagger: { /x: { then: { defined: true } } } }", /swagger/],
+    ["on: Api\n    kinds: Api\n    then: { defined: true }", /"on" and "kinds" exclude each other/],
+    ["paths: { openapi: { /x: {} } }", /a position needs "then" checks/],
+    ['paths: { openapi: { "/x{": { then: { defined: true } } } }', /invalid path pattern "\/x\{": unbalanced braces/],
+    ["paths: { openapi: { /a*b: { then: { defined: true } } } }", /"\*" is allowed only at the end of a name/],
+    ["on: Api\n    then: { count: { path: x } }", /count/],
+    ["on: Api\n    then: { not: { definedAt: /x } }", /"definedAt" is only allowed in a top-level "then" item/],
+    ["on: Api\n    then: { unique: Nothing }", /unique/],
+    ["on: Api\n    follow: sideways\n    then: { defined: true }", /follow/],
+  ])("rejects %s", async (rule, message) => {
+    expect((await errorsOf(`rules:\n  r:\n    ${rule}\n`)).join("\n")).toMatch(message)
+  })
+})

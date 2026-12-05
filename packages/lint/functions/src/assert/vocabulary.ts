@@ -124,12 +124,60 @@ const PROTO_KINDS = [
   "Extension",
 ]
 
-/** Format kinds of the model's kind trees (`oas:Operation`, `asyncapi:Message`, `proto:Method`). */
+const ARAZZO_KINDS = [
+  "Document",
+  "Info",
+  "SourceDescription",
+  "Workflow",
+  "Step",
+  "Parameter",
+  "SuccessAction",
+  "FailureAction",
+  "Components",
+  "Criterion",
+  "RequestBody",
+  "Replacement",
+  "ReusableObject",
+  "ActionParameter",
+  "Selector",
+  "Schema",
+  "ExternalDocs",
+  "ExampleValue",
+  "DefaultValue",
+  "EnumValue",
+  "Reference",
+]
+
+const GRAPHAPI_KINDS = [
+  "Document",
+  "Object",
+  "Interface",
+  "Union",
+  "Enum",
+  "EnumValue",
+  "InputObject",
+  "InputField",
+  "Scalar",
+  "Field",
+  "Argument",
+  "Directive",
+  "Operation",
+]
+
+/**
+ * Format kinds of the kind trees (`oas:Operation`, `asyncapi:Message`, `arazzo:Step`, `proto:Method`, `gql:Field`). The
+ * Arazzo and GraphAPI kinds exist on the tree engine only (the model has no GraphAPI kinds).
+ */
 export const FORMAT_KINDS: readonly string[] = [
   ...OAS_KINDS.map((kind) => `oas:${kind}`),
   ...ASYNCAPI_KINDS.map((kind) => `asyncapi:${kind}`),
+  ...ARAZZO_KINDS.map((kind) => `arazzo:${kind}`),
   ...PROTO_KINDS.map((kind) => `proto:${kind}`),
+  ...GRAPHAPI_KINDS.map((kind) => `gql:${kind}`),
 ]
+
+/** The API types of path targets (`paths` keys) of declarative rules. */
+export const PATH_FAMILIES = ["openapi", "asyncapi", "arazzo", "protoapi", "graphapi"] as const
 
 /** Canonical properties (04 §4.1, model README "Canonical properties"). */
 export const CANONICAL_PROPERTIES = [
@@ -217,7 +265,7 @@ export const STRING_FORMATS = [
   "double",
 ] as const
 
-/** Scopes of the `unique` assertion. */
+/** Scopes of the `unique` assertion with a word for the message; any other kind or label is a scope too. */
 export const UNIQUE_SCOPES = ["Api", "Service", "Type"] as const
 
 /** Values of the `references` assertion. */
@@ -228,6 +276,9 @@ export const REFERENCE_STATES = ["used", "unused", "resolvable"] as const
  * absent subject (D-69): presence is required only through a presence assertion such as `defined: true`.
  */
 export const PRESENCE_ASSERTIONS = ["defined", "undefined", "truthy", "falsy", "nonEmpty"] as const
+
+/** Assertions on the places a path pattern matches; `count` decides about an absent subject (no places). */
+export const PLACE_ASSERTIONS = ["count"] as const
 
 /** Assertions on the members of an object subject (Spectral's `or`/`xor`, Redocly's key assertions). */
 export const MEMBER_ASSERTIONS = ["or", "xor", "requireAll", "mutuallyExclusive", "mutuallyRequired"] as const
@@ -250,16 +301,19 @@ export const VALUE_ASSERTIONS = [
   "ref",
   "references",
   "unique",
+  "definedAt",
 ] as const
 
 export type AssertionKeyword =
   | (typeof PRESENCE_ASSERTIONS)[number]
+  | (typeof PLACE_ASSERTIONS)[number]
   | (typeof MEMBER_ASSERTIONS)[number]
   | (typeof VALUE_ASSERTIONS)[number]
 
 /** Every assertion keyword, in the order a `then` item applies them. */
 export const ASSERTIONS: readonly AssertionKeyword[] = [
   ...PRESENCE_ASSERTIONS,
+  ...PLACE_ASSERTIONS,
   ...MEMBER_ASSERTIONS,
   ...VALUE_ASSERTIONS,
 ]

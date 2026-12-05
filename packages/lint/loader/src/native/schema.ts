@@ -10,10 +10,10 @@ import {
   FORMAT_KINDS,
   FORMATS,
   MEMBER_ASSERTIONS,
+  PATH_FAMILIES,
   PRESENCE_ASSERTIONS,
   REFERENCE_STATES,
   STRING_FORMATS,
-  UNIQUE_SCOPES,
 } from "@aspec/lint-functions/assert"
 
 type Schema = Readonly<Record<string, unknown>>
@@ -105,7 +105,15 @@ const assertions = (): Record<string, unknown> => ({
   sortOrder,
   ref: { type: ["boolean", "string"] },
   references: { enum: REFERENCE_STATES },
-  unique: { enum: UNIQUE_SCOPES },
+  unique: kind,
+  definedAt: { type: "string", minLength: 1 },
+  count: {
+    type: "object",
+    required: ["path"],
+    additionalProperties: false,
+    minProperties: 2,
+    properties: { path: string, min: count, max: count },
+  },
 })
 
 const check: Schema = {
@@ -127,15 +135,50 @@ const check: Schema = {
 
 const checks = conditional(ARRAY, { type: "array", minItems: 1, items: CHECK_REF }, CHECK_REF)
 
+const kinds = conditional(ARRAY, { type: "array", minItems: 1, items: kind }, kind)
+
+const POSITION_REF = { $ref: "#/$defs/position" }
+
+/** A path position: its checks, the kinds it is limited to, and child patterns (`/name`, `/a/*`, …). */
+const position: Schema = {
+  type: "object",
+  additionalProperties: false,
+  patternProperties: { "^/": POSITION_REF },
+  // oxlint-disable-next-line unicorn/no-thenable -- the position member `then`
+  properties: { when: checks, then: checks, kinds },
+}
+
+const paths: Schema = {
+  type: "object",
+  minProperties: 1,
+  additionalProperties: false,
+  properties: Object.fromEntries(
+    PATH_FAMILIES.map((family) => [
+      family,
+      { type: "object", minProperties: 1, additionalProperties: false, patternProperties: { "^/": POSITION_REF } },
+    ]),
+  ),
+}
+
+/** The members a rule must have: `paths` (positions bring their checks), else kinds (`on` or `kinds`) and `then`. */
+const targets = conditional(
+  { required: ["paths"] },
+  {},
+  conditional({ required: ["kinds"] }, { required: ["kinds", "then"] }, { required: ["on", "then"] }),
+)
+
 const rule: Schema = {
   type: "object",
-  required: ["on", "then"],
+  ...targets,
   additionalProperties: false,
   patternProperties: extension,
   properties: {
     description: string,
     message: string,
-    on: conditional(ARRAY, { type: "array", minItems: 1, items: kind }, kind),
+    on: kinds,
+    kinds,
+    paths,
+    follow: { enum: ["written", "resolved"] },
     formats,
     when: checks,
     // oxlint-disable-next-line unicorn/no-thenable -- the rule member `then`
@@ -167,9 +210,15 @@ const setting = conditional(
   ),
 )
 
+/** A rule definition names targets (`on`, `kinds` or `paths`); anything else is a setting. */
+const definition: Schema = {
+  type: "object",
+  anyOf: [{ required: ["on"] }, { required: ["kinds"] }, { required: ["paths"] }],
+}
+
 const rules: Schema = {
   type: "object",
-  additionalProperties: conditional({ type: "object", required: ["on"] }, { $ref: "#/$defs/rule" }, setting),
+  additionalProperties: conditional(definition, { $ref: "#/$defs/rule" }, setting),
 }
 
 const settings: Schema = { type: "object", additionalProperties: setting }
@@ -197,7 +246,7 @@ const override: Schema = {
   properties: { apis: nonEmptyStrings, files: nonEmptyStrings, rules: settings },
 }
 
-const DEFS = { check, rule }
+const DEFS = { check, rule, position }
 
 const common = {
   extends: conditional(ARRAY, { type: "array", items: extendsEntry }, string),

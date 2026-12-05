@@ -126,11 +126,10 @@ export const referencesAssertion =
     return [fail(used ? "{{path}} must not be referenced" : "{{path}} is not referenced", subject.path)]
   }
 
-const SCOPE_WORDS = { Api: "API", Service: "service", Type: "type" } as const
+const SCOPE_WORDS: Readonly<Record<string, string>> = { Api: "API", Service: "service", Type: "type" }
 
-export type UniqueScope = keyof typeof SCOPE_WORDS
-
-const scopeOf = (node: ModelNode, scope: UniqueScope): string | undefined =>
+/** The scope's identity (its pointer) for a node: the nearest ancestor of the scope's kind or label. */
+const scopeOf = (node: ModelNode, scope: string): string | undefined =>
   scope === "Api" ? "" : node.parent(scope)?.pointer()
 
 const seenValues = (state: RunState, id: number, scope: string): Map<string, JsonPath> => {
@@ -147,9 +146,12 @@ const seenValues = (state: RunState, id: number, scope: string): Map<string, Jso
   return values
 }
 
-/** `unique: Api | Service | Type`: a primitive value appears once in its scope; later occurrences are reported. */
+/**
+ * `unique: <kind or label>`: a primitive value appears once in its scope (the node's nearest ancestor of that kind;
+ * `Api`: the document); later occurrences are reported.
+ */
 export const uniqueAssertion =
-  (scope: UniqueScope, id: number): Assertion =>
+  (scope: string, id: number): Assertion =>
   (subject, env) => {
     const value = subject.value
     const key = scopeOf(env.node, scope)
@@ -163,7 +165,7 @@ export const uniqueAssertion =
     const item = { value, path: subject.path, atValue: subject.atValue }
     return [
       fail(
-        `${valueText(item)} must be unique in the ${SCOPE_WORDS[scope]} (also at ${pathToPointer(first)})`,
+        `${valueText(item)} must be unique in the ${SCOPE_WORDS[scope] ?? scope} (also at ${pathToPointer(first)})`,
         subject.path,
       ),
     ]

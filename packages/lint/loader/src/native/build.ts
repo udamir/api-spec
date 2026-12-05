@@ -60,6 +60,9 @@ const define = (
     return declarativeRule({
       name,
       on: definition["on"],
+      kinds: definition["kinds"],
+      paths: definition["paths"],
+      follow: definition["follow"],
       formats: stringsOf(definition["formats"]) ?? stringsOf(operation.formats),
       when: definition["when"],
       // oxlint-disable-next-line unicorn/no-thenable -- the rule member `then`
