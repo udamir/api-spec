@@ -1,6 +1,7 @@
 // `@aspec/lint/convert`: the converter from Spectral, Redocly, vacuum and ESLint (graphql-eslint) configurations to
 // native tree rules (`aspec lint convert`, design chapter 16 §16.7): `convert` writes an `aspec-lint.yaml` with each
-// custom rule converted where the conversion is exact (or approximate, on request) and verifies it on documents;
+// custom rule converted where the conversion is exact (or approximate, on request) and verifies it on documents (given
+// none: the configuration's `apis`, else built-in samples);
 // `verify` compares the results of two configurations on documents and generated mutations.
 
 export { convertAndVerify as convert, verify } from "@aspec/lint-library/convert"
@@ -18,5 +19,6 @@ export type {
   RuleVerification,
   Side,
   Verification,
+  VerificationCorpus,
   VerifyOptions,
 } from "@aspec/lint-library/convert"

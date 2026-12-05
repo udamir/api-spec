@@ -114,6 +114,7 @@ export interface Side {
 export interface Verification {
     // (undocumented)
     readonly converted: number;
+    readonly corpus?: VerificationCorpus;
     // (undocumented)
     readonly differences: readonly Difference[];
     // (undocumented)
@@ -123,6 +124,9 @@ export interface Verification {
     readonly original: number;
     readonly rules: ReadonlyMap<string, RuleVerification>;
 }
+
+// @public
+export type VerificationCorpus = "documents" | "apis" | "samples";
 
 // @public
 export const verify: (original: Side, converted: Side, options: VerifyOptions & {
