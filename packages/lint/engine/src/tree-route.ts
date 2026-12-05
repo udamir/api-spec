@@ -24,6 +24,7 @@ export interface TreeRouteEnv extends Omit<NativeEnv, "model"> {
 const factsOf = (env: TreeRouteEnv): BundleFacts => ({
   source: env.document.source,
   data: env.document.data,
+  root: env.root,
   bundled: env.bundle.bundled,
   writtenRef: (path) => env.bundle.writtenRef(path),
   unresolved: () => env.bundle.unresolved,

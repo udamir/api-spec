@@ -22,7 +22,7 @@ import {
 } from "@aspec/lint-model"
 import { missing, quote } from "../messages.ts"
 import type { NativeRuleImplementation } from "../types.ts"
-import { member } from "./resolved.ts"
+import { member, type Place } from "./resolved.ts"
 import {
   documentRule,
   implementation,
@@ -73,6 +73,9 @@ const stringList = (rule: string, name: string, value: unknown): string[] => {
 export const infoContactProperties = implementation(["openapi", "asyncapi"], CONTACT_DEFAULTS, (request) => {
   const options = optionsOf(request, CONTACT_DEFAULTS)
   const properties = stringList("info-contact-properties", "properties", options["properties"])
+  const checkContact = (run: Run, contact: Place): void => {
+    for (const name of properties) requireTruthy(run, contact, name, missing("Contact", name))
+  }
   return documentRule({
     name: "info-contact-properties",
     families: ["openapi", "asyncapi"],
@@ -81,9 +84,9 @@ export const infoContactProperties = implementation(["openapi", "asyncapi"], CON
     check: (run) => {
       const info = member(run.root, run.document, "info")
       const contact = info === undefined ? undefined : member(run.root, info, "contact")
-      if (contact !== undefined)
-        for (const name of properties) requireTruthy(run, contact, name, missing("Contact", name))
+      if (contact !== undefined) checkContact(run, contact)
     },
+    positions: [{ steps: ["info", "contact"], check: checkContact }],
   })
 })
 

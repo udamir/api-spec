@@ -3,63 +3,107 @@
 // channel parameters and servers, headers schemas, message ids and schema formats. Same results as the vendors' rules,
 // with fast-lint's wording.
 
-import { getPath, getProp, isObject, isObjectLike, isPlainObject, type Format, type JsonPath } from "@aspec/lint-core"
+import {
+  getPath,
+  getProp,
+  isObject,
+  isObjectLike,
+  isPlainObject,
+  type Format,
+  type JsonPath,
+  type Segment,
+} from "@aspec/lint-core"
 import { aas2, aas2_4, aas2_5, aas2_6, aas3 } from "@aspec/lint-model"
 import { parseUrlVariables } from "../../shared/url-variables.ts"
 import type { NativeRuleImplementation } from "../types.ts"
 import { member, members, placesAt, type Place } from "./resolved.ts"
-import { documentRule, fieldOf, implementation, isAsyncApi3, type Check, type Run } from "./support.ts"
+import {
+  documentRule,
+  fieldOf,
+  implementation,
+  isAsyncApi3,
+  type Check,
+  type Position,
+  type Run,
+  type Step,
+} from "./support.ts"
 
 const ASYNCAPI = ["asyncapi"] as const
 const VALUE = '#{{print("value")}}'
 
+/** A check of the document (the model engine's) and the positions of the same check (the tree engine's). */
+interface Checked {
+  readonly check: Check
+  readonly positions: readonly Position[]
+}
+
 /** A rule without options on AsyncAPI documents of `formats`. */
-const asyncApiRule = (name: string, formats: readonly Format[], check: Check): NativeRuleImplementation =>
-  implementation(ASYNCAPI, {}, () => documentRule({ name, families: ASYNCAPI, formats, check }))
+const asyncApiRule = (name: string, formats: readonly Format[], spec: Checked | Check): NativeRuleImplementation =>
+  implementation(ASYNCAPI, {}, () =>
+    documentRule({ name, families: ASYNCAPI, formats, ...(typeof spec === "function" ? { check: spec } : spec) }),
+  )
+
+/** A check of each place the chains reach. */
+const atPlaces = (
+  chains: readonly (readonly Step[])[],
+  check: (run: Run, place: Place, key: Segment | undefined) => void,
+): Checked => ({
+  check: (run) => {
+    for (const steps of chains)
+      for (const place of placesAt(run.root, run.document, steps)) check(run, place, place.path.at(-1))
+  },
+  positions: chains.map((steps) => ({ steps, check })),
+})
 
 /** One check per major version. */
-const byVersion =
-  (v2: Check, v3: Check): Check =>
-  (run) => {
-    if (isAsyncApi3(run)) v3(run)
-    else v2(run)
-  }
+const byVersion = (v2: Checked, v3: Checked): Checked => ({
+  check: (run) => {
+    if (isAsyncApi3(run)) v3.check(run)
+    else v2.check(run)
+  },
+  positions: [
+    ...v2.positions.map((position) => ({ ...position, when: (run: Run) => !isAsyncApi3(run) })),
+    ...v3.positions.map((position) => ({ ...position, when: isAsyncApi3 })),
+  ],
+})
 
 /** Reports each string the steps reach that matches `pattern` (Spectral's `pattern` with `notMatch`). */
-const stringsMatching =
-  (pattern: RegExp, message: string, ...chains: (readonly (string | readonly string[])[])[]): Check =>
-  (run) => {
-    for (const steps of chains)
-      for (const place of placesAt(run.root, run.document, steps))
-        if (typeof place.value === "string" && pattern.test(place.value)) run.report(place.path, message)
-  }
+const stringsMatching = (pattern: RegExp, message: string, ...chains: (readonly Step[])[]): Checked =>
+  atPlaces(chains, (run, place) => {
+    if (typeof place.value === "string" && pattern.test(place.value)) run.report(place.path, message)
+  })
 
 /** Reports each channel `address` (3.x, Spectral's field on `$.channels.*`) that matches `pattern`. */
-const addressesMatching =
-  (pattern: RegExp, message: string): Check =>
-  (run) => {
-    for (const channel of placesAt(run.root, run.document, ["channels", "*"])) {
-      const address = fieldOf(run, channel, "address")
-      if (typeof address.value === "string" && pattern.test(address.value)) run.report(address.path, message)
-    }
-  }
+const addressesMatching = (pattern: RegExp, message: string): Checked =>
+  atPlaces([["channels", "*"]], (run, channel) => {
+    const address = fieldOf(run, channel, "address")
+    if (typeof address.value === "string" && pattern.test(address.value)) run.report(address.path, message)
+  })
 
 /**
  * Reports each key of the root `channels` that matches `pattern` (2.x: the address is the key; Spectral's `@key`
  * field, which reads a `channels` that is not an object as the value itself).
  */
-const keysMatching =
-  (pattern: RegExp, message: string): Check =>
-  (run) => {
-    const channels = member(run.root, run.document, "channels")
-    if (channels === undefined) return
-    if (!isObjectLike(channels.value)) {
-      if (typeof channels.value === "string" && pattern.test(channels.value)) run.report(channels.path, message)
-      return
-    }
-    for (const channel of members(run.root, channels))
-      if (pattern.test(String(channel.key))) run.report(channel.path, message)
+const keysMatching = (pattern: RegExp, message: string): Checked => {
+  const atChannels = (run: Run, channels: Place): void => {
+    if (typeof channels.value === "string" && pattern.test(channels.value)) run.report(channels.path, message)
   }
+  const atChannel = (run: Run, channel: Place, key: Segment | undefined): void => {
+    if (pattern.test(String(key))) run.report(channel.path, message)
+  }
+  return {
+    check: (run) => {
+      const channels = member(run.root, run.document, "channels")
+      if (channels === undefined) return
+      if (!isObjectLike(channels.value)) return atChannels(run, channels)
+      for (const channel of members(run.root, channels)) atChannel(run, channel, channel.key)
+    },
+    positions: [
+      { steps: ["channels"], check: atChannels },
+      { steps: ["channels", "*"], check: atChannel },
+    ],
+  }
+}
 
 const EMPTY = /{}/
 
@@ -136,10 +180,21 @@ const checkChannelParameters = (run: Run, channel: Place, key: string): void => 
       run.report(parameter.path, `Channel parameter "${String(parameter.key)}" is not used in the address`)
 }
 
-export const channelParameters = asyncApiRule("channel-parameters", [aas2, aas3], (run) => {
-  for (const steps of [["channels"], ["components", "channels"]])
-    for (const container of placesAt(run.root, run.document, steps))
-      for (const channel of members(run.root, container)) checkChannelParameters(run, channel, String(channel.key))
+export const channelParameters = asyncApiRule("channel-parameters", [aas2, aas3], {
+  check: (run) => {
+    for (const steps of [["channels"], ["components", "channels"]])
+      for (const container of placesAt(run.root, run.document, steps))
+        for (const channel of members(run.root, container)) checkChannelParameters(run, channel, String(channel.key))
+  },
+  positions: [
+    ["channels", "*"],
+    ["components", "channels", "*"],
+  ].map((steps) => ({
+    steps,
+    check: (run, channel, key) => {
+      checkChannelParameters(run, channel, String(key))
+    },
+  })),
 })
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -210,11 +265,10 @@ const channelServers3: Check = (run) => {
   }
 }
 
-export const channelServersRule = asyncApiRule(
-  "channel-servers",
-  [aas2, aas3],
-  byVersion(channelServers2, channelServers3),
-)
+export const channelServersRule = asyncApiRule("channel-servers", [aas2, aas3], (run) => {
+  if (isAsyncApi3(run)) channelServers3(run)
+  else channelServers2(run)
+})
 
 // ---------------------------------------------------------------------------------------------------------------
 // headers-schema-type-object
@@ -242,13 +296,16 @@ const HEADERS_V3 = [
   ["channels", "*", "messages", "*", "traits", "*", "headers"],
 ]
 
-export const headersSchemaTypeObject = asyncApiRule("headers-schema-type-object", [aas2, aas3], (run) => {
-  for (const steps of isAsyncApi3(run) ? HEADERS_V3 : HEADERS_V2)
-    for (const headers of placesAt(run.root, run.document, steps)) {
-      const problem = headersProblem(run, headers)
-      if (problem !== undefined) run.report(problem.path, 'Headers schema is not of type "object"')
-    }
-})
+const checkHeaders = (run: Run, headers: Place): void => {
+  const problem = headersProblem(run, headers)
+  if (problem !== undefined) run.report(problem.path, 'Headers schema is not of type "object"')
+}
+
+export const headersSchemaTypeObject = asyncApiRule(
+  "headers-schema-type-object",
+  [aas2, aas3],
+  byVersion(atPlaces(HEADERS_V2, checkHeaders), atPlaces(HEADERS_V3, checkHeaders)),
+)
 
 // ---------------------------------------------------------------------------------------------------------------
 // payload-unsupported-schemaFormat
@@ -265,14 +322,17 @@ const SCHEMA_FORMAT_V3 = [
   ["channels", "*", "messages", "*", "payload"],
 ]
 
-export const payloadUnsupportedSchemaFormat = asyncApiRule("payload-unsupported-schemaFormat", [aas2, aas3], (run) => {
-  const message = `Schema format ${VALUE} is not validated; only the default schema format is`
-  for (const steps of isAsyncApi3(run) ? SCHEMA_FORMAT_V3 : SCHEMA_FORMAT_V2)
-    for (const owner of placesAt(run.root, run.document, steps)) {
-      const format = fieldOf(run, owner, "schemaFormat")
-      if (format.value !== undefined) run.report(format.path, message)
-    }
-})
+const checkSchemaFormat = (run: Run, owner: Place): void => {
+  const format = fieldOf(run, owner, "schemaFormat")
+  if (format.value !== undefined)
+    run.report(format.path, `Schema format ${VALUE} is not validated; only the default schema format is`)
+}
+
+export const payloadUnsupportedSchemaFormat = asyncApiRule(
+  "payload-unsupported-schemaFormat",
+  [aas2, aas3],
+  byVersion(atPlaces(SCHEMA_FORMAT_V2, checkSchemaFormat), atPlaces(SCHEMA_FORMAT_V3, checkSchemaFormat)),
+)
 
 // ---------------------------------------------------------------------------------------------------------------
 // Message ids (2.x)

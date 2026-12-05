@@ -146,6 +146,8 @@ export interface BundleFacts {
   readonly source: string | null
   /** The entry as written (the bundle may hold more: definitions hoisted from other files). */
   readonly data: unknown
+  /** The walked data: the bundle (the entry and the definitions bundling hoisted into it); absent: `data`. */
+  readonly root?: unknown
   /**
    * The bundle holds content of other files. When false, the bundle is the entry itself and a `$ref` is written exactly
    * where the bundle holds one (`writtenRef` answers only there).

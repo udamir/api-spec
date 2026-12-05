@@ -37,4 +37,16 @@ describe("a rule's run", () => {
     rule?.finalize?.(undefined, context as never)
     expect(reports).toEqual([{ message: 'API has no "host"', path: [] }])
   })
+
+  it("run on the tree engine's walk of the bundle", () => {
+    const rule = spectralRules["oas2-api-host"]?.create({ profile: "native", options: {}, facets: [null] })
+    const tree = rule?.tree
+    const reports: unknown[] = []
+    const ctx = (bundle: unknown) => ({ state: { run: undefined }, bundle, report: (r: unknown) => reports.push(r) })
+    expect(() => tree?.finalize?.(ctx(undefined) as never)).toThrow("walk the bundle")
+    // without the walked data, the entry as written
+    tree?.finalize?.(ctx({ data: { swagger: "2.0" } }) as never)
+    tree?.finalize?.(ctx({ data: undefined, root: { swagger: "2.0", host: "h" } }) as never)
+    expect(reports).toEqual([{ message: 'API has no "host"', at: [] }])
+  })
 })

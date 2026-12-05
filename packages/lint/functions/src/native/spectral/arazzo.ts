@@ -27,6 +27,7 @@ const placeRule = (
     check: (run) => {
       for (const place of placesAt(run.root, run.document, steps)) check(run, place)
     },
+    positions: [{ steps, check }],
   })
 
 /** A member that must be truthy. */

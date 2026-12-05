@@ -6,6 +6,7 @@
 
 import {
   AspecLintError,
+  defineRule,
   getProp,
   isObjectLike,
   type Format,
@@ -13,6 +14,11 @@ import {
   type JsonPath,
   type NativeRule,
   type NativeRuleContext,
+  type PathTree,
+  type RuleContext,
+  type RuleDefinition,
+  type Segment,
+  type Visitor,
 } from "@aspec/lint-core"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 import { member, rootPlace, type Place } from "./resolved.ts"
@@ -25,12 +31,24 @@ export interface Run {
   readonly document: Place
   /** The entry document as written. */
   readonly entry: unknown
-  readonly context: NativeRuleContext
   /** Reports a message at a bundle path. */
   report(path: JsonPath, message: string): void
 }
 
 export type Check = (run: Run) => void
+
+/** A step of a Spectral `given` as a member chain: a member name, one of several (`[a,b]`), any (`*`), any depth (`**`). */
+export type Step = string | readonly string[]
+
+/**
+ * A position of the rule's `given` on Spectral's resolved tree, and the check of each place there (with the place's
+ * key in its resolved parent); `when` limits it to some documents (an AsyncAPI major version).
+ */
+export interface Position {
+  readonly steps: readonly Step[]
+  readonly check: (run: Run, place: Place, key: Segment | undefined) => void
+  readonly when?: (run: Run) => boolean
+}
 
 export interface RuleSpec {
   readonly name: string
@@ -38,7 +56,14 @@ export interface RuleSpec {
   /** The formats the rule runs on (Spectral's rules' own: `Arazzo 1.0.x`, `AsyncAPI 2.4.x` … `2.6.x`). */
   readonly formats: readonly Format[]
   readonly options?: Readonly<Record<string, unknown>>
+  /** The check on the whole document (the model engine's; on the tree engine too where there are no positions). */
   readonly check: Check
+  /**
+   * The positions of the rule's `given` (stage T3): on the tree engine the rule is a `follow: "resolved"` path rule
+   * that checks each place where the walk of Spectral's resolved tree meets them; without, it checks the document
+   * after the walk.
+   */
+  readonly positions?: readonly Position[]
 }
 
 const runOf = (context: NativeRuleContext): Run => {
@@ -49,11 +74,89 @@ const runOf = (context: NativeRuleContext): Run => {
     document: rootPlace(root),
     // without a document as written, the bundle is the entry
     entry: entry ?? root,
-    context,
     report: (path, message) => {
       context.report({ message, path })
     },
   }
+}
+
+/** The run of a tree rule on the walk of the bundle (built once per document, on the first place). */
+const treeRunOf = (ctx: RuleContext<PortState>): Run => {
+  if (ctx.state.run !== undefined) return ctx.state.run
+  const bundle = ctx.bundle
+  if (bundle === undefined) throw new AspecLintError("internal", "The ports of Spectral's rules walk the bundle")
+  const root = bundle.root ?? bundle.data
+  const run: Run = {
+    root,
+    document: rootPlace(root),
+    entry: bundle.data ?? root,
+    report: (path, message) => {
+      ctx.report({ message, at: path })
+    },
+  }
+  ctx.state.run = run
+  return run
+}
+
+interface PortState {
+  run: Run | undefined
+}
+
+type Tree = { -readonly [K in keyof PathTree<PortState>]: PathTree<PortState>[K] }
+
+type ChildKey = `/${string}`
+
+const isChildKey = (key: string): key is ChildKey => key.startsWith("/")
+
+const childKey = (key: string): ChildKey => `/${key}`
+
+/** A member chain as a path tree with the visitor at its end (`*`: any member, `**`: any depth below). */
+const chainTree = (steps: readonly Step[], visit: Visitor<PortState>): PathTree<PortState> => {
+  let tree: PathTree<PortState> = { visit }
+  for (const step of steps.toReversed()) {
+    const parent: Tree = {}
+    for (const key of typeof step === "string" ? [step] : step)
+      parent[childKey(key === "*" || key === "**" ? key : escapeKey(key))] = tree
+    tree = parent
+  }
+  return tree
+}
+
+const escapeKey = (key: string): string => key.replaceAll("~", "~0").replaceAll("/", "~1")
+
+/** The visitor of a position: the place where the walk meets it, checked with the document's run. */
+const positionVisit =
+  (position: Position): Visitor<PortState> =>
+  (node, ctx) => {
+    const run = treeRunOf(ctx)
+    if (position.when === undefined || position.when(run))
+      position.check(run, { value: node.value, path: node.writtenPath }, node.key)
+  }
+
+/** The rule's tree port: a `follow: "resolved"` path rule of its positions, else a check after the walk. */
+const portOf = (spec: RuleSpec): RuleDefinition<PortState> => {
+  const base = { id: spec.name, severity: "warn" as const, families: spec.families, create: () => ({ run: undefined }) }
+  const positions = spec.positions
+  if (positions === undefined) return defineRule<PortState>({ ...base, finalize: (ctx) => spec.check(treeRunOf(ctx)) })
+  const trees = positions.map((position) => chainTree(position.steps, positionVisit(position)))
+  return defineRule<PortState>({
+    ...base,
+    follow: "resolved",
+    paths: Object.fromEntries(spec.families.map((family) => [family, mergeTrees(trees)])),
+  })
+}
+
+/** Path trees merged by position (the visitors of the trees that end at one position run in order). */
+const mergeTrees = (trees: readonly PathTree<PortState>[]): PathTree<PortState> => {
+  const visits = trees.flatMap((tree) => (tree.visit === undefined ? [] : [tree.visit]))
+  const merged: Tree = {}
+  if (visits.length > 0)
+    merged.visit = (node, ctx) => {
+      for (const visit of visits) visit(node, ctx)
+    }
+  const keys = new Set(trees.flatMap((tree) => Object.keys(tree).filter(isChildKey)))
+  for (const key of keys) merged[key] = mergeTrees(trees.flatMap((tree) => tree[key] ?? []))
+  return merged
 }
 
 /**
@@ -77,6 +180,7 @@ export const documentRule = (spec: RuleSpec): NativeRule<undefined> => ({
   finalize: (_state, context) => {
     spec.check(runOf(context))
   },
+  tree: portOf(spec),
 })
 
 /** An implementation of the native profile (these rules have no vendor profile of their own). */
