@@ -6,6 +6,8 @@ fast-lint's command (built `dist`, commit `ebcd063`) against Spectral, the specl
 
 ## Summary
 
+**After performance steps S1–S3** (2026-12-05, section "Performance steps S1–S3"; cold processes, `--no-cache`, baseline `48f5e18` measured in the same session): `fast-lint:recommended` lints GitHub in 0.51 s (−16%) and the corpus in 2.51 s with one worker (−15%) and 0.97 s with `--workers auto` (−29%); with Spectral's rules 0.66 s against Spectral 6.17.1's 12.12 s (18×) and the corpus in 2.99 s against 36.19 s (12×; 1.04 s with `--workers auto`, 35×); with Redocly's rules 0.80 s against Redocly CLI 2.87.0's 1.00 s (`all`: 1.11 s against 1.43 s) and the corpus in 2.87 s against 4.30 s (`all`: 3.91 s against 5.43 s; with `--workers auto` 1.22 s and 1.92 s).
+
 **At the 1.0 integration** (2026-12-04, section "Presets and stage P"; cold processes, `--no-cache`): with Spectral's rules fast-lint lints the GitHub description in 0.63 s against Spectral 6.17.1's 11.40 s (18×) and the 81-document corpus in 2.80 s with one worker against 34.21 s (12×; 1.13 s with `--workers auto`); with Redocly's rules from the same `redocly.yaml` it lints GitHub in 0.78 s against Redocly CLI 2.87.0's 0.95 s (`all`: 1.08 s against 1.36 s) and the corpus in 2.96 s against 4.12 s (`all`: 3.77 s against 5.26 s). It starts in 92 ms (102 ms with the `fast-lint:recommended` default, 63 ms with warm caches) against Spectral's 267 ms and Redocly's 96 ms; on a small document fast-lint and Redocly CLI take the same 0.10 s. The table below is the cross-tool measurement of 2026-12-03/04 (commits `ebcd063`, `cd9a442`).
 
 Median wall time; CPU is user + system of the process (all threads). fast-lint runs with `--no-cache` (no compile cache, no result cache) unless a row says otherwise.
@@ -237,6 +239,45 @@ Results: fast-lint and Spectral 13,553 and 13,565 on the corpus (the three docum
 **Robustness** (`packages/fast-lint/test/robustness.test.ts`, `test-support/robustness.ts`): self-referencing schemas through every applicator (OpenAPI 2.0, 3.0, 3.1, AsyncAPI 2, 3), nesting of 300 to 5,000 levels, 200,000-item arrays, 5 MB strings, a 1 MB key, a regular expression V8 cannot compile, broken references, and five seeded mutations of every JSON corpus document, with all six presets: every lint resolves, no `rule-error`, each document under 15 s (30 s with `FAST_LINT_FULL=1`). Before stage P the generated documents gave 96 rejected lint runs of 576 (stack overflows in the parser, the bundler, the query walk, the validator, a spread `push`), three hangs (a 200,000-value `enum`, a 20,000-segment path, 20,000 paths under Redocly) and `rule-error` results. A document nested deeper than the stack allows now gets one `document-too-deep` error (Spectral exits with "Maximum call stack size exceeded" from about 1,500 levels).
 
 **Budgets in CI**: `pnpm bench:check` (`bench/budget.ts`, about 20 s after `pnpm build`): startup with no configuration, `-r spectral:oas` and `-r fast-lint:all`, and the warm per-round time of every preset on a fixed six-document sample, each in fresh processes, interleaved, median of 7; budgets in `bench/budget.json` (recorded here; `--update` re-records), scaled by a calibration workload on other machines; a case fails beyond +25% (`FAST_LINT_BUDGET_TOLERANCE`), and the no-configuration startup fails beyond 110% of `-r spectral:oas`'s.
+
+## Performance steps S1–S3 (2026-12-05)
+
+Three changes, integrated together, each keeping every output byte-identical: **S1** native rule dispatch without per-call allocation (D-136, D-137; `refLoops` with an explicit stack), **S2** worker processes instead of worker threads with a bytes-based `auto` (D-48 amended, D-138), **S3** native ports of the 32 Spectral and parser-js rules the native presets ran on the resolved tree (D-139), plus the integration's fix of the robustness case `huge-enum-shared` (D-141). Analysis and prototypes: `../fast-lint-perf-analysis/ANALYSIS.md`.
+
+Method: the baseline (`48f5e18`, `git archive` + `pnpm build`) and the final build, fresh processes under `/usr/bin/time -l`, `-f json -q --no-cache`, one warm-up run per case, then 5 rounds (startup: 10) with every case interleaved and the order reversed every round; medians, min–max within 1–3% of the median for every fast-lint case. Spectral 6.17.1 and Redocly CLI 2.87.0 (`REDOCLY_TELEMETRY=off`) in the same rounds. The machine had another session's jobs running intermittently (load average 3.8–5.1 on 15 cores during the runs; the budget check's calibration read 46 ms against 37 ms on a quiet machine), so absolute times are a few percent above a quiet machine's; before and after shared the same conditions. Reports: fast-lint's before and after identical byte for byte in every cell. CPU is user + system of all processes; memory below is the largest single process (`ru_maxrss`).
+
+| Preset | GitHub (11.6 MB) | Corpus, 81, `--workers 1` | Corpus, `--workers auto` |
+|---|---|---|---|
+| `fast-lint:recommended` | 605 → **509 ms** (−16%; CPU 1.05 → 0.89 s) | 2.97 → **2.51 s** (−15%; CPU 4.75 → 4.14 s) | 1.36 → **0.97 s** (−29%; CPU 10.66 → 9.95 s) |
+| `fast-lint:all` | 934 → **820 ms** (−12%; CPU 1.62 → 1.43 s) | 4.02 → **3.54 s** (−12%; CPU 6.57 → 5.97 s) | 1.92 → **1.58 s** (−18%; CPU 13.56 → 13.06 s) |
+| `spectral:oas` all | 659 → **662 ms** (0%) | 3.03 → **2.99 s** (−1%) | 1.21 → **1.04 s** (−14%; CPU 9.71 → 10.12 s) |
+| Redocly `recommended` | 841 → **795 ms** (−5%; CPU 1.55 → 1.40 s) | 2.99 → **2.87 s** (−4%) | 1.43 → **1.22 s** (−14%) |
+| Redocly `all` | 1,148 → **1,115 ms** (−3%) | 4.05 → **3.91 s** (−3%) | 2.17 → **1.92 s** (−12%) |
+| vacuum OWASP | 411 → **409 ms** (0%) | 1.88 → **1.83 s** (−3%) | 1.09 → **0.90 s** (−17%) |
+| Spectral 6.17.1 (`spectral:oas` all) | 12.12 s (CPU 14.94 s, 1,967 MB) | 36.19 s (CPU 43.81 s, 3,148 MB) | |
+| Redocly CLI 2.87.0 `recommended` | 0.999 s (CPU 1.47 s, 561 MB) | 4.30 s (CPU 5.77 s, 799 MB) | |
+| Redocly CLI 2.87.0 `all` | 1.432 s (CPU 2.08 s, 760 MB) | 5.43 s (CPU 7.20 s, 1,057 MB) | |
+
+| Startup (trivial document) | Before | After |
+|---|---|---|
+| no configuration (`fast-lint:recommended`), `--no-cache` | 112 ms | 110 ms |
+| `-r spectral:oas` all, `--no-cache` | 100 ms | 98 ms |
+| `-r fast-lint:all`, `--no-cache` | 113 ms | 111 ms |
+| no configuration, warm caches | 63 ms | 63 ms |
+| Spectral 6.17.1 / Redocly CLI 2.87.0 | 284 ms / 103 ms | |
+
+**Against the vendors** (after): with Spectral's rules 18× faster than Spectral on GitHub, 12× on the corpus in one worker (35× with `--workers auto`), 2.9× at startup; with Redocly's rules from the same `redocly.yaml` 1.26× (`recommended`) and 1.28× (`all`) faster than Redocly CLI on GitHub, 1.50× and 1.39× on the corpus in one worker (3.5× and 2.8× with `--workers auto`); Redocly CLI starts 7 ms faster than fast-lint without caches (103 against 110 ms), 40 ms slower than fast-lint with its default caches (63 ms).
+
+**Where each step shows.** S1 and S3 act on the native presets in one process: `fast-lint:recommended` −15 to −16% (no resolved tree for OpenAPI documents, D-139; less allocation per native rule call), `fast-lint:all` −12%, the Redocly presets −3 to −5% (they share the native dispatch); `spectral:oas` and vacuum's OWASP set run no S3 port and little native dispatch (0 to −3%). S2 acts on `--workers auto` for every preset: −12 to −18% on top (−29% for `fast-lint:recommended` with S1 and S3), at about the same CPU. The largest process of a pooled run is smaller (1,743 → 318 MB for `fast-lint:recommended`; each worker is its own process), the sum over the processes larger (`packages/fast-lint/README.md`, "Worker processes": 1.8 → 2.3 GB). One-worker runs peak higher (`fast-lint:recommended` 685 → 844 MB, `fast-lint:all` 1,398 → 1,718 MB) at less CPU: fewer allocations, so V8 grows the heap further between collections; the GitHub run of `fast-lint:recommended` peaks lower (311 → 280 MB).
+
+| Change | Evidence |
+|---|---|
+| S1: allocation-free native dispatch (engine `check` without a closure, `ModelSite` and `SiteState` classes, `firstOfKinds` instead of a per-rule `WeakSet`, `refLoops` with an explicit stack) | per warm corpus round −0.6 to −1.3 GB allocated (of about 4.6 GB); fresh-process runs −4 to −13% per preset at the step; the remaining deopt storm (about 105 deopts per trace) is in compat's `prepare` |
+| S2: worker processes, `auto` = min(⌊CPUs / 2⌋, ⌊bytes / 1 MiB⌋, inputs), early start without a result cache | corpus `--workers auto` −6 to −18% per preset at the step; 48 tiny documents 0.29 → 0.18 s (one thread); the protobuf chunk build stays on threads (D-138) |
+| S3: native ports of 32 resolved-tree rules | OpenAPI documents are no longer dereferenced under the native presets; the ablation ceiling was −10% |
+| Integration: `oasSchema` memoizable (D-141) | robustness `huge-enum-shared` (200,000-value `enum` referenced from 300 places) under Spectral's rules 12.2 → 1.0 s on the same machine load (31.7 s under the full suite's parallel load, budget 30 s); 99 MB of output identical |
+
+**Budgets** (`bench/budget.json`, re-recorded with `node bench/budget.ts --update --runs 9` on a quiet machine, load average below 1.5, calibration 37 ms as before): startup no configuration 56 → 55 ms, `-r spectral:oas` 59 → 57, `-r fast-lint:all` 69 → 68; warm round on the six-document sample `fast-lint:recommended` 72 → 64 ms, `fast-lint:all` 88 → 78, `spectral:oas` all 99 → 94, Redocly `recommended` 68 → 65, `all` 81 → 76, vacuum OWASP 39 → 36. The same sample interleaved with the baseline build in this session (load 3–4): `fast-lint:recommended` 82–83 → 68–70 ms, `fast-lint:all` 89–92 → 80–85, the others within noise.
 
 ## Failures and what was not measured
 
