@@ -17,7 +17,16 @@ export {
   type FindingInput,
 } from './finding.ts';
 export { CORE_RULES } from './messages.ts';
-export { createRuleRegistry, defineRule, type RuleDef, type RuleRegistry, type RuleSpec } from './registry.ts';
+export {
+  createRuleRegistry,
+  defineExternalRule,
+  defineRule,
+  isExternalRuleId,
+  type ExternalRuleSpec,
+  type RuleDef,
+  type RuleRegistry,
+  type RuleSpec,
+} from './registry.ts';
 export { mdEscape, mdFencedBlock, mdInlineCode, stripControls, untrustedText } from './sanitize.ts';
 export { REPORT_SCHEMA } from './schema.ts';
 export { ASPEC_VERSION, REPORT_SCHEMA_VERSION } from './version.ts';

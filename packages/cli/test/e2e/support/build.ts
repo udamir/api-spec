@@ -29,8 +29,16 @@ export function isBuildStale(): boolean {
   return Math.max(newestUnder(join(PACKAGE, 'src')), ...inputs) > built;
 }
 
-/** Builds the CLI when it is stale. */
+/**
+ * `@aspec/jv` and `@aspec/lint`, which the built CLI imports for `aspec lint` (their `dist`, as a user installs them),
+ * in dependency order. Both build in about a second, so they are always rebuilt rather than checked for staleness.
+ */
+const LINT_PACKAGES = [join(PACKAGE, '..', 'jv'), join(PACKAGE, '..', 'lint')];
+
+/** Builds `@aspec/jv` and `@aspec/lint`, then the CLI when it is stale. */
 export default function setup(): void {
+  for (const dir of LINT_PACKAGES)
+    execFileSync('pnpm', ['exec', 'vp', 'pack'], { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
   if (!isBuildStale()) return;
   execFileSync('pnpm', ['exec', 'vp', 'pack'], { cwd: PACKAGE, stdio: ['ignore', 'ignore', 'inherit'] });
 }

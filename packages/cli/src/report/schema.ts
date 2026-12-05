@@ -71,7 +71,8 @@ const context = {
 const finding = object(
   {
     id: str,
-    rule: { type: 'string', pattern: '^[A-Z]{2}-[0-9]{3}$' },
+    // aspec's rules (`RV-001`) and external rules of the tools aspec runs (`lint/operation-summary`)
+    rule: { type: 'string', pattern: '^(?:[A-Z]{2}-[0-9]{3}|[a-z][a-z0-9-]*/[^\\r\\n]+)$' },
     ruleVersion: count,
     level: { enum: ['E', 'N', 'W', 'I'] },
     category: str,

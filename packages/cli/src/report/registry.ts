@@ -7,7 +7,10 @@ import { codePointCompare, type ExitCondition } from '../util/index.ts';
 import type { Fixability, Level } from './types.ts';
 
 export interface RuleDef {
-  /** `XX-000`: two capital letters (the family), a dash, three digits */
+  /**
+   * `XX-000`: two capital letters (the family), a dash, three digits; or an external rule id `<namespace>/<id>` of a
+   * tool aspec runs (`lint/operation-summary`: a result code of `aspec lint`), whose family is the namespace
+   */
   readonly id: string;
   readonly family: string;
   readonly level: Level;
@@ -35,8 +38,42 @@ const RULE_ID = /^([A-Z]{2})-\d{3}$/;
 export function defineRule(spec: RuleSpec): RuleDef {
   const match = RULE_ID.exec(spec.id);
   if (match?.[1] === undefined) throw new Error(`invalid rule id: ${spec.id}`);
+  return defineRuleOf(spec, match[1]);
+}
+
+/** An external rule: a rule of a tool aspec runs, reported under the tool's namespace (`lint/<result code>`). */
+export interface ExternalRuleSpec {
+  /** Lower-case namespace, such as `lint` */
+  readonly namespace: string;
+  /** The tool's own rule id (`operation-summary`); any text without line breaks */
+  readonly code: string;
+  readonly level: Level;
+  readonly title: string;
+  readonly description: string;
+  readonly action: string;
+  /** Message templates by id, as for aspec's own rules */
+  readonly templates: Readonly<Record<string, string>>;
+}
+
+const NAMESPACE = /^[a-z][a-z0-9-]*$/;
+
+/** True for an external rule id (`lint/operation-summary`). */
+export function isExternalRuleId(id: string): boolean {
+  const slash = id.indexOf('/');
+  return slash > 0 && NAMESPACE.test(id.slice(0, slash)) && /^[^\r\n]+$/.test(id.slice(slash + 1));
+}
+
+/** An external rule's definition (`<namespace>/<code>`, family `<namespace>`); throws on a malformed id. */
+export function defineExternalRule(spec: ExternalRuleSpec): RuleDef {
+  const id = `${spec.namespace}/${spec.code}`;
+  if (!isExternalRuleId(id)) throw new Error(`invalid external rule id: ${id}`);
+  const { level, title, description, action, templates } = spec;
+  return defineRuleOf({ id, level, title, description, action, templates, fixability: 'manual' }, spec.namespace);
+}
+
+function defineRuleOf(spec: RuleSpec, family: string): RuleDef {
   if (Object.keys(spec.templates).length === 0) throw new Error(`rule ${spec.id} has no message templates`);
-  return { ...spec, family: match[1], version: spec.version ?? 1 };
+  return { ...spec, family, version: spec.version ?? 1 };
 }
 
 export interface RuleRegistry {

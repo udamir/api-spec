@@ -6,6 +6,9 @@ import { defineConfig } from 'vite-plus';
  * no `any`, no non-null assertions, no floating promises, 100 % coverage of `src/`.
  */
 export default defineConfig({
+  // `@aspec/lint` (a workspace package) from its sources under test, as the linter's own tests run it
+  resolve: { conditions: ['source'] },
+  ssr: { resolve: { conditions: ['source'], externalConditions: ['source'] } },
   fmt: {
     singleQuote: true,
     printWidth: 120,

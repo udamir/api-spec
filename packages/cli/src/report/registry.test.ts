@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { CORE_REGISTRY, CORE_RULES, createRuleRegistry, defineRule } from './index.ts';
+import {
+  CORE_REGISTRY,
+  CORE_RULES,
+  createRuleRegistry,
+  defineExternalRule,
+  defineRule,
+  isExternalRuleId,
+} from './index.ts';
 
 const spec = {
   id: 'XX-001',
@@ -22,6 +29,40 @@ describe('defineRule', () => {
   it('rejects malformed ids and empty template tables', () => {
     expect(() => defineRule({ ...spec, id: 'X-1' })).toThrow('invalid rule id');
     expect(() => defineRule({ ...spec, templates: {} })).toThrow('no message templates');
+  });
+});
+
+describe('defineExternalRule', () => {
+  const external = {
+    namespace: 'lint',
+    code: 'no-$ref-siblings',
+    level: 'W',
+    title: 't',
+    description: 'd',
+    action: 'a',
+    templates: { r: 'R.' },
+  } as const;
+
+  it('names a tool rule <namespace>/<code> in the namespace family', () => {
+    const rule = defineExternalRule(external);
+    expect(rule).toMatchObject({ id: 'lint/no-$ref-siblings', family: 'lint', version: 1, fixability: 'manual' });
+    expect(
+      createRuleRegistry([rule])
+        .select('lint')
+        .map((r) => r.id),
+    ).toEqual(['lint/no-$ref-siblings']);
+  });
+
+  it('rejects malformed ids and empty template tables', () => {
+    expect(() => defineExternalRule({ ...external, namespace: 'Lint' })).toThrow('invalid external rule id');
+    expect(() => defineExternalRule({ ...external, code: 'a\nb' })).toThrow('invalid external rule id');
+    expect(() => defineExternalRule({ ...external, code: '' })).toThrow('invalid external rule id');
+    expect(() => defineExternalRule({ ...external, templates: {} })).toThrow('no message templates');
+    expect([isExternalRuleId('lint/x'), isExternalRuleId('RV-001'), isExternalRuleId('/x')]).toEqual([
+      true,
+      false,
+      false,
+    ]);
   });
 });
 

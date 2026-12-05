@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { Command, CommanderError } from 'commander';
 import {
   ASPEC_VERSION,
+  CORE_REGISTRY,
   buildReport,
   countFindings,
   createFinding,
@@ -19,9 +20,9 @@ import {
   type RuleRegistry,
 } from '../report/index.ts';
 import { renderReport } from '../report/render/index.ts';
-import { pendingFindings, pendingTransactions, recoverTransactions, recoveryFindings } from '../txn/index.ts';
+import type * as Txn from '../txn/index.ts';
 import { AspecError, isAspecError, optional, sortCodePoint } from '../util/index.ts';
-import { SCHEMAS, cliRegistry, type SchemaCatalog } from './catalog.ts';
+import type { SchemaCatalog } from './catalog.ts';
 import type { CliContext, CommandBody, CommandEnv, CommandModule, CommandResult } from './context.ts';
 import { commandOf, discoverCommands } from './discover.ts';
 import type { CliIo } from './io.ts';
@@ -147,7 +148,8 @@ async function writeTarget(session: Session, result: CommandResult, target: Repo
 /** Writes the document and the report; returns the exit code (4 when a report file could not be written). */
 async function emit(session: Session, result: CommandResult, targets?: readonly ReportTarget[]): Promise<number> {
   if (result.document !== undefined) session.io.stdout(result.document);
-  const chosen = targets ?? (result.document === undefined ? [{ format: 'text' as const }] : []);
+  const chosen =
+    targets ?? (result.document === undefined && result.written !== true ? [{ format: 'text' as const }] : []);
   const written = await Promise.all(chosen.map((target) => writeTarget(session, result, target)));
   return written.every(Boolean) ? result.report.exit.code : Math.max(result.report.exit.code, 4);
 }
@@ -195,10 +197,28 @@ const AT_REPOSITORY_ROOT: ReadonlySet<string> = new Set([
   'migration status',
 ]);
 
+/**
+ * The transaction module, imported only by the commands that check or recover interrupted transactions: the others
+ * (`aspec lint`, which needs no tree) start without it.
+ */
+const txn = (): Promise<typeof Txn> => import('../txn/index.ts');
+
 /** RT-008 for transactions interrupted while writing, in a read-only command that reports them (it never recovers). */
 async function interruptedFindings(pending: Pending, root: string, recovering: boolean): Promise<readonly Finding[]> {
   if (recovering || !REPORTING.has(pending.command)) return [];
+  const { pendingFindings, pendingTransactions } = await txn();
   return pendingFindings(await pendingTransactions(root));
+}
+
+/** The transactions a recovering command rolled back or completed first, and their findings. */
+async function recover(
+  cwd: string,
+  recovering: boolean,
+): Promise<{ readonly recovered: readonly Txn.Recovered[]; readonly findings: readonly Finding[] }> {
+  if (!recovering) return { recovered: [], findings: [] };
+  const { recoverTransactions, recoveryFindings } = await txn();
+  const recovered = await recoverTransactions(cwd);
+  return { recovered, findings: recoveryFindings(recovered) };
 }
 
 async function runRecovered(session: Session, pending: Pending, env: CommandEnv): Promise<CommandResult> {
@@ -206,8 +226,7 @@ async function runRecovered(session: Session, pending: Pending, env: CommandEnv)
   const recovering = pending.writes || RECOVERING.has(pending.command);
   const interrupted = await interruptedFindings(pending, env.cwd, recovering);
   if (interrupted.length > 0) return { report: report(session, pending.command, interrupted) };
-  const recovered = recovering ? await recoverTransactions(env.cwd) : [];
-  const findings = recoveryFindings(recovered);
+  const { recovered, findings } = await recover(env.cwd, recovering);
   const stop = STOP_AFTER_ROLLBACK[pending.command];
   if (stop !== undefined && recovered.some((item) => item.action === 'rolled-back')) {
     const refusal = createFinding(session.rules.require(stop), { template: 'rolled-back' });
@@ -265,13 +284,29 @@ function parseFailure(session: Session, thrown: unknown): Promise<RunResult> | R
   return QUIET_EXITS.has(thrown.code) ? { exitCode: 0, report: undefined } : usageFailure(session, thrown);
 }
 
+/**
+ * Commands that report only core findings (usage, runtime) and rules of their own (`aspec lint`: `lint/<code>`): they
+ * start without the catalog, which loads the rule set of every module.
+ */
+const CORE_ONLY: ReadonlySet<string> = new Set(['lint']);
+
+/** The rules and schemas of a run: the catalog's (imported then), or the core rules alone for a core-only command. */
+async function catalogOf(
+  argv: readonly string[],
+  options: RunOptions,
+): Promise<{ readonly rules: RuleRegistry; readonly schemas: SchemaCatalog }> {
+  if (options.ruleSets === undefined && CORE_ONLY.has(commandOf(argv) ?? ''))
+    return { rules: CORE_REGISTRY, schemas: {} };
+  const { SCHEMAS, cliRegistry } = await import('./catalog.ts');
+  return { rules: cliRegistry(options.ruleSets), schemas: options.schemas ?? SCHEMAS };
+}
+
 /** Runs the CLI on `argv` (without `node` and the script) and returns the exit code and the report. */
 export async function run(argv: readonly string[], io: CliIo, options: RunOptions = {}): Promise<RunResult> {
   const session: Session = {
     argv,
     io,
-    rules: cliRegistry(options.ruleSets),
-    schemas: options.schemas ?? SCHEMAS,
+    ...(await catalogOf(argv, options)),
     clock: options.clock ?? (() => new Date()),
   };
   let pending: Pending | undefined;

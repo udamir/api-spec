@@ -30,6 +30,11 @@ export interface CommandResult {
    * Markdown); the JSON report stays the source of truth.
    */
   readonly formats?: Readonly<Partial<Record<ReportFormat, (report: Report) => string>>>;
+  /**
+   * The command wrote its own output (`aspec lint`: the linter's formats, Spectral's and Redocly's): the report is
+   * rendered only to the `--report` targets, never as the default text.
+   */
+  readonly written?: boolean;
 }
 
 export type CommandBody = (env: CommandEnv) => Promise<CommandResult>;
