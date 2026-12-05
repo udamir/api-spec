@@ -79,12 +79,15 @@ const NO_TREE: KindTree = {
 
 const programs = new WeakMap<readonly TreeRule[], Map<KindTree, Compiler>>()
 
-/** The program of a rule list for a kind tree (compiled once per process; states grow on first use). */
-export const programFor = (rules: readonly TreeRule[], tree: KindTree): Compiler => {
+/**
+ * The program of a rule list for a kind tree (compiled once per process; states grow on first use). `prune`: the walk
+ * skips the positions below which no target of the rules can be (a list is always compiled with the same choice).
+ */
+export const programFor = (rules: readonly TreeRule[], tree: KindTree, prune = false): Compiler => {
   let byTree = programs.get(rules)
   if (byTree === undefined) programs.set(rules, (byTree = new Map<KindTree, Compiler>()))
   let compiler = byTree.get(tree)
-  if (compiler === undefined) byTree.set(tree, (compiler = new Compiler(rules, tree)))
+  if (compiler === undefined) byTree.set(tree, (compiler = new Compiler(rules, tree, { prune })))
   return compiler
 }
 
@@ -228,7 +231,10 @@ export const hasDeep = (tree: PathTree | undefined): boolean => {
   return false
 }
 
-/** The state of the first rule after a run of `rules` on a document (a probe's collection), into a sink of its own. */
+/**
+ * The state of the first rule after a run of `rules` on a document (a probe's collection), into a sink of its own. The
+ * walk skips the positions below which the probe's kinds cannot be.
+ */
 const probeState = (rules: readonly TreeRule[], input: IndexInput & { readonly tree: KindTree }): unknown => {
   const run = new TreeRun(
     {
@@ -240,7 +246,7 @@ const probeState = (rules: readonly TreeRule[], input: IndexInput & { readonly t
       tagServices: input.tagServices,
       summaryFallback: input.summaryFallback,
     },
-    programFor(rules, input.tree),
+    programFor(rules, input.tree, true),
   )
   run.run()
   return run.contexts[0]?.state

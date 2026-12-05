@@ -1,7 +1,7 @@
-// What a kind tree can make the walk do (design chapter 16 §16.5.2), decided once per tree: whether any of its
-// positions follows `$ref`s (a walk of a tree that follows none, ProtoAPI and GraphAPI, without followed positions
-// reaches every object once, at its one path, so it needs no memo per (value, kind, scope)), and where no kind node can
-// be (the walk does not descend there).
+// What a kind tree can make the walk do (design chapter 16 §16.5.2), decided once per tree or program: whether any of
+// its positions follows `$ref`s (a walk of a tree that follows none, ProtoAPI and GraphAPI, without followed positions
+// reaches every object once, at its one path, so it needs no memo per (value, kind, scope)); where no kind node can be
+// (the walk does not descend there); and, for a program, the positions below which none of its targets can be.
 
 import type { KindNode, KindTree } from "@aspec/lint-kinds"
 
@@ -74,4 +74,67 @@ const anyKind = (root: KindNode): boolean => {
     stack.push(...positionsBelow(node))
   }
   return false
+}
+
+/** The kinds a program visits: those it targets by kind or by a label they can carry (the tree's kind list). */
+const liveKinds = (tree: KindTree, targets: ReadonlySet<string>): ReadonlySet<string> => {
+  const live = new Set<string>()
+  for (const [kind, labels] of tree.kinds)
+    if (targets.has(kind) || labels.some((label) => targets.has(label))) live.add(kind)
+  return live
+}
+
+/** A walk at the position can visit a live kind: its own, or the reference kind at a `$ref` it holds. */
+const visitsLive = (node: KindNode, live: ReadonlySet<string>, refKind: string): boolean => {
+  const kind = node.kind ?? ""
+  return kind !== "" && (live.has(kind) || (node.deref !== false && live.has(refKind)))
+}
+
+/** A position of a tree and the positions it is reached from. */
+interface Vertex {
+  readonly node: KindNode
+  readonly from: Vertex[]
+}
+
+/** Every position of a tree (picks of `select` aside), each with the positions it is reached from. */
+const positionGraph = (root: KindNode): readonly Vertex[] => {
+  const first: Vertex = { node: root, from: [] }
+  const vertices = new Map<KindNode, Vertex>([[root, first]])
+  const stack = [first]
+  for (let at = stack.pop(); at !== undefined; at = stack.pop())
+    for (const below of positionsBelow(at.node)) {
+      const known = vertices.get(below)
+      if (known !== undefined) known.from.push(at)
+      else {
+        const vertex: Vertex = { node: below, from: [at] }
+        vertices.set(below, vertex)
+        stack.push(vertex)
+      }
+    }
+  return [...vertices.values()]
+}
+
+/**
+ * The positions of a tree a program's walk can skip (probe walks): no kind node at or below them is of a kind the
+ * program visits. Visits are decided per kind (by the tree's kind list, which also has the kinds `select` can pick),
+ * so a skipped node's memo entry is of a kind no visit asks for; the one entry that can still matter, a `$ref` site's,
+ * blocks a second visit of the same `$ref` object in the same scope, which needs a target of another kind written in
+ * a skipped part of the tree before the site that reaches it. A value-picked position is never skipped (its picks are
+ * not known before the walk).
+ */
+export const deadPositions = (tree: KindTree, targets: ReadonlySet<string>): ReadonlySet<KindNode> => {
+  const live = liveKinds(tree, targets)
+  const refKind = `${tree.prefix}:Reference`
+  const graph = positionGraph(tree.root)
+  const needed = new Set<Vertex>()
+  for (const vertex of graph)
+    if (vertex.node.select !== undefined || visitsLive(vertex.node, live, refKind)) needed.add(vertex)
+  const stack = [...needed]
+  for (let vertex = stack.pop(); vertex !== undefined; vertex = stack.pop())
+    for (const above of vertex.from) {
+      if (needed.has(above)) continue
+      needed.add(above)
+      stack.push(above)
+    }
+  return new Set(graph.filter((vertex) => !needed.has(vertex)).map((vertex) => vertex.node))
 }

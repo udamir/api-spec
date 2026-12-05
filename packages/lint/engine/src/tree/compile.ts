@@ -7,7 +7,14 @@ import type { TreeRule } from "@aspec/lint-core"
 import { childPosition, type KindNode, type KindTree } from "@aspec/lint-kinds"
 import { childPositions, namedKeys, NO_POSITIONS, positionsKey, writtenPosition, type Position } from "./paths.ts"
 import { applies, isStable, kindTargets, targetNames, type Bound, type RuleRt } from "./rules.ts"
+import { deadPositions } from "./reach.ts"
 import { NO_BOUND, State, type StateHost } from "./state.ts"
+
+const NO_DEAD: ReadonlySet<KindNode> = new Set()
+
+/** The positions a program's walk skips: none unless it is pruned. */
+const deadOf = (tree: KindTree, prune: boolean, targets: ReadonlySet<string>): ReadonlySet<KindNode> =>
+  prune ? deadPositions(tree, targets) : NO_DEAD
 
 /** Kind ids per program are below this bound (a `once` set is a byte per kind id). */
 const MAX_KINDS = 1024
@@ -59,24 +66,41 @@ export class Compiler implements StateHost {
   readonly #kindIds = new Map<string, number>()
   readonly #states = new Map<KindNode | undefined, Map<string, State>>()
 
-  constructor(rules: readonly TreeRule[], tree: KindTree) {
+  /** Positions the walk skips (`prune`): none of the program's targets can be at or below them. */
+  readonly #dead: ReadonlySet<KindNode>
+
+  constructor(rules: readonly TreeRule[], tree: KindTree, options: { readonly prune?: boolean } = {}) {
     this.tree = tree
     const runs: RuleRt[] = []
     const roots: Position[] = []
-    for (const ir of rules) {
-      if (!applies(ir, tree.family, tree.version)) continue
-      const def = ir.rule
-      const once = def.once === false || def.kinds === undefined ? undefined : new Uint8Array(MAX_KINDS)
-      const rule: RuleRt = { ir, def, index: runs.length, targets: targetNames(def), once }
-      runs.push(rule)
-      this.#index(rule)
-      const paths = def.paths?.[tree.family]
-      const follow = def.follow === "resolved"
-      if (paths !== undefined) roots.push({ tree: paths, deep: false, rule, follow })
-      for (const root of ir.roots?.[tree.family] ?? []) roots.push({ tree: root, deep: false, rule, follow })
-    }
+    for (const ir of rules) if (applies(ir, tree.family, tree.version)) this.#addRule(ir, runs, roots)
     this.rules = runs
+    this.#dead = deadOf(tree, options.prune === true, this.#targets())
     this.root = this.state(tree.root, roots)
+  }
+
+  /** A rule of the program: its runtime record, its kind visitors indexed, its path trees as root positions. */
+  #addRule(ir: TreeRule, runs: RuleRt[], roots: Position[]): void {
+    const def = ir.rule
+    const family = this.tree.family
+    const once = def.once === false || def.kinds === undefined ? undefined : new Uint8Array(MAX_KINDS)
+    const rule: RuleRt = { ir, def, index: runs.length, targets: targetNames(def), once }
+    runs.push(rule)
+    this.#index(rule)
+    const paths = def.paths?.[family]
+    const follow = def.follow === "resolved"
+    if (paths !== undefined) roots.push({ tree: paths, deep: false, rule, follow })
+    for (const root of ir.roots?.[family] ?? []) roots.push({ tree: root, deep: false, rule, follow })
+  }
+
+  /** A pruned program's walk skips a dead position without path positions. */
+  #skips(struct: KindNode | undefined, positions: readonly Position[]): boolean {
+    return positions.length === 0 && struct !== undefined && this.#dead.has(struct)
+  }
+
+  /** Every kind or label some rule visits (kind, `ref` and `leave` visitors). */
+  #targets(): ReadonlySet<string> {
+    return new Set([...this.#visitors.keys(), ...this.#refs.keys(), ...this.#leaves.keys()])
   }
 
   #index(rule: RuleRt): void {
@@ -128,6 +152,7 @@ export class Compiler implements StateHost {
       host: this,
     })
     this.stateCount++
+    state.pruned = this.#skips(struct, positions)
     if (kind !== "") this.#registerOnce(state)
     if (kind !== "" && this.#leaves.size > 0)
       state.leaves = [kind, ...possibleLabels(state)].some((n) => this.#leaves.has(n))

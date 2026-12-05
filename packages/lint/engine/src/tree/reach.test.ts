@@ -1,8 +1,12 @@
 import { defineRule, getObject, isObject } from "@aspec/lint-core"
-import { graphapiKinds, type KindNode, type KindTree } from "@aspec/lint-kinds"
+import { graphapiKinds, kindsOf, type KindNode, type KindTree } from "@aspec/lint-kinds"
 import { describe, expect, it } from "vite-plus/test"
-import { protoFixture, runRules, treeOf, walkLines } from "../../test/tree.ts"
-import { followsReferences, inert, positionsBelow } from "./reach.ts"
+import { modelFixture, protoFixture, runRules, treeOf, walkLines } from "../../test/tree.ts"
+import { SCHEMA_POSITIONS } from "./examples.ts"
+import { deadPositions, followsReferences, inert, positionsBelow } from "./reach.ts"
+import { treeRule } from "./rules.ts"
+import { programFor, schemaPositions, TreeRun } from "./run.ts"
+import { Sink } from "../sink.ts"
 
 const treeWith = (root: KindNode): KindTree => ({
   id: "test@1",
@@ -88,5 +92,54 @@ describe("inert positions", () => {
     })
     runRules([every], doc, { tree: treeOf(protoFixture()) })
     expect(seen).toContain(field.items)
+  })
+})
+
+const fixtures: readonly (readonly [string, unknown, KindTree | undefined])[] = [
+  "oas2.yaml",
+  "oas30.yaml",
+  "oas31.yaml",
+  "oas32.yaml",
+  "asyncapi2.yaml",
+  "asyncapi3.yaml",
+].map((name): readonly [string, unknown, KindTree | undefined] => {
+  const data = modelFixture(name)
+  return [name, data, treeOf(data)]
+})
+
+describe("probe walks", () => {
+  it("skip the positions below which no target kind can be, with the same schema positions", () => {
+    const unpruned = [treeRule(SCHEMA_POSITIONS)]
+    for (const [name, data, tree] of fixtures) {
+      if (tree === undefined) throw new Error(`no tree for ${name}`)
+      const run = new TreeRun(
+        { rules: unpruned, tree, root: data, sink: new Sink(), sinkTree: "model-raw" },
+        programFor(unpruned, tree),
+      )
+      run.run()
+      const expected = run.contexts[0]?.state
+      const got = schemaPositions(data, tree)
+      expect(got.length, name).toBeGreaterThan(0)
+      expect(
+        got.map((p) => [p.path, p.value]),
+        name,
+      ).toEqual(
+        (Array.isArray(expected) ? expected : []).map((p: { path: unknown; value: unknown }) => [p.path, p.value]),
+      )
+    }
+  })
+
+  it("never skip a value-picked position, and skip the rest of a tree no visited kind can be in", () => {
+    const leaf: KindNode = { kind: "test:Leaf", deref: false }
+    const site: KindNode = { kind: "test:Site", "/x": leaf }
+    const picked: KindNode = { kind: "", "/p": { select: () => leaf }, "/q": { "/r": leaf }, "/s": site }
+    const tree = { ...treeWith(picked), kinds: kindsOf(picked, "test") }
+    const dead = deadPositions(tree, new Set(["test:Other"]))
+    expect(dead.has(picked)).toBe(false)
+    expect(dead.has(leaf)).toBe(true)
+    expect(dead.has(site)).toBe(true)
+    expect(deadPositions(tree, new Set(["test:Leaf"])).size).toBe(0)
+    // a `$ref` site is visited when the reference kind is
+    expect(deadPositions(tree, new Set(["test:Reference"])).has(site)).toBe(false)
   })
 })

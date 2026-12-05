@@ -103,7 +103,7 @@ export class Kernel {
     /* v8 ignore next -- the index is below the key count */
     const key: Segment = keys === null ? index : (keys[index] ?? "")
     const rules = level.uniform === undefined ? this.#compiler.resolve(level.rules, key) : level.uniform
-    if (rules === null) return
+    if (rules === null || rules.pruned) return
     const walker = this.#walker
     const container = level.container
     const value: unknown = Reflect.get(container, key)
@@ -159,7 +159,7 @@ export class Kernel {
     const array = Array.isArray(container)
     const uniform = this.#compiler.uniform(rules, array)
     level.uniform = uniform
-    if (uniform === null) {
+    if (uniform === null || uniform?.pruned === true) {
       // no child has a state (prune): the container's keys are not read
       level.keys = null
       level.length = 0

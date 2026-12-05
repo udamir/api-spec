@@ -77,6 +77,8 @@ export class State {
   readonly slotLabels: (readonly string[] | undefined)[] = []
   readonly slotVisitors: (readonly Bound[] | undefined)[] = []
   readonly slotLeaves: (readonly Bound[] | undefined)[] = []
+  /** The walk skips nodes of this state (set by the compiler of a pruned program). */
+  pruned = false
   /** Some rule has `leave` visitors for the position's kind or one of its labels (set by the compiler). */
   leaves = false
   #siteVisitors: readonly Bound[] | undefined = undefined
