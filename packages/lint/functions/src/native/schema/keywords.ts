@@ -11,7 +11,8 @@ import {
   type NativeRuleRequest,
 } from "./implementation.ts"
 import { quote } from "../messages.ts"
-import { siteRule, type Site, type SiteState } from "./sites.ts"
+import type { Checked, SiteState } from "./sites.ts"
+import { portedSiteRule } from "./tree-sites.ts"
 import { REDOCLY_DOCS, truthy } from "./values.ts"
 
 const SCHEMAS = ["oas:Schema", "asyncapi:Schema"] as const
@@ -23,7 +24,7 @@ const mismatch = (type: string, keyword: string, redocly: boolean): string =>
     ? `Schema type mismatch: '${type}' type should not contain '${keyword}' field.`
     : `${quote(keyword)} does not apply to a schema of type ${quote(type)}`
 
-const checkTypeMismatch = (site: Site, redocly: boolean): void => {
+const checkTypeMismatch = (site: Checked, redocly: boolean): void => {
   const type = site.value["type"]
   if (typeof type !== "string") return
   if (type !== "array" && truthy(site.value["items"])) site.report(["items"], mismatch(type, "items", redocly))
@@ -31,7 +32,7 @@ const checkTypeMismatch = (site: Site, redocly: boolean): void => {
     site.report(["properties"], mismatch(type, "properties", redocly))
 }
 
-const checkNullable = (site: Site, redocly: boolean): void => {
+const checkNullable = (site: Checked, redocly: boolean): void => {
   if ("nullable" in site.value && !("type" in site.value))
     site.report(
       ["nullable"],
@@ -46,7 +47,7 @@ const RANGES = [
   ["minimum", "exclusiveMinimum"],
 ] as const
 
-const checkRanges = (site: Site, redocly: boolean): void => {
+const checkRanges = (site: Checked, redocly: boolean): void => {
   for (const [bound, exclusive] of RANGES)
     if (typeof site.value[bound] === "number" && typeof site.value[exclusive] === "number")
       site.report(
@@ -61,7 +62,7 @@ const checkRanges = (site: Site, redocly: boolean): void => {
 interface KeywordRule {
   readonly name: string
   readonly docs: string
-  readonly check: (site: Site, redocly: boolean) => void
+  readonly check: (site: Checked, redocly: boolean) => void
   readonly xWebhooks: boolean
   readonly families: readonly FormatFamily[]
 }
@@ -71,7 +72,7 @@ const schemaRule = ({ name, docs, check, xWebhooks, families }: KeywordRule): Na
   families,
   create: (request: NativeRuleRequest): NativeRule<SiteState> => {
     noOptions(name, request.options)
-    return siteRule({
+    return portedSiteRule({
       name,
       kinds: SCHEMAS,
       families,

@@ -4,16 +4,17 @@
 
 import type { NativeRule } from "@aspec/lint-core"
 import { booleanOptions, type NativeRuleImplementation, PLAIN } from "./implementation.ts"
-import { siteRule, type Site, type SiteState } from "./sites.ts"
+import type { Checked, SiteState } from "./sites.ts"
+import { portedSiteRule } from "./tree-sites.ts"
 import { REDOCLY_DOCS, truthy } from "./values.ts"
 
 const NAME = "no-example-value-and-externalValue"
 
 const check = (vendor: boolean, requireOne: boolean) => {
   const has = vendor
-    ? (site: Site, key: string) => truthy(site.value[key])
-    : (site: Site, key: string) => key in site.value
-  return (site: Site): void => {
+    ? (site: Checked, key: string) => truthy(site.value[key])
+    : (site: Checked, key: string) => key in site.value
+  return (site: Checked): void => {
     const value = has(site, "value")
     const external = has(site, "externalValue")
     if (value && external)
@@ -35,7 +36,7 @@ export const noExampleValueAndExternalValue: NativeRuleImplementation = {
   families: ["openapi"],
   create: (request): NativeRule<SiteState> => {
     const { requireOne } = booleanOptions(NAME, request.options, { requireOne: false })
-    return siteRule({
+    return portedSiteRule({
       name: NAME,
       kinds: ["oas:Example"],
       families: ["openapi"],

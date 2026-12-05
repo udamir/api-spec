@@ -7,6 +7,7 @@ import { redoclyMinLength } from "./min-length-redocly.ts"
 import { requiredStringPropertyMissingMinLength, scalarPropertyMissingExample } from "./properties.ts"
 import { noRequiredSchemaPropertiesUndefined } from "./required.ts"
 import { schemaRules } from "./registry.ts"
+import { noIllogicalCompositionKeywords } from "./composition.ts"
 import { runRule } from "../../../test/native-c4c-support.ts"
 
 describe("typed-enum", () => {
@@ -90,10 +91,62 @@ describe("x-webhooks (Redocly's vendor facet)", () => {
     },
   )
 
+  it("checks an object written twice there, and in the components, once", () => {
+    const shared = { type: "string", enum: [1] }
+    const twice = oas30(
+      { S: shared },
+      {},
+      {
+        "x-webhooks": {
+          hook: {
+            post: {
+              requestBody: { content: { "a/b": { schema: shared } } },
+              responses: { "200": { description: "", content: { "a/b": { schema: shared } } } },
+            },
+          },
+        },
+      },
+    )
+    expect(run(typedEnum, twice, REDOCLY)).toEqual([
+      '/x-webhooks/hook/post/requestBody/content/a/b/schema/enum/0 All values of `enum` field must be of the same type as the `type` field: expected "string" but received "integer".',
+    ])
+  })
+
   it("is linted only with the facet", () => {
     expect(run(typedEnum, doc)).toEqual([])
     expect(run(typedEnum, doc, REDOCLY)).toEqual([
       '/x-webhooks/hook/post/requestBody/content/a/b/schema/enum/0 All values of `enum` field must be of the same type as the `type` field: expected "string" but received "integer".',
+    ])
+  })
+
+  it("checks compositions and required properties there (members named by their bundled `$ref`)", () => {
+    const hooks = oas30(
+      { S: { type: "string" } },
+      {},
+      {
+        "x-webhooks": {
+          hook: {
+            post: {
+              requestBody: {
+                content: {
+                  "a/b": {
+                    schema: {
+                      oneOf: [{ $ref: "#/components/schemas/S" }, { type: "string", required: ["x"] }],
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    )
+    const at = "/x-webhooks/hook/post/requestBody/content/a/b/schema"
+    expect(run(noIllogicalCompositionKeywords, hooks, REDOCLY)).toEqual([
+      `${at}/oneOf Schemas in \`oneOf\` must be mutually exclusive. Found overlapping schemas: \`#/components/schemas/S\` and schema at position 2. Both schemas accept \`string\`. (key)`,
+    ])
+    expect(run(noRequiredSchemaPropertiesUndefined, hooks, REDOCLY)).toEqual([
+      `${at}/oneOf/1/required/0 Required property 'x' is not defined.`,
     ])
   })
 

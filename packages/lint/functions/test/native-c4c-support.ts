@@ -1,7 +1,8 @@
 // Test support for the native rule ports (`src/native/schema`, `src/native/asyncapi`): runs an IR native rule over
 // the model of a document as the engine does (each node once per rule in crawl order, `create`, `check`,
 // `finalize`, the context's `root`, `nodes` and `writtenRef`) and lists the reports as `pointer message`, with
-// ` (key)` for a report on the key and ` <from pointer>` for a related `from` place.
+// ` (key)` for a report on the key and ` <from pointer>` for a related `from` place. A rule that carries its tree-rule
+// port (`NativeRule.tree`, stage T1) is also run on the tree engine, whose reports must be the same (in any order).
 
 import type {
   Format,
@@ -12,7 +13,9 @@ import type {
   NativeRule,
   WrittenReference,
 } from "@aspec/lint-core"
-import { buildModel, detectFormats } from "@aspec/lint-model"
+import { adaptNative, runTree, Sink } from "@aspec/lint-engine/tree"
+import { builtinTree } from "@aspec/lint-kinds"
+import { buildModel, detectFormats, treeKey } from "@aspec/lint-model"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../src/native/schema/implementation.ts"
 import { assertNativeStyle } from "./message-style.ts"
 
@@ -43,8 +46,49 @@ const extrasOf = (report: NativeReport): string => {
   return suggest + (report.documentationUrl === undefined ? "" : ` docs=${report.documentationUrl}`)
 }
 
+/** The reports of a rule's tree-rule port on a document, run by the tree engine, in the lines of `runRule`. */
+export const runTreeRule = (rule: NativeRule, data: unknown, options: RunOptions = {}): string[] => {
+  const formats = options.formats === undefined ? detectFormats(data) : detectFormats(data, options.formats)
+  const sink = new Sink()
+  runTree({
+    rules: [adaptNative(rule)],
+    tree: builtinTree(treeKey(formats)),
+    root: data,
+    sink,
+    sinkTree: "model-raw",
+    writtenRef: (path) => options.writtenRef?.(path)?.ref,
+  })
+  const lines = sink.results.map((result) => {
+    const extras = result.extras
+    const key = extras?.onKey === true ? " (key)" : ""
+    const from = extras?.from === undefined ? "" : ` <${pointer(extras.from.path)}>`
+    const suggest =
+      extras === undefined || extras.suggest.length === 0 ? "" : ` suggest=${extras.suggest.map(String).join("|")}`
+    const docs = extras?.documentationUrl === undefined ? "" : ` docs=${extras.documentationUrl}`
+    const more = options.extras === true ? suggest + docs : ""
+    return `${pointer(result.path)} ${result.message}${key}${from}${more}`
+  })
+  return [...new Set(lines)]
+}
+
+/** Throws when the port's reports are not the v1 rule's (as sets). */
+const sameOnTree = (rule: NativeRule, data: unknown, options: RunOptions, model: readonly string[]): void => {
+  const expected = [...new Set(model)].sort()
+  const got = runTreeRule(rule, data, options).sort()
+  if (expected.length !== got.length || expected.some((line, index) => line !== got[index]))
+    throw new Error(
+      `tree port of ${rule.name} differs:\nmodel ${JSON.stringify(expected)}\ntree  ${JSON.stringify(got)}`,
+    )
+}
+
 /** The reports of a rule on a document. */
 export const runRule = (rule: NativeRule, data: unknown, options: RunOptions = {}): string[] => {
+  const reports = runModelRule(rule, data, options)
+  if (rule.tree !== undefined) sameOnTree(rule, data, options, reports)
+  return reports
+}
+
+const runModelRule = (rule: NativeRule, data: unknown, options: RunOptions = {}): string[] => {
   const formats = options.formats === undefined ? detectFormats(data) : detectFormats(data, options.formats)
   const model = buildModel(data, formats)
   const reports: string[] = []

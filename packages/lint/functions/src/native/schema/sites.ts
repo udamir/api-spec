@@ -25,17 +25,19 @@ const OAS: Readonly<Record<string, SpecVersion>> = { "3.0": "oas3_0", "3.1": "oa
 export const dataOf = (context: NativeRuleContext): unknown => context.root ?? context.document.data
 
 /**
- * The spec version of the linted OpenAPI or AsyncAPI document, from its version member (the detected formats can be
- * only the major ones a ruleset lists, `OpenAPI 3.x`).
+ * The spec version of an OpenAPI or AsyncAPI document, from its version member (the detected formats can be only the
+ * major ones a ruleset lists, `OpenAPI 3.x`).
  */
-export const specVersionOf = (context: NativeRuleContext): SpecVersion => {
-  const data = dataOf(context)
+export const specVersionIn = (data: unknown): SpecVersion => {
   const asyncapi = getProp(data, "asyncapi")
   if (asyncapi !== undefined) return typeof asyncapi === "string" && asyncapi.startsWith("3") ? "async3" : "async2"
   const openapi = getProp(data, "openapi")
   if (typeof openapi !== "string") return "oas2"
   return OAS[openapi.slice(0, 3)] ?? "oas3_2"
 }
+
+/** The spec version of the linted document. */
+export const specVersionOf = (context: NativeRuleContext): SpecVersion => specVersionIn(dataOf(context))
 
 /** The document node above a node (paths of reports at absolute places start there). */
 export const rootOf = (node: ModelNode): ModelNode => {
@@ -49,15 +51,52 @@ export interface SiteReport {
   readonly onKey?: boolean
 }
 
-/** A node a rule checks, with reports relative to it (the node's own path, or its `x-webhooks` path). */
-export interface Site {
-  readonly node: ModelNode
+/** A kind node above a checked one, through `$ref` sites: a model node, or a parent view of the tree engine. */
+export interface Above {
+  readonly kind: string
+  readonly value: unknown
+  parent(): Above | undefined
+}
+
+/** The `$ref`s written at the items of an array of the checked node, by index (undefined: not known). */
+export type WrittenRefs = (index: number) => string | undefined
+
+/**
+ * What the checks of a ported rule read and report through, on either engine: the model's site (`ModelSite`, the v1
+ * `check`), the tree engine's view of the visited node (`tree-sites.ts`), or a node under OpenAPI 3.0 `x-webhooks`.
+ */
+export interface Checked {
   readonly value: JsonObject
   readonly version: SpecVersion
+  /** The data the document's nodes are written in (the bundle). */
+  readonly root: unknown
   /** The document path of the node (for related places and messages). */
   readonly path: JsonPath
+  /** The nearest kind node above the checked one, through `$ref` sites. */
+  parent(): Above | undefined
   report(path: JsonPath, message: string, extras?: SiteReport): void
+  /**
+   * Runs `work` with the `$ref`s written at the items of the node's `keyword` array: right away on the model; after
+   * the walk on the tree engine (the items' `$ref` sites are visited after the node), with a site that reports at
+   * absolute paths.
+   */
+  withRefs(keyword: string, work: (site: Checked, written: WrittenRefs) => void): void
 }
+
+/** A node a rule checks, with reports relative to it (the node's own path, or its `x-webhooks` path). */
+export interface Site extends Checked {
+  readonly node: ModelNode
+}
+
+const reportExtras = (extras: SiteReport | undefined): SiteReport => (extras?.onKey === true ? { onKey: true } : {})
+
+/** `withRefs` of a model site: the written `$ref`s from the engine's `writtenRef`, right away. */
+const modelRefs = (
+  site: Site,
+  context: NativeRuleContext,
+  keyword: string,
+  work: (site: Checked, written: WrittenRefs) => void,
+): void => work(site, (index) => context.writtenRef?.([...site.path, keyword, index])?.ref)
 
 /** A model node as a site (one instance per checked node; `report` on the prototype, the path read when needed). */
 class ModelSite implements Site {
@@ -77,8 +116,20 @@ class ModelSite implements Site {
     return this.node.path
   }
 
+  get root(): unknown {
+    return dataOf(this.context)
+  }
+
+  parent(): Above | undefined {
+    return this.node.parent()
+  }
+
   report(path: JsonPath, message: string, extras?: SiteReport): void {
-    this.context.report({ message, path, ...(extras?.onKey === true ? { onKey: true } : {}) })
+    this.context.report({ message, path, ...reportExtras(extras) })
+  }
+
+  withRefs(keyword: string, work: (site: Checked, written: WrittenRefs) => void): void {
+    modelRefs(this, this.context, keyword, work)
   }
 }
 
@@ -104,37 +155,47 @@ const shimModel = (data: Readonly<Record<string, unknown>>, hooks: unknown): Mod
   return model
 }
 
+/** A node of `kinds` written under OpenAPI 3.0 `x-webhooks`, with its document path. */
+export interface XWebhookNode {
+  readonly node: ModelNode
+  readonly value: JsonObject
+  readonly path: JsonPath
+}
+
 /** The nodes of `kinds` written under OpenAPI 3.0 `x-webhooks` (Redocly's walk types them as webhooks). */
+export const xWebhookNodes = (data: unknown, kinds: ReadonlySet<string>, version: SpecVersion): XWebhookNode[] => {
+  const hooks = getProp(data, "x-webhooks")
+  if (version !== "oas3_0" || !isObject(hooks) || !isObject(data)) return []
+  const nodes: XWebhookNode[] = []
+  for (const node of nodesOfKinds(shimModel(data, hooks), kinds)) {
+    if (node.path[0] !== "webhooks" || !isPlainObject(node.value)) continue
+    nodes.push({ node, value: node.value, path: ["x-webhooks", ...node.path.slice(1)] })
+  }
+  return nodes
+}
+
+/** The nodes of `kinds` written under OpenAPI 3.0 `x-webhooks` as sites reporting at their document paths. */
 export const xWebhookSites = (
   root: ModelNode,
   context: NativeRuleContext,
   kinds: ReadonlySet<string>,
   version: SpecVersion,
-): Site[] => {
-  const data = dataOf(context)
-  const hooks = getProp(data, "x-webhooks")
-  if (version !== "oas3_0" || !isObject(hooks) || !isObject(data)) return []
-  const sites: Site[] = []
-  for (const node of nodesOfKinds(shimModel(data, hooks), kinds)) {
-    if (node.path[0] !== "webhooks" || !isPlainObject(node.value)) continue
-    const path = ["x-webhooks", ...node.path.slice(1)]
-    sites.push({
+): Site[] =>
+  xWebhookNodes(dataOf(context), kinds, version).map(({ node, value, path }): Site => {
+    const site: Site = {
       node,
-      value: node.value,
+      value,
       version,
       path,
+      root: dataOf(context),
+      parent: () => node.parent(),
       report: (below, message, extras) => {
-        context.report({
-          message,
-          at: root,
-          path: [...path, ...below],
-          ...(extras?.onKey === true ? { onKey: true } : {}),
-        })
+        context.report({ message, at: root, path: [...path, ...below], ...reportExtras(extras) })
       },
-    })
-  }
-  return sites
-}
+      withRefs: (keyword, work) => modelRefs(site, context, keyword, work),
+    }
+    return site
+  })
 
 /** Run state of a site rule (one per rule and document). */
 export class SiteState {

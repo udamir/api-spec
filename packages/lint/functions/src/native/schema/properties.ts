@@ -2,7 +2,7 @@
 // `scalar-property-missing-example` (Redocly CLI 2.87.0, MIT). A property written as a `$ref` is checked through
 // its target, reported at the property's key. The Redocly profile of the first is `min-length-redocly.ts`.
 
-import { isPlainObject, type JsonObject, type NativeRule, type NativeRuleContext } from "@aspec/lint-core"
+import { isPlainObject, type JsonObject, type NativeRule } from "@aspec/lint-core"
 import {
   hasVendorFacet,
   noOptions,
@@ -12,7 +12,8 @@ import {
 } from "./implementation.ts"
 import { resolveRef } from "./resolve.ts"
 import { redoclyMinLength } from "./min-length-redocly.ts"
-import { dataOf, siteRule, type Site, type SiteState } from "./sites.ts"
+import type { Checked, SiteState } from "./sites.ts"
+import { portedSiteRule } from "./tree-sites.ts"
 import { REDOCLY_DOCS, truthy } from "./values.ts"
 import { quote } from "../messages.ts"
 
@@ -24,18 +25,18 @@ interface Property {
   readonly schema: unknown
 }
 
-const propertiesOf = (site: Site, context: NativeRuleContext): Property[] => {
+const propertiesOf = (site: Checked): Property[] => {
   const properties = site.value["properties"]
   if (!isPlainObject(properties)) return []
-  const root = dataOf(context)
+  const root = site.root
   return Object.entries(properties).map(([name, value]) => ({ name, schema: resolveRef(root, value).value }))
 }
 
-const checkMinLength = (site: Site, context: NativeRuleContext): void => {
+const checkMinLength = (site: Checked): void => {
   const required = site.value["required"]
   if (!Array.isArray(required)) return
   const names = new Set<unknown>(required)
-  for (const { name, schema } of propertiesOf(site, context)) {
+  for (const { name, schema } of propertiesOf(site)) {
     if (!names.has(name) || !isPlainObject(schema) || schema["type"] !== "string") continue
     if (!truthy(schema["minLength"]))
       site.report(["properties", name], `Required string property ${quote(name)} has no "minLength"`, { onKey: true })
@@ -59,9 +60,9 @@ const exampleMessage = (name: string, plural: boolean, redocly: boolean): string
   return `Scalar property ${quote(name)} has ${plural ? 'neither "example" nor "examples"' : 'no "example"'}`
 }
 
-const checkExamples = (site: Site, context: NativeRuleContext, redocly: boolean): void => {
+const checkExamples = (site: Checked, redocly: boolean): void => {
   const plural = site.version === "oas3_1" || site.version === "oas3_2"
-  for (const property of propertiesOf(site, context)) {
+  for (const property of propertiesOf(site)) {
     const schema = property.schema
     if (!isPlainObject(schema) || !isScalar(schema)) continue
     if (schema["example"] === undefined && schema["examples"] === undefined)
@@ -72,7 +73,7 @@ const checkExamples = (site: Site, context: NativeRuleContext, redocly: boolean)
 interface PropertyRule {
   readonly name: string
   readonly docs: string
-  readonly check: (site: Site, context: NativeRuleContext, redocly: boolean) => void
+  readonly check: (site: Checked, redocly: boolean) => void
 }
 
 const propertyRule = ({ name, docs, check }: PropertyRule): NativeRuleImplementation => ({
@@ -80,13 +81,13 @@ const propertyRule = ({ name, docs, check }: PropertyRule): NativeRuleImplementa
   families: FAMILIES,
   create: (request): NativeRule<SiteState> => {
     noOptions(name, request.options)
-    return siteRule({
+    return portedSiteRule({
       name,
       kinds: ["oas:Schema"],
       families: FAMILIES,
       documentationUrl: `${REDOCLY_DOCS}/oas/${docs}`,
       xWebhooks: hasVendorFacet(request, "x-webhooks"),
-      check: (site, context) => check(site, context, request.profile === "redocly"),
+      check: (site) => check(site, request.profile === "redocly"),
     })
   },
 })

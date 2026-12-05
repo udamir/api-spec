@@ -2,16 +2,11 @@
 // the design 13 PoC): every name in `required` is a property of the schema, of its `allOf` branches, of every
 // `anyOf`/`oneOf` branch, or of the composition root the schema is a branch of.
 
-import {
-  isPlainObject,
-  type JsonObject,
-  type ModelNode,
-  type NativeRule,
-  type NativeRuleContext,
-} from "@aspec/lint-core"
+import { isPlainObject, type JsonObject, type NativeRule } from "@aspec/lint-core"
 import { hasVendorFacet, noOptions, type NativeRuleImplementation, PLAIN } from "./implementation.ts"
 import { isComposedRef, isRef, resolveRef } from "./resolve.ts"
-import { dataOf, siteRule, type Site, type SiteState } from "./sites.ts"
+import type { Above, Checked, SiteState } from "./sites.ts"
+import { portedSiteRule } from "./tree-sites.ts"
 import { REDOCLY_DOCS } from "./values.ts"
 import { notDefined } from "../messages.ts"
 
@@ -54,9 +49,9 @@ export const hasProperty = (
 }
 
 /** The schema ancestors of a node, nearest first, through reference nodes (Redocly's stack of entered schemas). */
-const schemaParents = (node: ModelNode): ModelNode[] => {
-  const parents: ModelNode[] = []
-  for (let current = node.parent(); current !== undefined; current = current.parent()) {
+const schemaParents = (site: Checked): Above[] => {
+  const parents: Above[] = []
+  for (let current = site.parent(); current !== undefined; current = current.parent()) {
     if (current.kind.endsWith(":Schema")) parents.push(current)
     else if (!current.kind.endsWith(":Reference")) break
   }
@@ -73,10 +68,10 @@ const isCompositionChild = (root: unknown, parent: unknown, child: unknown): boo
   })
 
 /** Redocly's `findCompositionRoot`: the outermost schema of the chain of compositions the schema is a branch of. */
-const compositionRoot = (root: unknown, node: ModelNode): unknown => {
+const compositionRoot = (root: unknown, site: Checked): unknown => {
   let found: unknown
-  let child: unknown = node.value
-  for (const parent of schemaParents(node)) {
+  let child: unknown = site.value
+  for (const parent of schemaParents(site)) {
     if (!isCompositionChild(root, parent.value, child)) break
     found = parent.value
     child = parent.value
@@ -84,12 +79,12 @@ const compositionRoot = (root: unknown, node: ModelNode): unknown => {
   return found
 }
 
-const checkRequired = (site: Site, context: NativeRuleContext, redocly: boolean): void => {
+const checkRequired = (site: Checked, redocly: boolean): void => {
   const required = site.value["required"]
   if (!nonEmpty(required)) return
-  const root = dataOf(context)
+  const root = site.root
   // a composed reference is validated on its own (Redocly's `ref` visitor), without a composition root
-  const outer = isComposedRef(site.value) ? undefined : compositionRoot(root, site.node)
+  const outer = isComposedRef(site.value) ? undefined : compositionRoot(root, site)
   required.forEach((name, index) => {
     const text = String(name)
     if (hasProperty(root, site.value, text) || (outer !== undefined && hasProperty(root, outer, text))) return
@@ -105,13 +100,13 @@ export const noRequiredSchemaPropertiesUndefined: NativeRuleImplementation = {
   families: FAMILIES,
   create: (request): NativeRule<SiteState> => {
     noOptions("no-required-schema-properties-undefined", request.options)
-    return siteRule({
+    return portedSiteRule({
       name: "no-required-schema-properties-undefined",
       kinds: ["oas:Schema", "asyncapi:Schema"],
       families: FAMILIES,
       documentationUrl: `${REDOCLY_DOCS}/common/no-required-schema-properties-undefined`,
       xWebhooks: hasVendorFacet(request, "x-webhooks"),
-      check: (site, context) => checkRequired(site, context, request.profile === "redocly"),
+      check: (site) => checkRequired(site, request.profile === "redocly"),
     })
   },
 }

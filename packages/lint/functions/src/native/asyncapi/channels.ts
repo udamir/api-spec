@@ -2,19 +2,25 @@
 // `asyncapi-3-channel-no-trailing-slash`; Redocly's `no-channel-trailing-slash`) and `channels-kebab-case` (Redocly's,
 // Redocly CLI 2.87.0, MIT). An address is a 2.x key of the root `channels` or a 3.x channel's `address`. The Redocly
 // profile visits every Channel as Redocly's walk does: 2.x component channel keys too, at the place a `$ref` resolves
-// to, reported on the key.
+// to, reported on the key. The tree-rule port reads 2.x addresses at the document root (a path position) and checks
+// each 3.x Channel object once (`once`).
 
 import {
+  defineRule,
   getProp,
   isPlainObject,
   type JsonPath,
   type ModelNode,
   type NativeRule,
   type NativeRuleContext,
+  type NodeView,
+  type RuleContext,
+  type RuleDefinition,
 } from "@aspec/lint-core"
 import { nativeRule, noOptions, type NativeRuleImplementation, PLAIN } from "../schema/implementation.ts"
 import { resolveRef } from "../schema/resolve.ts"
-import { dataOf, specVersionOf } from "../schema/sites.ts"
+import { dataOf, specVersionIn, specVersionOf } from "../schema/sites.ts"
+import { documentOf } from "../schema/tree-sites.ts"
 import { REDOCLY_DOCS } from "../schema/values.ts"
 import { notCase, quote } from "../messages.ts"
 
@@ -78,6 +84,36 @@ const reportAll = (
   }
 }
 
+/** The port's reports: below the visited node (the document root or a 3.x Channel), as `reportAll`'s. */
+const reportTree = (ctx: RuleContext, list: readonly Address[], say: (address: string) => string | undefined): void => {
+  for (const item of list) {
+    const message = say(item.address)
+    if (message === undefined) continue
+    if (item.member !== undefined) ctx.report({ message, path: [item.member] })
+    else ctx.report({ message, path: item.path, onKey: true })
+  }
+}
+
+/** The tree-rule port: 2.x addresses at the root, each 3.x Channel object once. */
+const channelTree = (name: string, vendor: boolean, say: (address: string) => string | undefined): RuleDefinition =>
+  defineRule({
+    id: name,
+    severity: "warn",
+    paths: {
+      asyncapi: {
+        visit: (node: NodeView, ctx: RuleContext) => {
+          if (specVersionIn(node.value) !== "async3") reportTree(ctx, addresses2(node.value, vendor), say)
+        },
+      },
+    },
+    kinds: ["asyncapi:Channel"],
+    once: true,
+    visit: (node: NodeView, ctx: RuleContext) => {
+      if (specVersionIn(documentOf(node)) === "async3" && isPlainObject(node.value))
+        reportTree(ctx, address3(node.value, [], vendor), say)
+    },
+  })
+
 const channelRule = ({ name, docs, check }: ChannelRule): NativeRuleImplementation => ({
   ...PLAIN,
   families: FAMILIES,
@@ -85,7 +121,8 @@ const channelRule = ({ name, docs, check }: ChannelRule): NativeRuleImplementati
     noOptions(name, request.options)
     const vendor = request.profile === "redocly"
     const say = (address: string): string | undefined => check(address, vendor)
-    return nativeRule<WeakSet<object>>({
+    const tree = channelTree(name, vendor, say)
+    const rule = nativeRule<WeakSet<object>>({
       name,
       on: ["asyncapi:Document", "asyncapi:Channel"],
       families: FAMILIES,
@@ -99,6 +136,7 @@ const channelRule = ({ name, docs, check }: ChannelRule): NativeRuleImplementati
         reportAll(context, address3(node.value, [], vendor), say, undefined)
       },
     })
+    return { ...rule, tree }
   },
 })
 

@@ -3,12 +3,13 @@
 // nullable `oneOf` with a nullable member, and `oneOf` members that can match the same value. Native behaviour is
 // Redocly's; the Redocly profile adds its `x-webhooks` vendor facet.
 
-import { getProp, isPlainObject, type JsonObject, type NativeRule, type NativeRuleContext } from "@aspec/lint-core"
+import { getProp, isPlainObject, type JsonObject, type NativeRule } from "@aspec/lint-core"
 import { equal } from "@aspec/jv"
 import { allowsNull, overlapReason, type Overlap } from "./composition-overlap.ts"
 import { hasVendorFacet, noOptions, PLAIN, type NativeRuleImplementation } from "./implementation.ts"
 import { isRef, resolveRef } from "./resolve.ts"
-import { dataOf, siteRule, type Site, type SiteState } from "./sites.ts"
+import type { Checked, SiteState, WrittenRefs } from "./sites.ts"
+import { portedSiteRule } from "./tree-sites.ts"
 import { REDOCLY_DOCS } from "./values.ts"
 import { quote } from "../messages.ts"
 
@@ -17,8 +18,7 @@ type Keyword = "allOf" | "anyOf" | "oneOf"
 interface Composition {
   /** Redocly's wording (else fast-lint's, `docs/rule-messages.md`). */
   readonly redocly: boolean
-  readonly site: Site
-  readonly context: NativeRuleContext
+  readonly site: Checked
   readonly keyword: Keyword
   readonly members: readonly unknown[]
   readonly root: unknown
@@ -86,32 +86,45 @@ const inline = (composition: Composition): void =>
   })
 
 /** A member as the message names it: its `$ref` as written, its title, or its position. */
-const describe = (composition: Composition, index: number): string => {
+const describe = (composition: Composition, index: number, written: WrittenRefs): string => {
   const member = composition.members[index]
-  const written = composition.context.writtenRef?.([...composition.site.path, composition.keyword, index])
   const name = (text: string): string => (composition.redocly ? `\`${text}\`` : `schema ${quote(text)}`)
-  if (isRef(member)) return name(written?.ref ?? String(member["$ref"]))
+  if (isRef(member)) return name(written(index) ?? String(member["$ref"]))
   const title = getProp(member, "title")
   return typeof title === "string" && title !== "" ? name(title) : `schema at position ${index + 1}`
 }
 
-const ambiguous = (composition: Composition, overlap: Overlap): void => {
-  const { site, members, root } = composition
+/** The pairs of `oneOf` members that can match the same value, with the reason. */
+const overlaps = (composition: Composition, overlap: Overlap): [number, number, string][] => {
+  const { members, root } = composition
   const schemas = members.map((member) => resolved(root, member))
+  const found: [number, number, string][] = []
   for (let left = 0; left < schemas.length - 1; left++) {
     for (let right = left + 1; right < schemas.length; right++) {
       const a = schemas[left]
       const b = schemas[right]
       if (a === undefined || b === undefined || equal(members[left], members[right])) continue
       const reason = overlapReason(a, b, overlap)
-      if (reason !== null)
-        site.report(
-          ["oneOf"],
-          wordsOf(composition).overlap(describe(composition, left), describe(composition, right), reason),
-          { onKey: true },
-        )
+      if (reason !== null) found.push([left, right, reason])
     }
   }
+  return found
+}
+
+/** Overlapping members are named by their `$ref` as written, which the site knows after visiting them. */
+const ambiguous = (composition: Composition, overlap: Overlap): void => {
+  const found = overlaps(composition, overlap)
+  if (found.length === 0) return
+  composition.site.withRefs("oneOf", (site, written) => {
+    for (const [left, right, reason] of found) {
+      const words = wordsOf(composition).overlap(
+        describe(composition, left, written),
+        describe(composition, right, written),
+        reason,
+      )
+      site.report(["oneOf"], words, { onKey: true })
+    }
+  })
 }
 
 const checkAllOf = (composition: Composition): void => {
@@ -144,12 +157,12 @@ const checkAlternatives = (composition: Composition): void => {
   })
 }
 
-const check = (site: Site, context: NativeRuleContext, redocly: boolean): void => {
-  const root = dataOf(context)
+const check = (site: Checked, redocly: boolean): void => {
+  const root = site.root
   for (const keyword of ["allOf", "anyOf", "oneOf"] as const) {
     const members = site.value[keyword]
     if (!Array.isArray(members)) continue
-    const composition: Composition = { redocly, site, context, keyword, members, root }
+    const composition: Composition = { redocly, site, keyword, members, root }
     if (keyword === "allOf") checkAllOf(composition)
     else checkAlternatives(composition)
   }
@@ -160,13 +173,14 @@ export const noIllogicalCompositionKeywords: NativeRuleImplementation = {
   families: ["openapi"],
   create: (request): NativeRule<SiteState> => {
     noOptions("no-illogical-composition-keywords", request.options)
-    return siteRule({
+    return portedSiteRule({
       name: "no-illogical-composition-keywords",
       kinds: ["oas:Schema"],
       families: ["openapi"],
       documentationUrl: `${REDOCLY_DOCS}/oas/no-illogical-composition-keywords`,
       xWebhooks: hasVendorFacet(request, "x-webhooks"),
-      check: (site, context) => check(site, context, request.profile === "redocly"),
+      refs: true,
+      check: (site) => check(site, request.profile === "redocly"),
     })
   },
 }

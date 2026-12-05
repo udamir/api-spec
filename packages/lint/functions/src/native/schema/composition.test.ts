@@ -50,6 +50,10 @@ const message = (left: string, right: string, reason: string) =>
 const writtenS = (path: readonly unknown[]) =>
   path.join("/") === "components/schemas/O/oneOf/0" ? { source: "a.yaml", path: [], ref: "./s.yaml" } : undefined
 
+/** A list written once (a YAML alias): its first `$ref` is written the same wherever the list is used. */
+const writtenFirst = (path: readonly unknown[]) =>
+  path.slice(-2).join("/") === "oneOf/0" ? { source: "a.yaml", path: [], ref: "./s.yaml" } : undefined
+
 describe("no-illogical-composition-keywords (Redocly's wording): oneOf members that overlap", () => {
   it("nullable parent and member", () => {
     expect(overlap([{ type: "string", nullable: true }, { type: "integer" }], { nullable: true })).toEqual([
@@ -164,6 +168,15 @@ describe("no-illogical-composition-keywords (Redocly's wording): oneOf members t
       `${at("O")}/oneOf/1 Schema in \`oneOf\` duplicates the schema at position 1.`,
     ])
     expect(overlap([{ "x-a": 1 }, { enum: "ab" }])).toEqual([])
+  })
+
+  it("names the references of a list two schemas share as written", () => {
+    const members = [ref("S"), { type: "string" }]
+    const doc = oas30({ S: { type: "string" }, O: { oneOf: members }, P: { oneOf: members } })
+    expect(run(rule, doc, REDOCLY, { writtenRef: writtenFirst })).toEqual([
+      message("`./s.yaml`", "schema at position 2", "Both schemas accept `string`."),
+      `${at("P")}/oneOf Schemas in \`oneOf\` must be mutually exclusive. Found overlapping schemas: \`./s.yaml\` and schema at position 2. Both schemas accept \`string\`. (key)`,
+    ])
   })
 
   it("names a reference as written", () => {

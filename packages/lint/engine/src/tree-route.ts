@@ -4,7 +4,7 @@
 // The document's kind tree is the one the model would crawl (same tree key); the model itself is built only if a rule
 // reads its index (`NativeRuleContext.nodes`).
 
-import type { Format, NativeRule } from "@aspec/lint-core"
+import type { Format, JsonPath, NativeRule } from "@aspec/lint-core"
 import { builtinTree } from "@aspec/lint-kinds"
 import { buildModel, treeKey, type Model } from "@aspec/lint-model"
 import type { NativeEnv } from "./native.ts"
@@ -36,6 +36,8 @@ export const runNativeOnTree = (rules: readonly NativeRule[], env: TreeRouteEnv)
     tagServices: modelOptions.tagServices === true,
     summaryFallback: modelOptions.summaryFallback === true,
     ...(env.sourceDocuments === undefined ? {} : { sourceDocuments: env.sourceDocuments }),
+    // `node.ref().written` of tree rules: the `$ref` as written in its file (only in the walk of the bundle)
+    ...(env.tree === "model-raw" ? { writtenRef: (path: JsonPath) => bundle.writtenRef(path)?.ref } : {}),
     v1: host,
   })
 }

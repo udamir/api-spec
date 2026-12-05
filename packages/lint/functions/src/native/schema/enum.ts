@@ -5,7 +5,8 @@
 import { isPlainObject, type NativeRule } from "@aspec/lint-core"
 import { equal } from "@aspec/jv"
 import { booleanOptions, hasVendorFacet, noOptions, type NativeRuleImplementation, PLAIN } from "./implementation.ts"
-import { siteRule, type Site, type SiteState } from "./sites.ts"
+import type { Checked, SiteState } from "./sites.ts"
+import { portedSiteRule } from "./tree-sites.ts"
 import { matchesType, oasTypeOf, REDOCLY_DOCS, templateText, truthy } from "./values.ts"
 import { notUnique, quote, quoteList } from "../messages.ts"
 
@@ -26,7 +27,7 @@ const redoclyConstMessage = (value: unknown, types: readonly unknown[]): string 
 const nativeTypeMessage = (subject: string, value: unknown, types: readonly unknown[]): string =>
   `${subject} ${quote(value)} is not of type ${quoteList(types)}`
 
-const checkEnumTypes = (site: Site, checkConst: boolean, redocly: boolean): void => {
+const checkEnumTypes = (site: Checked, checkConst: boolean, redocly: boolean): void => {
   const schema = site.value
   const type = schema["type"]
   if (!truthy(type)) return
@@ -58,7 +59,7 @@ export const typedEnum: NativeRuleImplementation = {
   families: FAMILIES,
   create: (request): NativeRule<SiteState> => {
     const { checkConst } = booleanOptions("typed-enum", request.options, { checkConst: true })
-    return siteRule({
+    return portedSiteRule({
       name: "typed-enum",
       kinds: SCHEMAS,
       families: FAMILIES,
@@ -75,7 +76,7 @@ const structured = (value: unknown): boolean => isPlainObject(value) || Array.is
 /** Redocly's message prints a structured value as JSON and anything else as a template literal does. */
 const printed = (value: unknown): string => (structured(value) ? JSON.stringify(value) : templateText(value))
 
-const checkDuplicates = (site: Site, redocly: boolean): void => {
+const checkDuplicates = (site: Checked, redocly: boolean): void => {
   const values = site.value["enum"]
   if (!Array.isArray(values)) return
   const primitives = new Set<unknown>()
@@ -98,7 +99,7 @@ export const duplicatedEntryInEnum: NativeRuleImplementation = {
   families: FAMILIES,
   create: (request): NativeRule<SiteState> => {
     noOptions("duplicated-entry-in-enum", request.options)
-    return siteRule({
+    return portedSiteRule({
       name: "duplicated-entry-in-enum",
       kinds: SCHEMAS,
       families: FAMILIES,

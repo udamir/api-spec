@@ -32,6 +32,16 @@ const OBJECT_KINDS = [
   "Schema",
 ].map((kind) => `arazzo:${kind}`)
 
+/**
+ * A rule on Arazzo kinds: its tree-rule port retargeted the same way when the port targets a list of kinds (its
+ * visitor is then as kind-agnostic as `check`), else left out (the tree engine adapts `check`).
+ */
+const retargeted = (rule: NativeRule, kinds: readonly string[]): NativeRule => {
+  const { tree, ...rest } = rule
+  const moved = { ...rest, on: kinds, families: FAMILIES }
+  return tree !== undefined && Array.isArray(tree.kinds) ? { ...moved, tree: { ...tree, kinds } } : moved
+}
+
 /** The implementation with the IR rule of another implementation on Arazzo kinds. */
 const onArazzo = (source: Shared, kinds: readonly string[]): NativeRuleImplementation => ({
   profiles: source.profiles,
@@ -40,7 +50,7 @@ const onArazzo = (source: Shared, kinds: readonly string[]): NativeRuleImplement
   families: FAMILIES,
   create: (request: NativeRuleRequest): NativeRule => {
     const facets = request.facets.filter((facet) => facet === null || !facet.startsWith("x-webhooks"))
-    return { ...source.create({ ...request, facets }), on: kinds, families: FAMILIES }
+    return retargeted(source.create({ ...request, facets }), kinds)
   },
 })
 
