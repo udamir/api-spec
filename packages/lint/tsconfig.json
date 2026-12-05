@@ -23,6 +23,7 @@
     "rewriteRelativeImportExtensions": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
+    "stripInternal": true,
     "noEmit": true
   },
   "include": ["*/src", "*/test", "src", "scripts", "bench", "test-support", "vite.config.ts"],
