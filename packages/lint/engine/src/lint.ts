@@ -188,12 +188,25 @@ const diagnostics = (run: Run, exact: ExactFilter): LintResult[] =>
   }).filter((diagnostic) => !exact.suppresses(undefined, diagnostic))
 
 /**
+ * `engine: "model"` on a GraphAPI document with native rules fails (stage T6): the model has no GraphAPI kinds, so its
+ * crawl would give no result at all; the tree engine (`auto`, `tree`) lints the document.
+ */
+const checkEngine = (run: Run): void => {
+  if (run.options.engine === "model" && run.plan.family === "graphapi" && run.plan.native.length > 0)
+    throw new AspecLintError(
+      "unsupported-input",
+      `${run.entry.source ?? "The document"}: GraphAPI documents have no model, so engine "model" cannot run their native rules; use engine "auto" or "tree"`,
+    )
+}
+
+/**
  * Lints one bundled document with a compiled ruleset and returns Spectral's results: diagnostics, rule results mapped
  * to the files and nodes where they are written, suppressions applied, de-duplicated and sorted.
  */
 export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOptions = {}): Promise<LintResult[]> => {
   const run = untilOverflow(() => start(bundle, ruleset, options))
   if (run === undefined) return [tooDeep(bundle.entry, "formats")]
+  checkEngine(run)
   const exact = exactFilter(options.suppressions)
   const results = diagnostics(run, exact)
   if (run.formats === null && ruleset.formats.length > 0) results.push(unrecognizedFormat(run.entry, ruleset.formats))
