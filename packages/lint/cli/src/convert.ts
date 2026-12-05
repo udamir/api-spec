@@ -1,7 +1,8 @@
 // `aspec lint convert [configuration] [documents..]` (design chapter 16 §16.7): the vendor configuration (given, else the
 // one found in the working directory) converted to an `aspec-lint.yaml` with native tree rules, printed (or written with
-// `--write`), with the per-rule report on stderr; with documents, both configurations lint them (and generated
-// mutations of them) and any difference makes the exit status 1.
+// `--write`), with the per-rule report on stderr; both configurations lint the documents (without any: those the
+// configuration names in `apis`, else the built-in samples) and generated mutations of them, and any difference makes
+// the exit status 1.
 
 import { access } from "node:fs/promises"
 import { relative } from "node:path"
@@ -22,6 +23,13 @@ const verifiedText = (rule: RuleConversion): string => {
 }
 
 const COLUMNS = ["rule", "source", "route", "fidelity", "output", "verified"] as const
+
+/** What the verification ran on, when no documents were given. */
+const CORPUS: Readonly<Record<string, string>> = {
+  documents: "",
+  apis: " (the configuration's apis)",
+  samples: " (the built-in samples: give documents to verify on yours)",
+}
 
 /** The report: one row per rule, the counts per fidelity level, the verification and its differences. */
 export const conversionReport = (run: ConvertRun): string => {
@@ -48,10 +56,10 @@ export const conversionReport = (run: ConvertRun): string => {
     [...counts].map(([level, n]) => `${level}: ${String(n)}`).join(", "),
   ]
   const verification = run.verification
-  if (verification === undefined) lines.push("Not verified: give documents to lint with both configurations")
+  if (verification === undefined) lines.push("Not verified: aspec lint does not run ESLint")
   else {
     lines.push(
-      `Verified on ${String(verification.documents)} documents and ${String(verification.mutations)} mutations: ${String(verification.original)} results with the original configuration, ${String(verification.converted)} with the converted one, ${String(verification.differences.length)} differences`,
+      `Verified on ${String(verification.documents)} documents${CORPUS[verification.corpus ?? "documents"]} and ${String(verification.mutations)} mutations: ${String(verification.original)} results with the original configuration, ${String(verification.converted)} with the converted one, ${String(verification.differences.length)} differences`,
       ...verification.differences
         .slice(0, 20)
         .map(

@@ -9,6 +9,7 @@ import { afterAll, describe, expect, it } from "vite-plus/test"
 import type { Result } from "../types.ts"
 import { convert, convertAndVerify, emitConfig, mutationsOf, resultKey, unmatched, unproven, verify } from "./index.ts"
 import type { ConvertResult, RuleConversion, Verification } from "./types.ts"
+import { apisDocuments } from "./corpus.ts"
 import { emitBlock, scalar } from "./emit.ts"
 
 const dirs: string[] = []
@@ -195,8 +196,9 @@ describe("conversions", () => {
     const cwd = tree({
       ".spectral.yaml": "extends: [[spectral:oas, off]]\nrules:\n  info-contact: error\n  operation-tags: error\n",
     })
+    // no documents and no apis: verified on the built-in samples (removed afterwards)
     const plain = await convertAndVerify({ file: join(cwd, ".spectral.yaml") })
-    expect(plain.verification).toBeUndefined()
+    expect(plain.verification).toMatchObject({ corpus: "samples", documents: 6, differences: [] })
     const native = await convert({ cwd, native: true })
     expect(native.rules.map((rule) => rule.fidelity)).toEqual(["approximate", "approximate"])
     expect(native.text).toMatch(/rules:/)
@@ -227,6 +229,23 @@ describe("conversions", () => {
     )
   })
 
+  it("verifies without documents on the configuration's apis, else on the samples", async () => {
+    const rule =
+      "rules:\n  rule/title:\n    subject: { type: Info, property: title }\n    assertions: { pattern: ^A }\n"
+    const cwd = tree({
+      "redocly.yaml": `apis:\n  main: { root: api.yaml }\n  gone: { root: missing.yaml }\n  other: {}\n${rule}`,
+      "api.yaml": "openapi: 3.1.0\ninfo: { title: B, version: '1' }\npaths: {}\n",
+    })
+    const apis = await convertAndVerify({ cwd, file: "redocly.yaml" })
+    expect(apis.verification).toMatchObject({ corpus: "apis", documents: 1, differences: [] })
+    expect(apis.verification?.original).toBeGreaterThan(0)
+    const samples = await convertAndVerify({ cwd: tree({ "redocly.yaml": rule }), file: "redocly.yaml" })
+    expect(samples.verification).toMatchObject({ corpus: "samples", documents: 6, differences: [] })
+    expect(await apisDocuments({ sources: [{ file: join(cwd, "absent.yaml"), dialect: "redocly" }] } as never)).toEqual(
+      [],
+    )
+  })
+
   it("converts ESLint configurations with presets only, or settings only", async () => {
     const presets = await convert({
       cwd: tree({
@@ -245,25 +264,27 @@ describe("conversions", () => {
   })
 })
 
+const row = (rule: string, fidelity: RuleConversion["fidelity"]): RuleConversion => ({
+  rule,
+  source: "s",
+  route: "tree",
+  fidelity,
+  output: "aspec-lint.yaml",
+})
+
+const verified = (codes: readonly string[]): Verification => ({
+  documents: 1,
+  mutations: 0,
+  original: 0,
+  converted: 0,
+  differences: codes.map((code) => ({ side: "original", result: result(code) })),
+  rules: new Map(),
+})
+
 describe("rules that go back to the fallback route", () => {
-  const row = (rule: string, fidelity: RuleConversion["fidelity"]): RuleConversion => ({
-    rule,
-    source: "s",
-    route: "tree",
-    fidelity,
-    output: "aspec-lint.yaml",
-  })
   const conversion = {
     rules: [row("a", "approximate"), row("b", "approximate"), row("e", "exact")],
   } as unknown as ConvertResult
-  const verified = (codes: readonly string[]): Verification => ({
-    documents: 1,
-    mutations: 0,
-    original: 0,
-    converted: 0,
-    differences: codes.map((code) => ({ side: "original", result: result(code) })),
-    rules: new Map(),
-  })
 
   it("keeps the rules that differ, every rule in the last round", () => {
     expect([...unproven(conversion, verified(["a", "e"])).entries()]).toEqual([

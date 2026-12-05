@@ -100,8 +100,16 @@ export interface RuleVerification {
   readonly differences: readonly Difference[]
 }
 
+/**
+ * What a verification ran on: the documents given, else the documents the configuration names in `apis`, else the
+ * built-in sample corpus (small documents of every API type and version).
+ */
+export type VerificationCorpus = "documents" | "apis" | "samples"
+
 /** The verification of a converted configuration. */
 export interface Verification {
+  /** What it ran on (absent: the documents given). */
+  readonly corpus?: VerificationCorpus
   readonly documents: number
   readonly mutations: number
   /** Results of the original and the converted configuration (documents and mutations). */

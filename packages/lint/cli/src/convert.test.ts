@@ -60,7 +60,7 @@ rules:
     then: { field: title, function: truthy }
   own-keys:
     given: $.paths[*]~
-    then: { function: truthy }
+    then: { field: x, function: truthy }
   own-none:
     given: $.nothing
     then: { field: x, function: truthy }
@@ -102,7 +102,17 @@ describe("aspec lint convert", () => {
     }
     expect(Object.keys(parsed.verification.rules)).toContain("own-title")
     const plain = await execute(["convert", ".spectral.yaml", "--json"], cwd)
-    expect(JSON.parse(plain.out)).not.toHaveProperty("verification")
+    expect(JSON.parse(plain.out)).toMatchObject({ verification: { corpus: "samples", documents: 6 } })
+    expect((await execute(["convert", ".spectral.yaml"], cwd)).err).toMatch(
+      /Verified on 6 documents \(the built-in samples: give documents to verify on yours\) and/,
+    )
+  })
+
+  it("does not verify ESLint configurations", async () => {
+    const cwd = tree({ ".eslintrc.json": JSON.stringify({ extends: ["plugin:@graphql-eslint/schema-recommended"] }) })
+    const json = await execute(["convert", ".eslintrc.json", "--json"], cwd)
+    expect(json.status).toBe(0)
+    expect(JSON.parse(json.out)).not.toHaveProperty("verification")
   })
 
   it("finds the configuration in the working directory and passes ignore files", async () => {
@@ -198,7 +208,11 @@ describe("aspec lint convert", () => {
     expect(report).toMatch(/ {2}- r \/a m\n {2}\+ r \/a m \(r: remove #\/a\)\nNote: a note\n$/)
     const { verification: _verification, ...unverified } = differing
     expect(statusOf(unverified, command)).toBe(0)
-    expect(conversionReport(unverified)).toMatch(/Not verified: give documents/)
+    expect(conversionReport(unverified)).toMatch(/Not verified: aspec lint does not run ESLint/)
+    if (_verification === undefined) throw new Error("verified")
+    expect(conversionReport({ ...differing, verification: { ..._verification, corpus: "apis" } })).toMatch(
+      /Verified on 1 documents \(the configuration's apis\) and 1 mutations/,
+    )
   })
 })
 

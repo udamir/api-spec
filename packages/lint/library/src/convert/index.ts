@@ -5,6 +5,7 @@
 import { readFile } from "node:fs/promises"
 import { loadRuleset, loadVendorFiles, type LoadedRuleset } from "@aspec/lint-loader"
 import { convert } from "./convert.ts"
+import { fallbackCorpus } from "./corpus.ts"
 import type { ConvertOptions, ConvertResult, RuleConversion, Verification, VerifyOptions } from "./types.ts"
 import { verify } from "./verify.ts"
 
@@ -78,17 +79,13 @@ const withVerification = (rules: readonly RuleConversion[], verification: Verifi
     return rule.route === "tree" && verified !== undefined ? { ...rule, verified } : rule
   })
 
-/**
- * Converts a configuration and, with documents, verifies it: rules that differ go back to the fallback route and the
- * conversion is verified again (at most twice: the second time every converted rule goes back, which leaves the import
- * alone). Differences that remain fail the conversion. ESLint configurations are not verified (aspec lint does not run
- * ESLint).
- */
-export const convertAndVerify = async (options: ConvertOptions & Partial<VerifyOptions> = {}): Promise<ConvertRun> => {
-  let result = await convert(options)
-  const { documents = [] } = options
-  if (documents.length === 0 || result.sources.some((source) => source.dialect === "eslint")) return result
-  const verifyOptions: VerifyOptions = { ...options, documents }
+/** Verifies a conversion on the documents; rules that differ go back to the fallback route (at most twice). */
+const verifyRounds = async (
+  options: ConvertOptions & Partial<VerifyOptions>,
+  first: ConvertResult,
+  verifyOptions: VerifyOptions,
+): Promise<ConvertRun & { readonly verification: Verification }> => {
+  let result = first
   let verification = await verifyResult(result, verifyOptions)
   // the rules that differ go back to the import; if differences remain, every converted rule does (the import alone)
   for (const all of [false, true]) {
@@ -98,4 +95,25 @@ export const convertAndVerify = async (options: ConvertOptions & Partial<VerifyO
     verification = await verifyResult(result, verifyOptions)
   }
   return { ...result, rules: withVerification(result.rules, verification), verification }
+}
+
+/**
+ * Converts a configuration and verifies it: rules that differ go back to the fallback route and the conversion is
+ * verified again (at most twice: the second time every converted rule goes back, which leaves the import alone).
+ * Differences that remain fail the conversion. Without documents it is verified on the documents the configuration
+ * names in `apis`, else on the built-in sample corpus (`Verification.corpus` says which). ESLint configurations are not
+ * verified (aspec lint does not run ESLint).
+ */
+export const convertAndVerify = async (options: ConvertOptions & Partial<VerifyOptions> = {}): Promise<ConvertRun> => {
+  const result = await convert(options)
+  if (result.sources.some((source) => source.dialect === "eslint")) return result
+  const { documents = [] } = options
+  if (documents.length > 0) return verifyRounds(options, result, { ...options, documents })
+  const corpus = await fallbackCorpus(result)
+  try {
+    const run = await verifyRounds(options, result, { ...options, documents: corpus.documents })
+    return { ...run, verification: { ...run.verification, corpus: corpus.corpus } }
+  } finally {
+    await corpus.dispose()
+  }
 }
