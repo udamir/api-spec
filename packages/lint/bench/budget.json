@@ -9,6 +9,7 @@
     "lint: spectral:oas all": 66,
     "lint: Redocly recommended": 56,
     "lint: Redocly all": 69,
-    "lint: vacuum OWASP": 36
+    "lint: vacuum OWASP": 36,
+    "walk floor: tree engine": 83
   }
 }

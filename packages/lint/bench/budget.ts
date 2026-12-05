@@ -8,7 +8,9 @@
 //   fast-lint or `aspec` command line) the same cases also run with it, interleaved in the same rounds, and each
 //   `aspec lint` case may exceed the baseline's median by at most STARTUP_ALLOWANCE (5 ms, chapter 16 §16.2.4);
 // - lint: per-document time of each preset on a fixed sample of the corpus (warm, in one process per preset):
-//   `aspec:recommended`, `aspec:all`, `spectral:oas` all, Redocly `recommended` and `all`, vacuum OWASP.
+//   `aspec:recommended`, `aspec:all`, `spectral:oas` all, Redocly `recommended` and `all`, vacuum OWASP;
+// - walk floor (chapter 16 §16.5.7): one corpus round of the tree engine's walk with no rule work (`bench/walk-floor.ts`,
+//   from source, median of 10 warm rounds in one process).
 //
 // Budgets are in `bench/budget.json`, recorded on the reference machine with a calibration workload (JSON parsing and
 // a fixed allocation-heavy loop, the kind of work linting does); on another machine every budget is scaled by the
@@ -128,6 +130,23 @@ const lintCases = (): Record<string, () => number> => {
   )
 }
 
+/** The tree engine's walk floor: one corpus round with no rule work, in a fresh process (from source). */
+const walkCases = (): Record<string, () => number> => {
+  if (!existsSync(CORPUS)) return {}
+  return {
+    "walk floor: tree engine": () => {
+      const args = ["--conditions=source", join(import.meta.dirname, "walk-floor.ts"), "tree", "10"]
+      const run = spawnSync(process.execPath, args, {
+        cwd: ROOT,
+        encoding: "utf8",
+        env: { ...process.env, FAST_LINT_CORPUS: CORPUS },
+      })
+      if (run.status !== 0) throw new Error(`walk floor: ${run.stderr}`)
+      return Number(run.stdout.trim().split(" ")[1])
+    },
+  }
+}
+
 /** The calibration workload: parsing the sample and building objects, in ms (median of five). */
 const calibrate = (): number => {
   const texts = SAMPLE.filter((name) => name.endsWith(".json"))
@@ -161,7 +180,7 @@ const measure = (cases: Record<string, () => number>): Record<string, number> =>
 
 const main = (): number => {
   const calibration = calibrate()
-  const measured = measure({ ...startupCases(), ...lintCases() })
+  const measured = measure({ ...startupCases(), ...lintCases(), ...walkCases() })
   if (values.update === true) {
     const rounded = Object.fromEntries(Object.entries(measured).map(([name, ms]) => [name, Math.round(ms)]))
     writeFileSync(BUDGETS, `${JSON.stringify({ calibration: Math.round(calibration), cases: rounded }, null, 2)}\n`)
