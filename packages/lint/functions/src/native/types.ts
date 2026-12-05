@@ -5,6 +5,8 @@
 // (`meta`, `api`, `schema`, `asyncapi`). Types and the vendor-facet test only.
 
 import type { FormatFamily, NativeRule } from "@aspec/lint-core"
+import type { ArazzoDocumentSchemas } from "../arazzo/document-schema.ts"
+import type { AsyncApiSpecs } from "../asyncapi/specs.ts"
 
 /**
  * The profiles a native implementation serves: Redocly's behaviour and presentation, or fast-lint's. A request with
@@ -29,6 +31,19 @@ export interface NativeRuleRequest {
    * the Redocly rule to reproduce where one catalog rule has several Redocly aliases (`server-variables`).
    */
   readonly alias?: string | null
+  /**
+   * The document schemas the host loads on first use (`@aspec/lint-rulesets`' loaders): the ports of Spectral's
+   * document-schema checks (stage T3) need them. Absent: those ports report that they cannot run.
+   */
+  readonly schemas?: NativeSchemas
+}
+
+/** The document schemas a host gives the native rules, each loaded on its first call. */
+export interface NativeSchemas {
+  /** `@asyncapi/specs`' `schemas` (the version Spectral 6.17.1 uses). */
+  asyncApi(): Promise<AsyncApiSpecs>
+  /** The Arazzo 1.0 schema and the schemas it references (spectral-rulesets 1.23.1's). */
+  arazzo(): Promise<ArazzoDocumentSchemas>
 }
 
 /** A native port of one catalog rule. */
@@ -43,6 +58,11 @@ export interface NativeRuleImplementation {
    * "pins"), by vendor (`spectral`, `redocly`, `vacuum`); the configured options win over them.
    */
   readonly pins: Readonly<Record<string, Readonly<Record<string, unknown>>>>
+  /**
+   * The Spectral rules (by Spectral id) this implementation replaces under the native profile (stage T3): the catalog
+   * compiles it in their place, with their texts, formats and locations, for their versions.
+   */
+  readonly replaces?: readonly string[]
   /** Builds the IR rule; throws `AspecLintError("ruleset-invalid")` for invalid options. */
   create(request: NativeRuleRequest): NativeRule
 }

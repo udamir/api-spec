@@ -27,6 +27,9 @@ export const validatorOf = (inventory: object): SchemaValidator => {
   return validator
 }
 
+/** What a `schema` call reads of its function context: the place and whether the rule reads the resolved tree. */
+export type SchemaPlace = Pick<FunctionContext, "path"> & { readonly rule: Pick<FunctionContext["rule"], "resolved"> }
+
 /** Results of one `schema` call, and whether the schema did not compile (Ajv threw). */
 export interface SchemaRun {
   readonly results: FunctionResult[]
@@ -40,7 +43,7 @@ export const runSchema = (
   validator: SchemaValidator,
   value: unknown,
   options: SchemaOptions,
-  context: FunctionContext,
+  context: SchemaPlace,
 ): SchemaRun => {
   const path = context.path
   if (value === undefined) return { results: [{ path: [...path], message: MUST_EXIST }], issue: false }
@@ -60,7 +63,7 @@ const run = (
   validator: SchemaValidator,
   value: unknown,
   options: SchemaOptions,
-  context: FunctionContext,
+  context: SchemaPlace,
 ): FunctionResult[] => runSchema(validator, value, options, context).results
 
 /** The results of Spectral's `schema` function, with `validator` as the inventory's Ajv instances. */
@@ -68,7 +71,7 @@ export const validateWith = (
   validator: SchemaValidator,
   value: unknown,
   options: SchemaOptions,
-  context: FunctionContext,
+  context: SchemaPlace,
 ): FunctionResult[] => run(validator, value, options, context)
 
 /** Spectral's `schema` called by another function (options already valid). */

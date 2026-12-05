@@ -185,6 +185,11 @@ export interface ImplementedRule {
    * implement one cell (Spectral's composite rules); a setting written in that vendor's ids names each by its own id.
    */
   readonly alias?: CatalogAlias
+  /**
+   * The Spectral rules (by Spectral id) a native port replaces (stage T3): where a provider gives one of them for the
+   * request, the port takes its place, texts, formats and versions (`compile.ts`); elsewhere it is its own rule.
+   */
+  readonly replaces?: readonly string[]
 }
 
 /** Gives the IR rules that implement a request (none: no implementation for that profile yet). */

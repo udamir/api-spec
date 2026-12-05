@@ -3,9 +3,14 @@
 // first call of `loadNativeImplementations`, so a lint with Spectral rulesets only never loads it.
 
 import type { FormatFamily } from "@aspec/lint-core"
-import type { NativeRuleImplementation } from "@aspec/lint-functions/native"
+import type { NativeRuleImplementation, NativeSchemas } from "@aspec/lint-functions/native"
+import { loadArazzoSchemas } from "./arazzo/ruleset.ts"
 import { asyncApiParserImplementation } from "./asyncapi-parser/ruleset.ts"
+import { loadAsyncApiSpecs } from "./schemas.ts"
 import type { ImplementationProvider, ImplementationRequest, ImplementedRule, Version } from "./catalog/types.ts"
+
+/** The document schemas of the native ports of Spectral's document-schema checks (stage T3), loaded on first use. */
+const NATIVE_SCHEMAS: NativeSchemas = { asyncApi: loadAsyncApiSpecs, arazzo: loadArazzoSchemas }
 
 /** The format family of each catalog version. */
 const VERSION_FAMILY: Readonly<Record<Version, FormatFamily>> = {
@@ -36,9 +41,12 @@ const implemented = (implementation: NativeRuleImplementation, request: Implemen
     options: { ...pins, ...setting.options },
     facets,
     alias: setting.origin.alias,
+    schemas: NATIVE_SCHEMAS,
   })
   const versions = versionsIn(request, created.families)
-  return versions.length === 0 ? [] : [{ rule: created, versions }]
+  if (versions.length === 0) return []
+  const { replaces } = implementation
+  return [replaces === undefined ? { rule: created, versions } : { rule: created, versions, replaces }]
 }
 
 /**

@@ -2,7 +2,7 @@
 // schemas (traits merged first), schema defaults and examples, and payload schemas against the AsyncAPI Schema
 // Object definition.
 
-import type { Format, FunctionResult, RuleFunction } from "@aspec/lint-core"
+import type { Format, FunctionResult, JsonPath, RuleFunction } from "@aspec/lint-core"
 import { issueResults, plainResults, SchemaValidator } from "@aspec/jv"
 import { messageExampleResults, schemaExampleResults, type SchemaFragment } from "@aspec/jv/examples"
 import { ANY_INPUT, checked, defineFunction } from "../define/define.ts"
@@ -45,8 +45,15 @@ const payloadSchema = (specs: AsyncApiSpecs, version: string): object => {
   return { $ref: `http://asyncapi.com/definitions/${version}/schema.json`, definitions }
 }
 
-/** Spectral's `asyncApiPayloadValidation` over `@asyncapi/specs`' `schemas` (a plain Ajv: Unicode patterns). */
-export const createAsyncApiPayloadValidation = (specs: AsyncApiSpecs): RuleFunction => {
+/** The check of a payload at `path`: its results, or undefined when the formats name no AsyncAPI version. */
+export type AsyncApiPayloadCheck = (
+  target: unknown,
+  formats: ReadonlySet<Format>,
+  path: JsonPath,
+) => FunctionResult[] | undefined
+
+/** The body of Spectral's `asyncApiPayloadValidation` (the native port, stage T3, runs it on its resolved tree). */
+export const createAsyncApiPayloadCheck = (specs: AsyncApiSpecs): AsyncApiPayloadCheck => {
   const validators = new Map<string, { readonly validator: SchemaValidator; readonly schema: object }>()
   const validatorFor = (
     formats: ReadonlySet<Format>,
@@ -64,21 +71,23 @@ export const createAsyncApiPayloadValidation = (specs: AsyncApiSpecs): RuleFunct
     }
     return entry
   }
+  return (target, formats, path) => {
+    const entry = validatorFor(formats)
+    if (entry === undefined) return undefined
+    const outcome = entry.validator.check(entry.schema, target, { allErrors: true })
+    if (outcome === null || outcome === "skip") return []
+    return Array.isArray(outcome) ? plainResults(outcome, path, target) : issueResults(outcome, path, false)
+  }
+}
+
+/** Spectral's `asyncApiPayloadValidation` over `@asyncapi/specs`' `schemas` (a plain Ajv: Unicode patterns). */
+export const createAsyncApiPayloadValidation = (specs: AsyncApiSpecs): RuleFunction => {
+  const check = createAsyncApiPayloadCheck(specs)
   return defineFunction(
     { name: "asyncApiPayloadValidation", input: ANY_INPUT, options: null },
     (target, _options, context) => {
       const formats = context.document.formats
-      const entry = formats === null || formats === undefined ? undefined : validatorFor(formats)
-      if (entry === undefined) return undefined
-      const { validator, schema } = entry
-      const run = (): FunctionResult[] => {
-        const outcome = validator.check(schema, target, { allErrors: true })
-        if (outcome === null || outcome === "skip") return []
-        return Array.isArray(outcome)
-          ? plainResults(outcome, context.path, target)
-          : issueResults(outcome, context.path, false)
-      }
-      return run()
+      return formats === null || formats === undefined ? undefined : check(target, formats, context.path)
     },
   )
 }

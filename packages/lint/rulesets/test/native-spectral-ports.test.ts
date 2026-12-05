@@ -235,11 +235,8 @@ describe.each(["native", "vacuum"] as const)("native ports of the resolved-tree 
 })
 
 describe.each(["aspec:recommended", "aspec:all"])("%s", (name) => {
-  it("reads the resolved tree only for the official JSON Schemas of AsyncAPI and Arazzo documents", async () => {
+  it("reads Spectral's resolved tree for no document (stage T3: the document schemas are native ports)", async () => {
     const { rules } = await loadNativePreset(name)
-    const resolved = Object.values(rules).filter((rule) => rule.type === "spectral" && rule.resolved)
-    expect(new Set(resolved.map((rule) => rule.canonical))).toEqual(new Set(["document-schema", "payload-schema"]))
-    const formats = resolved.flatMap((rule) => (rule.formats ?? []).map((format) => format.displayName))
-    expect(formats.every((format) => format.startsWith("AsyncAPI") || format.startsWith("Arazzo"))).toBe(true)
+    expect(Object.values(rules).filter((rule) => rule.type === "spectral" && rule.resolved)).toEqual([])
   })
 })

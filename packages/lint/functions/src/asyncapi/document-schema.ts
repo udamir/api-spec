@@ -2,11 +2,18 @@
 // (resolved: `$ref` errors dropped; unresolved: only `$ref` errors, reworded). The schemas come from the caller; one
 // validator serves every document (Spectral compiles the schema again for each document inventory).
 
-import { getProp, isObject, itemAt, type Format, type FunctionResult, type RuleFunction } from "@aspec/lint-core"
+import {
+  getProp,
+  isObject,
+  itemAt,
+  type Format,
+  type FunctionResult,
+  type JsonPath,
+  type RuleFunction,
+} from "@aspec/lint-core"
 import { SchemaValidator, type AjvError } from "@aspec/jv"
 import { validateWith } from "../core/schema.ts"
 import { ANY_INPUT, checked, defineFunction } from "../define/define.ts"
-import { mapResults } from "../results.ts"
 import { copyOfSchema, selectAsyncApiSchema, withoutMetaSchemas, type AsyncApiSpecs } from "./specs.ts"
 
 const AAS3_VERSION_PATTERN = "^3\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
@@ -77,8 +84,19 @@ const serialize = (specs: AsyncApiSpecs, version: string, key: string, fallback:
   return copy
 }
 
-/** Spectral's `asyncApiDocumentSchema` over `@asyncapi/specs`' `schemas`. */
-export const createAsyncApiDocumentSchema = (specs: AsyncApiSpecs): RuleFunction => {
+/** The check of a document: its results, or undefined when the formats name no AsyncAPI version. */
+export type AsyncApiDocumentCheck = (
+  target: unknown,
+  formats: ReadonlySet<Format>,
+  resolved: boolean,
+  path?: JsonPath,
+) => FunctionResult[] | undefined
+
+/**
+ * The body of Spectral's `asyncApiDocumentSchema` over `@asyncapi/specs`' `schemas`, at the root (the native port of
+ * the resolved check, stage T3, runs it on its own resolved tree).
+ */
+export const createAsyncApiDocumentCheck = (specs: AsyncApiSpecs): AsyncApiDocumentCheck => {
   const serialized = new Map<string, Record<string, unknown>>()
   const validator = new SchemaValidator()
   const schemaFor = (formats: ReadonlySet<Format>, resolved: boolean): object | undefined => {
@@ -94,6 +112,19 @@ export const createAsyncApiDocumentSchema = (specs: AsyncApiSpecs): RuleFunction
     }
     return schema
   }
+  return (target, formats, resolved, path = []) => {
+    const schema = schemaFor(formats, resolved)
+    if (schema === undefined) return undefined
+    const options = resolved
+      ? { schema, allErrors: true, prepareResults: prepareAsyncApiResults }
+      : { schema, allErrors: true }
+    return filterRefErrors(validateWith(validator, target, options, { path, rule: { resolved } }), resolved)
+  }
+}
+
+/** Spectral's `asyncApiDocumentSchema` over `@asyncapi/specs`' `schemas`. */
+export const createAsyncApiDocumentSchema = (specs: AsyncApiSpecs): RuleFunction => {
+  const check = createAsyncApiDocumentCheck(specs)
   return defineFunction(
     {
       name: "",
@@ -106,14 +137,7 @@ export const createAsyncApiDocumentSchema = (specs: AsyncApiSpecs): RuleFunction
     },
     (target, { resolved }, context) => {
       const formats = context.document.formats
-      const schema = formats === null || formats === undefined ? undefined : schemaFor(formats, resolved)
-      if (schema === undefined) return undefined
-      const options = resolved
-        ? { schema, allErrors: true, prepareResults: prepareAsyncApiResults }
-        : { schema, allErrors: true }
-      return mapResults(validateWith(validator, target, options, context), (results) =>
-        filterRefErrors(results, resolved),
-      )
+      return formats === null || formats === undefined ? undefined : check(target, formats, resolved, context.path)
     },
   )
 }

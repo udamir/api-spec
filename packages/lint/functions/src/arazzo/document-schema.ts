@@ -2,7 +2,7 @@
 // precompiled Ajv 2020 validator with allErrors and ajv-errors; natively here), errors worded as `oasDocumentSchema`
 // words them. The schemas come from the caller.
 
-import type { FunctionResult, RuleFunction } from "@aspec/lint-core"
+import type { Format, FunctionResult, RuleFunction } from "@aspec/lint-core"
 import { arazzo1_0 } from "@aspec/lint-model"
 import { SchemaValidator } from "@aspec/jv"
 import { ANY_INPUT, defineFunction } from "../define/define.ts"
@@ -15,8 +15,11 @@ export interface ArazzoDocumentSchemas {
   readonly references?: readonly object[]
 }
 
-/** Spectral's `arazzoDocumentSchema` with the given schemas. */
-export const createArazzoDocumentSchema = (schemas: ArazzoDocumentSchemas): RuleFunction => {
+/** The check of a document: its results, or undefined when the formats are not Arazzo 1.0's. */
+export type ArazzoDocumentCheck = (input: unknown, formats: ReadonlySet<Format>) => FunctionResult[] | undefined
+
+/** The body of Spectral's `arazzoDocumentSchema` (the native port, stage T3, runs it on its own resolved tree). */
+export const createArazzoDocumentCheck = (schemas: ArazzoDocumentSchemas): ArazzoDocumentCheck => {
   const known = Object.fromEntries(
     (schemas.references ?? []).map((schema) => [String(Reflect.get(schema, "$id")), schema]),
   )
@@ -27,12 +30,17 @@ export const createArazzoDocumentSchema = (schemas: ArazzoDocumentSchemas): Rule
     if (!Array.isArray(outcome)) return [{ message: outcome.message, path: [] }]
     return outcome.filter((error) => error.keyword !== "if").map((error) => toResult(input, error))
   }
+  return (input, formats) => (formats.has(arazzo1_0) ? run(input) : undefined)
+}
+
+/** Spectral's `arazzoDocumentSchema` with the given schemas. */
+export const createArazzoDocumentSchema = (schemas: ArazzoDocumentSchemas): RuleFunction => {
+  const check = createArazzoDocumentCheck(schemas)
   return defineFunction(
     { name: "arazzoDocumentSchema", input: ANY_INPUT, options: null },
     (input, _options, context) => {
       const formats = context.document.formats
-      if (formats === null || formats === undefined) return []
-      return formats.has(arazzo1_0) ? run(input) : undefined
+      return formats === null || formats === undefined ? [] : check(input, formats)
     },
   )
 }

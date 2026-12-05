@@ -61,12 +61,25 @@ describe("nativeImplementation", () => {
     const { implementation, requests } = recording(["openapi"])
     const provider = nativeImplementation({ "info-contact": [implementation] })
     expect(versionsOf(provider(requestOf("redocly", "info-contact")))).toEqual([["oas2", "oas3_0", "oas3_1", "oas3_2"]])
-    expect(requests[0]).toEqual({ profile: "redocly", options: {}, facets: [null], alias: "info-contact" })
+    expect(requests[0]).toEqual({
+      profile: "redocly",
+      options: {},
+      facets: [null],
+      alias: "info-contact",
+      // the document schemas the ports of Spectral's document-schema checks load (stage T3)
+      schemas: { asyncApi: expect.any(Function), arazzo: expect.any(Function) },
+    })
     // a null family list covers every version of the request
     const all = nativeImplementation({ "info-contact": [recording(null).implementation] })
     expect(versionsOf(all(requestOf("native", "info-contact")))).toEqual([
       ["oas2", "oas3_0", "oas3_1", "oas3_2", "async2", "async3"],
     ])
+  })
+
+  it("names the Spectral rules a port replaces", () => {
+    const { implementation } = recording(["openapi"], { replaces: ["oas3-schema"] })
+    const [piece] = nativeImplementation({ "info-contact": [implementation] })(requestOf("native", "info-contact"))
+    expect(piece?.replaces).toEqual(["oas3-schema"])
   })
 
   it("leaves Spectral-profile settings, other rules and unserved profiles to other providers", () => {

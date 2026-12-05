@@ -4,6 +4,7 @@
 // Spectral presets (`spectral:*`, `--compat spectral`) keep Spectral's implementations.
 
 import type { NativeRuleImplementation } from "../types.ts"
+import { documentSchemaPort, payloadSchemaPort } from "./schemas.ts"
 import {
   stepDescription,
   stepOperationPath,
@@ -78,4 +79,7 @@ export const spectralRules: Readonly<Record<string, NativeRuleImplementation>> =
   "step-description": stepDescription,
   "step-stepId": stepStepId,
   "step-operationPath": stepOperationPath,
+  // stage T3: Spectral's checks with the official JSON Schemas, in the place of the Spectral rules
+  "document-schema": documentSchemaPort,
+  "payload-schema": payloadSchemaPort,
 }

@@ -118,6 +118,37 @@ const fresh = (piece: ImplementedRule, group: Group, run: Run): Version[] => {
   return versions
 }
 
+/**
+ * The pieces with each native port in the place of the Spectral rules it replaces (stage T3): a copy of the port for
+ * each of them, with its texts, formats, alias and versions (the versions the port serves too), so the compiled
+ * ruleset lists the same rules in the same order; a port that replaces none of the pieces stays a rule of its own.
+ */
+const withPorts = (pieces: readonly ImplementedRule[]): ImplementedRule[] => {
+  const ports = pieces.filter((piece) => piece.replaces !== undefined)
+  if (ports.length === 0) return [...pieces]
+  const used = new Set<ImplementedRule>()
+  const out = pieces.flatMap((piece): ImplementedRule[] => {
+    if (piece.replaces !== undefined) return [piece]
+    const port = ports.find((item) => piece.alias !== undefined && item.replaces?.includes(piece.alias.id) === true)
+    const versions = piece.versions.filter((version) => port?.versions.includes(version) === true)
+    if (port === undefined || piece.alias === undefined || versions.length === 0) return [piece]
+    used.add(port)
+    const rest = piece.versions.filter((version) => !versions.includes(version))
+    const replaced: ImplementedRule = { rule: portRule(port.rule, piece.rule), versions, alias: piece.alias }
+    return rest.length === 0 ? [replaced] : [replaced, { ...piece, versions: rest }]
+  })
+  return out.filter((piece) => !used.has(piece))
+}
+
+/** A port in the place of a Spectral rule: the port's behaviour with the Spectral rule's texts and formats. */
+const portRule = (port: Rule, replaced: Rule): Rule => ({
+  ...port,
+  description: replaced.description,
+  message: replaced.message,
+  documentationUrl: replaced.documentationUrl,
+  formats: replaced.formats,
+})
+
 /** What the providers give for a group, and the versions none covers. */
 const implement = (group: Group, run: Run): { pieces: ImplementedRule[]; missing: Version[] } => {
   const request = {
@@ -128,7 +159,7 @@ const implement = (group: Group, run: Run): { pieces: ImplementedRule[]; missing
   }
   const pieces: ImplementedRule[] = []
   const covered = new Set<Version>()
-  for (const piece of run.providers.flatMap((provider) => provider(request))) {
+  for (const piece of withPorts(run.providers.flatMap((provider) => provider(request)))) {
     piece.versions.forEach((version) => covered.add(version))
     const versions = fresh(piece, group, run)
     if (versions.length > 0) pieces.push({ ...piece, versions })
@@ -180,7 +211,7 @@ const irRule = (
     severity: group.setting.severity,
     enabled: group.setting.enabled,
     formats,
-    ...locationsOf(base, group.setting, piece.versions),
+    ...locationsOf(piece, group.setting),
   }
 }
 
@@ -188,13 +219,10 @@ const irRule = (
  * A Spectral implementation serving the native profile of a Spectral-only rule keeps Spectral's conventions (its
  * results are Spectral's until a native port replaces it); every other rule gets its profile's.
  */
-const locationsOf = (
-  base: Rule,
-  setting: Setting,
-  versions: readonly Version[],
-): { readonly locations?: RuleLocations } => {
-  if (base.type === "spectral") return {}
-  const openapi = versions.every((version) => version.startsWith("oas"))
+const locationsOf = (piece: ImplementedRule, setting: Setting): { readonly locations?: RuleLocations } => {
+  // a port in a Spectral rule's place keeps the Spectral rule's conventions
+  if (piece.rule.type === "spectral" || piece.alias?.vendor === "spectral") return {}
+  const openapi = piece.versions.every((version) => version.startsWith("oas"))
   const locations =
     setting.origin.vendor === "vacuum" && openapi ? VACUUM_LOCATIONS : PROFILE_LOCATIONS[setting.profile]
   return locations === undefined ? {} : { locations }
