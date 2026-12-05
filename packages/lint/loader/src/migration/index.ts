@@ -28,6 +28,7 @@ import { customFunctions, nativeMigrations, type NativeContext } from "./native.
 import { importEntry, relativePath } from "./paths.ts"
 import { renderConfig, type MigrationConfig } from "./render.ts"
 import { scopedNames, type Scoped } from "./scoped.ts"
+import { graphqlSettingCheck, migrateEslint } from "./eslint.ts"
 import { migrationIgnoreFiles, migrationSources } from "./sources.ts"
 import type { CustomRuleMigration, MigrateOptions, MigrationResult, MigrationSource, RuleMigration } from "./types.ts"
 
@@ -186,12 +187,27 @@ const writeConfig = async (file: string, text: string, overwrite: boolean): Prom
   await writeFile(file, text)
 }
 
+/** An ESLint configuration's graphql-eslint settings, each checked against the catalog and the GraphQL rules. */
+const migrateFromEslint = async (
+  cwd: string,
+  sources: readonly MigrationSource[],
+  io: LoaderIO,
+  options: MigrateOptions,
+): Promise<MigrationResult> => {
+  const catalog = options.loader?.catalog ?? (await loadCatalog())
+  const { graphqlRules } = await import("@aspec/lint-functions/graphql")
+  const result = await migrateEslint({ cwd, sources, io, check: graphqlSettingCheck(catalog, graphqlRules) })
+  if (options.write === true) await writeConfig(result.file, result.text, options.overwrite === true)
+  return { ...result, written: options.write === true }
+}
+
 /** Migrates the vendor configuration of `options.cwd` (or `options.files`) to a `aspec-lint.yaml`. */
 export const migrateConfiguration = async (options: MigrateOptions = {}): Promise<MigrationResult> => {
   const cwd = resolve(options.cwd ?? process.cwd())
   const loader = options.loader ?? {}
   const io: LoaderIO = { ...defaultIO, ...loader.io }
   const sources = await migrationSources(options, io)
+  if (sources.some((source) => source.dialect === "eslint")) return migrateFromEslint(cwd, sources, io, options)
   const ignoreFiles = await migrationIgnoreFiles(options, sources, io)
   const loaded = await loadOriginal(sources, io, loader)
   const report = await describeConfiguration(loaded, loader)

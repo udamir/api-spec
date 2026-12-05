@@ -1,0 +1,26 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`migrate from ESLint > reads a flat config and graphql-config's schema 1`] = `
+"# aspec lint configuration migrated from eslint.config.mjs by \`aspec lint migrate\`.
+# graphql-eslint's schema rules run natively with graphql-eslint's messages (its @graphql-eslint/ ids and presets).
+rules:
+  "@graphql-eslint/naming-convention": ["error",{"FieldDefinition":{"forbiddenPatterns":["/^get/i"]}}]
+apis:
+  - { name: graphql, glob: "schemas/*.graphql" }
+"
+`;
+
+exports[`migrate from ESLint > writes graphql-eslint's presets, settings and schema as aspec-lint.yaml 1`] = `
+"# aspec lint configuration migrated from .eslintrc.json by \`aspec lint migrate\`.
+# graphql-eslint's schema rules run natively with graphql-eslint's messages (its @graphql-eslint/ ids and presets).
+extends:
+  - "graphql-eslint:schema-recommended"
+  - "graphql-eslint:schema-relay"
+rules:
+  "@graphql-eslint/strict-id-in-types": "off"
+  "@graphql-eslint/require-description": ["error",{"types":true}]
+  "@graphql-eslint/no-root-type": ["warn",{"disallow":["subscription"]}]
+apis:
+  - { name: graphql, entry: ./schema.graphql }
+"
+`;

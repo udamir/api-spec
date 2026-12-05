@@ -55,6 +55,7 @@ const VENDOR_NAMES: Readonly<Record<MigrationDialect, string>> = {
   spectral: "Spectral",
   redocly: "Redocly",
   vacuum: "vacuum",
+  eslint: "ESLint",
 }
 
 const shown = (cwd: string, file: string): string => relative(cwd, file)
@@ -132,7 +133,8 @@ export const migrateCommand = async (command: MigrateCommand, io: CliIO): Promis
       await io.writeFile(result.file, result.text)
     }
     await output({ ...result, written: command.write }, command, io)
-    if (command.documents.length > 0)
+    // ESLint configurations are not run by aspec lint, so there is nothing to compare with
+    if (command.documents.length > 0 && result.sources.every((source) => source.dialect !== "eslint"))
       await (
         await import("./migrate-compare.ts")
       ).compareMigration(result, { ...command, stdout: command.write && !command.json }, io)

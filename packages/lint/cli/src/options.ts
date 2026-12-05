@@ -163,7 +163,8 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
   {
     name: "engine",
     type: "string",
-    description: "engine of the native rules: model (the model crawl), tree (the tree engine), auto (per rule)",
+    description:
+      "engine: auto (per rule), tree (native rules on the tree engine), model (native rules on the model crawl), fallback (Spectral rules on the query automaton)",
     choices: ENGINES,
     default: "auto",
   },
@@ -187,7 +188,7 @@ export const CONFIG_OPTIONS: readonly OptionSpec[] = [
   { name: "json", type: "boolean", description: "print the configuration as JSON", default: false },
 ]
 
-export const MIGRATE_FROM = ["auto", "spectral", "redocly", "vacuum"] as const
+export const MIGRATE_FROM = ["auto", "spectral", "redocly", "vacuum", "eslint"] as const
 
 export type MigrateFrom = (typeof MIGRATE_FROM)[number]
 

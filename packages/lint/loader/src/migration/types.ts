@@ -4,7 +4,7 @@
 import type { LoadOptions } from "../load.ts"
 
 /** The vendor a configuration file is written for. */
-export type MigrationDialect = "spectral" | "redocly" | "vacuum"
+export type MigrationDialect = "spectral" | "redocly" | "vacuum" | "eslint"
 
 export interface MigrateOptions {
   /** The directory the vendor files are found in and the `fast-lint.yaml` is written for (default `process.cwd()`). */
