@@ -341,9 +341,7 @@ const SUITES: Readonly<Record<string, (t: Tally) => Promise<void>>> = {
 }
 
 const valued = new Set(["--only", "--limit"])
-const selected = process.argv
-  .slice(2)
-  .filter((arg, i, all) => !arg.startsWith("--") && !valued.has(all[i - 1] ?? ""))
+const selected = process.argv.slice(2).filter((arg, i, all) => !arg.startsWith("--") && !valued.has(all[i - 1] ?? ""))
 let failed = false
 for (const name of selected.length === 0 ? Object.keys(SUITES) : selected) {
   const t = tally()
