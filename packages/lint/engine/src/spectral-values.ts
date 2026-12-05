@@ -65,6 +65,31 @@ class ResolvingScope extends Scope {
   }
 }
 
+/** The filter outcomes kept for one node. */
+interface FilterOutcomes {
+  value: unknown
+  key: Segment | undefined
+  tree: string
+  count: number
+  readonly programs: FilterProgram[]
+  readonly outcomes: boolean[]
+}
+
+const canonical = new Map<string, FilterProgram>()
+
+/**
+ * One program per filter source (the first compiled), so that the outcomes kept for a node are found by identity; the
+ * certified filters read `@` and `@property` only, so programs of one source agree. Bounded like the other caches.
+ */
+export const canonicalFilter = (program: FilterProgram): FilterProgram => {
+  let found = canonical.get(program.source)
+  if (found === undefined) {
+    if (canonical.size > 4096) canonical.clear()
+    canonical.set(program.source, (found = program))
+  }
+  return found
+}
+
 /** The values of one run's converted rules. */
 export class SpectralValues {
   readonly #input: ValuesInput
@@ -75,12 +100,14 @@ export class SpectralValues {
   /** The last path looked up and the resolved values along it (the walk's paths share long prefixes). */
   readonly #path: Segment[] = []
   readonly #values: unknown[] = []
-  /** The node whose filter outcomes are kept, and the outcomes by filter source. */
-  readonly #at: { value: unknown; key: Segment | undefined; tree: string; outcomes: Map<string, boolean> } = {
+  /** The node whose filter outcomes are kept, and the outcomes (the first `count` of each list). */
+  readonly #at: FilterOutcomes = {
     value: undefined,
     key: undefined,
     tree: "",
-    outcomes: new Map(),
+    count: 0,
+    programs: [],
+    outcomes: [],
   }
 
   constructor(input: ValuesInput) {
@@ -123,31 +150,26 @@ export class SpectralValues {
 
   /**
    * A filter at the matched node (the last step of a `given`). The outcome is kept for the node (its value, key and
-   * tree) by the filter's source, where it does not depend on the node's place: rules that share a filter, as the
-   * automaton's trie shares its edge, evaluate it once per node.
+   * tree) by the filter (one program per source, `canonicalFilter`), where it does not depend on the node's place:
+   * rules that share a filter, as the automaton's trie shares its edge, evaluate it once per node.
    */
   filter(program: FilterProgram, node: NodeView, tree: "resolved" | "unresolved"): boolean {
     // the automaton's pre-checks: a filter that holds only for objects, or only at one key
     if (program.objectOnly && (typeof node.value !== "object" || node.value === null)) return false
     if (program.keyEq !== undefined && node.key !== program.keyEq) return false
-    const outcomes = this.#outcomesAt(node, tree)
-    const kept = outcomes.get(program.source)
-    if (kept !== undefined) return kept
-    const outcome = this.#evaluate(program, node, tree)
-    if (outcome !== undefined) outcomes.set(program.source, outcome)
-    return outcome ?? this.#onResolved(program, node)
-  }
-
-  /** The outcomes kept for the node; a node other than the last one starts over. */
-  #outcomesAt(node: NodeView, tree: "resolved" | "unresolved"): Map<string, boolean> {
     const at = this.#at
     if (at.value !== node.value || at.key !== node.key || at.tree !== tree) {
       at.value = node.value
       at.key = node.key
       at.tree = tree
-      at.outcomes.clear()
+      at.count = 0
     }
-    return at.outcomes
+    for (let i = 0; i < at.count; i++) if (at.programs[i] === program) return at.outcomes[i] === true
+    const outcome = this.#evaluate(program, node, tree)
+    if (outcome === undefined) return this.#onResolved(program, node)
+    at.programs[at.count] = program
+    at.outcomes[at.count++] = outcome
+    return outcome
   }
 
   /** The filter on the walked value; undefined where it reads a `$ref` (it then runs on the resolved tree's value). */

@@ -8,6 +8,7 @@ import { always, brief, fn, memoryBundle, memoryDocument, ruleset, spectralRule,
 import { lint } from "./lint.ts"
 import { planFor } from "./plan.ts"
 import { spectralRoutes } from "./spectral-route.ts"
+import { canonicalFilter } from "./spectral-values.ts"
 
 const SOURCE = "/api/openapi.json"
 
@@ -115,5 +116,22 @@ describe("the Spectral route", () => {
     const fallback = await lint(await memoryBundle(memoryDocument(SOURCE, data)), set, { engine: "fallback" })
     expect(brief(auto)).toEqual(brief(fallback))
     expect(auto).toHaveLength(3)
+  })
+
+  it("keeps one filter program per source, within a bound", () => {
+    const compileFilter = (source: string, _dialect: string) => ({
+      source,
+      run: () => true,
+      objectOnly: false,
+      keyEq: undefined,
+      usesContext: false,
+      usesRoot: false,
+      resolving: () => () => true,
+    })
+    const first = canonicalFilter(compileFilter("@.a === 1", "nimma"))
+    expect(canonicalFilter(compileFilter("@.a === 1", "nimma"))).toBe(first)
+    for (let i = 0; i <= 4097; i++) canonicalFilter(compileFilter(`@.b === ${i}`, "nimma"))
+    const again = compileFilter("@.a === 1", "nimma")
+    expect(canonicalFilter(again)).toBe(again)
   })
 })

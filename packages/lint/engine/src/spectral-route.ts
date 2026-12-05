@@ -13,7 +13,7 @@ import { certify, pathTreeOf, type Certified, type Uncertified } from "@aspec/li
 import type { CompatEnv } from "./compat.ts"
 import { lintMatch } from "./compat.ts"
 import { COLLECTED_REFERENCES, CompatGroup, type CompatEntry, type RulePlan } from "./plan.ts"
-import { SpectralValues } from "./spectral-values.ts"
+import { canonicalFilter, SpectralValues } from "./spectral-values.ts"
 import type { FollowOptions } from "./tree/follow-walk.ts"
 import type { RefSite } from "./tree/followed.ts"
 import { stableFilter } from "./tree/rules.ts"
@@ -66,7 +66,8 @@ let current: SpectralHost | undefined
 
 /** The leaf of one expression's path tree: the rule's functions at the match, after the last step's filter. */
 const leafOf = (entry: CompatEntry, certified: Certified, tree: Tree): PathNode => {
-  const { key, filter } = certified
+  const key = certified.key
+  const filter = certified.filter === undefined ? undefined : canonicalFilter(certified.filter)
   const visit = (node: NodeView): void => {
     const host = current
     /* v8 ignore next -- converted rules run only with their host */
