@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vite-plus/test"
 import type { FunctionContext, LintResult } from "@aspec/lint-core"
+import { aas3, oas3, protoapi } from "@aspec/lint-model"
 import { always, brief, fn, memoryBundle, memoryDocument, ruleset, spectralRule, thenClause } from "../test/memory.ts"
 import { lint } from "./lint.ts"
 import { planFor } from "./plan.ts"
@@ -44,6 +45,9 @@ describe("the Spectral route", () => {
       spectralRule("fixed", "$.info.contact", [thenClause(always)]),
       spectralRule("deep", "$..tags", [thenClause(always)]),
       spectralRule("filtered", "$..[?(@ && @.type === 'array')]", [thenClause(always)]),
+      // the same filter in two rules: evaluated once per node
+      spectralRule("same-filter", "$..[?(@ && @.type === 'array')]", [thenClause(always)]),
+      spectralRule("same-raw", "$..[?(@.type)]", [thenClause(always)], { resolved: false }),
       spectralRule("enum", "$..[?(@ && @.enum && @.enum.includes('b'))]", [thenClause(always)]),
       spectralRule("keys", "$.paths[*][*]~", [thenClause(always)]),
       spectralRule("raw", "$..[?(@.type)]", [thenClause(always)], { resolved: false }),
@@ -88,5 +92,28 @@ describe("the Spectral route", () => {
     expect(forced.resolved).toEqual([])
     expect([...forced.reasons.values()]).toEqual(["engine fallback", "engine fallback"])
     expect([...spectralRoutes(plan, "auto").reasons.values()]).toEqual(["engine auto", "engine auto"])
+  })
+
+  it("takes the tree route under auto for the unresolved rules the automaton would need traversal zones for", async () => {
+    const set = ruleset(
+      [
+        spectralRule("root", "$", [thenClause(always)], { resolved: false }),
+        spectralRule("operations", "$.operations.*", [thenClause(always)], { resolved: false }),
+        spectralRule("resolved", "$.info", [thenClause(always)]),
+      ],
+      { formats: [aas3, protoapi] },
+    )
+    const zoned = spectralRoutes(planFor(set, new Set([aas3])), "auto")
+    expect(zoned.unresolved.map((rule) => rule.name)).toEqual(["root", "operations"])
+    expect(zoned.resolved).toEqual([])
+    // ProtoAPI and GraphAPI documents are never dereferenced; a group without zones keeps the automaton
+    expect(spectralRoutes(planFor(set, new Set([protoapi])), "auto").unresolved).toEqual([])
+    const deep = ruleset([spectralRule("deep", "$..tags", [thenClause(always)], { resolved: false })])
+    expect(spectralRoutes(planFor(deep, new Set([oas3])), "auto").unresolved).toEqual([])
+    const data = { asyncapi: "3.0.0", info: { title: "t" }, operations: { a: { $ref: "#/x" } }, x: { action: "send" } }
+    const auto = await lint(await memoryBundle(memoryDocument(SOURCE, data)), set, { engine: "auto" })
+    const fallback = await lint(await memoryBundle(memoryDocument(SOURCE, data)), set, { engine: "fallback" })
+    expect(brief(auto)).toEqual(brief(fallback))
+    expect(auto).toHaveLength(3)
   })
 })

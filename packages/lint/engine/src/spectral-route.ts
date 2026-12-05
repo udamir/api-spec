@@ -7,14 +7,13 @@
 // default) and `fallback` keep every Spectral rule on the query automaton, which measured faster for Spectral rulesets
 // (decision D-T4-8). Routes are decided per plan (ruleset and formats) and cached with it.
 
-import type { PathNode, PathTree, RuleContext, SeverityLabel, SpectralRule, TreeRule } from "@aspec/lint-core"
+import type { PathNode, PathTree, SeverityLabel, SpectralRule, TreeRule } from "@aspec/lint-core"
 import { itemAt, type NodeView } from "@aspec/lint-core"
 import { certify, pathTreeOf, type Certified, type Uncertified } from "@aspec/lint-query"
 import type { CompatEnv } from "./compat.ts"
 import { lintMatch } from "./compat.ts"
-import { CompatGroup, type CompatEntry, type RulePlan } from "./plan.ts"
+import { COLLECTED_REFERENCES, CompatGroup, type CompatEntry, type RulePlan } from "./plan.ts"
 import { SpectralValues } from "./spectral-values.ts"
-import { RuleCtx } from "./tree/context.ts"
 import type { FollowOptions } from "./tree/follow-walk.ts"
 import type { RefSite } from "./tree/followed.ts"
 import { stableFilter } from "./tree/rules.ts"
@@ -59,18 +58,17 @@ export class SpectralHost {
   }
 }
 
-const hostOf = (ctx: RuleContext): SpectralHost | undefined => {
-  // converted rules run only in a tree run with their host
-  /* v8 ignore next */
-  if (!(ctx instanceof RuleCtx) || !(ctx.env.spectral instanceof SpectralHost)) return undefined
-  return ctx.env.spectral
-}
+/**
+ * The host of the tree run in progress: `runTree` is synchronous and runs no other Spectral tree run inside, so the
+ * converted rules read it from here instead of from each rule context.
+ */
+let current: SpectralHost | undefined
 
 /** The leaf of one expression's path tree: the rule's functions at the match, after the last step's filter. */
 const leafOf = (entry: CompatEntry, certified: Certified, tree: Tree): PathNode => {
   const { key, filter } = certified
-  const visit = (node: NodeView, ctx: RuleContext): void => {
-    const host = hostOf(ctx)
+  const visit = (node: NodeView): void => {
+    const host = current
     /* v8 ignore next -- converted rules run only with their host */
     if (host === undefined) return
     const path = node.path
@@ -78,8 +76,8 @@ const leafOf = (entry: CompatEntry, certified: Certified, tree: Tree): PathNode 
     lintMatch({ env: host.env, entry, tree }, path, value)
   }
   if (filter === undefined) return { visit }
-  const when = stableFilter((node: NodeView, ctx: RuleContext): boolean => {
-    const host = hostOf(ctx)
+  const when = stableFilter((node: NodeView): boolean => {
+    const host = current
     /* v8 ignore next -- converted rules run only with their host */
     return host !== undefined && host.values.filter(filter, node, tree)
   })
@@ -157,12 +155,32 @@ const split = (group: CompatGroup, options: SplitOptions): Split => {
   return { tree: rules, fallback }
 }
 
+/**
+ * Whether a group's certified rules take the tree route: always with `engine: "tree"`, never with `fallback`; under
+ * `auto` the unresolved group of a dereferenced document whose traversal zones the automaton would need (nimma stops
+ * at the objects json-ref-resolver's dereference of the entry froze, so the automaton needs that dereference, the
+ * tree route does not); the resolved group stays on the automaton, which measured faster (D-T4-8).
+ */
+const onTree = (plan: RulePlan, tree: Tree, engine: EngineChoice): boolean => {
+  if (engine !== "auto") return engine === "tree"
+  const group = tree === "resolved" ? plan.resolved : plan.unresolved
+  return tree === "unresolved" && !COLLECTED_REFERENCES.has(plan.family) && group.plan.zoned
+}
+
 const build = (plan: RulePlan, engine: EngineChoice): SpectralRoutes => {
-  // only `engine: "tree"` takes the tree route: measured slower than the query automaton for Spectral rulesets (D-T4-8)
-  const forced = engine !== "tree"
   const reasons = new Map<SpectralRule, string>()
-  const resolved = split(plan.resolved, { tree: "resolved", forced, engine, reasons })
-  const unresolved = split(plan.unresolved, { tree: "unresolved", forced, engine, reasons })
+  const resolved = split(plan.resolved, {
+    tree: "resolved",
+    forced: !onTree(plan, "resolved", engine),
+    engine,
+    reasons,
+  })
+  const unresolved = split(plan.unresolved, {
+    tree: "unresolved",
+    forced: !onTree(plan, "unresolved", engine),
+    engine,
+    reasons,
+  })
   return {
     resolved: resolved.tree,
     unresolved: unresolved.tree,
@@ -213,19 +231,26 @@ const run = (
   const values = new SpectralValues({
     resolvedTree: input.resolvedTree,
     data: input.data,
-    dereferenced: input.dereferenced,
+    dereferenced: input.dereferenced && input.references,
     bundled,
     ...(sites === undefined ? {} : { sites }),
   })
-  runTree({
-    rules,
-    tree: undefined,
-    root,
-    sink: input.env.sink,
-    sinkTree: "resolved",
-    spectral: new SpectralHost(input.env, values),
-    ...(follow === undefined ? {} : { follow }),
-  })
+  const host = new SpectralHost(input.env, values)
+  const outer = current
+  current = host
+  try {
+    runTree({
+      rules,
+      tree: undefined,
+      root,
+      sink: input.env.sink,
+      sinkTree: "resolved",
+      spectral: host,
+      ...(follow === undefined ? {} : { follow }),
+    })
+  } finally {
+    current = outer
+  }
 }
 
 /**

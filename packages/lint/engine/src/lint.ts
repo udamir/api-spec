@@ -23,7 +23,7 @@ import { sourceIndex } from "./places.ts"
 import { runSpectralTree, spectralRoutes } from "./spectral-route.ts"
 import type { FollowOptions } from "./tree/follow-walk.ts"
 import type { RefSite } from "./tree/followed.ts"
-import { COLLECTED_REFERENCES, planFor, type Formats, type RulePlan } from "./plan.ts"
+import { COLLECTED_REFERENCES, planFor, type CompatGroup, type Formats, type RulePlan } from "./plan.ts"
 import { prepareResults } from "./prepare.ts"
 import { toResult, type ReportEnv } from "./report.ts"
 import type * as TreeRouteModule from "./tree-route.ts"
@@ -95,10 +95,13 @@ const checkpoint = async (signal: AbortSignal | undefined): Promise<void> => {
 
 const FROZEN = (): boolean => true
 
-/** Spectral walks the entry after json-ref-resolver's dereference froze most of it; nimma's zones stop there. */
-const unresolvedOptions = (run: Run): RunOptions => {
+/**
+ * Spectral walks the entry after json-ref-resolver's dereference froze most of it; nimma's zones stop there. Only the
+ * automaton needs it (the fallback route's rules of the group): the tree route has no zones.
+ */
+const unresolvedOptions = (run: Run, fallback: CompatGroup): RunOptions => {
   const group = run.plan.unresolved
-  if (!run.dereferenced || group.expressions.length === 0 || !group.plan.zoned) return {}
+  if (!run.dereferenced || fallback.expressions.length === 0 || !group.plan.zoned) return {}
   const { frozen } = run.inventory.entryDereference
   return { frozen: (node) => frozen.has(node) }
 }
@@ -128,7 +131,11 @@ const runCompat = (run: Run): void => {
     const options = shared === undefined ? base : { ...base, shared: (node: object) => shared.has(node) }
     runGroup(routes.fallbackResolved, { data, tree: "resolved", options }, env)
   }
-  runGroup(routes.fallbackUnresolved, { data: entry.data, tree: "unresolved", options: unresolvedOptions(run) }, env)
+  runGroup(
+    routes.fallbackUnresolved,
+    { data: entry.data, tree: "unresolved", options: unresolvedOptions(run, routes.fallbackUnresolved) },
+    env,
+  )
   runSpectralTree({
     routes,
     env,

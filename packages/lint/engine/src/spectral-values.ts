@@ -15,7 +15,7 @@ export interface ValuesInput {
   readonly data: unknown
   /** Its `$ref` sites, when the host knows them (else they are scanned). */
   readonly sites?: () => Iterable<RefSite>
-  /** The document is dereferenced: resolved rules see Spectral's resolved tree. */
+  /** The document is dereferenced and has references: resolved rules see Spectral's resolved tree. */
   readonly dereferenced: boolean
   /** The walked data is a bundle with content of other files: filters always read the resolved tree. */
   readonly bundled: boolean
@@ -75,6 +75,13 @@ export class SpectralValues {
   /** The last path looked up and the resolved values along it (the walk's paths share long prefixes). */
   readonly #path: Segment[] = []
   readonly #values: unknown[] = []
+  /** The node whose filter outcomes are kept, and the outcomes by filter source. */
+  readonly #at: { value: unknown; key: Segment | undefined; tree: string; outcomes: Map<string, boolean> } = {
+    value: undefined,
+    key: undefined,
+    tree: "",
+    outcomes: new Map(),
+  }
 
   constructor(input: ValuesInput) {
     this.#input = input
@@ -114,22 +121,55 @@ export class SpectralValues {
     return values[path.length]
   }
 
-  /** A filter at the matched node (the last step of a `given`). */
+  /**
+   * A filter at the matched node (the last step of a `given`). The outcome is kept for the node (its value, key and
+   * tree) by the filter's source, where it does not depend on the node's place: rules that share a filter, as the
+   * automaton's trie shares its edge, evaluate it once per node.
+   */
   filter(program: FilterProgram, node: NodeView, tree: "resolved" | "unresolved"): boolean {
     // the automaton's pre-checks: a filter that holds only for objects, or only at one key
     if (program.objectOnly && (typeof node.value !== "object" || node.value === null)) return false
     if (program.keyEq !== undefined && node.key !== program.keyEq) return false
+    const outcomes = this.#outcomesAt(node, tree)
+    const kept = outcomes.get(program.source)
+    if (kept !== undefined) return kept
+    const outcome = this.#evaluate(program, node, tree)
+    if (outcome !== undefined) outcomes.set(program.source, outcome)
+    return outcome ?? this.#onResolved(program, node)
+  }
+
+  /** The outcomes kept for the node; a node other than the last one starts over. */
+  #outcomesAt(node: NodeView, tree: "resolved" | "unresolved"): Map<string, boolean> {
+    const at = this.#at
+    if (at.value !== node.value || at.key !== node.key || at.tree !== tree) {
+      at.value = node.value
+      at.key = node.key
+      at.tree = tree
+      at.outcomes.clear()
+    }
+    return at.outcomes
+  }
+
+  /** The filter on the walked value; undefined where it reads a `$ref` (it then runs on the resolved tree's value). */
+  #evaluate(program: FilterProgram, node: NodeView, tree: "resolved" | "unresolved"): boolean | undefined {
     // a filter is the last step of a `given`: it never runs at the root
     /* v8 ignore next */
     const key = node.key ?? null
     if (tree === "unresolved" || !this.#input.dereferenced) return this.#run(program.run, this.#plain, node.value, key)
-    if (!this.#input.bundled && !unresolved(node.value))
-      try {
-        return this.#run(program.resolving(), this.#resolving, node.value, key)
-      } catch (error) {
-        /* v8 ignore next -- the resolving variant lets only NeedsValue through */
-        if (!(error instanceof NeedsValue)) throw error
-      }
+    if (this.#input.bundled || unresolved(node.value)) return undefined
+    try {
+      return this.#run(program.resolving(), this.#resolving, node.value, key)
+    } catch (error) {
+      /* v8 ignore next -- the resolving variant lets only NeedsValue through */
+      if (!(error instanceof NeedsValue)) throw error
+      return undefined
+    }
+  }
+
+  /** The filter on the resolved tree's value at the node's path (not kept: it depends on the place). */
+  #onResolved(program: FilterProgram, node: NodeView): boolean {
+    /* v8 ignore next -- a filter never runs at the root */
+    const key = node.key ?? null
     return this.#run(program.run, this.#plain, this.#resolvedAt(node.path), key)
   }
 
