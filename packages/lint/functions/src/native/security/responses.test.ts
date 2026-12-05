@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { oas2, oas3, run } from "../../../test/native-meta-support.ts"
+import { oas2, oas3 } from "../../../test/native-meta-support.ts"
 import {
   defineCorsOrigin,
   defineErrorResponses401,
@@ -8,7 +8,8 @@ import {
   rateLimit,
   rateLimitResponses429,
   rateLimitRetryAfter,
-} from "./responses.ts"
+  run,
+} from "../../../test/security-tree.ts"
 
 const doc = oas3(
   {

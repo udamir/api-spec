@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { oas2, oas3, run } from "../../../test/native-meta-support.ts"
+import { oas2, oas3 } from "../../../test/native-meta-support.ts"
 import {
   authInsecureSchemes,
   authUrlsHttps,
@@ -8,8 +8,9 @@ import {
   noHttpBasic,
   oauthNoImplicitFlow,
   oauthNoPasswordFlow,
+  run,
   shortLivedAccessTokens,
-} from "./schemes.ts"
+} from "../../../test/security-tree.ts"
 
 const schemes = {
   basic: { type: "http", scheme: "Basic" },

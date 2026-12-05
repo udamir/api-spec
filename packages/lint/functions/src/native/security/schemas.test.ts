@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { oas2, oas3, run } from "../../../test/native-meta-support.ts"
+import { oas2, oas3 } from "../../../test/native-meta-support.ts"
 import {
   arrayLimit,
   constrainedAdditionalProperties,
@@ -8,9 +8,10 @@ import {
   integerLimit,
   noAdditionalProperties,
   noUnevaluatedProperties,
+  run,
   stringLimit,
   stringRestricted,
-} from "./schemas.ts"
+} from "../../../test/security-tree.ts"
 
 const schemas = {
   List: { type: "array", items: { type: "string", maxLength: 3, format: "uuid" } },

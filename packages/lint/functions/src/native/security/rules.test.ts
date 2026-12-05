@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vite-plus/test"
-import { oas2, oas3, run } from "../../../test/native-meta-support.ts"
-import { adminSecurityUnique, readRestricted, writeRestricted } from "./operations.ts"
-import { concerningUrlParameter, noCredentialsInUrl, noNumericIds } from "./parameters.ts"
+import { oas2, oas3 } from "../../../test/native-meta-support.ts"
+import {
+  adminSecurityUnique,
+  concerningUrlParameter,
+  inventoryAccess,
+  inventoryEnvironment,
+  noCredentialsInUrl,
+  noNumericIds,
+  noServerHttp,
+  readRestricted,
+  run,
+  writeRestricted,
+} from "../../../test/security-tree.ts"
 import { securityRules } from "./registry.ts"
-import { inventoryAccess, inventoryEnvironment, noServerHttp } from "./servers.ts"
 
 describe("parameter rules", () => {
   const doc = oas3({
