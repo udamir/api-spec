@@ -148,14 +148,29 @@ type Kinds = NonNullable<RuleDefinition["kinds"]>
 /** `kinds` as a list of kinds (the rule's `visit`), not a visitor per kind. */
 const isList = (kinds: Kinds): kinds is readonly string[] => Array.isArray(kinds)
 
-/** The visitors of a port's kind targets that a node of the webhooks model matches. */
-const visitorsOf = (def: RuleDefinition, node: ModelNode): Visitor[] => {
+/** The visitors of a port's kind targets by kind or label (built once per port). */
+const targetsOf = (def: RuleDefinition): ReadonlyMap<string, Visitor> => {
   const kinds = def.kinds
-  const matches = (kind: string): boolean => kind === node.kind || node.canonical.includes(kind)
-  if (kinds === undefined) return []
-  if (isList(kinds)) return def.visit !== undefined && kinds.some(matches) ? [def.visit] : []
-  return [...new Set(Object.entries<Visitor>(kinds).flatMap(([kind, visit]) => (matches(kind) ? [visit] : [])))]
+  if (kinds === undefined) return new Map()
+  if (isList(kinds)) {
+    const visit = def.visit
+    return new Map(visit === undefined ? [] : kinds.map((kind) => [kind, visit]))
+  }
+  return new Map(Object.entries<Visitor>(kinds))
 }
+
+/** The visitors a node of the webhooks model matches (by its kind and labels), each once. */
+const visitorsOf = (targets: ReadonlyMap<string, Visitor>, node: ModelNode): readonly Visitor[] => {
+  const own = targets.get(node.kind)
+  let found: Visitor[] | undefined = own === undefined ? undefined : [own]
+  for (const label of node.canonical) {
+    const visit = targets.get(label)
+    if (visit !== undefined && found?.includes(visit) !== true) (found ??= []).push(visit)
+  }
+  return found ?? NONE
+}
+
+const NONE: readonly Visitor[] = []
 
 /** Checks an object once: false when the walk or the replay already checked it. */
 const first = (facet: Facet, value: unknown): boolean => {
@@ -164,13 +179,13 @@ const first = (facet: Facet, value: unknown): boolean => {
   return true
 }
 
-const replay = (def: RuleDefinition, ctx: RuleContext<Facet>): void => {
+const replay = (def: RuleDefinition, targets: ReadonlyMap<string, Visitor>, ctx: RuleContext<Facet>): void => {
   const facet = ctx.state
   const shim = xWebhooksModel(facet.root)
   if (shim === undefined) return
   const once = def.once !== false
   shim.visit((node) => {
-    const visitors = visitorsOf(def, node)
+    const visitors = visitorsOf(targets, node)
     if (visitors.length === 0 || !inWebhooks(node) || (once && !first(facet, node.value))) return
     const view = new ModelView(node, shim.data)
     const context = replayContext(ctx, view)
@@ -196,6 +211,7 @@ const recordingKinds = (def: RuleDefinition): Pick<RuleDefinition<Facet>, "kinds
 
 /** The port, also run on Redocly's `x-webhooks` of OpenAPI 3.0 documents (a stateless port: the facet owns `state`). */
 export const withXWebhooks = (def: RuleDefinition): RuleDefinition<Facet> => {
+  const targets = targetsOf(def)
   const paths = def.paths?.openapi
   const rootVisit = paths?.visit
   return {
@@ -213,7 +229,7 @@ export const withXWebhooks = (def: RuleDefinition): RuleDefinition<Facet> => {
     },
     create: (): Facet => ({ root: undefined, seen: new WeakSet() }),
     finalize: (ctx) => {
-      replay(def, ctx)
+      replay(def, targets, ctx)
       def.finalize?.(ctx)
     },
   }

@@ -1,5 +1,6 @@
 // Tree ports of the path rules (`../paths.ts`, `../ambiguous-paths.ts`; stage T1). Natively the key rules are path
-// rules on the keys of `paths`; under the Redocly profile they visit every path item Redocly's walk visits (callbacks
+// rules at `/paths` that check its keys in one visit (one visit per key, `"/paths": { "/*": … }`, measured 2 to 4 times
+// the rule time per corpus round); under the Redocly profile they visit every path item Redocly's walk visits (callbacks
 // and webhooks included, each object once) and report at the key of its referencing site. The Redocly profile of the
 // rules that report at the file an inlined path item was written in (`location`) stays on the v1 adapter: the node view
 // does not know where a bundled `$ref` was written.
@@ -18,12 +19,12 @@ import {
   verbsOrder,
   type KeyRule,
 } from "../paths.ts"
-import { isRedocly } from "../support.ts"
+import { isRedocly, keysOf } from "../support.ts"
 import type { NativeRuleRequest } from "../types.ts"
 import { rawPlace, siteKey } from "./nav.ts"
 import type { Port } from "./port.ts"
 
-/** Natively: each key of `paths`, reported on the key. */
+/** Natively: the keys of `paths`, reported on each key. */
 const nativeKeys = (id: string, rule: KeyRule, request: NativeRuleRequest): RuleDefinition => {
   const check = rule.check(request)
   return defineRule({
@@ -32,10 +33,9 @@ const nativeKeys = (id: string, rule: KeyRule, request: NativeRuleRequest): Rule
     paths: {
       openapi: {
         "/paths": {
-          "/*": {
-            visit: (node, ctx) => {
-              if (typeof node.key === "string") check(node.key, (message) => ctx.report({ message, onKey: true }))
-            },
+          visit: (node, ctx) => {
+            for (const key of keysOf(node.value))
+              check(key, (message) => ctx.report({ message, path: [key], onKey: true }))
           },
         },
       },
