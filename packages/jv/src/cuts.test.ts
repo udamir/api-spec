@@ -143,6 +143,11 @@ describe("findCuts", () => {
       { cut: [], broken: [] },
     ],
     ["escaped tokens", { "a/b": { "c~d": { $ref: "#/a~1b" } } }, { cut: [["a/b", "c~d"]], broken: [] }],
+    [
+      "one target written two ways",
+      { a: { b: { $ref: "#/%61" } }, c: { $ref: "#/a" } },
+      { cut: [["a", "b"]], broken: [] },
+    ],
   ]
 
   for (const [name, document, expected] of documents)

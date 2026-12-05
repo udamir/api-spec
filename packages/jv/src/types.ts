@@ -63,6 +63,12 @@ export interface DocumentValidatorOptions {
    * issue with the fork's message.
    */
   readonly discriminator?: boolean
+  /**
+   * Objects of the document read as other objects: a changed view of the document without copying it (Redocly's
+   * closed schemas). Every schema object, reference target and the search for cut references read through it; meta-schema
+   * validation and the nullable message do not, so it needs `metaValidation: false` and no `nullableMessage`.
+   */
+  readonly overlay?: ReadonlyMap<object, object>
 }
 
 /** Options of standalone (inline schema) validation, with Spectral `schema` function semantics. */

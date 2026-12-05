@@ -18,22 +18,31 @@ export interface ResourceOptions {
   readonly cuts: boolean
   /** Follow the references on cycles as Ajv does on one schema document (broken references are still known). */
   readonly followCycles?: boolean
+  /** Objects of the document read as other objects (a changed view of the document without a copy of it). */
+  readonly overlay?: ReadonlyMap<object, object>
 }
 
-/** A pointer walk: Ajv decodes each token (`%`-escapes, then `~1`, `~0`). */
-const walkPointer = (root: unknown, fragment: string): unknown => {
-  let value = root
+/** The cut and broken reference sites, computed on first use. */
+interface Cuts {
+  readonly cut: ReadonlySet<object>
+  readonly broken: ReadonlySet<object>
+}
+
+const NONE: ReadonlySet<object> = new Set()
+const NO_CUTS: Cuts = { cut: NONE, broken: NONE }
+
+/** A pointer walk: Ajv decodes each token (`%`-escapes, then `~1`, `~0`); every value read through the view. */
+const walkPointer = (root: unknown, fragment: string, view: (value: unknown) => unknown): unknown => {
+  let value = view(root)
   for (const token of refTokens(`#${fragment}`)) {
     if (!isObjectLike(value)) return undefined
-    value = getProp(value, token)
+    value = view(getProp(value, token))
   }
   return value
 }
 
 export class Resources {
   readonly root: unknown
-  readonly cut: ReadonlySet<object>
-  readonly broken: ReadonlySet<object>
   /** What Ajv throws while indexing (`getSchemaRefs`): an invalid anchor, an ambiguous id. */
   readonly issues: string[] = []
   /** Resources Ajv also knows (the instance's meta-schemas), consulted for ids these resources do not have. */
@@ -44,21 +53,55 @@ export class Resources {
   private readonly anchors = new Map<string, unknown>()
   private readonly bases = new WeakMap<object, string>()
   private readonly families = new WeakMap<object, unknown>()
+  private readonly overlay: ReadonlyMap<object, object> | null
+  private readonly findsCuts: boolean
+  private readonly followCycles: boolean
+  private cuts: Cuts | null = null
 
   constructor(root: unknown, options: ResourceOptions) {
     this.root = root
     this.idKey = options.idKey
-    const cuts = options.cuts ? findCuts(root, (ref) => this.get(ref) !== undefined) : undefined
-    this.cut = options.followCycles === true ? new Set() : (cuts?.cut ?? new Set())
-    this.broken = cuts?.broken ?? new Set()
+    this.overlay = options.overlay ?? null
+    this.findsCuts = options.cuts
+    this.followCycles = options.followCycles === true
     if (this.idKey !== null) this.index(root, this.idKey)
+  }
+
+  /** References Spectral's resolver leaves as `{ $ref }` because they lie on a cycle (none when cycles are followed). */
+  get cut(): ReadonlySet<object> {
+    return this.followCycles ? NONE : this.allCuts().cut
+  }
+
+  /** References whose local target does not exist. */
+  get broken(): ReadonlySet<object> {
+    return this.allCuts().broken
+  }
+
+  /** The search for cut and broken references walks the whole document: done once, when first needed. */
+  private allCuts(): Cuts {
+    if (this.cuts === null)
+      this.cuts = this.findsCuts
+        ? findCuts(
+            this.root,
+            (ref) => this.get(ref) !== undefined,
+            (value) => this.view(value),
+          )
+        : NO_CUTS
+    return this.cuts
+  }
+
+  /** A value of the document as the view reads it (the overlay's object for a replaced one). */
+  view(value: unknown): unknown {
+    const overlay = this.overlay
+    if (overlay === null || typeof value !== "object" || value === null) return value
+    return overlay.get(value) ?? value
   }
 
   /** Value at a local pointer (`#/a/b` or `/a/b`), cached; `undefined` when absent. */
   get(pointer: string): unknown {
     if (this.pointers.has(pointer)) return this.pointers.get(pointer)
     const fragment = pointer.startsWith("#") ? pointer.slice(1) : pointer
-    const value = walkPointer(this.root, fragment)
+    const value = walkPointer(this.root, fragment, (item) => this.view(item))
     this.pointers.set(pointer, value)
     return value
   }
@@ -93,7 +136,7 @@ export class Resources {
     const root = this.ids.get(resource)
     if (root === undefined) return this.parent?.lookup(uri)
     const target =
-      fragment === "" ? root : fragment.startsWith("/") ? walkPointer(root, fragment) : this.anchors.get(uri)
+      fragment === "" ? root : fragment.startsWith("/") ? walkPointer(root, fragment, identity) : this.anchors.get(uri)
     return target === undefined ? undefined : [target, this]
   }
 
@@ -148,6 +191,8 @@ export class Resources {
     if (known === undefined) map.set(key, schema)
   }
 }
+
+const identity = (value: unknown): unknown => value
 
 const getString = (value: JsonObject, key: string): string | undefined => {
   const prop = value[key]

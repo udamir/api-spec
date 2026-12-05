@@ -18,7 +18,15 @@ import { Resources } from "./resources.ts"
 import { resolvedView, spectralCopy } from "./spectral-copy.ts"
 import { rewriteNullable, schemaResults } from "./spectral-results.ts"
 import { State } from "./state.ts"
-import type { CheckOptions, CheckResult, CompileIssue, DocumentValidatorOptions, SchemaResult, Scope } from "./types.ts"
+import type {
+  AjvError,
+  CheckOptions,
+  CheckResult,
+  CompileIssue,
+  DocumentValidatorOptions,
+  SchemaResult,
+  Scope,
+} from "./types.ts"
 
 const SCOPES: ReadonlyMap<Scope, number> = new Map([
   ["none", SCOPE_NONE],
@@ -27,6 +35,8 @@ const SCOPES: ReadonlyMap<Scope, number> = new Map([
 ])
 
 const MUST_EXIST = '#{{print("property")}}must exist'
+
+const isTypeError = (error: AjvError): boolean => error.keyword === "type"
 
 /** A compiler with its validation state and the replay programs of its roots. */
 interface Side {
@@ -61,7 +71,15 @@ export class DocumentValidator {
   constructor(document: unknown, options: DocumentValidatorOptions = {}) {
     this.options = options
     const name = instanceOf(options.dialect ?? "draft4")
-    this.resources = new Resources(document, { idKey: null, cuts: true, followCycles: options.cycles === "follow" })
+    const overlay = options.overlay
+    if (overlay !== undefined && (options.metaValidation !== false || options.nullableMessage === true))
+      throw new TypeError("a document overlay needs metaValidation: false and no nullableMessage")
+    this.resources = new Resources(document, {
+      idKey: null,
+      cuts: true,
+      followCycles: options.cycles === "follow",
+      ...(overlay === undefined ? {} : { overlay }),
+    })
     const registry = metaRegistry(name)
     this.compiler = new Compiler(this.resources, {
       vocab: registry.instance.vocab,
@@ -122,7 +140,8 @@ export class DocumentValidator {
     const meta = this.metaIssue(node, scope, allErrors)
     if (meta !== null) return meta
     const outcome = this.outcome(node, value, scope, allErrors)
-    if (Array.isArray(outcome) && this.options.nullableMessage === true)
+    // only type errors change, so the view (a copy of the resolved schema) is made for them only
+    if (Array.isArray(outcome) && this.options.nullableMessage === true && outcome.some(isTypeError))
       rewriteNullable(this.nullableView(node), outcome)
     return outcome
   }

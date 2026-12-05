@@ -23,6 +23,8 @@ export interface Factory {
   hasRules(raw: Raw, except?: string): boolean
   /** The raw target of a reference written in `site`, or `undefined`. */
   targetRaw(site: Raw, ref: string): unknown
+  /** A value of the document as the validator reads it (a document overlay's object for a replaced one). */
+  view(value: unknown): unknown
 }
 
 /** `raw[key]` when it is a number. */

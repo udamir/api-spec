@@ -68,7 +68,8 @@ const mapped = (mapping: unknown, ref: unknown): string[] =>
     : []
 
 /** Adds the tag values of one branch; true when the branch counts for the required check. */
-const addBranch = (build: Build, mapping: unknown, branch: unknown, index: number): boolean | undefined => {
+const addBranch = (build: Build, mapping: unknown, written: unknown, index: number): boolean | undefined => {
+  const branch = build.f.view(written)
   const ref = isObject(branch) ? branch["$ref"] : undefined
   const names = mapped(mapping, ref)
   if (names.length > 0) {
@@ -105,7 +106,7 @@ const build = (f: Factory, raw: Raw, schema: Raw): Discriminator => {
   const top = hasRequired(raw, tag)
   let required = true
   branches.forEach((branch, index) => {
-    const counts = addBranch(state, schema["mapping"], branch, index)
+    const counts = addBranch(state, f.view(schema["mapping"]), branch, index)
     if (counts !== undefined) required = required && (top || counts)
   })
   if (!required) throw new DiscriminatorIssue(`discriminator: "${tag}" must be required`)
@@ -120,7 +121,7 @@ const build = (f: Factory, raw: Raw, schema: Raw): Discriminator => {
 
 /** The prepared `discriminator` of a schema (Ajv's option on), or `null` with the fork's compile issue recorded. */
 export const prepareDiscriminator = (f: Factory, raw: Raw, node: SNode): Discriminator | null => {
-  const schema = raw["discriminator"]
+  const schema = f.view(raw["discriminator"])
   if (!f.discriminator || schema === undefined) return null
   try {
     if (!isObject(schema)) throw new DiscriminatorIssue('discriminator value must be ["object"]')

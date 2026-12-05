@@ -7,7 +7,7 @@ import { getProp, isObjectLike, itemAt, unescapePointerToken } from "@fast-lint/
 interface Site {
   readonly node: object
   readonly location: readonly string[]
-  readonly target: string
+  readonly ref: string
 }
 
 const SEPARATOR = "\u0000"
@@ -32,7 +32,7 @@ export const refTokens = (ref: string): string[] => {
 
 /** A position of the walk: its value, and the key that leads to it from its parent position (the root has none). */
 interface Link {
-  readonly value: unknown
+  readonly value: object
   readonly parent: Link | null
   readonly key: string
 }
@@ -44,38 +44,93 @@ const locationOf = (link: Link): string[] => {
   return location.toReversed()
 }
 
-/** Every local reference site (an object with a string `$ref`), in document order; siblings are not entered. */
-const collectSites = (root: unknown, exists: (ref: string) => boolean, broken: Set<object>): Site[] => {
+/** How the walk reads the document's values (an overlay's view, or the values themselves). */
+type View = (value: unknown) => unknown
+
+/**
+ * Every local reference site (an object with a string `$ref`), in document order; siblings are not entered. Only
+ * objects and arrays get a link: the other values cannot hold a site.
+ */
+const collectSites = (root: unknown, exists: (ref: string) => boolean, broken: Set<object>, view: View): Site[] => {
   const sites: Site[] = []
-  const stack: Link[] = [{ value: root, parent: null, key: "" }]
+  const top = view(root)
+  if (!isObjectLike(top)) return sites
+  const stack: Link[] = [{ value: top, parent: null, key: "" }]
   for (let link = stack.pop(); link !== undefined; link = stack.pop()) {
     const value = link.value
-    if (!isObjectLike(value)) continue
     const ref = Array.isArray(value) ? undefined : getProp(value, "$ref")
     if (typeof ref === "string") {
       if (!ref.startsWith("#")) continue
-      if (exists(ref)) sites.push({ node: value, location: locationOf(link), target: refTokens(ref).join(SEPARATOR) })
+      if (exists(ref)) sites.push({ node: value, location: locationOf(link), ref })
       else broken.add(value)
       continue
     }
     const keys = Object.keys(value)
     for (let i = keys.length - 1; i >= 0; i--) {
       const key = itemAt(keys, i)
-      stack.push({ value: getProp(value, key), parent: link, key })
+      const child = view(getProp(value, key))
+      if (isObjectLike(child)) stack.push({ value: child, parent: link, key })
     }
   }
   return sites
 }
 
+/** The target locations as a trie: a node's id is the target at its location (-1 for none). */
+interface Trie {
+  id: number
+  readonly children: Map<string, Trie>
+}
+
+const trieNode = (): Trie => ({ id: -1, children: new Map() })
+
+const insert = (trie: Trie, tokens: readonly string[], id: number): void => {
+  let node = trie
+  for (const token of tokens) {
+    let child = node.children.get(token)
+    if (child === undefined) {
+      child = trieNode()
+      node.children.set(token, child)
+    }
+    node = child
+  }
+  node.id = id
+}
+
+/** The target ids of the sites (one vertex per target location, numbered in site order) and the targets' trie. */
+const targetIds = (
+  sites: readonly Site[],
+): { readonly targets: number[]; readonly count: number; readonly trie: Trie } => {
+  const ids = new Map<string, number>()
+  const byRef = new Map<string, number>()
+  const trie = trieNode()
+  const targets = sites.map((site) => {
+    let id = byRef.get(site.ref)
+    if (id === undefined) {
+      const tokens = refTokens(site.ref)
+      const key = tokens.join(SEPARATOR)
+      id = ids.get(key)
+      if (id === undefined) {
+        id = ids.size
+        ids.set(key, id)
+        insert(trie, tokens, id)
+      }
+      byRef.set(site.ref, id)
+    }
+    return id
+  })
+  return { targets, count: ids.size, trie }
+}
+
 /** Ids of the targets containing each site (prefixes of its location that are targets). */
-const containersOf = (sites: readonly Site[], ids: ReadonlyMap<string, number>): number[][] =>
+const containersOf = (sites: readonly Site[], trie: Trie): number[][] =>
   sites.map((site) => {
     const inside: number[] = []
-    let prefix = ""
-    for (let i = 0; i <= site.location.length; i++) {
-      if (i > 0) prefix = i === 1 ? itemAt(site.location, 0) : `${prefix}${SEPARATOR}${itemAt(site.location, i - 1)}`
-      const id = ids.get(prefix)
-      if (id !== undefined) inside.push(id)
+    let node: Trie | undefined = trie
+    if (node.id >= 0) inside.push(node.id)
+    for (const segment of site.location) {
+      node = node.children.get(segment)
+      if (node === undefined) break
+      if (node.id >= 0) inside.push(node.id)
     }
     return inside
   })
@@ -154,20 +209,13 @@ const strongConnect = (start: number, t: Tarjan): void => {
 export const findCuts = (
   root: unknown,
   exists: (ref: string) => boolean,
+  view: View = (value) => value,
 ): { readonly cut: Set<object>; readonly broken: Set<object> } => {
   const broken = new Set<object>()
-  const sites = collectSites(root, exists, broken)
-  const ids = new Map<string, number>()
-  const targets = sites.map((site) => {
-    let id = ids.get(site.target)
-    if (id === undefined) {
-      id = ids.size
-      ids.set(site.target, id)
-    }
-    return id
-  })
-  const containers = containersOf(sites, ids)
-  const edgeSets: Set<number>[] = Array.from({ length: ids.size }, () => new Set<number>())
+  const sites = collectSites(root, exists, broken, view)
+  const { targets, count, trie } = targetIds(sites)
+  const containers = containersOf(sites, trie)
+  const edgeSets: Set<number>[] = Array.from({ length: count }, () => new Set<number>())
   sites.forEach((_, i) => {
     for (const c of itemAt(containers, i)) itemAt(edgeSets, c).add(itemAt(targets, i))
   })

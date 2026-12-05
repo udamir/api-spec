@@ -95,8 +95,9 @@ export class Compiler implements Factory, NodeSource {
     this.parent = options.parent ?? null
   }
 
-  node(raw: unknown): SNode {
-    if (raw === false) return this.falseNode
+  node(value: unknown): SNode {
+    if (value === false) return this.falseNode
+    const raw = this.resources.view(value)
     if (!isObject(raw)) return this.trueNode
     let node = this.nodes.get(raw)
     if (node === undefined) {
@@ -104,6 +105,10 @@ export class Compiler implements Factory, NodeSource {
       this.nodes.set(raw, node)
     }
     return node
+  }
+
+  view(value: unknown): unknown {
+    return this.resources.view(value)
   }
 
   /**
@@ -218,9 +223,10 @@ export class Compiler implements Factory, NodeSource {
     return node
   }
 
+  /** A broken reference (its local target does not exist) does not resolve either: only cut ones need the set. */
   private resolvable(raw: Raw, ref: string): boolean {
     const r = this.resources
-    return !r.cut.has(raw) && !r.broken.has(raw) && r.resolve(raw, ref) !== undefined
+    return r.resolve(raw, ref) !== undefined && !r.cut.has(raw)
   }
 
   private missing(raw: Raw, ref: string): CompileIssue {
