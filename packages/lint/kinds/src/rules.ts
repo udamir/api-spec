@@ -1,7 +1,14 @@
-// Kind trees: a node's kind comes from its position (api-smart-diff style rule trees). A `KindRule` describes one
-// position: the kind it gives, canonical labels, how it changes the crawl scope, and the rules of its children.
+// Kind-tree builders: a node's kind comes from its position (api-smart-diff style rule trees). A `KindRule` describes
+// one position: the kind it gives, canonical labels, how it changes the crawl scope, and the rules of its children.
+// The builders are the one source of the kind trees: the model crawls `KindRule`s, the tree engine the `KindNode`s
+// emitted from them (`emit.ts`).
 
-import type { FormatFamily } from "@aspec/lint-core"
+import type { NameSource, RequiredSource, TypeSource } from "./types.ts"
+
+/** The API families of the built-in kind trees (the literals of `@aspec/lint-core`'s `FormatFamily`). */
+export type FormatFamily = "openapi" | "asyncapi" | "protoapi" | "json-schema" | "arazzo" | "unknown"
+
+export type { NameSource, RequiredSource, TypeSource } from "./types.ts"
 
 /** Canonical kinds shared by OpenAPI, AsyncAPI and ProtoAPI (design 04 §4.1). */
 export type CanonicalKind =
@@ -33,34 +40,7 @@ export const SCOPE_OP = {
   /** AsyncAPI 3 operation: `action: receive` is input, `send` is output */
   action: 6,
 } as const
-export type ScopeOp = (typeof SCOPE_OP)[keyof typeof SCOPE_OP]
-
-/** Where the canonical `name` comes from. */
-export type NameSource =
-  | "none"
-  | "key"
-  | "member"
-  | "operationId"
-  | "workflowId"
-  | "stepId"
-  | "infoTitle"
-  | "message"
-  | "protoTitle"
-  | "value"
-
-/** What the canonical `type` reads. */
-export type TypeSource =
-  | "none"
-  | "schema"
-  | "parameter"
-  | "message"
-  | "enum"
-  | "protoField"
-  | "protoMethodMessage"
-  | "literal"
-
-/** What the canonical `required` reads. */
-export type RequiredSource = "none" | "parentList" | "member" | "proto"
+export type ScopeCode = (typeof SCOPE_OP)[keyof typeof SCOPE_OP]
 
 /** Picks the rule of a position from its value and the value of the object it is a member of. */
 export type Selector = (value: unknown, container: unknown) => KindRule | undefined
@@ -70,7 +50,7 @@ export class KindRule {
   kind: string
   family: FormatFamily
   labels: readonly CanonicalKind[] = []
-  scope: ScopeOp = SCOPE_OP.inherit
+  scope: ScopeCode = SCOPE_OP.inherit
   children = new Map<string, KindRule>()
   /** Rule of every member (object) or item (array) without an exact rule. */
   any: KindRule | undefined = undefined
@@ -79,6 +59,8 @@ export class KindRule {
   /** Rule used instead when the value is an array (`items: [ ... ]` in draft 4–7). */
   onArray: KindRule | undefined = undefined
   select: Selector | undefined = undefined
+  /** The rules `select` can pick (so the kinds of a tree can be listed without running it). */
+  picks: readonly KindRule[] = []
   /** Objects with `$ref` are references that the crawl follows (false: ProtoAPI, references are only collected). */
   deref = true
   /** `$ref` with sibling keywords is a schema applicator (JSON Schema 2019-09+), not a reference. */
@@ -115,12 +97,13 @@ export class KindRule {
 /** Options of `rule()`: every field of a `KindRule` that a tree sets. */
 export interface RuleSpec {
   readonly labels?: readonly CanonicalKind[]
-  readonly scope?: ScopeOp
+  readonly scope?: ScopeCode
   readonly children?: Readonly<Record<string, KindRule>>
   readonly any?: KindRule
   readonly anySkipsExtensions?: boolean
   readonly onArray?: KindRule
   readonly select?: Selector
+  readonly picks?: readonly KindRule[]
   readonly deref?: boolean
   readonly refSiblings?: boolean
   readonly primitive?: boolean
@@ -159,6 +142,7 @@ const assignSources = (target: KindRule, spec: RuleSpec): void => {
   target.labels = spec.labels ?? target.labels
   target.scope = spec.scope ?? target.scope
   target.select = spec.select ?? target.select
+  target.picks = spec.picks ?? target.picks
   target.onArray = spec.onArray ?? target.onArray
   target.any = spec.any ?? target.any
 }

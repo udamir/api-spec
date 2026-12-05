@@ -6,7 +6,7 @@ import { arazzo1_0, jsonSchemaLoose, oas3_1 } from "./formats.ts"
 import { buildModel } from "./model.ts"
 import { Node } from "./node.ts"
 import { internals } from "./registry.ts"
-import { SCOPE_OP } from "./rules.ts"
+import { SCOPE_OP } from "@aspec/lint-kinds"
 import { treeFor, treeKey } from "./trees.ts"
 
 describe("scope operations", () => {

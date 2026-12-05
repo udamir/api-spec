@@ -1,7 +1,8 @@
 import { defineConfig } from "vite-plus"
 
 /** The private workspace packages under `packages/lint/` (bundled into `@aspec/lint`). */
-const PACKAGES = "{adapters,cli,compat,core,engine,functions,library,loader,model,query,reporters,resolver,rulesets}"
+const PACKAGES =
+  "{adapters,cli,compat,core,engine,functions,kinds,library,loader,model,query,reporters,resolver,rulesets}"
 
 /**
  * One config for the linter (`@aspec/lint` and its private workspace packages): oxfmt, oxlint (type-aware, with type

@@ -38,9 +38,9 @@ export {
   versionOf,
 } from "./formats.ts"
 export { buildModel, type Model, type ModelOptions } from "./model.ts"
+export { treeKey } from "./trees.ts"
 export { firstOfKinds, nodesOfKinds } from "./order.ts"
 export type { ModelReference, References } from "./references.ts"
-export type { CanonicalKind } from "./rules.ts"
-export type { CanonicalType } from "./properties.ts"
+export type { CanonicalKind, CanonicalType } from "@aspec/lint-kinds"
 export { inputFields, operationsOf, outputFields, typeOf, type FieldMap } from "./helpers.ts"
 export { asciiLower, asciiUpper, casing, convert, isCasing, words, type Casing } from "./naming.ts"

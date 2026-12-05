@@ -3,7 +3,7 @@
 // an action list item without a truthy `type` and `name` too; workflow and component inputs are JSON Schema 2020-12;
 // 1.1 Selector Objects are output values, parameter values and replacement values of that shape.
 
-import { getProp, isPlainObject } from "@aspec/lint-core"
+import { getProp, isPlainObject } from "./json.ts"
 import { listOf, mapOf, rule, variant, type KindRule, type RuleSpec } from "./rules.ts"
 import { leafRules, schemaRules } from "./tree-schema.ts"
 
@@ -15,17 +15,18 @@ const truthy = (value: unknown): boolean => Boolean(value)
 
 /** A parameter list item: a Reusable Object when `reference` is truthy. */
 const byReference = (reusable: KindRule, item: KindRule): KindRule =>
-  variant(item, { select: (value) => (truthy(getProp(value, "reference")) ? reusable : item) })
+  variant(item, { select: (value) => (truthy(getProp(value, "reference")) ? reusable : item), picks: [reusable, item] })
 
 /** An action list item: the action when it has a truthy `type` and `name`, else a Reusable Object. */
 const byAction = (reusable: KindRule, action: KindRule): KindRule =>
   variant(action, {
     select: (value) => (truthy(getProp(value, "type")) && truthy(getProp(value, "name")) ? action : reusable),
+    picks: [action, reusable],
   })
 
 /** A Selector Object at a position whose value `accepts` tells it apart from a constant or an expression. */
 const selectorWhen = (selector: KindRule, accepts: (value: unknown) => boolean): KindRule =>
-  variant(selector, { select: (value) => (accepts(value) ? selector : undefined) })
+  variant(selector, { select: (value) => (accepts(value) ? selector : undefined), picks: [selector] })
 
 const hasAll =
   (...members: string[]) =>

@@ -223,6 +223,9 @@ importers:
       '@aspec/lint-functions':
         specifier: workspace:*
         version: link:functions
+      '@aspec/lint-kinds':
+        specifier: workspace:*
+        version: link:kinds
       '@aspec/lint-library':
         specifier: workspace:*
         version: link:library
@@ -395,6 +398,9 @@ importers:
       '@aspec/lint-core':
         specifier: workspace:*
         version: link:../core
+      '@aspec/lint-kinds':
+        specifier: workspace:*
+        version: link:../kinds
       '@aspec/lint-model':
         specifier: workspace:*
         version: link:../model
@@ -435,6 +441,8 @@ importers:
       graphql:
         specifier: 16.15.0
         version: 16.15.0
+
+  packages/lint/kinds: {}
 
   packages/lint/library:
     dependencies:
@@ -499,6 +507,9 @@ importers:
       '@aspec/lint-core':
         specifier: workspace:*
         version: link:../core
+      '@aspec/lint-kinds':
+        specifier: workspace:*
+        version: link:../kinds
 
   packages/lint/query:
     dependencies:

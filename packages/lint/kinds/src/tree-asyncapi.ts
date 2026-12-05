@@ -1,6 +1,6 @@
 // AsyncAPI 2.x and 3.x kind trees. The minor version is a parameter: it adds the members later minors define.
 
-import { getProp, getString } from "@aspec/lint-core"
+import { getProp, getString } from "./json.ts"
 import { listOf, mapOf, rule, SCOPE_OP, variant, type KindRule, type RuleSpec } from "./rules.ts"
 import { leafRules, schemaRules, type LeafRules, type SchemaRules } from "./tree-schema.ts"
 
@@ -93,6 +93,7 @@ const operation2 = (c: Common, message: KindRule, minor: number): KindRule => {
   const oneOf = rule("", F, { children: { oneOf: listOf(message) } })
   const messageSite = variant(message, {
     select: (value) => (Array.isArray(getProp(value, "oneOf")) ? oneOf : message),
+    picks: [oneOf, message],
   })
   const children: Record<string, KindRule> = {
     message: messageSite,
@@ -109,6 +110,7 @@ export const asyncapi2Tree = (minor: number): KindRule => {
   const payloadSchema = variant(c.schemas.schema, { labels: ["Type"] })
   const payload = variant(payloadSchema, {
     select: (_value, container) => (isJsonSchemaFormat(getProp(container, "schemaFormat")) ? payloadSchema : undefined),
+    picks: [payloadSchema],
   })
   const message = messageRule(c, { headers: c.schemas.schema, payload })
   const operation = operation2(c, message, minor)
@@ -163,6 +165,7 @@ const multiFormat = (schema: KindRule): KindRule => {
       if (format === undefined) return schema
       return isJsonSchemaFormat(format) ? wrapper : undefined
     },
+    picks: [schema, wrapper],
   })
 }
 

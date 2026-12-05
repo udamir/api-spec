@@ -2,7 +2,7 @@
 // all nodes share one hidden class; the path is built on first read from the path of the nearest node above.
 
 import { toPointer, type FormatFamily, type JsonPath, type ModelNode, type Scope, type Segment } from "@aspec/lint-core"
-import type { CanonicalKind, KindRule } from "./rules.ts"
+import type { CanonicalKind, KindRule } from "@aspec/lint-kinds"
 
 /** What a node needs from its model: canonical properties are computed there. */
 export interface NodeHost {

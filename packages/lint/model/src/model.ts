@@ -1,11 +1,10 @@
 // `buildModel`: the model of one document. The crawl runs once, on the first `visit`, `nodes` or `references`.
 
 import type { Format, FormatFamily, ModelNode } from "@aspec/lint-core"
-import { canonicalProperty } from "./canonical.ts"
+import { canonicalProperty, type PropertyContext } from "@aspec/lint-kinds"
 import { Crawler } from "./crawl.ts"
 import { detectFormats, familyOf, versionOf } from "./formats.ts"
 import type { Node, NodeHost } from "./node.ts"
-import type { PropertyContext } from "./properties.ts"
 import type { References } from "./references.ts"
 import { registerStore } from "./registry.ts"
 import { ModelStore } from "./store.ts"

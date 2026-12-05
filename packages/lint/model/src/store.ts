@@ -5,7 +5,7 @@ import { fromPointer, getPath, getProp, hasOwn, isObjectLike, toPointer, type Js
 import type { Node } from "./node.ts"
 import { type NodeHost } from "./node.ts"
 import { ReferenceCollector } from "./references.ts"
-import type { KindRule } from "./rules.ts"
+import type { KindRule } from "@aspec/lint-kinds"
 
 /** A resolved local reference: the target value, its path, and the object it is a member of. */
 export interface Resolved {

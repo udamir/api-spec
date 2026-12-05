@@ -4,7 +4,7 @@
 
 import { getString, hasOwn, isObject, isObjectLike, itemAt, type Segment } from "@aspec/lint-core"
 import { Node } from "./node.ts"
-import { referenceKind, SCOPE_OP, type CanonicalKind, type KindRule, type ScopeOp } from "./rules.ts"
+import { referenceKind, SCOPE_OP, type CanonicalKind, type KindRule, type ScopeCode } from "@aspec/lint-kinds"
 import { childRule, refOf, settle, type ModelStore } from "./store.ts"
 
 export type Visitor = (node: Node) => void
@@ -23,10 +23,10 @@ const TRANSITIONS: readonly (readonly number[])[] = [
   [0, 2, 1, 3, 5, 4],
 ]
 
-const ACTIONS: Readonly<Record<string, ScopeOp>> = { receive: SCOPE_OP.input, send: SCOPE_OP.output }
+const ACTIONS: Readonly<Record<string, ScopeCode>> = { receive: SCOPE_OP.input, send: SCOPE_OP.output }
 
 /** The state after a position's scope operation; AsyncAPI 3 operations take it from their `action`. */
-export const applyScope = (op: ScopeOp, state: number, value: unknown): number => {
+export const applyScope = (op: ScopeCode, state: number, value: unknown): number => {
   const row = op === SCOPE_OP.action ? (ACTIONS[getString(value, "action") ?? ""] ?? SCOPE_OP.none) : op
   return itemAt(itemAt(TRANSITIONS, row), state)
 }

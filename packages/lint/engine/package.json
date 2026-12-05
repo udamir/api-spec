@@ -15,8 +15,9 @@
   },
   "dependencies": {
     "@aspec/lint-core": "workspace:*",
-    "@aspec/lint-query": "workspace:*",
+    "@aspec/lint-kinds": "workspace:*",
     "@aspec/lint-model": "workspace:*",
+    "@aspec/lint-query": "workspace:*",
     "@aspec/lint-resolver": "workspace:*"
   },
   "devDependencies": {

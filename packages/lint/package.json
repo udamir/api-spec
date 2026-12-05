@@ -119,6 +119,7 @@
     "@aspec/lint-core": "workspace:*",
     "@aspec/lint-engine": "workspace:*",
     "@aspec/lint-functions": "workspace:*",
+    "@aspec/lint-kinds": "workspace:*",
     "@aspec/lint-library": "workspace:*",
     "@aspec/lint-loader": "workspace:*",
     "@aspec/lint-model": "workspace:*",

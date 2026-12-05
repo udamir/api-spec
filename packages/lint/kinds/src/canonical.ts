@@ -2,10 +2,9 @@
 // streaming). A reference node answers positional properties itself and value properties from its target unless
 // the reference object writes them.
 
-import { getProp, getString } from "@aspec/lint-core"
-import type { Node } from "./node.ts"
-import { asciiLower } from "./naming.ts"
-import { GETTERS, type PropertyContext } from "./properties.ts"
+import { asciiLower, getProp, getString } from "./json.ts"
+import { GETTERS } from "./properties.ts"
+import type { PropertyContext, PropertyNode as Node } from "./types.ts"
 
 type Getter = (node: Node) => unknown
 

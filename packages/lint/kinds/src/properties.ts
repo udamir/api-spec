@@ -1,16 +1,8 @@
 // Canonical properties (04 §4.1, R-19): one accessor per fact, with a defined value domain per property. A property
 // a format or kind does not have is `undefined`.
 
-import { getProp, getString, hasOwn, isObject } from "@aspec/lint-core"
-import type { Node } from "./node.ts"
-
-/** What property getters need from the model. */
-export interface PropertyContext {
-  /** Read `summary` when `description` is absent (an option; off by default). */
-  readonly summaryFallback: boolean
-  /** The value of a local reference (`#/...`), undefined when it does not resolve. */
-  resolveRef(ref: string): unknown
-}
+import { getProp, getString, hasOwn, isObject } from "./json.ts"
+import type { PropertyContext, PropertyNode as Node } from "./types.ts"
 
 /** Normalized types of the canonical `type` property. */
 export type CanonicalType =

@@ -1,6 +1,6 @@
 // The recursive JSON Schema kind tree, mounted at every schema position. The dialect is a parameter of the tree.
 
-import type { FormatFamily } from "@aspec/lint-core"
+import type { FormatFamily } from "./rules.ts"
 import { extend, KIND_PREFIX, listOf, mapOf, rule, variant, type KindRule } from "./rules.ts"
 
 /** `oas2` Swagger 2.0, `oas3.0` OpenAPI 3.0, `draft7` AsyncAPI 2.x/3.x, `2020-12` OpenAPI 3.1+. */
