@@ -1,8 +1,8 @@
 // The `parseTree` visitor of `@stoplight/json` 3.21.7 (Apache-2.0, Stoplight): the node tree that
 // `getLocationForJsonPath` reads, the data with Spectral's key order, and duplicate-key diagnostics.
 
-import { itemAt } from "@fast-lint/core"
-import type { JsonPath, Range, Segment } from "@fast-lint/core"
+import { itemAt } from "@aspec/lint-core"
+import type { JsonPath, Range, Segment } from "@aspec/lint-core"
 import type { RawDiagnostic } from "./diagnostics.ts"
 import { OrderedObject } from "./ordered.ts"
 

@@ -1,9 +1,9 @@
 /* oxlint-disable unicorn/no-thenable -- declarative rules name their checks `then` */
-// `fast-lint.yaml` as the top layer: catalog settings, `import:` of vendor files in precedence order, Spectral rulesets
+// `aspec-lint.yaml` as the top layer: catalog settings, `import:` of vendor files in precedence order, Spectral rulesets
 // extended by path, top-level `formats` and `parserOptions`, and protobuf modules (`buf.yaml` as the base layer).
 
-import type { Ruleset } from "@fast-lint/core"
-import { loadCatalog, protoapiRulesetFor, type Catalog } from "@fast-lint/rulesets"
+import type { Ruleset } from "@aspec/lint-core"
+import { loadCatalog, protoapiRulesetFor, type Catalog } from "@aspec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import type { RulesetValidationError } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
@@ -26,7 +26,7 @@ const memory = (files: Readonly<Record<string, string>>): Partial<LoaderIO> => (
 })
 
 const load = (files: Readonly<Record<string, string>>) =>
-  loadRuleset("/p/fast-lint.yaml", { io: memory(files), catalog, compat: "auto" })
+  loadRuleset("/p/aspec-lint.yaml", { io: memory(files), catalog, compat: "auto" })
 
 const errors = async (files: Readonly<Record<string, string>>): Promise<string[]> => {
   try {
@@ -41,10 +41,10 @@ const errors = async (files: Readonly<Record<string, string>>): Promise<string[]
 const SPECTRAL = "extends: spectral:oas\nrules:\n  info-contact: off\n"
 const REDOCLY = "rules:\n  info-contact: error\n  tag-description: error\n"
 
-describe("fast-lint.yaml layers", () => {
+describe("aspec-lint.yaml layers", () => {
   it("merges imports below the configuration, a later import above an earlier one", async () => {
     const loaded = await load({
-      "/p/fast-lint.yaml":
+      "/p/aspec-lint.yaml":
         "import: [.spectral.yaml, { file: vendor/r.yaml, dialect: redocly }]\nrules:\n  tag-description: off\n",
       "/p/.spectral.yaml": SPECTRAL,
       "/p/vendor/r.yaml": REDOCLY,
@@ -52,22 +52,22 @@ describe("fast-lint.yaml layers", () => {
     expect(loaded).toBeInstanceOf(LayeredRuleset)
     if (!(loaded instanceof LayeredRuleset)) return
     expect(loaded.layers.map(({ file, dialect }) => [file, dialect])).toEqual([
-      ["/p/fast-lint.yaml", "native"],
+      ["/p/aspec-lint.yaml", "native"],
       ["/p/vendor/r.yaml", "redocly"],
       ["/p/.spectral.yaml", "spectral"],
     ])
     const contact = loaded.merged.find(({ cell }) => cell.rule === "info-contact" && cell.version === "oas3_1")
     expect(contact).toMatchObject({ decision: "precedence", winner: { profile: "redocly", severity: 0 } })
     const tag = loaded.merged.find(({ cell }) => cell.rule === "tag-description" && cell.version === "oas3_1")
-    expect(tag?.winner).toMatchObject({ profile: "native", enabled: false, origin: { layer: "/p/fast-lint.yaml" } })
-    expect(loaded.files).toEqual(["/p/fast-lint.yaml", "/p/vendor/r.yaml", "/p/.spectral.yaml"])
+    expect(tag?.winner).toMatchObject({ profile: "native", enabled: false, origin: { layer: "/p/aspec-lint.yaml" } })
+    expect(loaded.files).toEqual(["/p/aspec-lint.yaml", "/p/vendor/r.yaml", "/p/.spectral.yaml"])
   })
 
   it("rejects imports it cannot read or tell the kind of, and catalog ids that are unknown or ambiguous", async () => {
     expect(
       await errors({
-        "/p/fast-lint.yaml":
-          "import: [.spectral.yaml, vendor.yaml, { file: a.yaml, dialect: redocly }, fast-lint.yaml]\nrules:\n  nope: off\n  oas3-api-servers: off\n",
+        "/p/aspec-lint.yaml":
+          "import: [.spectral.yaml, vendor.yaml, { file: a.yaml, dialect: redocly }, aspec-lint.yaml]\nrules:\n  nope: off\n  oas3-api-servers: off\n",
         "/p/vendor.yaml": "rules: {}\n",
       }),
     ).toEqual([
@@ -82,7 +82,7 @@ describe("fast-lint.yaml layers", () => {
 
   it("compiles settings of catalog rules its IR does not have", async () => {
     const loaded = await load({
-      "/p/fast-lint.yaml": `rules:
+      "/p/aspec-lint.yaml": `rules:
   info-description: error
   contact-properties: warn
 apis:
@@ -103,7 +103,7 @@ overrides:
 
   it("extends Spectral rulesets by path, with modes, and takes top-level formats and parser options", async () => {
     const loaded = await load({
-      "/p/fast-lint.yaml": `extends:
+      "/p/aspec-lint.yaml": `extends:
   - [rules/.spectral.yaml, all]
   - ./mine.yaml
   - ./theirs.yml
@@ -123,8 +123,8 @@ rules:
     expect(loaded.ruleset.rules["r2"]?.type).toBe("spectral")
     expect(loaded.ruleset.rules["op"]?.formats?.map((format) => format.displayName)).toEqual(["OpenAPI 3.x"])
     expect(loaded.ruleset.parserOptions).toEqual({ duplicateKeys: 1, incompatibleValues: 0 })
-    expect(loaded.files).toEqual(["/p/fast-lint.yaml", "/p/rules/.spectral.yaml", "/p/mine.yaml", "/p/theirs.yml"])
-    expect(await errors({ "/p/fast-lint.yaml": "extends: [./gone/.spectral.yaml, ./x.js]\n" })).toEqual([
+    expect(loaded.files).toEqual(["/p/aspec-lint.yaml", "/p/rules/.spectral.yaml", "/p/mine.yaml", "/p/theirs.yml"])
+    expect(await errors({ "/p/aspec-lint.yaml": "extends: [./gone/.spectral.yaml, ./x.js]\n" })).toEqual([
       expect.stringContaining("extends/0 #/extends/0: Spectral ruleset /p/gone/.spectral.yaml:"),
       expect.stringContaining("extends/1 #/extends/1: Spectral ruleset /p/x.js:"),
     ])
@@ -139,8 +139,8 @@ rules:
       parserOptions: { duplicateKeys: 0, incompatibleValues: 0 },
       locationOverrides: [],
     }
-    const loaded = await loadRuleset("/p/fast-lint.yaml", {
-      io: memory({ "/p/fast-lint.yaml": "extends: spectral:test\nrules:\n  x: off\n" }),
+    const loaded = await loadRuleset("/p/aspec-lint.yaml", {
+      io: memory({ "/p/aspec-lint.yaml": "extends: spectral:test\nrules:\n  x: off\n" }),
       builtins: { "spectral:test": builtin },
     })
     expect(loaded.ruleset.rules["x#2"]?.enabled).toBe(false)
@@ -149,10 +149,10 @@ rules:
 
 const protoBase = (): Promise<Ruleset> => Promise.resolve(protoapiRulesetFor(undefined))
 
-describe("fast-lint.yaml edge cases", () => {
+describe("aspec-lint.yaml edge cases", () => {
   it("keeps a declarative rule named by an ambiguous vendor id as a custom rule", async () => {
     const loaded = await load({
-      "/p/fast-lint.yaml":
+      "/p/aspec-lint.yaml":
         "rules:\n  oas3-api-servers:\n    on: Operation\n    then: { property: description, defined: true }\n  info-description: error\n",
     })
     expect(loaded).toBeInstanceOf(LayeredRuleset)
@@ -160,22 +160,23 @@ describe("fast-lint.yaml edge cases", () => {
   })
 
   it("reads extends that are not rule files or that are remote", async () => {
-    expect(await errors({ "/p/fast-lint.yaml": "extends: [./list.yaml]\n", "/p/list.yaml": "- 1\n" })).toEqual([
+    expect(await errors({ "/p/aspec-lint.yaml": "extends: [./list.yaml]\n", "/p/list.yaml": "- 1\n" })).toEqual([
       " #: must be an object",
     ])
-    expect(await errors({ "/p/fast-lint.yaml": "extends: [./x.json]\n", "/p/x.json": "[]" })).toEqual([
+    expect(await errors({ "/p/aspec-lint.yaml": "extends: [./x.json]\n", "/p/x.json": "[]" })).toEqual([
       " #: must be an object",
     ])
-    expect(await errors({ "/p/fast-lint.yaml": "extends: [https://example.com/r.yaml]\n" })).toEqual([
+    expect(await errors({ "/p/aspec-lint.yaml": "extends: [https://example.com/r.yaml]\n" })).toEqual([
       expect.stringContaining("extends/0 #/extends/0: Spectral ruleset https://example.com/r.yaml:"),
     ])
   })
 
   it("passes remote hosts on to imported Redocly configurations", async () => {
-    const loaded = await loadRuleset("/p/fast-lint.yaml", {
+    const loaded = await loadRuleset("/p/aspec-lint.yaml", {
       io: {
         ...memory({
-          "/p/fast-lint.yaml": "import: [redocly.yaml, { file: https://example.com/redocly.yaml, dialect: redocly }]\n",
+          "/p/aspec-lint.yaml":
+            "import: [redocly.yaml, { file: https://example.com/redocly.yaml, dialect: redocly }]\n",
           "/p/redocly.yaml": "extends: [https://example.com/r.yaml]\n",
         }),
         fetchText: () => Promise.resolve({ text: "rules: { info-contact: warn }\n", contentType: null }),
@@ -187,11 +188,11 @@ describe("fast-lint.yaml edge cases", () => {
   })
 })
 
-describe("fast-lint.yaml on protobuf modules", () => {
+describe("aspec-lint.yaml on protobuf modules", () => {
   it("adds its declarative rules and settings over the module's buf.yaml", async () => {
     const base = await protoBase()
     const files = {
-      "/p/fast-lint.yaml": `rules:
+      "/p/aspec-lint.yaml": `rules:
   protoapi-service-suffix: off
   FIELD_LOWER_SNAKE_CASE: warn
   op:
@@ -210,26 +211,26 @@ overrides:
     expect(loaded.forProto?.(base, "/p/legacy/a.proto")?.rules["protoapi-enum-pascal-case"]?.enabled).toBe(false)
     expect(loaded.forProto?.(base, null)?.rules["protoapi-enum-pascal-case"]?.enabled).not.toBe(false)
     const pure = await load({
-      "/p/fast-lint.yaml": "rules:\n  op:\n    on: Operation\n    then: { property: description, defined: true }\n",
+      "/p/aspec-lint.yaml": "rules:\n  op:\n    on: Operation\n    then: { property: description, defined: true }\n",
     })
     expect(pure).not.toBeInstanceOf(LayeredRuleset)
     expect(pure.forProto?.(base, "/p/a.proto")?.rules["op"]?.type).toBe("native")
-    const withSpectral = await loadRuleset("/p/fast-lint.yaml", {
-      io: memory({ "/p/fast-lint.yaml": "extends: spectral:oas\nrules:\n  oas3-api-servers: off\n" }),
+    const withSpectral = await loadRuleset("/p/aspec-lint.yaml", {
+      io: memory({ "/p/aspec-lint.yaml": "extends: spectral:oas\nrules:\n  oas3-api-servers: off\n" }),
       catalog,
     })
     expect(withSpectral.forProto?.(base, "/p/a.proto")?.rules["oas3-api-servers"]).toBeUndefined()
-    const layered = await loadRuleset("/p/fast-lint.yaml", {
+    const layered = await loadRuleset("/p/aspec-lint.yaml", {
       io: memory({
-        "/p/fast-lint.yaml":
+        "/p/aspec-lint.yaml":
           "extends: spectral:oas\nrules:\n  oas3-api-servers: off\n  protoapi-service-suffix: warn\n",
       }),
       catalog,
     })
     expect(layered.forProto?.(base, "/p/a.proto")?.rules["protoapi-service-suffix"]?.severity).toBe(1)
-    const custom = await loadRuleset("/p/fast-lint.yaml", {
+    const custom = await loadRuleset("/p/aspec-lint.yaml", {
       io: memory({
-        "/p/fast-lint.yaml":
+        "/p/aspec-lint.yaml":
           "extends: [./rules/.spectral.yaml]\nrules:\n  custom-x: off\n  protoapi-service-suffix: warn\n",
         "/p/rules/.spectral.yaml": "rules:\n  custom-x:\n    given: $\n    then: { function: truthy }\n",
       }),

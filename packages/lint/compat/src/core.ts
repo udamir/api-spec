@@ -2,7 +2,7 @@
 // (`createRulesetFunction`, `RulesetValidationError`, `getDiagnosticSeverity`, `DEFAULT_PARSER_OPTIONS`, `Formats`),
 // `Ruleset` and `Document` as thin holders, and a `Spectral` class whose `run` points to fast-lint's lint API.
 
-import { FastLintError, toSeverity, type JsonPath, type SeverityOrOff } from "@fast-lint/core"
+import { FastLintError, toSeverity, type JsonPath, type SeverityOrOff } from "@aspec/lint-core"
 import { createRulesetFunction } from "./create-function.ts"
 import { Yaml, type Parser, type ParserResult } from "./parsers.ts"
 
@@ -31,8 +31,8 @@ export class Formats<T extends { readonly displayName?: string | undefined; read
   }
 }
 
-/** The key under which a `Ruleset` keeps its definition; `@fast-lint/loader` compiles that definition. */
-export const RULESET_DEFINITION = Symbol.for("@fast-lint/compat.ruleset-definition")
+/** The key under which a `Ruleset` keeps its definition; `@aspec/lint-loader` compiles that definition. */
+export const RULESET_DEFINITION = Symbol.for("@aspec/lint-compat.ruleset-definition")
 
 /**
  * spectral-core `Ruleset` as a holder of its definition: a ruleset module may export `new Ruleset(definition)`, and
@@ -93,7 +93,7 @@ export class Spectral {
     return Promise.reject(
       new FastLintError(
         "unsupported-input",
-        "Spectral#run is not provided by @fast-lint/compat: lint with fast-lint's lint() or lintDocument()",
+        "Spectral#run is not provided by @aspec/lint-compat: lint with fast-lint's lint() or lintDocument()",
       ),
     )
   }

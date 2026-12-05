@@ -1,10 +1,10 @@
 /* oxlint-disable unicorn/no-thenable -- Spectral rule definitions and IR rules have a `then` member */
-// The parts of `fast-lint migrate` on their own: rendering, paths, per-document rule ids, the differences of a native
+// The parts of `aspec lint migrate` on their own: rendering, paths, per-document rule ids, the differences of a native
 // rule, and the native mapping over a synthetic report and implementations.
 
-import type { SpectralRule } from "@fast-lint/core"
-import type { CatalogRule, ImplementationProvider } from "@fast-lint/rulesets"
-import type { NativeRuleImplementation } from "@fast-lint/functions/native"
+import type { SpectralRule } from "@aspec/lint-core"
+import type { CatalogRule, ImplementationProvider } from "@aspec/lint-rulesets"
+import type { NativeRuleImplementation } from "@aspec/lint-functions/native"
 import { describe, expect, it } from "vite-plus/test"
 import type { ReportRule, ReportSetting } from "../layers/report.ts"
 import { differencesOf } from "./differences.ts"
@@ -114,7 +114,7 @@ describe("differencesOf", () => {
       differencesOf({ ...base, options: { scope: "root" }, implementations: [implementation(["openapi"])] }),
     ).toEqual([
       "result code r (was v-r)",
-      "message in fast-lint's wording",
+      "message in aspec lint's wording",
       'options {"scope":"root"} keep spectral\'s behaviour (native: {"scope":"all"})',
       "check: partial match of spectral's rule (spectral {scope: root})",
       "also checks oas2",
@@ -137,7 +137,7 @@ describe("differencesOf", () => {
     const plain = rule({ native: null, pins: null, aliases: [], versions: ["oas3_0"] })
     expect(differencesOf({ ...base, rule: plain, options: {}, implementations: [] })).toEqual([
       "result code r (was v-r)",
-      "message in fast-lint's wording",
+      "message in aspec lint's wording",
     ])
     const option = { ...implementation(), defaults: {} }
     expect(differencesOf({ ...base, rule: plain, options: { a: 1 }, implementations: [option] })[2]).toBe(

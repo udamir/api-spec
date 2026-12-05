@@ -1,14 +1,14 @@
-// Help texts in yargs' layout (what Spectral CLI prints), with fast-lint's name.
+// Help texts in yargs' layout (what Spectral CLI prints), with aspec lint's name.
 
 import { CONFIG_OPTIONS, GLOBAL_OPTIONS, LINT_OPTIONS, MIGRATE_OPTIONS, type OptionSpec } from "./options.ts"
 
-export const NAME = "fast-lint"
+export const NAME = "aspec lint"
 
 const LINT_DESCRIPTION = "lint JSON/YAML documents and protobuf modules from files"
 
 const CONFIG_DESCRIPTION = "print the configuration: each rule's setting and the files that set it"
 
-const MIGRATE_DESCRIPTION = "migrate a Spectral, Redocly or vacuum configuration to fast-lint.yaml"
+const MIGRATE_DESCRIPTION = "migrate a Spectral, Redocly or vacuum configuration to aspec-lint.yaml"
 
 const EXPLAIN_DESCRIPTION =
   "explain a rule: what it checks, where it comes from, the presets and the configuration that set it"
@@ -31,25 +31,25 @@ const optionTable = (specs: readonly OptionSpec[]): string[] => {
   return specs.map((spec) => `${left(spec).padEnd(width)}${spec.description}  ${typeText(spec)}`)
 }
 
-/** `fast-lint --help`. */
+/** `aspec lint --help` without a command. */
 export const mainHelp = (): string =>
   [
-    `${NAME} <command>`,
+    `${NAME} [command]`,
     "",
     "Commands:",
-    `  ${NAME} lint [documents..]  ${LINT_DESCRIPTION}`,
-    `  ${NAME} config print        ${CONFIG_DESCRIPTION}`,
-    `  ${NAME} explain <rule-id>   ${EXPLAIN_DESCRIPTION}`,
-    `  ${NAME} migrate             ${MIGRATE_DESCRIPTION}`,
+    `  ${NAME} [documents..]      ${LINT_DESCRIPTION}`,
+    `  ${NAME} config print       ${CONFIG_DESCRIPTION}`,
+    `  ${NAME} explain <rule-id>  ${EXPLAIN_DESCRIPTION}`,
+    `  ${NAME} migrate            ${MIGRATE_DESCRIPTION}`,
     "",
     "Options:",
     ...optionTable(GLOBAL_OPTIONS),
   ].join("\n")
 
-/** `fast-lint lint --help`. */
+/** `aspec lint --help`. */
 export const lintHelp = (): string =>
   [
-    `${NAME} lint [documents..]`,
+    `${NAME} [documents..]`,
     "",
     LINT_DESCRIPTION,
     "",
@@ -60,7 +60,7 @@ export const lintHelp = (): string =>
     ...optionTable([...GLOBAL_OPTIONS, ...LINT_OPTIONS]),
   ].join("\n")
 
-/** `fast-lint config --help`. */
+/** `aspec lint config --help`. */
 export const configHelp = (): string =>
   [
     `${NAME} config print`,
@@ -71,7 +71,7 @@ export const configHelp = (): string =>
     ...optionTable([...GLOBAL_OPTIONS, ...CONFIG_OPTIONS]),
   ].join("\n")
 
-/** `fast-lint explain --help`. */
+/** `aspec lint explain --help`. */
 export const explainHelp = (): string =>
   [
     `${NAME} explain <rule-id>`,
@@ -85,7 +85,7 @@ export const explainHelp = (): string =>
     ...optionTable([...GLOBAL_OPTIONS, ...CONFIG_OPTIONS]),
   ].join("\n")
 
-/** `fast-lint migrate --help`. */
+/** `aspec lint migrate --help`. */
 export const migrateHelp = (): string =>
   [
     `${NAME} migrate [documents..]`,

@@ -1,10 +1,10 @@
 // Spectral 6.17.1 as the oracle: its functions, rulesets and lint runs, and adapters that let fast-lint's functions run
-// inside Spectral (formats mapped to @fast-lint/model's objects, stable document and inventory views).
+// inside Spectral (formats mapped to @aspec/lint-model's objects, stable document and inventory views).
 
 import { existsSync } from "node:fs"
 import { createRequire } from "node:module"
-import type { Format, FunctionContext, FunctionResult, JsonPath, RuleFunction } from "@fast-lint/core"
-import * as model from "@fast-lint/model"
+import type { Format, FunctionContext, FunctionResult, JsonPath, RuleFunction } from "@aspec/lint-core"
+import * as model from "@aspec/lint-model"
 import * as mine from "../src/index.ts"
 
 const require = createRequire(import.meta.url)
@@ -85,7 +85,7 @@ const MODEL_FORMATS = new Map<string, Format>(
 
 const formatSets = new WeakMap<object, Set<Format>>()
 
-/** The same formats as @fast-lint/model's objects (one set per Spectral set, as a document keeps its formats). */
+/** The same formats as @aspec/lint-model's objects (one set per Spectral set, as a document keeps its formats). */
 export const toModelFormats = (formats: Iterable<Js> | null | undefined): Set<Format> | null | undefined => {
   if (formats === null || formats === undefined) return formats
   let set = formatSets.get(formats)

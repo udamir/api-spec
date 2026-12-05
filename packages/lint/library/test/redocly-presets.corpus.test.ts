@@ -8,10 +8,10 @@ import { spawnSync } from "node:child_process"
 import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import { corpusFiles, PRESETS, REDOCLY } from "../../../test-support/redocly-differential.ts"
+import { corpusFiles, PRESETS, REDOCLY } from "../../test-support/redocly-differential.ts"
 
 const FULL = process.env["FAST_LINT_FULL"] === "1"
-const SCRIPT = join(import.meta.dirname, "../../../scripts/redocly-e2e.ts")
+const SCRIPT = join(import.meta.dirname, "../../scripts/redocly-e2e.ts")
 
 describe.skipIf(!FULL || !existsSync(REDOCLY) || corpusFiles().length === 0)(
   "Redocly CLI 2.87.0 presets on the corpus and its e2e documents",

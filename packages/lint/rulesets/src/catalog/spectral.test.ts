@@ -36,7 +36,7 @@ describe("spectralImplementation", () => {
   it("serves the native variant that is Spectral's check (document-schema's JSON Schemas)", () => {
     const base = request("native", "spectral-only", ["oas2"])
     const rule = { ...base.rule, id: "document-schema", implementations: { spectral: true, native: "write" as const } }
-    const at = (options: Record<string, unknown>, vendor: Setting["origin"]["vendor"] = "fast-lint") =>
+    const at = (options: Record<string, unknown>, vendor: Setting["origin"]["vendor"] = "aspec") =>
       names(
         provider({ ...base, rule, setting: { ...base.setting, options, origin: { ...base.setting.origin, vendor } } }),
       )

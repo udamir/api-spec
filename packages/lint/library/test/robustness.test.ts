@@ -12,11 +12,11 @@ import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vite-plus/test"
-import { generateDocuments, mutateCorpus, PRESETS, type Outcome } from "../../../test-support/robustness.ts"
+import { generateDocuments, mutateCorpus, PRESETS, type Outcome } from "../../test-support/robustness.ts"
 
 const FULL = process.env["FAST_LINT_FULL"] === "1"
-const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(import.meta.dirname, "../../../../speclint-poc/corpus/cache")
-const RUNNER = join(import.meta.dirname, "../../../test-support/robustness.ts")
+const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(import.meta.dirname, "../../../../../speclint-poc/corpus/cache")
+const RUNNER = join(import.meta.dirname, "../../test-support/robustness.ts")
 /** Per document and preset: a hang is anything far beyond what the largest generated document takes. */
 const BUDGET_MS = FULL ? 30_000 : 15_000
 

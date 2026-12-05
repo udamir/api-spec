@@ -1,10 +1,10 @@
 // The contract between the native rule ports of the unified catalog (design 14 §14.2–14.3, chapter 13 F3) and the
-// catalog's native provider (`@fast-lint/rulesets`): a catalog rule's native implementation builds the IR rule for one
+// catalog's native provider (`@aspec/lint-rulesets`): a catalog rule's native implementation builds the IR rule for one
 // request (a profile, the setting's options, the facets of its cells and the id it was written as); the catalog
 // compiler then sets the IR rule's name, code, canonical id, severity, formats and locations. Shared by every group
 // (`meta`, `api`, `schema`, `asyncapi`). Types and the vendor-facet test only.
 
-import type { FormatFamily, NativeRule } from "@fast-lint/core"
+import type { FormatFamily, NativeRule } from "@aspec/lint-core"
 
 /**
  * The profiles a native implementation serves: Redocly's behaviour and presentation, or fast-lint's. A request with

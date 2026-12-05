@@ -5,7 +5,7 @@
 // (facet `parameter`) of Redocly CLI 2.87.0 (MIT): their items, closed objects unless `allowAdditionalProperties`,
 // Redocly's wording, `from` the media type or parameter.
 
-import type { NativeRule, NativeRuleContext } from "@fast-lint/core"
+import type { NativeRule, NativeRuleContext } from "@aspec/lint-core"
 import {
   booleanOptions,
   hasFacet,

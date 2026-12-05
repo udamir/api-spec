@@ -4,7 +4,7 @@
 
 import { isBuiltin } from "node:module"
 import { basename, dirname, extname, isAbsolute, join } from "node:path"
-import { FastLintError, type Ruleset } from "@fast-lint/core"
+import { FastLintError, presetName, type Ruleset } from "@aspec/lint-core"
 import { CompiledInput } from "../definition/ruleset.ts"
 import type { LoaderIO } from "../io.ts"
 
@@ -32,7 +32,7 @@ export interface LocatorOptions {
   readonly allowRemote: boolean | readonly string[]
 }
 
-const BUILTIN_NAME = /^(?:spectral|fast-lint):/
+const BUILTIN_NAME = /^(?:spectral|aspec|fast-lint):/
 const BASIC = /\.(json|ya?ml)$/i
 const CONTENT_TYPE = /^(?:application|text)\/(?:yaml|json)(?:;|$)/i
 const PACKAGE_FRAGMENT = /^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/
@@ -83,7 +83,8 @@ const remoteIsBasic = async (url: string, io: LoaderIO): Promise<boolean> => {
   }
 }
 
-const builtinNamed = async (name: string, options: LocatorOptions): Promise<CompiledInput> => {
+const builtinNamed = async (written: string, options: LocatorOptions): Promise<CompiledInput> => {
+  const name = presetName(written)
   const builtins = await options.builtins()
   const ruleset = Object.hasOwn(builtins, name) ? builtins[name] : undefined
   if (ruleset === undefined) throw new FastLintError("ruleset-not-found", `Unknown built-in ruleset "${name}"`)

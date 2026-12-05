@@ -4,7 +4,7 @@
 // `rules/oas3/{array-parameter-serialization,spec-no-invalid-parameter-combinations,spec-querystring-parameters}.ts`
 // (MIT, see NOTICE).
 
-import { getArray, getProp, type JsonPath, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { getArray, getProp, type JsonPath, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { missing, notAllowed, quote, quoteList } from "../messages.ts"
 import { reportAt } from "./schemas.ts"
 import { implementation, isRedocly, oasVersion, printed, resolved, resolveRef, stringsOption } from "./support.ts"

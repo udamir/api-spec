@@ -3,7 +3,7 @@
 // an `in` test or a string or array method meets a value of another type. These helpers read and throw at the same
 // places, so the functions return or throw exactly where Spectral's do (D-07 turns a throw into a rule error).
 
-import { isObjectLike } from "@fast-lint/core"
+import { isObjectLike } from "@aspec/lint-core"
 
 /** JavaScript's truthiness (`!!value`). */
 export const truthy = (value: unknown): boolean => Boolean(value)

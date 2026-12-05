@@ -1,6 +1,6 @@
 // Canonical traversal helpers of the TypeScript rule API (04 §4.3): simple, documented versions over model nodes.
 
-import { getArray, getProp, getString, isObject, type ModelNode } from "@fast-lint/core"
+import { getArray, getProp, getString, isObject, type ModelNode } from "@aspec/lint-core"
 import type { Node } from "./node.ts"
 import { internals } from "./registry.ts"
 import type { ModelStore } from "./store.ts"

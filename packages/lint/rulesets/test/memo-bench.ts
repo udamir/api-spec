@@ -5,7 +5,7 @@
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import type { LintStats } from "@fast-lint/engine"
+import type { LintStats } from "@aspec/lint-engine"
 import { builtinFor, CORPUS, corpusDocuments, engineRun } from "./corpus.ts"
 
 const variant = process.argv[2] === "plain" ? "plain" : "memo"

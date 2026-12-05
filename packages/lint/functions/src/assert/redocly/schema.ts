@@ -4,8 +4,8 @@
 // unknown members unless it says otherwise; not an `allOf` branch, nothing below `anyOf`, `oneOf` or `not`), each
 // error in Redocly's wording at the failing member; a `$ref` value is located in the referenced place.
 
-import { isPlainObject as isJsonObject } from "@fast-lint/core"
-import { SchemaValidator } from "@fast-lint/validator"
+import { isPlainObject as isJsonObject } from "@aspec/lint-core"
+import { SchemaValidator } from "@aspec/jv"
 import { redoclyProblem } from "../../native/schema/examples/redocly-errors.ts"
 import { Location } from "./location.ts"
 import type { AssertionFn, AssertionFnContext } from "./types.ts"

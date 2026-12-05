@@ -13,9 +13,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { join, relative, resolve } from "node:path"
 
 const ROOT = resolve(import.meta.dirname, "../..")
-const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../fast-linter-test-corpus")
+const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../../../fast-linter-test-corpus")
 const LINT = join(CORPUS, "redocly-cli", "tests/e2e/lint")
-const OUT = join(ROOT, "packages/fast-lint/test/fixtures/redocly-config")
+const OUT = join(ROOT, "library/test/fixtures/redocly-config")
 
 /** Cases the generic e2e loops do not run with `lint` alone (lint.test.ts names them with other arguments). */
 const SPECIAL = new Set(["skip-rules", "arazzo-type-extensions-with-plugin"])

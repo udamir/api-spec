@@ -5,15 +5,15 @@
 
 import { existsSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
-import { createDeterministicResolver } from "../../../test-support/spectral-resolver.ts"
-import type { Ruleset } from "@fast-lint/core"
+import { createDeterministicResolver } from "../../test-support/spectral-resolver.ts"
+import type { Ruleset } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { builtinRulesets } from "../src/index.ts"
 import { type Comparable, engineRun } from "./corpus.ts"
 import { spectralCore, spectralParsers, spectralRulesets } from "./spectral.ts"
 
 const CORPUS =
-  process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(import.meta.dirname, "../../../../fast-linter-test-corpus")
+  process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(import.meta.dirname, "../../../../../fast-linter-test-corpus")
 
 const DOCUMENTS = [
   "arazzo-examples/examples/1.0.0/bnpl-arazzo.yaml",

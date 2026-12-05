@@ -2,7 +2,7 @@
 // must point into `components.securitySchemes`; an OAuth2 scheme's scopes must be among its flows' available scopes.
 // Redocly's `security-defined` and `security-scopes-defined` (async3) and the native checks share this.
 
-import { getProp, type JsonPath, type ModelNode, type NativeReport, type NativeRuleContext } from "@fast-lint/core"
+import { getProp, type JsonPath, type ModelNode, type NativeReport, type NativeRuleContext } from "@aspec/lint-core"
 import { declaredScopes, schemeUses, type SchemeUse } from "./security-schemes.ts"
 import { documentNode, REDOCLY_DOCS } from "./support.ts"
 import { notDefined, quote } from "../messages.ts"

@@ -2,9 +2,9 @@
 // `oasExample` semantics (formats, open objects, `default` included) with fast-lint's wording, for the Redocly profile its Ajv
 // fork's (closed objects by default, draft 4 bounds, request/response members, Redocly's wording).
 
-import { fromPointer, isObject, type JsonPath, type ModelNode, type Suggestion } from "@fast-lint/core"
+import { fromPointer, isObject, type JsonPath, type ModelNode, type Suggestion } from "@aspec/lint-core"
 import { isRef, resolveRef, valueAt } from "../resolve.ts"
-import { DocumentValidator, type Scope } from "@fast-lint/validator"
+import { DocumentValidator, type Scope } from "@aspec/jv"
 import type { SpecVersion } from "../sites.ts"
 import { redoclyCopy, redoclyView } from "./redocly-copy.ts"
 import { nativeExampleMessage } from "./native-wording.ts"

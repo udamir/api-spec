@@ -1,5 +1,42 @@
 packages:
   - packages/*
+  - packages/lint/*
 allowBuilds:
   esbuild: true
   '@scarf/scarf': false
+minimumReleaseAgeExclude:
+  - '@voidzero-dev/vite-plus-core@8.4.0'
+  - '@voidzero-dev/vite-plus-darwin-arm64@1.9.0'
+  - '@voidzero-dev/vite-plus-darwin-x64@1.9.0'
+  - '@voidzero-dev/vite-plus-linux-arm64-gnu@1.9.0'
+  - '@voidzero-dev/vite-plus-linux-arm64-musl@1.9.0'
+  - '@voidzero-dev/vite-plus-linux-x64-gnu@1.9.0'
+  - '@voidzero-dev/vite-plus-linux-x64-musl@1.9.0'
+  - '@voidzero-dev/vite-plus-win32-arm64-msvc@1.9.0'
+  - '@voidzero-dev/vite-plus-win32-x64-msvc@1.9.0'
+  - api-ref-bundler@1.1.0
+  - vite-plus@1.9.0
+# The linter's test oracles (Spectral 6.17.1) resolve as in fast-lint's own lockfile: the Spectral packages take
+# `@stoplight/spectral-core` from the workspace package that installs them (1.24.1 for packages/lint and packages/jv,
+# the POC's 1.23.1 at the root), and the shared transitive versions are fast-lint's.
+packageExtensions:
+  '@stoplight/spectral-formats@1.9.0':
+    peerDependencies:
+      '@stoplight/spectral-core': '*'
+  '@stoplight/spectral-functions@1.11.1':
+    peerDependencies:
+      '@stoplight/spectral-core': '*'
+  '@stoplight/spectral-rulesets@1.23.1':
+    peerDependencies:
+      '@stoplight/spectral-core': '*'
+overrides:
+  fast-uri: 3.1.9
+  '@stoplight/json>@stoplight/types': 13.20.0
+  '@stoplight/json-ref-resolver>@stoplight/types': 13.20.0
+  '@stoplight/spectral-runtime>@stoplight/types': 13.20.0
+  'nimma>jsep': 1.6.0
+  'nimma>@jsep-plugin/regex': 1.1.0
+  'nimma>@jsep-plugin/ternary': 1.2.0
+  'jsonpath-plus>jsep': 1.6.0
+  'jsonpath-plus>@jsep-plugin/regex': 1.1.0
+  'jsonpath-plus>@jsep-plugin/assignment': 1.4.0

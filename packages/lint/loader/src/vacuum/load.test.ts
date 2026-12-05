@@ -1,7 +1,7 @@
 // vacuum rulesets through the loader's entry points: `loadRuleset` tells a vacuum ruleset by its `extends`, and
-// `fast-lint.yaml` imports one with `dialect: vacuum`.
+// `aspec-lint.yaml` imports one with `dialect: vacuum`.
 
-import { loadCatalog, type Catalog } from "@fast-lint/rulesets"
+import { loadCatalog, type Catalog } from "@aspec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import type { LoaderIO } from "../io.ts"
 import { LayeredRuleset } from "../layers/loaded.ts"
@@ -58,16 +58,16 @@ describe("loadRuleset", () => {
   })
 })
 
-describe("fast-lint.yaml import", () => {
+describe("aspec-lint.yaml import", () => {
   it("imports a vacuum ruleset with dialect: vacuum, below the file's own settings", async () => {
     const files = {
-      "/p/fast-lint.yaml": "import: [{ file: vacuum.yaml, dialect: vacuum }]\nrules:\n  info-contact: off\n",
+      "/p/aspec-lint.yaml": "import: [{ file: vacuum.yaml, dialect: vacuum }]\nrules:\n  info-contact: off\n",
       "/p/vacuum.yaml": "extends: [[spectral:oas, off]]\nrules:\n  info-contact: error\n  info-description: warn\n",
     }
     const options = { io: memory(files), catalog, compat: "auto" } as const
-    expect(codes(await loadRuleset("/p/fast-lint.yaml", { ...options, allowRemote: ["example.com"] }))).toEqual([
+    expect(codes(await loadRuleset("/p/aspec-lint.yaml", { ...options, allowRemote: ["example.com"] }))).toEqual([
       "info-description",
     ])
-    expect(codes(await loadRuleset("/p/fast-lint.yaml", options))).toEqual(["info-description"])
+    expect(codes(await loadRuleset("/p/aspec-lint.yaml", options))).toEqual(["info-description"])
   })
 })

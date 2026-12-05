@@ -4,7 +4,7 @@
 // id; where the template needs the function's text (`{{error}}`), the rule's functions are wrapped so that text is
 // reworded too. The Spectral profile keeps the Spectral rule itself (its text byte for byte).
 
-import type { FunctionOutput, FunctionResult, Rule, RuleFunction, ThenClause } from "@fast-lint/core"
+import type { FunctionOutput, FunctionResult, Rule, RuleFunction, ThenClause } from "@aspec/lint-core"
 
 type Reword = (text: string, clause: ThenClause) => string
 
@@ -33,7 +33,7 @@ const SCHEMA_ERROR: Wording = {
 
 /**
  * The native wording of each Spectral-only rule, by Spectral rule id. The Spectral rules the native presets ran on the
- * resolved tree have native ports (`@fast-lint/functions/native`, group `spectral`), which word them.
+ * resolved tree have native ports (`@aspec/lint-functions/native`, group `spectral`), which word them.
  */
 export const NATIVE_WORDING: Readonly<Record<string, Wording>> = {
   "array-items": { message: 'Schema of type "array" has no "items"' },

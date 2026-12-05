@@ -7,7 +7,7 @@
 // official JSON Schemas (`validator: json-schema`, the native default) are Spectral's implementation, which the
 // catalog runs beside this rule (`SPECTRAL_VARIANTS`).
 
-import { FastLintError, isPlainObject, type JsonPath, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { FastLintError, isPlainObject, type JsonPath, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { nativeRule, type NativeRuleImplementation, type NativeRuleRequest } from "./implementation.ts"
 import { NATIVE_MESSAGES, REDOCLY_MESSAGES } from "./document-schema-messages.ts"
 import { resolveTreeRef } from "./document-schema-refs.ts"

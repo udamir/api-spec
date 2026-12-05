@@ -1,4 +1,4 @@
-// buf lint's own expectations through `fast-lint:protoapi` and the engine: the fixtures converted from buf v1.75.0's
+// buf lint's own expectations through `aspec:protoapi` and the engine: the fixtures converted from buf v1.75.0's
 // lint tests (packages/functions/test/proto/fixtures/buf, scripts/convert/functions-buf-lint.ts) run with the ruleset
 // configured by each test's buf.yaml (`protoapiRulesetFor`), the module's own files as `files`, the adapters' comment
 // directives and own files; results are compared with buf's annotations by rule ID (the rule's alias), file and line;
@@ -6,11 +6,11 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { codePointCompare, escapePointerToken } from "@fast-lint/core"
-import type { JsonPath, LintResult, Location, ParsedDocument, SuppressionDirective } from "@fast-lint/core"
-import { lint } from "@fast-lint/engine"
-import { bundle } from "@fast-lint/resolver"
-import type { BufLintConfig as AdaptersBufLintConfig } from "@fast-lint/adapters"
+import { codePointCompare, escapePointerToken } from "@aspec/lint-core"
+import type { JsonPath, LintResult, Location, ParsedDocument, SuppressionDirective } from "@aspec/lint-core"
+import { lint } from "@aspec/lint-engine"
+import { bundle } from "@aspec/lint-resolver"
+import type { BufLintConfig as AdaptersBufLintConfig } from "@aspec/lint-adapters"
 import { describe, expect, it } from "vite-plus/test"
 import { type BufLintConfig, protoapiRulesetFor } from "../src/index.ts"
 
@@ -200,7 +200,7 @@ const ruleOf = (k: string): string => k.slice(0, k.indexOf(":"))
 
 const all = fixtures()
 
-describe.skipIf(all.length === 0)("buf lint testdata through fast-lint:protoapi", () => {
+describe.skipIf(all.length === 0)("buf lint testdata through aspec:protoapi", () => {
   it("enables the rules and options the converter derived from each buf.yaml", () => {
     for (const fixture of all) {
       const ruleset = protoapiRulesetFor(fixture.ruleset.buf ?? undefined)

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises"
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import type { ConfigReport, ReportSetting } from "fast-lint"
+import type { ConfigReport, ReportSetting } from "@aspec/lint-library"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
 import { commandOf } from "./command.ts"
 import { configJson, configText } from "./config.ts"
@@ -93,7 +93,7 @@ describe("config print", () => {
       status: 0,
       out: expect.stringContaining("No configuration file"),
     })
-    expect(await execute(["config", "print", "-r", "missing.yaml"], join(base, "none"))).toMatchObject({ status: 2 })
+    expect(await execute(["config", "print", "-r", "missing.yaml"], join(base, "none"))).toMatchObject({ status: 3 })
     expect(await execute(["config", "print"], join(base, "bad"))).toMatchObject({
       status: 2,
       err: expect.stringContaining("Invalid config nope"),
@@ -123,7 +123,7 @@ describe("configText", () => {
   it("shows facets, options, disabled settings, custom rules and every decision", () => {
     const decisions = ["single", "same", "explicit", "precedence", "native"] as const
     const report: ConfigReport = {
-      layers: [{ file: "/w/fast-lint.yaml", dialect: "native" }],
+      layers: [{ file: "/w/aspec-lint.yaml", dialect: "native" }],
       ordered: true,
       rules: decisions.map((decision) => ({
         rule: `r-${decision}`,
@@ -133,10 +133,10 @@ describe("configText", () => {
         winner: setting("https://example.com/r.yaml", { options: { a: 1 } }),
         settings: [setting("/w/a.yaml", { enabled: false })],
       })),
-      custom: [{ name: "mine", layer: "/w/fast-lint.yaml" }],
+      custom: [{ name: "mine", layer: "/w/aspec-lint.yaml" }],
       notes: ["n"],
     }
-    expect(configText(report, "/w")).toBe(`Configuration (highest precedence first): fast-lint.yaml (native)
+    expect(configText(report, "/w")).toBe(`Configuration (highest precedence first): aspec-lint.yaml (native)
 
 r-single (f) oas2: warn as x [redocly] {"a":1} from https://example.com/r.yaml (explicit)
 r-same oas2: warn as x [redocly] {"a":1} from https://example.com/r.yaml (explicit)
@@ -152,7 +152,7 @@ r-native oas2: warn as x [redocly] {"a":1} from https://example.com/r.yaml (expl
   set differently by several files: the native rule runs once, at the stricter severity:
     a.yaml: off as x [redocly] (explicit)
 
-Custom rules: mine (fast-lint.yaml)
+Custom rules: mine (aspec-lint.yaml)
 Note: n
 `)
     expect(

@@ -3,8 +3,8 @@
 // channel parameters and servers, headers schemas, message ids and schema formats. Same results as the vendors' rules,
 // with fast-lint's wording.
 
-import { getPath, getProp, isObject, isObjectLike, isPlainObject, type Format, type JsonPath } from "@fast-lint/core"
-import { aas2, aas2_4, aas2_5, aas2_6, aas3 } from "@fast-lint/model"
+import { getPath, getProp, isObject, isObjectLike, isPlainObject, type Format, type JsonPath } from "@aspec/lint-core"
+import { aas2, aas2_4, aas2_5, aas2_6, aas3 } from "@aspec/lint-model"
 import { parseUrlVariables } from "../../shared/url-variables.ts"
 import type { NativeRuleImplementation } from "../types.ts"
 import { member, members, placesAt, type Place } from "./resolved.ts"

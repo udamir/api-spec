@@ -1,12 +1,10 @@
 {
-  "name": "@fast-lint/functions",
+  "name": "@aspec/lint-functions",
   "version": "0.1.0",
+  "private": true,
   "description": "Spectral's core functions and the OpenAPI and AsyncAPI rule functions, natively",
   "license": "MIT",
   "type": "module",
-  "files": [
-    "dist"
-  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -35,13 +33,10 @@
     },
     "./package.json": "./package.json"
   },
-  "scripts": {
-    "build": "vp pack"
-  },
   "dependencies": {
-    "@fast-lint/core": "workspace:*",
-    "@fast-lint/model": "workspace:*",
-    "@fast-lint/validator": "workspace:*"
+    "@aspec/lint-core": "workspace:*",
+    "@aspec/lint-model": "workspace:*",
+    "@aspec/jv": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

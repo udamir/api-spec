@@ -13,10 +13,10 @@ import type {
   Ruleset,
   SeverityOrOff,
   SpectralRule,
-} from "@fast-lint/core"
-import { familyOf } from "@fast-lint/model"
+} from "@aspec/lint-core"
+import { familyOf } from "@aspec/lint-model"
 import { overrideSeverity } from "./override.ts"
-import { QueryPlan, validateJsonPath } from "@fast-lint/query"
+import { QueryPlan, validateJsonPath } from "@aspec/lint-query"
 
 export type Formats = ReadonlySet<Format> | null
 

@@ -1,4 +1,4 @@
-import { getProp, itemAt, type JsonPath } from "@fast-lint/core"
+import { getProp, itemAt, type JsonPath } from "@aspec/lint-core"
 import fc from "fast-check"
 import { describe, expect, it } from "vite-plus/test"
 import { run, REDOCLY } from "../../../test/native-c4c-support.ts"

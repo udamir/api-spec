@@ -1,10 +1,10 @@
 // The `@stoplight/spectral-rulesets` facade: `oas`, `asyncapi` and `arazzo` as Spectral ruleset
-// definitions built from the compiled built-in rulesets of `@fast-lint/rulesets`, so a JavaScript ruleset can extend
+// definitions built from the compiled built-in rulesets of `@aspec/lint-rulesets`, so a JavaScript ruleset can extend
 // them, read their rules and change them (IBM's ruleset sets `oas.rules[...].formats`) as with Spectral's objects.
 // Each `given` target of a rule becomes a scoped alias with one target, which applies exactly when the target does.
 
-import { setOwn, type Format, type Rule, type Ruleset, type SpectralRule, type ThenClause } from "@fast-lint/core"
-import { builtinRulesets, type BuiltinRuleset } from "@fast-lint/rulesets"
+import { setOwn, type Format, type Rule, type Ruleset, type SpectralRule, type ThenClause } from "@aspec/lint-core"
+import { builtinRulesets, type BuiltinRuleset } from "@aspec/lint-rulesets"
 
 type Definition = Record<string, unknown>
 

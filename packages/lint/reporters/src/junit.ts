@@ -1,6 +1,6 @@
 // The `junit` format: Spectral's layout, valid XML by default; byte parity with Spectral with `spectralCompat`.
 
-import type { LintResult } from "@fast-lint/core"
+import type { LintResult } from "@aspec/lint-core"
 
 import { groupBySource, startColumn, startLine } from "./group.ts"
 import { stoplightExtname } from "./paths.ts"
@@ -60,7 +60,7 @@ interface Dialect {
 }
 
 const VALID: Dialect = {
-  prefix: "fast-lint",
+  prefix: "aspec",
   attribute: xmlEscapeValid,
   name: xmlEscapeValid,
   body: (message, path, frame) => cdataValid(frame(message, path)),
@@ -98,7 +98,7 @@ const className = (source: string): string => {
 
 /**
  * `junit`: a test suite per source with a failing test case per result of `failSeverity` (default error) or more
- * severe. Valid XML with fast-lint's names; with `spectralCompat`, Spectral's output (sources and codes unescaped,
+ * severe. Valid XML with aspec lint's names; with `spectralCompat`, Spectral's output (sources and codes unescaped,
  * only the first `]]>` split, `org.spectral`).
  */
 export const junit = (results: readonly LintResult[], options: FormatOptions): string => {

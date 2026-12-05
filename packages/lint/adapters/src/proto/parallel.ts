@@ -5,7 +5,7 @@
 
 import { stat } from "node:fs/promises"
 import { Worker } from "node:worker_threads"
-import { getProp, isObject, itemAt } from "@fast-lint/core"
+import { getProp, isObject, itemAt } from "@aspec/lint-core"
 import type { BufLintConfig } from "./buf-config.ts"
 import type { ChunkInput, ChunkOutput } from "./chunk.ts"
 import { protoDocument } from "./document.ts"

@@ -2,7 +2,7 @@
 
 import { createRequire } from "node:module"
 
-import type { LintResult } from "@fast-lint/core"
+import type { LintResult } from "@aspec/lint-core"
 
 import type { FormatName, FormatOptions, RuleMeta } from "../src/types.ts"
 
@@ -88,7 +88,7 @@ const normalise = (output: string, format: FormatName): string => {
   if (format === "html") return output.replace(/ - Generated on [^\n]*/, "")
   if (format === "sarif")
     return output
-      .replace('"name": "spectral",', '"name": "fast-lint",')
+      .replace('"name": "spectral",', '"name": "aspec",')
       .replace('"version": "6.17.1",', `"version": "${TOOL_VERSION}",`)
       .replace('"informationUri": "https://github.com/stoplightio/spectral"', `"informationUri": "${TOOL_URI}"`)
   return output

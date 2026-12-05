@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vite-plus/test"
 
-import type { LintResult } from "@fast-lint/core"
+import type { LintResult } from "@aspec/lint-core"
 
 import { paletteOf } from "./colors.ts"
 import { codeframe } from "./codeframe.ts"

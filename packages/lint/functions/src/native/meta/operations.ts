@@ -8,7 +8,7 @@ import {
   type JsonPath,
   type NativeReport,
   type NativeRule,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import {
   lintsXWebhooks,
   METHODS,

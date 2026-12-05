@@ -2,8 +2,8 @@
 // schemas (traits merged first), schema defaults and examples, and payload schemas against the AsyncAPI Schema
 // Object definition.
 
-import { isObject, type Format, type FunctionContext, type FunctionResult, type RuleFunction } from "@fast-lint/core"
-import { issueResults, plainResults, SchemaValidator } from "@fast-lint/validator"
+import { isObject, type Format, type FunctionContext, type FunctionResult, type RuleFunction } from "@aspec/lint-core"
+import { issueResults, plainResults, SchemaValidator } from "@aspec/jv"
 import { OPTION_SCHEMAS } from "../core/option-schemas.ts"
 import { schemaResults } from "../core/schema.ts"
 import { ANY_INPUT, checked, defineFunction, invalidOptions } from "../define/define.ts"

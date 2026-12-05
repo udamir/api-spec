@@ -12,7 +12,7 @@ import {
   isObjectLike,
   type ModelNode,
   type NativeRuleContext,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import { noMatch, notAllowed, notDefined, quote } from "../messages.ts"
 import { reportAt } from "./schemas.ts"
 import { implementation, isRedocly, keysOf, oasVersion, printed, refTarget, resolveRef, worded } from "./support.ts"

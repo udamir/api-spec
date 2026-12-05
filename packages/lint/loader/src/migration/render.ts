@@ -1,7 +1,7 @@
 // The `fast-lint.yaml` text of a migration: a header comment, then the members in block style; nested values (an
 // import entry with its dialect, a setting with options) in flow style, which is JSON and therefore YAML.
 
-import { isPlainObject } from "@fast-lint/core"
+import { isPlainObject } from "@aspec/lint-core"
 
 const PLAIN = /^[A-Za-z0-9_./][A-Za-z0-9_./ -]*$/
 const RESERVED = /^(?:true|false|yes|no|on|off|null|~|[-+]?[\d.]+(?:e[-+]?\d+)?)$/i

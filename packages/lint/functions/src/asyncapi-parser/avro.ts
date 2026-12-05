@@ -2,7 +2,7 @@
 // Apache-2.0, Copyright 2016-2025 AsyncAPI Initiative): an Avro schema as the JSON Schema parser-js validates message
 // examples against. Synchronous; JavaScript's errors on malformed input (`null` read, fields not iterable) are kept.
 
-import { getProp, isObjectLike, setOwn } from "@fast-lint/core"
+import { getProp, isObjectLike, setOwn } from "@aspec/lint-core"
 
 type Schema = Record<string, unknown>
 

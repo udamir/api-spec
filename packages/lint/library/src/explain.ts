@@ -1,10 +1,10 @@
 // `explain` (design 14 §14.7 "Explainability", roadmap C10): what a rule is (catalog metadata, the native options, the
 // vendors it comes from, the presets that enable it) and how the configuration a linter with these options would use
-// sets it: the given ruleset, else the discovered files, else `fast-lint:recommended` (the default), with the winning
+// sets it: the given ruleset, else the discovered files, else `aspec:recommended` (the default), with the winning
 // setting of each cell group, how it won and every file's setting (the layers of `config print`, D-55).
 
-import type { SeverityOrOff } from "@fast-lint/core"
-import { describeConfiguration, type ConfigReport, type ReportRule, type ReportSetting } from "@fast-lint/loader"
+import { presetName, type SeverityOrOff } from "@aspec/lint-core"
+import { describeConfiguration, type ConfigReport, type ReportRule, type ReportSetting } from "@aspec/lint-loader"
 import type {
   Catalog,
   CatalogRule,
@@ -14,7 +14,7 @@ import type {
   RuleMatch,
   Setting,
   Vendor,
-} from "@fast-lint/rulesets"
+} from "@aspec/lint-rulesets"
 import { DEFAULT_RULESET, rulesetsModule } from "./builtin.ts"
 import { discoverChoice, loadChoice } from "./select.ts"
 import type { LintOptions } from "./types.ts"
@@ -22,7 +22,7 @@ import type { LintOptions } from "./types.ts"
 /** How the configuration sets a rule. */
 export interface RuleConfiguration {
   /**
-   * `default`: no configuration (`fast-lint:recommended`; protobuf modules `fast-lint:protoapi`); `builtin`: a built-in
+   * `default`: no configuration (`aspec:recommended`; protobuf modules `aspec:protoapi`); `builtin`: a built-in
    * ruleset by name; `files`: the given or discovered configuration files.
    */
   readonly kind: "default" | "builtin" | "files"
@@ -93,11 +93,11 @@ const presetReport = (catalog: Catalog, preset: string, rule: string, presetSett
 
 type PresetSettings = Awaited<ReturnType<typeof rulesetsModule>>["presetSettings"]
 
-/** `fast-lint:protoapi`'s setting of a protobuf rule, as a report. */
+/** `aspec:protoapi`'s setting of a protobuf rule, as a report. */
 const protoapiReport = (rule: string, use: PresetUse | undefined): ReportRule[] => {
   const severity = use?.severities[0]?.severity
   const winner: ReportSetting = {
-    layer: "fast-lint:protoapi",
+    layer: "aspec:protoapi",
     enabled: severity !== undefined,
     severity: severity ?? "off",
     id: rule,
@@ -116,7 +116,7 @@ type Source =
   | { readonly kind: "files"; readonly report: ConfigReport }
 
 const sourceOf = async (options: LintOptions, presets: readonly string[]): Promise<Source> => {
-  const given = options.ruleset
+  const given = typeof options.ruleset === "string" ? presetName(options.ruleset) : options.ruleset
   if (typeof given === "string" && presets.includes(given)) return { kind: "builtin", name: given }
   const choice =
     given !== undefined
@@ -125,7 +125,7 @@ const sourceOf = async (options: LintOptions, presets: readonly string[]): Promi
         ? undefined
         : await discoverChoice(options)
   if (choice === undefined) return { kind: "default" }
-  if (choice.kind === "protoapi") return { kind: "builtin", name: "fast-lint:protoapi" }
+  if (choice.kind === "protoapi") return { kind: "builtin", name: "aspec:protoapi" }
   // a `buf.yaml` is never discovered: it is the given file
   if (choice.kind === "buf") return { kind: "buf", files: [given].filter((item) => typeof item === "string") }
   return { kind: "files", report: await describeConfiguration(choice.loaded, options.loader) }
@@ -162,7 +162,7 @@ const matchesOf = (module: Module, catalog: Catalog, id: string, custom: Explana
 
 /**
  * Explains the rule `id` (a canonical id or any vendor's id) under the configuration of `options` (`ruleset`, `cwd`,
- * `discover`, `loader`; the default `fast-lint:recommended` without one). An id that is neither a catalog rule nor a
+ * `discover`, `loader`; the default `aspec:recommended` without one). An id that is neither a catalog rule nor a
  * rule of the configuration rejects with `FastLintError("unsupported-input")`.
  */
 export const explain = async (id: string, options: LintOptions = {}): Promise<Explanation> => {

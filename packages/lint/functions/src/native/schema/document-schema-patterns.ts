@@ -2,7 +2,7 @@
 // parameter, header or items object, is an ECMA-262 regular expression (what vacuum finds and the specifications'
 // JSON Schemas let through). Native profile only.
 
-import { getProp, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { getProp, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { quote } from "../messages.ts"
 
 /** The kinds whose `pattern` member is a regular expression. */

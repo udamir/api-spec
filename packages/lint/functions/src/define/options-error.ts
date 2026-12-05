@@ -1,7 +1,7 @@
 // Errors of function options, with the codes, messages and paths of spectral-core's `RulesetValidationError` and
 // `RulesetFunctionValidationError` (createRulesetFunction's validator).
 
-import { printDotPath, type FunctionOptionsErrorShape } from "@fast-lint/core"
+import { printDotPath, type FunctionOptionsErrorShape } from "@aspec/lint-core"
 import { printValue } from "../print.ts"
 import type { LiteError } from "../schema-lite/types.ts"
 

@@ -3,7 +3,7 @@
 // a shared object once per scope with the parent of its first referencing site; these helpers answer the same
 // questions from a node's ancestors.
 
-import { getProp, isObjectLike, type JsonPath, type ModelNode } from "@fast-lint/core"
+import { getProp, isObjectLike, type JsonPath, type ModelNode } from "@aspec/lint-core"
 import { keysOf, referencedFrom, resolved } from "./support.ts"
 
 /** The nearest ancestor of `kind`; undefined when none, or when an ancestor of a `stop` kind comes first. */

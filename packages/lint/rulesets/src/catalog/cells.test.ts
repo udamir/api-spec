@@ -67,7 +67,7 @@ describe("settings", () => {
       enabled: false,
       severity: -1,
       profile: "native",
-      origin: { vendor: "fast-lint", alias: null },
+      origin: { vendor: "aspec", alias: null },
     })
   })
 

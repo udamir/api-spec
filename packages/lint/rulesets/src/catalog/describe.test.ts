@@ -22,7 +22,7 @@ describe("describeRule", () => {
       { severity: "warn", versions: ["oas3_0", "oas3_1", "oas3_2"] },
       { severity: "error", versions: ["async3"] },
     ])
-    expect(presets["fast-lint:recommended"]).toHaveLength(1)
+    expect(presets["aspec:recommended"]).toHaveLength(1)
     expect(describeRule(catalog, rule)).toEqual(description)
   })
 
@@ -30,7 +30,7 @@ describe("describeRule", () => {
     const rule = catalog.rules.get("protoapi-comment-enum")!
     expect(describeRule(catalog, rule).presets).toEqual([])
     const use = {
-      preset: "fast-lint:protoapi",
+      preset: "aspec:protoapi",
       severities: [{ severity: "error" as const, versions: ["proto" as const] }],
     }
     expect(describeRule(catalog, rule, [use]).presets).toEqual([use])

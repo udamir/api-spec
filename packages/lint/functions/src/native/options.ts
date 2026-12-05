@@ -6,7 +6,7 @@
 // `"<option>" must be <type>` wording the implementations' own checks use. Implementations check finer constraints
 // (enumerations, patterns) themselves.
 
-import { FastLintError, isPlainObject } from "@fast-lint/core"
+import { FastLintError, isPlainObject } from "@aspec/lint-core"
 import type { NativeRuleImplementation, NativeRuleRequest } from "./types.ts"
 
 /** The type a value of an option must have, after its declared default; undefined when any value goes (`null`). */

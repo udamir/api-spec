@@ -5,8 +5,8 @@
 // once, enabled if any enables it, at the stricter severity, under the canonical id — unless the settings have the same
 // effect and the rule is common to the vendors (chapter 15's "common" behaviour), when either is taken.
 
-import { itemAt, type SeverityOrOff } from "@fast-lint/core"
-import { cellKey, type Catalog, type CatalogRule, type CellSetting, type Setting } from "@fast-lint/rulesets"
+import { itemAt, type SeverityOrOff } from "@aspec/lint-core"
+import { cellKey, type Catalog, type CatalogRule, type CellSetting, type Setting } from "@aspec/lint-rulesets"
 import type { Decision, LayerSetting, LayerView, MergedCell } from "./types.ts"
 
 /** A layer's view with the layer's name. */
@@ -52,7 +52,7 @@ const nativeSetting = (rule: CatalogRule, candidates: readonly LayerSetting[]): 
     profile: "native",
     displayId: rule.id,
     strength: candidates.some(({ setting }) => setting.strength === "explicit") ? "explicit" : "preset",
-    origin: { vendor: "fast-lint", layer: candidates.map(({ layer }) => layer).join(" + "), alias: null },
+    origin: { vendor: "aspec", layer: candidates.map(({ layer }) => layer).join(" + "), alias: null },
   }
 }
 

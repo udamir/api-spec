@@ -1,4 +1,4 @@
-import type { ModelNode } from "@fast-lint/core"
+import type { ModelNode } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { at, listing } from "../test/load.ts"
 import { applyScope } from "./crawl.ts"

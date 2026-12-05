@@ -32,7 +32,7 @@ describe("compat notes of built-in presets", () => {
   })
 
   it("gives the notes of the default ruleset when its rules ran", async () => {
-    const preset = await builtinRuleset("fast-lint:recommended", "redocly")
+    const preset = await builtinRuleset("aspec:recommended", "redocly")
     const rules = Object.values(preset.rules).map((rule) => ({
       name: rule.code ?? rule.name,
       description: undefined,

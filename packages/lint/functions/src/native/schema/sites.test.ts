@@ -1,4 +1,4 @@
-import type { JsonPath, ModelNode, NativeReport, NativeRuleContext } from "@fast-lint/core"
+import type { JsonPath, ModelNode, NativeReport, NativeRuleContext } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { siteRule, SiteState } from "./sites.ts"
 

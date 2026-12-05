@@ -1,7 +1,7 @@
 // spectral-core `assertValidRuleset` for JavaScript ruleset definitions: the same checks, errors, codes and paths,
 // without Ajv (the schema is walked by hand; design 02 §2.11).
 
-import { isPlainObject, type JsonObject } from "@fast-lint/core"
+import { isPlainObject, type JsonObject } from "@aspec/lint-core"
 import { RulesetValidationError, type SourceContext } from "../errors.ts"
 import { convertErrors } from "./convert.ts"
 import type { Check } from "./report.ts"

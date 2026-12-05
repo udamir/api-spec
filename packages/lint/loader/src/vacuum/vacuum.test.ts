@@ -1,7 +1,7 @@
 // The vacuum ruleset front end. The rule set cases are vacuum 0.43.0's `rulesets/rulesets_test.go` (MIT) with their
 // rulesets inline: the rules vacuum builds from a ruleset, by id and severity.
 
-import { loadCatalog, loadNativeImplementations, type Catalog } from "@fast-lint/rulesets"
+import { loadCatalog, loadNativeImplementations, type Catalog } from "@aspec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import { defaultIO, type LoaderIO } from "../io.ts"
 import { isVacuumRuleset } from "./detect.ts"
@@ -224,7 +224,7 @@ describe("the layer", () => {
     expect(Object.keys(view.rules).sort()).toEqual(["info-contact", "title-z"])
     expect(view.cells.find((cell) => cell.setting.displayId === "info-contact")?.setting.severity).toBe(3)
     expect(layer.notes).toEqual([
-      'vacuum rule "custom-go" uses functions fast-lint does not have (not run): oasOpSuccessResponse',
+      'vacuum rule "custom-go" uses functions aspec lint does not have (not run): oasOpSuccessResponse',
     ])
   })
 

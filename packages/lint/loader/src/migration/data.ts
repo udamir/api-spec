@@ -1,8 +1,8 @@
 // A vendor file's data, when it is YAML or JSON (a JavaScript ruleset's definition is only known compiled).
 
 import { extname } from "node:path"
-import { parseJson, parseYaml } from "@fast-lint/adapters"
-import { isPlainObject } from "@fast-lint/core"
+import { parseJson, parseYaml } from "@aspec/lint-adapters"
+import { isPlainObject } from "@aspec/lint-core"
 import type { LoaderIO } from "../io.ts"
 
 const DATA = /\.(?:json|ya?ml)$/i

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import type { NativeRuleContext } from "@fast-lint/core"
+import type { NativeRuleContext } from "@aspec/lint-core"
 import { deref, rootOf } from "./support.ts"
 
 describe("deref", () => {

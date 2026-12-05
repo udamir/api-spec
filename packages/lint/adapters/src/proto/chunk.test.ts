@@ -1,6 +1,6 @@
 // A module built in chunks (in this thread) gives the document, issues, directives, files and locations of one build.
 
-import { codePointCompare } from "@fast-lint/core"
+import { codePointCompare } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { expectSame, loadBoth, MODULE } from "../../test/chunk-helpers.ts"
 import { buildChunk } from "./chunk.ts"

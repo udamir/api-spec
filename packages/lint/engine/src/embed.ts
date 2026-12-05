@@ -1,8 +1,8 @@
 // `lintDocument` for hosts that have already parsed (and bundled) a document (design 02 §2.12, F19): the data is
 // read, not modified; references to other files are read only through the host's `readFile` and `parse`.
 
-import { getProp, isObjectLike, type LintResult, type ParsedDocument, type Ruleset } from "@fast-lint/core"
-import { bundle, type BundleOptions } from "@fast-lint/resolver"
+import { getProp, isObjectLike, type LintResult, type ParsedDocument, type Ruleset } from "@aspec/lint-core"
+import { bundle, type BundleOptions } from "@aspec/lint-resolver"
 import { lint } from "./lint.ts"
 import type { DocumentInput, DocumentOptions } from "./types.ts"
 

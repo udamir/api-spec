@@ -2,7 +2,7 @@
 // tree of keys built from the expressions (through a Proxy), and visits restricted object members in the order of
 // that tree. The restriction ends at arrays, at `**` and at `*`'s children; it has known gaps (`$.*..x` sees nothing).
 
-import { hasOwn, isObject, itemAt } from "@fast-lint/core"
+import { hasOwn, isObject, itemAt } from "@aspec/lint-core"
 import type { RawNode } from "./jsonpath-parser.ts"
 
 /** A zone: a key tree; `*` stands for any key, `**` (value `null`) for anything below. */

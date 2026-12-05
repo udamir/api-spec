@@ -3,7 +3,7 @@
 // https authentication URLs. Native behaviour: the Spectral OWASP ruleset's checks over every security scheme of
 // OpenAPI 2.0 and 3.x (vacuum: 3.x `components` only); HTTP scheme names compared without case (RFC 9110 §11.1).
 
-import { getProp, getString, isObject } from "@fast-lint/core"
+import { getProp, getString, isObject } from "@aspec/lint-core"
 import { quote } from "../messages.ts"
 import { BOOLEAN, entriesOf, isOas3, packRule, STRINGS, strings, type CheckInput } from "./support.ts"
 

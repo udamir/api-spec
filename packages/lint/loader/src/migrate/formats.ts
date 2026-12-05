@@ -1,9 +1,9 @@
 // Format names of YAML and JSON rulesets (spectral-ruleset-migrator transformers/formats.ts): a name is turned into
 // the identifier spectral-formats exports (`oas3.1` → `oas3_1`, `json-schema-draft7` → `jsonSchemaDraft7`); here the
-// identifiers resolve to `@fast-lint/model`'s formats, plus `protoapi`.
+// identifiers resolve to `@aspec/lint-model`'s formats, plus `protoapi`.
 
-import { FastLintError, type Format } from "@fast-lint/core"
-import * as model from "@fast-lint/model"
+import { FastLintError, type Format } from "@aspec/lint-core"
+import * as model from "@aspec/lint-model"
 
 const ALIASES: Readonly<Record<string, string>> = {
   "json-schema-2019-09": "json-schema-draft-2019-09",

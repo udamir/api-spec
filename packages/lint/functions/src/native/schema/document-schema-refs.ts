@@ -5,7 +5,7 @@
 // kept as hops of the chain. References to other files are unresolved in the bundle (they failed to bundle), and so
 // is a reference loop.
 
-import { isPlainObject, type JsonPath } from "@fast-lint/core"
+import { isPlainObject, type JsonPath } from "@aspec/lint-core"
 
 /** A composed reference a resolution passed through, and where it is. */
 export interface Hop {

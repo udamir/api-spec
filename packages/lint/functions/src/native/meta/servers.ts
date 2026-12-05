@@ -2,7 +2,7 @@
 // no-server-example.com Spectral's scope (the API's own servers, OpenAPI 2.0's `host`) with a `hosts` option
 // (Redocly's alias pins localhost); no-server-trailing-slash Redocly's scope (every Server object, `scope: all`).
 
-import { getProp, hasOwn, isObject, type ModelNode, type NativeRule, type NativeRuleContext } from "@fast-lint/core"
+import { getProp, hasOwn, isObject, type ModelNode, type NativeRule, type NativeRuleContext } from "@aspec/lint-core"
 import { objectRule, xWebhookServers, type ObjectCheck } from "./operations.ts"
 import { ownerOf } from "./tag-lists.ts"
 import {

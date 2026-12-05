@@ -1,7 +1,7 @@
 // Location overrides name rules by their IR name or by their result code: a catalog rule's display id names every IR
 // rule of that id (`x`, `x#2`, …), so an override written with the id a configuration uses reaches all of them.
 
-import type { Rule, SeverityOrOff } from "@fast-lint/core"
+import type { Rule, SeverityOrOff } from "@aspec/lint-core"
 
 /** The severity a location override's rules give a rule: by its IR name, else by its result code. */
 export const overrideSeverity = (

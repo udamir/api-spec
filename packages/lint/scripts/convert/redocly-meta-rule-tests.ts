@@ -16,9 +16,9 @@ import { pathToFileURL } from "node:url"
 import { runRedocly, type Problem } from "./redocly-cli.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
-const CHECKOUT = process.argv[2] ?? resolve(ROOT, "../fast-linter-test-corpus/redocly-cli")
+const CHECKOUT = process.argv[2] ?? resolve(ROOT, "../../../fast-linter-test-corpus/redocly-cli")
 const RULES_DIR = join(CHECKOUT, "packages/core/src/rules")
-const OUT = join(ROOT, "packages/rulesets/test/fixtures/native-meta/redocly-rule-tests.json")
+const OUT = join(ROOT, "rulesets/test/fixtures/native-meta/redocly-rule-tests.json")
 
 /** The Redocly ids of the C4a catalog rules. */
 export const REDOCLY_IDS = [

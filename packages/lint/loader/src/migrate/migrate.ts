@@ -2,7 +2,7 @@
 // `functions` are imported from `functionsDir`, `extends` are resolved (built-in names, files, npm packages) and
 // loaded recursively, format names become formats. The result is a JavaScript definition for `compileRuleset`.
 
-import { FastLintError, isObject } from "@fast-lint/core"
+import { FastLintError, isObject } from "@aspec/lint-core"
 import { CompiledInput } from "../definition/ruleset.ts"
 import { formatsNamed } from "./formats.ts"
 import { renameRules, migrateRules, type FunctionScope } from "./rules.ts"

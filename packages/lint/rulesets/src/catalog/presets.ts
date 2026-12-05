@@ -1,8 +1,8 @@
 // Presets as data over the catalog (design 14 §14.4): each vendor preset is a faithful copy of the vendor's own
 // selection, written in its ids and severities (so its settings carry the vendor's profile and display ids, and select
-// the vendor's vendor-only cells); `fast-lint:recommended` and `fast-lint:all` are native selections by canonical id.
+// the vendor's vendor-only cells); `aspec:recommended` and `aspec:all` are native selections by canonical id.
 
-import { FastLintError } from "@fast-lint/core"
+import { FastLintError } from "@aspec/lint-core"
 import type { RuleTarget } from "./aliases.ts"
 import { targetSetting, targetSettings } from "./cells.ts"
 import type {
@@ -32,8 +32,8 @@ export const PRESET_NAMES: readonly string[] = [
   "vacuum:arazzo",
   "vacuum:owasp",
   "vacuum:all",
-  "fast-lint:recommended",
-  "fast-lint:all",
+  "aspec:recommended",
+  "aspec:all",
 ]
 
 const SPECTRAL_VERSIONS: Readonly<Record<string, readonly Version[]>> = {
@@ -122,14 +122,14 @@ const nativeSeverity = (rule: CatalogRule): PresetSeverity =>
 
 /**
  * The options a rule cannot run without (no native default): those of Redocly's `all`, the one vendor preset that
- * enables such rules (`allowedValues: [application/json]` of the mime-type rules, D-86). `fast-lint:all` sets them.
+ * enables such rules (`allowedValues: [application/json]` of the mime-type rules, D-86). `aspec:all` sets them.
  */
 const requiredOptions = (rule: CatalogRule): Readonly<Record<string, unknown>> | undefined =>
   rule.aliases.find((alias) => alias.redoclyOptions?.all !== undefined)?.redoclyOptions?.all
 
 const nativePreset = (catalog: Catalog, name: string, all: boolean): CellSetting[] =>
   [...catalog.rules.values()]
-    // API rules: protobuf modules keep `fast-lint:protoapi` and their `buf.yaml` (D-38)
+    // API rules: protobuf modules keep `aspec:protoapi` and their `buf.yaml` (D-38)
     .filter((rule) => rule.status === "core" && !rule.versions.includes("proto"))
     .flatMap((rule) =>
       settingsOf({ rule, alias: null }, nativeSeverity(rule), name, {
@@ -149,7 +149,6 @@ export const presetSettings = (catalog: Catalog, name: string, mode: PresetMode 
   const redocly = REDOCLY.find((preset) => name === `redocly:${preset}`)
   if (redocly !== undefined) return redoclyPreset(catalog, redocly)
   if (name.startsWith("vacuum:") && PRESET_NAMES.includes(name)) return vacuumPreset(catalog, name, mode)
-  if (name === "fast-lint:recommended" || name === "fast-lint:all")
-    return nativePreset(catalog, name, name === "fast-lint:all")
+  if (name === "aspec:recommended" || name === "aspec:all") return nativePreset(catalog, name, name === "aspec:all")
   throw new FastLintError("ruleset-invalid", `Unknown preset "${name}" (known: ${PRESET_NAMES.join(", ")})`)
 }

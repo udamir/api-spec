@@ -1,7 +1,7 @@
 // spectral-rulesets' `serverVariables`: URL template variables of a server and its `variables` object agree,
 // enum/default consistency, optional required defaults and URL validity of every substitution.
 
-import type { FunctionResult, JsonPath } from "@fast-lint/core"
+import type { FunctionResult, JsonPath } from "@aspec/lint-core"
 import { checked, defineFunction } from "../define/define.ts"
 import { applyUrlVariables, parseUrlVariables } from "./url-variables.ts"
 

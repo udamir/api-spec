@@ -3,7 +3,7 @@
 // operation and parameter of OpenAPI and AsyncAPI; operation-summary Redocly's rule (OpenAPI). Redocly's profile:
 // OpenAPI only, its messages and locations, OpenAPI 3.0 `x-webhooks` under its vendor facet.
 
-import { getProp, getString, type NativeRule } from "@fast-lint/core"
+import { getProp, getString, type NativeRule } from "@aspec/lint-core"
 import { objectRule, xWebhookOperationObjects, xWebhookParameters, type ObjectCheck } from "./operations.ts"
 import {
   API,

@@ -1,7 +1,7 @@
 // A rule function whose implementation is loaded on its first call (the document schemas are large; loading them
 // at import would slow every start, design P7). The first call returns a promise, later calls are synchronous.
 
-import type { FunctionOutput, RuleFunction } from "@fast-lint/core"
+import type { FunctionOutput, RuleFunction } from "@aspec/lint-core"
 
 /**
  * `stub` gives the name and the options validator (built without the schemas); `load` builds the real function once.

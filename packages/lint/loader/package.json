@@ -1,12 +1,10 @@
 {
-  "name": "@fast-lint/loader",
+  "name": "@aspec/lint-loader",
   "version": "0.1.0",
+  "private": true,
   "description": "Ruleset loading: Spectral rulesets, declarative rules, TypeScript rules, buf.yaml",
   "license": "MIT",
   "type": "module",
-  "files": [
-    "dist"
-  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -15,23 +13,20 @@
     },
     "./package.json": "./package.json"
   },
-  "scripts": {
-    "build": "vp pack"
-  },
   "dependencies": {
-    "@fast-lint/core": "workspace:*",
-    "@fast-lint/functions": "workspace:*",
-    "@fast-lint/rulesets": "workspace:*",
-    "@fast-lint/model": "workspace:*",
-    "@fast-lint/adapters": "workspace:*",
-    "@fast-lint/validator": "workspace:*",
-    "@fast-lint/compat": "workspace:*"
+    "@aspec/lint-core": "workspace:*",
+    "@aspec/lint-functions": "workspace:*",
+    "@aspec/lint-rulesets": "workspace:*",
+    "@aspec/lint-model": "workspace:*",
+    "@aspec/lint-adapters": "workspace:*",
+    "@aspec/jv": "workspace:*",
+    "@aspec/lint-compat": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"
   },
   "devDependencies": {
-    "@fast-lint/engine": "workspace:*",
-    "@fast-lint/resolver": "workspace:*"
+    "@aspec/lint-engine": "workspace:*",
+    "@aspec/lint-resolver": "workspace:*"
   }
 }

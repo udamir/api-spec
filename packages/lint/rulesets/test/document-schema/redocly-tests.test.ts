@@ -13,7 +13,10 @@ const CASES: readonly StructCase[] = JSON.parse(
   readFileSync(resolve(import.meta.dirname, "../fixtures/redocly-document-schema/cases.json"), "utf8"),
 ) as StructCase[]
 
-const REDOCLY_SRC = resolve(import.meta.dirname, "../../../../../fast-linter-test-corpus/redocly-cli/packages/core/src")
+const REDOCLY_SRC = resolve(
+  import.meta.dirname,
+  "../../../../../../fast-linter-test-corpus/redocly-cli/packages/core/src",
+)
 
 /** Cases whose difference is explained. */
 const MARKDOWN =

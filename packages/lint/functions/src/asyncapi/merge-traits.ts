@@ -1,6 +1,6 @@
 // spectral-rulesets' `mergeTraits`: an AsyncAPI object with its `traits` applied as JSON Merge Patches (RFC 7386).
 
-import { isObjectLike, isPlainObject, setOwn } from "@fast-lint/core"
+import { isObjectLike, isPlainObject, setOwn } from "@aspec/lint-core"
 
 /** Keys and values a `for...in` over the trait visits. */
 const entriesOf = (trait: unknown): [string, unknown][] => {

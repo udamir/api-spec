@@ -5,7 +5,7 @@
 // that reaches it, as Redocly's nested visitors are. The events of one document are computed once and replayed for every Arazzo rule. JSON Schemas and security
 // schemes are not entered: no Arazzo rule visits their types.
 
-import { isPlainObject, toPointer, type JsonPath } from "@fast-lint/core"
+import { isPlainObject, toPointer, type JsonPath } from "@aspec/lint-core"
 import { REDOCLY_MESSAGES } from "../schema/document-schema-messages.ts"
 import { resolveTreeRef } from "../schema/document-schema-refs.ts"
 import { checkNode, type StructContext } from "../schema/document-schema-struct.ts"

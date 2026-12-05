@@ -1,5 +1,5 @@
 // Test support: the third-party rulesets run from their corpus clones, which have no node_modules. This module hook
-// (registered before `@fast-lint/compat`'s, so it runs after it) resolves bare imports the clone cannot resolve from
+// (registered before `@aspec/lint-compat`'s, so it runs after it) resolves bare imports the clone cannot resolve from
 // the fast-lint workspace, maps packages that exist only inside a clone, and serves stubs for packages that are not
 // installed or only log. TypeScript and the `@stoplight/*` facades are left to the hook under test.
 
@@ -7,11 +7,11 @@ import { createRequire, registerHooks } from "node:module"
 import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 
-export const ROOT = resolve(import.meta.dirname, "../../../..")
-export const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../fast-linter-test-corpus")
+export const ROOT = resolve(import.meta.dirname, "../../..")
+export const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../../../fast-linter-test-corpus")
 
 const SHIM = "fast-lint-test-shim:"
-const REGISTRY = Symbol.for("@fast-lint/loader.test-shims")
+const REGISTRY = Symbol.for("@aspec/lint-loader.test-shims")
 
 const shims = (): Record<string, unknown> => {
   const holder = globalThis as unknown as Record<symbol, Record<string, unknown> | undefined>
@@ -19,9 +19,10 @@ const shims = (): Record<string, unknown> => {
   return holder[REGISTRY]
 }
 
-const PARENTS = [join(ROOT, "package.json"), join(ROOT, "node_modules/.pnpm/node_modules/fast-lint-fallback.js")].map(
-  (file) => createRequire(file),
-)
+const PARENTS = [
+  join(ROOT, "package.json"),
+  join(ROOT, "../../node_modules/.pnpm/node_modules/fast-lint-fallback.js"),
+].map((file) => createRequire(file))
 
 let reentrant = false
 
@@ -104,7 +105,7 @@ export const installCorpusHooks = (): void => {
       const id = JSON.stringify(url.slice(SHIM.length))
       return {
         format: "commonjs",
-        source: `module.exports = globalThis[Symbol.for("@fast-lint/loader.test-shims")][${id}];`,
+        source: `module.exports = globalThis[Symbol.for("@aspec/lint-loader.test-shims")][${id}];`,
         shortCircuit: true,
       }
     },

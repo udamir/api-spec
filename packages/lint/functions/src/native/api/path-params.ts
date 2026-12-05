@@ -5,7 +5,14 @@
 // Redocly 2.87.0 `rules/common/path-params-defined.ts` (MIT, see NOTICE); spectral-rulesets 1.23.1 `oasPathParam`
 // (Apache-2.0, see NOTICE).
 
-import { getArray, getProp, isObjectLike, type JsonPath, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import {
+  getArray,
+  getProp,
+  isObjectLike,
+  type JsonPath,
+  type ModelNode,
+  type NativeRuleContext,
+} from "@aspec/lint-core"
 import { notUnique, quote } from "../messages.ts"
 import { documentNode, reportAt } from "./schemas.ts"
 import {

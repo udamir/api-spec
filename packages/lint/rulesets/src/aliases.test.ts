@@ -1,5 +1,5 @@
-import { FastLintError } from "@fast-lint/core"
-import { oas2, oas3, oas3_0, oas3_1 } from "@fast-lint/model"
+import { FastLintError } from "@aspec/lint-core"
+import { oas2, oas3, oas3_0, oas3_1 } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { givenTargets, resolveAlias, type Aliases } from "./aliases.ts"
 

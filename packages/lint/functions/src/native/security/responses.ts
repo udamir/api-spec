@@ -7,7 +7,7 @@
 // `Retry-After` only when it declares headers, and a 401 is not needed where the operation itself allows only
 // anonymous access (vacuum's behaviour).
 
-import { getProp, isObject, type JsonPath } from "@fast-lint/core"
+import { getProp, isObject, type JsonPath } from "@aspec/lint-core"
 import { quote, quoteList } from "../messages.ts"
 import {
   deref,

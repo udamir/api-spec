@@ -1,8 +1,8 @@
 // Test support for the assertion engine (imported by the tests only): runs a declarative rule over the model crawl
 // as the engine does (each node once per rule, `check` with the rule's state) and lists the reports.
 
-import type { DocumentView, JsonPath, ModelNode, NativeReport, WrittenReference } from "@fast-lint/core"
-import { buildModel, detectFormats } from "@fast-lint/model"
+import type { DocumentView, JsonPath, ModelNode, NativeReport, WrittenReference } from "@aspec/lint-core"
+import { buildModel, detectFormats } from "@aspec/lint-model"
 import { declarativeRule, type DeclarativeRuleDefinition } from "../src/assert/rule.ts"
 
 const pointer = (path: JsonPath): string => path.map((segment) => `/${String(segment)}`).join("")

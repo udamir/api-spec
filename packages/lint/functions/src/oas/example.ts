@@ -9,15 +9,9 @@ import {
   type FunctionContext,
   type FunctionResult,
   type JsonPath,
-} from "@fast-lint/core"
-import { oas2 } from "@fast-lint/model"
-import {
-  DocumentValidator,
-  type CheckResult,
-  type DialectName,
-  type SchemaNode,
-  type Scope,
-} from "@fast-lint/validator"
+} from "@aspec/lint-core"
+import { oas2 } from "@aspec/lint-model"
+import { DocumentValidator, type CheckResult, type DialectName, type SchemaNode, type Scope } from "@aspec/jv"
 import { checked, defineFunction, invalidOptions } from "../define/define.ts"
 import {
   mediaItems,

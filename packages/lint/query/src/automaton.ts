@@ -2,7 +2,7 @@
 // document node form an interned state, and transitions on keys are cached (a lazy DFA). Filters and slices depend
 // on values, so they are evaluated per child and their outcome (a bit mask) selects the cached successor.
 
-import type { Segment } from "@fast-lint/core"
+import type { Segment } from "@aspec/lint-core"
 import type { FilterProgram, Step } from "./types.ts"
 
 /** An expression that ends at a trie node. */

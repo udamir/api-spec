@@ -1,8 +1,8 @@
 // The options of `fast-lint lint`: Spectral CLI's (same names, aliases, choices and defaults) plus the cache options.
 
-import { FORMAT_NAMES } from "@fast-lint/reporters"
+import { FORMAT_NAMES } from "@aspec/lint-reporters"
 import { REDOCLY_FORMATS } from "./redocly.ts"
-import { COMPAT_MODES } from "fast-lint"
+import { COMPAT_MODES } from "@aspec/lint-library"
 
 export type OptionType = "string" | "boolean" | "array"
 
@@ -46,7 +46,7 @@ export const IGNORE_FILE_OPTION: OptionSpec = {
   name: "ignore-file",
   type: "array",
   description:
-    "ignore file to read (Redocly's .redocly.lint-ignore.yaml format or vacuum's), more than one by repeating the flag; replaces the ignore files found and those fast-lint.yaml names",
+    "ignore file to read (Redocly's .redocly.lint-ignore.yaml format or vacuum's), more than one by repeating the flag; replaces the ignore files found and those aspec-lint.yaml names",
 }
 
 /** The ignore-file options of `lint` (Redocly's `.redocly.lint-ignore.yaml`). */
@@ -56,7 +56,7 @@ export const IGNORE_OPTIONS: readonly OptionSpec[] = [
     name: "generate-ignore-file",
     type: "boolean",
     description:
-      "write every result to the ignore file (the first --ignore-file, else the one fast-lint.yaml names, else .redocly.lint-ignore.yaml next to redocly.yaml or in the working directory) instead of reporting, as Redocly's --generate-ignore-file",
+      "write every result to the ignore file (the first --ignore-file, else the one aspec-lint.yaml names, else .redocly.lint-ignore.yaml next to redocly.yaml or in the working directory) instead of reporting, as Redocly's --generate-ignore-file",
     default: false,
   },
   {
@@ -155,7 +155,7 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
     name: "cache",
     type: "boolean",
     description:
-      "reuse the results of unchanged documents and the compiled code of fast-lint and JavaScript rulesets (--no-cache: off)",
+      "reuse the results of unchanged documents and the compiled code of aspec lint and JavaScript rulesets (--no-cache: off)",
     default: true,
   },
   { name: "cache-dir", type: "string", description: "directory of the result and compile caches" },
@@ -204,11 +204,11 @@ export const MIGRATE_OPTIONS: readonly OptionSpec[] = [
   {
     name: "native",
     type: "boolean",
-    description: "set every rule fast-lint implements natively by its fast-lint id; the vendor file keeps the rest",
+    description: "set every rule aspec lint implements natively by its aspec lint id; the vendor file keeps the rest",
     default: false,
   },
-  { name: "write", type: "boolean", description: "write fast-lint.yaml instead of printing it", default: false },
-  { name: "force", type: "boolean", description: "with --write, replace an existing fast-lint.yaml", default: false },
+  { name: "write", type: "boolean", description: "write aspec-lint.yaml instead of printing it", default: false },
+  { name: "force", type: "boolean", description: "with --write, replace an existing aspec-lint.yaml", default: false },
   {
     name: "json",
     type: "boolean",

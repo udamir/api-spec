@@ -1,7 +1,7 @@
 // Ajv 8 with `allErrors` and ajv-errors, interpreted for the schema subset of Spectral's function schemas: the same
 // error objects in the same order (keyword groups, the type error's position, anyOf/oneOf resets, errorMessage).
 
-import { isObject } from "@fast-lint/core"
+import { isObject } from "@aspec/lint-core"
 import {
   alwaysValid,
   codePoints,

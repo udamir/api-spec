@@ -2,8 +2,8 @@
 // (resolved: `$ref` errors dropped; unresolved: only `$ref` errors, reworded). The schemas come from the caller; one
 // validator serves every document (Spectral compiles the schema again for each document inventory).
 
-import { getProp, isObject, itemAt, type Format, type FunctionResult, type RuleFunction } from "@fast-lint/core"
-import { SchemaValidator, type AjvError } from "@fast-lint/validator"
+import { getProp, isObject, itemAt, type Format, type FunctionResult, type RuleFunction } from "@aspec/lint-core"
+import { SchemaValidator, type AjvError } from "@aspec/jv"
 import { validateWith } from "../core/schema.ts"
 import { ANY_INPUT, checked, defineFunction } from "../define/define.ts"
 import { mapResults } from "../results.ts"

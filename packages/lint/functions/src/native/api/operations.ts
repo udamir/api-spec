@@ -2,7 +2,7 @@
 // `Root > PathItem > Operation`), `operation-operationId-unique` and `operation-operationId-valid-in-url` (common
 // predicates on every operation). Redocly 2.87.0 `rules/common/operation-operationId*.ts` (MIT, see NOTICE).
 
-import { getProp, isObject, type JsonPath, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { getProp, isObject, type JsonPath, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { missing, notUnique, quote } from "../messages.ts"
 import { reportAt } from "./schemas.ts"
 import {

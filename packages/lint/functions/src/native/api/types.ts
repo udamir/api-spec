@@ -1,7 +1,7 @@
 // Types of the native API rules (C4b): the shared contract of every native group (`../types.ts`) and the rule body
 // the builder of `support.ts` turns into an IR rule. Types only.
 
-import type { FormatFamily, ModelNode, NativeRuleContext } from "@fast-lint/core"
+import type { FormatFamily, ModelNode, NativeRuleContext } from "@aspec/lint-core"
 
 export type { NativeProfile, NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 

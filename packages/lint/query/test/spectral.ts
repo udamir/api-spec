@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
-import { createDeterministicResolver } from "../../../test-support/spectral-resolver.ts"
+import { createDeterministicResolver } from "../../test-support/spectral-resolver.ts"
 
 const require = createRequire(import.meta.url)
 

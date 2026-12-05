@@ -3,7 +3,7 @@
 // pointer of the reference node → the pointer of its target, in the order json-ref-resolver records them; external
 // references first, mapped to their target's graph node.
 
-import { hasOwn, isObjectLike, itemAt, pathToPointer, type JsonPath } from "@fast-lint/core"
+import { hasOwn, isObjectLike, itemAt, pathToPointer, type JsonPath } from "@aspec/lint-core"
 import { DepGraph } from "./dep-graph.ts"
 import { isRef, refOf } from "./walk.ts"
 

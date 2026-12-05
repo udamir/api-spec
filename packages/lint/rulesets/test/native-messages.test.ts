@@ -1,12 +1,12 @@
 // The native profile's messages (D-75, `docs/rule-messages.md`): every catalog rule enabled under its canonical id
 // (the native profile, native defaults) through the catalog's native implementations lints the documents of the rule
 // fixtures (Redocly's rule tests and crafted documents of C4, parser-js's cases, Spectral's rule tests; Spectral-only
-// rules run Spectral's implementation with fast-lint's wording); each message passes the style guide,
+// rules run Spectral's implementation with aspec lint's wording); each message passes the style guide,
 // and the distinct messages per rule are snapshotted for review (values from the fixtures, at most 12 per rule).
 
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { messageStyleProblems } from "@fast-lint/functions/native"
+import { messageStyleProblems } from "@aspec/lint-functions/native"
 import { describe, expect, it } from "vite-plus/test"
 import { arazzoRuleset } from "../src/arazzo/ruleset.ts"
 import { compileCatalog, explicitSettings, spectralImplementation } from "../src/catalog/index.ts"

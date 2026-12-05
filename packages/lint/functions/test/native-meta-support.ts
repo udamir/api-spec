@@ -9,8 +9,8 @@ import {
   type NativeReport,
   type NativeRule,
   type WrittenReference,
-} from "@fast-lint/core"
-import { buildModel, detectFormats } from "@fast-lint/model"
+} from "@aspec/lint-core"
+import { buildModel, detectFormats } from "@aspec/lint-model"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../src/native/meta/types.ts"
 import { assertNativeStyle } from "./message-style.ts"
 

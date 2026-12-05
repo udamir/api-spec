@@ -1,5 +1,5 @@
-// A `fast-lint.yaml` of one `import:` entry (and `ignoreFiles`): the vendor file loaded by its own front end, as when
-// it is given or discovered itself, so its results stay the vendor configuration's (what `fast-lint migrate` writes by
+// A `aspec-lint.yaml` of one `import:` entry (and `ignoreFiles`): the vendor file loaded by its own front end, as when
+// it is given or discovered itself, so its results stay the vendor configuration's (what `aspec lint migrate` writes by
 // default). Loaded on first use by the native front end.
 
 import type { LoadedRuleset } from "../definition/compile.ts"
@@ -41,6 +41,6 @@ export const loadSoleImport = async (collected: Collected, options: NativeLoadOp
     return importedRuleset(root.file, await loadVendor(entry, root.file, options), ignoreFilesOf(root))
   } catch (error) {
     const errors = importErrors(error, { context: root.context, path: ["import", 0] })
-    throw new AggregateError(errors, `Invalid fast-lint configuration ${root.file}`, { cause: error })
+    throw new AggregateError(errors, `Invalid aspec lint configuration ${root.file}`, { cause: error })
   }
 }

@@ -4,15 +4,15 @@
 // (given or discovered) is applied on top of it, Spectral and Redocly configurations lint JSON and YAML documents only.
 
 import { basename, isAbsolute, resolve } from "node:path"
-import { FastLintError, type Ruleset } from "@fast-lint/core"
+import { FastLintError, presetName, type Ruleset } from "@aspec/lint-core"
 import {
   findConfigFiles,
   loadBufRulesets,
   loadVendorFiles,
   type BufModuleRuleset,
   type LoadedRuleset,
-} from "@fast-lint/loader"
-import type { CompatMode } from "@fast-lint/rulesets"
+} from "@aspec/lint-loader"
+import type { CompatMode } from "@aspec/lint-rulesets"
 import {
   asLoaded,
   builtinRuleset,
@@ -27,7 +27,7 @@ import { loadRuleset, withCompat } from "./cache.ts"
 import type { Unit } from "./input.ts"
 import type { LintOptions, RulesetInput } from "./types.ts"
 
-/** A ruleset choice: a loaded ruleset, `fast-lint:protoapi` (each module's own config), or the modules of a `buf.yaml`. */
+/** A ruleset choice: a loaded ruleset, `aspec:protoapi` (each module's own config), or the modules of a `buf.yaml`. */
 export type Choice =
   | { readonly kind: "loaded"; readonly loaded: LoadedRuleset }
   | { readonly kind: "protoapi" }
@@ -37,8 +37,9 @@ const PROTOAPI: Choice = { kind: "protoapi" }
 
 const isRemote = (file: string): boolean => /^https?:/i.test(file)
 
-const loadNamed = async (name: string, options: LintOptions): Promise<Choice> => {
-  if (name === "fast-lint:protoapi") return { kind: "protoapi" }
+const loadNamed = async (written: string, options: LintOptions): Promise<Choice> => {
+  const name = presetName(written)
+  if (name === "aspec:protoapi") return { kind: "protoapi" }
   if (isBuiltinName(name)) return { kind: "loaded", loaded: asLoaded(await builtinRuleset(name, options.compat)) }
   const file = isRemote(name) || isAbsolute(name) ? name : resolve(options.cwd ?? process.cwd(), name)
   if (basename(file) === "buf.yaml") {
@@ -85,7 +86,7 @@ export interface Selection {
 const fromChoice = async (choice: Choice, unit: Unit, referenced: readonly string[]): Promise<Ruleset> => {
   if (choice.kind === "loaded") return choice.loaded.forSource(unit.document.source, referenced)
   if (choice.kind === "buf") return bufRuleset(choice.modules, unit)
-  return unit.proto === undefined ? builtinRuleset("fast-lint:protoapi") : protoapiFor(unit.proto)
+  return unit.proto === undefined ? builtinRuleset("aspec:protoapi") : protoapiFor(unit.proto)
 }
 
 /** A protobuf module's ruleset: its `buf.yaml` with a native configuration on top, else the given ruleset as before. */

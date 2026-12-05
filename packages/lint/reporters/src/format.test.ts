@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import type { Severity } from "@fast-lint/core"
+import type { Severity } from "@aspec/lint-core"
 
 import { result } from "../test/cases.ts"
 import { FORMAT_NAMES, formatResults, isFormatName } from "./index.ts"
@@ -88,7 +88,7 @@ describe("sarif", () => {
     const log = JSON.parse(formatResults([result({ code: "x" })], "sarif")) as {
       runs: { tool: { driver: object }; results: object[] }[]
     }
-    expect(log.runs[0]!.tool.driver).toEqual({ name: "fast-lint", rules: [] })
+    expect(log.runs[0]!.tool.driver).toEqual({ name: "aspec", rules: [] })
     expect(log.runs[0]!.results[0]).not.toHaveProperty("ruleIndex")
   })
 

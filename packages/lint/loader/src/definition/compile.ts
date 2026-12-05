@@ -1,7 +1,7 @@
-// A Spectral ruleset definition compiled once, and the IR of `@fast-lint/core` for each document source: the
+// A Spectral ruleset definition compiled once, and the IR of `@aspec/lint-core` for each document source: the
 // overrides that match the source applied (spectral-core `fromSource`), cached per set of matching overrides.
 
-import type { LocationOverride, Ruleset } from "@fast-lint/core"
+import type { LocationOverride, Ruleset } from "@aspec/lint-core"
 import type { SourceContext } from "../errors.ts"
 import { toIR } from "./ir.ts"
 import {

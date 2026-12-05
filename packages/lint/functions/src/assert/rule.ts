@@ -2,7 +2,7 @@
 // subscription over the model crawl whose `check` runs the compiled checks; `unique` keeps its values in the rule's
 // per-document state, so the rule is a collector.
 
-import type { Format, JsonPath, NativeRule, SeverityOrOff } from "@fast-lint/core"
+import type { Format, JsonPath, NativeRule, SeverityOrOff } from "@aspec/lint-core"
 import { compileCheck, failuresOf, passes } from "./compile.ts"
 import { AssertionDefinitionError, type Check, type RunState } from "./types.ts"
 import { CANONICAL_KINDS, FAMILY_FORMATS, FORMAT_KINDS, FORMATS } from "./vocabulary.ts"

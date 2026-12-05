@@ -4,8 +4,8 @@
 import { readFile, stat } from "node:fs/promises"
 import { availableParallelism } from "node:os"
 import { basename, dirname, extname, resolve } from "node:path"
-import { errorMessage, FastLintError, type ParsedDocument } from "@fast-lint/core"
-import { loadProtoModules, type ProtoDocument } from "@fast-lint/adapters"
+import { errorMessage, FastLintError, type ParsedDocument } from "@aspec/lint-core"
+import { loadProtoModules, type ProtoDocument } from "@aspec/lint-adapters"
 import { parseText } from "./inline-ignore.ts"
 import type { LintInput, LintOptions } from "./types.ts"
 
@@ -16,7 +16,7 @@ export interface Unit {
   readonly proto: ProtoDocument | undefined
 }
 
-/** True for the document of a protobuf module (`@fast-lint/adapters` `ProtoDocument`). */
+/** True for the document of a protobuf module (`@aspec/lint-adapters` `ProtoDocument`). */
 export const isProtoDocument = (document: ParsedDocument): document is ProtoDocument =>
   "ownFiles" in document && "sourceMap" in document
 

@@ -1,6 +1,6 @@
 // URL template helpers of spectral-rulesets' `serverVariables` and `asyncApiChannelParameters`.
 
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "@aspec/lint-core"
 
 /** The `{name}` variables of a URL template, in order (repeated names repeat). */
 export const parseUrlVariables = (template: string): string[] =>

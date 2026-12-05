@@ -6,7 +6,7 @@
 
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { BUF_LINT_RULES } from "../../packages/functions/src/index.ts"
+import { BUF_LINT_RULES } from "../../functions/src/index.ts"
 import {
   aliasTable,
   ASYNCAPI_DEFINITION,
@@ -18,7 +18,7 @@ import {
   VENDORS,
   type Catalog,
   type Vendor,
-} from "../../packages/rulesets/src/index.ts"
+} from "../../rulesets/src/index.ts"
 import { DATA_DIR, DEFAULT_DESIGN, generate, serialize, VENDOR_FILE } from "./generate.ts"
 import { PRESETS_FILE } from "./spectral-presets.ts"
 import { VENDOR_FACETS } from "./vendor-facets.ts"

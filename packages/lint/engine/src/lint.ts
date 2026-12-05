@@ -10,10 +10,10 @@ import {
   type LintResult,
   type ParsedDocument,
   type Ruleset,
-} from "@fast-lint/core"
-import { buildModel, detectFormats } from "@fast-lint/model"
-import type { RunOptions } from "@fast-lint/query"
-import { createInventory, documentView, type Bundle, type Inventory } from "@fast-lint/resolver"
+} from "@aspec/lint-core"
+import { buildModel, detectFormats } from "@aspec/lint-model"
+import type { RunOptions } from "@aspec/lint-query"
+import { createInventory, documentView, type Bundle, type Inventory } from "@aspec/lint-resolver"
 import { Memo, runGroup, type CompatEnv } from "./compat.ts"
 import { bundleDiagnostics, unrecognizedFormat } from "./diagnostics.ts"
 import { exactFilter, type ExactFilter } from "./exact.ts"

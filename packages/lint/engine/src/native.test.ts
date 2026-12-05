@@ -1,5 +1,5 @@
-import type { ModelNode, NativeRule } from "@fast-lint/core"
-import { oas3 } from "@fast-lint/model"
+import type { ModelNode, NativeRule } from "@aspec/lint-core"
+import { oas3 } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { brief, memoryBundle, memoryDocument, nativeRule, ruleset } from "../test/memory.ts"
 import { lint } from "./lint.ts"

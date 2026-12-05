@@ -4,8 +4,8 @@
 // - `json` (`@stoplight/json` `getLocationForJsonPath`): the first duplicate wins, ranges are the tokens, and path
 //   segments that read as integers are looked up as such (`""` reads as `0`).
 
-import { itemAt } from "@fast-lint/core"
-import type { JsonPath, Segment } from "@fast-lint/core"
+import { itemAt } from "@aspec/lint-core"
+import type { JsonPath, Segment } from "@aspec/lint-core"
 import type { JsonTree } from "./json-scan.ts"
 import { NODE } from "./json-scan.ts"
 

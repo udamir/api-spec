@@ -1,6 +1,6 @@
 // Picks the kind tree of a document from its detected formats. Trees are built once per process and version.
 
-import type { Format, FormatFamily } from "@fast-lint/core"
+import type { Format, FormatFamily } from "@aspec/lint-core"
 import { familyOf, versionOf } from "./formats.ts"
 import type { KindRule } from "./rules.ts"
 import { arazzoTree } from "./tree-arazzo.ts"

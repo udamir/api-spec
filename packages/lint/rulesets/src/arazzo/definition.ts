@@ -1,7 +1,7 @@
 // spectral:arazzo (@stoplight/spectral-rulesets 1.23.1 `src/arazzo/index.ts`, Apache-2.0, Copyright 2018 Stoplight,
 // Inc.): the ruleset's documentation URL, formats and 22 rules, with functions named instead of imported.
 
-import { arazzo1_0 } from "@fast-lint/model"
+import { arazzo1_0 } from "@aspec/lint-model"
 import type { RuleDefinition, RulesetDefinition } from "../types.ts"
 
 /** A rule of the ruleset's first group: an Arazzo function on `given`, severity error, message `{{error}}`. */

@@ -1,5 +1,5 @@
 import { createRequire } from "node:module"
-import type { FunctionContext } from "@fast-lint/core"
+import type { FunctionContext } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { createRulesetFunction } from "./create-function.ts"
 

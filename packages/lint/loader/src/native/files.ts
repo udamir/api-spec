@@ -1,10 +1,20 @@
-// Reading `fast-lint.yaml` and the rule files it extends: parse (YAML or JSON), validate against the format's schema,
+// Reading `aspec-lint.yaml` (the `lint:` section of `aspec.yaml`, the legacy `fast-lint.yaml`) and the rule files it extends: parse (YAML or JSON), validate against the format's schema,
 // and resolve `extends` entries to built-in rulesets or rule files (a directory stands for its YAML and JSON files).
 
-import { dirname, extname, join, resolve } from "node:path"
-import { codePointCompare, errorMessage, FastLintError, isPlainObject, type JsonObject } from "@fast-lint/core"
-import { parseJson, parseYaml } from "@fast-lint/adapters"
+import { basename, dirname, extname, join, resolve } from "node:path"
+import {
+  codePointCompare,
+  errorMessage,
+  FastLintError,
+  isPlainObject,
+  presetName,
+  type JsonObject,
+  type JsonPath,
+  type Range,
+} from "@aspec/lint-core"
+import { parseJson, parseYaml } from "@aspec/lint-adapters"
 import { located, RulesetValidationError, type SourceContext } from "../errors.ts"
+import { ASPEC_MANIFEST } from "../discover.ts"
 import type { LoaderIO } from "../io.ts"
 import { schemaErrors, withPath } from "./validate.ts"
 
@@ -17,14 +27,8 @@ export interface ConfigFile {
 
 const RULE_FILE = /\.(?:ya?ml|json)$/i
 
-/** Reads, parses and validates a file; `root` selects the configuration schema (else the rule file schema). */
-export const readConfigFile = async (file: string, root: boolean, io: LoaderIO): Promise<ConfigFile> => {
-  let text: string
-  try {
-    text = await io.readFile(file)
-  } catch (error) {
-    throw new FastLintError("ruleset-not-found", errorMessage(error), { cause: error })
-  }
+/** The parsed text of a configuration file, rejected on a syntax error or when it is not an object. */
+const parseConfig = (text: string, file: string): { data: JsonObject; context: SourceContext; locate: Locate } => {
   const parsed = extname(file).toLowerCase() === ".json" ? parseJson(text, file) : parseYaml(text, file)
   const context: SourceContext = { source: file, locate: (path) => parsed.locate(path, false)?.range }
   const syntax = parsed.diagnostics.find((diagnostic) => diagnostic.severity === 0)
@@ -36,9 +40,44 @@ export const readConfigFile = async (file: string, root: boolean, io: LoaderIO):
     throw new AggregateError([
       located(new RulesetValidationError("invalid-ruleset-definition", withPath([], "must be an object"), []), context),
     ])
-  const errors = schemaErrors(parsed.data, root, context)
-  if (errors.length > 0) throw new AggregateError(errors, `Invalid fast-lint configuration ${file}`)
-  return { file, data: parsed.data, context }
+  return { data: parsed.data, context, locate: (path) => parsed.locate(path, false)?.range }
+}
+
+type Locate = (path: JsonPath) => Range | undefined
+
+/**
+ * The `lint:` section of an `aspec.yaml` as the configuration: inline, or a file it names (`lint: { config: ./x.yaml }`,
+ * read instead); locations point into the section. Undefined for any other file.
+ */
+const aspecSection = (
+  file: string,
+  data: JsonObject,
+  locate: Locate,
+): { readonly data: JsonObject; readonly context: SourceContext } | { readonly config: string } | undefined => {
+  if (basename(file) !== ASPEC_MANIFEST) return undefined
+  const section = data["lint"]
+  if (!isPlainObject(section))
+    throw new FastLintError("ruleset-invalid", `${file} has no lint: section (a mapping) to configure the linter`)
+  const config = section["config"]
+  if (typeof config === "string" && Object.keys(section).length === 1) return { config: resolve(dirname(file), config) }
+  return { data: section, context: { source: file, locate: (path) => locate(["lint", ...path]) } }
+}
+
+/** Reads, parses and validates a file; `root` selects the configuration schema (else the rule file schema). */
+export const readConfigFile = async (file: string, root: boolean, io: LoaderIO): Promise<ConfigFile> => {
+  let text: string
+  try {
+    text = await io.readFile(file)
+  } catch (error) {
+    throw new FastLintError("ruleset-not-found", errorMessage(error), { cause: error })
+  }
+  const parsed = parseConfig(text, file)
+  const section = aspecSection(file, parsed.data, parsed.locate)
+  if (section !== undefined && "config" in section) return readConfigFile(section.config, root, io)
+  const { data, context } = section ?? parsed
+  const errors = schemaErrors(data, root, context)
+  if (errors.length > 0) throw new AggregateError(errors, `Invalid aspec lint configuration ${file}`)
+  return { file, data, context }
 }
 
 export type ExtendsMode = "recommended" | "all" | "off"
@@ -100,7 +139,7 @@ export const extendsEntry = async (
   const list: readonly unknown[] | undefined = Array.isArray(entry) ? entry : undefined
   const name = String(list === undefined ? entry : list[0])
   const mode = modeOf(list?.[1])
-  if (BUILTIN.test(name) && !/^https?:/i.test(name)) return { kind: "builtin", name, mode }
+  if (BUILTIN.test(name) && !/^https?:/i.test(name)) return { kind: "builtin", name: presetName(name), mode }
   const path = /^https?:/i.test(name) ? name : resolve(dirname(file), name)
   if (await isSpectralRuleset(path, io)) return { kind: "ruleset", file: path, mode }
   if (list !== undefined)

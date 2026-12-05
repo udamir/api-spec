@@ -1,10 +1,10 @@
 // Test support for the converted rule scenarios: the ruleset a fixture names (`extends` the built-in rulesets with
 // mode `off`, `rules: { <rule>: true }`) as IR, and one fixture document parsed, bundled and linted by the engine.
 
-import type { Format, LintResult, Rule, Ruleset } from "@fast-lint/core"
-import { bundle } from "@fast-lint/resolver"
-import { lint } from "@fast-lint/engine"
-import { parseDocument, parseJson, parseYaml } from "@fast-lint/adapters"
+import type { Format, LintResult, Rule, Ruleset } from "@aspec/lint-core"
+import { bundle } from "@aspec/lint-resolver"
+import { lint } from "@aspec/lint-engine"
+import { parseDocument, parseJson, parseYaml } from "@aspec/lint-adapters"
 import { builtinRulesets } from "../src/index.ts"
 
 export interface FixtureRuleset {

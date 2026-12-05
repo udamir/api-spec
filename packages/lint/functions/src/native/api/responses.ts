@@ -11,7 +11,7 @@ import {
   type JsonPath,
   type ModelNode,
   type NativeRuleContext,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import { empty, missing, quote } from "../messages.ts"
 import { reportAt, resolveSchema, schemaHasProperty } from "./schemas.ts"
 import { implementation, isRedocly, keysOf, option, resolveRef, siteKey, worded } from "./support.ts"

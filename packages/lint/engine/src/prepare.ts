@@ -8,7 +8,7 @@ import {
   type LintResult,
   type Position,
   type Range,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 
 const rangeText = ({ start, end }: Range): string =>
   `{"start":{"line":${start.line},"character":${start.character}},"end":{"line":${end.line},"character":${end.character}}}`

@@ -3,7 +3,7 @@
 // their Spectral implementations on first read; under a compat mode other than `auto` and `spectral` they are compiled
 // at run time from the API catalog with the native implementations (`native.ts`: the native rule ports and
 // parser-js's rules).
-// `fast-lint:protoapi` is buf's defaults.
+// `aspec:protoapi` is buf's defaults.
 
 import { loadCatalog } from "./catalog/load.ts"
 import { SEVERITY_NAMES, type PresetUse } from "./catalog/describe.ts"
@@ -16,15 +16,15 @@ import { compileSpectralPreset, linkSpectralPreset, readPresetsData, type Spectr
 import { protoapiRulesetFor } from "./protoapi/ruleset.ts"
 import type { BuiltinRuleset } from "./types.ts"
 
-/** `fast-lint:protoapi` with buf's defaults (no `buf.yaml`: version v1, `DEFAULT`). */
+/** `aspec:protoapi` with buf's defaults (no `buf.yaml`: version v1, `DEFAULT`). */
 export const protoapiRuleset: BuiltinRuleset = protoapiRulesetFor(undefined)
 
-/** `fast-lint:protoapi`'s use of a protobuf rule (buf's v1 `DEFAULT` without a `buf.yaml`, D-38); undefined when off. */
+/** `aspec:protoapi`'s use of a protobuf rule (buf's v1 `DEFAULT` without a `buf.yaml`, D-38); undefined when off. */
 export const protoapiDefault = (id: string): PresetUse | undefined => {
   const rule = Object.hasOwn(protoapiRuleset.rules, id) ? protoapiRuleset.rules[id] : undefined
   if (rule === undefined || rule.enabled === false || rule.severity === -1) return undefined
   return {
-    preset: "fast-lint:protoapi",
+    preset: "aspec:protoapi",
     severities: [{ severity: SEVERITY_NAMES[rule.severity], versions: ["proto"] }],
   }
 }
@@ -60,7 +60,7 @@ const rulesetsOf = (build: Build): Readonly<Record<string, BuiltinRuleset>> => {
     get "spectral:arazzo"(): BuiltinRuleset {
       return preset("spectral:arazzo")
     },
-    "fast-lint:protoapi": protoapiRuleset,
+    "aspec:protoapi": protoapiRuleset,
   })
 }
 
@@ -92,7 +92,7 @@ export const builtinRulesetsFor = (compat: CompatMode): Promise<Readonly<Record<
 const nativePresets = new Map<string, Promise<BuiltinRuleset>>()
 
 /**
- * `fast-lint:recommended` or `fast-lint:all` under a compat mode, compiled once per (name, mode) on first use from the
+ * `aspec:recommended` or `aspec:all` under a compat mode, compiled once per (name, mode) on first use from the
  * API catalog and the native implementations (both imported then), with the `spectral:*` rules as the implementations
  * of Spectral-only rules (D-56, roadmap C10).
  */

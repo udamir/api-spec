@@ -134,6 +134,18 @@ const withoutSarifVersion = (text: string): string => {
   }
 }
 
+/**
+ * Scenarios that name a file that does not exist: `aspec lint` exits 3 there (aspec's exit codes, AD §16.7), where
+ * Spectral (and fast-lint before the move into aspec) exits 2; the output is the same.
+ */
+const MISSING_FILE: ReadonlySet<string> = new Set([
+  "spectral-harness/fail-on-unmatched-glob-patterns",
+  "spectral-harness/invalid-custom-ref-resolver",
+])
+
+const statusOf = (fixture: Fixture): number | undefined =>
+  MISSING_FILE.has(fixture.id) && fixture.spectral.status === 2 ? 3 : fixture.spectral.status
+
 const differences = (fixture: Fixture, run: Run, values: Readonly<Record<string, string>>): string[] => {
   const expected = fixture.spectral
   const sarif = /--format=sarif\b/.test(fixture.command)
@@ -143,7 +155,8 @@ const differences = (fixture: Fixture, run: Run, values: Readonly<Record<string,
     reasons.push(`stdout:\n${run.stdout}\n--- spectral:\n${replace(expected.stdout ?? "", values)}`)
   if (flat(stripWarnings(run.stderr)) !== flat(replace(expected.stderr ?? "", values)))
     reasons.push(`stderr:\n${run.stderr}\n--- spectral:\n${replace(expected.stderr ?? "", values)}`)
-  if (run.status !== expected.status) reasons.push(`status ${String(run.status)}, spectral ${String(expected.status)}`)
+  if (run.status !== statusOf(fixture))
+    reasons.push(`status ${String(run.status)}, spectral ${String(expected.status)}`)
   return reasons
 }
 

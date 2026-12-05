@@ -1,7 +1,7 @@
 // Security schemes as the security rules read them: the schemes a document defines, the scopes an OAuth2 scheme
 // declares, the requirements of a node and the place a requirement list is written.
 
-import { getProp, getString, isObject, type JsonPath, type ModelNode } from "@fast-lint/core"
+import { getProp, getString, isObject, type JsonPath, type ModelNode } from "@aspec/lint-core"
 import { followLocal, specVersion } from "./support.ts"
 
 /** The schemes of a document by name: OpenAPI 2.0's `securityDefinitions`, else `components.securitySchemes`. */

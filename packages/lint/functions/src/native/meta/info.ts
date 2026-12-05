@@ -3,7 +3,7 @@
 // info-license common to every vendor, on OpenAPI and AsyncAPI; license-url Redocly's predicate (no report without a
 // license, `identifier` accepted in 3.1+).
 
-import { getProp, isObject, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { getProp, isObject, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import {
   API,
   BOOLEAN,

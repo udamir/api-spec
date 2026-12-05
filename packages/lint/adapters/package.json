@@ -1,12 +1,10 @@
 {
-  "name": "@fast-lint/adapters",
+  "name": "@aspec/lint-adapters",
   "version": "0.1.0",
+  "private": true,
   "description": "Parsers: JSON and YAML with Spectral-identical diagnostics and ranges, .proto modules and buf images",
   "license": "MIT",
   "type": "module",
-  "files": [
-    "dist"
-  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -15,11 +13,8 @@
     },
     "./package.json": "./package.json"
   },
-  "scripts": {
-    "build": "vp pack"
-  },
   "dependencies": {
-    "@fast-lint/core": "workspace:*",
+    "@aspec/lint-core": "workspace:*",
     "@stoplight/yaml-ast-parser": "0.0.50",
     "protoapi": "0.1.0"
   },

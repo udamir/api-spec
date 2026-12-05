@@ -15,16 +15,16 @@ const enabledCanonical = (rules: Readonly<Record<string, { canonical?: string; e
   )
 
 describe("native presets", () => {
-  it("names fast-lint:recommended and fast-lint:all, the first the default", () => {
-    expect(NATIVE_PRESET_NAMES).toEqual(["fast-lint:recommended", "fast-lint:all"])
-    expect(DEFAULT_PRESET).toBe("fast-lint:recommended")
-    expect(isNativePresetName("fast-lint:all")).toBe(true)
-    expect(isNativePresetName("fast-lint:protoapi")).toBe(false)
+  it("names aspec:recommended and aspec:all, the first the default", () => {
+    expect(NATIVE_PRESET_NAMES).toEqual(["aspec:recommended", "aspec:all"])
+    expect(DEFAULT_PRESET).toBe("aspec:recommended")
+    expect(isNativePresetName("aspec:all")).toBe(true)
+    expect(isNativePresetName("aspec:protoapi")).toBe(false)
   })
 
-  it("compiles every core rule, enabling the 105 rules of fast-lint:recommended (D-56)", () => {
-    const preset = compileNativePreset("fast-lint:recommended", { catalog, implementations, builtins: builtinRulesets })
-    expect(preset.name).toBe("fast-lint:recommended")
+  it("compiles every core rule, enabling the 105 rules of aspec:recommended (D-56)", () => {
+    const preset = compileNativePreset("aspec:recommended", { catalog, implementations, builtins: builtinRulesets })
+    expect(preset.name).toBe("aspec:recommended")
     expect(preset.notes).toBeUndefined()
     expect(enabledCanonical(preset.rules).size).toBe(105)
     const rules = Object.values(preset.rules)
@@ -33,12 +33,12 @@ describe("native presets", () => {
     expect(rules.every((rule) => rule.recommended === (rule.enabled !== false))).toBe(true)
     expect(preset.rules["operation-tags"]).toMatchObject({ code: "operation-tags", severity: 1, type: "native" })
     expect(preset.rules["no-identical-paths"]).toMatchObject({ severity: 0, enabled: true })
-    const all = compileNativePreset("fast-lint:all", { catalog, implementations, builtins: builtinRulesets })
+    const all = compileNativePreset("aspec:all", { catalog, implementations, builtins: builtinRulesets })
     expect(enabledCanonical(all.rules).size).toBe(138)
   })
 
   it("applies a compat mode, with notes for the rules it cannot change", () => {
-    const preset = compileNativePreset("fast-lint:recommended", {
+    const preset = compileNativePreset("aspec:recommended", {
       catalog,
       implementations,
       builtins: builtinRulesets,
@@ -52,7 +52,7 @@ describe("native presets", () => {
   })
 
   it("leaves out the cells no implementation covers, with a note", () => {
-    const preset = compileNativePreset("fast-lint:recommended", { catalog, implementations: [], builtins: {} })
+    const preset = compileNativePreset("aspec:recommended", { catalog, implementations: [], builtins: {} })
     expect(Object.keys(preset.rules)).toEqual([])
     expect(preset.notes?.[0]).toMatch(
       /^"info-contact" \(info-contact\) has no native implementation for oas2, .* and is left out$/,
@@ -60,15 +60,15 @@ describe("native presets", () => {
   })
 
   it("loads each preset once per compat mode", async () => {
-    const first = loadNativePreset("fast-lint:recommended")
-    expect(loadNativePreset("fast-lint:recommended", "auto")).toBe(first)
-    expect(loadNativePreset("fast-lint:recommended", "vacuum")).not.toBe(first)
+    const first = loadNativePreset("aspec:recommended")
+    expect(loadNativePreset("aspec:recommended", "auto")).toBe(first)
+    expect(loadNativePreset("aspec:recommended", "vacuum")).not.toBe(first)
     expect(enabledCanonical((await first).rules).size).toBe(105)
   })
 
-  it("describes fast-lint:protoapi's use of a protobuf rule", () => {
+  it("describes aspec:protoapi's use of a protobuf rule", () => {
     expect(protoapiDefault("protoapi-field-lower-snake-case")).toEqual({
-      preset: "fast-lint:protoapi",
+      preset: "aspec:protoapi",
       severities: [{ severity: "error", versions: ["proto"] }],
     })
     expect(protoapiDefault("protoapi-comment-enum")).toBeUndefined()

@@ -10,7 +10,7 @@ import {
   type LintResult,
   type ParsedDocument,
   type UnresolvedReference,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import { type RefErrorDetail, type RefErrorType, type ReferenceGraph, type Site } from "api-ref-bundler"
 import { existingDepth, isRef } from "./walk.ts"
 

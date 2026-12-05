@@ -4,7 +4,7 @@
 // `allowDefault`); Redocly's `operation-2xx-response` (`Paths > Responses`, webhooks with `validateWebhooks`).
 // Redocly 2.87.0 `rules/common/operation-parameters-unique.ts`, `operation-2xx-response.ts` (MIT, see NOTICE).
 
-import { getArray, getProp, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { getArray, getProp, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { quote } from "../messages.ts"
 import { isPathsOperation } from "./operations.ts"
 import { facetOn, implementation, isRedocly, keysOf, option, printed, resolved, stringsOption } from "./support.ts"

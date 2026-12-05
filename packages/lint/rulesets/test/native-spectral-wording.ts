@@ -3,7 +3,7 @@
 // ports (performance step S3): each Spectral rule with fast-lint's wording (the wording table `catalog/native-wording.ts`
 // had for them). `native-spectral-ports.test.ts` compares the ports with these rules.
 
-import type { FunctionOutput, FunctionResult, Rule, RuleFunction, ThenClause } from "@fast-lint/core"
+import type { FunctionOutput, FunctionResult, Rule, RuleFunction, ThenClause } from "@aspec/lint-core"
 import type { ImplementationProvider } from "../src/catalog/types.ts"
 
 type Reword = (text: string, clause: ThenClause) => string

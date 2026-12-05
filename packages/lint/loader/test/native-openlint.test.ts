@@ -1,5 +1,5 @@
 /* oxlint-disable unicorn/no-thenable -- declarative rules name their checks `then` */
-// The OpenLint conformance cases that `fast-lint.yaml` can express, converted to declarative rules and compared with
+// The OpenLint conformance cases that `aspec-lint.yaml` can express, converted to declarative rules and compared with
 // the results Spectral 6.17.1 recorded for their Spectral rulesets (code, message, path, severity, source, range).
 //
 // The converter maps a case's `given` to a kind (and a subject or `when`) through GIVENS, its core functions to
@@ -11,10 +11,10 @@
 
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { parseYaml } from "@fast-lint/adapters"
-import { isPlainObject } from "@fast-lint/core"
-import { FORMATS } from "@fast-lint/functions/assert"
-import { detectFormats, familyOf } from "@fast-lint/model"
+import { parseYaml } from "@aspec/lint-adapters"
+import { isPlainObject } from "@aspec/lint-core"
+import { FORMATS } from "@aspec/lint-functions/assert"
+import { detectFormats, familyOf } from "@aspec/lint-model"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { loadRuleset } from "../src/index.ts"
 import {
@@ -135,7 +135,7 @@ const isApiDocument = (fixture: Fixture): boolean => {
   return family === "openapi" || family === "asyncapi"
 }
 
-/** The `fast-lint.yaml` (as JSON) of a case, or undefined when the case cannot be expressed. */
+/** The `aspec-lint.yaml` (as JSON) of a case, or undefined when the case cannot be expressed. */
 const convert = (fixture: Fixture): Json | undefined => {
   if (fixture.spectral.results === undefined || !isApiDocument(fixture)) return undefined
   const text = fixture.documents[String(fixture.ruleset["file"])]
@@ -177,7 +177,7 @@ const cases = loadSuite(SUITE).flatMap((fixture) => {
   return config === undefined ? [] : [{ fixture, config }]
 })
 
-describe("OpenLint conformance as fast-lint.yaml", () => {
+describe("OpenLint conformance as aspec-lint.yaml", () => {
   for (const { fixture, config } of cases) {
     it(fixture.id, async () => {
       const diff = await run(fixture, config)
@@ -190,6 +190,6 @@ describe("OpenLint conformance as fast-lint.yaml", () => {
 
   afterAll(() => {
     const same = outcomes.filter((outcome) => outcome.difference === undefined).length
-    console.log(`OpenLint as fast-lint.yaml: ${cases.length} of 254 cases converted, ${same} identical to Spectral`)
+    console.log(`OpenLint as aspec-lint.yaml: ${cases.length} of 254 cases converted, ${same} identical to Spectral`)
   })
 })

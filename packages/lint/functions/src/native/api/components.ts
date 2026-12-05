@@ -14,7 +14,7 @@ import {
   type JsonPath,
   type ModelNode,
   type NativeRuleContext,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import { unused } from "../messages.ts"
 import { reportAt } from "./schemas.ts"
 import {

@@ -1,9 +1,9 @@
 // Alias tables per vendor and the resolution of a rule id written in a configuration (design 14 §14.2 "Alias
 // resolution"): `.spectral.*` ids resolve through Spectral's table, `redocly.yaml` ids through Redocly's, `buf.yaml`
-// through buf's, vacuum rulesets through vacuum's, api-linter configs through api-linter's; `fast-lint.yaml` ids are
+// through buf's, vacuum rulesets through vacuum's, api-linter configs through api-linter's; `aspec-lint.yaml` ids are
 // canonical ids first, then any vendor id that is unambiguous across vendors.
 
-import { FastLintError } from "@fast-lint/core"
+import { FastLintError } from "@aspec/lint-core"
 import { VENDORS } from "./parse.ts"
 import type { Catalog, CatalogAlias, CatalogRule, Dialect, Vendor } from "./types.ts"
 
@@ -129,12 +129,12 @@ const FILE_DIALECTS: readonly (readonly [RegExp, Dialect])[] = [
   [/^\.spectral\.(?:ya?ml|json|[cm]?[jt]s)$/, "spectral"],
   [/^\.?redocly\.ya?ml$|^\.redocly\.lint-ignore\.yaml$/, "redocly"],
   [/^buf(?:\.work)?\.ya?ml$/, "buf"],
-  [/^fast-lint\.ya?ml$/, "native"],
+  [/^(?:aspec-lint|fast-lint)\.ya?ml$/, "native"],
 ]
 
 /**
  * The dialect of a configuration file by its name; undefined for files without discovery (vacuum rulesets and
- * api-linter configurations are named in `fast-lint.yaml` `import:` with their dialect, D-58).
+ * api-linter configurations are named in `aspec-lint.yaml` `import:` with their dialect, D-58).
  */
 export const dialectOfFile = (file: string): Dialect | undefined => {
   const name = file.slice(Math.max(file.lastIndexOf("/"), file.lastIndexOf("\\")) + 1)

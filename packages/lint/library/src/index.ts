@@ -1,10 +1,10 @@
 // Public API of `fast-lint`: lint files, text and parsed documents of OpenAPI, AsyncAPI and protobuf modules with
 // Spectral rulesets, `buf.yaml` or the built-in rulesets; the embedding API for hosts that parsed the document.
 
-export { FastLintError, type ErrorCode, type LintResult, type Ruleset } from "@fast-lint/core"
-export type { ConfigReport, LoadedRuleset, LoadOptions, ReportRule, ReportSetting } from "@fast-lint/loader"
-export { redoclyLocator, type LineCol, type RedoclyLocate } from "@fast-lint/adapters"
-export type { CompatMode } from "@fast-lint/rulesets"
+export { FastLintError, type ErrorCode, type LintResult, type Ruleset } from "@aspec/lint-core"
+export type { ConfigReport, LoadedRuleset, LoadOptions, ReportRule, ReportSetting } from "@aspec/lint-loader"
+export { redoclyLocator, type LineCol, type RedoclyLocate } from "@aspec/lint-adapters"
+export type { CompatMode } from "@aspec/lint-rulesets"
 export { DEFAULT_RULESET, defaultRulesetNotes } from "./builtin.ts"
 export { clearRulesetCache, loadRuleset } from "./cache.ts"
 export { COMPAT_MODES, isCompatMode } from "./compat.ts"

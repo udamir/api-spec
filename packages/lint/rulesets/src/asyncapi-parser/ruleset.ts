@@ -1,11 +1,11 @@
 // parser-js's own AsyncAPI rules as catalog implementations (C11; D-52, D-53: parser-js's ids are aliases of catalog
 // rules, no separate ruleset name). The rule table is compiled on the first request for one of its rules and the
-// functions (`@fast-lint/functions/asyncapi-parser`) are imported on their first call, so a lint without these rules
+// functions (`@aspec/lint-functions/asyncapi-parser`) are imported on their first call, so a lint without these rules
 // loads none of them (design P7).
 
-import type { Rule, RuleFunction } from "@fast-lint/core"
-import { ANY_INPUT, checked, coreFunctions, defineFunction } from "@fast-lint/functions"
-import type * as Parser from "@fast-lint/functions/asyncapi-parser"
+import type { Rule, RuleFunction } from "@aspec/lint-core"
+import { ANY_INPUT, checked, coreFunctions, defineFunction } from "@aspec/lint-functions"
+import type * as Parser from "@aspec/lint-functions/asyncapi-parser"
 import type {
   CatalogAlias,
   CatalogRule,
@@ -52,7 +52,7 @@ export const stub = (name: Name): RuleFunction => {
   )
 }
 
-/** The parser-js functions by name, each loading `@fast-lint/functions/asyncapi-parser` on its first call. */
+/** The parser-js functions by name, each loading `@aspec/lint-functions/asyncapi-parser` on its first call. */
 export const asyncApiParserFunctions = (): FunctionRegistry =>
   Object.freeze(
     Object.fromEntries(
@@ -60,7 +60,7 @@ export const asyncApiParserFunctions = (): FunctionRegistry =>
         name,
         lazyFunction(
           stub(name),
-          async () => (await import("@fast-lint/functions/asyncapi-parser")).asyncApiParserFunctions[name],
+          async () => (await import("@aspec/lint-functions/asyncapi-parser")).asyncApiParserFunctions[name],
         ),
       ]),
     ),

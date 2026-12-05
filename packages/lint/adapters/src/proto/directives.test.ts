@@ -31,6 +31,8 @@ describe("comment directives", () => {
       rule: "protoapi-field-names",
     })
     expect(ruleOfLine("fast-lint:ignore a,b")).toEqual({ buf: false, rule: "a" })
+    expect(ruleOfLine("aspec:ignore protoapi-field-names")).toEqual({ buf: false, rule: "protoapi-field-names" })
+    expect(commentRules(" aspec:ignore a\n fast-lint:ignore b\n")).toEqual({ buf: [], own: ["a", "b"] })
     expect(ruleOfLine("just a comment")).toBeUndefined()
     expect(commentRules(" A pet.\n buf:lint:ignore A\n fast-lint:ignore b\n")).toEqual({ buf: ["A"], own: ["b"] })
   })

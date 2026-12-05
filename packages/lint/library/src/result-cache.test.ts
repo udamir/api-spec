@@ -84,7 +84,7 @@ describe("ResultStore", () => {
     const moved = { ...probe, slot: "moved" }
     writeFileSync(join(directory, "moved"), text)
     expect(await store.read(moved)).toBeUndefined()
-    writeFileSync(join(directory, probe.slot), text.replace('"fast-lint-results/1"', '"fast-lint-results/0"'))
+    writeFileSync(join(directory, probe.slot), text.replace('"aspec-lint-results/1"', '"fast-lint-results/0"'))
     expect(await store.read(probe)).toBeUndefined()
   })
 

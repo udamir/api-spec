@@ -2,7 +2,7 @@
 // expressions; a scoped alias picks, for the detected formats, the last target whose formats match. Also the
 // variant the IR needs: every target of a scoped alias as a branch with the condition under which Spectral picks it.
 
-import { isPlainObject } from "@fast-lint/core"
+import { isPlainObject } from "@aspec/lint-core"
 
 const ALIAS = /^#([A-Za-z0-9_-]+)/
 

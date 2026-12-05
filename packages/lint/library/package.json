@@ -1,12 +1,10 @@
 {
-  "name": "fast-lint",
+  "name": "@aspec/lint-library",
   "version": "0.1.0",
+  "private": true,
   "description": "fast-lint library: lint OpenAPI, AsyncAPI and protobuf files with Spectral rulesets, buf.yaml or the built-in rulesets; embedding API for hosts",
   "license": "MIT",
   "type": "module",
-  "files": [
-    "dist"
-  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -20,18 +18,15 @@
     },
     "./package.json": "./package.json"
   },
-  "scripts": {
-    "build": "vp pack"
-  },
   "dependencies": {
-    "@fast-lint/core": "workspace:*",
-    "@fast-lint/adapters": "workspace:*",
-    "@fast-lint/resolver": "workspace:*",
-    "@fast-lint/model": "workspace:*",
-    "@fast-lint/engine": "workspace:*",
-    "@fast-lint/functions": "workspace:*",
-    "@fast-lint/loader": "workspace:*",
-    "@fast-lint/rulesets": "workspace:*"
+    "@aspec/lint-core": "workspace:*",
+    "@aspec/lint-adapters": "workspace:*",
+    "@aspec/lint-resolver": "workspace:*",
+    "@aspec/lint-model": "workspace:*",
+    "@aspec/lint-engine": "workspace:*",
+    "@aspec/lint-functions": "workspace:*",
+    "@aspec/lint-loader": "workspace:*",
+    "@aspec/lint-rulesets": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

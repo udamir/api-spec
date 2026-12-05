@@ -2,8 +2,8 @@
 // PACKAGE_SAME_DIRECTORY, the seven PACKAGE_SAME_<option> rules and PACKAGE_NO_IMPORT_CYCLE. Results point at the
 // `package` statement or the option statement, or at the file when it has none (buf reports no location then).
 
-import { codePointCompare } from "@fast-lint/core"
-import type { JsonPath, RuleFunction } from "@fast-lint/core"
+import { codePointCompare } from "@aspec/lint-core"
+import type { JsonPath, RuleFunction } from "@aspec/lint-core"
 import type { ProtoFile } from "./model.ts"
 import { bufFunction, dirOf, ownFileList, quote, report } from "./rule.ts"
 import type { RuleScope } from "./rule.ts"

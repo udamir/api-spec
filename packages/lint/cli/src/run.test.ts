@@ -3,11 +3,12 @@ import { createHash } from "node:crypto"
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { FORMAT_NAMES } from "@fast-lint/reporters"
-import { VERSION } from "fast-lint"
+import type { LintResult } from "@aspec/lint-core"
+import { FORMAT_NAMES } from "@aspec/lint-reporters"
+import { VERSION } from "@aspec/lint-library"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
 import type { CliIO } from "./io.ts"
-import { run } from "./run.ts"
+import { run, type RunHooks } from "./run.ts"
 import { lintHelp, mainHelp } from "./usage.ts"
 
 let base = ""
@@ -68,6 +69,7 @@ interface ExecuteOptions {
   readonly cwd?: string
   readonly color?: boolean
   readonly env?: Readonly<Record<string, string>>
+  readonly hooks?: RunHooks
 }
 
 const execute = async (argv: string[], options: ExecuteOptions = {}) => {
@@ -94,7 +96,7 @@ const execute = async (argv: string[], options: ExecuteOptions = {}) => {
       return Promise.resolve()
     },
   }
-  recorded.status = await run(argv, io)
+  recorded.status = await run(argv, io, options.hooks)
   return recorded
 }
 
@@ -113,6 +115,15 @@ describe("run: help, version, usage", () => {
 })
 
 describe("run: lint", () => {
+  it("hands the results to the host's hook before writing them", async () => {
+    const seen: LintResult[] = []
+    const hooks: RunHooks = { results: (results) => seen.push(...results) }
+    const linted = await execute(["lint", "good.yaml", "-r", "spectral:oas", "-q", "-f", "json"], { hooks })
+    expect(linted.status).toBe(1)
+    expect(seen.length).toBeGreaterThan(0)
+    expect(JSON.parse(linted.out)).toHaveLength(seen.length)
+  })
+
   it("exit 1 for results at or above the fail severity, 0 below it", async () => {
     const bad = await execute(["lint", "bad.yaml", "-r", "rules.yaml"])
     expect(bad.status).toBe(1)
@@ -169,7 +180,7 @@ describe("run: lint", () => {
     expect((await execute(["lint", "doc.yaml"], { cwd: join(base, "discover") })).status).toBe(1)
     const none = await execute(["lint", "good.yaml", "-f", "json"])
     expect(none.err).toBe(
-      "No --ruleset and no configuration file (fast-lint.yaml, .spectral.*, redocly.yaml) found: linting with fast-lint:recommended\n",
+      "No --ruleset and no configuration file (aspec-lint.yaml, .spectral.*, redocly.yaml) found: linting with aspec:recommended\n",
     )
     expect(none.out).toContain('"code": "')
     const quiet = await execute(["lint", "-q", "-f", "json"], { stdin: "openapi: 3.0.3\ninfo: {}\n" })
@@ -180,7 +191,7 @@ describe("run: lint", () => {
 
   it("writes the formats as Spectral does with --spectral-compat", async () => {
     const junit = await execute(["lint", "bad.yaml", "-r", "rules.yaml", "-f", "junit"])
-    expect(junit.out).toContain('package="fast-lint"')
+    expect(junit.out).toContain('package="aspec"')
     const compat = await execute(["lint", "bad.yaml", "-r", "rules.yaml", "-f", "junit", "--spectral-compat"])
     expect(compat.out).toContain('package="org.spectral"')
   })
@@ -199,26 +210,32 @@ describe("run: lint", () => {
 
   it("reports targets that cannot be linted", async () => {
     const unmatched = await execute(["lint", "*.nothing", "--fail-on-unmatched-globs", "-r", "rules.yaml"])
-    expect(unmatched).toMatchObject({ status: 2, err: "Unmatched glob patterns: `*.nothing`" })
+    expect(unmatched).toMatchObject({ status: 3, err: "Unmatched glob patterns: `*.nothing`" })
     const nothing = await execute(["lint", "*.nothing", "-r", "rules.yaml"])
-    expect(nothing.err).toBe("No files found to lint. Please check your file path and extension and try again")
+    expect(nothing).toMatchObject({
+      status: 3,
+      err: "No files found to lint. Please check your file path and extension and try again",
+    })
     const remote = await execute(["lint", "https://example.com/a.yaml", "-r", "rules.yaml"])
-    expect(remote.err).toBe("Remote documents are not read: https://example.com/a.yaml")
+    expect(remote).toMatchObject({ status: 2, err: "Remote documents are not read: https://example.com/a.yaml" })
   })
 
-  it("reports ruleset and resolver problems with exit status 2", async () => {
+  it("reports ruleset and resolver problems with exit status 2, missing files with 3", async () => {
     const missing = await execute(["lint", "good.yaml", "-r", "missing.yaml"])
-    expect(missing).toMatchObject({ status: 2, err: `Could not read ruleset at ${join(base, "missing.yaml")}.` })
+    expect(missing).toMatchObject({ status: 3, err: `Could not read ruleset at ${join(base, "missing.yaml")}.` })
     const absolute = await execute(["lint", "good.yaml", "-r", join(base, "missing.yaml")])
     expect(absolute.err).toBe(`Could not read ruleset at ${join(base, "missing.yaml")}.`)
     const invalid = await execute(["lint", "good.yaml", "-r", "invalid.yaml"])
     expect(invalid.status).toBe(2)
-    expect(invalid.err).toMatch(/^Error running fast-lint!\nUse --verbose flag to print the error stack\.\nError #1: /)
+    expect(invalid.err).toMatch(/^Error running aspec lint!\nUse --verbose flag to print the error stack\.\nError #1: /)
     expect(invalid.err).toContain(`${join(base, "invalid.yaml")}:3:12 — `)
     const resolver = await execute(["lint", "good.yaml", "--resolver", "resolver.js"])
-    expect(resolver.err).toBe("--resolver is not supported: fast-lint resolves references with its own bundler")
+    expect(resolver).toMatchObject({
+      status: 2,
+      err: "--resolver is not supported: aspec lint resolves references with its own bundler",
+    })
     const absent = await execute(["lint", "good.yaml", "--resolver", join(base, "none.js")])
-    expect(absent.err).toBe(`Cannot find module '${join(base, "none.js")}'`)
+    expect(absent).toMatchObject({ status: 3, err: `Cannot find module '${join(base, "none.js")}'` })
   })
 
   it("leaves $refs unread with --ignore-references", async () => {

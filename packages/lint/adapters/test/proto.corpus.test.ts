@@ -4,7 +4,7 @@
 
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import type { JsonPath, SuppressionDirective } from "@fast-lint/core"
+import type { JsonPath, SuppressionDirective } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import type { ProtoDocument } from "../src/proto/document.ts"
 import { loadProtoModule } from "../src/proto/module.ts"

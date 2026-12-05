@@ -8,9 +8,9 @@ import {
   type ModelNode,
   type NativeRule,
   type NativeRuleContext,
-} from "@fast-lint/core"
-import type { Model } from "@fast-lint/model"
-import type { Bundle } from "@fast-lint/resolver"
+} from "@aspec/lint-core"
+import type { Model } from "@aspec/lint-model"
+import type { Bundle } from "@aspec/lint-resolver"
 import { extrasOf, pathOf, placePath, referencedFrom } from "./native-context.ts"
 import type { Sink, Tree } from "./sink.ts"
 import type { LintStats } from "./types.ts"

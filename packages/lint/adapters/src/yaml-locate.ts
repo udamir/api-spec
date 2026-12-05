@@ -3,7 +3,7 @@
 // reached through a merged alias are read as Spectral's walk left them (`dereferenceAnchor` copies with inner aliases
 // to the anchor replaced by null), which `anchor` tracks.
 
-import type { JsonPath, Range, Segment } from "@fast-lint/core"
+import type { JsonPath, Range, Segment } from "@aspec/lint-core"
 import type { LineIndex } from "./lines.ts"
 import { isNode, isSelfReference, KIND, nodeOf } from "./yaml-ast.ts"
 import type { YNode } from "./yaml-ast.ts"

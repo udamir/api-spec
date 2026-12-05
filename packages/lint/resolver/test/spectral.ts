@@ -1,14 +1,14 @@
 // Test support: documents parsed with Spectral's own parsers (exact data and ranges), and Spectral's inventory as
 // the oracle for differential tests.
 
-import type { JsonPath, ParsedDocument } from "@fast-lint/core"
+import type { JsonPath, ParsedDocument } from "@aspec/lint-core"
 import type { Document as SpectralDocument } from "@stoplight/spectral-core"
 import type * as Parsers from "@stoplight/spectral-parsers"
 import type { IParser } from "@stoplight/spectral-parsers"
 import { readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
-import { createDeterministicResolver } from "../../../test-support/spectral-resolver.ts"
+import { createDeterministicResolver } from "../../test-support/spectral-resolver.ts"
 
 const require = createRequire(import.meta.url)
 // CommonJS packages, loaded with require so that the helpers also run under plain Node

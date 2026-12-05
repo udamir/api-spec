@@ -1,5 +1,5 @@
 // The JSON Schema of `fast-lint.yaml` and of the rule files it extends (draft 2020-12), built from the vocabulary of
-// `@fast-lint/functions/assert`, so a word is defined once. `rules` members are new declarative rules (they have `on`)
+// `@aspec/lint-functions/assert`, so a word is defined once. `rules` members are new declarative rules (they have `on`)
 // or settings of rules the file extends (a severity, or `{ severity }`).
 
 import {
@@ -14,7 +14,7 @@ import {
   REFERENCE_STATES,
   STRING_FORMATS,
   UNIQUE_SCOPES,
-} from "@fast-lint/functions/assert"
+} from "@aspec/lint-functions/assert"
 
 type Schema = Readonly<Record<string, unknown>>
 

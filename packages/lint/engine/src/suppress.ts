@@ -7,7 +7,7 @@ import {
   type ParsedDocument,
   type Rule,
   type SuppressionDirective,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 
 /** Decides which rule results of a document are kept. */
 export interface ResultFilter {

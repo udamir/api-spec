@@ -1,6 +1,6 @@
 // The part of cliui 7.0.4 that Spectral's pretty formatter uses: `div` rows of columns, wrapped, rendered as text.
 
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "@aspec/lint-core"
 
 import { stringWidth } from "./ansi.ts"
 import { wrapAnsi } from "./wrap.ts"

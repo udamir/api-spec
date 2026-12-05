@@ -11,8 +11,8 @@ import {
   printDotPath,
   unescapePointerToken,
   type JsonPath,
-} from "@fast-lint/core"
-import { printValue } from "@fast-lint/functions"
+} from "@aspec/lint-core"
+import { printValue } from "@aspec/lint-functions"
 
 export const PrintStyle = Object.freeze({ Dot: "dot", Pointer: "pointer", EscapedPointer: "escapedPointer" })
 
@@ -91,7 +91,7 @@ export const getClosestJsonPath = (data: unknown, path: JsonPath): JsonPath => {
 
 /** spectral-runtime `fetch`: network access is not allowed to custom functions. */
 export const fetch = (url: string): Promise<never> =>
-  Promise.reject(new FastLintError("unsupported-input", `Network access is disabled in fast-lint: ${url}`))
+  Promise.reject(new FastLintError("unsupported-input", `Network access is disabled in aspec lint: ${url}`))
 
 export const DEFAULT_REQUEST_OPTIONS = Object.freeze({})
 

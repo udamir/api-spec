@@ -3,7 +3,7 @@
 // in `fast-lint.yaml` (by `protoapi-*` name, or by a buf id through the catalog) wins over the module's `buf.yaml`.
 // Settings that come from what the configuration extends (`extends: spectral:oas`) name no protobuf rule.
 
-import { setOwn, type Format, type Rule, type Ruleset } from "@fast-lint/core"
+import { setOwn, type Format, type Rule, type Ruleset } from "@aspec/lint-core"
 import { withSetting } from "./build.ts"
 import type { Operation } from "./collect.ts"
 

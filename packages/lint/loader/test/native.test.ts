@@ -1,13 +1,13 @@
-// The example rules of design 04 §4.2, written as in the design, loaded from a `fast-lint.yaml` and run through the
+// The example rules of design 04 §4.2, written as in the design, loaded from a `aspec-lint.yaml` and run through the
 // adapters, the resolver and the engine on an OpenAPI, an AsyncAPI and a protobuf document: every result at the
 // written path of its node (the member that holds the value, or the node a key names), with its range in the file.
 
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { loadProtoModule, memoryProtoIO } from "@fast-lint/adapters"
-import type { LintResult } from "@fast-lint/core"
-import { lint } from "@fast-lint/engine"
-import { bundle } from "@fast-lint/resolver"
+import { loadProtoModule, memoryProtoIO } from "@aspec/lint-adapters"
+import type { LintResult } from "@aspec/lint-core"
+import { lint } from "@aspec/lint-engine"
+import { bundle } from "@aspec/lint-resolver"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
 import { loadRuleset, type LoadedRuleset } from "../src/index.ts"
 import { lintText, materialize, removeDirectory } from "./support/fixtures.ts"
@@ -146,8 +146,8 @@ let loaded: LoadedRuleset
 
 beforeAll(async () => {
   base = materialize({ "conventions/naming.yaml": EXAMPLES, "openapi.yaml": OPENAPI, "asyncapi.yaml": ASYNCAPI })
-  writeFileSync(join(base, "fast-lint.yaml"), "extends: [./conventions]\n")
-  loaded = await loadRuleset(join(base, "fast-lint.yaml"))
+  writeFileSync(join(base, "aspec-lint.yaml"), "extends: [./conventions]\n")
+  loaded = await loadRuleset(join(base, "aspec-lint.yaml"))
 })
 
 afterAll(() => {
@@ -170,7 +170,7 @@ describe("the declarative rules of design 04 §4.2", () => {
       "ids-are-uuids",
       "unique-operation-names",
     ])
-    expect(loaded.files).toEqual([join(base, "fast-lint.yaml"), join(base, "conventions/naming.yaml")])
+    expect(loaded.files).toEqual([join(base, "aspec-lint.yaml"), join(base, "conventions/naming.yaml")])
     expect(loaded.ruleset.rules["everything-documented"]?.categories).toEqual(["documentation"])
   })
 

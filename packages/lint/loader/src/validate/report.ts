@@ -1,7 +1,7 @@
 // The error objects of the ruleset schema check: what Ajv reports for spectral-core's ruleset schema (instance path,
 // keyword, message) and the runtime errors of its `x-spectral-runtime` keyword (functions and aliases).
 
-import { escapePointerToken } from "@fast-lint/core"
+import { escapePointerToken } from "@aspec/lint-core"
 import type { RulesetValidationError } from "../errors.ts"
 
 export interface SchemaError {

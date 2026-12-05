@@ -8,7 +8,7 @@ import {
   type ModelNode,
   type NativeRule,
   type NativeRuleContext,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import { hasVendorFacet, noOptions, type NativeRuleImplementation, PLAIN } from "./implementation.ts"
 import { isComposedRef, isRef, resolveRef } from "./resolve.ts"
 import { dataOf, siteRule, type Site, type SiteState } from "./sites.ts"

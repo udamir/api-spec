@@ -1,4 +1,4 @@
-// The security pack (`fast-lint:security`, vacuum's `vacuum:owasp`; roadmap C12, design 15 §15.9): native ports of
+// The security pack (`aspec:security`, vacuum's `vacuum:owasp`; roadmap C12, design 15 §15.9): native ports of
 // the 33 pack rules by canonical id, the Spectral OWASP ruleset's checks with vacuum's differences as options.
 
 import { adminSecurityUnique, readRestricted, writeRestricted } from "./operations.ts"

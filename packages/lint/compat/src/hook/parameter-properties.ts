@@ -2,7 +2,7 @@
 // are removed and the assignments `this.x = x` are added at the start of the constructor body (after `super(…)`),
 // as TypeScript emits them. Works on the TypeScript source, before stripping; positions of other code are kept.
 
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "@aspec/lint-core"
 import { blankNonCode, orEmpty } from "./lexer.ts"
 
 const MODIFIERS = /^(\s*)((?:(?:public|private|protected|readonly|override)\s+)+)([A-Za-z_$][\w$]*)/

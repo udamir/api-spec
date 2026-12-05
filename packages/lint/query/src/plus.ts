@@ -2,7 +2,7 @@
 // (`_trace`, `_slice`, the `^` parent selector), ported step by step so that Spectral's results are reproduced quirks
 // included (`[a,'b']` is the members `a` and `'b`, `$.paths[/x]` the member `/x`, `^` followed by more steps).
 
-import { hasOwn, isObjectLike, itemAt, type JsonPath, type Segment } from "@fast-lint/core"
+import { hasOwn, isObjectLike, itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
 import { plusPath } from "./field-path.ts"
 import { compileFilter } from "./filter-compile.ts"
 import { JsonPathSyntaxError } from "./jsonpath-parser.ts"

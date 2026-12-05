@@ -2,7 +2,7 @@
 // (spectral-rulesets 1.23.1, Apache-2.0) and parser-js's (`@asyncapi/parser`, Apache-2.0): `info-description`,
 // `info-summary`, `info-contact-properties`, `api-tags`, `latest-version`, `default-content-type` and `api-id-uri`.
 
-import { getProp, type Format } from "@fast-lint/core"
+import { getProp, type Format } from "@aspec/lint-core"
 import {
   aas2,
   aas2_0,
@@ -19,7 +19,7 @@ import {
   oas3_0,
   oas3_1,
   oas3_2,
-} from "@fast-lint/model"
+} from "@aspec/lint-model"
 import { missing, quote } from "../messages.ts"
 import type { NativeRuleImplementation } from "../types.ts"
 import { member } from "./resolved.ts"

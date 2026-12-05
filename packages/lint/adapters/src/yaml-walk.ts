@@ -2,8 +2,8 @@
 // reported, JSON mode). Plain objects instead of ordered-object proxies; the source key order is kept in `orders`
 // only where it differs from `Object.keys`. An alias is walked once per anchor and its value shared (see README).
 
-import { hasOwn } from "@fast-lint/core"
-import type { JsonPath, Segment, Severity } from "@fast-lint/core"
+import { hasOwn } from "@aspec/lint-core"
+import type { JsonPath, Segment, Severity } from "@aspec/lint-core"
 import { OrderedObject } from "./ordered.ts"
 import { isNode, isSelfReference, KIND, nodeOf, scalarData, scalarValue } from "./yaml-ast.ts"
 import type { YNode } from "./yaml-ast.ts"

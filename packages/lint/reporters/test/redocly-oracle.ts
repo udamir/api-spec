@@ -5,10 +5,10 @@ import { spawnSync } from "node:child_process"
 import { existsSync, readdirSync } from "node:fs"
 import { join, resolve } from "node:path"
 
-import type { JsonPath, LintResult, Range } from "@fast-lint/core"
+import type { JsonPath, LintResult, Range } from "@aspec/lint-core"
 
 export const REDOCLY =
-  process.env["REDOCLY_BIN"] ?? resolve(import.meta.dirname, "../../../../fast-lint-bench/node_modules/.bin/redocly")
+  process.env["REDOCLY_BIN"] ?? resolve(import.meta.dirname, "../../../../../fast-lint-bench/node_modules/.bin/redocly")
 export const hasRedocly = existsSync(REDOCLY)
 
 export const CORPUS =

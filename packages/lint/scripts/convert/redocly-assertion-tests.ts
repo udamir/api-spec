@@ -20,11 +20,11 @@ import { pathToFileURL } from "node:url"
 import { REDOCLY, toProblem, type Problem } from "./redocly-cli.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
-const CHECKOUT = process.argv[2] ?? resolve(ROOT, "../fast-linter-test-corpus/redocly-cli")
+const CHECKOUT = process.argv[2] ?? resolve(ROOT, "../../../fast-linter-test-corpus/redocly-cli")
 const TESTS = join(CHECKOUT, "packages/core/src/rules/common/assertions/__tests__")
 const E2E = join(CHECKOUT, "tests/e2e")
-const UNIT_OUT = join(ROOT, "packages/functions/test/fixtures/redocly-assertions/unit.json")
-const LINT_OUT = join(ROOT, "packages/fast-lint/test/fixtures/redocly-assertions/cases.json")
+const UNIT_OUT = join(ROOT, "functions/test/fixtures/redocly-assertions/unit.json")
+const LINT_OUT = join(ROOT, "library/test/fixtures/redocly-assertions/cases.json")
 
 // ------------------------------------------------------------------------------------------------ Redocly CLI runs
 

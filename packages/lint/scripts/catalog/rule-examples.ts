@@ -7,10 +7,10 @@ import { readdirSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { gunzipSync } from "node:zlib"
 import { parse, safeStringify } from "@stoplight/yaml"
-import type { Ruleset } from "../../packages/core/src/index.ts"
-import { lint } from "../../packages/fast-lint/src/index.ts"
-import type { Catalog, Vendor } from "../../packages/rulesets/src/index.ts"
-import { aliasTable } from "../../packages/rulesets/src/index.ts"
+import type { Ruleset } from "../../core/src/index.ts"
+import { lint } from "../../library/src/index.ts"
+import type { Catalog, Vendor } from "../../rulesets/src/index.ts"
+import { aliasTable } from "../../rulesets/src/index.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
 
@@ -103,7 +103,7 @@ const scenarioCandidates = (directory: string, vendor: Vendor): Candidate[] =>
 
 /** Redocly CLI's rule unit tests with one configured rule. */
 const redoclyCandidates = (): Candidate[] => {
-  const { cases } = readJson(join(ROOT, "packages/cli/test/fixtures/redocly-parity/unit.json")) as { cases: Json[] }
+  const { cases } = readJson(join(ROOT, "cli/test/fixtures/redocly-parity/unit.json")) as { cases: Json[] }
   return cases.flatMap((item): Candidate[] => {
     const rules = Object.keys(((item["config"] ?? {}) as Json)["rules"] ?? {})
     const yaml = yamlOf(item["documents"])
@@ -116,7 +116,7 @@ const redoclyCandidates = (): Candidate[] => {
 
 /** The Spectral OWASP ruleset's tests (one rule per case). */
 const owaspCandidates = (): Candidate[] =>
-  listJson(join(ROOT, "packages/fast-lint/test/fixtures/rulesets-owasp")).flatMap((file) => {
+  listJson(join(ROOT, "library/test/fixtures/rulesets-owasp")).flatMap((file) => {
     const cases = readJson(file) as Json[]
     return cases.flatMap((item): Candidate[] => {
       const [id] = Object.keys(((item["ruleset"] ?? {}) as Json)["rules"] ?? {})
@@ -128,7 +128,7 @@ const owaspCandidates = (): Candidate[] =>
     })
   })
 
-const FIXTURES = join(ROOT, "packages/rulesets/test/fixtures")
+const FIXTURES = join(ROOT, "rulesets/test/fixtures")
 
 /** Every candidate document, in a stable order. */
 export const candidates = (): Candidate[] => [

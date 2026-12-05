@@ -2,7 +2,7 @@
 // `scalar-property-missing-example` (Redocly CLI 2.87.0, MIT). A property written as a `$ref` is checked through
 // its target, reported at the property's key. The Redocly profile of the first is `min-length-redocly.ts`.
 
-import { isPlainObject, type JsonObject, type NativeRule, type NativeRuleContext } from "@fast-lint/core"
+import { isPlainObject, type JsonObject, type NativeRule, type NativeRuleContext } from "@aspec/lint-core"
 import {
   hasVendorFacet,
   noOptions,

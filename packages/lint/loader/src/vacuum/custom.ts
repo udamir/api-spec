@@ -1,15 +1,15 @@
 // A vacuum ruleset's own rules (`given`/`then` rule objects): compiled as Spectral rules (vacuum's rule format is
 // Spectral's, plus `id`, `name`, `category`, `howToFix` and `type`, which are dropped). vacuum's format names map to
-// fast-lint's; a rule whose function is not one of Spectral's core functions (vacuum's built-in Go functions, or
+// aspec lint's; a rule whose function is not one of Spectral's core functions (vacuum's built-in Go functions, or
 // JavaScript functions given with `--functions`) is left out with a note; vacuum defaults a rule to `resolved: true`.
 
-import { getProp, isPlainObject, objectFromEntries, type Format, type Rule } from "@fast-lint/core"
-import { coreFunctions } from "@fast-lint/functions"
+import { getProp, isPlainObject, objectFromEntries, type Format, type Rule } from "@aspec/lint-core"
+import { coreFunctions } from "@aspec/lint-functions"
 import { compileRuleset } from "../definition/compile.ts"
 import { formatsNamed } from "../migrate/formats.ts"
 import { migrateRules } from "../migrate/rules.ts"
 
-/** vacuum's format names → fast-lint's (`model/utils.go`); JSON Schema formats have none (not linted standalone). */
+/** vacuum's format names → aspec lint's (`model/utils.go`); JSON Schema formats have none (not linted standalone). */
 const FORMATS: Readonly<Record<string, string>> = {
   oas2: "oas2",
   oas3: "oas3",
@@ -32,7 +32,7 @@ export interface CustomRules {
   readonly notes: readonly string[]
 }
 
-/** vacuum's format names as fast-lint's (JSON Schema ones dropped). */
+/** vacuum's format names as aspec lint's (JSON Schema ones dropped). */
 const formatNames = (names: unknown): string[] =>
   (Array.isArray(names) ? names : []).flatMap((name: unknown) => {
     const mapped = typeof name === "string" ? FORMATS[name] : undefined
@@ -65,7 +65,7 @@ export const compileCustomRules = (
     if (!isPlainObject(rule)) continue
     const missing = unknownFunctions(rule)
     if (missing.length > 0)
-      notes.push(`vacuum rule "${name}" uses functions fast-lint does not have (not run): ${missing.join(", ")}`)
+      notes.push(`vacuum rule "${name}" uses functions aspec lint does not have (not run): ${missing.join(", ")}`)
     else rules.set(name, prepared(rule))
   }
   if (rules.size === 0) return { rules: {}, formats: [], notes }

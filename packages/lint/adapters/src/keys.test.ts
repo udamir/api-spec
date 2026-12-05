@@ -1,7 +1,7 @@
 // Key ranges (`locateKey`, design 13 F2): the key of the member at a path, or with `closest` of its deepest existing
 // ancestor, as Redocly's `getAstNodeByPointer(…, reportOnKey)` finds it; none for the root and array items.
 
-import type { JsonPath, ParsedDocument } from "@fast-lint/core"
+import type { JsonPath, ParsedDocument } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { parseJson } from "./json.ts"
 import { parseYaml } from "./yaml.ts"

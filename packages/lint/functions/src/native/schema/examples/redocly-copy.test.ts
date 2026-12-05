@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
-import { isObjectLike, type ModelNode } from "@fast-lint/core"
-import { buildModel, detectFormats } from "@fast-lint/model"
-import { DocumentValidator } from "@fast-lint/validator"
+import { isObjectLike, type ModelNode } from "@aspec/lint-core"
+import { buildModel, detectFormats } from "@aspec/lint-model"
+import { DocumentValidator } from "@aspec/jv"
 import { OPEN, redoclyCopy, redoclyView, type CopyOptions, type RedoclyView } from "./redocly-copy.ts"
 
 const schemasOf = (doc: object): readonly ModelNode[] => buildModel(doc, detectFormats(doc)).nodes("oas:Schema")

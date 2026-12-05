@@ -1,9 +1,9 @@
 // The catalog's native implementations (roadmap C4, C11): the provider over the native rule ports (the `native` entry
-// of `@fast-lint/functions`: Redocly- and native-profile cells), and parser-js's rules. The entry is imported on the
+// of `@aspec/lint-functions`: Redocly- and native-profile cells), and parser-js's rules. The entry is imported on the
 // first call of `loadNativeImplementations`, so a lint with Spectral rulesets only never loads it.
 
-import type { FormatFamily } from "@fast-lint/core"
-import type { NativeRuleImplementation } from "@fast-lint/functions/native"
+import type { FormatFamily } from "@aspec/lint-core"
+import type { NativeRuleImplementation } from "@aspec/lint-functions/native"
 import { asyncApiParserImplementation } from "./asyncapi-parser/ruleset.ts"
 import type { ImplementationProvider, ImplementationRequest, ImplementedRule, Version } from "./catalog/types.ts"
 
@@ -71,7 +71,7 @@ let loading: Promise<readonly ImplementationProvider[]> | undefined
  * configurations, `builtinRulesetsFor`).
  */
 export const loadNativeImplementations = (): Promise<readonly ImplementationProvider[]> => {
-  loading ??= import("@fast-lint/functions/native").then(({ nativeRules }) => [
+  loading ??= import("@aspec/lint-functions/native").then(({ nativeRules }) => [
     nativeImplementation(nativeRules),
     unlessPorted(nativeRules, asyncApiParserImplementation()),
   ])

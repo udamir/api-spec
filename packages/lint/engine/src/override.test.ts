@@ -1,4 +1,4 @@
-import type { Rule } from "@fast-lint/core"
+import type { Rule } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { overrideSeverity } from "./override.ts"
 

@@ -4,7 +4,7 @@
 // own names (lower layers first, so a higher layer's rule of the same name wins) and the layers' location overrides.
 
 import { basename } from "node:path"
-import { setOwn, type Format, type ParserOptions, type Rule, type Ruleset } from "@fast-lint/core"
+import { setOwn, type Format, type ParserOptions, type Rule, type Ruleset } from "@aspec/lint-core"
 import {
   applyCompat,
   compileCatalog,
@@ -13,7 +13,7 @@ import {
   type CompatMode,
   type ImplementationProvider,
   type MissingImplementation,
-} from "@fast-lint/rulesets"
+} from "@aspec/lint-rulesets"
 import { isConflict, mergeViews, type NamedView } from "./merge.ts"
 import type { MergedCell } from "./types.ts"
 
@@ -76,7 +76,7 @@ export const conflictNote = (merged: readonly MergedCell[]): string | undefined 
   ]
   const shown = rules.slice(0, 5).join(", ")
   const more = rules.length > 5 ? ` and ${String(rules.length - 5)} more` : ""
-  return `${String(rules.length)} rules are set differently by ${files.join(", ")} (${shown}${more}): see \`fast-lint config print\``
+  return `${String(rules.length)} rules are set differently by ${files.join(", ")} (${shown}${more}): see \`aspec lint config print\``
 }
 
 const missingNote = (missing: readonly MissingImplementation[]): string | undefined => {

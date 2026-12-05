@@ -1,7 +1,7 @@
 // The bundle source map as a trie over path segments: bundle path → origin document and path. Entries come from
 // api-ref-bundler's `sourceMap` (hoisted definitions and inlined subtrees); descendants map by suffix.
 
-import { fromPointer, getPath, type JsonPath, type ParsedDocument } from "@fast-lint/core"
+import { fromPointer, getPath, type JsonPath, type ParsedDocument } from "@aspec/lint-core"
 import type { SourceMap } from "api-ref-bundler"
 import { existingDepth, isRef } from "./walk.ts"
 

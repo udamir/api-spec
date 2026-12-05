@@ -4,7 +4,7 @@
 // the catalog's implementations of their parser-js aliases (D-52, D-53). Each keeps the formats of the parser-js
 // ruleset it belongs to (`recommendedRuleset` and the v2 rulesets: AsyncAPI 2.x, `v3CoreRuleset`: 3.x).
 
-import { aas2_0, aas2_1, aas2_2, aas2_3, aas2_4, aas2_5, aas2_6, aas3_0, aas3_1 } from "@fast-lint/model"
+import { aas2_0, aas2_1, aas2_2, aas2_3, aas2_4, aas2_5, aas2_6, aas3_0, aas3_1 } from "@aspec/lint-model"
 import type { RulesetDefinition } from "../types.ts"
 
 const V2 = [aas2_6, aas2_5, aas2_4, aas2_3, aas2_2, aas2_1, aas2_0]

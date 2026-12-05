@@ -1,7 +1,7 @@
 // Canonical properties (04 §4.1, R-19): one accessor per fact, with a defined value domain per property. A property
 // a format or kind does not have is `undefined`.
 
-import { getProp, getString, hasOwn, isObject } from "@fast-lint/core"
+import { getProp, getString, hasOwn, isObject } from "@aspec/lint-core"
 import type { Node } from "./node.ts"
 
 /** What property getters need from the model. */

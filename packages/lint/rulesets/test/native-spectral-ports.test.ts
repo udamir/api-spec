@@ -1,7 +1,7 @@
 // The native ports of the Spectral and parser-js rules the native presets ran on the resolved tree (performance step
-// S3, `@fast-lint/functions/native` group `spectral`) against the implementations they replace: every ported rule
+// S3, `@aspec/lint-functions/native` group `spectral`) against the implementations they replace: every ported rule
 // enabled under its canonical id (the native profile) is compiled twice, with the ports and with the vendor rules
-// (Spectral's with fast-lint's wording, parser-js's), and both lint the vendors' rule tests (Spectral's oas, asyncapi
+// (Spectral's with aspec lint's wording, parser-js's), and both lint the vendors' rule tests (Spectral's oas, asyncapi
 // and Arazzo suites, parser-js's), the crafted documents of the native groups and this step's own reference cases;
 // with FAST_LINT_FULL=1 also the reference corpus. The results must be identical: code, message, path, severity,
 // source and range.
@@ -9,11 +9,11 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
-import type { LintResult, Ruleset } from "@fast-lint/core"
-import { parseDocument } from "@fast-lint/adapters"
-import { lint } from "@fast-lint/engine"
-import { nativeRules } from "@fast-lint/functions/native"
-import { bundle } from "@fast-lint/resolver"
+import type { LintResult, Ruleset } from "@aspec/lint-core"
+import { parseDocument } from "@aspec/lint-adapters"
+import { lint } from "@aspec/lint-engine"
+import { nativeRules } from "@aspec/lint-functions/native"
+import { bundle } from "@aspec/lint-resolver"
 import { describe, expect, it } from "vite-plus/test"
 import { arazzoRuleset } from "../src/arazzo/ruleset.ts"
 import { asyncApiParserImplementation } from "../src/asyncapi-parser/ruleset.ts"
@@ -234,7 +234,7 @@ describe.each(["native", "vacuum"] as const)("native ports of the resolved-tree 
   })
 })
 
-describe.each(["fast-lint:recommended", "fast-lint:all"])("%s", (name) => {
+describe.each(["aspec:recommended", "aspec:all"])("%s", (name) => {
   it("reads the resolved tree only for the official JSON Schemas of AsyncAPI and Arazzo documents", async () => {
     const { rules } = await loadNativePreset(name)
     const resolved = Object.values(rules).filter((rule) => rule.type === "spectral" && rule.resolved)

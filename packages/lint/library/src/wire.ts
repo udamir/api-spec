@@ -2,7 +2,7 @@
 // messages between the main thread and the lint workers. Each is checked against the exact shape it was written in;
 // anything else (a corrupt or foreign entry, an unexpected message) is rejected, never cast.
 
-import { getProp, isObject, isString, type JsonObject, type Suggestion } from "@fast-lint/core"
+import { getProp, isObject, isString, type JsonObject, type Suggestion } from "@aspec/lint-core"
 import { isCompatMode } from "./compat.ts"
 import type { RunSuppression } from "./ignore.ts"
 import type { LintInput, LintOptions, Result, RuleInfo } from "./types.ts"

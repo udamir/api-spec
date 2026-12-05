@@ -3,7 +3,7 @@
 // would reject the whole run, as it crashes Spectral. Instead the stage stops, the run keeps the results of the other
 // stages (and what the stage reported before it stopped), and the document gets one `document-too-deep` error.
 
-import { EMPTY_RANGE, type LintResult, type ParsedDocument } from "@fast-lint/core"
+import { EMPTY_RANGE, type LintResult, type ParsedDocument } from "@aspec/lint-core"
 
 export const TOO_DEEP = "document-too-deep"
 

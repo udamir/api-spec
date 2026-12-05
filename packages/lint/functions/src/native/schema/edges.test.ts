@@ -2,7 +2,7 @@
 // engine's members.
 
 import { describe, expect, it } from "vite-plus/test"
-import type { NativeRuleContext } from "@fast-lint/core"
+import type { NativeRuleContext } from "@aspec/lint-core"
 import { oas30, oas31, REDOCLY, run, runRule } from "../../../test/native-c4c-support.ts"
 import { channelsKebabCase } from "../asyncapi/channels.ts"
 import { serverSecurityDefined } from "../asyncapi/security.ts"

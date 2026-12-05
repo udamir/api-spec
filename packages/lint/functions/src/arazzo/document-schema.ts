@@ -2,9 +2,9 @@
 // precompiled Ajv 2020 validator with allErrors and ajv-errors; natively here), errors worded as `oasDocumentSchema`
 // words them. The schemas come from the caller.
 
-import type { FunctionResult, RuleFunction } from "@fast-lint/core"
-import { arazzo1_0 } from "@fast-lint/model"
-import { SchemaValidator } from "@fast-lint/validator"
+import type { FunctionResult, RuleFunction } from "@aspec/lint-core"
+import { arazzo1_0 } from "@aspec/lint-model"
+import { SchemaValidator } from "@aspec/jv"
 import { ANY_INPUT, defineFunction } from "../define/define.ts"
 import { toResult } from "../oas/document-schema.ts"
 

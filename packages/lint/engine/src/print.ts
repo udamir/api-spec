@@ -1,6 +1,6 @@
 // Spectral's path and value printing (`@stoplight/spectral-runtime` and `@stoplight/json` helpers the runner uses).
 
-import { isObjectLike, isPlainObject, pathToPointer, type JsonPath, type Segment } from "@fast-lint/core"
+import { isObjectLike, isPlainObject, pathToPointer, type JsonPath, type Segment } from "@aspec/lint-core"
 
 /** `@stoplight/json` `decodePointerFragment`: `~1` → `/`, then `~0` → `~`. */
 export const decodePointerFragment = (text: string): string => text.replaceAll("~1", "/").replaceAll("~0", "~")

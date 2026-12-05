@@ -180,7 +180,7 @@ const native = (members: unknown[], extra: Record<string, unknown> = {}, schemas
 const said = (left: string, right: string, reason: string) =>
   `${at("O")}/oneOf ${left} and ${right} in "oneOf" overlap: ${reason} (key)`
 
-describe("no-illogical-composition-keywords: fast-lint's wording", () => {
+describe("no-illogical-composition-keywords: aspec lint's wording", () => {
   it("member counts, empty, duplicate and inline members", () => {
     const doc = oas30({
       X: { type: "object", title: "X", properties: { k: { type: "string" } }, required: ["k"] },

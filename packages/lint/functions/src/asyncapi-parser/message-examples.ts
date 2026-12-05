@@ -4,7 +4,7 @@
 // parsed by the schema parser of that format (Avro as @asyncapi/avro-schema-parser converts it; AsyncAPI and
 // formats without a parser as written, as parser-js's registry gives them).
 
-import { getProp, isObject, type FunctionContext, type FunctionResult } from "@fast-lint/core"
+import { getProp, isObject, type FunctionContext, type FunctionResult } from "@aspec/lint-core"
 import { OPTION_SCHEMAS } from "../core/option-schemas.ts"
 import { schemaResults } from "../core/schema.ts"
 import { checked, defineFunction, invalidOptions } from "../define/define.ts"

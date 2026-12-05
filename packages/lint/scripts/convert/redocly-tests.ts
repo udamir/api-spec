@@ -24,9 +24,9 @@ import {
 } from "./redocly-tests-unit.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
-const CHECKOUT = process.argv[2] ?? resolve(ROOT, "../fast-linter-test-corpus/redocly-cli")
+const CHECKOUT = process.argv[2] ?? resolve(ROOT, "../../../fast-linter-test-corpus/redocly-cli")
 const RULES_DIR = join(CHECKOUT, "packages/core/src/rules")
-const OUT = join(ROOT, "packages/cli/test/fixtures/redocly-parity")
+const OUT = join(ROOT, "cli/test/fixtures/redocly-parity")
 
 /** The configuration's rule sections (`rules`, `oas3_0Rules`, `async2Rules`, ...) and `extends` (default none). */
 const configOf = (config: Record<string, unknown>): Record<string, unknown> => ({

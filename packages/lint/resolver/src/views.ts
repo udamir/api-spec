@@ -8,7 +8,7 @@ import {
   type Format,
   type JsonPath,
   type ParsedDocument,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 
 export interface ViewOptions {
   readonly formats?: ReadonlySet<Format> | null | undefined

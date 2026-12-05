@@ -15,14 +15,14 @@ import { readUpstream } from "./parser-js-extract.ts"
 import type { UpstreamCase, UpstreamSuite } from "./parser-js-extract.ts"
 import { divergence, fixtureRuleset, runSpectral } from "./parser-js-spectral.ts"
 import type { RecordedResult } from "./parser-js-spectral.ts"
-import { PARSER_JS_ONLY_DIVERGENT } from "../../packages/rulesets/test/parser-js-divergent.ts"
+import { PARSER_JS_ONLY_DIVERGENT } from "../../rulesets/test/parser-js-divergent.ts"
 import { MAPPING } from "./parser-js-mapping.ts"
 import type { Mapping } from "./parser-js-mapping.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
-const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../fast-linter-test-corpus")
+const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../../../fast-linter-test-corpus")
 const REPO = join(CORPUS, "asyncapi-parser-js")
-const OUT = join(ROOT, "packages/rulesets/test/fixtures/parser-js")
+const OUT = join(ROOT, "rulesets/test/fixtures/parser-js")
 const ENTRY = "/asyncapi.json"
 const SUITE = "asyncapi-parser-js"
 

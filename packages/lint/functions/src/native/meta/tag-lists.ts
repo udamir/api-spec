@@ -1,6 +1,6 @@
 // Tag lists: where a Tag object is written, the document's root tag list and a tag's name.
 
-import { getProp, getString, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { getProp, getString, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { resolveLocal, versionOf } from "./support.ts"
 
 /** The node holding a node's list (the reference site's holder for a node reached through a `$ref`). */

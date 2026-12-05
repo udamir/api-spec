@@ -1,6 +1,6 @@
 // Spectral's `printPath(path, PrintStyle.EscapedPointer)`: @stoplight/json `pathToPointer` over decoded segments.
 
-import { escapePointerToken, unescapePointerToken, type JsonPath } from "@fast-lint/core"
+import { escapePointerToken, unescapePointerToken, type JsonPath } from "@aspec/lint-core"
 
 /**
  * The characters @stoplight/json leaves unencoded. Its class is written with en dashes (`A–Z0–9`), so it keeps

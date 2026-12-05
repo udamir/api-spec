@@ -1,7 +1,7 @@
 // Objects reachable more than once in a tree: the shared subtrees of a dereferenced document (and YAML aliases),
 // below which `given` matches are replayed instead of walked again (design P2, O4).
 
-import { getProp, isObjectLike } from "@fast-lint/core"
+import { getProp, isObjectLike } from "@aspec/lint-core"
 
 /** The objects of `tree` that are reached by more than one path. */
 export const sharedNodes = (tree: unknown): WeakSet<object> => {

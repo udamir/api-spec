@@ -1,6 +1,6 @@
 // AsyncAPI 2.x and 3.x kind trees. The minor version is a parameter: it adds the members later minors define.
 
-import { getProp, getString } from "@fast-lint/core"
+import { getProp, getString } from "@aspec/lint-core"
 import { listOf, mapOf, rule, SCOPE_OP, variant, type KindRule, type RuleSpec } from "./rules.ts"
 import { leafRules, schemaRules, type LeafRules, type SchemaRules } from "./tree-schema.ts"
 

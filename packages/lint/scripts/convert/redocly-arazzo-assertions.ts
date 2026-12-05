@@ -11,7 +11,7 @@ import { dirname, join, resolve } from "node:path"
 import { runRedoclyChecked } from "./redocly-cli.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
-const OUT = join(ROOT, "packages/fast-lint/test/fixtures/redocly-arazzo-assertions/cases.json")
+const OUT = join(ROOT, "library/test/fixtures/redocly-arazzo-assertions/cases.json")
 
 const rule = (type: string, assertions: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({
   subject: { type, ...extra },

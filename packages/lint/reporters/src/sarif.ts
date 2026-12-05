@@ -1,6 +1,6 @@
 // Spectral's `sarif` format (SARIF 2.1.0 as node-sarif-builder 2.0.3 writes it), with fast-lint as the tool.
 
-import type { LintResult } from "@fast-lint/core"
+import type { LintResult } from "@aspec/lint-core"
 
 import { relativeSource } from "./machine.ts"
 import { posixExtname } from "./paths.ts"
@@ -77,7 +77,7 @@ const sarifResult = (result: LintResult, context: Context): object => {
 }
 
 const driver = (rules: readonly RuleMeta[], options: FormatOptions): object => ({
-  name: "fast-lint",
+  name: "aspec",
   rules: rules.map(sarifRule),
   ...(options.toolVersion === undefined ? {} : { version: options.toolVersion }),
   ...(options.toolInformationUri === undefined ? {} : { informationUri: options.toolInformationUri }),

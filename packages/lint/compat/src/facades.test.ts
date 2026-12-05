@@ -1,8 +1,8 @@
 /* oxlint-disable unicorn/no-thenable -- Spectral rule definitions have a `then` member */
 import { createRequire } from "node:module"
-import type { Rule, Ruleset, SpectralRule } from "@fast-lint/core"
-import { coreFunctions } from "@fast-lint/functions"
-import { arazzo1_0, oas2, oas3 } from "@fast-lint/model"
+import type { Rule, Ruleset, SpectralRule } from "@aspec/lint-core"
+import { coreFunctions } from "@aspec/lint-functions"
+import { arazzo1_0, oas2, oas3 } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import {
   DEFAULT_PARSER_OPTIONS,
@@ -68,7 +68,7 @@ describe("@stoplight/spectral-core facade", () => {
     const spectral = new Spectral()
     spectral.setRuleset({ rules: {} })
     expect(spectral.ruleset).toEqual({ rules: {} })
-    await expect(spectral.run({})).rejects.toThrow("Spectral#run is not provided by @fast-lint/compat")
+    await expect(spectral.run({})).rejects.toThrow("Spectral#run is not provided by @aspec/lint-compat")
   })
 })
 

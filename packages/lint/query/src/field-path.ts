@@ -1,6 +1,6 @@
 // lodash's `toPath` for strings: Spectral's `then.field` paths and the paths nimma's jsonpath-plus fallback reports.
 
-import type { Segment } from "@fast-lint/core"
+import type { Segment } from "@aspec/lint-core"
 
 /** lodash's `rePropName`: a name, a bracketed number or quoted string, or an empty name between separators. */
 const PROP_NAME = /[^.[\]]+|\[(?:(-?\d+(?:\.\d+)?)|(["'])((?:(?!\2)[^\\]|\\.)*?)\2)\]|(?=(?:\.|\[\])(?:\.|\[\]|$))/g

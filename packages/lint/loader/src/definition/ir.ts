@@ -1,4 +1,4 @@
-// A compiled Spectral ruleset as the IR of `@fast-lint/core` (`Ruleset`): rules with `enabled` (Spectral's
+// A compiled Spectral ruleset as the IR of `@aspec/lint-core` (`Ruleset`): rules with `enabled` (Spectral's
 // `Rule#enabled`), `given` targets per format, `then` clauses with their functions, the formats, the parser options
 // of the top definition and the location overrides of one document.
 
@@ -13,7 +13,7 @@ import {
   type Ruleset,
   type SpectralRule,
   type ThenClause,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import { GivenCompiler } from "./given.ts"
 import { spectralSeverity, type RuleState, type ThenItem } from "./rule.ts"
 import type { CompiledRuleset } from "./ruleset.ts"

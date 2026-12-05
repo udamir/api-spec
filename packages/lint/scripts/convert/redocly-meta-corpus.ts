@@ -14,12 +14,12 @@ import { gzipSync } from "node:zlib"
 import { runRedoclyChecked, type Problem } from "./redocly-cli.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
-const FIXTURES = join(ROOT, "packages/rulesets/test/fixtures/native-meta")
+const FIXTURES = join(ROOT, "rulesets/test/fixtures/native-meta")
 const CRAFTED = process.argv.includes("--crafted")
 const argument = process.argv.slice(2).find((arg) => !arg.startsWith("--"))
 const DIR = CRAFTED
   ? join(FIXTURES, "crafted")
-  : (argument ?? process.env["FAST_LINT_CORPUS"] ?? resolve(ROOT, "../speclint-poc/corpus/cache"))
+  : (argument ?? process.env["FAST_LINT_CORPUS"] ?? resolve(ROOT, "../../../speclint-poc/corpus/cache"))
 
 export const REDOCLY_IDS = [
   "info-contact",

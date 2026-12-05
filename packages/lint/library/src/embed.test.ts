@@ -1,6 +1,6 @@
-import { parseYaml } from "@fast-lint/adapters"
-import type { Ruleset } from "@fast-lint/core"
-import { compileRuleset } from "@fast-lint/loader"
+import { parseYaml } from "@aspec/lint-adapters"
+import type { Ruleset } from "@aspec/lint-core"
+import { compileRuleset } from "@aspec/lint-loader"
 import { describe, expect, it } from "vite-plus/test"
 import { asLoaded } from "./builtin.ts"
 import { lintDocument, lintOperation } from "./embed.ts"
@@ -42,7 +42,7 @@ const custom: Ruleset = compileRuleset({
 }).ruleset
 
 describe("lintDocument", () => {
-  it("lints the host's data with fast-lint:recommended, by pointer, with a summary per operation", async () => {
+  it("lints the host's data with aspec:recommended, by pointer, with a summary per operation", async () => {
     const report = await lintDocument(host)
     expect(report.results.length).toBeGreaterThan(0)
     expect(report.operations.map((op) => op.id)).toEqual(["/paths/~1pets/get"])

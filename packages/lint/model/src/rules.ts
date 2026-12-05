@@ -1,7 +1,7 @@
 // Kind trees: a node's kind comes from its position (api-smart-diff style rule trees). A `KindRule` describes one
 // position: the kind it gives, canonical labels, how it changes the crawl scope, and the rules of its children.
 
-import type { FormatFamily } from "@fast-lint/core"
+import type { FormatFamily } from "@aspec/lint-core"
 
 /** Canonical kinds shared by OpenAPI, AsyncAPI and ProtoAPI (design 04 §4.1). */
 export type CanonicalKind =

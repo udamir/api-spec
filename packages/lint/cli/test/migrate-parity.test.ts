@@ -1,13 +1,13 @@
-// `fast-lint migrate` parity (STATUS stage M): for every vendor configuration of the in-repo fixtures (the OpenLint
+// `aspec lint migrate` parity (STATUS stage M): for every vendor configuration of the in-repo fixtures (the OpenLint
 // conformance rulesets, Redocly CLI's `redocly lint` e2e and rule unit configurations, vacuum's presets with an ignore
-// file), the documents are linted with the original configuration and with the `fast-lint.yaml` that `migrate` writes
+// file), the documents are linted with the original configuration and with the `aspec-lint.yaml` that `migrate` writes
 // for it: the default migration must give identical results (code, severity, path, range, message, order) or reject
 // the same way; `--native` agreement is reported per suite.
 
 import { readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import type { MigrateOptions } from "@fast-lint/loader"
-import type { LintOptions } from "fast-lint"
+import type { MigrateOptions } from "@aspec/lint-loader"
+import type { LintOptions } from "@aspec/lint-library"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import {
   agreement,
@@ -21,7 +21,7 @@ import {
   type Agreement,
 } from "./migrate-support.ts"
 
-const FIXTURES = join(import.meta.dirname, "../../fast-lint/test/fixtures")
+const FIXTURES = join(import.meta.dirname, "../../library/test/fixtures")
 const REDOCLY = join(import.meta.dirname, "fixtures/redocly-parity")
 const API = /^(?:openapi|swagger|asyncapi|arazzo)\s*:|^\s*\{?\s*"(?:openapi|swagger|asyncapi|arazzo)"\s*:/m
 
@@ -72,14 +72,14 @@ const check = async (id: string, item: Case, tally: Tally): Promise<string | und
 
 const suite = (name: string, cases: readonly (readonly [string, Case])[]): void => {
   const tally = newTally()
-  describe(`fast-lint migrate: ${name}`, () => {
+  describe(`aspec lint migrate: ${name}`, () => {
     for (const [id, item] of cases)
       it(id, async () => {
         expect(await check(id, item, tally)).toBeUndefined()
       })
     afterAll(() => {
       console.log(
-        `${name}: ${String(tally.identical.length + tally.rejected.length)}/${String(cases.length)} identical with the migrated fast-lint.yaml (${String(tally.rejected.length)} rejected alike)`,
+        `${name}: ${String(tally.identical.length + tally.rejected.length)}/${String(cases.length)} identical with the migrated aspec-lint.yaml (${String(tally.rejected.length)} rejected alike)`,
       )
       console.log(agreementLine(name, tally.agreements.length, tally.exact, total(tally.agreements)))
     })
@@ -205,8 +205,8 @@ suite("vacuum presets", vacuumCases())
 /** A path segment as vacuum's ignore files write it. */
 const segment = (part: string | number): string => (typeof part === "number" ? `[${String(part)}]` : `['${part}']`)
 
-describe("fast-lint migrate: vacuum ignore file", () => {
-  it("names the ignore file in fast-lint.yaml and suppresses what vacuum's --ignore-file does", async () => {
+describe("aspec lint migrate: vacuum ignore file", () => {
+  it("names the ignore file in aspec-lint.yaml and suppresses what vacuum's --ignore-file does", async () => {
     const { files, documents } = e2eDocuments()
     const dir = writeTree({ ...files, "vacuum.yaml": "extends: [[vacuum:oas, recommended]]\n" })
     try {

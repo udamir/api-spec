@@ -3,7 +3,7 @@
 // first tag out of order (Spectral's granularity, Redocly's location, `ignoreCase`); no-duplicated-tag-names every tag
 // list (`scope: all`), a duplicate within one list. Under the Redocly profile Redocly's tag-wide name set is kept.
 
-import { getProp, getString, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { getProp, getString, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { ownerOf, rootTags, tagName } from "./tag-lists.ts"
 import {
   API,

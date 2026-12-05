@@ -1,4 +1,4 @@
-// `@fast-lint/functions/asyncapi-parser`: the rule functions of @asyncapi/parser's own AsyncAPI rules (asyncapi/parser-js,
+// `@aspec/lint-functions/asyncapi-parser`: the rule functions of @asyncapi/parser's own AsyncAPI rules (asyncapi/parser-js,
 // Apache-2.0, Copyright 2016-2025 AsyncAPI Initiative) that `spectral:asyncapi` has no equivalent for, a separate entry
 // so that only a lint with one of these rules loads them.
 
@@ -17,7 +17,7 @@ export {
   asyncApiParserUnusedSecuritySchemes,
 }
 
-/** The functions by the name the parser-js rule definitions use (`@fast-lint/rulesets`). */
+/** The functions by the name the parser-js rule definitions use (`@aspec/lint-rulesets`). */
 export const asyncApiParserFunctions = Object.freeze({
   asyncApiParserCheckId,
   asyncApiParserMessageExamples,

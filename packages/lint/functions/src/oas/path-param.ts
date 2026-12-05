@@ -1,6 +1,6 @@
 // spectral-rulesets' `oasPathParam`: path templates and path parameters agree, paths are not equivalent.
 
-import type { FunctionResult, JsonPath, Segment } from "@fast-lint/core"
+import type { FunctionResult, JsonPath, Segment } from "@aspec/lint-core"
 import { checked, defineFunction } from "../define/define.ts"
 import { isObjectLoose, read } from "./operations.ts"
 

@@ -3,7 +3,7 @@
 // under both profiles (chapter 15: `behaviour: redocly`); the native profile does not lint OpenAPI 3.0 `x-webhooks`
 // (Redocly's vendor facet, D-64). Redocly 2.87.0 `rules/common/operation-4xx-response.ts` (MIT, see NOTICE).
 
-import { getProp, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { getProp, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { implementation, isRedocly, keysOf, option, stringsOption } from "./support.ts"
 import type { NativeRuleRequest, RuleBody } from "./types.ts"
 import { nearest, underPaths, underWebhooks } from "./walk.ts"

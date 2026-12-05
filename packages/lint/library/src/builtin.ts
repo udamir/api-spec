@@ -1,24 +1,24 @@
-// The built-in rulesets of `@fast-lint/rulesets`, imported on first use (design 02 §2.11), the default ruleset of a
+// The built-in rulesets of `@aspec/lint-rulesets`, imported on first use (design 02 §2.11), the default ruleset of a
 // document's format, and compiled rulesets seen as `LoadedRuleset`s. No Node API: the embedding entry uses it.
 
-import { FastLintError, getProp, type Ruleset } from "@fast-lint/core"
-import type { ProtoDocument } from "@fast-lint/adapters"
-import type { LoadedRuleset } from "@fast-lint/loader"
-import { detectFormats, familyOf } from "@fast-lint/model"
-import type * as Rulesets from "@fast-lint/rulesets"
-import type { CompatMode } from "@fast-lint/rulesets"
+import { FastLintError, getProp, presetName, type Ruleset } from "@aspec/lint-core"
+import type { ProtoDocument } from "@aspec/lint-adapters"
+import type { LoadedRuleset } from "@aspec/lint-loader"
+import { detectFormats, familyOf } from "@aspec/lint-model"
+import type * as Rulesets from "@aspec/lint-rulesets"
+import type { CompatMode } from "@aspec/lint-rulesets"
 import type { RuleInfo } from "./types.ts"
 
 let rulesets: Promise<typeof Rulesets> | undefined
 
-/** `@fast-lint/rulesets`, imported once. */
+/** `@aspec/lint-rulesets`, imported once. */
 export const rulesetsModule = (): Promise<typeof Rulesets> => {
-  rulesets ??= import("@fast-lint/rulesets")
+  rulesets ??= import("@aspec/lint-rulesets")
   return rulesets
 }
 
-/** True for a name of the built-in namespaces (`spectral:oas`, `fast-lint:protoapi`, …). */
-export const isBuiltinName = (name: string): boolean => /^(?:spectral|fast-lint):/.test(name)
+/** True for a name of the built-in namespaces (`spectral:oas`, `aspec:protoapi`, …). */
+export const isBuiltinName = (name: string): boolean => /^(?:spectral|aspec|fast-lint):/.test(name)
 
 /**
  * The built-in rulesets under a compat mode (D-66): `auto` and `spectral` the Spectral presets as they are, the others
@@ -29,10 +29,11 @@ export const builtinsFor = async (
 ): Promise<Readonly<Record<string, Rulesets.BuiltinRuleset>>> => (await rulesetsModule()).builtinRulesetsFor(compat)
 
 /**
- * A built-in ruleset by name under a compat mode (`fast-lint:recommended` and `fast-lint:all` compiled from the catalog
+ * A built-in ruleset by name under a compat mode (`aspec:recommended` and `aspec:all` compiled from the catalog
  * on first use); an unknown name rejects with `ruleset-not-found`.
  */
-export const builtinRuleset = async (name: string, compat?: CompatMode): Promise<Ruleset> => {
+export const builtinRuleset = async (written: string, compat?: CompatMode): Promise<Ruleset> => {
+  const name = presetName(written)
   const module = await rulesetsModule()
   if (module.isNativePresetName(name)) return module.loadNativePreset(name, compat)
   const builtinRulesets = await builtinsFor(compat)
@@ -42,21 +43,21 @@ export const builtinRuleset = async (name: string, compat?: CompatMode): Promise
 }
 
 /** The ruleset without configuration (D-42 as amended by the owner, 2026-12-04; roadmap C10). */
-export const DEFAULT_RULESET = "fast-lint:recommended"
+export const DEFAULT_RULESET = "aspec:recommended"
 
 /**
- * The built-in ruleset for a document without configuration: `fast-lint:recommended` for every JSON and YAML document
- * (OpenAPI, AsyncAPI, Arazzo 1.0 and 1.1, anything unrecognized), `fast-lint:protoapi` with buf's defaults for a
+ * The built-in ruleset for a document without configuration: `aspec:recommended` for every JSON and YAML document
+ * (OpenAPI, AsyncAPI, Arazzo 1.0 and 1.1, anything unrecognized), `aspec:protoapi` with buf's defaults for a
  * protobuf module given as a parsed document (D-38).
  */
 export const defaultRuleset = (data: unknown, compat?: CompatMode): Promise<Ruleset> =>
-  builtinRuleset(familyOf(detectFormats(data)) === "protoapi" ? "fast-lint:protoapi" : DEFAULT_RULESET, compat)
+  builtinRuleset(familyOf(detectFormats(data)) === "protoapi" ? "aspec:protoapi" : DEFAULT_RULESET, compat)
 
 /** The import paths of a module's own files (buf's targets, the buf functions' `files` option). */
 export const ownImportPaths = (document: ProtoDocument): string[] =>
   [...document.files].filter(([, file]) => document.isOwnSource(file)).map(([importPath]) => importPath)
 
-/** `fast-lint:protoapi` configured by the module's own `buf.yaml` (buf's defaults without one). */
+/** `aspec:protoapi` configured by the module's own `buf.yaml` (buf's defaults without one). */
 export const protoapiFor = async (document: ProtoDocument): Promise<Ruleset> =>
   (await rulesetsModule()).protoapiRulesetFor(document.lint, { files: ownImportPaths(document) })
 
@@ -86,7 +87,7 @@ const codesOf = (ruleset: Ruleset): string[] => ruleInfos(ruleset).map((info) =>
 
 /**
  * The compat notes of the default ruleset when a run used it (D-42): under any mode but `auto`, the rules of
- * `fast-lint:recommended` the mode could not change, when one of its rules is among `rules`.
+ * `aspec:recommended` the mode could not change, when one of its rules is among `rules`.
  */
 export const defaultRulesetNotes = async (compat: CompatMode, rules: readonly RuleInfo[]): Promise<string[]> => {
   if (compat === "auto") return []

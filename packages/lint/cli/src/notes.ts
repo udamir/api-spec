@@ -1,7 +1,7 @@
 // Notes about the configuration on stderr: compat notes (the rules a `--compat` mode could not change, C1) are
 // collected into one line per mode, as the loader does for rules without an implementation.
 
-import { defaultRulesetNotes, type CompatMode, type Linter } from "fast-lint"
+import { defaultRulesetNotes, type CompatMode, type Linter } from "@aspec/lint-library"
 import type { CliIO } from "./io.ts"
 
 const KEPT = /^"([^"]+)" has no (\w+) implementation and keeps its own profile$/

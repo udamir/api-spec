@@ -3,7 +3,7 @@
 // suppression in every source (`anySource`), its rule id alias-aware through vacuum's ids. vacuum's paths are its
 // result paths: `$`, `.name`, `['name']` (quotes escaped with a backslash) and `[0]`.
 
-import { isObject, type JsonPath } from "@fast-lint/core"
+import { isObject, type JsonPath } from "@aspec/lint-core"
 
 /** True for ignore file data in vacuum's format: rule ids mapped to lists (Redocly's maps files to objects). */
 export const isVacuumIgnore = (data: unknown): boolean =>

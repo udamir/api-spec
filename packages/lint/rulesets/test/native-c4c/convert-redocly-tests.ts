@@ -12,7 +12,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { runRedocly, tempFile, type Problem } from "./support.ts"
 
-const REDOCLY_SRC = resolve(import.meta.dirname, "../../../../../fast-linter-test-corpus/redocly-cli/packages/core/src")
+const REDOCLY_SRC = resolve(
+  import.meta.dirname,
+  "../../../../../../fast-linter-test-corpus/redocly-cli/packages/core/src",
+)
 const OUT = resolve(import.meta.dirname, "../fixtures/redocly-c4c")
 
 /** The test files of the C4c rules' Redocly ids. */

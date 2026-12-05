@@ -29,9 +29,10 @@ export interface HookConfig {
   readonly shims?: Readonly<Record<string, Shim>>
 }
 
-const PARENTS = [join(ROOT, "package.json"), join(ROOT, "node_modules/.pnpm/node_modules/fast-lint-fallback.js")].map(
-  (file) => createRequire(file),
-)
+const PARENTS = [
+  join(ROOT, "package.json"),
+  join(ROOT, "../../node_modules/.pnpm/node_modules/fast-lint-fallback.js"),
+].map((file) => createRequire(file))
 const CORPUS_URL = pathToFileURL(CORPUS).href
 const EXTENSIONS = [".ts", ".js", ".json", "/index.ts", "/index.js"]
 
@@ -44,7 +45,7 @@ interface Transformer {
  * imports used only as types, as ts-jest and tsup do for these sources.
  */
 const transformer = (): Transformer => {
-  const rolldown = createRequire(join(ROOT, "node_modules/.pnpm/node_modules/rolldown/package.json"))
+  const rolldown = createRequire(join(ROOT, "../../node_modules/.pnpm/node_modules/rolldown/package.json"))
   return rolldown("./dist/experimental-index.mjs") as Transformer
 }
 

@@ -3,8 +3,8 @@
 // for the subject type in each spec version the rule is configured for, the subjects, the `where` chain, and Redocly's
 // problems grouped by location with its message placeholders, at Redocly's locations (missing members kept, keys).
 
-import type { JsonPath, ModelNode, NativeReport, NativeRule, NativeRuleContext } from "@fast-lint/core"
-import { aas2, aas3, arazzo1, oas2, oas3_0, oas3_1, oas3_2 } from "@fast-lint/model"
+import type { JsonPath, ModelNode, NativeReport, NativeRule, NativeRuleContext } from "@aspec/lint-core"
+import { aas2, aas3, arazzo1, oas2, oas3_0, oas3_1, oas3_2 } from "@aspec/lint-model"
 import {
   applyAssertions,
   getAssertsToApply,

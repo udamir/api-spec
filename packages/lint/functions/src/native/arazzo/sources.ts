@@ -4,7 +4,7 @@
 // from the document the host loaded for its `url` (`NativeRuleContext.sourceDocument`); one it did not load cannot be
 // checked, as in Redocly.
 
-import { isPlainObject, type JsonPath } from "@fast-lint/core"
+import { isPlainObject, type JsonPath } from "@aspec/lint-core"
 import { notDefined, quote, quoteList } from "../messages.ts"
 import { arazzoRule, entriesOf, itemsOf, member, say, text, type Report, type Visit } from "./support.ts"
 

@@ -9,12 +9,12 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 export const ROOT = resolve(import.meta.dirname, "../..")
-export const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../fast-linter-test-corpus")
+export const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../../../fast-linter-test-corpus")
 export const SPECTRAL = join(CORPUS, "spectral")
 
 /** Requires a package the way the workspace root does, falling back to pnpm's hoisted store. */
 const fromRoot = createRequire(join(ROOT, "package.json"))
-const fromHoisted = createRequire(join(ROOT, "node_modules/.pnpm/node_modules/_.js"))
+const fromHoisted = createRequire(join(ROOT, "../../node_modules/.pnpm/node_modules/_.js"))
 
 export const resolvePackage = (specifier: string): string => {
   const name = specifier.replace(/\/$/, "")

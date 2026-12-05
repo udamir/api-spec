@@ -2,8 +2,8 @@
 // schema each validates against: natively every written example (references followed, `externalValue` skipped), for
 // the Redocly profile as Redocly's `no-invalid-media-type-examples` and `no-invalid-parameter-examples` take them.
 
-import { getProp, isPlainObject, toPointer, type JsonObject, type JsonPath, type ModelNode } from "@fast-lint/core"
-import type { Scope } from "@fast-lint/validator"
+import { getProp, isPlainObject, toPointer, type JsonObject, type JsonPath, type ModelNode } from "@aspec/lint-core"
+import type { Scope } from "@aspec/jv"
 import { resolveRef } from "../resolve.ts"
 import type { Site } from "../sites.ts"
 import type { ExampleItem } from "./checkers.ts"

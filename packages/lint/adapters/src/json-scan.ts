@@ -1,7 +1,7 @@
 // One structural scan of a text that `JSON.parse` accepted: node offsets in flat arrays, member keys, duplicate keys
 // and the `$ref` flag (design P5, P6; review R-41: duplicate keys need the full scan, so it is always done).
 
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "@aspec/lint-core"
 
 /** Node kinds of the scan. */
 export const NODE = { SCALAR: 0, OBJECT: 1, ARRAY: 2 } as const

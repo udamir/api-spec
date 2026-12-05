@@ -1,4 +1,4 @@
-import type { Ruleset } from "@fast-lint/core"
+import type { Ruleset } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import type { LoaderIO } from "../io.ts"
 import { loadRuleset } from "../load.ts"
@@ -10,7 +10,7 @@ const memory = (files: Readonly<Record<string, string>>): Partial<LoaderIO> => (
 })
 
 const load = (config: string, options: Parameters<typeof loadRuleset>[1] = {}) =>
-  loadRuleset("/p/fast-lint.yaml", { io: memory({ "/p/fast-lint.yaml": config }), ...options })
+  loadRuleset("/p/aspec-lint.yaml", { io: memory({ "/p/aspec-lint.yaml": config }), ...options })
 
 const enabled = (ruleset: Ruleset): Set<string | undefined> =>
   new Set(
@@ -19,10 +19,10 @@ const enabled = (ruleset: Ruleset): Set<string | undefined> =>
       .map((rule) => rule.canonical),
   )
 
-describe("fast-lint.yaml extending the native presets", () => {
-  it("extends fast-lint:recommended and changes its rules by canonical id", async () => {
+describe("aspec-lint.yaml extending the native presets", () => {
+  it("extends aspec:recommended and changes its rules by canonical id", async () => {
     const loaded = await load(
-      "extends: fast-lint:recommended\nrules:\n  operation-summary: off\n  tags-alphabetical: error\n",
+      "extends: aspec:recommended\nrules:\n  operation-summary: off\n  tags-alphabetical: error\n",
     )
     const rules = loaded.ruleset.rules
     expect(enabled(loaded.ruleset).size).toBe(105)
@@ -31,9 +31,10 @@ describe("fast-lint.yaml extending the native presets", () => {
     expect(rules["operation-tags"]).toMatchObject({ enabled: true, severity: 1, canonical: "operation-tags" })
   })
 
-  it("takes Spectral's extends modes and fast-lint:all", async () => {
-    expect(enabled((await load("extends: [[fast-lint:recommended, all]]\n")).ruleset).size).toBe(138)
-    expect(enabled((await load("extends: [[fast-lint:recommended, off]]\n")).ruleset).size).toBe(0)
+  it("takes Spectral's extends modes and aspec:all", async () => {
+    expect(enabled((await load("extends: [[aspec:recommended, all]]\n")).ruleset).size).toBe(138)
+    expect(enabled((await load("extends: [[aspec:recommended, off]]\n")).ruleset).size).toBe(0)
+    expect(enabled((await load("extends: aspec:all\n")).ruleset).size).toBe(138)
     expect(enabled((await load("extends: fast-lint:all\n")).ruleset).size).toBe(138)
   })
 
@@ -44,8 +45,8 @@ describe("fast-lint.yaml extending the native presets", () => {
       parserOptions: { duplicateKeys: 0, incompatibleValues: 0 },
       locationOverrides: [],
     }
-    const loaded = await load("extends: fast-lint:recommended\n", { builtins: { "fast-lint:recommended": given } })
+    const loaded = await load("extends: aspec:recommended\n", { builtins: { "aspec:recommended": given } })
     expect(Object.keys(loaded.ruleset.rules)).toEqual([])
-    await expect(load("extends: fast-lint:nothing\n")).rejects.toThrow("Invalid fast-lint configuration")
+    await expect(load("extends: fast-lint:nothing\n")).rejects.toThrow("Invalid aspec lint configuration")
   })
 })

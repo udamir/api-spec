@@ -1,8 +1,8 @@
 // Ignore files on the command line: notes about entries that could not be read, `--report-unused-suppressions`, and
 // `--generate-ignore-file` (Redocly CLI 2.87.0's: every result written to the ignore file, nothing reported, exit 0).
 
-import { itemAt } from "@fast-lint/core"
-import type { Linter, LintedResults } from "fast-lint"
+import { itemAt } from "@aspec/lint-core"
+import type { Linter, LintedResults } from "@aspec/lint-library"
 import { CliError } from "./failure.ts"
 import type { LintSettings } from "./command.ts"
 import type { CliIO } from "./io.ts"

@@ -5,7 +5,7 @@
 
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import type { LintStats } from "@fast-lint/engine"
+import type { LintStats } from "@aspec/lint-engine"
 import { describe, expect, it } from "vite-plus/test"
 import { builtinFor, classify, CORPUS, corpusDocuments, engineRun, resultKey, spectralRun } from "./corpus.ts"
 

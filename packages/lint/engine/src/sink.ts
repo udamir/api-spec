@@ -12,7 +12,7 @@ import {
   type Segment,
   type Suggestion,
   type Severity,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 
 /** The tree a raw path belongs to: the compat trees, or a model crawled over the raw or the resolved tree. */
 export type Tree = "resolved" | "unresolved" | "model-raw" | "model-resolved"

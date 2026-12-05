@@ -4,7 +4,7 @@
 // Reference Object). Redocly 2.87.0 `rules/common/{no-unresolved-refs,spec-ref-siblings,spec-strict-refs}.ts`,
 // `rules/oas3/spec-ref-siblings.ts` (MIT, see NOTICE).
 
-import { getPath, getProp, getString, type JsonPath, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { getPath, getProp, getString, type JsonPath, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { notAllowed, quote, unresolved } from "../messages.ts"
 import { implementation, isRedocly, keysOf, oasVersion, rawNode, refTarget, resolveRef, worded } from "./support.ts"
 import type { NativeRuleRequest, RuleBody } from "./types.ts"

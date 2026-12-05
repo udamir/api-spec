@@ -2,7 +2,7 @@
 // ruleset, else the discovered files), described per catalog rule: the winning setting, how it won, and every file's
 // setting. Undefined when no configuration file applies (the built-in rulesets, or a `buf.yaml`).
 
-import { describeConfiguration, type ConfigReport } from "@fast-lint/loader"
+import { describeConfiguration, type ConfigReport } from "@aspec/lint-loader"
 import { discoverChoice, loadChoice } from "./select.ts"
 import type { LintOptions } from "./types.ts"
 

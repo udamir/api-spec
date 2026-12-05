@@ -1,7 +1,7 @@
 /* oxlint-disable unicorn/no-thenable -- Spectral rule definitions have a `then` member */
 import { createRequire } from "node:module"
-import type { LocationOverride, Ruleset } from "@fast-lint/core"
-import { coreFunctions } from "@fast-lint/functions"
+import type { LocationOverride, Ruleset } from "@aspec/lint-core"
+import { coreFunctions } from "@aspec/lint-functions"
 import { describe, expect, it } from "vite-plus/test"
 import { compileRuleset } from "./compile.ts"
 import { globMatch } from "./overrides.ts"

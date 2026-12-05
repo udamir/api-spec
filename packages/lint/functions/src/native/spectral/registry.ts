@@ -1,4 +1,4 @@
-// The native ports of the Spectral and parser-js rules `fast-lint:recommended` and `fast-lint:all` ran on Spectral's
+// The native ports of the Spectral and parser-js rules `aspec:recommended` and `aspec:all` ran on Spectral's
 // resolved tree (performance step S3), by canonical catalog id: they read the bundle and follow references where the
 // resolved tree has them replaced, so the native presets no longer build the resolved tree for these rules. The
 // Spectral presets (`spectral:*`, `--compat spectral`) keep Spectral's implementations.

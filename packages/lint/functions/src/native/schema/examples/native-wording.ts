@@ -2,7 +2,7 @@
 // `oasExample` wording, which fixes the set and the paths of the results) after a fixed prefix that names what does
 // not match, normalized to one line and one sentence without a trailing period.
 
-import type { JsonPath } from "@fast-lint/core"
+import type { JsonPath } from "@aspec/lint-core"
 import { quote } from "../../messages.ts"
 
 /** The validator's message for a value that is not there (a Spectral template the engine would render). */

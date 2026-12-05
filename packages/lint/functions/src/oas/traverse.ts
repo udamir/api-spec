@@ -1,7 +1,7 @@
 // json-schema-traverse 1.0.0 and the schema rewrites of spectral-rulesets' oasExample (`cleanSchema`,
 // `relaxRequired`) and oasSchema (OpenAPI 2.0 `x-nullable`), applied to JSON copies of schemas.
 
-import { escapePointerToken, isObject } from "@fast-lint/core"
+import { escapePointerToken, isObject } from "@aspec/lint-core"
 
 const KEYWORDS = [
   "additionalItems",

@@ -1,8 +1,8 @@
 // Public types of the `fast-lint` library. Types only.
 
-import type { JsonPath, LintResult, Location, ParsedDocument, Ruleset, SuppressionDirective } from "@fast-lint/core"
-import type { LoadedRuleset, LoadOptions } from "@fast-lint/loader"
-import type { CompatMode } from "@fast-lint/rulesets"
+import type { JsonPath, LintResult, Location, ParsedDocument, Ruleset, SuppressionDirective } from "@aspec/lint-core"
+import type { LoadedRuleset, LoadOptions } from "@aspec/lint-loader"
+import type { CompatMode } from "@aspec/lint-rulesets"
 
 /** A lint result: Spectral's `IRuleResult` plus the JSON Pointer of `path` in the result's `source`. */
 export interface Result extends LintResult {
@@ -12,14 +12,14 @@ export interface Result extends LintResult {
 
 /**
  * A ruleset: a ruleset file (Spectral YAML, JSON, JavaScript or TypeScript, or a `buf.yaml`), a built-in name
- * (`spectral:oas`, `spectral:asyncapi`, `fast-lint:protoapi`), a compiled `Ruleset` or a `LoadedRuleset`.
+ * (`spectral:oas`, `spectral:asyncapi`, `aspec:protoapi`), a compiled `Ruleset` or a `LoadedRuleset`.
  */
 export type RulesetInput = string | Ruleset | LoadedRuleset
 
 /**
  * What `lint` reads: a path (JSON or YAML document, `.proto` file, `buf.yaml`, or a directory of `.proto` modules),
  * `.proto` files, directories and `buf.yaml` files grouped into their modules, text with an optional source name, or a
- * document parsed by `@fast-lint/adapters`.
+ * document parsed by `@aspec/lint-adapters`.
  */
 export type LintInput =
   | string
@@ -36,7 +36,7 @@ export interface LintOptions {
   /** Look for Spectral's default ruleset file (`.spectral.yaml`, …) in `cwd` when no ruleset is given (default true). */
   readonly discover?: boolean
   /**
-   * Use the built-in ruleset of the document's format (`spectral:oas`, `spectral:asyncapi`, `fast-lint:protoapi`)
+   * Use the built-in ruleset of the document's format (`spectral:oas`, `spectral:asyncapi`, `aspec:protoapi`)
    * when no ruleset is given or found (default true). False: such a document rejects with `ruleset-not-found`.
    */
   readonly defaults?: boolean
@@ -55,7 +55,7 @@ export interface LintOptions {
   readonly references?: "follow" | "ignore"
   /** An aborted run rejects with `FastLintError("aborted")`. */
   readonly signal?: AbortSignal
-  /** Options of `@fast-lint/loader` for ruleset files (remote rulesets, ignored rule properties, IO). */
+  /** Options of `@aspec/lint-loader` for ruleset files (remote rulesets, ignored rule properties, IO). */
   readonly loader?: LoadOptions
   /**
    * Result cache directory (the command line's cache directory): results of JSON and YAML documents read from files are
@@ -66,7 +66,7 @@ export interface LintOptions {
   /**
    * Worker processes of `lintFiles` (default 1: every document in this thread). `"auto"`: one per mebibyte of entry
    * documents to lint, at most half the available parallelism; fewer than two means this thread. Also the threads that
-   * may build one large protobuf module (several MiB, `@fast-lint/adapters` "Large modules"); `"auto"` there: every core,
+   * may build one large protobuf module (several MiB, `@aspec/lint-adapters` "Large modules"); `"auto"` there: every core,
    * at most 8.
    */
   readonly workers?: number | "auto"

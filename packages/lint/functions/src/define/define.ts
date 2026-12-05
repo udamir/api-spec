@@ -2,7 +2,7 @@
 // schema's errorMessage), options validated by `validator` on every call (valid option objects are remembered),
 // option errors thrown as Spectral throws them.
 
-import type { FunctionContext, FunctionOutput, JsonPath, RuleFunction } from "@fast-lint/core"
+import type { FunctionContext, FunctionOutput, JsonPath, RuleFunction } from "@aspec/lint-core"
 import { liteErrors } from "../schema-lite/errors.ts"
 import type { LiteSchema } from "../schema-lite/types.ts"
 import { compileValid } from "../schema-lite/valid.ts"

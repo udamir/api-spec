@@ -43,8 +43,8 @@ import { core, plainResult, rulesets, type Result } from "./spectral-rulesets-or
 
 const TESTS = join(SPECTRAL, "packages/rulesets/src/arazzo/functions/__tests__")
 const FUNCTIONS_SRC = join(SPECTRAL, "packages/rulesets/src/arazzo/functions")
-const FUNCTION_OUT = join(ROOT, "packages/functions/test/fixtures/spectral-arazzo")
-const RULE_OUT = join(ROOT, "packages/rulesets/test/fixtures/spectral-arazzo")
+const FUNCTION_OUT = join(ROOT, "functions/test/fixtures/spectral-arazzo")
+const RULE_OUT = join(ROOT, "rulesets/test/fixtures/spectral-arazzo")
 
 /** A value of Spectral's untyped CommonJS modules. */
 type Js = ReturnType<ReturnType<typeof createRequire>>

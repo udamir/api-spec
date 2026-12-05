@@ -7,9 +7,9 @@
 // only for an Arazzo entry linted by a ruleset that runs the rule.
 
 import { dirname, relative, resolve, sep } from "node:path"
-import { isPlainObject, type ParsedDocument, type Ruleset } from "@fast-lint/core"
-import { parseDocument } from "@fast-lint/adapters"
-import { bundle, type BundleOptions } from "@fast-lint/resolver"
+import { isPlainObject, type ParsedDocument, type Ruleset } from "@aspec/lint-core"
+import { parseDocument } from "@aspec/lint-adapters"
+import { bundle, type BundleOptions } from "@aspec/lint-resolver"
 
 const SCHEME = /^[a-z][a-z0-9+.-]+:/i
 

@@ -3,7 +3,7 @@
 // position, every typed node for `any`, the extensions of a typed object for `SpecExtension`; then Redocly's `where`
 // chain over the typed ancestors.
 
-import type { ModelNode } from "@fast-lint/core"
+import type { ModelNode } from "@aspec/lint-core"
 import { applyAssertions, type KeyPredicate } from "./apply.ts"
 import { kindsOf, positionOf, TYPE_TABLES, typeOfKind, type RedoclyVersion } from "./positions.ts"
 import type { AssertionDefinition, AssertToApply } from "./types.ts"

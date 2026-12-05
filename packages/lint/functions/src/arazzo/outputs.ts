@@ -1,7 +1,7 @@
 // spectral-rulesets' `arazzoWorkflowOutputNamesValidation` and `arazzoStepOutputNamesValidation`: output names must
 // match `^[a-zA-Z0-9.\-_]+$` and be unique, and output values must be valid runtime expressions.
 
-import { isObjectLike, type FunctionResult, type JsonPath, type RuleFunction } from "@fast-lint/core"
+import { isObjectLike, type FunctionResult, type JsonPath, type RuleFunction } from "@aspec/lint-core"
 import { checked, defineFunction } from "../define/define.ts"
 import type { LiteSchema } from "../schema-lite/types.ts"
 import { list, member, show } from "./js.ts"

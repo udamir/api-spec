@@ -1,7 +1,7 @@
 // The boolean form of the lite validator, for input and option checks on hot paths: a schema is compiled once into
 // predicates that give Ajv's verdict without building error objects.
 
-import { isObject, itemAt } from "@fast-lint/core"
+import { isObject, itemAt } from "@aspec/lint-core"
 import {
   codePoints,
   formatValid,

@@ -4,13 +4,13 @@
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import type { Rule } from "@fast-lint/core"
+import type { Rule } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { NATIVE_WORDING } from "../src/catalog/native-wording.ts"
-import { checkCatalog } from "../../../scripts/catalog/coverage.ts"
-import { DATA_DIR, serialize } from "../../../scripts/catalog/generate.ts"
-import { PRESETS_FILE, spectralPresetsData } from "../../../scripts/catalog/spectral-presets.ts"
-import { aas2, aas2_0, aas2_6, aas3, aas3_0, aas3_1, oas2, oas3, oas3_0, oas3_1, oas3_2 } from "@fast-lint/model"
+import { checkCatalog } from "../../scripts/catalog/coverage.ts"
+import { DATA_DIR, serialize } from "../../scripts/catalog/generate.ts"
+import { PRESETS_FILE, spectralPresetsData } from "../../scripts/catalog/spectral-presets.ts"
+import { aas2, aas2_0, aas2_6, aas3, aas3_0, aas3_1, oas2, oas3, oas3_0, oas3_1, oas3_2 } from "@aspec/lint-model"
 import {
   builtinRulesets,
   compileCatalog,
@@ -131,7 +131,7 @@ const clausesOf = (rule: Rule | undefined): Record<string, unknown> =>
 
 /**
  * The Spectral rules as `--compat native` gives them without native implementations: Spectral-only rules with
- * fast-lint's wording (their functions wrapped where the wording rewords the function's text).
+ * aspec lint's wording (their functions wrapped where the wording rewords the function's text).
  */
 const nativeWording = (
   rules: Readonly<Record<string, Rule>>,
@@ -158,14 +158,14 @@ const xWebhooks = (name: string) =>
   presetSettings(catalog, name).filter(({ cell }) => cell.facet?.startsWith("x-webhooks") === true)
 
 describe("presets over the catalog", () => {
-  it("fast-lint:recommended has the 105 rules of D-56", () => {
-    expect(rulesOn("fast-lint:recommended").size).toBe(105)
+  it("aspec:recommended has the 105 rules of D-56", () => {
+    expect(rulesOn("aspec:recommended").size).toBe(105)
   })
 
   it("selects Redocly's x-webhooks cells only through Redocly's presets (owner decision 2026-12-04)", () => {
     expect(xWebhooks("redocly:all").length).toBeGreaterThan(30)
     expect(xWebhooks("redocly:all").every(({ cell }) => cell.version === "oas3_0")).toBe(true)
-    for (const name of ["fast-lint:all", "fast-lint:recommended", "spectral:oas", "vacuum:all"])
+    for (const name of ["aspec:all", "aspec:recommended", "spectral:oas", "vacuum:all"])
       expect(xWebhooks(name)).toEqual([])
   })
 })

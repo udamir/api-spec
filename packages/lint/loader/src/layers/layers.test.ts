@@ -1,8 +1,8 @@
 // Layers of configuration files merged and compiled (design 14 §14.5, D-55): vendor files found together, the
 // implementation of each cell by the layer that won it, custom rules, notes, overrides per document, `config print`.
 
-import type { Rule } from "@fast-lint/core"
-import { loadCatalog, type Catalog, type ImplementationProvider } from "@fast-lint/rulesets"
+import type { Rule } from "@aspec/lint-core"
+import { loadCatalog, type Catalog, type ImplementationProvider } from "@aspec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import type { LoaderIO } from "../io.ts"
 import { describeConfiguration, loadRuleset, loadVendorFiles } from "../load.ts"
@@ -174,7 +174,7 @@ describe("compileMerged", () => {
       settings: [{ layer: "/x/one.yaml", setting: {} as MergedCell["winner"] }],
     }))
     expect(conflictNote(many)).toBe(
-      "6 rules are set differently by one.yaml (a, b, c, d, e and 1 more): see `fast-lint config print`",
+      "6 rules are set differently by one.yaml (a, b, c, d, e and 1 more): see `aspec lint config print`",
     )
     expect(conflictNote([])).toBeUndefined()
     const empty = compileMerged({ catalog, views: [], ordered: true, builtins: {}, implementations: [] })
@@ -205,15 +205,15 @@ describe("describeConfiguration", () => {
     expect(spectral.layers).toEqual([{ file: "/p/.spectral.yaml", dialect: "spectral" }])
     expect(spectral.rules.find((rule) => rule.rule === "info-contact")?.winner.severity).toBe("off")
     const native = await describeConfiguration(
-      await loadRuleset("/q/fast-lint.yaml", {
+      await loadRuleset("/q/aspec-lint.yaml", {
         io: memory({
-          "/q/fast-lint.yaml": "rules:\n  r:\n    on: Operation\n    then: { property: description, defined: true }\n",
+          "/q/aspec-lint.yaml": "rules:\n  r:\n    on: Operation\n    then: { property: description, defined: true }\n",
         }),
       }),
       { catalog },
     )
     expect(native).toMatchObject({
-      layers: [{ file: "/q/fast-lint.yaml", dialect: "native" }],
+      layers: [{ file: "/q/aspec-lint.yaml", dialect: "native" }],
       custom: [{ name: "r" }],
     })
     const compiled = await describeConfiguration(

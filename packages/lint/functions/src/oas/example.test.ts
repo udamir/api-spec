@@ -3,7 +3,7 @@
 // Spectral's copies (unresolved rule, no formats, a schema that is not a document node).
 
 import { createRequire } from "node:module"
-import { getPath, isObject, type JsonPath, type Segment } from "@fast-lint/core"
+import { getPath, isObject, type JsonPath, type Segment } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { compare, spectralContext, toContext, type CaseContext } from "../../test/oracle.ts"
 import { oasExample } from "./example.ts"

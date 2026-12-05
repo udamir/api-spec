@@ -1,7 +1,7 @@
 // Plain objects that remember the key order of Spectral's ordered-object proxies (`@stoplight/ordered-object-literal`)
 // where it differs from `Object.keys`: array-index keys stay in source order, and a repeated key moves to the end.
 
-import { hasOwn, setOwn } from "@fast-lint/core"
+import { hasOwn, setOwn } from "@aspec/lint-core"
 
 /** True for a key that `Object.keys` lists before the string keys (an array index). */
 export const isIndexKey = (key: string): boolean => {

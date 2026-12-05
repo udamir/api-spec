@@ -7,7 +7,7 @@
 // copies in an overlay, nothing else is copied); the native checker, which also validates schemas against the
 // meta-schema, gets the same changes on a copy of the bundle (`redoclyCopy`).
 
-import { isPlainObject, type JsonPath, type ModelNode } from "@fast-lint/core"
+import { isPlainObject, type JsonPath, type ModelNode } from "@aspec/lint-core"
 import { pointerToPath } from "../../../pointer.ts"
 import { isRef } from "../resolve.ts"
 import { deepClone } from "./deep-clone.ts"

@@ -11,10 +11,10 @@ import { join, resolve } from "node:path"
 
 const require = createRequire(import.meta.url)
 const ROOT = resolve(import.meta.dirname, "../..")
-const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../fast-linter-test-corpus")
+const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../../../fast-linter-test-corpus")
 const SUITE = join(CORPUS, "json-schema-test-suite")
 const TESTS = join(SUITE, "validation/tests")
-const OUT = join(ROOT, "packages/validator/test/fixtures/json-schema-test-suite")
+const OUT = join(ROOT, "../jv/test/fixtures/json-schema-test-suite")
 
 const DIALECTS: readonly (readonly [string, number])[] = [
   ["draft4", 4],

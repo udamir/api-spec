@@ -8,7 +8,7 @@
 // materializes a path only when it is read (a report, an ignored node, a scalar's identity), and it keeps each type's
 // member order in a table built once per type: no array, closure or result object per node besides the visit.
 
-import { isPlainObject, itemAt, toPointer, type JsonPath } from "@fast-lint/core"
+import { isPlainObject, itemAt, toPointer, type JsonPath } from "@aspec/lint-core"
 import { resolveTreeRef, type Hop } from "./document-schema-refs.ts"
 import {
   isNamedType,

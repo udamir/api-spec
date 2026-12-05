@@ -1,7 +1,7 @@
 // Parser for Spectral's JSONPath dialect: nimma 0.2.3's PEG grammar (strict mode), and a lenient mode for the
 // expressions nimma hands to jsonpath-plus (filters with any characters, member names with any characters).
 
-import type { Segment } from "@fast-lint/core"
+import type { Segment } from "@aspec/lint-core"
 import { regExpEnd } from "./scan.ts"
 
 /** A node of the grammar, before lowering. `deep` is set by `..` and by nimma's `.[` (which means `..[`). */

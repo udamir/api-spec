@@ -1,8 +1,8 @@
 // spectral-rulesets' Arazzo functions on workflow and step identities: unique `workflowId`s, unique `stepId`s within
 // a workflow, and `dependsOn` entries that name local workflows or Arazzo source descriptions.
 
-import { itemAt, type FunctionResult, type JsonPath, type RuleFunction } from "@fast-lint/core"
-import { isPlainObject } from "@fast-lint/core"
+import { itemAt, type FunctionResult, type JsonPath, type RuleFunction } from "@aspec/lint-core"
+import { isPlainObject } from "@aspec/lint-core"
 import { checked, defineFunction } from "../define/define.ts"
 import { has, list, member, optional, show } from "./js.ts"
 import { arazzoRuntimeExpressionValidation } from "./runtime-expression.ts"

@@ -15,9 +15,9 @@ import { pathToFileURL } from "node:url"
 import { runRedocly, type Problem } from "./redocly-cli.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
-const CHECKOUT = process.argv[2] ?? resolve(ROOT, "../fast-linter-test-corpus/redocly-cli")
+const CHECKOUT = process.argv[2] ?? resolve(ROOT, "../../../fast-linter-test-corpus/redocly-cli")
 const RULES_DIR = join(CHECKOUT, "packages/core/src/rules")
-const OUT = join(ROOT, "packages/rulesets/test/fixtures/native-arazzo/redocly-rule-tests.json")
+const OUT = join(ROOT, "rulesets/test/fixtures/native-arazzo/redocly-rule-tests.json")
 
 const TEST_FILES = readdirSync(join(RULES_DIR, "arazzo/__tests__"))
   .filter((name) => name.endsWith(".test.ts"))

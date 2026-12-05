@@ -1,13 +1,13 @@
-// The native configuration front end (design 04 §4.2, §4.4): `fast-lint.yaml` with declarative rules, the rule files,
+// The native configuration front end (design 04 §4.2, §4.4): `aspec-lint.yaml` with declarative rules, the rule files,
 // built-in rulesets and Spectral rulesets it extends, severity settings, API scoping, top-level `formats` and
-// `parserOptions`, compiled to the IR of `@fast-lint/core`. A configuration that names catalog rules its IR does not
+// `parserOptions`, compiled to the IR of `@aspec/lint-core`. A configuration that names catalog rules its IR does not
 // have, or imports vendor files (`import:`), is merged with them as layers (design 14 §14.5, `./layered.ts`, loaded on
 // first use). Loaded through `import()` by `loadRuleset`, so Spectral rulesets never load it.
 
 import { dirname, resolve } from "node:path"
-import type { ParserOptions, Rule, Ruleset } from "@fast-lint/core"
-import { errorMessage, toSeverity } from "@fast-lint/core"
-import type { Catalog, CompatMode, ImplementationProvider } from "@fast-lint/rulesets"
+import type { ParserOptions, Rule, Ruleset } from "@aspec/lint-core"
+import { errorMessage, toSeverity } from "@aspec/lint-core"
+import type { Catalog, CompatMode, ImplementationProvider } from "@aspec/lint-rulesets"
 import type { LoadedRuleset } from "../definition/compile.ts"
 import type { CatalogSetting } from "../layers/ir.ts"
 import type { RulesetValidationError } from "../errors.ts"
@@ -36,7 +36,7 @@ export interface NativeLoadOptions {
 }
 
 const throwIfAny = (errors: readonly RulesetValidationError[], file: string): void => {
-  if (errors.length > 0) throw new AggregateError(errors, `Invalid fast-lint configuration ${file}`)
+  if (errors.length > 0) throw new AggregateError(errors, `Invalid aspec lint configuration ${file}`)
 }
 
 /** What a layer needs of the configuration for one document. */
@@ -179,7 +179,7 @@ const isSoleImport = (data: Readonly<Record<string, unknown>>): boolean => {
   )
 }
 
-/** Loads a `fast-lint.yaml` (or `.json`) configuration. */
+/** Loads a `aspec-lint.yaml` (or `.json`) configuration. */
 export const loadNativeConfig = async (file: string, options: NativeLoadOptions): Promise<LoadedRuleset> => {
   const collected = await collect(file, options.io)
   if (isSoleImport(collected.root.data)) return (await import("./sole-import.ts")).loadSoleImport(collected, options)

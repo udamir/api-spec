@@ -13,7 +13,7 @@ import {
   type JsonPath,
   type NativeRule,
   type NativeRuleContext,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 import { member, rootPlace, type Place } from "./resolved.ts"
 

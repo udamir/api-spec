@@ -3,7 +3,7 @@
 // operation the specification defines (paths, callbacks, 3.1+ webhooks); the other two common to every vendor. Under
 // the Redocly profile both halves are Redocly's `operation-tag-defined` (`missing`: no tags, `undeclared`).
 
-import { getProp, isObject, type NativeRule } from "@fast-lint/core"
+import { getProp, isObject, type NativeRule } from "@aspec/lint-core"
 import { objectRule, withNullOperations, xWebhookOperationObjects, type ObjectCheck } from "./operations.ts"
 import { implementation, isRedocly, OPENAPI, REDOCLY_DOCS, resolveOptions } from "./support.ts"
 import type { NativeRuleRequest } from "./types.ts"

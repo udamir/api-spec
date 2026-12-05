@@ -12,7 +12,7 @@ describe("builtinRulesetsFor", () => {
     expect(builtinRulesetsFor("vacuum")).toBe(promise)
     const rulesets = await promise
     expect(Object.keys(rulesets)).toEqual(Object.keys(builtinRulesets))
-    expect(rulesets["fast-lint:protoapi"]).toBe(protoapiRuleset)
+    expect(rulesets["aspec:protoapi"]).toBe(protoapiRuleset)
     const asyncapi = rulesets["spectral:asyncapi"]
     expect(rulesets["spectral:asyncapi"]).toBe(asyncapi)
     // vacuum's JSON Schema mode rules cover no API cells: AsyncAPI 2 keeps Spectral's id

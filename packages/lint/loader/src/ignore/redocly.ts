@@ -4,7 +4,7 @@
 // A problem is ignored when the pointer of its first location equals an entry's exactly.
 
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path"
-import { escapePointerToken, isObject, type JsonPath } from "@fast-lint/core"
+import { escapePointerToken, isObject, type JsonPath } from "@aspec/lint-core"
 import { yamlScalar } from "./scalar.ts"
 import type { LintedDocument } from "./types.ts"
 

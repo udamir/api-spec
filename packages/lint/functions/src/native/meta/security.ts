@@ -4,7 +4,7 @@
 // scopes). Redocly's profile: `security-defined` (its `scheme` and `server` facets) and `security-scopes-defined`
 // (every requirement list, servers included).
 
-import { getProp, isObject, type ModelNode, type NativeRule, type NativeRuleContext } from "@fast-lint/core"
+import { getProp, isObject, type ModelNode, type NativeRule, type NativeRuleContext } from "@aspec/lint-core"
 import { below, xWebhookSecurity, type Problem } from "./operations.ts"
 import { ASYNC3_HOLDERS, checkSchemeList, SCOPES_REFERENCE, type Async3Checks } from "./security-async3.ts"
 import { declaredScopes, isServerSecurity, isUndefinedScheme, schemeNamed } from "./security-schemes.ts"

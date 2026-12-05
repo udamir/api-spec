@@ -11,7 +11,7 @@ import {
   type ModelNode,
   type NativeRule,
   type NativeRuleContext,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import { nativeRule, noOptions, type NativeRuleImplementation, PLAIN } from "../schema/implementation.ts"
 import { resolveRef } from "../schema/resolve.ts"
 import { dataOf, specVersionOf } from "../schema/sites.ts"

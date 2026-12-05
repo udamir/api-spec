@@ -12,7 +12,7 @@ beforeAll(() => {
   const files: Record<string, string> = {
     "both/.spectral.yaml": "extends: spectral:oas\nrules:\n  info-contact: off\n",
     "both/redocly.yaml": "rules:\n  info-contact: error\n  tag-description: error\n",
-    "native/fast-lint.yaml": "rules:\n  protoapi-service-suffix: off\n  FIELD_LOWER_SNAKE_CASE: warn\n",
+    "native/aspec-lint.yaml": "rules:\n  protoapi-service-suffix: off\n  FIELD_LOWER_SNAKE_CASE: warn\n",
     "native/proto/buf.yaml": "version: v1\nlint:\n  use: [DEFAULT]\n",
     "native/proto/a/v1/a.proto":
       'syntax = "proto3";\npackage a.v1;\nmessage M { string badName = 1; }\nservice S { rpc Get(M) returns (M); }\n',
@@ -50,7 +50,7 @@ describe("configurations on protobuf modules", () => {
     expect(codes.map(([code]) => code)).not.toContain("protoapi-service-suffix")
     const given = await lint(
       { proto: [join(base, "native/proto/a/v1/a.proto")] },
-      { cwd: base, ruleset: join(base, "native/fast-lint.yaml") },
+      { cwd: base, ruleset: join(base, "native/aspec-lint.yaml") },
     )
     expect(given.map((result) => result.code)).not.toContain("protoapi-service-suffix")
     const spectral = await lint({ proto: [join(base, "spectral/proto/a/v1/a.proto")] }, { cwd: join(base, "spectral") })

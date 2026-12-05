@@ -7,12 +7,12 @@
 import { randomUUID } from "node:crypto"
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import { join } from "node:path"
-import { getProp, isString } from "@fast-lint/core"
+import { getProp, isString } from "@aspec/lint-core"
 import { sha256 } from "./fingerprint.ts"
 import { VERSION } from "./version.ts"
 import { runBody, toRun, type Run } from "./wire.ts"
 
-const SCHEMA = "fast-lint-results/1"
+const SCHEMA = "aspec-lint-results/1"
 
 /** What, besides the documents, the results of a slot depend on. */
 export interface CacheKeys {

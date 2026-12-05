@@ -3,7 +3,7 @@
 // an action list item without a truthy `type` and `name` too; workflow and component inputs are JSON Schema 2020-12;
 // 1.1 Selector Objects are output values, parameter values and replacement values of that shape.
 
-import { getProp, isPlainObject } from "@fast-lint/core"
+import { getProp, isPlainObject } from "@aspec/lint-core"
 import { listOf, mapOf, rule, variant, type KindRule, type RuleSpec } from "./rules.ts"
 import { leafRules, schemaRules } from "./tree-schema.ts"
 

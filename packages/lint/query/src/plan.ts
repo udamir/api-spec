@@ -1,6 +1,6 @@
 // QueryPlan: compiles many JSONPath expressions once and matches all of them in one walk per document.
 
-import { hasOwn, isObjectLike, type Segment } from "@fast-lint/core"
+import { hasOwn, isObjectLike, type Segment } from "@aspec/lint-core"
 import { type Accept, Automaton, type State } from "./automaton.ts"
 import { compileJsonPath } from "./expression.ts"
 import { CONTAINERS } from "./filter-compile.ts"

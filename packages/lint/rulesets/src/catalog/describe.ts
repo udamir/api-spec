@@ -2,7 +2,7 @@
 // metadata, its origins (every vendor alias with its versions, facets and match class) and the presets that enable it
 // with their severities per format version; and the rules a written id names (a canonical id or any vendor's id).
 
-import { FastLintError, type SeverityOrOff } from "@fast-lint/core"
+import { FastLintError, type SeverityOrOff } from "@aspec/lint-core"
 import { aliasTable } from "./aliases.ts"
 import { VENDORS } from "./parse.ts"
 import { PRESET_NAMES, presetSettings } from "./presets.ts"
@@ -52,7 +52,7 @@ export interface RuleDescription {
   readonly versions: readonly Version[]
   readonly facets: readonly string[]
   readonly vendorFacets: readonly VendorFacet[]
-  /** The native behaviour, default severity and `fast-lint:recommended` membership (chapter 15); null for protobuf. */
+  /** The native behaviour, default severity and `aspec:recommended` membership (chapter 15); null for protobuf. */
   readonly native: NativeChoice | null
   /** The options as the catalog describes them (prose). */
   readonly options: string | null
@@ -110,7 +110,7 @@ const presetIndex = (catalog: Catalog): PresetIndex => {
   return index
 }
 
-/** A catalog rule described; `more` are presets outside the catalog that enable it (`fast-lint:protoapi`). */
+/** A catalog rule described; `more` are presets outside the catalog that enable it (`aspec:protoapi`). */
 export const describeRule = (
   catalog: Catalog,
   rule: CatalogRule,

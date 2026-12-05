@@ -249,17 +249,17 @@ export interface NativeRuleContext {
   nodes(kind: string): readonly ModelNode[]
   /**
    * The data the model was built on: the bundle (`needs: "raw"`) or the resolved tree (`needs: "resolved"`).
-   * `document.data` is the entry as written (design 13 F5). Set by `@fast-lint/engine`.
+   * `document.data` is the entry as written (design 13 F5). Set by `@aspec/lint-engine`.
    */
   readonly root?: unknown
   /**
    * The `$ref` as written at a node (or path) of the model: the reference text before bundling and where it is
-   * written; undefined where no `$ref` is written (design 13 F4). Set by `@fast-lint/engine`.
+   * written; undefined where no `$ref` is written (design 13 F4). Set by `@aspec/lint-engine`.
    */
   writtenRef?(at: ModelNode | JsonPath): WrittenReference | undefined
-  /** The reference node a node was reached through (Redocly's `rawLocation`, F6). Set by `@fast-lint/engine`. */
+  /** The reference node a node was reached through (Redocly's `rawLocation`, F6). Set by `@aspec/lint-engine`. */
   referencedFrom?(node: ModelNode): ModelNode | undefined
-  /** Every reference of the bundle that cannot be resolved, one per site (F7). Set by `@fast-lint/engine`. */
+  /** Every reference of the bundle that cannot be resolved, one per site (F7). Set by `@aspec/lint-engine`. */
   unresolvedReferences?(): readonly UnresolvedReference[]
   /**
    * The parsed document a URL names, relative to the entry (an Arazzo source description's `url`), when the host has

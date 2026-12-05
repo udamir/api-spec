@@ -2,7 +2,7 @@
 // setting in `fast-lint.yaml` would beat those per-document settings (design 14 §14.5 precedence), so `--native`
 // leaves such rules to the vendor file. A JavaScript ruleset with overrides cannot be read here: all its rules count.
 
-import { isPlainObject } from "@fast-lint/core"
+import { isPlainObject } from "@aspec/lint-core"
 import type { LoaderIO } from "../io.ts"
 import { readData } from "./data.ts"
 import type { MigrationSource } from "./types.ts"

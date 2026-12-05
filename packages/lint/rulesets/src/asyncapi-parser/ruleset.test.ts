@@ -1,7 +1,7 @@
 // parser-js's rules as catalog implementations: the compiled table, the function stand-ins and which requests the
 // provider serves (the rule scenarios are in test/parser-js.test.ts).
 
-import { messageStyleProblems } from "@fast-lint/functions/native"
+import { messageStyleProblems } from "@aspec/lint-functions/native"
 import { describe, expect, it } from "vite-plus/test"
 import { resolveRuleId } from "../catalog/aliases.ts"
 import { targetSetting } from "../catalog/cells.ts"

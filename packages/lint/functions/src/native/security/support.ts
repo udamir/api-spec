@@ -14,7 +14,7 @@ import {
   type NativeReport,
   type NativeRule,
   type NativeRuleContext,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import { documentNode, nativeRule, OPENAPI, resolveOptions, versionOf, type OptionCheck } from "../meta/support.ts"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 

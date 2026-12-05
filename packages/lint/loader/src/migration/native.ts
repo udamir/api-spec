@@ -1,12 +1,12 @@
-// `fast-lint migrate --native`: each catalog rule the vendor configuration enables (its merged `config print` report)
-// is set by its canonical id in `fast-lint.yaml`, where a native implementation covers every format version it is
+// `aspec lint migrate --native`: each catalog rule the vendor configuration enables (its merged `config print` report)
+// is set by its canonical id in `aspec-lint.yaml`, where a native implementation covers every format version it is
 // enabled for, at one severity, with options the native rule accepts. The vendor's behaviour is kept as options (its
 // chapter 15 pins and the options it wrote, those that differ from the native defaults); what still changes is listed.
 // Every other rule stays with the vendor file the configuration keeps importing.
 
-import { isPlainObject, type SpectralRule } from "@fast-lint/core"
-import type { CatalogRule, ImplementationProvider, ImplementationRequest, Setting, Version } from "@fast-lint/rulesets"
-import type { NativeRuleImplementation } from "@fast-lint/functions/native"
+import { isPlainObject, type SpectralRule } from "@aspec/lint-core"
+import type { CatalogRule, ImplementationProvider, ImplementationRequest, Setting, Version } from "@aspec/lint-rulesets"
+import type { NativeRuleImplementation } from "@aspec/lint-functions/native"
 import type { ReportRule, ReportSetting } from "../layers/report.ts"
 import { differencesOf } from "./differences.ts"
 import type { MigrationDialect, RuleMigration } from "./types.ts"
@@ -49,7 +49,7 @@ const nativeSetting = (rule: CatalogRule, options: Readonly<Record<string, unkno
   profile: "native",
   displayId: rule.id,
   strength: "explicit",
-  origin: { vendor: "fast-lint", layer: "fast-lint migrate", alias: null },
+  origin: { vendor: "aspec", layer: "aspec lint migrate", alias: null },
 })
 
 /** The versions the native implementations cover for the request; a thrown error (invalid options) is its message. */

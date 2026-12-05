@@ -1,7 +1,7 @@
 // Value helpers of Redocly's schema rules (`rules/utils.ts` of Redocly CLI 2.87.0, MIT): JSON types of values and
 // the template-literal rendering of a value in a message.
 
-import { isPlainObject } from "@fast-lint/core"
+import { isPlainObject } from "@aspec/lint-core"
 
 /** Redocly's `oasTypeOf`: `array`, `null`, `integer` for integral numbers, else `typeof`. */
 export const oasTypeOf = (value: unknown): string => {

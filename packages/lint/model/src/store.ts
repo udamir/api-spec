@@ -1,7 +1,7 @@
 // What a model keeps: nodes in crawl order, the index by kind, the memo of visited (value, kind, state), the
 // reference collector, and caches of resolved pointers and positional rules.
 
-import { fromPointer, getPath, getProp, hasOwn, isObjectLike, toPointer, type JsonPath } from "@fast-lint/core"
+import { fromPointer, getPath, getProp, hasOwn, isObjectLike, toPointer, type JsonPath } from "@aspec/lint-core"
 import type { Node } from "./node.ts"
 import { type NodeHost } from "./node.ts"
 import { ReferenceCollector } from "./references.ts"

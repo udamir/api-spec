@@ -1,6 +1,6 @@
 // Spectral's `stylish` (the CLI default) and `pretty` formats.
 
-import { printDotPath, type LintResult } from "@fast-lint/core"
+import { printDotPath, type LintResult } from "@aspec/lint-core"
 
 import { paint, type StyleName } from "./ansi.ts"
 import { groupBySource, highestSeverity, SEVERITY_COLORS, SEVERITY_NAMES, summary } from "./group.ts"

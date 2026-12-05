@@ -17,7 +17,7 @@ const problems = [
 if (stale.length === 0) console.log("rule documentation OK")
 console.log(`catalog: ${report.rules} rules; aliases ${JSON.stringify(report.aliases)}`)
 console.log(
-  `ids fast-lint.yaml must write canonically (ambiguous across vendors): ${report.ambiguous.join(", ") || "none"}`,
+  `ids aspec-lint.yaml must write canonically (ambiguous across vendors): ${report.ambiguous.join(", ") || "none"}`,
 )
 if (!report.freshness) console.log("design repository not found: freshness of the data not checked")
 if (problems.length > 0) {

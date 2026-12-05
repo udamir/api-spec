@@ -13,9 +13,9 @@ import type {
   Ruleset,
   SpectralRule,
   ThenClause,
-} from "@fast-lint/core"
-import { getPath, range } from "@fast-lint/core"
-import { bundle, type Bundle } from "@fast-lint/resolver"
+} from "@aspec/lint-core"
+import { getPath, range } from "@aspec/lint-core"
+import { bundle, type Bundle } from "@aspec/lint-resolver"
 
 export interface MemoryOptions {
   readonly diagnostics?: readonly LintResult[]

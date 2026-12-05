@@ -6,7 +6,7 @@
 // function, options) and, for every format set a document can be detected with, the `given` expressions the engine
 // applies against `Rule#getGivenForFormats`; and the ruleset's formats, aliases and documentation URL.
 
-import type { SpectralRule } from "@fast-lint/core"
+import type { SpectralRule } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import {
   arazzoRuleset,

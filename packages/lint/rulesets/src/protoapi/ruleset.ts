@@ -1,10 +1,10 @@
-// fast-lint:protoapi: buf lint's rules (buf v1.75.0) over ProtoAPI documents, one rule per buf rule ID with the
-// functions of @fast-lint/functions (`src/proto`). Rules are named `protoapi-<id in kebab case>` and carry the buf ID as
+// aspec:protoapi: buf lint's rules (buf v1.75.0) over ProtoAPI documents, one rule per buf rule ID with the
+// functions of @aspec/lint-functions (`src/proto`). Rules are named `protoapi-<id in kebab case>` and carry the buf ID as
 // an alias (comment ignores and `ignore_only` name it), the categories of the config version, and buf's defaults.
 
-import type { Rule, SpectralRule } from "@fast-lint/core"
-import { BUF_LINT_RULES, type BufRuleSpec } from "@fast-lint/functions"
-import { protoapi } from "@fast-lint/model"
+import type { Rule, SpectralRule } from "@aspec/lint-core"
+import { BUF_LINT_RULES, type BufRuleSpec } from "@aspec/lint-functions"
+import { protoapi } from "@aspec/lint-model"
 import type { BuiltinRuleset } from "../types.ts"
 import { bufOptions, type BufLintConfig, DEFAULT_BUF_CONFIG, ignoreOnlyByRule, selectedRules } from "./config.ts"
 import { ignoring } from "./ignore.ts"
@@ -14,7 +14,7 @@ export const protoapiRuleName = (id: string): string => `protoapi-${id.toLowerCa
 
 const DOCUMENTATION = "https://buf.build/docs/lint/rules/"
 
-/** The export name of a buf rule's function in @fast-lint/functions: `FIELD_LOWER_SNAKE_CASE` → `bufFieldLowerSnakeCase`. */
+/** The export name of a buf rule's function in @aspec/lint-functions: `FIELD_LOWER_SNAKE_CASE` → `bufFieldLowerSnakeCase`. */
 export const bufFunctionName = (id: string): string =>
   `buf${id
     .toLowerCase()
@@ -67,7 +67,7 @@ export interface ProtoapiOptions {
 }
 
 /**
- * `fast-lint:protoapi` configured by a module's `buf.yaml` lint section (adapters' `BufLintConfig`): every implemented
+ * `aspec:protoapi` configured by a module's `buf.yaml` lint section (adapters' `BufLintConfig`): every implemented
  * buf rule, enabled when `use` minus `except` selects it (buf's defaults for the version when `use` is absent, v1
  * without a config), with the config's options; `ignore` and `ignore_only` drop results in the listed files and
  * directories. `allow_comment_ignores` is applied by the adapters, which read the comment directives. Throws
@@ -89,7 +89,7 @@ export const protoapiRulesetFor = (
     if (spec.function !== null) rules[protoapiRuleName(spec.id)] = protoapiRule(spec, spec.function, selection)
   }
   return {
-    name: "fast-lint:protoapi",
+    name: "aspec:protoapi",
     documentationUrl: DOCUMENTATION,
     aliases: {},
     rules,

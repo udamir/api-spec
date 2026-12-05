@@ -1,4 +1,4 @@
-import type { ModelNode } from "@fast-lint/core"
+import type { ModelNode } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { async2, async3, oas3, redocly, run } from "../../../test/native-meta-support.ts"
 import { operationSecurityDefined } from "./security.ts"

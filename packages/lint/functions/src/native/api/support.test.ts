@@ -1,5 +1,5 @@
-import type { NativeRuleContext } from "@fast-lint/core"
-import { buildModel, detectFormats } from "@fast-lint/model"
+import type { NativeRuleContext } from "@aspec/lint-core"
+import { buildModel, detectFormats } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { openapi } from "../../../test/native-api-support.ts"
 import { inlinedPlace, oasVersion, placePath, refPlace, resolveRef } from "./support.ts"

@@ -1,8 +1,8 @@
 // Entries of a host view: the operations of a document (the default entries of a summary) and the definitions an
 // operation references (what a single-operation view shows besides the operation).
 
-import { fromPointer, getPath, getProp, isObjectLike, toPointer } from "@fast-lint/core"
-import { buildModel } from "@fast-lint/model"
+import { fromPointer, getPath, getProp, isObjectLike, toPointer } from "@aspec/lint-core"
+import { buildModel } from "@aspec/lint-model"
 import type { EntryMap, OperationEntry } from "./types.ts"
 
 const stringOf = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined)

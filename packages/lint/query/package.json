@@ -1,12 +1,10 @@
 {
-  "name": "@fast-lint/query",
+  "name": "@aspec/lint-query",
   "version": "0.1.0",
+  "private": true,
   "description": "One-pass JSONPath automaton with Spectral semantics",
   "license": "MIT",
   "type": "module",
-  "files": [
-    "dist"
-  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -15,11 +13,8 @@
     },
     "./package.json": "./package.json"
   },
-  "scripts": {
-    "build": "vp pack"
-  },
   "dependencies": {
-    "@fast-lint/core": "workspace:*"
+    "@aspec/lint-core": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

@@ -333,7 +333,7 @@ describe("Redocly's wording under its profile", () => {
   })
 })
 
-describe("fast-lint's wording of the keyword rules", () => {
+describe("aspec lint's wording of the keyword rules", () => {
   it("nullable-type-sibling and no-mixed-number-range-constraints", () => {
     expect(run(nullableTypeSibling, oas30({ A: { nullable: true } }))).toEqual([
       '/components/schemas/A/nullable Schema has "nullable" but no "type"',

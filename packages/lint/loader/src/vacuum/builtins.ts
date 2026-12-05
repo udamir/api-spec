@@ -3,7 +3,7 @@
 // vacuum's order of checks, except the OWASP rules, which are added; `spectral:*` names mean vacuum's own rules. A
 // faithful copy (owner decision 2026-12-04): `extends: vacuum:owasp` without a mode adds nothing, as in vacuum.
 
-import { aliasTable, type Catalog } from "@fast-lint/rulesets"
+import { aliasTable, type Catalog } from "@aspec/lint-rulesets"
 
 /** vacuum's severities. */
 export type VacuumSeverity = "error" | "warn" | "info" | "hint"

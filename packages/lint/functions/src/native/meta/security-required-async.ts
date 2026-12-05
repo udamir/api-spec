@@ -2,7 +2,7 @@
 // is secured by its own or a trait's non-empty `security`, or by every server it runs on (its channel's servers, else
 // all of the document's servers) having one.
 
-import { getProp, isObject, type JsonPath, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { getProp, isObject, type JsonPath, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { followLocal, type SpecVersion } from "./support.ts"
 
 const hasSecurity = (node: unknown): boolean => {

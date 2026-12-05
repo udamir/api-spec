@@ -1,8 +1,8 @@
 // A merged configuration as a `LoadedRuleset`: the layers' views for a document merged and compiled once per
 // combination of view keys (a document's `apis`, Spectral overrides and native overrides select views).
 
-import type { Ruleset } from "@fast-lint/core"
-import type { Catalog, CompatMode, ImplementationProvider } from "@fast-lint/rulesets"
+import type { Ruleset } from "@aspec/lint-core"
+import type { Catalog, CompatMode, ImplementationProvider } from "@aspec/lint-rulesets"
 import type { LoadedRuleset } from "../definition/compile.ts"
 import { compileMerged, type MergedCompilation } from "./compile.ts"
 import type { Layer, MergedCell } from "./types.ts"

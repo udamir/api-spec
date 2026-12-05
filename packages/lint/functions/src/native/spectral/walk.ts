@@ -3,7 +3,7 @@
 // dropped, as the dereference ignores them), each target walked once. Every object is listed with the bundle path it
 // is written at, so a report there maps to the origin a resolved path through it maps to. Collected once per bundle.
 
-import { getProp, isObjectLike, isPlainObject, itemAt, type JsonPath, type Segment } from "@fast-lint/core"
+import { getProp, isObjectLike, isPlainObject, itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
 import { resolve, type Place } from "./resolved.ts"
 
 /** An object (or array) of the resolved tree and the bundle path it is written at. */

@@ -1,8 +1,8 @@
 // A small catalog for the unit tests of `src/catalog/`: one rule of each shape (shared, composite, Spectral-only,
 // Redocly-only, vendor-only facet, candidate, pack, protobuf), and Spectral IR rules for the Spectral provider.
 
-import type { Format, Ruleset, SpectralRule } from "@fast-lint/core"
-import { aas2, oas2, oas3 } from "@fast-lint/model"
+import type { Format, Ruleset, SpectralRule } from "@aspec/lint-core"
+import { aas2, oas2, oas3 } from "@aspec/lint-model"
 import { catalogOf, parseCatalogPart } from "../src/catalog/parse.ts"
 import type { Catalog } from "../src/catalog/types.ts"
 

@@ -13,8 +13,8 @@ import {
   type NativePlace,
   type NativeReport,
   type NativeRuleContext,
-} from "@fast-lint/core"
-import { buildModel, detectFormats, type Model } from "@fast-lint/model"
+} from "@aspec/lint-core"
+import { buildModel, detectFormats, type Model } from "@aspec/lint-model"
 import type { RuleBody } from "./types.ts"
 
 const shims = new WeakMap<object, Model | null>()

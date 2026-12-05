@@ -6,7 +6,7 @@ import { realpathSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 
 export const REDOCLY =
-  process.env["REDOCLY_BIN"] ?? resolve(import.meta.dirname, "../../../fast-lint-bench/node_modules/.bin/redocly")
+  process.env["REDOCLY_BIN"] ?? resolve(import.meta.dirname, "../../../../../fast-lint-bench/node_modules/.bin/redocly")
 
 export interface Problem {
   readonly ruleId: string

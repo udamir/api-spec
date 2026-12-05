@@ -1,4 +1,4 @@
-import type { NativeReport, NativeRuleContext } from "@fast-lint/core"
+import type { NativeReport, NativeRuleContext } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { openapi } from "../../../test/native-api-support.ts"
 import { withXWebhooks, xWebhooksModel } from "./x-webhooks.ts"

@@ -3,7 +3,7 @@
 // OpenAPI and AsyncAPI kinds to the Arazzo kinds of the model. Their checks are unchanged; Redocly's `x-webhooks` vendor
 // facet is OpenAPI's and has no Arazzo counterpart.
 
-import type { NativeRule } from "@fast-lint/core"
+import type { NativeRule } from "@aspec/lint-core"
 import { noUnsafeMarkdown } from "../meta/markdown.ts"
 import { duplicatedEntryInEnum, typedEnum } from "../schema/enum.ts"
 import type { NativeRuleImplementation } from "../schema/implementation.ts"

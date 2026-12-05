@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import { createLinter } from "../packages/fast-lint/src/index.ts"
+import { createLinter } from "../library/src/index.ts"
 
 export const CORPUS =
   process.env["FAST_LINT_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache"
@@ -16,7 +16,7 @@ export const E2E =
   process.env["REDOCLY_E2E"] ??
   "/Users/damiryusipov/devProjects/jsProjects/github/fast-linter-test-corpus/redocly-cli/tests/e2e/lint"
 export const REDOCLY =
-  process.env["REDOCLY_BIN"] ?? resolve(import.meta.dirname, "../../fast-lint-bench/node_modules/.bin/redocly")
+  process.env["REDOCLY_BIN"] ?? resolve(import.meta.dirname, "../../../../fast-lint-bench/node_modules/.bin/redocly")
 
 /** Redocly's presets. */
 export const PRESETS = ["minimal", "recommended", "recommended-strict", "all", "spec"] as const

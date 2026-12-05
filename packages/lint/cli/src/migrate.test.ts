@@ -1,4 +1,4 @@
-// `fast-lint migrate` and `fast-lint lint --ignore-file` in process over a recording `CliIO`.
+// `aspec lint migrate` and `fast-lint lint --ignore-file` in process over a recording `CliIO`.
 
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { readFile, writeFile } from "node:fs/promises"
@@ -69,8 +69,8 @@ paths:
           description: ok
 `
 
-describe("fast-lint migrate", () => {
-  it("prints fast-lint.yaml on stdout and what it did on stderr", async () => {
+describe("aspec lint migrate", () => {
+  it("prints aspec-lint.yaml on stdout and what it did on stderr", async () => {
     const cwd = tree({ ".spectral.yaml": SPECTRAL })
     const { status, out, err } = await execute(["migrate"], cwd)
     expect(status).toBe(0)
@@ -95,11 +95,11 @@ describe("fast-lint migrate", () => {
     expect(out).toContain("rules:\n  operation-success-response: warn\n")
     expect(err).toContain("Native rules (")
     expect(err).toContain(
-      "  info-contact (warn) ← info-contact; message in fast-lint's wording; also checks async2, async3\n",
+      "  info-contact (warn) ← info-contact; message in aspec lint's wording; also checks async2, async3\n",
     )
-    expect(err).toMatch(/Compared on 1 documents: \d+ results with the vendor configuration, \d+ with fast-lint\.yaml/)
+    expect(err).toMatch(/Compared on 1 documents: \d+ results with the vendor configuration, \d+ with aspec-lint\.yaml/)
     expect(err).toContain("  - oas3-api-servers: 1 differ or only with the vendor configuration\n")
-    expect(err).toContain("  + no-empty-servers: 1 differ or only with fast-lint.yaml\n")
+    expect(err).toContain("  + no-empty-servers: 1 differ or only with aspec-lint.yaml\n")
   })
 
   it("--native names the reason a rule stays with the vendor and the custom functions", async () => {
@@ -116,17 +116,17 @@ describe("fast-lint migrate", () => {
     expect(spectral.err).toContain("  r (rules.yaml): custom functions mine\n")
   })
 
-  it("--write writes fast-lint.yaml (--force replaces one) and reports on stdout", async () => {
+  it("--write writes aspec-lint.yaml (--force replaces one) and reports on stdout", async () => {
     const cwd = tree({ "redocly.yaml": "extends: [minimal]\n", "api.yaml": API })
     const written = await execute(["migrate", "--write", "api.yaml"], cwd)
     expect(written.status).toBe(0)
-    expect(readFileSync(join(cwd, "fast-lint.yaml"), "utf8")).toContain("import:\n  - redocly.yaml\n")
-    expect(written.out).toMatch(/^Wrote fast-lint\.yaml\nMigrated redocly\.yaml \(Redocly\)/)
+    expect(readFileSync(join(cwd, "aspec-lint.yaml"), "utf8")).toContain("import:\n  - redocly.yaml\n")
+    expect(written.out).toMatch(/^Wrote aspec-lint\.yaml\nMigrated redocly\.yaml \(Redocly\)/)
     expect(written.out).toMatch(
-      /Compared on 1 documents: (\d+) results with the vendor configuration, \1 with fast-lint\.yaml; \1 identical, 0 more/,
+      /Compared on 1 documents: (\d+) results with the vendor configuration, \1 with aspec-lint\.yaml; \1 identical, 0 more/,
     )
     const again = await execute(["migrate", "--write"], cwd)
-    expect(again).toMatchObject({ status: 2, err: "fast-lint.yaml exists: use --force to replace it\n" })
+    expect(again).toMatchObject({ status: 2, err: "aspec-lint.yaml exists: use --force to replace it\n" })
     expect((await execute(["migrate", "--write", "--force"], cwd)).status).toBe(0)
   })
 

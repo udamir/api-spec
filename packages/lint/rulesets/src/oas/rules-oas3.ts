@@ -2,7 +2,7 @@
 // spectral:oas rules for OpenAPI 3.x.
 // From @stoplight/spectral-rulesets 1.23.1 (Apache-2.0, Copyright 2018 Stoplight, Inc.); see the package README.
 
-import { oas3, oas3_1, oas3_2 } from "@fast-lint/model"
+import { oas3, oas3_1, oas3_2 } from "@aspec/lint-model"
 import type { RuleDefinitions } from "../types.ts"
 
 export const OAS3_RULES: RuleDefinitions = {

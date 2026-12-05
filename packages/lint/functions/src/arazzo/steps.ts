@@ -2,7 +2,7 @@
 // `operationPath` and `workflowId` naming one of them), `arazzoStepRequestBodyValidation` (content type, runtime
 // expressions in the payload and replacements) and `arazzoStepSuccessCriteriaValidation` (every criterion valid).
 
-import type { FunctionResult, JsonPath, RuleFunction } from "@fast-lint/core"
+import type { FunctionResult, JsonPath, RuleFunction } from "@aspec/lint-core"
 import { arazzoCriterionValidation } from "./criterion.ts"
 import { list, member, show, text, truthy } from "./js.ts"
 import { arazzoRuntimeExpressionValidation } from "./runtime-expression.ts"

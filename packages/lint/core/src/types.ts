@@ -72,7 +72,7 @@ export interface RelatedLocation {
 
 /**
  * A document format: a predicate on the document data with a display name. This is Spectral's `Format` shape, so
- * formats exported by `@fast-lint/compat` can be passed wherever Spectral expects one.
+ * formats exported by `@aspec/lint-compat` can be passed wherever Spectral expects one.
  */
 export type Format = ((document: unknown, source?: string | null) => boolean) & { readonly displayName: string }
 

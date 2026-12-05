@@ -1,7 +1,7 @@
 // Bundling and resolving the 747-file Stripe split (H2: 0.6 s for resolution in the prototype; Spectral more than
 // 25 minutes). Parsing is done before the measurement: it belongs to the adapters.
 
-import type { ParsedDocument } from "@fast-lint/core"
+import type { ParsedDocument } from "@aspec/lint-core"
 import { parse } from "@stoplight/yaml"
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"

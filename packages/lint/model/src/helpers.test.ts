@@ -1,4 +1,4 @@
-import type { ModelNode } from "@fast-lint/core"
+import type { ModelNode } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { at, fixture } from "../test/load.ts"
 import { inputFields, operationsOf, outputFields, typeOf } from "./helpers.ts"

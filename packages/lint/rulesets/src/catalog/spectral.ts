@@ -3,7 +3,7 @@
 // planned (Spectral-only rules, design 14 §14.3: "for Spectral-only rules the Spectral implementation in 1.0"), and
 // the native variants that are Spectral's check (`document-schema`'s official JSON Schemas, owner decision 2026-12-04).
 
-import type { Ruleset } from "@fast-lint/core"
+import type { Ruleset } from "@aspec/lint-core"
 import { nativeWorded } from "./native-wording.ts"
 import type { CatalogAlias, ImplementationProvider, ImplementationRequest, ImplementedRule } from "./types.ts"
 

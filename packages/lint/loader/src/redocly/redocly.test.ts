@@ -1,7 +1,7 @@
 // The `redocly.yaml` front end. The `resolveConfig` and `mergeExtends` cases are Redocly CLI 2.87.0's
 // (`packages/core/src/config/__tests__/config-resolvers.test.ts`, `utils.test.ts`, MIT) with their fixtures inline.
 
-import { loadCatalog, type Catalog } from "@fast-lint/rulesets"
+import { loadCatalog, type Catalog } from "@aspec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import { defaultIO, type LoaderIO } from "../io.ts"
 import { mergeExtends, names, rulesFor, sectionsOf, type Governance } from "./governance.ts"
@@ -280,7 +280,7 @@ rules:
   info-contact: loud
 `
     expect(await errorsOf(read(config))).toEqual([
-      'preprocessor "a" changes the document before linting, which fast-lint does not do: remove it or set it to off',
+      'preprocessor "a" changes the document before linting, which aspec lint does not do: remove it or set it to off',
       "Invalid config nope: there is no such built-in config.",
       "Invalid config test-plugin/none: plugin test-plugin doesn't export config with name none.",
       "Invalid config other/all: plugin other is not included.",
@@ -290,7 +290,7 @@ rules:
     const rules =
       "rules:\n  test-plugin/openid-connect-url-well-known: error\n  info-contact: loud\nplugins: [plugin.js]\n"
     expect(await errorsOf(read(rules))).toEqual([
-      "test-plugin/openid-connect-url-well-known: plugin rules need Redocly's visitor API, which fast-lint does not run",
+      "test-plugin/openid-connect-url-well-known: plugin rules need Redocly's visitor API, which aspec lint does not run",
       'info-contact: invalid severity "loud" (error, warn or off)',
     ])
     expect(await errorsOf(read("plugins: [nope.js]\n"))).toEqual([

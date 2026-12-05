@@ -10,7 +10,7 @@ import {
   type ModelNode,
   type NativeRule,
   type NativeRuleContext,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import {
   API,
   implementation,

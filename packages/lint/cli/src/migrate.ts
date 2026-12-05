@@ -1,5 +1,5 @@
-// `fast-lint migrate [documents..] [--from …] [--ruleset <file>] [--ignore-file <file>] [--native] [--write]`
-// (STATUS stage M): the vendor configuration of the working directory to a `fast-lint.yaml`, printed (or written with
+// `aspec lint migrate [documents..] [--from …] [--ruleset <file>] [--ignore-file <file>] [--native] [--write]`
+// (STATUS stage M): the vendor configuration of the working directory to a `aspec-lint.yaml`, printed (or written with
 // `--write`), with what changed on stderr; with documents, both configurations lint them and the results are compared.
 
 import { access } from "node:fs/promises"
@@ -10,7 +10,7 @@ import type {
   MigrationResult,
   NativeRuleMigration,
   VendorRuleMigration,
-} from "@fast-lint/loader"
+} from "@aspec/lint-loader"
 import { invalidChoices, list, parseArgs } from "./args.ts"
 import { CliError, fail } from "./failure.ts"
 import type { CliIO } from "./io.ts"
@@ -66,7 +66,7 @@ const nativeLine = (rule: NativeRuleMigration): string =>
 const nativeReport = (result: MigrationResult, cwd: string): string[] => {
   const native = result.rules.filter((rule): rule is NativeRuleMigration => rule.native)
   const vendor = result.rules.filter((rule): rule is VendorRuleMigration => !rule.native)
-  const lines = [`Native rules (${String(native.length)}), set in fast-lint.yaml:`, ...native.map(nativeLine)]
+  const lines = [`Native rules (${String(native.length)}), set in aspec-lint.yaml:`, ...native.map(nativeLine)]
   if (vendor.length > 0)
     lines.push(
       `Rules kept with the vendor's semantics through the import (${String(vendor.length)}):`,
@@ -124,7 +124,7 @@ const output = async (result: MigrationResult, command: MigrateCommand, io: CliI
 /** Runs `migrate`. */
 export const migrateCommand = async (command: MigrateCommand, io: CliIO): Promise<number> => {
   try {
-    const { migrateConfiguration } = await import("@fast-lint/loader")
+    const { migrateConfiguration } = await import("@aspec/lint-loader")
     const result = await migrateConfiguration(optionsOf(command, io.cwd))
     if (command.write) {
       if (!command.force && (await exists(result.file)))

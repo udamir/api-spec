@@ -1,6 +1,6 @@
 // Spectral's `html` format: its lodash templates rendered directly.
 
-import type { LintResult } from "@fast-lint/core"
+import type { LintResult } from "@aspec/lint-core"
 
 import {
   groupBySource,
@@ -52,12 +52,12 @@ const groupRows = ({ source, results }: SourceGroup, index: number): string => {
 }
 
 /**
- * Spectral's `html`: a page with a summary and a foldable table per source, titled "fast-lint Report" ("Spectral
+ * Spectral's `html`: a page with a summary and a foldable table per source, titled "aspec Report" ("Spectral
  * Report" with `spectralCompat`). Spectral also prints ` - Generated on <date>` after the summary; fast-lint leaves
  * the date out so that the output is deterministic.
  */
 export const html = (results: readonly LintResult[], options: FormatOptions): string => {
-  const title = options.spectralCompat === true ? "Spectral Report" : "fast-lint Report"
+  const title = options.spectralCompat === true ? "Spectral Report" : "aspec Report"
   const color = results.length === 0 ? "success" : SEVERITY_NAMES[highestSeverity(results)]
   const groups = groupBySource(results)
   return (

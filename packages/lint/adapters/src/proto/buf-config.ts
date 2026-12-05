@@ -1,8 +1,8 @@
 // `buf.yaml` (v1beta1, v1, v2) and `buf.work.yaml` as plain data: module directories, roots, excludes and the lint
 // section, with ignore paths made relative to the module (v2 writes them relative to the workspace).
 
-import { getArray, getObject, getProp, getString, isObject } from "@fast-lint/core"
-import type { JsonObject } from "@fast-lint/core"
+import { getArray, getObject, getProp, getString, isObject } from "@aspec/lint-core"
+import type { JsonObject } from "@aspec/lint-core"
 import { parseYaml } from "../yaml.ts"
 
 export type BufConfigVersion = "v1beta1" | "v1" | "v2"

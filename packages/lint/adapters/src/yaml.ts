@@ -1,8 +1,8 @@
 // YAML documents as Spectral's `Yaml` parser (`@stoplight/spectral-parsers` → `@stoplight/yaml` `parseWithPointers`
 // with `mergeKeys` and duplicate keys reported) produces them. JSON text takes a fast path with identical results.
 
-import { getPath } from "@fast-lint/core"
-import type { JsonPath, Location } from "@fast-lint/core"
+import { getPath } from "@aspec/lint-core"
+import type { JsonPath, Location } from "@aspec/lint-core"
 import { load } from "@stoplight/yaml-ast-parser"
 import { toParserResult } from "./diagnostics.ts"
 import type { RawDiagnostic } from "./diagnostics.ts"

@@ -1,8 +1,8 @@
 // The values oasExample validates (`getMediaValidationItems`, `getSchemaValidationItems`) and its request/response
 // relaxation (`isMediaRequest`, `isMediaResponse`).
 
-import type { JsonPath, Segment } from "@fast-lint/core"
-import type { Scope } from "@fast-lint/validator"
+import type { JsonPath, Segment } from "@aspec/lint-core"
+import type { Scope } from "@aspec/jv"
 import { isObjectLoose, read } from "./operations.ts"
 
 export interface ExampleOptions {

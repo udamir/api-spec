@@ -3,7 +3,7 @@
 // crashes Spectral. The input gets one `document-too-deep` error instead (the engine reports the same code when a
 // later stage stops at the stack limit).
 
-import { EMPTY_RANGE } from "@fast-lint/core"
+import { EMPTY_RANGE } from "@aspec/lint-core"
 import { inputPath } from "./input.ts"
 import type { Run } from "./result-cache.ts"
 import type { LintInput, LintOptions, Result } from "./types.ts"

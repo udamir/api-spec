@@ -1,4 +1,4 @@
-import type { JsonPath, ParsedDocument } from "@fast-lint/core"
+import type { JsonPath, ParsedDocument } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { memoryDocument, memoryFiles } from "../test/memory.ts"
 import { bundle } from "./bundle.ts"

@@ -2,7 +2,7 @@
 // the offending value in the ruleset definition, plus the ruleset file and range when the ruleset was read from a
 // YAML or JSON file.
 
-import type { JsonPath, Range } from "@fast-lint/core"
+import type { JsonPath, Range } from "@aspec/lint-core"
 
 export type RulesetValidationErrorCode =
   | "generic-validation-error"

@@ -4,7 +4,7 @@
 import { readdir, readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { join } from "node:path"
-import { FastLintError } from "@fast-lint/core"
+import { FastLintError } from "@aspec/lint-core"
 
 /** Imports a JavaScript or TypeScript module and returns its default export (`module.exports` for CommonJS). */
 export type ModuleImporter = (file: string) => Promise<unknown>
@@ -33,10 +33,10 @@ const resolvePackage = (specifier: string, directory: string): string | undefine
 }
 
 /**
- * The default importer: `@fast-lint/compat`'s, loaded on first use (only rulesets with JavaScript need it), which
+ * The default importer: `@aspec/lint-compat`'s, loaded on first use (only rulesets with JavaScript need it), which
  * maps `@stoplight/spectral-*` imports to its facades.
  */
-export const compatImporter: ModuleImporter = async (file) => (await import("@fast-lint/compat")).importModule(file)
+export const compatImporter: ModuleImporter = async (file) => (await import("@aspec/lint-compat")).importModule(file)
 
 const fetchText = async (url: string): Promise<{ text: string; contentType: string | null }> => {
   const response = await fetch(url)

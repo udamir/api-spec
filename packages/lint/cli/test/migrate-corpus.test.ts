@@ -1,11 +1,11 @@
-// `fast-lint migrate` parity on the third-party rulesets and vacuum's own rulesets (FAST_LINT_FULL=1 with the corpus,
+// `aspec lint migrate` parity on the third-party rulesets and vacuum's own rulesets (FAST_LINT_FULL=1 with the corpus,
 // FAST_LINT_TEST_CORPUS; about a minute, IBM's most of it): each ruleset (OWASP, APIs You Won't Hate, Baloise, IBM, Azure with every rule on; vacuum's example
 // rulesets) lints the documents of its converted test cases with the original configuration and with the migrated
-// `fast-lint.yaml`; the default migration must give identical results, `--native` agreement is reported.
+// `aspec-lint.yaml`; the default migration must give identical results, `--native` agreement is reported.
 
 import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
-import type { LoadOptions } from "@fast-lint/loader"
+import type { LoadOptions } from "@aspec/lint-loader"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { CORPUS, installCorpusHooks } from "../../loader/test/support/corpus-hooks.ts"
 import { documentText, FIXTURES, loadBases, loadSuite } from "../../loader/test/support/fixtures.ts"
@@ -135,7 +135,7 @@ const compare = async (id: string, { dir, config, documents, loader, warm }: Run
   return difference
 }
 
-describe.skipIf(!available)("fast-lint migrate: third-party and vacuum rulesets", () => {
+describe.skipIf(!available)("aspec lint migrate: third-party and vacuum rulesets", () => {
   installCorpusHooks()
   for (const [id, config] of Object.entries(CONFIGS))
     it(id, async () => {

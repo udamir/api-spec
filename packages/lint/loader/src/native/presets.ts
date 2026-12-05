@@ -1,9 +1,9 @@
-// `fast-lint:recommended` and `fast-lint:all` as `extends` entries of `fast-lint.yaml` (roadmap C10): native presets of
+// `aspec:recommended` and `aspec:all` as `extends` entries of `fast-lint.yaml` (roadmap C10): native presets of
 // the catalog, compiled when a configuration names one (with the configuration's catalog, implementations and compat;
-// the `spectral:*` rules of `@fast-lint/rulesets` implement the Spectral-only rules). Loaded only then.
+// the `spectral:*` rules of `@aspec/lint-rulesets` implement the Spectral-only rules). Loaded only then.
 
-import type { Ruleset } from "@fast-lint/core"
-import type { Catalog, CompatMode, ImplementationProvider } from "@fast-lint/rulesets"
+import type { Ruleset } from "@aspec/lint-core"
+import type { Catalog, CompatMode, ImplementationProvider } from "@aspec/lint-rulesets"
 import type { BuiltinUse } from "./collect.ts"
 
 /** What compiling a native preset needs of the configuration's load options. */
@@ -19,7 +19,7 @@ export const withNativePresets = async (
   builtins: Readonly<Record<string, Ruleset>>,
   options: PresetSources,
 ): Promise<Readonly<Record<string, Ruleset>>> => {
-  const rulesets = await import("@fast-lint/rulesets")
+  const rulesets = await import("@aspec/lint-rulesets")
   const names = uses
     .filter((use) => use.kind === "builtin" && !Object.hasOwn(builtins, use.name))
     .map((use) => use.name)

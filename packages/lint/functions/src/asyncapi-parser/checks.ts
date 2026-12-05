@@ -1,8 +1,8 @@
 // parser-js's own rule functions (asyncapi/parser-js `packages/parser/src/ruleset`, Apache-2.0, Copyright 2016-2025
 // AsyncAPI Initiative): `checkId` (v2), `unusedSecuritySchemes` (v2) and `operationMessagesUnambiguity` (v3).
 
-import { getProp, isObject, type FunctionResult, type JsonObject } from "@fast-lint/core"
-import { SchemaValidator } from "@fast-lint/validator"
+import { getProp, isObject, type FunctionResult, type JsonObject } from "@aspec/lint-core"
+import { SchemaValidator } from "@aspec/jv"
 import { getAllOperations } from "../asyncapi/operations.ts"
 import { mergeTraits } from "../asyncapi/merge-traits.ts"
 import { truthy } from "../core/basic.ts"

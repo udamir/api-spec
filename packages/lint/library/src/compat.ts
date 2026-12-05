@@ -1,9 +1,9 @@
 // `compat` (D-54): the vendor profile of catalog rules, and the reporters' dialect on the command line. The modes are
-// listed here (the catalog of `@fast-lint/rulesets` is loaded on first use, never at startup); a test keeps the list
+// listed here (the catalog of `@aspec/lint-rulesets` is loaded on first use, never at startup); a test keeps the list
 // equal to the catalog's `COMPAT_MODES`.
 
-import { FastLintError } from "@fast-lint/core"
-import type { CompatMode } from "@fast-lint/rulesets"
+import { FastLintError } from "@aspec/lint-core"
+import type { CompatMode } from "@aspec/lint-rulesets"
 
 /** `auto` keeps each rule's profile as its configuration chose; the others override it (design 14 §14.3). */
 export const COMPAT_MODES: readonly CompatMode[] = ["auto", "spectral", "redocly", "vacuum", "native"]

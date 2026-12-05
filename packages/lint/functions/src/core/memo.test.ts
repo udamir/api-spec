@@ -1,7 +1,7 @@
 // The core functions that declare a `memoKey` must give the same results relative to `context.path` for every two paths
 // with the same key: every result path starts with `context.path`, and such calls differ only by that prefix.
 
-import type { FunctionResult, JsonPath, RuleFunction } from "@fast-lint/core"
+import type { FunctionResult, JsonPath, RuleFunction } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { spectralContext, toContext } from "../../test/oracle.ts"
 import {

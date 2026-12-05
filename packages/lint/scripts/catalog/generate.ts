@@ -1,5 +1,5 @@
 // Brings the unified rule catalog into the repository (design 14 §14.2, §14.6; roadmap stage C0): reads the design's
-// generated inventory `catalog/unified-rules.yaml` and writes the catalog data of `@fast-lint/rulesets`
+// generated inventory `catalog/unified-rules.yaml` and writes the catalog data of `@aspec/lint-rulesets`
 // (`packages/rulesets/src/catalog/data/{api,proto}.json`, and `spectral-presets.json`, the `spectral:*` presets
 // compiled from `api.json`, see `spectral-presets.ts`) and the pinned vendor rule lists the coverage check reads
 // (`packages/rulesets/test/fixtures/catalog/vendor-rules.json`).
@@ -14,19 +14,19 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { parse } from "@stoplight/yaml"
-import { ARAZZO_DEFINITION } from "../../packages/rulesets/src/arazzo/definition.ts"
-import { ASYNCAPI_DEFINITION } from "../../packages/rulesets/src/asyncapi/definition.ts"
-import { ASYNCAPI_PARSER_DEFINITION } from "../../packages/rulesets/src/asyncapi-parser/definition.ts"
-import { OAS_DEFINITION } from "../../packages/rulesets/src/oas/definition.ts"
-import type { RuleDefinition } from "../../packages/rulesets/src/types.ts"
-import { formatVersions } from "../../packages/rulesets/src/catalog/versions.ts"
+import { ARAZZO_DEFINITION } from "../../rulesets/src/arazzo/definition.ts"
+import { ASYNCAPI_DEFINITION } from "../../rulesets/src/asyncapi/definition.ts"
+import { ASYNCAPI_PARSER_DEFINITION } from "../../rulesets/src/asyncapi-parser/definition.ts"
+import { OAS_DEFINITION } from "../../rulesets/src/oas/definition.ts"
+import type { RuleDefinition } from "../../rulesets/src/types.ts"
+import { formatVersions } from "../../rulesets/src/catalog/versions.ts"
 import { PRESETS_FILE, spectralPresetsData } from "./spectral-presets.ts"
 import { VENDOR_FACETS } from "./vendor-facets.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
-const GH = resolve(ROOT, "..")
-export const DATA_DIR = join(ROOT, "packages/rulesets/src/catalog/data")
-export const VENDOR_FILE = join(ROOT, "packages/rulesets/test/fixtures/catalog/vendor-rules.json")
+const GH = resolve(ROOT, "../../..")
+export const DATA_DIR = join(ROOT, "rulesets/src/catalog/data")
+export const VENDOR_FILE = join(ROOT, "rulesets/test/fixtures/catalog/vendor-rules.json")
 export const DEFAULT_DESIGN = join(GH, "fast-linter-design")
 
 type Json = Record<string, unknown>

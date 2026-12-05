@@ -1,8 +1,8 @@
-// Line indexes of Spectral's two parsers, built on first use by `@fast-lint/core`'s `LineMap`: `@stoplight/yaml` ends a
+// Line indexes of Spectral's two parsers, built on first use by `@aspec/lint-core`'s `LineMap`: `@stoplight/yaml` ends a
 // line at `\n` only, jsonc-parser (`@stoplight/json`) also at `\r\n` and a lone `\r`, which is all valid JSON can hold
 // outside strings.
 
-import { itemAt, LineMap } from "@fast-lint/core"
+import { itemAt, LineMap } from "@aspec/lint-core"
 
 /** Offsets to 0-based positions (UTF-16 code units), plus `@stoplight/yaml`'s `lineMap` entries. */
 export class LineIndex extends LineMap {

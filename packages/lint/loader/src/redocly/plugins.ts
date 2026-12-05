@@ -5,7 +5,7 @@
 // Redocly's walker (design 13 §13.5): a configuration that turns one on is rejected; decorators run only in `bundle`.
 
 import { dirname, isAbsolute, resolve } from "node:path"
-import { errorMessage, isObject, isPlainObject } from "@fast-lint/core"
+import { errorMessage, isObject, isPlainObject } from "@aspec/lint-core"
 import type { LoaderIO } from "../io.ts"
 import { sectionsOf, type Governance } from "./governance.ts"
 

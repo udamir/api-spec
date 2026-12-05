@@ -1,12 +1,10 @@
 {
-  "name": "@fast-lint/resolver",
+  "name": "@aspec/lint-resolver",
   "version": "0.1.0",
+  "private": true,
   "description": "Bundling, cut-mode dereference and origin mapping on api-ref-bundler",
   "license": "MIT",
   "type": "module",
-  "files": [
-    "dist"
-  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -15,11 +13,8 @@
     },
     "./package.json": "./package.json"
   },
-  "scripts": {
-    "build": "vp pack"
-  },
   "dependencies": {
-    "@fast-lint/core": "workspace:*",
+    "@aspec/lint-core": "workspace:*",
     "api-ref-bundler": "1.1.0"
   },
   "engines": {

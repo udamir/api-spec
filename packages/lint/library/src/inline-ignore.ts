@@ -3,8 +3,8 @@
 // in the whole document), as vacuum 0.43.0 applies it (`motor/inline_ignore.go`). The ids match results by rule name,
 // result code or canonical id. Only documents whose text has the member are walked.
 
-import { parseDocument, type TextDocument } from "@fast-lint/adapters"
-import { isObjectLike, type JsonPath, type SuppressionDirective } from "@fast-lint/core"
+import { parseDocument, type TextDocument } from "@aspec/lint-adapters"
+import { isObjectLike, type JsonPath, type SuppressionDirective } from "@aspec/lint-core"
 
 const KEY = "x-lint-ignore"
 

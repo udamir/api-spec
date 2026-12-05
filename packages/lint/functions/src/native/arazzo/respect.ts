@@ -1,9 +1,9 @@
 // Redocly's rules for its Respect runner's extensions of Arazzo (Redocly CLI 2.87.0 `rules/respect`,
 // `utils/oauth2-value-options.ts`, MIT, see NOTICE): `no-criteria-xpath`, `no-x-security-both-scheme-and-scheme-name`,
 // `no-x-security-scheme-name-without-openapi`, `x-security-scheme-name-reference` and
-// `x-security-scheme-required-values`. Off in every Redocly preset and not in `fast-lint:recommended`.
+// `x-security-scheme-required-values`. Off in every Redocly preset and not in `aspec:recommended`.
 
-import { isPlainObject, type JsonPath } from "@fast-lint/core"
+import { isPlainObject, type JsonPath } from "@aspec/lint-core"
 import { quote, quoteList } from "../messages.ts"
 import { arazzoRule, itemsOf, member, say, text, type Out, type Visit } from "./support.ts"
 

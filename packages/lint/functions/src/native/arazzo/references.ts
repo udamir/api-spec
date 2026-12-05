@@ -3,7 +3,7 @@
 // `validateWorkflowIdDefined`, MIT, see NOTICE). `workflow-dependsOn` natively also reports dependency cycles (chapter
 // 15: merged with vacuum's `arazzo-dependency`; option `cycles`).
 
-import type { JsonPath } from "@fast-lint/core"
+import type { JsonPath } from "@aspec/lint-core"
 import { notDefined, notUnique, quote } from "../messages.ts"
 import { arazzoRule, itemsOf, member, say, text, type Out, type Report, type Visit } from "./support.ts"
 

@@ -2,7 +2,7 @@
 // enums, services, rpcs, fields, oneofs and enum values, enum value prefixes and suffixes, service suffixes. buf
 // reports them on the name token; ProtoAPI has no name spans, so results point at the declaration.
 
-import type { RuleFunction } from "@fast-lint/core"
+import type { RuleFunction } from "@aspec/lint-core"
 import { toLowerSnakeCase, toPascalCase, toUpperSnakeCase } from "./casing.ts"
 import type { ProtoElement, ProtoIndex } from "./model.ts"
 import { bufFunction, owned, quote, report } from "./rule.ts"

@@ -1,7 +1,7 @@
 // Types of the unified rule catalog (design 14 §14.2, DECISIONS D-52 to D-54): catalog rules with their vendor
 // aliases, cells and their settings, profiles and compat modes. Types only.
 
-import type { Rule, Ruleset, SeverityOrOff } from "@fast-lint/core"
+import type { Rule, Ruleset, SeverityOrOff } from "@aspec/lint-core"
 
 /** A tool whose rule ids are aliases of catalog rules. */
 export type Vendor = "spectral" | "redocly" | "asyncapi-parser" | "vacuum" | "spectral-owasp" | "buf" | "api-linter"
@@ -79,7 +79,7 @@ export interface VendorFacet {
   readonly summary: string
 }
 
-/** The native rule's choice of chapter 15: whose behaviour it takes, its severity, whether `fast-lint:recommended` has it. */
+/** The native rule's choice of chapter 15: whose behaviour it takes, its severity, whether `aspec:recommended` has it. */
 export interface NativeChoice {
   readonly behaviour: string
   readonly severity: SeverityName
@@ -141,8 +141,8 @@ export interface Cell {
 
 /** Where a setting comes from: a preset or a configuration file, and the vendor id it was written as. */
 export interface Origin {
-  /** `fast-lint` for native configuration and `fast-lint:*` presets. */
-  readonly vendor: Vendor | "fast-lint"
+  /** `aspec` for native configuration and `aspec:*` presets. */
+  readonly vendor: Vendor | "aspec"
   /** The preset name or configuration file. */
   readonly layer: string
   /** The vendor id the setting was written as; null: the canonical id. */

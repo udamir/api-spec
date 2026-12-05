@@ -12,8 +12,8 @@ import {
   type ModelNode,
   type NativeRule,
   type NativeRuleContext,
-} from "@fast-lint/core"
-import { buildModel, detectFormats, firstOfKinds, nodesOfKinds, type Model } from "@fast-lint/model"
+} from "@aspec/lint-core"
+import { buildModel, detectFormats, firstOfKinds, nodesOfKinds, type Model } from "@aspec/lint-model"
 import { nativeRule } from "./implementation.ts"
 
 /** Redocly's spec versions (`specVersion`), as the rules distinguish them; null for other formats. */

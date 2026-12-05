@@ -14,7 +14,10 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { runRedocly, type Problem } from "../native-c4c/support.ts"
 
-const REDOCLY_SRC = resolve(import.meta.dirname, "../../../../../fast-linter-test-corpus/redocly-cli/packages/core/src")
+const REDOCLY_SRC = resolve(
+  import.meta.dirname,
+  "../../../../../../fast-linter-test-corpus/redocly-cli/packages/core/src",
+)
 const OUT = resolve(import.meta.dirname, "../fixtures/redocly-document-schema")
 
 const FILES = [

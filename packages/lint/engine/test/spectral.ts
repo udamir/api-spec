@@ -2,15 +2,15 @@
 // own rule functions (the function contract is the same), documents are parsed with fast-lint's adapters and bundled
 // with its resolver, and both runs return results in a comparable shape.
 
-import type { Format, LintResult, Rule, Ruleset, SpectralRule } from "@fast-lint/core"
-import { detectFormats } from "@fast-lint/model"
-import { bundle } from "@fast-lint/resolver"
+import type { Format, LintResult, Rule, Ruleset, SpectralRule } from "@aspec/lint-core"
+import { detectFormats } from "@aspec/lint-model"
+import { bundle } from "@aspec/lint-resolver"
 import type * as SpectralCore from "@stoplight/spectral-core"
 import type * as Parsers from "@stoplight/spectral-parsers"
 import { readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
-import { createDeterministicResolver } from "../../../test-support/spectral-resolver.ts"
-import { parseDocument } from "@fast-lint/adapters"
+import { createDeterministicResolver } from "../../test-support/spectral-resolver.ts"
+import { parseDocument } from "@aspec/lint-adapters"
 import { lint } from "../src/index.ts"
 import type { LintOptions } from "../src/index.ts"
 

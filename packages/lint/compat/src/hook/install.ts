@@ -23,8 +23,12 @@ type RegisterHooks = (hooks: {
 
 type Register = (specifier: string, parentURL: string, options: { data: unknown; transferList: unknown[] }) => void
 
-/** The URL of the module `module.register` runs in the loader thread. */
-export const asyncHooksURL = (): string => import.meta.resolve("@fast-lint/compat/async-hooks")
+/**
+ * The URL of the module `module.register` runs in the loader thread: `async-hooks.ts` next to this module from source,
+ * `async-hooks.mjs` next to the chunk built (`@aspec/lint` bundles it as an entry of its own).
+ */
+export const asyncHooksURL = (url: string = import.meta.url): string =>
+  new URL(url.endsWith(".ts") ? "./async-hooks.ts" : "./async-hooks.mjs", url).href
 
 const synchronous = (registerHooks: RegisterHooks, state: HookState): Installation => {
   registerHooks({

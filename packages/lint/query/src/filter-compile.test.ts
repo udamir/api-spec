@@ -1,4 +1,4 @@
-import type { JsonPath, Segment } from "@fast-lint/core"
+import type { JsonPath, Segment } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { compileFilter, CONTAINERS, impliesObject, keyEquality } from "./filter-compile.ts"
 import { ExpressionSyntaxError, parseFilterExpression } from "./filter-parser.ts"

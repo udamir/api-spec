@@ -2,7 +2,7 @@
 // extend, then rule definitions and severity settings in file order (an extended file before the file that extends
 // it, `extends` entries in order, each file once).
 
-import { getProp, isPlainObject, type JsonPath } from "@fast-lint/core"
+import { getProp, isPlainObject, type JsonPath } from "@aspec/lint-core"
 import { located, RulesetValidationError, type SourceContext } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
 import { extendsEntry, readConfigFile, type ConfigFile, type ExtendsMode } from "./files.ts"

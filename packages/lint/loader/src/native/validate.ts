@@ -1,8 +1,8 @@
-// Validation of a `fast-lint.yaml` (or a rule file it extends) against the JSON Schema of the format, by
-// `@fast-lint/validator`: one `RulesetValidationError` per offending value, with its path, the file and the range.
+// Validation of a `aspec-lint.yaml` (or a rule file it extends) against the JSON Schema of the format, by
+// `@aspec/jv`: one `RulesetValidationError` per offending value, with its path, the file and the range.
 
-import { fromPointer, getProp, type JsonPath } from "@fast-lint/core"
-import { SchemaValidator, type AjvError } from "@fast-lint/validator"
+import { fromPointer, getProp, type JsonPath } from "@aspec/lint-core"
+import { SchemaValidator, type AjvError } from "@aspec/jv"
 import { located, RulesetValidationError, type RulesetValidationErrorCode, type SourceContext } from "../errors.ts"
 import { CONFIG_SCHEMA, RULES_FILE_SCHEMA } from "./schema.ts"
 
@@ -73,7 +73,7 @@ export const schemaErrors = (data: unknown, root: boolean, context: SourceContex
   const outcome = validator.check(root ? CONFIG_SCHEMA : RULES_FILE_SCHEMA, data, { allErrors: true })
   if (outcome === null) return []
   /* v8 ignore next -- the schemas are fixed and compile; a compile issue would be a bug of this module */
-  if (!Array.isArray(outcome)) throw new Error(`fast-lint.yaml schema: ${JSON.stringify(outcome)}`)
+  if (!Array.isArray(outcome)) throw new Error(`aspec-lint.yaml schema: ${JSON.stringify(outcome)}`)
   return significant(outcome).map(({ path, message }) =>
     located(new RulesetValidationError(codeOf(path), withPath(path, message), path), context),
   )

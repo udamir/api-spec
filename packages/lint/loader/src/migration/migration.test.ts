@@ -52,9 +52,9 @@ describe("migrateConfiguration (default)", () => {
     const result = await migrateConfiguration({ cwd })
     expect(result.config).toEqual({ import: [".spectral.yaml"] })
     expect(result.text).toBe(
-      "# fast-lint configuration migrated from .spectral.yaml by `fast-lint migrate`.\n" +
+      "# aspec lint configuration migrated from .spectral.yaml by `aspec lint migrate`.\n" +
         "# The vendor files are imported with their own semantics, so results stay the same.\n" +
-        "# `fast-lint migrate --native` moves the rules fast-lint implements natively into this file.\n" +
+        "# `aspec lint migrate --native` moves the rules aspec lint implements natively into this file.\n" +
         "import:\n  - .spectral.yaml\n",
     )
     expect(result.custom).toEqual([
@@ -65,15 +65,15 @@ describe("migrateConfiguration (default)", () => {
     expect(result.written).toBe(false)
   })
 
-  it("writes fast-lint.yaml, refusing to replace one unless allowed", async () => {
+  it("writes aspec-lint.yaml, refusing to replace one unless allowed", async () => {
     const cwd = tree({ ".spectral.yaml": "rules: {}\n" })
     const written = await migrateConfiguration({ cwd, write: true })
     expect(written.written).toBe(true)
-    expect(readFileSync(join(cwd, "fast-lint.yaml"), "utf8")).toBe(written.text)
-    await expect(migrateConfiguration({ cwd, write: true })).rejects.toThrow("fast-lint.yaml exists")
+    expect(readFileSync(join(cwd, "aspec-lint.yaml"), "utf8")).toBe(written.text)
+    await expect(migrateConfiguration({ cwd, write: true })).rejects.toThrow("aspec-lint.yaml exists")
     await expect(migrateConfiguration({ cwd, write: true, overwrite: true })).resolves.toMatchObject({ written: true })
-    const loaded = await loadRuleset(join(cwd, "fast-lint.yaml"))
-    expect(loaded.files).toEqual([join(cwd, "fast-lint.yaml"), join(cwd, ".spectral.yaml")])
+    const loaded = await loadRuleset(join(cwd, "aspec-lint.yaml"))
+    expect(loaded.files).toEqual([join(cwd, "aspec-lint.yaml"), join(cwd, ".spectral.yaml")])
   })
 
   it("names the ignore file next to redocly.yaml, and given ignore files instead", async () => {
@@ -158,7 +158,7 @@ describe("migrateConfiguration (native)", () => {
     expect(rules["info-contact"]).toBe("error")
     expect(rules["no-server-trailing-slash"]).toEqual({ severity: "warn", options: { scope: "root" } })
     expect(result.config["import"]).toEqual([".spectral.yaml"])
-    expect(result.text).toContain("`fast-lint migrate --native`")
+    expect(result.text).toContain("`aspec lint migrate --native`")
     const servers = result.rules.find((rule) => rule.rule === "no-empty-servers")
     expect(servers).toMatchObject({ native: true, vendorIds: ["oas3-api-servers"], dialect: "spectral" })
     expect(nativeDifferences(servers)).toContain("result code no-empty-servers (was oas3-api-servers)")

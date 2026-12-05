@@ -1,6 +1,6 @@
 // Public types of the Redocly dialect. Types only.
 
-import type { JsonPath } from "@fast-lint/core"
+import type { JsonPath } from "@aspec/lint-core"
 
 /** Redocly CLI 2.87.0's `redocly lint --format` values. */
 export type RedoclyFormatName =

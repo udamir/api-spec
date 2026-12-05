@@ -14,7 +14,7 @@ interface Recorded {
 
 const FIXTURES = join(import.meta.dirname, "fixtures/native-arazzo")
 const CORPUS =
-  process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(import.meta.dirname, "../../../../fast-linter-test-corpus")
+  process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(import.meta.dirname, "../../../../../fast-linter-test-corpus")
 const recorded = JSON.parse(readFileSync(join(FIXTURES, "redocly-corpus.json"), "utf8")) as {
   corpus: Recorded[]
   crafted: Recorded[]

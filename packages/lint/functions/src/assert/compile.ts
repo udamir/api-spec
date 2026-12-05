@@ -6,7 +6,7 @@
 // check to families or formats; `message` replaces the messages of the check's failures. On an absent subject only the
 // presence assertions run: value and member assertions are skipped, as Spectral and Redocly skip absent values (D-69).
 
-import { isPlainObject, type Format, type FormatFamily } from "@fast-lint/core"
+import { isPlainObject, type Format, type FormatFamily } from "@aspec/lint-core"
 import { fieldPath, fieldSubject, nodeSubject, propertySubject } from "./subject.ts"
 import { KEYWORDS } from "./keywords.ts"
 import { fail, PROPERTY } from "./messages.ts"

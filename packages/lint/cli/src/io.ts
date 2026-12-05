@@ -12,7 +12,7 @@ export interface CliIO {
   readonly errorColor: boolean
   /** Terminal width of stdout, when it is a terminal. */
   readonly width: number | undefined
-  /** Environment variables (`FAST_LINT_CACHE`, `FAST_LINT_CACHE_DIR`). */
+  /** Environment variables (`ASPEC_LINT_CACHE`, `ASPEC_LINT_CACHE_DIR`, and their legacy `FAST_LINT_*` names). */
   readonly env: Readonly<Record<string, string | undefined>>
   stdout(text: string): Promise<void>
   stderr(text: string): Promise<void>

@@ -3,7 +3,7 @@
 // Spectral: the root servers) and OpenAPI 2.0's `schemes` do; the inventory rules check the API's own servers (the
 // root `servers`), as the Spectral OWASP ruleset does.
 
-import { getProp, getString } from "@fast-lint/core"
+import { getProp, getString } from "@aspec/lint-core"
 import { quote, quoteList } from "../messages.ts"
 import { packRule, STRINGS, strings, type CheckInput } from "./support.ts"
 

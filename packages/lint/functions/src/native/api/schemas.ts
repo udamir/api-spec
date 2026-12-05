@@ -10,7 +10,7 @@ import {
   type ModelNode,
   type NativeReport,
   type NativeRuleContext,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import { refTarget, resolveRef } from "./support.ts"
 
 /** The document node above a node (path `[]`): `at` of a report at an absolute path. */

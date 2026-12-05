@@ -2,7 +2,7 @@
 // files that set it and how the merge chose (design 14 §14.5 step 7, D-55), custom rules, and notes; text or `--json`.
 
 import { relative } from "node:path"
-import type { ConfigReport, ReportRule, ReportSetting } from "fast-lint"
+import type { ConfigReport, ReportRule, ReportSetting } from "@aspec/lint-library"
 
 const DECISIONS: Readonly<Record<ReportRule["decision"], string>> = {
   single: "",

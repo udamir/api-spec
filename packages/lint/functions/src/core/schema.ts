@@ -1,14 +1,8 @@
-// Spectral's `schema` function on @fast-lint/validator: one validator per document inventory (Spectral's Ajv
+// Spectral's `schema` function on @aspec/jv: one validator per document inventory (Spectral's Ajv
 // instances per inventory), better-ajv-errors messages, compile errors as messages. Validation is synchronous.
 
-import type { FunctionContext, FunctionOutput, FunctionResult } from "@fast-lint/core"
-import {
-  issueResults,
-  SchemaValidator,
-  schemaResults as messages,
-  type AjvError,
-  type DialectName,
-} from "@fast-lint/validator"
+import type { FunctionContext, FunctionOutput, FunctionResult } from "@aspec/lint-core"
+import { issueResults, SchemaValidator, schemaResults as messages, type AjvError, type DialectName } from "@aspec/jv"
 import { ANY_INPUT, checked, defineFunction, LAST_SEGMENT } from "../define/define.ts"
 import { OPTION_SCHEMAS } from "./option-schemas.ts"
 

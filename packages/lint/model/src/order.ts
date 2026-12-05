@@ -1,7 +1,7 @@
 // Crawl order for rules that check each value once: "is this the first node of its value among these kinds" from the
 // memo chain and crawl ordinals (no per-rule set of checked values), and the nodes of several kinds in crawl order.
 
-import type { ModelNode } from "@fast-lint/core"
+import type { ModelNode } from "@aspec/lint-core"
 import type { Model } from "./model.ts"
 import { Node } from "./node.ts"
 

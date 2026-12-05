@@ -1,6 +1,6 @@
 // oxlint-disable unicorn/no-thenable -- rule definitions and the IR name their clauses `then`
-import { FastLintError, type RuleFunction, type SpectralRule } from "@fast-lint/core"
-import { oas2, oas3 } from "@fast-lint/model"
+import { FastLintError, type RuleFunction, type SpectralRule } from "@aspec/lint-core"
+import { oas2, oas3 } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { compileBuiltinRuleset } from "./compile.ts"
 import type { RulesetDefinition } from "./types.ts"

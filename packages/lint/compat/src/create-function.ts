@@ -1,6 +1,6 @@
 // spectral-core `createRulesetFunction` for any JSON Schema (custom functions pass their own schemas): input checked
 // against `input` (skipped, or reported with its errorMessage), options validated by `validator` on every call with
-// the messages and paths of `RulesetFunctionValidationError`. Schemas are interpreted by `@fast-lint/validator` (Ajv
+// the messages and paths of `RulesetFunctionValidationError`. Schemas are interpreted by `@aspec/jv` (Ajv
 // draft 7 with allErrors, formats and ajv-errors, as spectral-core configures it).
 
 import {
@@ -9,9 +9,9 @@ import {
   type FunctionContext,
   type FunctionOutput,
   type RuleFunction,
-} from "@fast-lint/core"
-import { FunctionOptionsError, printValue } from "@fast-lint/functions"
-import { SchemaValidator, type AjvError, type CheckResult } from "@fast-lint/validator"
+} from "@aspec/lint-core"
+import { FunctionOptionsError, printValue } from "@aspec/lint-functions"
+import { SchemaValidator, type AjvError, type CheckResult } from "@aspec/jv"
 
 const validator = new SchemaValidator()
 const CHECK = { dialect: "draft7", allErrors: true } as const

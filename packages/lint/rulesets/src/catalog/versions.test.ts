@@ -1,5 +1,5 @@
-import type { Format } from "@fast-lint/core"
-import { aas2, aas2_6, aas3_1, arazzo1_0, oas2, oas3, oas3_0, oas3_1, oas3_2, protoapi } from "@fast-lint/model"
+import type { Format } from "@aspec/lint-core"
+import { aas2, aas2_6, aas3_1, arazzo1_0, oas2, oas3, oas3_0, oas3_1, oas3_2, protoapi } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { formatVersions, orderVersions, restrictFormats, versionFormats } from "./versions.ts"
 

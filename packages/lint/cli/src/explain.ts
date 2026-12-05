@@ -1,9 +1,15 @@
 // `fast-lint explain <rule-id> [--ruleset <file>] [--json]` (design 14 §14.7, roadmap C10): a rule's metadata, the
 // vendors it comes from, the presets that enable it, its native options, and how the configuration of the working
-// directory (or `--ruleset`, else the default `fast-lint:recommended`) sets it, file by file.
+// directory (or `--ruleset`, else the default `aspec:recommended`) sets it, file by file.
 
 import { relative } from "node:path"
-import { explain, type Explanation, type ReportRule, type ReportSetting, type RuleExplanation } from "fast-lint"
+import {
+  explain,
+  type Explanation,
+  type ReportRule,
+  type ReportSetting,
+  type RuleExplanation,
+} from "@aspec/lint-library"
 import { parseArgs } from "./args.ts"
 import { fail } from "./failure.ts"
 import type { CliIO } from "./io.ts"
@@ -95,7 +101,7 @@ const metadataLines = (rule: RuleExplanation): string[] => {
     ...(native === null
       ? []
       : [
-          `Native: ${native.severity}, behaviour of ${native.behaviour}${native.recommended ? ", in fast-lint:recommended" : ""}`,
+          `Native: ${native.severity}, behaviour of ${native.behaviour}${native.recommended ? ", in aspec:recommended" : ""}`,
         ]),
     ...(rule.writtenAs.length === 0 ? [] : [`Written as the id of: ${rule.writtenAs.join(", ")}`]),
   ]

@@ -19,7 +19,7 @@ beforeAll(() => {
     "spectral/.spectral.yaml",
     "extends: spectral:oas\nrules:\n  operation-tags: off\n  my-rule:\n    given: $\n    then: { function: truthy }\n",
   )
-  write("native/fast-lint.yaml", "extends: fast-lint:recommended\nrules:\n  operation-tags: error\n")
+  write("native/aspec-lint.yaml", "extends: aspec:recommended\nrules:\n  operation-tags: error\n")
   write("proto/buf.yaml", "version: v1\n")
   mkdirSync(join(base, "empty"))
 })
@@ -27,7 +27,7 @@ beforeAll(() => {
 afterAll(() => rmSync(base, { recursive: true, force: true }))
 
 describe("explain", () => {
-  it("explains a rule under the default, fast-lint:recommended", async () => {
+  it("explains a rule under the default, aspec:recommended", async () => {
     const explanation = await explain("operation-tags", { cwd: join(base, "empty") })
     expect(explanation.query).toBe("operation-tags")
     expect(explanation.custom).toEqual([])
@@ -39,9 +39,9 @@ describe("explain", () => {
       native: { severity: "warn", recommended: true },
     })
     expect(rule?.configuration.kind).toBe("default")
-    expect(rule?.configuration.sources).toEqual(["fast-lint:recommended"])
+    expect(rule?.configuration.sources).toEqual(["aspec:recommended"])
     expect(rule?.configuration.settings[0]?.winner).toMatchObject({
-      layer: "fast-lint:recommended",
+      layer: "aspec:recommended",
       severity: "warn",
       enabled: true,
       profile: "native",
@@ -83,15 +83,17 @@ describe("explain", () => {
     expect(native?.configuration.settings[0]?.winner).toMatchObject({ severity: "error", profile: "native" })
   })
 
-  it("explains protobuf rules under fast-lint:protoapi and a buf.yaml", async () => {
+  it("explains protobuf rules under aspec:protoapi and a buf.yaml", async () => {
     const [rule] = (await explain("FIELD_LOWER_SNAKE_CASE", { discover: false })).rules
     expect(rule?.id).toBe("protoapi-field-lower-snake-case")
     expect(rule?.presets).toEqual([
-      { preset: "fast-lint:protoapi", severities: [{ severity: "error", versions: ["proto"] }] },
+      { preset: "aspec:protoapi", severities: [{ severity: "error", versions: ["proto"] }] },
     ])
-    expect(rule?.configuration.settings[0]?.winner).toMatchObject({ layer: "fast-lint:protoapi", severity: "error" })
-    const [off] = (await explain("protoapi-comment-enum", { ruleset: "fast-lint:protoapi" })).rules
-    expect(off?.configuration).toMatchObject({ kind: "builtin", sources: ["fast-lint:protoapi"] })
+    expect(rule?.configuration.settings[0]?.winner).toMatchObject({ layer: "aspec:protoapi", severity: "error" })
+    const [off] = (await explain("protoapi-comment-enum", { ruleset: "aspec:protoapi" })).rules
+    expect(off?.configuration).toMatchObject({ kind: "builtin", sources: ["aspec:protoapi"] })
+    const [legacy] = (await explain("protoapi-comment-enum", { ruleset: "fast-lint:protoapi" })).rules
+    expect(legacy?.configuration).toMatchObject({ kind: "builtin", sources: ["aspec:protoapi"] })
     expect(off?.configuration.settings[0]?.winner).toMatchObject({ enabled: false, severity: "off" })
     const buf = join(base, "proto/buf.yaml")
     const [module] = (await explain("protoapi-comment-enum", { ruleset: buf })).rules

@@ -1,6 +1,6 @@
-// Public types of @fast-lint/rulesets: rule definitions as Spectral writes them, and the built-in rulesets. Types only.
+// Public types of @aspec/lint-rulesets: rule definitions as Spectral writes them, and the built-in rulesets. Types only.
 
-import type { Format, Ruleset, SeverityOrOff } from "@fast-lint/core"
+import type { Format, Ruleset, SeverityOrOff } from "@aspec/lint-core"
 
 /** Spectral's severity names, or a severity value. */
 export type SeverityDefinition = "error" | "warn" | "info" | "hint" | "off" | SeverityOrOff
@@ -50,7 +50,7 @@ export interface RulesetDefinition {
 }
 
 /**
- * A built-in ruleset: the compiled IR of `@fast-lint/core` (`Ruleset`, what the engine runs) plus what the IR does not
+ * A built-in ruleset: the compiled IR of `@aspec/lint-core` (`Ruleset`, what the engine runs) plus what the IR does not
  * carry and a loader needs to extend it as Spectral does: the name, the ruleset's `documentationUrl`, its `aliases`
  * (available to rulesets that extend it) and, for the Spectral rulesets, its source `definition`.
  */
@@ -58,7 +58,7 @@ export interface BuiltinRuleset extends Ruleset {
   readonly name: string
   readonly documentationUrl: string | null
   readonly aliases: Readonly<Record<string, AliasDefinition>>
-  /** The Spectral-style definition the ruleset was compiled from (absent for `fast-lint:protoapi`). */
+  /** The Spectral-style definition the ruleset was compiled from (absent for `aspec:protoapi`). */
   readonly definition?: RulesetDefinition
   /**
    * What compiling a catalog preset could not do as asked (absent when nothing): rules a compat mode has no

@@ -2,7 +2,7 @@
 // buf.build/go/standard `xstrings` (Apache-2.0, Buf Technologies), which iterate runes but look at the neighbouring
 // bytes of the UTF-8 text. Case changes are Go's simple per-rune mappings.
 
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "@aspec/lint-core"
 
 const DELIMITERS = new Set([".", "-", "_", " ", "\t", "\n", "\r"])
 

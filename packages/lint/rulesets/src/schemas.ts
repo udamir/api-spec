@@ -2,7 +2,7 @@
 // from @stoplight/spectral-rulesets 1.23.1 `src/oas/schemas`, see `schemas/*/README.md`), and the AsyncAPI schemas of
 // `@asyncapi/specs` (the version Spectral 6.17.1 uses). Both are loaded on first use.
 
-import type { AsyncApiSpecs, OasDocumentSchemas } from "@fast-lint/functions"
+import type { AsyncApiSpecs, OasDocumentSchemas } from "@aspec/lint-functions"
 
 /** The schemas `createOasDocumentSchema` takes. */
 export const loadOasSchemas = async (): Promise<OasDocumentSchemas> => {

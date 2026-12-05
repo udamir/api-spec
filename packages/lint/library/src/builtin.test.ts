@@ -1,5 +1,5 @@
-import type { ProtoDocument } from "@fast-lint/adapters"
-import type { Rule, Ruleset } from "@fast-lint/core"
+import type { ProtoDocument } from "@aspec/lint-adapters"
+import type { Rule, Ruleset } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import {
   asLoaded,
@@ -16,23 +16,25 @@ import {
 } from "./builtin.ts"
 
 describe("built-in rulesets", () => {
-  it("imports @fast-lint/rulesets once", async () => {
+  it("imports @aspec/lint-rulesets once", async () => {
     expect(rulesetsModule()).toBe(rulesetsModule())
     expect(await builtinRuleset("spectral:oas")).toBe((await rulesetsModule()).builtinRulesets["spectral:oas"])
+    expect(await builtinRuleset("fast-lint:all")).toBe(await builtinRuleset("aspec:all"))
   })
 
   it("rejects unknown names, prototype members included", async () => {
     expect(isBuiltinName("spectral:oas")).toBe(true)
+    expect(isBuiltinName("aspec:protoapi")).toBe(true)
     expect(isBuiltinName("fast-lint:protoapi")).toBe(true)
     expect(isBuiltinName("./spectral:oas")).toBe(false)
     await expect(builtinRuleset("spectral:unknown")).rejects.toThrow("Unknown built-in ruleset spectral:unknown")
     await expect(builtinRuleset("toString")).rejects.toMatchObject({ code: "ruleset-not-found" })
   })
 
-  it("lints every JSON and YAML document with fast-lint:recommended, a protobuf module with fast-lint:protoapi", async () => {
+  it("lints every JSON and YAML document with aspec:recommended, a protobuf module with aspec:protoapi", async () => {
     const { protoapiRuleset, loadNativePreset } = await rulesetsModule()
-    const recommended = await loadNativePreset("fast-lint:recommended")
-    expect(DEFAULT_RULESET).toBe("fast-lint:recommended")
+    const recommended = await loadNativePreset("aspec:recommended")
+    expect(DEFAULT_RULESET).toBe("aspec:recommended")
     for (const data of [
       { openapi: "3.1.0" },
       { asyncapi: "2.6.0" },
@@ -43,8 +45,8 @@ describe("built-in rulesets", () => {
     ])
       expect(await defaultRuleset(data)).toBe(recommended)
     expect(await defaultRuleset({ protoapi: "0.1.0" })).toBe(protoapiRuleset)
-    expect(await defaultRuleset("text", "spectral")).toBe(await loadNativePreset("fast-lint:recommended", "spectral"))
-    expect(await builtinRuleset("fast-lint:all")).toBe(await loadNativePreset("fast-lint:all"))
+    expect(await defaultRuleset("text", "spectral")).toBe(await loadNativePreset("aspec:recommended", "spectral"))
+    expect(await builtinRuleset("aspec:all")).toBe(await loadNativePreset("aspec:all"))
   })
 
   it("compiles the built-in rulesets of a compat mode", async () => {

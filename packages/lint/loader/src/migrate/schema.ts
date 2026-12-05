@@ -1,7 +1,7 @@
 // spectral-ruleset-migrator's own check of a YAML or JSON ruleset (validation/schema.ts) before it is migrated: any
 // violation is `Invalid ruleset provided`.
 
-import { isObject } from "@fast-lint/core"
+import { isObject } from "@aspec/lint-core"
 
 const MODES: ReadonlySet<unknown> = new Set(["all", "recommended", "off"])
 

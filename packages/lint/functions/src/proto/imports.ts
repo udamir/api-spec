@@ -1,7 +1,7 @@
 // buf lint import rules (bufbuild/buf v1.75.0, Apache-2.0): IMPORT_USED, IMPORT_NO_PUBLIC, IMPORT_NO_WEAK and
 // STABLE_PACKAGE_NO_IMPORT_UNSTABLE. Results point at the import statement (`files/<path>/imports/<i>`).
 
-import type { Position, Range } from "@fast-lint/core"
+import type { Position, Range } from "@aspec/lint-core"
 import type { ProtoElement, ProtoFile, ProtoIndex } from "./model.ts"
 import { ANNOTATIONS, liftedPath, referencesByFile } from "./references.ts"
 import type { LiftedKeyword } from "./references.ts"

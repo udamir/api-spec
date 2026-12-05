@@ -1,26 +1,22 @@
 {
-  "name": "@fast-lint/cli",
+  "name": "@aspec/lint-cli",
   "version": "0.1.0",
-  "description": "fast-lint command line: Spectral CLI's lint command for OpenAPI, AsyncAPI and protobuf modules",
+  "private": true,
+  "description": "The aspec lint command group (formerly the fast-lint command): Spectral CLI's lint command for OpenAPI, AsyncAPI and protobuf modules",
   "license": "MIT",
   "type": "module",
-  "files": [
-    "dist"
-  ],
   "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
     "./package.json": "./package.json"
   },
-  "bin": {
-    "fast-lint": "./dist/main.mjs"
-  },
-  "scripts": {
-    "build": "vp pack"
-  },
   "dependencies": {
-    "@fast-lint/core": "workspace:*",
-    "fast-lint": "workspace:*",
-    "@fast-lint/reporters": "workspace:*",
-    "@fast-lint/loader": "workspace:*"
+    "@aspec/lint-core": "workspace:*",
+    "@aspec/lint-library": "workspace:*",
+    "@aspec/lint-reporters": "workspace:*",
+    "@aspec/lint-loader": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

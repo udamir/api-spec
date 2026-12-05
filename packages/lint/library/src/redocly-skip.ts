@@ -5,8 +5,8 @@
 // skipped node, unless its rule reports from a leave visitor or a reference visitor, which still run. Loaded only when
 // a `struct` result names a skipped node.
 
-import { getPath, isPlainObject, toPointer, type JsonPath, type LintResult } from "@fast-lint/core"
-import type { RedoclyNodeType } from "@fast-lint/functions/native"
+import { getPath, isPlainObject, toPointer, type JsonPath, type LintResult } from "@aspec/lint-core"
+import type { RedoclyNodeType } from "@aspec/lint-functions/native"
 
 /**
  * Rules whose results do not come from an enter visitor on the node that holds them: they report from a leave or
@@ -259,7 +259,7 @@ export interface SkipInput {
 export const withoutSkipped = async (input: SkipInput): Promise<readonly LintResult[]> => {
   const skipped = skippedNodes(input.results)
   if (skipped.size === 0) return input.results
-  const native = await import("@fast-lint/functions/native")
+  const native = await import("@aspec/lint-functions/native")
   const root = input.read(input.entry)
   const version = native.redoclySpecVersion(root)
   if (version === undefined) return input.results

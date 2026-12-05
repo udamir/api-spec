@@ -9,8 +9,8 @@
 
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
-import type { Ruleset } from "../../packages/core/src/index.ts"
-import { versionsText } from "../../packages/cli/src/explain.ts"
+import type { Ruleset } from "../../core/src/index.ts"
+import { versionsText } from "../../cli/src/explain.ts"
 import {
   builtinRulesets,
   compileCatalog,
@@ -26,7 +26,7 @@ import {
   type CatalogRule,
   type NativeOption,
   type RuleDescription,
-} from "../../packages/rulesets/src/index.ts"
+} from "../../rulesets/src/index.ts"
 import { candidates, candidatesByRule, examplesOf, type RuleExample, type RuleExamples } from "./rule-examples.ts"
 import { indexPage, nativeDefault } from "./rule-index.ts"
 
@@ -63,8 +63,8 @@ const ruleAlone = (
   description: RuleDescription,
   implementations: Parameters<typeof compileCatalog>[0]["implementations"],
 ): Ruleset => {
-  // `fast-lint:all`'s setting (with the options a rule cannot run without), else the canonical id's (pack rules)
-  const preset = presetSettings(catalog, "fast-lint:all").filter((item) => item.cell.rule === rule.id)
+  // `aspec:all`'s setting (with the options a rule cannot run without), else the canonical id's (pack rules)
+  const preset = presetSettings(catalog, "aspec:all").filter((item) => item.cell.rule === rule.id)
   const severity = nativeDefault(description)
   const settings =
     preset.length > 0 ? preset : (explicitSettings(catalog, "native", rule.id, { severity, layer: "docs" }) ?? [])
@@ -76,10 +76,10 @@ const head = (description: RuleDescription): string[] => {
   const rows: [string, string][] = [
     ["Formats", versionsText(description.versions)],
     ["Category", description.category],
-    ["Status", description.status === "pack" ? `pack \`fast-lint:${String(description.pack)}\`` : "core"],
+    ["Status", description.status === "pack" ? `pack \`aspec:${String(description.pack)}\`` : "core"],
     [
       "Native default",
-      `${nativeDefault(description)}${native?.recommended === true ? ", in `fast-lint:recommended`" : ""}`,
+      `${nativeDefault(description)}${native?.recommended === true ? ", in `aspec:recommended`" : ""}`,
     ],
   ]
   if (native !== null) rows.push(["Behaviour", `${native.behaviour} (whose behaviour the native rule takes)`])
@@ -132,7 +132,7 @@ const optionsSection = (rule: CatalogRule, options: readonly NativeOption[], sev
           "",
         ]),
     ...(rule.options === null ? [] : [`Catalog: ${rule.options}.`, ""]),
-    "In `fast-lint.yaml`:",
+    "In `aspec-lint.yaml` (or the `lint:` section of `aspec.yaml`):",
     "",
     "```yaml",
     "rules:",
@@ -191,7 +191,7 @@ const profilesSection = (description: RuleDescription): string[] => {
   return [
     "## Origins and vendor profiles",
     "",
-    `Comes from ${vendors.join(", ")}. Configured by a vendor's id (in \`.spectral.*\`, \`redocly.yaml\`, a vacuum ruleset or with \`--compat\`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through \`fast-lint:*\` presets it runs natively.`,
+    `Comes from ${vendors.join(", ")}. Configured by a vendor's id (in \`.spectral.*\`, \`redocly.yaml\`, a vacuum ruleset or with \`--compat\`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through \`aspec:*\` presets it runs natively.`,
     ...(description.pins === null ? [] : ["", `How the vendors differ: ${description.pins}.`]),
   ]
 }
@@ -224,7 +224,7 @@ export const rulePage = (
     ...examplesSection(examples),
     ...profilesSection(description),
     "",
-    "Run `fast-lint explain " + rule.id + "` to see how your configuration sets it.",
+    "Run `aspec lint explain " + rule.id + "` to see how your configuration sets it.",
     "",
   ].join("\n")
 

@@ -1,8 +1,8 @@
 // JSON documents: native `JSON.parse` for the data and one structural scan (json-scan.ts) for duplicate keys, `$ref`s
 // and node offsets; ranges are computed on demand with a line index built on first use (design P5, P6).
 
-import { getPath, itemAt } from "@fast-lint/core"
-import type { JsonPath, Location, Range } from "@fast-lint/core"
+import { getPath, itemAt } from "@aspec/lint-core"
+import type { JsonPath, Location, Range } from "@aspec/lint-core"
 import { toParserResult } from "./diagnostics.ts"
 import type { RawDiagnostic } from "./diagnostics.ts"
 import { JsonTreeIndex } from "./json-locate.ts"

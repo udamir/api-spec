@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vite-plus/test"
 
-import { itemAt, type LintResult } from "@fast-lint/core"
+import { itemAt, type LintResult } from "@aspec/lint-core"
 
 import { CASES, result } from "../test/cases.ts"
 import { parseXml, type XmlElement } from "../test/xml.ts"
@@ -40,7 +40,7 @@ const children = (element: XmlElement, name: string): XmlElement[] => {
 
 const checkCase = (testcase: XmlElement, expected: LintResult, source: string): void => {
   const path = escapedPointer(expected.path)
-  expect(testcase.attributes["name"]).toBe(representable(`fast-lint.${expected.code}(${path})`))
+  expect(testcase.attributes["name"]).toBe(representable(`aspec.${expected.code}(${path})`))
   expect(testcase.attributes["classname"]).toBe(representable(className(source)))
   const failure = itemAt(children(testcase, "failure"), 0)
   expect(failure.attributes["message"]).toBe(representable(expected.message))
@@ -52,7 +52,7 @@ const checkCase = (testcase: XmlElement, expected: LintResult, source: string): 
 }
 
 const checkSuite = (suite: XmlElement, withSource: readonly LintResult[]): void => {
-  expect(suite.attributes["package"]).toBe("fast-lint")
+  expect(suite.attributes["package"]).toBe("aspec")
   const source = withSource.find((entry) => representable(entry.source ?? "") === suite.attributes["name"])?.source
   expect(source).toBeDefined()
   const expected = withSource.filter((entry) => entry.source === source)
@@ -155,8 +155,8 @@ const language = (source: string, spectralCompat: boolean): unknown => {
 describe("names, stylish, markdown, sarif (default)", () => {
   it("names fast-lint in html", () => {
     const page = formatResults([result()], "html")
-    expect(page).toContain("<title>fast-lint Report</title>")
-    expect(page).toContain("<h1>fast-lint Report</h1>")
+    expect(page).toContain("<title>aspec Report</title>")
+    expect(page).toContain("<h1>aspec Report</h1>")
     expect(page).not.toContain("Spectral")
     expect(formatResults([result()], "html", { spectralCompat: true })).toContain("<h1>Spectral Report</h1>")
   })

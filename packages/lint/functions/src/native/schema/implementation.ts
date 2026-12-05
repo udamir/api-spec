@@ -2,7 +2,7 @@
 // native implementation builds the IR rule for one request (a profile, the setting's options and the facets of its
 // cells). The catalog compiler then sets the IR rule's name, code, canonical id, severity, formats and locations.
 
-import { FastLintError, isPlainObject, type FormatFamily, type NativeRule } from "@fast-lint/core"
+import { FastLintError, isPlainObject, type FormatFamily, type NativeRule } from "@aspec/lint-core"
 
 import type { NativeRuleImplementation as Shared, NativeRuleRequest } from "../types.ts"
 

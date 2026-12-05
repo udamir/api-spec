@@ -1,4 +1,4 @@
-import type { FunctionContext, FunctionOutput, RuleFunction } from "@fast-lint/core"
+import type { FunctionContext, FunctionOutput, RuleFunction } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { fileOfPath, ignoring, isUnder } from "./ignore.ts"
 

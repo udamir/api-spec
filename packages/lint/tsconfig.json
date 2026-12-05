@@ -25,6 +25,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["packages/*/src", "packages/*/test", "scripts", "bench", "test-support", "vite.config.ts"],
-  "exclude": ["**/node_modules", "**/dist", "packages/*/test/fixtures"]
+  "include": ["*/src", "*/test", "src", "scripts", "bench", "test-support", "vite.config.ts"],
+  "exclude": ["**/node_modules", "**/dist", "*/test/fixtures"]
 }

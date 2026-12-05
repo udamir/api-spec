@@ -1,6 +1,6 @@
 // Helpers of the buf lint function tests: ProtoAPI documents written by hand and a runner.
 
-import type { FunctionContext, FunctionResult, JsonPath, RuleFunction } from "@fast-lint/core"
+import type { FunctionContext, FunctionResult, JsonPath, RuleFunction } from "@aspec/lint-core"
 
 export interface DocumentParts {
   readonly files?: Record<string, unknown>

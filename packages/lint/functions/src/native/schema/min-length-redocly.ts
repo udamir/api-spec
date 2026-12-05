@@ -4,7 +4,7 @@
 // its own `required` is checked against the sibling's set (MIT). The crawl order of the model stands in for
 // Redocly's walk order (document order instead of its type tree's property order).
 
-import { isPlainObject, type ModelNode, type NativeRule, type NativeRuleContext } from "@fast-lint/core"
+import { isPlainObject, type ModelNode, type NativeRule, type NativeRuleContext } from "@aspec/lint-core"
 import { nativeRule } from "./implementation.ts"
 import { resolveRef } from "./resolve.ts"
 import { dataOf, rootOf } from "./sites.ts"

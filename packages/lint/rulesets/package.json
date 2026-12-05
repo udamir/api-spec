@@ -1,12 +1,10 @@
 {
-  "name": "@fast-lint/rulesets",
+  "name": "@aspec/lint-rulesets",
   "version": "0.1.0",
-  "description": "Built-in rulesets: fast-lint:recommended, fast-lint:all, spectral:oas, spectral:asyncapi, spectral:arazzo, fast-lint:protoapi (buf lint), over the unified rule catalog",
+  "private": true,
+  "description": "Built-in rulesets: aspec:recommended, aspec:all, spectral:oas, spectral:asyncapi, spectral:arazzo, aspec:protoapi (buf lint), over the unified rule catalog",
   "license": "MIT",
   "type": "module",
-  "files": [
-    "dist"
-  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -15,19 +13,16 @@
     },
     "./package.json": "./package.json"
   },
-  "scripts": {
-    "build": "vp pack"
-  },
   "dependencies": {
     "@asyncapi/specs": "6.11.1",
-    "@fast-lint/core": "workspace:*",
-    "@fast-lint/functions": "workspace:*",
-    "@fast-lint/model": "workspace:*"
+    "@aspec/lint-core": "workspace:*",
+    "@aspec/lint-functions": "workspace:*",
+    "@aspec/lint-model": "workspace:*"
   },
   "devDependencies": {
-    "@fast-lint/adapters": "workspace:*",
-    "@fast-lint/engine": "workspace:*",
-    "@fast-lint/resolver": "workspace:*"
+    "@aspec/lint-adapters": "workspace:*",
+    "@aspec/lint-engine": "workspace:*",
+    "@aspec/lint-resolver": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

@@ -1,6 +1,6 @@
 // Types of the declarative assertion engine: subjects, failures, compiled checks and the per-document run state.
 
-import type { Format, JsonPath, ModelNode, WrittenReference } from "@fast-lint/core"
+import type { Format, JsonPath, ModelNode, WrittenReference } from "@aspec/lint-core"
 
 /** What a check looks at on one node: a canonical property, a raw member, or the node itself. */
 export interface Subject {

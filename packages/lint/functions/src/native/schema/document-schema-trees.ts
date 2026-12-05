@@ -1,7 +1,7 @@
 // The type tree of each version `document-schema` checks (Redocly CLI 2.87.0 `oas-types.ts`, `detect-spec.ts`, MIT,
 // see NOTICE), linked once per version and profile on first use.
 
-import { isPlainObject } from "@fast-lint/core"
+import { isPlainObject } from "@aspec/lint-core"
 import { Arazzo1Types } from "./document-schema-arazzo.ts"
 import { Arazzo1_1Types } from "./document-schema-arazzo1-1.ts"
 import { AsyncApi2Types } from "./document-schema-async2.ts"

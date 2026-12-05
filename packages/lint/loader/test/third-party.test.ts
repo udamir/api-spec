@@ -1,13 +1,13 @@
 /* oxlint-disable unicorn/no-thenable -- Spectral rule definitions have a `then` member */
 // Third-party rulesets (OWASP, APIs You Won't Hate, Baloise, IBM, Azure) run from their corpus clones through the
-// loader, `@fast-lint/compat`'s module hook and facades, and the engine; each case must give the results Spectral
+// loader, `@aspec/lint-compat`'s module hook and facades, and the engine; each case must give the results Spectral
 // 6.17.1 recorded (content and order), except the differences listed in KNOWN with their cause. Skipped when the
 // corpus (FAST_LINT_TEST_CORPUS) is not there.
 
 import { existsSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
-import { importModule } from "@fast-lint/compat"
+import { importModule } from "@aspec/lint-compat"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { compileRuleset, loadRuleset, type LoadedRuleset } from "../src/index.ts"
 import { CORPUS, installCorpusHooks } from "./support/corpus-hooks.ts"

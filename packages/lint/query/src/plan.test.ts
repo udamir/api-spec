@@ -1,4 +1,4 @@
-import type { JsonPath } from "@fast-lint/core"
+import type { JsonPath } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { QueryPlan } from "./plan.ts"
 import type { RunOptions } from "./types.ts"

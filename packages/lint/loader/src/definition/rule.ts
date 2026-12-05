@@ -1,5 +1,5 @@
 // spectral-core's `Rule` (ruleset/rule.ts): the mutable state of one rule while rulesets extend and override each
-// other. Rules of a built-in ruleset (already compiled, `@fast-lint/rulesets`) enter with their `given` targets.
+// other. Rules of a built-in ruleset (already compiled, `@aspec/lint-rulesets`) enter with their `given` targets.
 
 import {
   isObject,
@@ -10,7 +10,7 @@ import {
   type NativeRule,
   type Rule,
   type SeverityOrOff,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import { resolveAlias, type AliasMap } from "./alias.ts"
 
 /** What a rule needs from the ruleset that owns it or whose aliases resolve its `given`. */

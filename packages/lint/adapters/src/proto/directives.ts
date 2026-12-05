@@ -1,13 +1,16 @@
 // Comment directives of `.proto` sources (review R-23, Q22: protoapi 0.1.0 has no directive extraction, so this is the
-// fallback): `// buf:lint:ignore RULE_ID` and `// fast-lint:ignore rule-id` lines in the leading comment of an element
+// fallback): `// buf:lint:ignore RULE_ID` and `// aspec:ignore rule-id` (formerly `// fast-lint:ignore rule-id`, still
+// honoured) lines in the leading comment of an element
 // become suppressions of the element's ProtoAPI path, and are removed from `description` so that they do not count as
 // documentation (buf excludes them from its COMMENT rules the same way).
 
-import { getObject, getString, isObject, unescapePointerToken } from "@fast-lint/core"
-import type { JsonObject, JsonPath, SuppressionDirective } from "@fast-lint/core"
+import { getObject, getString, isObject, unescapePointerToken } from "@aspec/lint-core"
+import type { JsonObject, JsonPath, SuppressionDirective } from "@aspec/lint-core"
 
 export const BUF_PREFIX = "buf:lint:ignore"
-export const OWN_PREFIX = "fast-lint:ignore"
+export const OWN_PREFIX = "aspec:ignore"
+/** The own directive's name before the linter moved into aspec, still honoured. */
+export const LEGACY_PREFIX = "fast-lint:ignore"
 
 /** A located span of the source map: `file`, 0-based start. */
 export interface SpanStart {
@@ -21,7 +24,7 @@ export interface CommentRules {
   readonly own: readonly string[]
 }
 
-const DIRECTIVE_LINE = /^(?:buf:lint:ignore|fast-lint:ignore)(?:\s|$)/
+const DIRECTIVE_LINE = /^(?:buf:lint:ignore|aspec:ignore|fast-lint:ignore)(?:\s|$)/
 
 /** The rule of one comment line (its text after `//`), as buf matches it: the prefix, a space, then the ID. */
 export const ruleOfLine = (line: string): { readonly buf: boolean; readonly rule: string } | undefined => {
@@ -29,6 +32,7 @@ export const ruleOfLine = (line: string): { readonly buf: boolean; readonly rule
   for (const [prefix, pattern] of [
     [BUF_PREFIX, /^[A-Z0-9_]+/],
     [OWN_PREFIX, /^[^\s,]+/],
+    [LEGACY_PREFIX, /^[^\s,]+/],
   ] as const) {
     if (!text.startsWith(`${prefix} `)) continue
     const rule = pattern.exec(text.slice(prefix.length + 1))?.[0]
@@ -123,7 +127,7 @@ export interface DirectiveInput {
   /** Leading-comment rules by file (as the source map names it), then by position (`line:column`). */
   readonly comments: ReadonlyMap<string, ReadonlyMap<string, CommentRules>>
   readonly sourceMap: Readonly<Record<string, SpanStart>>
-  /** Whether `buf:lint:ignore` applies (`allow_comment_ignores`); `fast-lint:ignore` always does. */
+  /** Whether `buf:lint:ignore` applies (`allow_comment_ignores`); `aspec:ignore` (and `fast-lint:ignore`) always does. */
   readonly allowBuf: boolean
   readonly document: unknown
 }

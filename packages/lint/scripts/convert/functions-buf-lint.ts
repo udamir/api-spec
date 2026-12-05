@@ -1,6 +1,6 @@
 // Converts buf's lint tests (bufbuild/buf v1.75.0, private/bufpkg/bufcheck/lint_test.go and testdata/lint, Apache-2.0)
 // into fast-lint fixtures (design 10 §10.4, `type: "lint"`, `match: "exact"`) for the buf lint functions of
-// @fast-lint/functions. Each fixture holds the module's ProtoAPI document as @fast-lint/adapters builds it (document,
+// @aspec/lint-functions. Each fixture holds the module's ProtoAPI document as @aspec/lint-adapters builds it (document,
 // source-map entries of the module's own files, own files, comment directives), the active rules and options of its
 // `buf.yaml`, and buf's expected annotations (1-based, end column exclusive, as `NewFileAnnotation` records them).
 //
@@ -10,17 +10,17 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join, relative, resolve } from "node:path"
-import { findProtoModules, loadProtoModule } from "../../packages/adapters/src/index.ts"
-import type { BufLintConfig, ProtoDocument } from "../../packages/adapters/src/index.ts"
-import { BUF_LINT_CATEGORIES, BUF_LINT_RULES } from "../../packages/functions/src/proto/index.ts"
-import type { BufConfigVersion } from "../../packages/functions/src/proto/index.ts"
+import { findProtoModules, loadProtoModule } from "../../adapters/src/index.ts"
+import type { BufLintConfig, ProtoDocument } from "../../adapters/src/index.ts"
+import { BUF_LINT_CATEGORIES, BUF_LINT_RULES } from "../../functions/src/proto/index.ts"
+import type { BufConfigVersion } from "../../functions/src/proto/index.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
-const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../fast-linter-test-corpus")
+const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../../../fast-linter-test-corpus")
 const BUFCHECK = "private/bufpkg/bufcheck"
 const TEST_FILE = `${BUFCHECK}/lint_test.go`
 const LINT = join(CORPUS, "buf", BUFCHECK, "testdata/lint")
-const OUT = join(ROOT, "packages/functions/test/proto/fixtures/buf")
+const OUT = join(ROOT, "functions/test/proto/fixtures/buf")
 const SKIPPED = /^(custom_|policy_|protovalidate)/
 
 interface Expected {
@@ -186,7 +186,7 @@ const notice = (meta: ReturnType<typeof source>): string =>
     "",
     `The fixtures in this folder are converted from the lint tests of buf (${meta.repository}), ${meta.ref} (commit ${meta.commit}): \`${TEST_FILE}\` and \`${BUFCHECK}/testdata/lint\`. buf is licensed under the ${meta.licence} licence, Copyright 2020-2026 Buf Technologies, Inc. Each fixture names its test function and directory under \`source\`; the \`.proto\` texts under \`documents\` are copies of the testdata files, and \`expect\` holds the annotations of the test.`,
     "",
-    "The ProtoAPI documents under `protoapi` are built from those files by @fast-lint/adapters (protoapi). Regenerate with `node --conditions=source scripts/convert/functions-buf-lint.ts`.",
+    "The ProtoAPI documents under `protoapi` are built from those files by @aspec/lint-adapters (protoapi). Regenerate with `node --conditions=source scripts/convert/functions-buf-lint.ts`.",
     "",
   ].join("\n")
 

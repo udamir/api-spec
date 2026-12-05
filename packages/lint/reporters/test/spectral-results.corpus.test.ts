@@ -7,7 +7,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vite-plus/test"
 
-import type { LintResult } from "@fast-lint/core"
+import type { LintResult } from "@aspec/lint-core"
 
 import { FORMAT_NAMES, formatResults } from "../src/index.ts"
 import type { FormatOptions, RuleMeta } from "../src/types.ts"

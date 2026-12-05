@@ -1,6 +1,6 @@
 // Spectral's `printValue` (spectral-runtime), used in messages of the core functions.
 
-import { isObjectLike, isPlainObject } from "@fast-lint/core"
+import { isObjectLike, isPlainObject } from "@aspec/lint-core"
 
 const constructorName = (value: object): string | undefined => {
   if (!("constructor" in value)) return undefined

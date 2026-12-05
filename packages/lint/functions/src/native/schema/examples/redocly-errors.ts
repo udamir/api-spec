@@ -2,8 +2,8 @@
 // `validateExample`, MIT): Ajv's errors with Redocly's wording and places, and the errors its Ajv fork adds for a
 // `readOnly` property in a request example and a `writeOnly` property in a response example.
 
-import { isObjectLike, isPlainObject, type JsonPath, type Suggestion } from "@fast-lint/core"
-import type { AjvError, Scope } from "@fast-lint/validator"
+import { isObjectLike, isPlainObject, type JsonPath, type Suggestion } from "@aspec/lint-core"
+import type { AjvError, Scope } from "@aspec/jv"
 import { isRef, resolveRef } from "../resolve.ts"
 import { templateText } from "../values.ts"
 

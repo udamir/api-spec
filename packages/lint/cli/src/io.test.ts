@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises"
-import { mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs"
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Readable } from "node:stream"
 import { describe, expect, it } from "vite-plus/test"
 import { compileCacheDirectory, resultCacheBase } from "./cache-dir.ts"
-import { CliError, fail } from "./failure.ts"
+import { CliError, EXIT_ERROR, EXIT_INTERNAL, EXIT_MISSING, exitStatus, fail } from "./failure.ts"
 import { processIO, type CliIO } from "./io.ts"
 
 const stream = (isTTY: boolean, error?: Error) => {
@@ -91,9 +91,22 @@ describe("compileCacheDirectory", () => {
     expect(compileCacheDirectory(["--cache-dir"], { FAST_LINT_CACHE_DIR: "/e" }, "/w", "2.0.0")).toBe(
       "/e/2.0.0/compile",
     )
-    const here = join(import.meta.dirname, "../../..")
-    expect(compileCacheDirectory([], {}, here, "1.0.0")).toBe(join(here, "node_modules/.cache/fast-lint/1.0.0/compile"))
-    expect(compileCacheDirectory([], {}, "/no-such-dir", "1.0.0")).toBe(join(tmpdir(), "fast-lint/1.0.0/compile"))
+    const here = join(import.meta.dirname, "../..")
+    expect(compileCacheDirectory([], {}, here, "1.0.0")).toBe(
+      join(here, "node_modules/.cache/aspec/lint/1.0.0/compile"),
+    )
+    expect(compileCacheDirectory([], {}, "/no-such-dir", "1.0.0")).toBe(join(tmpdir(), "aspec/lint/1.0.0/compile"))
+    expect(
+      compileCacheDirectory(["--cache-dir"], { ASPEC_LINT_CACHE_DIR: "/n", FAST_LINT_CACHE_DIR: "/e" }, "/w", "2.0.0"),
+    ).toBe("/n/2.0.0/compile")
+    expect(compileCacheDirectory([], { ASPEC_LINT_CACHE: "0" }, "/w", "1.0.0")).toBeUndefined()
+    expect(compileCacheDirectory([], { FAST_LINT_CACHE: "0" }, "/w", "1.0.0")).toBeUndefined()
+  })
+
+  it("lives in .aspec/cache/lint in an aspec tree", () => {
+    const tree = mkdtempSync(join(tmpdir(), "aspec-lint-tree-"))
+    writeFileSync(join(tree, "aspec.yaml"), "version: 1\n")
+    expect(compileCacheDirectory([], {}, tree, "1.0.0")).toBe(join(tree, ".aspec/cache/lint/1.0.0/compile"))
   })
 })
 
@@ -117,6 +130,31 @@ const recorder = (errorColor = false): CliIO & { err: string[] } => {
     writeFile: () => Promise.resolve(),
   }
 }
+
+const coded = (code: string, cause?: unknown): Error => Object.assign(new Error(code, { cause }), { code })
+
+describe("exitStatus (aspec's exit codes)", () => {
+  it("is 2 for configuration, 3 for a missing file, 4 for an internal failure", () => {
+    expect([EXIT_ERROR, EXIT_MISSING, EXIT_INTERNAL]).toEqual([2, 3, 4])
+    expect(exitStatus(new Error("boom"))).toBe(2)
+    expect(exitStatus(coded("ruleset-invalid"))).toBe(2)
+    expect(exitStatus(coded("ruleset-not-found"))).toBe(2)
+    expect(exitStatus(coded("ruleset-not-found", coded("ENOENT")))).toBe(3)
+    expect(exitStatus(coded("document-unreadable"))).toBe(3)
+    expect(exitStatus(coded("ENOENT"))).toBe(3)
+    expect(exitStatus(coded("internal"))).toBe(4)
+    expect(exitStatus(new CliError("usage"))).toBe(2)
+    expect(exitStatus(new CliError("gone", { missing: true }))).toBe(3)
+    expect(exitStatus("thrown")).toBe(2)
+  })
+
+  it("takes the first of internal, configuration, missing among several errors", () => {
+    expect(exitStatus(new AggregateError([coded("ENOENT"), coded("internal")]))).toBe(4)
+    expect(exitStatus(new AggregateError([coded("ENOENT"), new Error("bad")]))).toBe(2)
+    expect(exitStatus(new AggregateError([coded("ENOENT")]))).toBe(3)
+    expect(exitStatus(new AggregateError([]))).toBe(2)
+  })
+})
 
 describe("fail", () => {
   it("prints a CliError as its message, in red on a terminal", async () => {
@@ -143,7 +181,7 @@ describe("fail", () => {
     expect(await fail(error, false, io)).toBe(2)
     expect(io.err.join("")).toBe(
       [
-        "Error running fast-lint!",
+        "Error running aspec lint!",
         "Use --verbose flag to print the error stack.",
         "Error #1: /r.yaml:2:3 — invalid rule",
         "Error #2: /r.yaml — no range",
@@ -158,11 +196,11 @@ describe("fail", () => {
   it("prints the stack with --verbose", async () => {
     const io = recorder()
     await fail(new Error("boom"), true, io)
-    expect(io.err.join("")).toMatch(/^Error running fast-lint!\nError #1: boom\n {10}at /)
+    expect(io.err.join("")).toMatch(/^Error running aspec lint!\nError #1: boom\n {10}at /)
     const bare = recorder()
     const error = new Error("no stack")
     delete error.stack
     await fail(error, true, bare)
-    expect(bare.err.join("")).toBe("Error running fast-lint!\nError #1: no stack\n")
+    expect(bare.err.join("")).toBe("Error running aspec lint!\nError #1: no stack\n")
   })
 })

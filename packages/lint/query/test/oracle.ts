@@ -1,7 +1,7 @@
 // Oracle for differential tests: Spectral's own query setup (nimma 0.2.3 with the jsonpath-plus fallback).
 
 import { createRequire } from "node:module"
-import type { JsonPath } from "@fast-lint/core"
+import type { JsonPath } from "@aspec/lint-core"
 import { QueryPlan } from "../src/plan.ts"
 import type { RunOptions } from "../src/types.ts"
 

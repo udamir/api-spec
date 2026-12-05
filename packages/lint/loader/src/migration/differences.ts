@@ -1,9 +1,9 @@
 // What changes when a vendor's rule runs as the native rule (design chapters 14 §14.2 and 15): the result code, the
-// message (fast-lint's wording, D-75), the behaviour the native rule takes where the vendors differ (kept by options
+// message (aspec lint's wording, D-75), the behaviour the native rule takes where the vendors differ (kept by options
 // where the native rule has them), where results are reported, and the format versions the native rule also checks.
 
-import type { CatalogRule, Version } from "@fast-lint/rulesets"
-import type { NativeRuleImplementation } from "@fast-lint/functions/native"
+import type { CatalogRule, Version } from "@aspec/lint-rulesets"
+import type { NativeRuleImplementation } from "@aspec/lint-functions/native"
 import type { MigrationDialect } from "./types.ts"
 
 /** Alias match classes whose checks are the same as the catalog rule's (design 14 §14.2). */
@@ -25,9 +25,9 @@ const codeChange = ({ rule, vendorIds }: DifferenceInput): string[] => {
   return others.length === 0 ? [] : [`result code ${rule.id} (was ${others.join(", ")})`]
 }
 
-/** vacuum's results under its ids already have fast-lint's messages (no vacuum message profile, D-54). */
+/** vacuum's results under its ids already have aspec lint's messages (no vacuum message profile, D-54). */
 const messageChange = ({ dialect }: DifferenceInput): string[] =>
-  dialect === "vacuum" ? [] : ["message in fast-lint's wording"]
+  dialect === "vacuum" ? [] : ["message in aspec lint's wording"]
 
 const behaviourChange = ({ rule, dialect, options, implementations }: DifferenceInput): string[] => {
   const behaviour = rule.native?.behaviour

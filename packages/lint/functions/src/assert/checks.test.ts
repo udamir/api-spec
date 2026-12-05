@@ -1,6 +1,6 @@
 /* oxlint-disable unicorn/no-thenable -- declarative rules name their checks `then` */
-import type { ModelNode } from "@fast-lint/core"
-import { buildModel } from "@fast-lint/model"
+import type { ModelNode } from "@aspec/lint-core"
+import { buildModel } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { oas, proto, run } from "../../test/assert-support.ts"
 import { compileCheck, failuresOf } from "./compile.ts"

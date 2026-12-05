@@ -1,10 +1,10 @@
 // spectral:arazzo as compiled IR, built on first use: the rule table is compiled when a ruleset extends
-// `spectral:arazzo` (or reads it), and the Arazzo functions (`@fast-lint/functions/arazzo`) and the Arazzo schema are
+// `spectral:arazzo` (or reads it), and the Arazzo functions (`@aspec/lint-functions/arazzo`) and the Arazzo schema are
 // imported on the first call of one of its functions, so a lint without Arazzo loads none of them (design P7).
 
-import type { RuleFunction } from "@fast-lint/core"
-import { ANY_INPUT, coreFunctions, defineFunction } from "@fast-lint/functions"
-import type * as Arazzo from "@fast-lint/functions/arazzo"
+import type { RuleFunction } from "@aspec/lint-core"
+import { ANY_INPUT, coreFunctions, defineFunction } from "@aspec/lint-functions"
+import type * as Arazzo from "@aspec/lint-functions/arazzo"
 import { compileBuiltinRuleset, type FunctionRegistry } from "../compile.ts"
 import { lazyFunction } from "../lazy.ts"
 import type { BuiltinRuleset } from "../types.ts"
@@ -51,14 +51,14 @@ export const loadArazzoSchemas = async (): Promise<Arazzo.ArazzoDocumentSchemas>
 }
 
 const lazyArazzo = (name: (typeof NAMES)[number]): RuleFunction =>
-  lazyFunction(stub(name), async () => (await import("@fast-lint/functions/arazzo"))[name])
+  lazyFunction(stub(name), async () => (await import("@aspec/lint-functions/arazzo"))[name])
 
-/** The functions of spectral:arazzo by name, each loading `@fast-lint/functions/arazzo` on its first call. */
+/** The functions of spectral:arazzo by name, each loading `@aspec/lint-functions/arazzo` on its first call. */
 export const arazzoFunctions = (): FunctionRegistry =>
   Object.freeze({
     ...Object.fromEntries(NAMES.map((name) => [name, lazyArazzo(name)])),
     arazzoDocumentSchema: lazyFunction(stub("arazzoDocumentSchema"), async () => {
-      const [module, schemas] = await Promise.all([import("@fast-lint/functions/arazzo"), loadArazzoSchemas()])
+      const [module, schemas] = await Promise.all([import("@aspec/lint-functions/arazzo"), loadArazzoSchemas()])
       return module.createArazzoDocumentSchema(schemas)
     }),
   })

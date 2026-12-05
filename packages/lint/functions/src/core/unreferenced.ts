@@ -1,7 +1,7 @@
 // Spectral's `unreferencedReusableObject`: members of a reusable-object map that no reference in the document's
 // dependency graph reaches.
 
-import type { FunctionContext, FunctionResult } from "@fast-lint/core"
+import type { FunctionContext, FunctionResult } from "@aspec/lint-core"
 import { checked, defineFunction } from "../define/define.ts"
 import { decodePointer, pointerToPath } from "../pointer.ts"
 import { OPTION_SCHEMAS } from "./option-schemas.ts"

@@ -3,7 +3,7 @@
 // document and an end step (Redocly's `Root.leave`). Reports are placed at document paths; under the Redocly profile
 // a rule keeps Redocly's texts, natively fast-lint's (`docs/rule-messages.md`).
 
-import { FastLintError, isPlainObject, type JsonPath, type NativeRule } from "@fast-lint/core"
+import { FastLintError, isPlainObject, type JsonPath, type NativeRule } from "@aspec/lint-core"
 import { nativeRule, type NativeRuleImplementation, type NativeRuleRequest } from "../schema/implementation.ts"
 import { dataOf } from "../schema/sites.ts"
 import { REDOCLY_DOCS } from "../schema/values.ts"

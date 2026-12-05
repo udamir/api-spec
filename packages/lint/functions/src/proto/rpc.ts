@@ -2,8 +2,8 @@
 // RPC_REQUEST_RESPONSE_UNIQUE (at the rpc), RPC_REQUEST_STANDARD_NAME and RPC_RESPONSE_STANDARD_NAME (at the request
 // or response type name).
 
-import { getObject } from "@fast-lint/core"
-import type { RuleFunction } from "@fast-lint/core"
+import { getObject } from "@aspec/lint-core"
+import type { RuleFunction } from "@aspec/lint-core"
 import { toPascalCase } from "./casing.ts"
 import type { ProtoMethod } from "./model.ts"
 import { bufFunction, owned, quote, report } from "./rule.ts"

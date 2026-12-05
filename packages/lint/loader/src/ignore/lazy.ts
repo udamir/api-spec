@@ -1,7 +1,7 @@
 // The ignore-file API of the package entry: the module that parses and writes ignore files is loaded only when there is
 // a file to parse or write, so a run without one never loads it (or the catalog its rule ids map through).
 
-import { errorMessage } from "@fast-lint/core"
+import { errorMessage } from "@aspec/lint-core"
 import { defaultIO } from "../io.ts"
 import type { IgnoreReadOptions } from "./index.ts"
 import type { IgnoreFile, LintedDocument } from "./types.ts"

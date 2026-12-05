@@ -1,7 +1,7 @@
 // The model crawl on every corpus document: no throw, every node at the path where it is written, each (value, kind,
 // state) visited once, every reference target where its pointer says.
 
-import { getPath, type ModelNode } from "@fast-lint/core"
+import { getPath, type ModelNode } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { detectFormats, familyOf } from "../src/formats.ts"
 import { buildModel } from "../src/model.ts"

@@ -4,8 +4,8 @@
 // vacuum's pins and fast-lint's messages (no vacuum profile, D-54), plus its own rules compiled as Spectral rules.
 // Loaded through `import()`, never at startup.
 
-import type { Format, Rule, Ruleset, SeverityOrOff } from "@fast-lint/core"
-import { aas2, aas3, arazzo1, oas2, oas3 } from "@fast-lint/model"
+import type { Format, Rule, Ruleset, SeverityOrOff } from "@aspec/lint-core"
+import { aas2, aas3, arazzo1, oas2, oas3 } from "@aspec/lint-model"
 import {
   resolveRuleId,
   targetSetting,
@@ -15,7 +15,7 @@ import {
   type CompatMode,
   type ImplementationProvider,
   type RuleTarget,
-} from "@fast-lint/rulesets"
+} from "@aspec/lint-rulesets"
 import type { LoaderIO } from "../io.ts"
 import { LayeredRuleset } from "../layers/loaded.ts"
 import type { Layer, LayerView } from "../layers/types.ts"

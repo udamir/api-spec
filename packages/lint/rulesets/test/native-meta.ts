@@ -1,11 +1,11 @@
-// Test support for the C4a native rules (`@fast-lint/functions` `native/meta`): rulesets compiled from vendor or
+// Test support for the C4a native rules (`@aspec/lint-functions` `native/meta`): rulesets compiled from vendor or
 // canonical ids through the catalog with its native implementations (`loadNativeImplementations`, the wired path),
 // in-memory lints through the engine, and results in Redocly's problem shape for comparison.
 
-import type { LintResult, Ruleset } from "@fast-lint/core"
-import { parseDocument } from "@fast-lint/adapters"
-import { lint } from "@fast-lint/engine"
-import { bundle } from "@fast-lint/resolver"
+import type { LintResult, Ruleset } from "@aspec/lint-core"
+import { parseDocument } from "@aspec/lint-adapters"
+import { lint } from "@aspec/lint-engine"
+import { bundle } from "@aspec/lint-resolver"
 import { compileCatalog, explicitSettings, loadCatalog, type Catalog, type Dialect } from "../src/catalog/index.ts"
 import { loadNativeImplementations } from "../src/native.ts"
 

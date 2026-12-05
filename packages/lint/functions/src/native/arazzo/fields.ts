@@ -4,7 +4,7 @@
 // `resolveArazzoParameters`, MIT, see NOTICE). `in: querystring` is new in Arazzo 1.1, so the querystring check runs
 // natively on 1.1 descriptions; the Redocly profile runs it on every description, as Redocly does when configured.
 
-import { isPlainObject, type JsonPath } from "@fast-lint/core"
+import { isPlainObject, type JsonPath } from "@aspec/lint-core"
 import { quote, quoteList } from "../messages.ts"
 import { arazzoRule, itemsOf, member, say, type Out, type Report, type Visit } from "./support.ts"
 

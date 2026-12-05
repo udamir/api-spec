@@ -4,7 +4,7 @@
 // responses). OpenAPI 2.0: `consumes`/`produces` of the root and of every operation. Redocly 2.87.0
 // `rules/oas{2,3}/{request,response}-mime-type.ts`, `utils/validate-mime-type.ts` (MIT, see NOTICE).
 
-import { getProp, type ModelNode, type NativeRuleContext } from "@fast-lint/core"
+import { getProp, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { quote, quoteList } from "../messages.ts"
 import { implementation, isRedocly, keysOf, oasVersion, stringsOption } from "./support.ts"
 import type { NativeRuleRequest, RuleBody } from "./types.ts"

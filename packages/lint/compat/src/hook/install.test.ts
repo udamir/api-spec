@@ -37,6 +37,8 @@ describe("installSpectralHooks", () => {
     installSpectralHooks({}, { api: "register" })
     expect(register).toHaveBeenCalledTimes(1)
     expect(register.mock.calls[0]?.[0]).toBe(asyncHooksURL())
+    expect(asyncHooksURL()).toMatch(/\/hook\/async-hooks\.ts$/)
+    expect(asyncHooksURL("file:///p/dist/chunk-1.mjs")).toBe("file:///p/dist/async-hooks.mjs")
     addHookScope("/y")
     const port = (register.mock.calls[0]![2] as { data: { port: { close(): void } } }).data.port
     port.close()

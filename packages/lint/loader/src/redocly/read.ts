@@ -5,9 +5,9 @@
 // as written (no `recommended` default once a `redocly.yaml` exists).
 
 import { dirname, extname, resolve } from "node:path"
-import { errorMessage, isPlainObject, type JsonObject, type JsonPath } from "@fast-lint/core"
-import { parseYaml } from "@fast-lint/adapters"
-import type { Catalog } from "@fast-lint/rulesets"
+import { errorMessage, isPlainObject, type JsonObject, type JsonPath } from "@aspec/lint-core"
+import { parseYaml } from "@aspec/lint-adapters"
+import type { Catalog } from "@aspec/lint-rulesets"
 import { located, RulesetValidationError, type RulesetValidationErrorCode, type SourceContext } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
 import { isUrl } from "../migrate/locate.ts"
@@ -110,7 +110,7 @@ const checkProcessors = (node: JsonObject, place: Place, session: Session): void
         session.errors.push(
           errorAt(
             { ...place, path: [...place.path, key, name] },
-            `preprocessor "${name}" changes the document before linting, which fast-lint does not do: remove it or set it to off`,
+            `preprocessor "${name}" changes the document before linting, which aspec lint does not do: remove it or set it to off`,
           ),
         )
   }

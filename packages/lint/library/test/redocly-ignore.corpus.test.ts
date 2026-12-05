@@ -19,16 +19,16 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import { aliasTable, loadCatalog } from "@fast-lint/rulesets"
+import { aliasTable, loadCatalog } from "@aspec/lint-rulesets"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
-import { parseYaml } from "@fast-lint/adapters"
+import { parseYaml } from "@aspec/lint-adapters"
 import { createLinter, type LintOptions, type Result } from "../src/index.ts"
 
 const CORPUS =
   process.env["FAST_LINT_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache"
 const FULL = process.env["FAST_LINT_FULL"] === "1"
 const REDOCLY =
-  process.env["REDOCLY_BIN"] ?? resolve(import.meta.dirname, "../../../../fast-lint-bench/node_modules/.bin/redocly")
+  process.env["REDOCLY_BIN"] ?? resolve(import.meta.dirname, "../../../../../fast-lint-bench/node_modules/.bin/redocly")
 
 const SAMPLE = [
   "oas-github_com_api_github_com.json",
@@ -131,7 +131,7 @@ describe.skipIf(!available)("Redocly's ignore file on fast-lint", () => {
     expect(expected.filter((result) => keptKeys.has(keyOf(result.source, result.code, result.pointer)))).toEqual([])
     expect(kept.length).toBe(all.length - expected.length)
     expect(expected.length / Math.max(1, all.length)).toBeGreaterThan(0.99)
-    // Redocly's problems fast-lint does not report leave their entries unused: references fast-lint refuses (D-06)
+    // Redocly's problems aspec lint does not report leave their entries unused: references fast-lint refuses (D-06)
     // and example checks (Redocly's Ajv discriminator and formats), as in the wave 2 differential.
     const report = await linter.suppressions()
     expect(report.suppressed).toBe(expected.length)
@@ -149,10 +149,13 @@ describe.skipIf(!available)("Redocly's ignore file on fast-lint", () => {
         ids.set(rule.id, [...(ids.get(rule.id) ?? []), id])
         family.join(id, rule.id)
       }
-    // A fast-lint.yaml that sets the same catalog rules by canonical id: native profile, canonical result codes.
+    // A aspec-lint.yaml that sets the same catalog rules by canonical id: native profile, canonical result codes.
     const native = join(work, "native")
     mkdirSync(native)
-    writeFileSync(join(native, "fast-lint.yaml"), `rules:\n${[...ids.keys()].map((id) => `  ${id}: error\n`).join("")}`)
+    writeFileSync(
+      join(native, "aspec-lint.yaml"),
+      `rules:\n${[...ids.keys()].map((id) => `  ${id}: error\n`).join("")}`,
+    )
     const options = { cwd: native, ignoreFiles: [join(work, ".redocly.lint-ignore.yaml")] }
     const all = await lintAll({ ...options, applyIgnoreFiles: false })
     const kept = await lintAll(options)

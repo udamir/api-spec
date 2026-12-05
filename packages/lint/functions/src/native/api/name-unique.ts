@@ -14,7 +14,7 @@ import {
   type NativeReport,
   type NativeRuleContext,
   type Severity,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import { quote } from "../messages.ts"
 import {
   implementation,

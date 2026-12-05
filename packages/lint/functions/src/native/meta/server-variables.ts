@@ -3,7 +3,7 @@
 // object (root, paths, operations, links, AsyncAPI components). Redocly's profile: `no-undefined-server-variable`
 // (undefined and unused, every Server) and `no-server-variables-empty-enum` (the root servers, reported at `servers`).
 
-import { getProp, isObject, type NativeRule } from "@fast-lint/core"
+import { getProp, isObject, type NativeRule } from "@aspec/lint-core"
 import { objectRule, xWebhookServers, type ObjectCheck, type Problem } from "./operations.ts"
 import {
   API,

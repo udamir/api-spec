@@ -21,8 +21,8 @@ export const PRESETS: Readonly<
   "redocly-recommended": { file: ["redocly-recommended/redocly.yaml", "extends: [recommended]\n"] },
   "redocly-all": { file: ["redocly-all/redocly.yaml", "extends: [all]\n"] },
   "vacuum-owasp": { file: ["vacuum-owasp.yaml", "extends: [[vacuum:owasp, all]]\n"] },
-  "fast-lint-recommended": { ruleset: "fast-lint:recommended" },
-  "fast-lint-all": { ruleset: "fast-lint:all" },
+  "fast-lint-recommended": { ruleset: "aspec:recommended" },
+  "fast-lint-all": { ruleset: "aspec:all" },
 }
 
 /** The `ruleset` option of a preset (its configuration file written below `work`). */
@@ -378,7 +378,7 @@ export interface Outcome {
 }
 
 const run = async (preset: string, files: readonly string[]): Promise<void> => {
-  const { createLinter } = await import("../packages/fast-lint/src/index.ts")
+  const { createLinter } = await import("../library/src/index.ts")
   const work = join(files[0] ?? ROOT, "..", "..")
   const linter = createLinter({ ruleset: rulesetOf(preset, work), discover: false })
   for (const file of files) {

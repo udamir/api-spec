@@ -71,7 +71,7 @@ describe("explain arguments", () => {
     expect(commandOf(["explain"], true)).toEqual({ kind: "usage", help: explainHelp(), message: "Missing rule id" })
     expect(explainArguments(["explain", "a", "b"])).toEqual({ message: "Unknown arguments: b" })
     expect(explainArguments(["explain", "a", "--nope"])).toEqual({ message: "Unknown arguments: nope" })
-    expect(mainHelp()).toContain("fast-lint explain <rule-id>")
+    expect(mainHelp()).toContain("aspec lint explain <rule-id>")
   })
 
   it("writes versions as the documentation does", () => {
@@ -87,11 +87,11 @@ describe("explain", () => {
     const result = await execute(["explain", "tag-description"], join(base, "none"))
     expect(result.status).toBe(0)
     expect(result.out).toContain("tag-description: Every tag has a description.")
-    expect(result.out).toContain("Native: warn, behaviour of redocly, in fast-lint:recommended")
+    expect(result.out).toContain("Native: warn, behaviour of redocly, in aspec:recommended")
     expect(result.out).toContain('  scope: "root" or "all", default "all"')
     expect(result.out).toContain("Vendor profiles: spectral {scope:root}; redocly {scope:all}")
     expect(result.out).toContain(
-      "Configuration: none, the default fast-lint:recommended\n  warn as tag-description [native]",
+      "Configuration: none, the default aspec:recommended\n  warn as tag-description [native]",
     )
     expect(result.out).toContain("Documentation: docs/rules/tag-description.md")
   })
@@ -116,7 +116,7 @@ describe("explain", () => {
     expect((await execute(["explain", "no-http-basic"], cwd)).out).toContain("Category: security; pack security")
     const proto = await execute(["explain", "FIELD_LOWER_SNAKE_CASE"], cwd)
     expect(proto.out).toContain("Formats: Protocol Buffers")
-    expect(proto.out).toContain("Presets:\n  fast-lint:protoapi: error (Protocol Buffers)")
+    expect(proto.out).toContain("Presets:\n  aspec:protoapi: error (Protocol Buffers)")
     expect(proto.out).not.toContain("Native:")
     expect((await execute(["explain", "protoapi-comment-enum"], cwd)).out).toContain("Presets: none")
     expect((await execute(["explain", "workflow-dependsOn"], cwd)).out).toContain(

@@ -1,4 +1,4 @@
-import { loadCatalog, type Catalog, type CellSetting, type Setting, type Version } from "@fast-lint/rulesets"
+import { loadCatalog, type Catalog, type CellSetting, type Setting, type Version } from "@aspec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import { isConflict, mergeViews, type NamedView } from "./merge.ts"
 import type { LayerView } from "./types.ts"
@@ -79,7 +79,7 @@ describe("mergeViews", () => {
       severity: 0,
       profile: "native",
       displayId: "tag-description",
-      origin: { vendor: "fast-lint", layer: "a + b + c", alias: null },
+      origin: { vendor: "aspec", layer: "a + b + c", alias: null },
     })
   })
 

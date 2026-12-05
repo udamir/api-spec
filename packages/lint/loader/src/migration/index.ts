@@ -1,4 +1,4 @@
-// `fast-lint migrate` (STATUS stage M): vendor configurations to a `fast-lint.yaml`. By default the file imports the
+// `aspec lint migrate` (STATUS stage M): vendor configurations to a `aspec-lint.yaml`. By default the file imports the
 // vendor files with their dialects (one file alone loads unchanged, `ImportedRuleset`; several keep discovery's merge,
 // the rules they set differently written natively at the stricter severity as D-55 runs them), so results stay the
 // vendor configuration's. `native`: the catalog rules a native implementation covers are set by canonical id
@@ -6,10 +6,10 @@
 
 import { access, writeFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
-import { coreFunctions } from "@fast-lint/functions"
-import type { Rule } from "@fast-lint/core"
-import { loadCatalog, spectralImplementation } from "@fast-lint/rulesets"
-import { FastLintError, isPlainObject } from "@fast-lint/core"
+import { coreFunctions } from "@aspec/lint-functions"
+import type { Rule } from "@aspec/lint-core"
+import { loadCatalog, spectralImplementation } from "@aspec/lint-rulesets"
+import { FastLintError, isPlainObject } from "@aspec/lint-core"
 import { defaultBuiltins } from "../builtins.ts"
 import type { LoadedRuleset } from "../definition/compile.ts"
 import { defaultIO, type LoaderIO } from "../io.ts"
@@ -90,7 +90,7 @@ const nativeContext = async (
 ): Promise<NativeContext> => {
   const builtins = options.builtins ?? (await defaultBuiltins())
   const catalog = options.catalog ?? (await loadCatalog())
-  const { nativeRules } = await import("@fast-lint/functions/native")
+  const { nativeRules } = await import("@aspec/lint-functions/native")
   return {
     rules: catalog.rules,
     providers: [spectralImplementation(builtins), ...(await implementationsOf(options))],
@@ -164,13 +164,13 @@ const headerOf = (native: boolean, sources: readonly MigrationSource[], cwd: str
   const from = sources.map((source) => relativePath(cwd, source.file)).join(", ")
   if (!native)
     return [
-      `fast-lint configuration migrated from ${from} by \`fast-lint migrate\`.`,
+      `aspec lint configuration migrated from ${from} by \`aspec lint migrate\`.`,
       "The vendor files are imported with their own semantics, so results stay the same.",
-      "`fast-lint migrate --native` moves the rules fast-lint implements natively into this file.",
+      "`aspec lint migrate --native` moves the rules aspec lint implements natively into this file.",
     ]
   return [
-    `fast-lint configuration migrated from ${from} by \`fast-lint migrate --native\`.`,
-    "The rules below run fast-lint's native implementations, with the vendor's behaviour kept as options.",
+    `aspec lint configuration migrated from ${from} by \`aspec lint migrate --native\`.`,
+    "The rules below run aspec lint's native implementations, with the vendor's behaviour kept as options.",
     `The import keeps custom rules and ${String(vendorOnly)} rules without a native equivalent, with the vendor's semantics.`,
   ]
 }
@@ -186,7 +186,7 @@ const writeConfig = async (file: string, text: string, overwrite: boolean): Prom
   await writeFile(file, text)
 }
 
-/** Migrates the vendor configuration of `options.cwd` (or `options.files`) to a `fast-lint.yaml`. */
+/** Migrates the vendor configuration of `options.cwd` (or `options.files`) to a `aspec-lint.yaml`. */
 export const migrateConfiguration = async (options: MigrateOptions = {}): Promise<MigrationResult> => {
   const cwd = resolve(options.cwd ?? process.cwd())
   const loader = options.loader ?? {}
@@ -201,7 +201,7 @@ export const migrateConfiguration = async (options: MigrateOptions = {}): Promis
   const config = configOf({ cwd, sources, ignoreFiles, rules: settings })
   const vendorOnly = rules.filter((rule) => !rule.native).length
   const text = renderConfig(config, headerOf(native, sources, cwd, vendorOnly))
-  const file = join(cwd, "fast-lint.yaml")
+  const file = join(cwd, "aspec-lint.yaml")
   if (options.write === true) await writeConfig(file, text, options.overwrite === true)
   const custom = await customRules(report, loaded, sources, io)
   const conflicts = Object.keys(conflictSettings(report)).length

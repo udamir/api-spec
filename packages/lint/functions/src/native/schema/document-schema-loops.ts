@@ -3,7 +3,7 @@
 // tree's resolver leaves it unresolved) and reported once, at the reference. Native profile only: Redocly's `struct`
 // reports nothing for it.
 
-import { getProp, itemAt, type JsonPath, type Segment } from "@fast-lint/core"
+import { getProp, itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
 import { quote } from "../messages.ts"
 import { isRefLoop } from "./document-schema-refs.ts"
 

@@ -3,9 +3,9 @@
 // takes that API's merged configuration). Loaded through `import()` by `loadRuleset`, never at startup.
 
 import { relative } from "node:path"
-import { errorMessage, type Format, type Ruleset } from "@fast-lint/core"
-import { REDOCLY_VERSION_FORMATS } from "@fast-lint/functions/assert"
-import type { Catalog, CompatMode, ImplementationProvider } from "@fast-lint/rulesets"
+import { errorMessage, type Format, type Ruleset } from "@aspec/lint-core"
+import { REDOCLY_VERSION_FORMATS } from "@aspec/lint-functions/assert"
+import type { Catalog, CompatMode, ImplementationProvider } from "@aspec/lint-rulesets"
 import { RulesetValidationError } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
 import { LayeredRuleset } from "../layers/loaded.ts"
@@ -35,7 +35,7 @@ const governanceErrors = (governance: Governance, plugins: readonly RedoclyPlugi
       const slash = id.indexOf("/")
       const plugin = plugins.find((item) => item.id === id.slice(0, slash))
       if (severity !== "off" && plugin?.rules.has(id.slice(slash + 1)) === true)
-        return [`${where}${id}: plugin rules need Redocly's visitor API, which fast-lint does not run`]
+        return [`${where}${id}: plugin rules need Redocly's visitor API, which aspec lint does not run`]
       return id.startsWith("rule/") ? assertionErrors(options["assertions"], plugins) : []
     }),
   )

@@ -1,7 +1,7 @@
-// Public API of @fast-lint/functions: Spectral's core functions and the OpenAPI and AsyncAPI ruleset functions,
+// Public API of @aspec/lint-functions: Spectral's core functions and the OpenAPI and AsyncAPI ruleset functions,
 // with registries by Spectral function name, and the buf lint functions over ProtoAPI documents.
 
-import type { RuleFunction } from "@fast-lint/core"
+import type { RuleFunction } from "@aspec/lint-core"
 import {
   asyncApi2ChannelServers,
   asyncApi2MessageIdUniqueness,

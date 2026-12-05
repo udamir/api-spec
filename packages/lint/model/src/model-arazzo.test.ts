@@ -1,4 +1,4 @@
-import type { ModelNode } from "@fast-lint/core"
+import type { ModelNode } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { arazzo1, arazzo1_0, arazzo1_1 } from "./formats.ts"
 import { buildModel } from "./model.ts"

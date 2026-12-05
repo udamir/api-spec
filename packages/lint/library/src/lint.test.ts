@@ -3,8 +3,8 @@ import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { parseYaml } from "@fast-lint/adapters"
-import { compileRuleset } from "@fast-lint/loader"
+import { parseYaml } from "@aspec/lint-adapters"
+import { compileRuleset } from "@aspec/lint-loader"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
 import * as api from "./index.ts"
 import { closedBundle, createLinter, lint } from "./lint.ts"
@@ -104,7 +104,7 @@ describe("lint", () => {
     ])
   })
 
-  it("uses fast-lint:recommended without a ruleset", async () => {
+  it("uses aspec:recommended without a ruleset", async () => {
     const results = await lint({ file: join(base, "api/openapi.yaml") }, { discover: false, cwd: base })
     expect(codes(results)).toContain("no-empty-servers")
     expect(codes(results)).toContain("info-contact")
@@ -138,7 +138,7 @@ describe("lint", () => {
         ["protoapi-field-lower-snake-case", join(proto, "shop/v1/shop.proto")],
       ])
     }
-    const given = await lint(proto, { ruleset: "fast-lint:protoapi" })
+    const given = await lint(proto, { ruleset: "aspec:protoapi" })
     expect(codes(given)).toContain("protoapi-field-lower-snake-case")
     expect(await lint(join(base, "empty"))).toEqual([])
   })
@@ -209,7 +209,7 @@ describe("createLinter", () => {
     const compiled = compileRuleset({ rules: {} })
     expect(await createLinter({ ruleset: compiled }).ruleset()).toBe(compiled)
     expect((await createLinter({ ruleset: compiled.ruleset }).ruleset())?.ruleset).toBe(compiled.ruleset)
-    expect(await createLinter({ ruleset: "fast-lint:protoapi" }).ruleset()).toBeUndefined()
+    expect(await createLinter({ ruleset: "aspec:protoapi" }).ruleset()).toBeUndefined()
     expect(await createLinter({ cwd: join(base, "proto") }).ruleset()).toBeUndefined()
   })
 

@@ -1,10 +1,10 @@
-// `fast-lint migrate <documents..>`: the documents linted with the vendor configuration (as fast-lint runs it without
-// `fast-lint.yaml`) and with the migrated one (read from memory, so nothing needs to be written), and the results
+// `aspec lint migrate <documents..>`: the documents linted with the vendor configuration (as fast-lint runs it without
+// `aspec-lint.yaml`) and with the migrated one (read from memory, so nothing needs to be written), and the results
 // compared by file, result code, severity, path and message.
 
 import { readFile } from "node:fs/promises"
-import { loadRuleset, loadVendorFiles, type LoadedRuleset, type MigrationResult } from "@fast-lint/loader"
-import { createLinter, type Result } from "fast-lint"
+import { loadRuleset, loadVendorFiles, type LoadedRuleset, type MigrationResult } from "@aspec/lint-loader"
+import { createLinter, type Result } from "@aspec/lint-library"
 import { CliError } from "./failure.ts"
 import type { CliIO } from "./io.ts"
 import { listTargets } from "./targets.ts"
@@ -81,11 +81,11 @@ export const compareMigration = async (result: MigrationResult, command: Compari
   const [lost, added] = [unmatched(before, after, exactKey), unmatched(after, before, exactKey)]
   const moved = lost.length - unmatched(lost, added, placeKey).length
   const lines = [
-    `Compared on ${String(files.length)} documents: ${String(before.length)} results with the vendor configuration, ${String(after.length)} with fast-lint.yaml; ${String(before.length - lost.length)} identical, ${String(moved)} more at the same place with another result code or message`,
+    `Compared on ${String(files.length)} documents: ${String(before.length)} results with the vendor configuration, ${String(after.length)} with aspec-lint.yaml; ${String(before.length - lost.length)} identical, ${String(moved)} more at the same place with another result code or message`,
     ...[...byCode(lost)].map(
       ([code, count]) => `  - ${code}: ${String(count)} differ or only with the vendor configuration`,
     ),
-    ...[...byCode(added)].map(([code, count]) => `  + ${code}: ${String(count)} differ or only with fast-lint.yaml`),
+    ...[...byCode(added)].map(([code, count]) => `  + ${code}: ${String(count)} differ or only with aspec-lint.yaml`),
   ]
   const shown =
     lines.length > SHOWN + 1 ? [...lines.slice(0, SHOWN + 1), `  … ${String(lines.length - SHOWN - 1)} more`] : lines

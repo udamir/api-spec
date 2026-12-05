@@ -5,7 +5,7 @@
 // configuration's directory, as Spectral's `overrides` do.
 
 import { posix } from "node:path"
-import { getArray, getString, isPlainObject, type JsonObject } from "@fast-lint/core"
+import { getArray, getString, isPlainObject, type JsonObject } from "@aspec/lint-core"
 import { globMatch, relativeTo } from "../definition/overrides.ts"
 import { ruleOperations, type Operation } from "./collect.ts"
 import type { ConfigFile } from "./files.ts"

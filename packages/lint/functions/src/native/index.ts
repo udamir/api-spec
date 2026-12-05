@@ -1,6 +1,6 @@
-// `@fast-lint/functions/native`: the native ports of the unified catalog's rules (roadmap C4), by canonical id. A
+// `@aspec/lint-functions/native`: the native ports of the unified catalog's rules (roadmap C4), by canonical id. A
 // separate entry, loaded only when a configuration selects a Redocly- or native-profile cell (the catalog's native
-// provider in `@fast-lint/rulesets` imports it on first use), so Spectral rulesets never load it.
+// provider in `@aspec/lint-rulesets` imports it on first use), so Spectral rulesets never load it.
 
 import { API_RULES } from "./api/registry.ts"
 import { arazzoRules } from "./arazzo/registry.ts"

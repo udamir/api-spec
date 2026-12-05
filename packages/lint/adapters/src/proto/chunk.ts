@@ -6,8 +6,8 @@
 // files it read and its load order.
 
 import { join } from "node:path"
-import { getObject, getString } from "@fast-lint/core"
-import type { JsonObject, SuppressionDirective } from "@fast-lint/core"
+import { getObject, getString } from "@aspec/lint-core"
+import type { JsonObject, SuppressionDirective } from "@aspec/lint-core"
 import type { BuildIssue, BuildResult, ImportsMode, Location as ProtoLocation } from "protoapi"
 import type * as ProtoapiModule from "protoapi"
 import { collectDirectives, directiveComments, stripDirectiveLines } from "./directives.ts"

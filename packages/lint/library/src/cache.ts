@@ -5,8 +5,8 @@
 import { createHash } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
-import { loadRuleset as load, type LoadedRuleset, type LoadOptions } from "@fast-lint/loader"
-import type { CompatMode } from "@fast-lint/rulesets"
+import { loadRuleset as load, type LoadedRuleset, type LoadOptions } from "@aspec/lint-loader"
+import type { CompatMode } from "@aspec/lint-rulesets"
 import { builtinsFor } from "./builtin.ts"
 import { recordModules } from "./modules.ts"
 import { VERSION } from "./version.ts"
@@ -40,7 +40,7 @@ const contents = async (file: string): Promise<string> => {
 
 /** The key of a ruleset: package version, the options that change the result, every file's path and contents. */
 export const rulesetKey = async (files: readonly string[], options: LoadOptions): Promise<string> => {
-  const hash = createHash("sha256").update(`fast-lint ${VERSION}\0`)
+  const hash = createHash("sha256").update(`aspec-lint ${VERSION}\0`)
   hash.update(
     JSON.stringify([options.allowRemote ?? false, options.ignoreRuleProperties ?? [], options.compat ?? "auto"]),
   )
@@ -63,7 +63,7 @@ export const withCompat = async (options: LoadOptions, compat: CompatMode): Prom
 }
 
 /**
- * `@fast-lint/loader`'s `loadRuleset` with an in-process cache: a ruleset loaded before is returned again while every
+ * `@aspec/lint-loader`'s `loadRuleset` with an in-process cache: a ruleset loaded before is returned again while every
  * file it was built from has the same contents. Remote rulesets and custom IO are not cached. Under `compat` (D-66) the
  * built-in rulesets the ruleset extends are the mode's.
  */

@@ -1,9 +1,9 @@
-// Assertions that need more than the value: `schema` and `format` (through `@fast-lint/validator`, Spectral's `schema`
+// Assertions that need more than the value: `schema` and `format` (through `@aspec/jv`, Spectral's `schema`
 // messages), `ref` (the subject as written is a `$ref`), `references` (used, unused, resolvable within the bundle) and
 // `unique` (a collector over the model crawl, per scope).
 
-import { getProp, getString, isObjectLike, pathToPointer, type JsonPath, type ModelNode } from "@fast-lint/core"
-import { SchemaValidator } from "@fast-lint/validator"
+import { getProp, getString, isObjectLike, pathToPointer, type JsonPath, type ModelNode } from "@aspec/lint-core"
+import { SchemaValidator } from "@aspec/jv"
 import { patternRegExp } from "../core/pattern.ts"
 import { printValue } from "../print.ts"
 import { fail, PROPERTY, valueText } from "./messages.ts"

@@ -1,7 +1,7 @@
 // `summarize` and `resultsUnder` (design 02 §2.12): counts per entry by longest-prefix match of each result's pointer,
 // per severity and per rule, document totals and the results outside every entry.
 
-import { fromPointer, toPointer } from "@fast-lint/core"
+import { fromPointer, toPointer } from "@aspec/lint-core"
 import type { Counts, EntryMap, LintSummary, Result, SeverityCounts } from "./types.ts"
 
 const SEVERITY_KEYS = ["error", "warn", "info", "hint"] as const

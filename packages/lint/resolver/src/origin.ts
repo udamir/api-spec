@@ -13,7 +13,7 @@ import {
   type JsonPath,
   type ParsedDocument,
   type Segment,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import { parseRef } from "api-ref-bundler"
 import type { BundleState } from "./bundle.ts"
 import type { Located } from "./source-map.ts"

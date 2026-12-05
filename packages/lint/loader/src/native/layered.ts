@@ -1,11 +1,11 @@
-// `fast-lint.yaml` as the top layer (design 14 §14.5): settings naming catalog rules its IR does not have (canonical
+// `aspec-lint.yaml` as the top layer (design 14 §14.5): settings naming catalog rules its IR does not have (canonical
 // ids, unambiguous vendor ids, D-65) and the vendor files of `import:` (`.spectral.*`, `redocly.yaml`), each compiled
-// with its own tool's semantics into a layer. Precedence: `fast-lint.yaml`, then the imports, a later import above an
+// with its own tool's semantics into a layer. Precedence: `aspec-lint.yaml`, then the imports, a later import above an
 // earlier one. Loaded on first use by the native front end.
 
 import { dirname, resolve } from "node:path"
-import { errorMessage, FastLintError, getProp, isPlainObject, type Ruleset } from "@fast-lint/core"
-import { dialectOfFile, resolveRuleId, type Catalog, type Dialect } from "@fast-lint/rulesets"
+import { errorMessage, FastLintError, getProp, isPlainObject, type Ruleset } from "@aspec/lint-core"
+import { dialectOfFile, resolveRuleId, type Catalog, type Dialect } from "@aspec/lint-rulesets"
 import type { LoadedRuleset } from "../definition/compile.ts"
 import { aggregated, type RulesetValidationError } from "../errors.ts"
 import { irView } from "../layers/ir.ts"
@@ -46,7 +46,7 @@ export const nativeLayerOf = (catalog: Catalog, loaded: LoadedRuleset): Layer | 
 
 /**
  * What the native layer brings of its own: parser options only when the file writes them, formats only when it has IR
- * rules, so a `fast-lint.yaml` that only imports vendor files lints as they do (no `unrecognized-format` for documents
+ * rules, so a `aspec-lint.yaml` that only imports vendor files lints as they do (no `unrecognized-format` for documents
  * a Spectral ruleset without formats lints, Redocly's parser options).
  */
 const ownView = (native: NativeRuleset, view: LayerView): LayerView => ({
@@ -158,7 +158,7 @@ export const layeredNative = async (input: LayeredNativeInput): Promise<LayeredR
     if (error !== undefined) errors.push(error)
   }
   const imports = await importLayers(catalog, input)
-  if (errors.length > 0) throw new AggregateError(errors, `Invalid fast-lint configuration ${collected.root.file}`)
+  if (errors.length > 0) throw new AggregateError(errors, `Invalid aspec lint configuration ${collected.root.file}`)
   const native = new NativeRuleset(collected, input.ruleset, input.scopes, protoNamesOf(catalog))
   return new LayeredRuleset({
     catalog,

@@ -2,11 +2,11 @@
 // the categories of the config version (buf's defaults when `use` is absent), `ignore_only` with categories expanded,
 // and the rule options.
 
-import { FastLintError } from "@fast-lint/core"
-import { BUF_LINT_CATEGORIES, BUF_LINT_RULES, type BufConfigVersion } from "@fast-lint/functions"
+import { FastLintError } from "@aspec/lint-core"
+import { BUF_LINT_CATEGORIES, BUF_LINT_RULES, type BufConfigVersion } from "@aspec/lint-functions"
 
 /**
- * The lint section of a module's `buf.yaml`, as `@fast-lint/adapters` reads it (its `BufLintConfig`, the same shape):
+ * The lint section of a module's `buf.yaml`, as `@aspec/lint-adapters` reads it (its `BufLintConfig`, the same shape):
  * members are set only when written, except `allowCommentIgnores`.
  */
 export interface BufLintConfig {
@@ -73,7 +73,7 @@ const OPTION_KEYS = [
   "rpcAllowGoogleProtobufEmptyResponses",
 ] as const
 
-/** The rule options the config sets (`BufLintOptions` of @fast-lint/functions), plus the files to lint when given. */
+/** The rule options the config sets (`BufLintOptions` of @aspec/lint-functions), plus the files to lint when given. */
 export const bufOptions = (
   config: BufLintConfig,
   files: readonly string[] | undefined,

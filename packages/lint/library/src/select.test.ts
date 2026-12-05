@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { readFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { parseYaml } from "@fast-lint/adapters"
+import { parseYaml } from "@aspec/lint-adapters"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
 import { isProtoPath, MAX_PROTO_WORKERS, protoUnits, protoWorkers, readInput, readText, unitOf } from "./input.ts"
 import { discoverChoice, loadChoice, rulesetFor } from "./select.ts"
@@ -44,8 +44,9 @@ describe("loadChoice and rulesetFor", () => {
     expect(Object.keys(fallbackProto.rules).length).toBeGreaterThan(0)
   })
 
-  it("fast-lint:protoapi for a JSON or YAML document is the default protoapi ruleset", async () => {
-    const choice = await loadChoice("fast-lint:protoapi", {})
+  it("aspec:protoapi for a JSON or YAML document is the default protoapi ruleset", async () => {
+    expect(await loadChoice("fast-lint:protoapi", {})).toEqual(await loadChoice("aspec:protoapi", {}))
+    const choice = await loadChoice("aspec:protoapi", {})
     const ruleset = await rulesetFor({ given: choice, discovered: undefined, defaults: false }, textUnit(), [])
     expect(Object.keys(ruleset.rules).some((name) => name.startsWith("protoapi-"))).toBe(true)
   })

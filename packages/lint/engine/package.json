@@ -1,12 +1,10 @@
 {
-  "name": "@fast-lint/engine",
+  "name": "@aspec/lint-engine",
   "version": "0.1.0",
+  "private": true,
   "description": "The lint engine: rule plans, one crawl per tree, results pipeline",
   "license": "MIT",
   "type": "module",
-  "files": [
-    "dist"
-  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -15,17 +13,14 @@
     },
     "./package.json": "./package.json"
   },
-  "scripts": {
-    "build": "vp pack"
-  },
   "dependencies": {
-    "@fast-lint/core": "workspace:*",
-    "@fast-lint/query": "workspace:*",
-    "@fast-lint/model": "workspace:*",
-    "@fast-lint/resolver": "workspace:*"
+    "@aspec/lint-core": "workspace:*",
+    "@aspec/lint-query": "workspace:*",
+    "@aspec/lint-model": "workspace:*",
+    "@aspec/lint-resolver": "workspace:*"
   },
   "devDependencies": {
-    "@fast-lint/adapters": "workspace:*"
+    "@aspec/lint-adapters": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

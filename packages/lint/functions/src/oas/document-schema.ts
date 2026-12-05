@@ -2,9 +2,9 @@
 // 2020 with allErrors and ajv-errors in Spectral; natively here), errors worded as Spectral words them. The schemas
 // come from the caller.
 
-import { isPlainObject, itemAt, type FunctionContext, type FunctionResult, type RuleFunction } from "@fast-lint/core"
-import { oas2, oas3_1, oas3_2 } from "@fast-lint/model"
-import { SchemaValidator, type AjvError } from "@fast-lint/validator"
+import { isPlainObject, itemAt, type FunctionContext, type FunctionResult, type RuleFunction } from "@aspec/lint-core"
+import { oas2, oas3_1, oas3_2 } from "@aspec/lint-model"
+import { SchemaValidator, type AjvError } from "@aspec/jv"
 import { ANY_INPUT, defineFunction } from "../define/define.ts"
 import { resolveInlineRef } from "./inline-ref.ts"
 import { leven } from "./leven.ts"

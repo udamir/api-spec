@@ -1,5 +1,5 @@
 // Redocly's Arazzo node types (Redocly CLI 2.87.0 `types/arazzo.ts`, `types/arazzo1_1.ts`, MIT, see NOTICE) placed on
-// fast-lint's Arazzo model (`@fast-lint/model` `tree-arazzo.ts`): a type is a model kind (`Step` → `arazzo:Step`), a
+// fast-lint's Arazzo model (`@aspec/lint-model` `tree-arazzo.ts`): a type is a model kind (`Step` → `arazzo:Step`), a
 // member the model does not make a node (`Outputs` → `outputs` of a workflow or step), or one told apart by its value
 // (`OpenAPISourceDescription` → a source description whose `type` is `openapi`). One table serves Arazzo 1.0 and 1.1
 // (Redocly's `arazzo1` and `arazzo1_1` share their rules, `getMajorSpecVersion`); 1.1 types occur in 1.1 documents.

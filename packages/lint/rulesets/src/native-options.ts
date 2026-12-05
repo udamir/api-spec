@@ -3,13 +3,13 @@
 // value throws `"<name>" must be <expected>`), so the expected value is read by building the rule with a value no check
 // accepts; an option the implementation does not check is described by its default's type.
 
-import { errorMessage } from "@fast-lint/core"
-import type { NativeRuleImplementation } from "@fast-lint/functions/native"
+import { errorMessage } from "@aspec/lint-core"
+import type { NativeRuleImplementation } from "@aspec/lint-functions/native"
 
 /** One option of a native rule. */
 export interface NativeOption {
   readonly name: string
-  /** The native default (`fast-lint:recommended`, `fast-lint:all` and a canonical id without options use it). */
+  /** The native default (`aspec:recommended`, `aspec:all` and a canonical id without options use it). */
   readonly default: unknown
   /** What a value must be (`a boolean`, `an array of strings`, `"root" or "all"`, …). */
   readonly expected: string
@@ -46,7 +46,7 @@ export const optionsOf = (implementations: readonly NativeRuleImplementation[]):
 
 /** The options of the native rule `id` (the native rule ports imported on first use); empty without one. */
 export const nativeOptions = async (id: string): Promise<NativeOption[]> => {
-  const { nativeRules } = await import("@fast-lint/functions/native")
+  const { nativeRules } = await import("@aspec/lint-functions/native")
   const implementations = Object.hasOwn(nativeRules, id) ? nativeRules[id] : undefined
   return optionsOf(implementations ?? [])
 }

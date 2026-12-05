@@ -1,7 +1,7 @@
 import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { COMPAT_MODES as CATALOG_MODES } from "@fast-lint/rulesets"
+import { COMPAT_MODES as CATALOG_MODES } from "@aspec/lint-rulesets"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { clearRulesetCache } from "./cache.ts"
 import { checkCompat, COMPAT_MODES, isCompatMode } from "./compat.ts"
@@ -64,7 +64,7 @@ describe("compat and the Spectral presets", () => {
 
   it("gives vacuum's ids as result codes, for built-in names, defaults and extending rulesets", async () => {
     expect(await codes({ ruleset: "spectral:oas", compat: "vacuum" })).toEqual(["oas3-example-external-check"])
-    // the default, fast-lint:recommended, with vacuum's ids where vacuum has the rule
+    // the default, aspec:recommended, with vacuum's ids where vacuum has the rule
     expect(await codes({ discover: false })).toContain("no-example-value-and-externalValue")
     const vacuum = await codes({ discover: false, compat: "vacuum" })
     expect(vacuum).toContain("oas3-example-external-check")

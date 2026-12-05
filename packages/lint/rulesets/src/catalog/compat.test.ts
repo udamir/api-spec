@@ -32,7 +32,7 @@ describe("applyCompat", () => {
     ])
     expect(notes).toEqual(['"redocly-only" has no spectral implementation and keeps its own profile'])
     const asyncapi =
-      explicitSettings(catalog, "native", "tag-description", { severity: "warn", layer: "fast-lint.yaml" }) ?? []
+      explicitSettings(catalog, "native", "tag-description", { severity: "warn", layer: "aspec-lint.yaml" }) ?? []
     expect(brief(applyCompat(catalog, asyncapi, "redocly").settings)).toContain(
       "tag-description@oas3_1/- tag-description native",
     )
@@ -43,7 +43,7 @@ describe("applyCompat", () => {
 
   it("matches faceted cells with the aliases of their facet", () => {
     const settings =
-      explicitSettings(catalog, "native", "path-params", { severity: "warn", layer: "fast-lint.yaml" }) ?? []
+      explicitSettings(catalog, "native", "path-params", { severity: "warn", layer: "aspec-lint.yaml" }) ?? []
     expect(brief(applyCompat(catalog, settings, "spectral").settings)[0]).toBe(
       "path-params@oas2/undefined path-params spectral",
     )
@@ -73,7 +73,7 @@ describe("applyCompat", () => {
 
   it("renames a native setting per cell with vacuum, a Spectral one only where one vacuum id covers all its cells", () => {
     const native =
-      explicitSettings(catalog, "native", "tag-description", { severity: "warn", layer: "fast-lint.yaml" }) ?? []
+      explicitSettings(catalog, "native", "tag-description", { severity: "warn", layer: "aspec-lint.yaml" }) ?? []
     const unknown = { cell: { rule: "nope", version: "oas2" as const, facet: null }, setting: native[0]!.setting }
     expect(brief(applyCompat(catalog, [...native, unknown], "vacuum").settings)).toContain(
       "tag-description@oas3_0/- tag-description native",

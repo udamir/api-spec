@@ -2,7 +2,7 @@
 // (Apache-2.0, Buf Technologies): the last package component `v<major>`, `v<major>test<suffix>`,
 // `v<major>(alpha|beta)<minor>` or `v<major>p<patch>(alpha|beta)<minor>`, numbers >= 1.
 
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "@aspec/lint-core"
 
 export type StabilityLevel = "stable" | "alpha" | "beta" | "test"
 

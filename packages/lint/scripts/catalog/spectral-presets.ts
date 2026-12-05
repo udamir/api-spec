@@ -4,10 +4,10 @@
 // implementation's rule of the same name with only ids, severity and enabled flag changed, or a note) is an error.
 
 import { isDeepStrictEqual } from "node:util"
-import { catalogOf, parseCatalogPart } from "../../packages/rulesets/src/catalog/parse.ts"
-import { SPECTRAL_IMPLEMENTATIONS, type SpectralPresetName } from "../../packages/rulesets/src/implementations.ts"
-import { compileSpectralPreset, type PresetRow } from "../../packages/rulesets/src/presets.ts"
-import type { BuiltinRuleset } from "../../packages/rulesets/src/types.ts"
+import { catalogOf, parseCatalogPart } from "../../rulesets/src/catalog/parse.ts"
+import { SPECTRAL_IMPLEMENTATIONS, type SpectralPresetName } from "../../rulesets/src/implementations.ts"
+import { compileSpectralPreset, type PresetRow } from "../../rulesets/src/presets.ts"
+import type { BuiltinRuleset } from "../../rulesets/src/types.ts"
 
 export const PRESETS_FILE = "spectral-presets.json"
 

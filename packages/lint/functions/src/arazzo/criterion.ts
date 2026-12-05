@@ -2,7 +2,7 @@
 // it has a `type`, `type` and `version` in a Criterion Expression Type Object, a valid regular expression for
 // `type: regex`, and a valid runtime expression as `context`.
 
-import type { FunctionResult, JsonPath } from "@fast-lint/core"
+import type { FunctionResult, JsonPath } from "@aspec/lint-core"
 import { member, show, truthy } from "./js.ts"
 import { arazzoRuntimeExpressionValidation } from "./runtime-expression.ts"
 

@@ -3,7 +3,7 @@
 // module (a million entries) takes longer than building the module's chunk; this form is a string copy and two
 // transferred buffers, and is looked up in place.
 
-import { itemAt } from "@fast-lint/core"
+import { itemAt } from "@aspec/lint-core"
 import type { Location as ProtoLocation, SourceMap } from "protoapi"
 
 export interface PackedSourceMap {

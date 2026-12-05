@@ -10,7 +10,7 @@ import {
   type FunctionResult,
   type JsonPath,
   type RuleFunction,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 
 const ELEMENT_KINDS = new Set(["messages", "enums", "extensions"])
 

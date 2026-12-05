@@ -4,7 +4,7 @@
 // profile is `no-invalid-schema-examples` (Redocly CLI 2.87.0, MIT): `example` and `examples` items, no `default`,
 // closed objects unless `allowAdditionalProperties`, its wording, `from` the schema.
 
-import { toPointer, type JsonPath, type NativeRule, type NativeRuleContext } from "@fast-lint/core"
+import { toPointer, type JsonPath, type NativeRule, type NativeRuleContext } from "@aspec/lint-core"
 import {
   booleanOptions,
   hasFacet,

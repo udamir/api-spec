@@ -3,7 +3,7 @@
 // it) and the bundle path where that value is written. A report at that bundle path maps to the origin the resolved
 // path maps to, so these rules report where Spectral's rules on the resolved tree report.
 
-import { getProp, isObjectLike, isPlainObject, type JsonPath, type Segment } from "@fast-lint/core"
+import { getProp, isObjectLike, isPlainObject, type JsonPath, type Segment } from "@aspec/lint-core"
 import { pointerToPath } from "../../pointer.ts"
 
 /** A place of the resolved tree: its value and the bundle path where the value is written. */

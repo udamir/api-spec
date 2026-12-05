@@ -3,7 +3,7 @@
 // layer's own IR rule (so a redefined rule replaces the catalog rule where its layer wins, design 14 §14.5 step 5);
 // every other rule is a custom rule. Settings are explicit for the names the file's own `rules` (or overrides) set.
 
-import { FastLintError, type Rule, type Ruleset } from "@fast-lint/core"
+import { FastLintError, type Rule, type Ruleset } from "@aspec/lint-core"
 import {
   cellKey,
   explicitSettings,
@@ -15,7 +15,7 @@ import {
   type CellSetting,
   type Dialect,
   type Resolution,
-} from "@fast-lint/rulesets"
+} from "@aspec/lint-rulesets"
 import type { LayerView } from "./types.ts"
 
 /** A setting by catalog id that the IR has no rule for (`fast-lint.yaml` `rules: { tag-description: warn }`). */

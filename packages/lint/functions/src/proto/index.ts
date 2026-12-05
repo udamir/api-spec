@@ -1,4 +1,4 @@
-// buf lint rule functions over ProtoAPI documents (the functions behind `fast-lint:protoapi`), the rule table and
+// buf lint rule functions over ProtoAPI documents (the functions behind `aspec:protoapi`), the rule table and
 // the name and version helpers they use.
 
 export { toLowerSnakeCase, toPascalCase, toUpperSnakeCase } from "./casing.ts"

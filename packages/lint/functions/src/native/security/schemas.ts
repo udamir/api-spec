@@ -4,7 +4,7 @@
 // lists included; `direction: request` limits a rule to schemas of requests (parameters and request bodies), as
 // vacuum checks array and string limits and additional properties.
 
-import { getProp, isObject } from "@fast-lint/core"
+import { getProp, isObject } from "@aspec/lint-core"
 import { quote, quoteList } from "../messages.ts"
 import { oneOf } from "../meta/support.ts"
 import {

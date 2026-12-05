@@ -1,6 +1,6 @@
-import { codePointCompare, type FunctionContext, type SpectralRule } from "@fast-lint/core"
-import { bufFieldLowerSnakeCase } from "@fast-lint/functions"
-import { protoapi } from "@fast-lint/model"
+import { codePointCompare, type FunctionContext, type SpectralRule } from "@aspec/lint-core"
+import { bufFieldLowerSnakeCase } from "@aspec/lint-functions"
+import { protoapi } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { protoapiRuleName, protoapiRulesetFor } from "./ruleset.ts"
 
@@ -15,7 +15,7 @@ describe("protoapiRulesetFor", () => {
     expect(protoapiRuleName("FIELD_LOWER_SNAKE_CASE")).toBe("protoapi-field-lower-snake-case")
     const ruleset = protoapiRulesetFor(undefined)
     expect(ruleset).toMatchObject({
-      name: "fast-lint:protoapi",
+      name: "aspec:protoapi",
       formats: [protoapi],
       aliases: {},
       locationOverrides: [],

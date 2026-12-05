@@ -1,7 +1,7 @@
 // The document loader api-ref-bundler calls: confinement, reading, parsing, and the record of every document read
 // and every document that could not be read.
 
-import { isObjectLike, type ParsedDocument } from "@fast-lint/core"
+import { isObjectLike, type ParsedDocument } from "@aspec/lint-core"
 import { accessError, type AccessPolicy } from "./policy.ts"
 import type { BundleOptions } from "./types.ts"
 

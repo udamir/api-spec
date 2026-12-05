@@ -4,8 +4,8 @@
 // its own (`mergeRuleDefinition`: the extending file wins; its severity applied to an inherited rule definition).
 
 import { dirname, resolve } from "node:path"
-import { parseJson, parseYaml } from "@fast-lint/adapters"
-import { FastLintError, errorMessage, isPlainObject, type JsonObject } from "@fast-lint/core"
+import { parseJson, parseYaml } from "@aspec/lint-adapters"
+import { FastLintError, errorMessage, isPlainObject, type JsonObject } from "@aspec/lint-core"
 import type { LoaderIO } from "../io.ts"
 import { checkRemote, isUrl } from "../migrate/locate.ts"
 import { BUILTIN_NAMES, type ExtendsMap } from "./builtins.ts"

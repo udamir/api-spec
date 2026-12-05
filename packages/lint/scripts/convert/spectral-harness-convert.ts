@@ -30,13 +30,13 @@ import {
   toJson,
 } from "./spectral-rulesets-loader.ts"
 
-const OUT = join(ROOT, "packages/cli/test/fixtures/spectral-harness")
+const OUT = join(ROOT, "cli/test/fixtures/spectral-harness")
 const HARNESS = join(SPECTRAL, "test-harness")
 const SCENARIOS = join(HARNESS, "scenarios")
 const CLI = join(dirname(resolvePackage("@stoplight/spectral-cli")), "index.js")
 const BIN = `'${process.execPath}' '${CLI}'`
 /** Upstream runs a packaged binary that bundles Spectral's dependencies; JS assets `require` them through this. */
-const NODE_PATH = join(ROOT, "node_modules/.pnpm/node_modules")
+const NODE_PATH = join(ROOT, "../../node_modules/.pnpm/node_modules")
 
 interface ScenarioFile {
   readonly test: string

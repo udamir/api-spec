@@ -1,7 +1,7 @@
 // Reference collector: every `$ref` at a model position, recorded once per written reference object. ProtoAPI
 // documents are never dereferenced, so used/unused questions are answered here (03 §3.3, H5).
 
-import { fromPointer, toPointer, type JsonPath } from "@fast-lint/core"
+import { fromPointer, toPointer, type JsonPath } from "@aspec/lint-core"
 
 export interface ModelReference {
   /** Path of the object that holds `$ref`. */

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { ARAZZO_PAIRS, compareArazzo, compareHelper } from "../../test/arazzo-oracle.ts"
 import { arazzoFunctions, arazzoRuntimeExpressionValidation, createArazzoDocumentSchema } from "./index.ts"
 import { has, list, member, optional, text } from "./js.ts"
-import { arazzo1_0 } from "@fast-lint/model"
+import { arazzo1_0 } from "@aspec/lint-model"
 
 const RUNS = Number(process.env["FAST_LINT_RUNS"] ?? 300)
 

@@ -5,8 +5,8 @@
 // chunks could disagree with the whole build (a name or extension number declared in files of two chunks, issues that
 // depend on files a chunk did not read) gives undefined: it is built in one piece instead.
 
-import { escapePointerToken, getObject, getString, isObject } from "@fast-lint/core"
-import type { JsonObject, SuppressionDirective } from "@fast-lint/core"
+import { escapePointerToken, getObject, getString, isObject } from "@aspec/lint-core"
+import type { JsonObject, SuppressionDirective } from "@aspec/lint-core"
 import type { BuildIssue, BuildIssueCode } from "protoapi"
 import type { ChunkOutput } from "./chunk.ts"
 import { joinOrders } from "./load-order.ts"

@@ -1,4 +1,4 @@
-import type { DocumentView, JsonPath } from "@fast-lint/core"
+import type { DocumentView, JsonPath } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { lines, lint, protoDoc } from "../../test/proto/helpers.ts"
 import {

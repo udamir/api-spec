@@ -1,5 +1,5 @@
-import { ALL_FORMATS, detectFormats } from "@fast-lint/model"
-import { asyncApiFunctions, coreFunctions, oasFunctions, sharedFunctions } from "@fast-lint/functions"
+import { ALL_FORMATS, detectFormats } from "@aspec/lint-model"
+import { asyncApiFunctions, coreFunctions, oasFunctions, sharedFunctions } from "@aspec/lint-functions"
 import { describe, expect, it } from "vite-plus/test"
 import {
   asyncApiRuleset,
@@ -18,7 +18,7 @@ describe("builtinRulesets", () => {
       "spectral:oas",
       "spectral:asyncapi",
       "spectral:arazzo",
-      "fast-lint:protoapi",
+      "aspec:protoapi",
     ])
     expect(builtinRulesets["spectral:oas"]).toBe(builtinRulesets["spectral:oas"])
     expect(Object.keys(builtinRulesets["spectral:oas"]?.rules ?? {})).toEqual(Object.keys(oasRuleset.rules))
@@ -28,7 +28,7 @@ describe("builtinRulesets", () => {
       code: "operation-tags",
       canonical: "operation-tags",
     })
-    expect(builtinRulesets["fast-lint:protoapi"]).toBe(protoapiRuleset)
+    expect(builtinRulesets["aspec:protoapi"]).toBe(protoapiRuleset)
     expect(Object.isFrozen(builtinRulesets)).toBe(true)
     expect(Object.keys(oasRuleset.rules)).toHaveLength(57)
     expect(Object.keys(asyncApiRuleset.rules)).toHaveLength(55)
@@ -69,7 +69,7 @@ describe("FORMAT_WORLDS", () => {
     {},
   ]
 
-  it("are the format sets @fast-lint/model detects", () => {
+  it("are the format sets @aspec/lint-model detects", () => {
     expect(samples.map((sample) => [...detectFormats(sample, ALL_FORMATS)])).toEqual(FORMAT_WORLDS)
   })
 })

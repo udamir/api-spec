@@ -1,4 +1,4 @@
-import type { ModelNode } from "@fast-lint/core"
+import type { ModelNode } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { openapi, runNative } from "../../test/native-api-support.ts"
 import { nativeRules } from "./index.ts"

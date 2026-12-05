@@ -1,7 +1,7 @@
 // Compiles a filter expression to a closure tree with the semantics of the engine that runs it in Spectral: nimma's
 // generated code (`dialect: "nimma"`) or jsonpath-plus (`"fallback"`). No eval, no `new Function`.
 
-import { isObjectLike, type JsonPath } from "@fast-lint/core"
+import { isObjectLike, type JsonPath } from "@aspec/lint-core"
 import { ExpressionSyntaxError, parseFilterExpression } from "./filter-parser.ts"
 import { BINARY, callMethod, member, UNARY } from "./js-ops.ts"
 import type { Dialect, ExprNode, FilterProgram, FilterScope } from "./types.ts"

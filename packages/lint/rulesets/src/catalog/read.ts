@@ -1,7 +1,7 @@
 // Checked readers for the catalog data: each takes a JSON value and the path it was read at, and returns the typed
 // value or throws `FastLintError("internal")` naming the path (the data is generated, so a failure is a build error).
 
-import { FastLintError, getProp, isObject, type JsonObject } from "@fast-lint/core"
+import { FastLintError, getProp, isObject, type JsonObject } from "@aspec/lint-core"
 
 export type Reader<T> = (value: unknown, path: string) => T
 

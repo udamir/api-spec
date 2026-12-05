@@ -2,8 +2,8 @@
 // of `keys`), `minLength`, `maxLength`, `length`, `contains`, `sortOrder`. Spectral's input checks and messages where a
 // Spectral core function does the same check (`pattern`, `casing`, `enumeration`, `length`).
 
-import { isPlainObject } from "@fast-lint/core"
-import { equal } from "@fast-lint/validator"
+import { isPlainObject } from "@aspec/lint-core"
+import { equal } from "@aspec/jv"
 import { casingRegExp, type CasingOptions } from "../core/casing.ts"
 import { patternRegExp } from "../core/pattern.ts"
 import { printValue } from "../print.ts"

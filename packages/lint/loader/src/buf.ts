@@ -1,9 +1,9 @@
-// `buf.yaml` as the configuration of `fast-lint:protoapi` (design 04 §4.4): each module of the file (one for v1 and
+// `buf.yaml` as the configuration of `aspec:protoapi` (design 04 §4.4): each module of the file (one for v1 and
 // v1beta1, one per `modules` entry for v2) gets the protoapi ruleset of its lint section.
 
 import { resolve } from "node:path"
-import { FastLintError, errorMessage, type Ruleset } from "@fast-lint/core"
-import { readBufYaml, type BufLintConfig } from "@fast-lint/adapters"
+import { FastLintError, errorMessage, type Ruleset } from "@aspec/lint-core"
+import { readBufYaml, type BufLintConfig } from "@aspec/lint-adapters"
 import { rulesetsModule } from "./builtins.ts"
 import { defaultIO, type LoaderIO } from "./io.ts"
 

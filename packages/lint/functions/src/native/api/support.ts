@@ -14,7 +14,7 @@ import {
   type ModelNode,
   type NativeRule,
   type NativeRuleContext,
-} from "@fast-lint/core"
+} from "@aspec/lint-core"
 import { hasVendorFacet } from "../types.ts"
 import type { NativeProfile, NativeRuleImplementation, NativeRuleRequest, RuleBody } from "./types.ts"
 import { withXWebhooks } from "./x-webhooks.ts"
