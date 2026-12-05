@@ -11,9 +11,9 @@ import { FastLintError, isPlainObject, type JsonPath, type ModelNode, type Nativ
 import { nativeRule, type NativeRuleImplementation, type NativeRuleRequest } from "./implementation.ts"
 import { NATIVE_MESSAGES, REDOCLY_MESSAGES } from "./document-schema-messages.ts"
 import { resolveTreeRef } from "./document-schema-refs.ts"
-import { checkNode, type StructContext } from "./document-schema-struct.ts"
+import { checkNode, type StructContext, type StructProblem } from "./document-schema-struct.ts"
 import { treeOf, versionOf, type TreeVersion } from "./document-schema-trees.ts"
-import { walkDocument } from "./document-schema-walk.ts"
+import { walkDocument, type Visit } from "./document-schema-walk.ts"
 import { checkPatterns } from "./document-schema-patterns.ts"
 import { loopMessage, refLoops } from "./document-schema-loops.ts"
 import { dataOf } from "./sites.ts"
@@ -48,29 +48,35 @@ const settingsOf = (request: NativeRuleRequest): Settings => {
 const isRef = (value: unknown): value is Readonly<Record<string, unknown>> =>
   isPlainObject(value) && typeof value["$ref"] === "string"
 
+/** Reports a problem of the visited node (with the `$ref` site it was reached through, when that is elsewhere). */
+const reportProblem = (document: ModelNode, context: NativeRuleContext, visit: Visit, problem: StructProblem): void => {
+  const path = visit.path
+  const rawPath = visit.rawPath
+  context.report({
+    message: problem.message,
+    at: document,
+    path: [...path, ...problem.path],
+    ...(problem.onKey ? { onKey: true } : {}),
+    ...(problem.suggest === undefined || problem.suggest.length === 0 ? {} : { suggest: problem.suggest }),
+    ...(differs(rawPath, path) ? { from: { at: document, path: rawPath } } : {}),
+  })
+}
+
 /** The structure of the document by its version's type tree. */
 const checkTree = (document: ModelNode, version: TreeVersion, settings: Settings, context: NativeRuleContext): void => {
   const root = dataOf(context)
   const types = treeOf(version, settings.redocly)
-  const struct: Omit<StructContext, "report"> = {
+  // one context for the whole walk: `report` reports on the node being visited (the walk sets it before each check)
+  let current!: Visit
+  const struct: StructContext = {
     resolve: (value) => (isRef(value) ? resolveTreeRef(root, value)?.node : value),
     booleanSchemas: version === "oas3_1" || version === "oas3_2",
     messages: settings.redocly ? REDOCLY_MESSAGES : NATIVE_MESSAGES,
+    report: (problem) => reportProblem(document, context, current, problem),
   }
   walkDocument(root, types.Root, (visit) => {
-    const from = differs(visit.rawPath, visit.path) ? { from: { at: document, path: visit.rawPath } } : {}
-    checkNode(visit, {
-      ...struct,
-      report: (problem) =>
-        context.report({
-          message: problem.message,
-          at: document,
-          path: [...visit.path, ...problem.path],
-          ...(problem.onKey ? { onKey: true } : {}),
-          ...(problem.suggest === undefined || problem.suggest.length === 0 ? {} : { suggest: problem.suggest }),
-          ...from,
-        }),
-    })
+    current = visit
+    checkNode(visit, struct)
   })
 }
 

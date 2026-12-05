@@ -86,9 +86,9 @@ export const SPEC_EXTENSION: NormalizedNodeType = {
   additionalProperties: { resolvable: true },
 }
 
-/** A node type (named), not a scalar schema. */
+/** A node type (named), not a scalar schema (a field type of a tree: an object literal, a scalar schema has no name). */
 export const isNamedType = (type: unknown): type is NormalizedNodeType =>
-  isPlainObject(type) && typeof type["name"] === "string"
+  typeof type === "object" && type !== null && typeof (type as { readonly name?: unknown }).name === "string"
 
 /** Redocly's `isMappingRef`: a discriminator mapping value written as a reference, not a schema name. */
 export const isMappingRef = (value: string): boolean =>

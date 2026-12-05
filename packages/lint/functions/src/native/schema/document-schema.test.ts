@@ -221,6 +221,44 @@ describe("document-schema, Redocly profile", () => {
     `)
   })
 
+  it("walks the declared members in the tree's order, also of a type that declares more than 64", () => {
+    const leaf: NormalizedNodeType = { name: "Leaf", properties: {} }
+    const names = Array.from({ length: 70 }, (_, index) => `m${index}`)
+    const wide: NormalizedNodeType = {
+      name: "Wide",
+      properties: Object.fromEntries(names.map((name) => [name, leaf])),
+      extensionsPrefix: "x-",
+    }
+    const narrow: NormalizedNodeType = { name: "Narrow", properties: { m0: leaf, m31: leaf, m33: leaf, m63: leaf } }
+    const root: NormalizedNodeType = {
+      name: "Root",
+      properties: {
+        wide,
+        narrow: { ...narrow, properties: Object.fromEntries(names.slice(0, 64).map((n) => [n, leaf])) },
+      },
+    }
+    // a member set to undefined (a document built in code) is not walked
+    const node = { x: 1, "x-a": {}, "x-b": undefined, m69: {}, m2: {}, m5: undefined, m40: {}, m0: {} }
+    const seen: string[] = []
+    walkDocument({ narrow: { m63: {}, m31: {}, m1: undefined, m33: {}, m0: {} }, wide: node }, root, (item) => {
+      seen.push(item.path.join("/"))
+    })
+    expect(seen).toEqual([
+      "",
+      "wide",
+      "wide/m0",
+      "wide/m2",
+      "wide/m40",
+      "wide/m69",
+      "wide/x-a",
+      "narrow",
+      "narrow/m0",
+      "narrow/m31",
+      "narrow/m33",
+      "narrow/m63",
+    ])
+  })
+
   it("leaves documents of other versions alone", () => {
     for (const doc of [{ openapi: "4.0.0" }, { swagger: "1.2" }, { asyncapi: "1.0" }, { openapi: 3 }])
       expect(run(documentSchema, doc, REDOCLY)).toEqual([])

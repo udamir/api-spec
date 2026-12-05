@@ -51,7 +51,8 @@ const checkList = (visit: Visit, context: StructContext): void => {
 const checkRequired = (visit: Visit, node: Readonly<Record<string, unknown>>, context: StructContext): void => {
   const { type } = visit
   const required = typeof type.required === "function" ? type.required(node, visit.key) : type.required
-  for (const name of required ?? [])
+  if (required === undefined) return
+  for (const name of required)
     if (!Object.hasOwn(node, name))
       context.report({ message: context.messages.required(type.name, name), path: [], onKey: true })
 }
@@ -81,14 +82,11 @@ const fieldOf = (type: NormalizedNodeType, name: string, value: unknown) => {
   return typeof field === "function" ? field(value, name) : field
 }
 
+/** A member with a scalar schema: its name, value as written and value (as written, or the target of a reference). */
 interface Member {
   readonly name: string
-  /** As written. */
   readonly raw: unknown
-  /** As written, or the target of a reference. */
   readonly value: unknown
-  /** The JSON type of the member as written. */
-  readonly written: string
 }
 
 /** The enum of the member's items and its own enum; false when the member has no enum. */
@@ -96,18 +94,19 @@ const checkEnums = (schema: NormalizedScalarSchema, member: Member, context: Str
   const { name, value } = member
   const itemEnum = schema.items?.enum
   if (itemEnum !== undefined && Array.isArray(value))
-    value.forEach((item: unknown, index) => {
-      if (!itemEnum.some((allowed) => allowed === item))
+    for (let index = 0; index < value.length; index++) {
+      const item: unknown = value[index]
+      if (!(itemEnum as readonly unknown[]).includes(item))
         context.report({
           message: context.messages.enumValue(name, item, itemEnum),
           path: [name, index],
           onKey: false,
           suggest: suggestionsFor(item, itemEnum),
         })
-    })
+    }
   const values = schema.enum
   if (values === undefined) return false
-  if (!values.some((allowed) => allowed === value))
+  if (!(values as readonly unknown[]).includes(value))
     context.report({
       message: context.messages.enumValue(name, value, values),
       path: [name],
@@ -119,21 +118,24 @@ const checkEnums = (schema: NormalizedScalarSchema, member: Member, context: Str
 
 /** The JSON type of the member and of its items (Redocly's `else if` chain); true for a member of the wrong type. */
 const checkTypes = (schema: NormalizedScalarSchema, member: Member, context: StructContext): boolean => {
-  const { name, value, written } = member
+  const { name, value, raw } = member
   if (schema.type !== undefined && !matches(value, schema.type)) {
-    context.report({ message: context.messages.valueType(name, schema.type, written), path: [name], onKey: false })
+    const message = context.messages.valueType(name, schema.type, oasTypeOf(raw))
+    context.report({ message, path: [name], onKey: false })
     return true
   }
   const itemsType = schema.items?.type
-  if (written === "array" && itemsType !== undefined && Array.isArray(value))
-    value.forEach((item: unknown, index) => {
+  // the member as written is an array (Redocly's `oasTypeOf(value) === "array"`)
+  if (itemsType !== undefined && Array.isArray(raw) && Array.isArray(value))
+    for (let index = 0; index < value.length; index++) {
+      const item: unknown = value[index]
       if (!matches(item, itemsType))
         context.report({
           message: context.messages.itemType(name, index, itemsType, oasTypeOf(item)),
           path: [name, index],
           onKey: false,
         })
-    })
+    }
   return false
 }
 
@@ -152,23 +154,28 @@ const checkBounds = (schema: NormalizedScalarSchema, member: Member, context: St
     context.report({ message: context.messages.minimum(name, minimum, raw), path: [name], onKey: false })
 }
 
+/** An undeclared member (an extension is allowed anywhere). */
+const checkUnexpected = (visit: Visit, name: string, context: StructContext): void => {
+  if (!name.startsWith("x-"))
+    context.report({
+      message: context.messages.unexpected(visit.type.name, name),
+      path: [name],
+      onKey: true,
+      suggest: suggestionsFor(name, Object.keys(visit.type.properties)),
+    })
+}
+
 /** One member of an object node. */
 const checkMember = (visit: Visit, name: string, raw: unknown, context: StructContext): void => {
   const schema = fieldOf(visit.type, name, raw)
   // a node of the tree is checked when the walk reaches it; `null` declares a member without checks
-  if (isNamedType(schema) || schema === null) return
+  if (schema === null || isNamedType(schema)) return
   if (schema === undefined) {
-    if (!name.startsWith("x-"))
-      context.report({
-        message: context.messages.unexpected(visit.type.name, name),
-        path: [name],
-        onKey: true,
-        suggest: suggestionsFor(name, Object.keys(visit.type.properties)),
-      })
+    checkUnexpected(visit, name, context)
     return
   }
   const value = schema.resolvable === false ? raw : context.resolve(raw)
-  const member = { name, raw, value, written: oasTypeOf(raw) }
+  const member: Member = { name, raw, value }
   if (!checkEnums(schema, member, context) && checkTypes(schema, member, context)) visit.ignore()
   checkBounds(schema, member, context)
 }
@@ -195,5 +202,6 @@ export const checkNode = (visit: Visit, context: StructContext): void => {
   checkRequired(visit, node, context)
   checkAllowed(type, node, context)
   checkOneOf(type, node, context)
-  for (const [name, raw] of Object.entries(node)) checkMember(visit, name, raw, context)
+  // the walk has read the member names of an object node
+  for (const name of visit.keys ?? Object.keys(node)) checkMember(visit, name, node[name], context)
 }
