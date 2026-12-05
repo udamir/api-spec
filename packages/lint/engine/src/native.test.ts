@@ -146,4 +146,16 @@ describe("native rules", () => {
     ])
     expect(brief(results)).toEqual([`openapi-only 1  m @${SOURCE}`])
   })
+
+  it("give the resolved tree of the bundle on its walk (values by need)", async () => {
+    const seen: unknown[] = []
+    const rule = nativeRule("values", ["Api"], {
+      check: (_node, context) => {
+        const values = context.resolvedValues?.()
+        seen.push(values?.bundlePath(["paths", "/pets", "get", "responses", "200", "description"]))
+      },
+    })
+    await run([rule])
+    expect(seen).toEqual([["components", "responses", "Ok", "description"]])
+  })
 })
