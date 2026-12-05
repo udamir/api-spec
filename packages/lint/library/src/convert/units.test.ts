@@ -7,7 +7,8 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import type { Result } from "../types.ts"
-import { convert, convertAndVerify, emitConfig, mutationsOf, resultKey, unmatched, verify } from "./index.ts"
+import { convert, convertAndVerify, emitConfig, mutationsOf, resultKey, unmatched, unproven, verify } from "./index.ts"
+import type { ConvertResult, RuleConversion, Verification } from "./types.ts"
 import { emitBlock, scalar } from "./emit.ts"
 
 const dirs: string[] = []
@@ -209,6 +210,12 @@ describe("conversions", () => {
       "redocly.yaml":
         "plugins: [./plugin.mjs]\nrules:\n  rule/plugin:\n    subject: { type: Info }\n    assertions: { mine/check: true }\n",
     })
+    const regexps = tree({
+      "ruleset.mjs":
+        "import { pattern } from '@stoplight/spectral-functions'\nimport { oas3 } from '@stoplight/spectral-formats'\nexport default { rules: { re: { given: '$.info', formats: [oas3], then: { field: 'title', function: pattern, functionOptions: { match: /^a/i } } } } }\n",
+    })
+    const converted = await convert({ cwd: regexps, file: "ruleset.mjs" })
+    expect(JSON.stringify(converted.definitions)).toContain('"pattern":"/^a/i"')
     const js = await convert({ cwd, file: "ruleset.mjs" })
     expect(js.rules.map((rule) => rule.reason)).toEqual([
       "the custom function (anonymous) is hosted only by TypeScript output",
@@ -235,5 +242,34 @@ describe("conversions", () => {
       file: ".eslintrc.json",
     })
     expect(settings.rules.map((rule) => rule.rule)).toEqual(["@graphql-eslint/require-description"])
+  })
+})
+
+describe("rules that go back to the fallback route", () => {
+  const row = (rule: string, fidelity: RuleConversion["fidelity"]): RuleConversion => ({
+    rule,
+    source: "s",
+    route: "tree",
+    fidelity,
+    output: "aspec-lint.yaml",
+  })
+  const conversion = {
+    rules: [row("a", "approximate"), row("b", "approximate"), row("e", "exact")],
+  } as unknown as ConvertResult
+  const verified = (codes: readonly string[]): Verification => ({
+    documents: 1,
+    mutations: 0,
+    original: 0,
+    converted: 0,
+    differences: codes.map((code) => ({ side: "original", result: result(code) })),
+    rules: new Map(),
+  })
+
+  it("keeps the approximate rules that differ; an exact rule that differs stays converted", () => {
+    expect([...unproven(conversion, verified(["a", "e"])).keys()]).toEqual(["a"])
+  })
+
+  it("keeps every converted rule when a difference names no converted rule", () => {
+    expect([...unproven(conversion, verified(["x"])).keys()]).toEqual(["a", "b", "e"])
   })
 })

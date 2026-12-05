@@ -22,6 +22,13 @@ const REDOCLY = join(ROOT, "cli/test/fixtures/redocly-parity")
 const SHOW = process.argv.includes("--show")
 /** `--accept`: write approximate conversions too (each verified, else back on the fallback route). */
 const ACCEPT = process.argv.includes("--accept")
+/** `--only <text>`: the third-party rulesets whose path holds the text; `--limit <n>`: their first n documents. */
+const optionValue = (name: string): string | undefined => {
+  const index = process.argv.indexOf(name)
+  return index < 0 ? undefined : process.argv[index + 1]
+}
+const ONLY = optionValue("--only")
+const LIMIT = Number(optionValue("--limit") ?? "Infinity")
 const API = /^(?:openapi|swagger|asyncapi|arazzo)\s*:|^\s*\{?\s*"(?:openapi|swagger|asyncapi|arazzo)"\s*:/m
 
 interface Case {
@@ -248,19 +255,22 @@ const thirdParty = async (t: Tally): Promise<void> => {
     })
     const base = writeTree(files)
     try {
-      for (const ruleset of rulesets) {
+      for (const ruleset of rulesets.filter((name) => ONLY === undefined || name.includes(ONLY))) {
         const file = join(CORPUS, ruleset)
         try {
           const run = await convertAndVerify({
             file,
             from: "spectral",
             cwd: base,
-            documents: documents.map((name) => join(base, name)),
+            documents: documents.slice(0, LIMIT).map((name) => join(base, name)),
             acceptApproximate: ACCEPT,
           })
           record(t, ruleset, run)
         } catch (error) {
-          t.failed.push(`${ruleset}: ${(error as Error).message.split("\n")[0] ?? ""}`)
+          if (SHOW) console.log(error)
+          // a ruleset the loader rejects (as Spectral does without the suites' preprocessing) is rejected alike
+          if (await rejects(file)) t.rejected++
+          else t.failed.push(`${ruleset}: ${(error as Error).message.split("\n")[0] ?? ""}`)
         }
       }
     } finally {
@@ -330,7 +340,10 @@ const SUITES: Readonly<Record<string, (t: Tally) => Promise<void>>> = {
   graphql: casesSuite(graphql),
 }
 
-const selected = process.argv.slice(2).filter((arg) => !arg.startsWith("--"))
+const valued = new Set(["--only", "--limit"])
+const selected = process.argv
+  .slice(2)
+  .filter((arg, i, all) => !arg.startsWith("--") && !valued.has(all[i - 1] ?? ""))
 let failed = false
 for (const name of selected.length === 0 ? Object.keys(SUITES) : selected) {
   const t = tally()

@@ -51,18 +51,24 @@ const verifyResult = async (result: ConvertResult, options: VerifyOptions): Prom
 }
 
 /**
- * Approximate rules that go back to the fallback route: those the verification found differences for, or every one
- * when differences remain that no converted rule's code names (a document's diagnostics, the registered formats).
+ * Converted rules that go back to the fallback route: every one when differences remain that no converted rule's code
+ * names (merged with native rules, the imported vendor file runs some of its own rules differently, or a document's
+ * diagnostics or registered formats change: only the import alone keeps its results), else the approximate ones the
+ * verification found differences for. An exact rule that differs stays: its difference is the converter's error.
  */
-const unproven = (result: ConvertResult, verification: Verification): Map<string, string> => {
-  const converted = new Set(result.rules.filter((rule) => rule.route === "tree").map((rule) => rule.rule))
+export const unproven = (result: ConvertResult, verification: Verification): Map<string, string> => {
+  const converted = result.rules.filter((rule) => rule.route === "tree")
+  const names = new Set(converted.map((rule) => rule.rule))
   const codes = new Set(verification.differences.map((difference) => difference.result.code))
-  const unattributed = [...codes].some((code) => !converted.has(code))
+  const unattributed = [...codes].filter((code) => !names.has(code))
+  if (unattributed.length > 0) {
+    const reason = `merged with native rules, the import gives other results (${unattributed.join(", ")})`
+    return new Map(converted.map((rule) => [rule.rule, reason]))
+  }
   const reason = "approximate, and the verification found differences"
   return new Map(
-    result.rules
-      .filter((rule) => rule.route === "tree" && rule.fidelity === "approximate")
-      .filter((rule) => unattributed || codes.has(rule.rule))
+    converted
+      .filter((rule) => rule.fidelity === "approximate" && codes.has(rule.rule))
       .map((rule) => [rule.rule, reason]),
   )
 }

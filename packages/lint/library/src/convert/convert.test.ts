@@ -189,7 +189,9 @@ describe("Spectral rules", () => {
       documents: ["other.yaml"],
       acceptApproximate: true,
     })
-    expect(byRule(differing)["any"]).toMatch(/^fallback not convertible: approximate, and the verification found/)
+    expect(byRule(differing)["any"]).toMatch(
+      /^fallback not convertible: merged with native rules, the import gives other results \(unrecognized-format\)$/,
+    )
     expect(differing.verification?.differences).toEqual([])
   })
 

@@ -66,14 +66,18 @@ const formatNames = (formats: readonly Format[]): string[] =>
 
 const isPlain = (value: unknown): value is Json => typeof value === "object" && value !== null && !Array.isArray(value)
 
+/** A pattern as written in YAML: a JavaScript ruleset's `RegExp` as `/source/flags`, which Spectral reads alike. */
+const regExpText = (pattern: unknown): unknown =>
+  pattern instanceof RegExp ? `/${pattern.source}/${pattern.flags}` : pattern
+
 /**
  * The options of a core function as the assertion of the same check. Spectral's validators accepted the options when
  * the ruleset loaded, so their shape is known; only options the vocabulary lacks refuse.
  */
 const ASSERTIONS: Readonly<Record<string, (options: Json) => Json>> = {
   pattern: (options) => ({
-    ...(options["match"] === undefined ? {} : { pattern: options["match"] }),
-    ...(options["notMatch"] === undefined ? {} : { notPattern: options["notMatch"] }),
+    ...(options["match"] === undefined ? {} : { pattern: regExpText(options["match"]) }),
+    ...(options["notMatch"] === undefined ? {} : { notPattern: regExpText(options["notMatch"]) }),
   }),
   casing: (options) => ({ casing: Object.keys(options).length === 1 ? options["type"] : options }),
   enumeration: (options) => ({ enum: options["values"] }),
