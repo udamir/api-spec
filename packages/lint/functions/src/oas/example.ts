@@ -19,7 +19,14 @@ import {
   type Scope,
 } from "@fast-lint/validator"
 import { checked, defineFunction, invalidOptions } from "../define/define.ts"
-import { mediaItems, schemaItems, scopeOf, type ExampleOptions, type ValidationItem } from "./example-items.ts"
+import {
+  mediaItems,
+  schemaItems,
+  scopeKey,
+  scopeOf,
+  type ExampleOptions,
+  type ValidationItem,
+} from "./example-items.ts"
 import { rawPointer } from "./locate.ts"
 import { jsonCopy, OAS_SCHEMA_OPTIONS, oasSchemaResults, planOf, type OasPlan } from "./oas-schema.ts"
 import { read } from "./operations.ts"
@@ -138,8 +145,13 @@ const prepareCopy = (schema: unknown, site: Site, context: FunctionContext): unk
   return copy
 }
 
+/**
+ * Memoizable by `scopeKey`: the results depend on the target, the options, the document's formats and the scope, and
+ * all start with `context.path` (Spectral's resolved tree repeats a shared schema's examples at every referencing
+ * place; the target object of each repeat is the same node, in place or not).
+ */
 export const oasExample = defineFunction(
-  { name: "oasExample", input: checked<object>({ type: "object" }), options: OPTIONS },
+  { name: "oasExample", memoKey: scopeKey, input: checked<object>({ type: "object" }), options: OPTIONS },
   (target, options, context) => {
     const field = options.schemaField === "$" ? undefined : String(options.schemaField)
     const items =

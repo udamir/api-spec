@@ -55,12 +55,14 @@ const membersOf = (site: Site, facets: Facets) => {
 
 /** The values the native rule validates: `example` (OpenAPI), `examples` items (2020-12, AsyncAPI), `default`. */
 const nativeItems = (site: Site, facets: Facets): ExampleItem[] => {
-  const schema = toPointer(site.path)
-  const items: ExampleItem[] = []
-  const add = (value: unknown, below: JsonPath): void => {
-    items.push({ schema, value, path: [...site.path, ...below], scope: "none", allErrors: false })
-  }
   const value = site.value
+  if (!("example" in value) && !("examples" in value) && !("default" in value)) return []
+  let schema: string | undefined
+  const items: ExampleItem[] = []
+  const add = (item: unknown, below: JsonPath): void => {
+    schema ??= toPointer(site.path)
+    items.push({ schema, value: item, path: [...site.path, ...below], scope: "none", allErrors: false })
+  }
   const members = membersOf(site, facets)
   if (members.example && "example" in value) add(value["example"], ["example"])
   const examples = value["examples"]
@@ -75,22 +77,23 @@ const nativeItems = (site: Site, facets: Facets): ExampleItem[] => {
  * its Ajv cannot compile is reported at the schema's `schema` child (`parentLocation.child('schema')`).
  */
 const redoclyItems = (site: Site): ExampleItem[] => {
-  const schema = toPointer(site.path)
-  const erroredAt = [...site.path, "schema"]
   const value = site.value
   const items: ExampleItem[] = []
   const examples = value["examples"]
+  const example = value["example"]
+  if (!Array.isArray(examples) && example === undefined) return items
+  const schema = toPointer(site.path)
+  const erroredAt = [...site.path, "schema"]
   if (Array.isArray(examples))
-    for (const example of examples as unknown[])
+    for (const entry of examples as unknown[])
       items.push({
         schema,
-        value: example,
-        path: [...site.path, "examples", examples.indexOf(example)],
+        value: entry,
+        path: [...site.path, "examples", examples.indexOf(entry)],
         scope: "none",
         allErrors: false,
         erroredAt,
       })
-  const example = value["example"]
   const nullable = value["nullable"] === true && example === null && value["type"] !== undefined
   if (example !== undefined && !nullable)
     items.push({ schema, value: example, path: [...site.path, "example"], scope: "none", allErrors: false, erroredAt })

@@ -6,7 +6,7 @@ import { fromPointer, isObject, type JsonPath, type ModelNode, type Suggestion }
 import { isRef, resolveRef, valueAt } from "../resolve.ts"
 import { DocumentValidator, type Scope } from "@fast-lint/validator"
 import type { SpecVersion } from "../sites.ts"
-import { redoclyCopy } from "./redocly-copy.ts"
+import { redoclyCopy, redoclyView } from "./redocly-copy.ts"
 import { nativeExampleMessage } from "./native-wording.ts"
 import { contextProblems, redoclyProblem, type ExampleProblem } from "./redocly-errors.ts"
 
@@ -90,7 +90,10 @@ const placed = (item: ExampleItem, problem: ExampleProblem): Placed => ({
 /** A `$ref` example value is validated as its target (Spectral's resolved document). */
 const valueOf = (root: unknown, value: unknown): unknown => (isRef(value) ? resolveRef(root, value).value : value)
 
-/** Redocly's validation: its Ajv fork played on a 2020-12 copy of the bundle (`redoclyCopy`), with its options. */
+/**
+ * Redocly's validation: its Ajv fork played on a 2020-12 view of the bundle (`redoclyView`), with its options. The
+ * `readOnly`/`writeOnly` walk reads the bundle itself: the view changes no member it reads.
+ */
 export const redoclyChecker = (
   root: unknown,
   version: SpecVersion,
@@ -98,9 +101,10 @@ export const redoclyChecker = (
   closed: boolean,
 ): Checker =>
   checkerFor(root, `redocly:${version}:${String(closed)}`, () => {
-    const copy = redoclyCopy(root, schemas(), { closed, draft4: version === "oas2" || version === "oas3_0" })
+    const view = redoclyView(root, schemas(), { closed, draft4: version === "oas2" || version === "oas3_0" })
     // Redocly's Ajv options: cycles followed in one document, `discriminator: true`, `multipleOfPrecision: 6`
-    const validator = new DocumentValidator(copy, {
+    const validator = new DocumentValidator(view.document, {
+      overlay: view.overlay,
       dialect: "draft2020-12",
       metaValidation: false,
       cycles: "follow",
@@ -117,7 +121,7 @@ export const redoclyChecker = (
       if (outcome !== null && !Array.isArray(outcome))
         return outcome.message === NO_COMPOSITE ? [] : [errored(item, outcome.message)]
       const errors = (outcome ?? []).map(redoclyProblem)
-      const context = contextProblems(copy, valueAt(copy, fromPointer(item.schema)), value, item.scope)
+      const context = contextProblems(root, valueAt(root, fromPointer(item.schema)), value, item.scope)
       return [...errors, ...context].map((problem) => placed(item, problem))
     }
   })

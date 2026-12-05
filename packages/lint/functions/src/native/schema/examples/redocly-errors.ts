@@ -2,9 +2,9 @@
 // `validateExample`, MIT): Ajv's errors with Redocly's wording and places, and the errors its Ajv fork adds for a
 // `readOnly` property in a request example and a `writeOnly` property in a response example.
 
-import { isPlainObject, type JsonPath, type Suggestion } from "@fast-lint/core"
+import { isObjectLike, isPlainObject, type JsonPath, type Suggestion } from "@fast-lint/core"
 import type { AjvError, Scope } from "@fast-lint/validator"
-import { resolveRef } from "../resolve.ts"
+import { isRef, resolveRef } from "../resolve.ts"
 import { templateText } from "../values.ts"
 
 /** A problem below the example value. */
@@ -64,6 +64,24 @@ export const redoclyProblem = (error: AjvError): ExampleProblem => {
 
 const MAX_DEPTH = 64
 
+/** The targets of reference texts, per document: the walk meets the same `$ref`s at every example. */
+const targets = new WeakMap<object, Map<string, unknown>>()
+
+/** `resolveRef(root, value).value`, a reference text's target looked up once per document. */
+const targetOf = (root: unknown, value: unknown): unknown => {
+  if (!isRef(value) || !isObjectLike(root)) return resolveRef(root, value).value
+  let known = targets.get(root)
+  if (known === undefined) {
+    known = new Map()
+    targets.set(root, known)
+  }
+  const ref = String(value["$ref"])
+  if (known.has(ref)) return known.get(ref)
+  const target = resolveRef(root, value).value
+  known.set(ref, target)
+  return target
+}
+
 interface Walk {
   readonly root: unknown
   readonly member: "readOnly" | "writeOnly"
@@ -73,7 +91,7 @@ interface Walk {
 
 /** The schemas that describe a property of an object: `properties` of the schema and of its `allOf` branches. */
 const propertySchemas = (walk: Walk, schema: unknown, name: string, depth: number): unknown[] => {
-  const resolved = resolveRef(walk.root, schema).value
+  const resolved = targetOf(walk.root, schema)
   if (!isPlainObject(resolved) || depth > MAX_DEPTH) return []
   const found: unknown[] = []
   const properties = resolved["properties"]
@@ -104,7 +122,7 @@ const visit = (walk: Walk, { schema, value, path, depth }: Place): void => {
   for (const [name, member] of Object.entries(value)) {
     const schemas = propertySchemas(walk, schema, name, depth)
     const flagged = schemas.some((item) => {
-      const resolved = resolveRef(walk.root, item).value
+      const resolved = targetOf(walk.root, item)
       return isPlainObject(resolved) && resolved[walk.member] === true
     })
     if (flagged)
@@ -118,7 +136,7 @@ const visit = (walk: Walk, { schema, value, path, depth }: Place): void => {
 }
 
 const getItems = (root: unknown, schema: unknown): unknown => {
-  const resolved = resolveRef(root, schema).value
+  const resolved = targetOf(root, schema)
   return isPlainObject(resolved) ? resolved["items"] : undefined
 }
 

@@ -16,15 +16,16 @@ const exampleValue = (example: unknown): { readonly value: unknown; readonly fie
   return undefined
 }
 
+/** The owner of examples: its site, the member that holds the schema, the scope (the pointer made per item). */
 interface Holder {
   readonly site: Site
   readonly root: unknown
-  readonly schema: string
+  readonly member: string
   readonly scope: Scope
 }
 
 const item = (holder: Holder, value: unknown, path: JsonPath, allErrors = false): ExampleItem => ({
-  schema: holder.schema,
+  schema: toPointer([...holder.site.path, holder.member]),
   value,
   path,
   scope: holder.scope,
@@ -54,7 +55,7 @@ const scopeOf = (node: ModelNode): Scope => node.scope ?? "none"
 const holder = (site: Site, root: unknown, member: string, scope: Scope): Holder => ({
   site,
   root,
-  schema: toPointer([...site.path, member]),
+  member,
   scope,
 })
 

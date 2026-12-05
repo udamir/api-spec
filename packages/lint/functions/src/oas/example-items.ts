@@ -60,6 +60,15 @@ export const versionOf = (options: ExampleOptions): 2 | 3 => {
 const isSubpath = (path: JsonPath, prefixes: readonly JsonPath[]): boolean =>
   prefixes.some((prefix) => prefix.every((segment, i) => segment === "*" || segment === path[i]))
 
+/**
+ * oasExample's `memoKey`: the request and response prefixes of both OpenAPI versions the path is under, which decide
+ * the scope; every other input of its results is the target, the options and paths below `context.path`.
+ */
+export const scopeKey = (path: JsonPath): string =>
+  `${isSubpath(path, REQUEST_PATHS[3]) ? "q" : ""}${isSubpath(path, RESPONSE_PATHS[2]) ? "r" : ""}${
+    isSubpath(path, RESPONSE_PATHS[3]) ? "s" : ""
+  }`
+
 /** Request (readOnly relaxed), response (writeOnly relaxed) or neither. */
 export const scopeOf = (options: ExampleOptions, path: JsonPath): Scope => {
   if (options.type !== "media") return "none"
