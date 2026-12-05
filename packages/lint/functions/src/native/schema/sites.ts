@@ -13,7 +13,7 @@ import {
   type NativeRule,
   type NativeRuleContext,
 } from "@fast-lint/core"
-import { buildModel, detectFormats, type Model } from "@fast-lint/model"
+import { buildModel, detectFormats, firstOfKinds, nodesOfKinds, type Model } from "@fast-lint/model"
 import { nativeRule } from "./implementation.ts"
 
 /** Redocly's spec versions (`specVersion`), as the rules distinguish them; null for other formats. */
@@ -59,15 +59,28 @@ export interface Site {
   report(path: JsonPath, message: string, extras?: SiteReport): void
 }
 
-const modelSite = (node: ModelNode, value: JsonObject, context: NativeRuleContext, version: SpecVersion): Site => ({
-  node,
-  value,
-  version,
-  path: node.path,
-  report: (path, message, extras) => {
-    context.report({ message, path, ...(extras?.onKey === true ? { onKey: true } : {}) })
-  },
-})
+/** A model node as a site (one instance per checked node; `report` on the prototype, the path read when needed). */
+class ModelSite implements Site {
+  readonly node: ModelNode
+  readonly value: JsonObject
+  readonly version: SpecVersion
+  private readonly context: NativeRuleContext
+
+  constructor(node: ModelNode, value: JsonObject, context: NativeRuleContext, version: SpecVersion) {
+    this.node = node
+    this.value = value
+    this.version = version
+    this.context = context
+  }
+
+  get path(): JsonPath {
+    return this.node.path
+  }
+
+  report(path: JsonPath, message: string, extras?: SiteReport): void {
+    this.context.report({ message, path, ...(extras?.onKey === true ? { onKey: true } : {}) })
+  }
+}
 
 const shims = new WeakMap<object, Model>()
 
@@ -101,10 +114,9 @@ export const xWebhookSites = (
   const data = dataOf(context)
   const hooks = getProp(data, "x-webhooks")
   if (version !== "oas3_0" || !isObject(hooks) || !isObject(data)) return []
-  const model = shimModel(data, hooks)
   const sites: Site[] = []
-  model.visit((node) => {
-    if (!kinds.has(node.kind) || node.path[0] !== "webhooks" || !isPlainObject(node.value)) return
+  for (const node of nodesOfKinds(shimModel(data, hooks), kinds)) {
+    if (node.path[0] !== "webhooks" || !isPlainObject(node.value)) continue
     const path = ["x-webhooks", ...node.path.slice(1)]
     sites.push({
       node,
@@ -120,15 +132,25 @@ export const xWebhookSites = (
         })
       },
     })
-  })
+  }
   return sites
 }
 
-/** Run state of a site rule: the objects already checked. */
-export interface SiteState {
-  readonly seen: WeakSet<object>
+/** Run state of a site rule (one per rule and document). */
+export class SiteState {
+  /**
+   * The objects checked at `x-webhooks` sites (and at nodes of another model): a model node of such a value is not
+   * checked again. Other repeats of a value are found from the model's memo chain, without a set.
+   */
+  seen: WeakSet<object> | undefined = undefined
   /** Work a check deferred to the end of the crawl (when every node of the model is known). */
-  readonly pending: (() => void)[]
+  readonly pending: (() => void)[] = []
+  /** The document's spec version, read at the first node. */
+  version: SpecVersion | undefined = undefined
+  /** Adds work to `pending` (one function per run, handed to every check). */
+  readonly defer = (work: () => void): void => {
+    this.pending.push(work)
+  }
 }
 
 export interface SiteRuleSpec {
@@ -149,10 +171,11 @@ const DOCUMENT = "oas:Document"
 /** A rule that checks each object of its kinds once (plain objects only). */
 export const siteRule = (spec: SiteRuleSpec): NativeRule<SiteState> => {
   const kinds = new Set(spec.kinds)
-  const run = (site: Site, context: NativeRuleContext, state: SiteState): void => {
-    if (state.seen.has(site.value)) return
-    state.seen.add(site.value)
-    spec.check(site, context, (work) => state.pending.push(work))
+  const once = (site: Site, context: NativeRuleContext, state: SiteState): void => {
+    const seen = (state.seen ??= new WeakSet())
+    if (seen.has(site.value)) return
+    seen.add(site.value)
+    spec.check(site, context, state.defer)
   }
   return nativeRule<SiteState>({
     name: spec.name,
@@ -160,18 +183,23 @@ export const siteRule = (spec: SiteRuleSpec): NativeRule<SiteState> => {
     families: spec.families,
     documentationUrl: spec.documentationUrl,
     ...(spec.options === undefined ? {} : { options: spec.options }),
-    create: () => ({ seen: new WeakSet(), pending: [] }),
+    create: () => new SiteState(),
     finalize: (state) => {
       for (const work of state.pending) work()
     },
     check(node, context, state) {
-      const version = specVersionOf(context)
+      const version = (state.version ??= specVersionOf(context))
       if (node.kind === DOCUMENT) {
-        for (const site of xWebhookSites(node, context, kinds, version)) run(site, context, state)
+        for (const site of xWebhookSites(node, context, kinds, version)) once(site, context, state)
         return
       }
+      const value = node.value
       /* v8 ignore next -- the model's nodes of the checked kinds are objects (a boolean schema is no node) */
-      if (isPlainObject(node.value)) run(modelSite(node, node.value, context, version), context, state)
+      if (!isPlainObject(value)) return
+      const first = firstOfKinds(node, kinds)
+      if (first === undefined) once(new ModelSite(node, value, context, version), context, state)
+      else if (first && state.seen?.has(value) !== true)
+        spec.check(new ModelSite(node, value, context, version), context, state.defer)
     },
   })
 }
