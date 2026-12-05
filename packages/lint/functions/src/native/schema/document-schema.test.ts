@@ -321,6 +321,16 @@ describe("document-schema, native profile", () => {
     expect(run(documentSchema, shared)).toEqual([
       '/components/schemas/P/pattern Pattern "[" is not a regular expression',
     ])
+    // a definition reached first as a parameter (the `$ref` site's kind), then as a schema: reported once
+    const twice = {
+      swagger: "2.0",
+      info: { title: "T", version: "1" },
+      paths: {
+        "/a": { get: { parameters: [{ $ref: "#/definitions/X" }, { $ref: "#/definitions/Y" }], responses: {} } },
+      },
+      definitions: { X: { type: "string", pattern: "[" }, Y: { type: "string", pattern: "^y$" } },
+    }
+    expect(run(documentSchema, twice)).toEqual(['/definitions/X/pattern Pattern "[" is not a regular expression'])
   })
 
   it("rejects invalid options", () => {

@@ -7,26 +7,18 @@
 // official JSON Schemas (`validator: json-schema`, the native default) are Spectral's implementation, which the
 // catalog runs beside this rule (`SPECTRAL_VARIANTS`).
 
-import { FastLintError, isPlainObject, type JsonPath, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
+import { FastLintError, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
 import { nativeRule, type NativeRuleImplementation, type NativeRuleRequest } from "./implementation.ts"
-import { NATIVE_MESSAGES, REDOCLY_MESSAGES } from "./document-schema-messages.ts"
-import { resolveTreeRef } from "./document-schema-refs.ts"
-import { checkNode, type StructContext, type StructProblem } from "./document-schema-struct.ts"
-import { treeOf, versionOf, type TreeVersion } from "./document-schema-trees.ts"
-import { walkDocument, type Visit } from "./document-schema-walk.ts"
+import { structReport, walkStruct, type Settings } from "./document-schema-check.ts"
+import { versionOf, type TreeVersion } from "./document-schema-trees.ts"
 import { checkPatterns } from "./document-schema-patterns.ts"
 import { loopMessage, refLoops } from "./document-schema-loops.ts"
+import { documentSchemaPort } from "./document-schema-tree.ts"
 import { dataOf } from "./sites.ts"
 import { REDOCLY_DOCS } from "./values.ts"
 
 const NAME = "document-schema"
 const FAMILIES = ["openapi", "asyncapi", "arazzo"] as const
-
-interface Settings {
-  readonly redocly: boolean
-  readonly typeTree: boolean
-  readonly patternSyntax: boolean
-}
 
 const DEFAULTS: Readonly<Record<string, unknown>> = { validator: "json-schema", patternSyntax: true }
 
@@ -34,7 +26,7 @@ const invalid = (message: string): FastLintError =>
   new FastLintError("ruleset-invalid", `"${NAME}" options: ${message}`)
 
 /** The settings of a request: Redocly's profile is `struct`; the native one follows the options. */
-const settingsOf = (request: NativeRuleRequest): Settings => {
+export const settingsOf = (request: NativeRuleRequest): Settings => {
   if (request.profile === "redocly") return { redocly: true, typeTree: true, patternSyntax: false }
   const options = { ...DEFAULTS, ...request.options }
   for (const key of Object.keys(options))
@@ -45,47 +37,17 @@ const settingsOf = (request: NativeRuleRequest): Settings => {
   return { redocly: false, typeTree: options["validator"] === "type-tree", patternSyntax: options["patternSyntax"] }
 }
 
-const isRef = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  isPlainObject(value) && typeof value["$ref"] === "string"
-
-/** Reports a problem of the visited node (with the `$ref` site it was reached through, when that is elsewhere). */
-const reportProblem = (document: ModelNode, context: NativeRuleContext, visit: Visit, problem: StructProblem): void => {
-  const path = visit.path
-  const rawPath = visit.rawPath
-  context.report({
-    message: problem.message,
-    at: document,
-    path: [...path, ...problem.path],
-    ...(problem.onKey ? { onKey: true } : {}),
-    ...(problem.suggest === undefined || problem.suggest.length === 0 ? {} : { suggest: problem.suggest }),
-    ...(differs(rawPath, path) ? { from: { at: document, path: rawPath } } : {}),
-  })
-}
-
 /** The structure of the document by its version's type tree. */
 const checkTree = (document: ModelNode, version: TreeVersion, settings: Settings, context: NativeRuleContext): void => {
-  const root = dataOf(context)
-  const types = treeOf(version, settings.redocly)
-  // one context for the whole walk: `report` reports on the node being visited (the walk sets it before each check)
-  let current!: Visit
-  const struct: StructContext = {
-    resolve: (value) => (isRef(value) ? resolveTreeRef(root, value)?.node : value),
-    booleanSchemas: version === "oas3_1" || version === "oas3_2",
-    messages: settings.redocly ? REDOCLY_MESSAGES : NATIVE_MESSAGES,
-    report: (problem) => reportProblem(document, context, current, problem),
-  }
-  walkDocument(root, types.Root, (visit) => {
-    current = visit
-    checkNode(visit, struct)
+  walkStruct(dataOf(context), version, settings.redocly, (visit, problem) => {
+    const { from, ...report } = structReport(visit, problem)
+    context.report({ ...report, at: document, ...(from === undefined ? {} : { from: { ...from, at: document } }) })
   })
 }
-
-const differs = (left: JsonPath, right: JsonPath): boolean =>
-  left.length !== right.length || left.some((segment, i) => String(segment) !== String(right[i]))
 
 const create = (request: NativeRuleRequest) => {
   const settings = settingsOf(request)
-  return nativeRule<null>({
+  const rule = nativeRule<null>({
     name: NAME,
     on: ["Api"],
     families: FAMILIES,
@@ -105,6 +67,7 @@ const create = (request: NativeRuleRequest) => {
       if (settings.patternSyntax && versionOf(dataOf(context)) !== undefined) checkPatterns(context)
     },
   })
+  return { ...rule, tree: documentSchemaPort(settings, FAMILIES) }
 }
 
 export const documentSchema: NativeRuleImplementation = {
