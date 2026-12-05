@@ -374,6 +374,15 @@ Next steps (S1–S3's list, updated):
 - `struct` with an explicit stack: between about 1,800 and 2,400 levels of `items` nesting (outside the fuzz's depths 300, 1,500 and 5,000) Redocly's presets give a `struct` rule error instead of `document-too-deep`, at `c049a64` as now.
 - `helpUri` for native rules once the documentation has a public URL (D-140).
 
+## D-12: json-crawl 1.3.0 (2026-12-05)
+
+D-12 is decided (DECISIONS.md) now that json-crawl 1.3.0 is published: the four small traversals run on it, fast-lint's own loops stay for the model crawl, the query walk and the tree engine's walk kernel.
+
+- **Dependency**: `json-crawl` 1.3.0, pinned exactly in `@aspec/lint`, `@aspec/lint-engine` and `@aspec/lint-resolver` (`ARCHITECTURE.md`); `allof-merge` and `api-smart-diff` of the aspec CLI keep their 1.2.0. `check:walk --kernel json-crawl` (`scripts/json-crawl-kernel.ts`) runs on the published package instead of the PoC's vendored branch sources, with `prune`: 97 documents, 475,087 nodes, 0 differences, 0 root targets not followable.
+- **Traversals on json-crawl** (`syncCrawl`, `reuseContext`): the entry dereference's reference scan (`resolver/src/ref-map.ts`; stops with a `RangeError` beyond 10,000 levels, as the recursion did at the stack limit, so cyclic host data ends; `ref-map.test.ts`), `sharedNodes` (`engine/src/shared.ts`), `hasRefs` (`engine/src/embed.ts`) and `pathIndex` (`resolver/src/views.ts`). Fresh processes, 79 corpus documents, against the build before the switch: −10.8%, −3.4% (noise floor), −28% and −34%; allocation −14%, −6.5%, −22% and −67%; outputs identical per document.
+- **Gates**: output differential (the build before against the build with the switch, at `148e1d0` and again at `0b17fc1` with the tree engine as default): every preset, JSON and SARIF, one worker and `auto`, all 28 cells byte-identical. `FAST_LINT_FULL=1` suite: every suite passed except two tests of another stage's files then in progress and one corpus test that timed out under load (passed alone). Coverage 100%, `check:arch`, `vp check`, typecheck green. End to end (`--no-cache`, one worker, 5 interleaved rounds): every preset −2.4% to +1.4% on the corpus, −1.3% to +0.5% on GitHub; Spectral's preset +0.3% / 0.0% in 11 quiet rounds; startup +0.2% to +0.8%.
+- **Walk floor on json-crawl** (TR-04, `bench/walk-floor.ts json-crawl`): own kernel 80.9 ms, json-crawl 1.3.0 94.4 ms per corpus round (+16.7% at load 3; +25% at load 7–11). Not within TR-04's 3%, so the own kernel stays; json-crawl would need §16.9.1 item 5 (a resolver per container) at least before another comparison.
+
 ## Parity after wave 4 integration
 
 Every suite runs through the real built-in rulesets behind the loader (`pnpm test`; counts printed by the runners with `--reporter=verbose`).
