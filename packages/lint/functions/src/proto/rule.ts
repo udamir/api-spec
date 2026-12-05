@@ -100,21 +100,41 @@ const ownFiles = (index: ProtoIndex, options: unknown): Set<string> => {
   return new Set(index.files.filter((file) => !file.bundled).map((file) => file.name))
 }
 
+/** Where a check runs: the document view (for locations) and the path of the root. */
+interface Where {
+  readonly document: DocumentView | undefined
+  readonly prefix: JsonPath
+}
+
+/** Runs a check on a ProtoAPI document root. */
+const runCheck = (check: ProtoCheck, input: unknown, options: unknown, where: Where): FunctionResult[] => {
+  const index = protoIndex(input)
+  const results: FunctionResult[] = []
+  check({ index, options: resolveOptions(options), own: ownFiles(index, options), ...where, results })
+  return results
+}
+
+const checks = new WeakMap<RuleFunction, ProtoCheck>()
+
+/**
+ * Runs a buf rule function on a ProtoAPI document root with a document view (the v1 native rule of a buf rule, the
+ * oracle of its tree-rule port); no results for a function that is not a buf rule's.
+ */
+export const runBufFunction = (
+  fn: RuleFunction,
+  input: unknown,
+  options: unknown,
+  document: DocumentView | undefined,
+): FunctionResult[] => {
+  const check = checks.get(fn)
+  return check === undefined ? [] : runCheck(check, input, options, { document, prefix: [] })
+}
+
 /** Wraps a check as a rule function (Spectral's contract) over the ProtoAPI document root, named `name`. */
 export const bufFunction = (name: string, check: ProtoCheck): RuleFunction => {
-  const run = (input: unknown, options: unknown, context?: FunctionContext): FunctionResult[] => {
-    const index = protoIndex(input)
-    const results: FunctionResult[] = []
-    check({
-      index,
-      options: resolveOptions(options),
-      own: ownFiles(index, options),
-      document: context?.document,
-      prefix: context?.path ?? [],
-      results,
-    })
-    return results
-  }
+  const run = (input: unknown, options: unknown, context?: FunctionContext): FunctionResult[] =>
+    runCheck(check, input, options, { document: context?.document, prefix: context?.path ?? [] })
+  checks.set(run, check)
   // the export name, which the IR's `functionName` and rule-error messages show
   Object.defineProperty(run, "name", { value: name })
   return Object.assign(run, { validator: validateBufOptions })

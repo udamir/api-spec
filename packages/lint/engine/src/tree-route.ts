@@ -24,6 +24,7 @@ const factsOf = (env: TreeRouteEnv): BundleFacts => ({
   bundled: env.bundle.bundled,
   writtenRef: (path) => env.bundle.writtenRef(path),
   unresolved: () => env.bundle.unresolved,
+  range: (path) => env.document.getRangeForJsonPath(path, false),
 })
 
 /** Runs native rules on the tree engine (one walk of `env.root`). */

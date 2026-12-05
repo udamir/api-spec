@@ -47,7 +47,7 @@ export {
   bufPackageSameRubyPackage,
   bufPackageSameSwiftPrefix,
 } from "./packages.ts"
-export { validateBufOptions } from "./rule.ts"
+export { runBufFunction, validateBufOptions } from "./rule.ts"
 export type { BufLintOptions } from "./rule.ts"
 export {
   bufRpcNoClientStreaming,
@@ -58,5 +58,6 @@ export {
 } from "./rpc.ts"
 export { bufEnumFirstValueZero, bufEnumNoAllowAlias, bufFieldNotRequired } from "./structure.ts"
 export { BUF_LINT_CATEGORIES, BUF_LINT_RULES } from "./table.ts"
+export { BUF_TREE_RULES, isUnder, type BufPort, type BufPortRule } from "./tree/index.ts"
 export type { BufConfigVersion, BufRuleSpec, BufRuleVersion } from "./table.ts"
 export { packageVersion, type StabilityLevel } from "./version.ts"

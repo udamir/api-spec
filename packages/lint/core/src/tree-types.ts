@@ -7,7 +7,7 @@
 import type { ExampleValidator, ExampleVersion, Semantics } from "@aspec/jv/examples"
 import type { FileLocation, RuleLocations, UnresolvedReference, WrittenReference } from "./location-types.ts"
 import type { RuleBase, Scope } from "./ruleset-types.ts"
-import type { JsonPath, Segment, Suggestion } from "./types.ts"
+import type { JsonPath, Range, Segment, Suggestion } from "./types.ts"
 
 /** Severity of a rule as authored. */
 export type SeverityLabel = "error" | "warn" | "info" | "hint"
@@ -143,6 +143,11 @@ export interface BundleFacts {
   writtenRef(path: JsonPath): WrittenReference | undefined
   /** Every `$ref` site of the bundle that does not resolve. */
   unresolved(): readonly UnresolvedReference[]
+  /**
+   * The range of the node at a path of the bundle as written, without a closest ancestor; undefined where nothing is
+   * written there. Absent where the host knows no positions. Buf's SYNTAX_SPECIFIED and IMPORT_USED read it.
+   */
+  range?(path: JsonPath): Range | undefined
 }
 
 /** The rule's view of one run: one object per (rule, document), created before the walk. */

@@ -121,7 +121,10 @@ const run = async (fixture: Fixture): Promise<Annotation[]> => {
       throw new Error("no parse")
     },
   })
-  return (await lint(bundled, ruleset)).map((result) => annotation(result, aliases))
+  const results = await lint(bundled, ruleset)
+  // the engine differential: the functions on the model crawl give the tree ports' results
+  expect(await lint(bundled, ruleset, { engine: "model" })).toEqual(results)
+  return results.map((result) => annotation(result, aliases))
 }
 
 type Level = "line" | "column" | "span"
@@ -210,7 +213,7 @@ describe.skipIf(all.length === 0)("buf lint testdata through aspec:protoapi", ()
         id: fixture.id,
         rules: fixture.ruleset.rules.filter((id) => id !== "PROTOVALIDATE"),
       })
-      const options = enabled.map((rule) => (rule.type === "spectral" ? rule.then[0]?.functionOptions : undefined))
+      const options = enabled.map((rule) => (rule.type === "native" ? rule.options : undefined))
       for (const option of options) expect(option).toEqual(fixture.ruleset.options)
     }
   })

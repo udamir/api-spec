@@ -1,6 +1,6 @@
-import type { FunctionContext, FunctionOutput, RuleFunction } from "@aspec/lint-core"
+import { isUnder } from "@aspec/lint-functions"
 import { describe, expect, it } from "vite-plus/test"
-import { fileOfPath, ignoring, isUnder } from "./ignore.ts"
+import { fileOfPath, kept } from "./ignore.ts"
 
 const document = {
   files: { "a/a.proto": {}, "b/b.proto": {} },
@@ -41,16 +41,7 @@ describe("isUnder", () => {
   })
 })
 
-const fn = (output: () => FunctionOutput | Promise<FunctionOutput>): RuleFunction => {
-  const rule: RuleFunction = () => output()
-  Object.defineProperty(rule, "name", { value: "bufRule" })
-  return rule
-}
-
-const validator = (): void => {}
-
-describe("ignoring", () => {
-  const context = { path: [] } as unknown as FunctionContext
+describe("kept", () => {
   const results = [
     { message: "a", path: ["files", "a/a.proto"] },
     { message: "b", path: ["components", "messages", "b.M"] },
@@ -58,34 +49,12 @@ describe("ignoring", () => {
     { message: "root" },
   ]
 
-  it("returns the function itself without paths", () => {
-    const rule = fn(() => results)
-    expect(ignoring(rule, [])).toBe(rule)
+  it("keeps every result without paths", () => {
+    expect(kept(results, document, [])).toBe(results)
   })
 
   it("drops results in ignored files, keeps the rest", () => {
-    const rule = Object.assign(
-      fn(() => results),
-      { validator },
-    )
-    const filtered = ignoring(rule, ["a"])
-    expect(filtered.name).toBe("bufRule")
-    expect(filtered.validator).toBe(validator)
-    expect(filtered(document, null, context)).toEqual(results.slice(1))
-  })
-
-  it("filters asynchronous results and passes no results through", async () => {
-    const asynchronous = ignoring(
-      fn(async () => results),
-      ["b"],
-    )
-    expect(asynchronous.validator).toBeUndefined()
-    expect(await asynchronous(document, null, context)).toEqual([results[0], results[2], results[3]])
-    expect(
-      ignoring(
-        fn(() => undefined),
-        ["b"],
-      )(document, null, context),
-    ).toBeUndefined()
+    expect(kept(results, document, ["a"])).toEqual(results.slice(1))
+    expect(kept(results, document, ["b"])).toEqual([results[0], results[2], results[3]])
   })
 })

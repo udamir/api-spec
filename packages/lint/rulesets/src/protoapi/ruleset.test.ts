@@ -1,13 +1,33 @@
-import { codePointCompare, type FunctionContext, type SpectralRule } from "@aspec/lint-core"
-import { bufFieldLowerSnakeCase } from "@aspec/lint-functions"
+import {
+  codePointCompare,
+  type DocumentView,
+  type ModelNode,
+  type NativeReport,
+  type NativeRule,
+  type NativeRuleContext,
+} from "@aspec/lint-core"
 import { protoapi } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { protoapiRuleName, protoapiRulesetFor } from "./ruleset.ts"
 
-const rule = (name: string, ruleset = protoapiRulesetFor(undefined)): SpectralRule => {
+const rule = (name: string, ruleset = protoapiRulesetFor(undefined)): NativeRule => {
   const found = ruleset.rules[name]
-  if (found?.type !== "spectral") throw new Error(name)
+  if (found?.type !== "native") throw new Error(name)
   return found
+}
+
+/** A document view without locations. */
+const view = (document: unknown): DocumentView =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the functions read `getRangeForJsonPath` only
+  ({ data: document, getRangeForJsonPath: () => undefined }) as unknown as DocumentView
+
+/** The reports of a rule's v1 check on a document (its function at the root). */
+const check = (native: NativeRule, document: unknown): NativeReport[] => {
+  const reports: NativeReport[] = []
+  const context = { report: (report: NativeReport) => reports.push(report), document: view(document) }
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the check reads `report` and `document` only
+  native.check?.({ value: document } as ModelNode, context as unknown as NativeRuleContext, undefined)
+  return reports
 }
 
 describe("protoapiRulesetFor", () => {
@@ -23,7 +43,7 @@ describe("protoapiRulesetFor", () => {
     expect(Object.keys(ruleset.rules)).toHaveLength(46)
     expect(ruleset.rules["protoapi-protovalidate"]).toBeUndefined()
     expect(rule("protoapi-field-lower-snake-case")).toEqual({
-      type: "spectral",
+      type: "native",
       name: "protoapi-field-lower-snake-case",
       description: "Checks that field names are lower_snake_case.",
       message: "{{error}}",
@@ -34,10 +54,15 @@ describe("protoapiRulesetFor", () => {
       documentationUrl: "https://buf.build/docs/lint/rules/#field_lower_snake_case",
       aliases: ["FIELD_LOWER_SNAKE_CASE"],
       categories: ["BASIC", "DEFAULT", "STANDARD"],
-      given: [{ formats: null, expressions: ["$"] }],
-      // oxlint-disable-next-line unicorn/no-thenable -- the IR names the clauses `then`
-      then: [{ function: bufFieldLowerSnakeCase, functionName: "bufFieldLowerSnakeCase", functionOptions: {} }],
-      resolved: false,
+      on: ["proto:Document"],
+      needs: "raw",
+      options: {},
+      families: ["protoapi"],
+      check: expect.any(Function),
+      tree: expect.objectContaining({
+        id: "protoapi-field-lower-snake-case",
+        kinds: ["proto:Field", "proto:Extension"],
+      }),
     })
     expect(rule("protoapi-comment-field")).toMatchObject({
       enabled: false,
@@ -72,9 +97,7 @@ describe("protoapiRulesetFor", () => {
       "FIELD_LOWER_SNAKE_CASE",
     ])
     const field = rule("protoapi-field-lower-snake-case", ruleset)
-    const clause = field.then[0]
-    expect(clause?.functionOptions).toEqual({ serviceSuffix: "API", files: ["a.proto"] })
-    expect(clause?.function).not.toBe(bufFieldLowerSnakeCase)
+    expect(field.options).toEqual({ serviceSuffix: "API", files: ["a.proto"] })
     const document = {
       protoapi: "0.1",
       files: { "legacy/a.proto": {}, "vendor/b.proto": {}, "c.proto": {} },
@@ -86,10 +109,18 @@ describe("protoapiRulesetFor", () => {
         },
       },
     }
-    const context = { path: [], document: { data: document } } as unknown as FunctionContext
-    const results = clause?.function(document, { files: ["legacy/a.proto", "vendor/b.proto", "c.proto"] }, context)
-    expect(results).toEqual([
-      expect.objectContaining({ path: ["components", "messages", "c.C", "properties", "BadName"] }),
+    const every = protoapiRulesetFor(
+      {
+        version: "v2",
+        use: ["FIELD_LOWER_SNAKE_CASE"],
+        ignore: ["vendor"],
+        ignoreOnly: { FIELD_LOWER_SNAKE_CASE: ["legacy"] },
+        allowCommentIgnores: true,
+      },
+      { files: ["legacy/a.proto", "vendor/b.proto", "c.proto"] },
+    )
+    expect(check(rule("protoapi-field-lower-snake-case", every), document).map((report) => report.path)).toEqual([
+      ["components", "messages", "c.C", "properties", "BadName"],
     ])
   })
 

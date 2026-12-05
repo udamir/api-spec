@@ -6,7 +6,9 @@ import { codePointCompare } from "@aspec/lint-core"
 import type { JsonPath, RuleFunction } from "@aspec/lint-core"
 import type { ProtoFile } from "./model.ts"
 import { bufFunction, dirOf, ownFileList, quote, report } from "./rule.ts"
-import type { RuleScope } from "./rule.ts"
+
+/** Where a result of a file goes (for `ignore`, the file it is in). */
+export type FileReport = (file: ProtoFile, path: JsonPath, message: string) => void
 
 const groupBy = (files: readonly ProtoFile[], key: (file: ProtoFile) => string): Map<string, ProtoFile[]> => {
   const out = new Map<string, ProtoFile[]>()
@@ -30,25 +32,38 @@ const samePackagePrefix = (packages: Set<string>): string => {
     : `Package ${quote(named.join(","))} and file with no package`
 }
 
-/** DIRECTORY_SAME_PACKAGE */
-export const bufDirectorySamePackage = bufFunction("bufDirectorySamePackage", (scope) => {
-  for (const [directory, files] of groupBy(ownFileList(scope), (file) => dirOf(file.name))) {
+/** A check over the linted files, in document order. */
+export type FilesCheck = (files: readonly ProtoFile[], emit: FileReport) => void
+
+/** DIRECTORY_SAME_PACKAGE's check. */
+export const directorySamePackage: FilesCheck = (own, emit) => {
+  for (const [directory, files] of groupBy(own, (file) => dirOf(file.name))) {
     const packages = new Set(files.map((file) => file.package))
     if (packages.size < 2) continue
     const message = `${samePackagePrefix(packages)} detected within directory ${quote(directory)}.`
-    for (const file of files) report(scope, packageOrFile(file), message)
+    for (const file of files) emit(file, packageOrFile(file), message)
   }
-})
+}
 
-/** PACKAGE_SAME_DIRECTORY */
-export const bufPackageSameDirectory = bufFunction("bufPackageSameDirectory", (scope) => {
-  for (const [pkg, files] of groupBy(ownFileList(scope), (file) => file.package)) {
+/** PACKAGE_SAME_DIRECTORY's check. */
+export const packageSameDirectory: FilesCheck = (own, emit) => {
+  for (const [pkg, files] of groupBy(own, (file) => file.package)) {
     const directories = new Set(files.map((file) => dirOf(file.name)))
     if (directories.size < 2) continue
     const message = `Multiple directories ${quote(sorted(directories).join(","))} contain files with package ${quote(pkg)}.`
-    for (const file of files) report(scope, packageOrFile(file), message)
+    for (const file of files) emit(file, packageOrFile(file), message)
   }
-})
+}
+
+/** A rule of a check over the linted files. */
+const filesRule = (name: string, check: FilesCheck): RuleFunction =>
+  bufFunction(name, (scope) => check(ownFileList(scope), (_file, path, message) => report(scope, path, message)))
+
+/** DIRECTORY_SAME_PACKAGE */
+export const bufDirectorySamePackage = filesRule("bufDirectorySamePackage", directorySamePackage)
+
+/** PACKAGE_SAME_DIRECTORY */
+export const bufPackageSameDirectory = filesRule("bufPackageSameDirectory", packageSameDirectory)
 
 /** The option as buf compares it: "" when absent, booleans as `true` / `false`. */
 const optionText = (file: ProtoFile, option: string): string => {
@@ -64,18 +79,20 @@ const sameOptionMessage = (pkg: string, values: Set<string>, option: string): st
     : `Files in package ${quote(pkg)} have multiple values ${listed} for option ${quote(option)} and all values must be equal.`
 }
 
-const checkSameOption = (scope: RuleScope, option: string): void => {
-  for (const [pkg, files] of groupBy(ownFileList(scope), (file) => file.package)) {
-    const values = new Set(files.map((file) => optionText(file, option)))
-    if (values.size < 2) continue
-    const message = sameOptionMessage(pkg, values, option)
-    for (const file of files)
-      report(scope, optionText(file, option) === "" ? file.path : [...file.path, "options", option], message)
+/** PACKAGE_SAME_<option>'s check. */
+export const sameOptionCheck =
+  (option: string): FilesCheck =>
+  (own, emit) => {
+    for (const [pkg, files] of groupBy(own, (file) => file.package)) {
+      const values = new Set(files.map((file) => optionText(file, option)))
+      if (values.size < 2) continue
+      const message = sameOptionMessage(pkg, values, option)
+      for (const file of files)
+        emit(file, optionText(file, option) === "" ? file.path : [...file.path, "options", option], message)
+    }
   }
-}
 
-const sameOption = (name: string, option: string): RuleFunction =>
-  bufFunction(name, (scope) => checkSameOption(scope, option))
+const sameOption = (name: string, option: string): RuleFunction => filesRule(name, sameOptionCheck(option))
 
 /** PACKAGE_SAME_CSHARP_NAMESPACE */
 export const bufPackageSameCsharpNamespace = sameOption("bufPackageSameCsharpNamespace", "csharp_namespace")
@@ -133,18 +150,29 @@ const findCycle = (graph: Graph, pkg: string, path: readonly string[], onPath: S
   return undefined
 }
 
-/** PACKAGE_NO_IMPORT_CYCLE (cycles through every file, reported on imports of linted files) */
-export const bufPackageNoImportCycle = bufFunction("bufPackageNoImportCycle", (scope) => {
-  const graph = packageGraph(scope.index.files)
+/** PACKAGE_NO_IMPORT_CYCLE's check: cycles through every file, reported on imports of the linted files. */
+export const packageNoImportCycle = (
+  all: readonly ProtoFile[],
+  lints: (file: ProtoFile) => boolean,
+  emit: FileReport,
+): void => {
+  const graph = packageGraph(all)
   for (const [pkg, edges] of graph) {
     if (pkg === "") continue
     for (const [imported, imports] of edges) {
       const cycle = imported === "" ? undefined : findCycle(graph, imported, [pkg], new Set([pkg]))
       if (cycle === undefined) continue
-      for (const { file, index } of imports) {
-        if (scope.own.has(file.name))
-          report(scope, [...file.path, "imports", index], `Package import cycle: ${cycle.join(" -> ")}`)
-      }
+      for (const { file, index } of imports)
+        if (lints(file)) emit(file, [...file.path, "imports", index], `Package import cycle: ${cycle.join(" -> ")}`)
     }
   }
-})
+}
+
+/** PACKAGE_NO_IMPORT_CYCLE (cycles through every file, reported on imports of linted files) */
+export const bufPackageNoImportCycle = bufFunction("bufPackageNoImportCycle", (scope) =>
+  packageNoImportCycle(
+    scope.index.files,
+    (file) => scope.own.has(file.name),
+    (_file, path, message) => report(scope, path, message),
+  ),
+)

@@ -3,14 +3,8 @@
 // on: `files/<path>/…`, or the `file` of the service, message, enum or extension at `services/<fqn>/…` and
 // `components/<kind>/<fqn>/…`.
 
-import {
-  getProp,
-  getString,
-  type FunctionOutput,
-  type FunctionResult,
-  type JsonPath,
-  type RuleFunction,
-} from "@aspec/lint-core"
+import { isUnder } from "@aspec/lint-functions"
+import { getProp, getString, type FunctionResult, type JsonPath } from "@aspec/lint-core"
 
 const ELEMENT_KINDS = new Set(["messages", "enums", "extensions"])
 
@@ -30,30 +24,15 @@ export const fileOfPath = (document: unknown, path: JsonPath): string | undefine
   return fileAt(document, ["components", second, third])
 }
 
-/** buf's path match: the file itself or a file below a directory; `.` is the whole module. */
-export const isUnder = (file: string, paths: readonly string[]): boolean =>
-  paths.some((path) => path === "." || file === path || file.startsWith(`${path}/`))
-
-const isResults = (output: FunctionOutput): output is readonly FunctionResult[] => Array.isArray(output)
-
-const keep = (output: FunctionOutput, document: unknown, paths: readonly string[], base: JsonPath): FunctionOutput => {
-  if (!isResults(output)) return output
-  return output.filter((result) => {
-    const file = fileOfPath(document, result.path ?? base)
-    return file === undefined || !isUnder(file, paths)
-  })
-}
-
-/** `fn` without the results in files under `paths`; `fn` itself when there are none. */
-export const ignoring = (fn: RuleFunction, paths: readonly string[]): RuleFunction => {
-  if (paths.length === 0) return fn
-  const filtered: RuleFunction = (input, options, context) => {
-    const output = fn(input, options, context)
-    return output instanceof Promise
-      ? output.then((results) => keep(results, input, paths, context.path))
-      : keep(output, input, paths, context.path)
-  }
-  Object.defineProperty(filtered, "name", { value: fn.name })
-  if (fn.validator !== undefined) filtered.validator = fn.validator
-  return filtered
-}
+/** The results whose file is not under the paths (a result outside files and elements is kept). */
+export const kept = (
+  results: readonly FunctionResult[],
+  document: unknown,
+  paths: readonly string[],
+): readonly FunctionResult[] =>
+  paths.length === 0
+    ? results
+    : results.filter((result) => {
+        const file = fileOfPath(document, result.path ?? [])
+        return file === undefined || !isUnder(file, paths)
+      })

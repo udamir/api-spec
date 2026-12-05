@@ -5,7 +5,7 @@
 // element, for IMPORT_USED to tell those lifted from options from those lifted from comments by their location.
 
 import { getArray, getObject, getString, isObject } from "@aspec/lint-core"
-import type { JsonPath } from "@aspec/lint-core"
+import type { JsonObject, JsonPath } from "@aspec/lint-core"
 import { refName } from "./model.ts"
 import type { ProtoElement, ProtoIndex } from "./model.ts"
 
@@ -39,10 +39,15 @@ export const ANNOTATION_KEYWORDS: readonly string[] = [
 /** A pseudo-name recorded when a file has lifted annotation keywords, from options or comments. */
 export const ANNOTATIONS = "#annotations"
 
+/** The element a keyword is lifted into: where it is (one object per element, so its location is looked up once). */
+export interface LiftedElement {
+  readonly path: JsonPath
+}
+
 /** An annotation keyword lifted into an element (at the element, or at a value position: `items`, ...). */
 export interface LiftedKeyword {
   readonly keyword: string
-  readonly element: ProtoElement
+  readonly element: LiftedElement
   /** "" for the element itself. */
   readonly position: string
 }
@@ -59,12 +64,14 @@ export const liftedPath = (lifted: LiftedKeyword): JsonPath =>
     ? [...lifted.element.path, lifted.keyword]
     : [...lifted.element.path, lifted.position, lifted.keyword]
 
-const TYPE_POSITIONS = ["items", "additionalProperties"]
+/** The value positions whose `$ref` names a field's type (repeated items, map values). */
+export const TYPE_POSITIONS: readonly string[] = ["items", "additionalProperties"]
 
 /** Where lifted keywords sit: the element, and the value positions of repeated and map fields. */
-const KEYWORD_POSITIONS = ["", "items", "additionalProperties", "propertyNames"]
+export const KEYWORD_POSITIONS: readonly string[] = ["", "items", "additionalProperties", "propertyNames"]
 
-const addOptionNames = (value: unknown, out: Set<string>): void => {
+/** Adds the extension names and `Any` type URLs an option value names. */
+export const addOptionNames = (value: unknown, out: Set<string>): void => {
   if (Array.isArray(value)) {
     for (const item of value) addOptionNames(item, out)
     return
@@ -78,60 +85,77 @@ const addOptionNames = (value: unknown, out: Set<string>): void => {
   }
 }
 
-interface Visit {
-  readonly element: ProtoElement
-  readonly out: Set<string>
+/** What a file's elements refer to, collected. */
+export interface Collected {
+  readonly names: Set<string>
   readonly lifted: LiftedKeyword[]
 }
 
+/** One element's visit: its value, where it is, and what its file collects. */
+export interface Visit {
+  readonly value: JsonObject
+  /** Where the element is: read only when a keyword is lifted into it. */
+  readonly at: { readonly path: JsonPath }
+  readonly out: Collected
+  /** The element of its lifted keywords (one per visit), made on the first. */
+  element: LiftedElement | undefined
+}
+
 const addKeywords = (visit: Visit, position: string): void => {
-  const { element, out, lifted } = visit
-  const holder = position === "" ? element.value : getObject(element.value, position)
+  const holder = position === "" ? visit.value : getObject(visit.value, position)
   if (holder === undefined) return
   for (const keyword of ANNOTATION_KEYWORDS) {
     if (!(keyword in holder)) continue
-    out.add(ANNOTATIONS)
-    lifted.push({ keyword, element, position })
+    visit.out.names.add(ANNOTATIONS)
+    visit.element ??= { path: visit.at.path }
+    visit.out.lifted.push({ keyword, element: visit.element, position })
   }
 }
 
-const addElement = (visit: Visit): void => {
-  addOptionNames(getObject(visit.element.value, "options"), visit.out)
+/** Option names and lifted keywords of any element. */
+export const addElement = (visit: Visit): void => {
+  addOptionNames(getObject(visit.value, "options"), visit.out.names)
   for (const position of KEYWORD_POSITIONS) addKeywords(visit, position)
 }
 
-const addField = (visit: Visit): void => {
+/** A field's or an extension's: also its type names and extendee. */
+export const addField = (visit: Visit): void => {
   addElement(visit)
-  const { element, out } = visit
-  const value = element.value
+  const { value, out } = visit
   const ref = getString(value, "$ref")
-  if (ref !== undefined) out.add(refName(ref))
+  if (ref !== undefined) out.names.add(refName(ref))
   for (const position of TYPE_POSITIONS) {
     const target = getString(getObject(value, position), "$ref")
-    if (target !== undefined) out.add(refName(target))
+    if (target !== undefined) out.names.add(refName(target))
   }
   const extendee = getString(value, "extendee")
-  if (extendee !== undefined) out.add(extendee)
+  if (extendee !== undefined) out.names.add(extendee)
 }
 
-const addMessage = (visit: Visit): void => {
+/** A message's: also the options of its extension ranges. */
+export const addMessage = (visit: Visit): void => {
   addElement(visit)
-  for (const range of getArray(visit.element.value, "extensionOptions") ?? [])
-    addOptionNames(getObject(range, "options"), visit.out)
+  for (const range of getArray(visit.value, "extensionOptions") ?? [])
+    addOptionNames(getObject(range, "options"), visit.out.names)
 }
 
-const addMethod = (visit: Visit): void => {
+/** A method's: also `google.api.http` when it has an HTTP rule. */
+export const addMethod = (visit: Visit): void => {
   addElement(visit)
-  if ("http" in visit.element.value) visit.out.add("google.api.http")
+  if ("http" in visit.value) visit.out.names.add("google.api.http")
 }
 
 type Adder = (visit: Visit) => void
 
 const NONE: FileReferences = { names: new Set(), lifted: [] }
 
-interface Collected {
-  readonly names: Set<string>
-  readonly lifted: LiftedKeyword[]
+/** A file's collection in a map (made on first use). */
+export const collectedOf = (out: Map<string, Collected>, file: string): Collected => {
+  const known = out.get(file)
+  if (known !== undefined) return known
+  const created: Collected = { names: new Set<string>(), lifted: [] }
+  out.set(file, created)
+  return created
 }
 
 /** What each file refers to (only the files `files` holds, when given): a lookup by import path. */
@@ -140,20 +164,11 @@ export const referencesByFile = (
   files?: ReadonlySet<string>,
 ): ((file: string) => FileReferences) => {
   const out = new Map<string, Collected>()
-  const of = (file: string): Collected => {
-    const known = out.get(file)
-    if (known !== undefined) return known
-    const created = { names: new Set<string>(), lifted: [] }
-    out.set(file, created)
-    return created
-  }
+  const of = (file: string): Collected => collectedOf(out, file)
   const wanted = (file: string): boolean => files === undefined || files.has(file)
   const add = (elements: readonly ProtoElement[], adder: Adder): void => {
-    for (const element of elements) {
-      if (!wanted(element.file)) continue
-      const collected = of(element.file)
-      adder({ element, out: collected.names, lifted: collected.lifted })
-    }
+    for (const element of elements)
+      if (wanted(element.file)) adder({ value: element.value, at: element, out: of(element.file), element: undefined })
   }
   for (const file of index.files) if (wanted(file.name)) addOptionNames(file.options, of(file.name).names)
   add(index.messages, addMessage)

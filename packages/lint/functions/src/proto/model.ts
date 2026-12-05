@@ -68,7 +68,8 @@ const lastSegment = (key: string): string => key.slice(key.lastIndexOf(".") + 1)
 export const refName = (ref: string | undefined): string =>
   ref === undefined ? "" : ref.slice(ref.lastIndexOf("/") + 1)
 
-const toFile = ([name, value]: [string, JsonObject]): ProtoFile => ({
+/** A file of the document as the index has it. */
+export const toFile = ([name, value]: [string, JsonObject]): ProtoFile => ({
   name,
   path: ["files", name],
   value,

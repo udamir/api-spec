@@ -16,15 +16,22 @@ export const validComment = (excludes: readonly string[], comment: string): bool
 
 type Select = (index: ProtoIndex) => readonly ProtoElement[]
 
+/** The message of an element without a documentation comment; undefined when it has one. */
+export const commentMessage = (
+  excludes: readonly string[],
+  value: unknown,
+  label: string,
+  name: string,
+): string | undefined =>
+  validComment(excludes, getString(value, "description") ?? "")
+    ? undefined
+    : `${label} ${quote(name)} should have a non-empty comment for documentation.`
+
 const commentRule = (name: string, select: Select, label: string): RuleFunction =>
   bufFunction(name, (scope) => {
     for (const element of owned(scope, select(scope.index))) {
-      if (!validComment(scope.options.commentExcludes, getString(element.value, "description") ?? ""))
-        report(
-          scope,
-          element.path,
-          `${label} ${quote(element.name)} should have a non-empty comment for documentation.`,
-        )
+      const message = commentMessage(scope.options.commentExcludes, element.value, label, element.name)
+      if (message !== undefined) report(scope, element.path, message)
     }
   })
 

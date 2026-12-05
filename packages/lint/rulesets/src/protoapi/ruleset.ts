@@ -2,25 +2,17 @@
 // functions of @aspec/lint-functions (`src/proto`). Rules are named `protoapi-<id in kebab case>` and carry the buf ID as
 // an alias (comment ignores and `ignore_only` name it), the categories of the config version, and buf's defaults.
 
-import type { Rule, SpectralRule } from "@aspec/lint-core"
-import { BUF_LINT_RULES, type BufRuleSpec } from "@aspec/lint-functions"
+import { defineRule, type NativeRule, type NativeRuleContext, type Rule } from "@aspec/lint-core"
+import { BUF_LINT_RULES, BUF_TREE_RULES, runBufFunction, type BufRuleSpec } from "@aspec/lint-functions"
 import { protoapi } from "@aspec/lint-model"
 import type { BuiltinRuleset } from "../types.ts"
 import { bufOptions, type BufLintConfig, DEFAULT_BUF_CONFIG, ignoreOnlyByRule, selectedRules } from "./config.ts"
-import { ignoring } from "./ignore.ts"
+import { kept } from "./ignore.ts"
 
 /** The rule name of a buf rule ID: `FIELD_LOWER_SNAKE_CASE` → `protoapi-field-lower-snake-case`. */
 export const protoapiRuleName = (id: string): string => `protoapi-${id.toLowerCase().replaceAll("_", "-")}`
 
 const DOCUMENTATION = "https://buf.build/docs/lint/rules/"
-
-/** The export name of a buf rule's function in @aspec/lint-functions: `FIELD_LOWER_SNAKE_CASE` → `bufFieldLowerSnakeCase`. */
-export const bufFunctionName = (id: string): string =>
-  `buf${id
-    .toLowerCase()
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join("")}`
 
 interface Selection {
   readonly config: BufLintConfig
@@ -29,16 +21,39 @@ interface Selection {
   readonly options: Readonly<Record<string, unknown>>
 }
 
+const ON_DOCUMENT: readonly string[] = ["proto:Document"]
+const FAMILIES: NativeRule["families"] = ["protoapi"]
+
+/**
+ * The v1 check of a buf rule: its function at the document root, results in ignored files dropped (the model engine
+ * runs it: the oracle of the tree-rule port, until T7).
+ */
+const v1Check =
+  (fn: NonNullable<BufRuleSpec["function"]>, ignore: readonly string[], options: Readonly<Record<string, unknown>>) =>
+  (node: { readonly value: unknown }, context: NativeRuleContext): void => {
+    const results = runBufFunction(fn, node.value, options, context.document)
+    for (const result of kept(results, node.value, ignore))
+      // every buf function result has a path
+      /* v8 ignore next */
+      context.report({ message: result.message, path: result.path ?? [] })
+  }
+
+/**
+ * A buf rule as a native rule on the ProtoAPI document (design chapter 16 §16.6.5, stage T6): the tree engine runs its
+ * port (`tree`) in the one walk of the kind tree, the model engine its function at the document root.
+ */
 const protoapiRule = (
   spec: BufRuleSpec,
   fn: NonNullable<BufRuleSpec["function"]>,
   selection: Selection,
-): SpectralRule => {
+): NativeRule => {
   const inVersion = spec.versions[selection.config.version]
-  const paths = [...(selection.config.ignore ?? []), ...(selection.ignoreOnly.get(spec.id) ?? [])]
+  const ignore = [...(selection.config.ignore ?? []), ...(selection.ignoreOnly.get(spec.id) ?? [])]
+  const name = protoapiRuleName(spec.id)
+  const port = BUF_TREE_RULES[spec.id]
   return {
-    type: "spectral",
-    name: protoapiRuleName(spec.id),
+    type: "native",
+    name,
     description: spec.purpose,
     message: "{{error}}",
     severity: 0,
@@ -48,12 +63,14 @@ const protoapiRule = (
     documentationUrl: `${DOCUMENTATION}#${spec.id.toLowerCase()}`,
     aliases: [spec.id],
     categories: inVersion?.categories ?? [],
-    given: [{ formats: null, expressions: ["$"] }],
-    // oxlint-disable-next-line unicorn/no-thenable -- the IR names the clauses `then`, as Spectral does
-    then: [
-      { function: ignoring(fn, paths), functionName: bufFunctionName(spec.id), functionOptions: selection.options },
-    ],
-    resolved: false,
+    on: ON_DOCUMENT,
+    needs: "raw",
+    options: selection.options,
+    families: FAMILIES,
+    check: v1Check(fn, ignore, selection.options),
+    // every implemented buf rule has a port (`BUF_TREE_RULES`; the table test checks it)
+    /* v8 ignore next */
+    ...(port === undefined ? {} : { tree: defineRule({ ...port(ignore), id: name }) }),
   }
 }
 
