@@ -27,7 +27,7 @@ aspec lint migrate --native --write specs/**/*.yaml            # migrate; custom
 | `--write` | write `aspec-lint.yaml` in the working directory instead of printing it; `--force` replaces an existing one |
 | `--json` | print the conversion as JSON: the configuration text, every rule's conversion and the verification |
 
-Exit status: **0** identical (or not verified), **1** a difference (or `--strict` with a rule that was not exercised), **2** a usage or configuration error (the original configuration is invalid: it is rejected as its tool rejects it).
+Exit status: **0** identical (or not verified), **1** a difference that remains (or `--strict` with a rule that was not exercised), **2** a usage or configuration error (the original configuration is invalid: it is rejected as its tool rejects it).
 
 ## What it writes
 
@@ -79,12 +79,12 @@ Verified on 1 documents and 3 mutations: 131 results with the original configura
 |---|---|---|
 | exact | the same results by construction (a certified expression, the same check, the same messages) | yes; verified |
 | exact with options | a catalog implementation with options that reproduce the vendor's behaviour | yes; verified where aspec lint runs the vendor's tool |
-| approximate | equivalence not proven by construction | with `--accept approximate`, and only if it verifies identical |
+| approximate | equivalence not proven by construction | with `--accept approximate`; verified |
 | not convertible | stays with the import on the fallback route | no |
 
 ## Verification
 
-The verifier lints each document with the original configuration (as `aspec lint` runs it without `aspec-lint.yaml`) and with the converted one, in one process, and compares the results as multisets of (file, code, severity, path, message, range, related locations, `from`). Besides the documents it lints **mutations**: at the first two places each converted rule's patterns match, the checked member is removed, emptied and replaced by an odd value, so a rule that reports nothing on your documents is still compared where it fires. The report gives per rule the documents, the results of the original configuration and the mutations that made it report more. Approximate rules that differ go back to the import and the configuration is verified again. `aspec lint migrate`'s comparison (`migrate … <documents>`) is the same verifier, on the documents only.
+The verifier lints each document with the original configuration (as `aspec lint` runs it without `aspec-lint.yaml`) and with the converted one, in one process, and compares the results as multisets of (file, code, severity, path, message, range, related locations, `from`). Besides the documents it lints **mutations**: at the first two places each converted rule's patterns match, the checked member is removed, emptied and replaced by an odd value, so a rule that reports nothing on your documents is still compared where it fires. The report gives per rule the documents, the results of the original configuration and the mutations that made it report more. A converted rule that differs goes back to the import (reported as not convertible, with "the verification found differences") and the configuration is verified again; when differences remain that no converted rule explains (merged with native rules, the imported vendor file runs some of its own rules differently), every converted rule goes back and the import alone remains, which keeps the vendor's results. A difference left after that fails the command. `aspec lint migrate`'s comparison (`migrate … <documents>`) is the same verifier, on the documents only.
 
 ## On aspec lint's suites
 
@@ -92,9 +92,10 @@ The verifier lints each document with the original configuration (as `aspec lint
 
 | Suite | Configurations | Rules: exact / approximate / not convertible / catalog |
 |---|---|---|
-| OpenLint conformance rulesets | 202 verified identical, 52 rejected alike | 21 tree exact, 165 approximate (no formats), 39 not convertible, 5 catalog; with `--accept approximate` 75 approximate rules verify and are written |
+| OpenLint conformance rulesets | 202 verified identical, 52 rejected alike | 21 converted exact, 159 approximate (no formats), 66 not convertible, 5 catalog; with `--accept approximate` 75 approximate rules verify and are written |
 | Redocly CLI `redocly lint` e2e configurations | 175 identical, 4 rejected alike | 110 configurable rules in the Redocly dialect, 10 kept (plugin assertions, per-API settings), 1,823 catalog |
 | Redocly rule unit configurations | 687 identical | 1,236 catalog |
 | vacuum presets and a custom vacuum ruleset | 7 identical | 302 catalog, 2 approximate |
 | graphql-eslint rule settings and presets | 129 converted (not verified) | 129 exact with options |
-| third-party rulesets (OWASP, APIs You Won't Hate, Baloise, IBM, Azure) | THIRD_PARTY | THIRD_PARTY_RULES |
+| third-party rulesets (OWASP, APIs You Won't Hate, Baloise ×2, IBM; Azure's three) | 5 identical on their suites' documents; Azure's 3 rejected alike (Spectral rejects their extra rule members without the suites' preprocessing) | 6 converted, 24 approximate kept, 183 not convertible (64 custom functions, 20 key matches, 41 uncertified givens, 12 OWASP rules that the verification found different once merged with native rules), 39 catalog |
+| totals | 1,200 configurations verified identical, 59 rejected alike, 129 ESLint configurations converted | — |
