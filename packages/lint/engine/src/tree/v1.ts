@@ -17,7 +17,7 @@ import {
 } from "@aspec/lint-core"
 import type { Bundle } from "@aspec/lint-resolver"
 import { extrasOf, pathOf, placePath, referencedFrom } from "../native-context.ts"
-import { resolvedValues } from "../resolved-values.ts"
+import { resolvedValues, type HostSites } from "../resolved-values.ts"
 import { RuleCtx, type ReportEnv } from "./context.ts"
 
 /** What v1 rules read beyond the walk: the document view, the bundle, the model index and the Arazzo sources. */
@@ -27,12 +27,20 @@ export class V1Host {
   /** Every node of a kind: the model's index, built on demand (`NativeRuleContext.nodes`). */
   readonly nodes: (kind: string) => readonly ModelNode[]
   readonly sourceDocuments: ReadonlyMap<string, unknown> | undefined
+  /** The reference graph's `$ref` sites of the bundle, for values by need. */
+  readonly sites: HostSites | undefined
 
-  constructor(init: Omit<V1Host, "sourceDocuments"> & { readonly sourceDocuments?: ReadonlyMap<string, unknown> }) {
+  constructor(
+    init: Omit<V1Host, "sourceDocuments" | "sites"> & {
+      readonly sourceDocuments?: ReadonlyMap<string, unknown>
+      readonly sites?: HostSites
+    },
+  ) {
     this.document = init.document
     this.bundle = init.bundle
     this.nodes = init.nodes
     this.sourceDocuments = init.sourceDocuments
+    this.sites = init.sites
   }
 }
 
@@ -84,7 +92,7 @@ const nativeContext = (run: V1Run, env: ReportEnv, host: V1Host): NativeRuleCont
     ...(env.tree === "model-raw"
       ? {
           writtenRef: (at: ModelNode | JsonPath) => host.bundle.writtenRef(pathOf(at)),
-          resolvedValues: () => resolvedValues(env.root, host.document.data),
+          resolvedValues: () => resolvedValues(env.root, host.document.data, host.sites),
         }
       : {}),
   }

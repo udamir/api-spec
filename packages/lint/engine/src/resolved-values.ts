@@ -10,7 +10,19 @@
 
 import { isObject, isObjectLike, setOwn, type JsonPath, type ResolvedValues } from "@aspec/lint-core"
 import { originPath, targetOf } from "./resolved-origin.ts"
-import { isRefNode, localTokens, referenceLoops, References, scanSites, type Followed } from "./tree/followed.ts"
+import {
+  documentSites,
+  isRefNode,
+  localTokens,
+  referenceLoops,
+  References,
+  scanSites,
+  type Followed,
+  type RefSite,
+} from "./tree/followed.ts"
+
+/** The reference graph's `$ref` sites of a bundle of one file, found while bundling; undefined for other bundles. */
+export type HostSites = () => readonly RefSite[] | undefined
 
 type Holder = Record<string, unknown> | unknown[]
 
@@ -70,9 +82,10 @@ class Emitter {
   readonly cut = new Set<object>()
   readonly frames: Frame[] = []
 
-  constructor(root: object) {
+  constructor(root: object, host: HostSites | undefined) {
     this.root = root
-    const sites = scanSites(root)
+    // the sites once per document: the walk's stem graph shares them; the reference graph's when it has them
+    const sites = documentSites(root, () => host?.() ?? scanSites(root))
     this.dirty = dirtyOf(root, sites)
     this.references = new References({ root, sites: () => sites, active: (value) => this.active.has(value) })
   }
@@ -174,13 +187,14 @@ const cache = new WeakMap<object, ResolvedValues>()
 
 /**
  * Spectral's resolved tree of a bundle (`root`) whose entry as written is `entry` (the bundle itself for a single
- * file), built on the first call for the bundle, and the map of its paths to the bundle.
+ * file), built on the first call for the bundle, and the map of its paths to the bundle. `sites`: the reference graph's
+ * `$ref` sites, which spare a scan of the bundle.
  */
-export const resolvedValues = (root: unknown, entry: unknown): ResolvedValues => {
+export const resolvedValues = (root: unknown, entry: unknown, sites?: HostSites): ResolvedValues => {
   if (!isObjectLike(root)) return { tree: root, bundlePath: (path: JsonPath) => [...path] }
   let resolved = cache.get(root)
   if (resolved === undefined) {
-    const emitter = new Emitter(root)
+    const emitter = new Emitter(root, sites)
     const built = emitter.run()
     // a bundle of one file is the entry itself: nothing was hoisted
     const tree = root === entry ? built : withoutHoisted(built, entry)

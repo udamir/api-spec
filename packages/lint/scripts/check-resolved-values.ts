@@ -71,13 +71,16 @@ const originKey = (origin: InventoryOrigin | null): string =>
   origin === null ? "null" : JSON.stringify([origin.document.source, origin.path, origin.missing])
 
 let documents = 0
+let hosted = 0
 let places = 0
 const failures: string[] = []
 for (const file of files()) {
   const bundled = await load(file)
   const inventory = createInventory(bundled)
-  const values = resolvedValues(bundled.document.data, bundled.entry.data)
+  // as the engine runs it: with the reference graph's sites of a bundle of one file, else a scan of the bundle
+  const values = resolvedValues(bundled.document.data, bundled.entry.data, () => inventory.referenceSites())
   documents++
+  if (inventory.referenceSites() !== undefined) hosted++
   if (!isDeepStrictEqual(values.tree, inventory.resolved)) failures.push(`${file}: the resolved trees differ`)
   for (const path of placesOf(inventory.resolved)) {
     places++
@@ -88,6 +91,6 @@ for (const file of files()) {
 }
 for (const failure of failures.slice(0, 40)) console.log(failure)
 console.log(
-  `check-resolved-values: ${documents} documents, ${places} places, ${failures.length} differences (trees and origins)`,
+  `check-resolved-values: ${documents} documents (${hosted} with the reference graph's sites), ${places} places, ${failures.length} differences (trees and origins)`,
 )
 if (failures.length > 0 || documents === 0) process.exitCode = 1

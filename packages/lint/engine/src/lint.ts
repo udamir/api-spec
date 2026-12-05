@@ -198,6 +198,8 @@ const runModels = (run: Run, route: TreeRoute | undefined): void => {
     stats: run.stats,
     bundle: run.bundle,
     ...(sourceDocuments === undefined ? {} : { sourceDocuments }),
+    // values by need read the reference graph's sites instead of scanning the bundle (a bundle of one file)
+    sites: () => run.inventory.referenceSites(),
   }
   const modelOptions = run.options.model ?? {}
   const crawl = (data: unknown, tree: "model-raw" | "model-resolved", rules: typeof native): void => {

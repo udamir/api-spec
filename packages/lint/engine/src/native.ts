@@ -12,7 +12,7 @@ import {
 import type { Model } from "@aspec/lint-model"
 import type { Bundle } from "@aspec/lint-resolver"
 import { extrasOf, pathOf, placePath, referencedFrom } from "./native-context.ts"
-import { resolvedValues } from "./resolved-values.ts"
+import { resolvedValues, type HostSites } from "./resolved-values.ts"
 import type { Sink, Tree } from "./sink.ts"
 import type { LintStats } from "./types.ts"
 
@@ -37,6 +37,8 @@ export interface NativeEnv {
   readonly stats: LintStats
   /** The documents an Arazzo entry's source descriptions name, by `url` as written (`LintOptions.sourceDocuments`). */
   readonly sourceDocuments?: ReadonlyMap<string, unknown>
+  /** The reference graph's `$ref` sites of the bundle, for values by need. */
+  readonly sites?: HostSites
 }
 
 const EMPTY: JsonPath = []
@@ -72,7 +74,7 @@ const subscribe = (rule: NativeRule, env: NativeEnv): Subscription => {
       ...(env.tree === "model-raw"
         ? {
             writtenRef: (at: ModelNode | JsonPath) => env.bundle.writtenRef(pathOf(at)),
-            resolvedValues: () => resolvedValues(env.root, env.document.data),
+            resolvedValues: () => resolvedValues(env.root, env.document.data, env.sites),
           }
         : {}),
     },

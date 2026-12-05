@@ -48,6 +48,7 @@ export const runNativeOnTree = (rules: readonly NativeRule[], env: TreeRouteEnv)
     // the model's index from one walk of the tree (no model is built)
     nodes: nodesOf({ root, tree, tagServices, summaryFallback }),
     ...(env.sourceDocuments === undefined ? {} : { sourceDocuments: env.sourceDocuments }),
+    ...(env.sites === undefined ? {} : { sites: env.sites }),
   })
   runTree({
     rules: adaptNatives(rules),
