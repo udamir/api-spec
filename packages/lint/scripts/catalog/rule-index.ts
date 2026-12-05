@@ -32,7 +32,9 @@ const groups = (descriptions: readonly RuleDescription[]): [string, RuleDescript
         ? `Pack \`aspec:${String(description.pack)}\``
         : description.versions.includes("proto")
           ? "Protocol Buffers"
-          : description.category
+          : description.versions.includes("graphapi")
+            ? "GraphQL"
+            : description.category
     byGroup.set(group, [...(byGroup.get(group) ?? []), description])
   }
   return [...byGroup]
@@ -56,7 +58,7 @@ export const indexPage = (generated: string, catalog: Catalog, descriptions: rea
     "",
     "# Rules",
     "",
-    `aspec lint's built-in rules (formerly fast-lint's): one catalog built from Spectral's, Redocly's, vacuum's, parser-js's, the Spectral OWASP ruleset's and buf's rules, each vendor's id an alias of the rule (${String(descriptions.length)} rules with a page).`,
+    `aspec lint's built-in rules (formerly fast-lint's): one catalog built from Spectral's, Redocly's, vacuum's, parser-js's, the Spectral OWASP ruleset's, buf's and graphql-eslint's rules, each vendor's id an alias of the rule (${String(descriptions.length)} rules with a page).`,
     "",
     "## Presets",
     "",

@@ -41,6 +41,16 @@ export interface MergedCompilation {
 
 const DEFAULT_PARSER_OPTIONS: ParserOptions = { duplicateKeys: 0, incompatibleValues: 0 }
 
+/**
+ * A catalog rule the layer compiled (an extended preset's) under other options than the cell's setting gives (a setting
+ * with options of a rule the preset has): the providers compile the setting instead.
+ */
+const otherOptions = (rule: Rule, options: Readonly<Record<string, unknown>>): boolean =>
+  rule.type === "native" &&
+  rule.canonical !== undefined &&
+  Object.keys(options).length > 0 &&
+  JSON.stringify(rule.options) !== JSON.stringify(options)
+
 /** Implements a cell by the IR rule of the layer that won it, when that layer has a rule of the display id. */
 const layerImplementation =
   (views: readonly NamedView[]): ImplementationProvider =>
@@ -48,7 +58,8 @@ const layerImplementation =
     const view = views.find(({ layer }) => layer === request.setting.origin.layer)?.view
     const id = request.setting.displayId
     const rule = view !== undefined && Object.hasOwn(view.rules, id) ? view.rules[id] : undefined
-    return rule === undefined ? [] : [{ rule, versions: request.versions }]
+    if (rule === undefined || otherOptions(rule, request.setting.options)) return []
+    return [{ rule, versions: request.versions }]
   }
 
 /** The ids the layers wrote for each rule run once natively (the result shows the canonical id with them as aliases). */

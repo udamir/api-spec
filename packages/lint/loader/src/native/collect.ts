@@ -59,8 +59,12 @@ export const errorAt = (place: Place, message: string, code: RulesetValidationEr
 const listOf = (value: unknown): readonly unknown[] =>
   Array.isArray(value) ? value : value === undefined ? [] : [value]
 
-/** A setting: a severity, or `{ severity, options? }`. */
+/** A setting: a severity, `{ severity, options? }`, or ESLint's `[severity, options?]`. */
 const setOperation = (name: string, value: unknown, place: Place): Operation => {
+  if (Array.isArray(value)) {
+    const [severity, options] = value as unknown[]
+    return { kind: "set", name, value: severity, place, ...(isPlainObject(options) ? { options } : {}) }
+  }
   if (!isPlainObject(value)) return { kind: "set", name, value, place }
   const options = value["options"]
   return { kind: "set", name, value: value["severity"], place, ...(isPlainObject(options) ? { options } : {}) }

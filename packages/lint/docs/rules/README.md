@@ -2,11 +2,11 @@
 
 # Rules
 
-aspec lint's built-in rules (formerly fast-lint's): one catalog built from Spectral's, Redocly's, vacuum's, parser-js's, the Spectral OWASP ruleset's and buf's rules, each vendor's id an alias of the rule (218 rules with a page).
+aspec lint's built-in rules (formerly fast-lint's): one catalog built from Spectral's, Redocly's, vacuum's, parser-js's, the Spectral OWASP ruleset's, buf's and graphql-eslint's rules, each vendor's id an alias of the rule (251 rules with a page).
 
 ## Presets
 
-- `aspec:recommended`, the default without a configuration file: 105 rules: 51 errors, 53 warnings, 1 info. Errors only for specification violations; style and best practices are warnings.
+- `aspec:recommended`, the default without a configuration file: 116 rules: 62 errors, 53 warnings, 1 info. Errors only for specification violations; style and best practices are warnings.
 - `aspec:all`: every core rule at its native default.
 - `aspec:protoapi`: the protobuf rules as a module's `buf.yaml` selects them; without one, buf's v1 `DEFAULT` rules.
 - Vendor presets, faithful copies of each vendor's selection run with that vendor's profile: `spectral:oas`, `spectral:asyncapi`, `spectral:arazzo`, `redocly:minimal`, `redocly:recommended`, `redocly:recommended-strict`, `redocly:all`, `redocly:spec` (as `extends` names of a `redocly.yaml`), `vacuum:oas`, `vacuum:asyncapi`, `vacuum:arazzo`, `vacuum:owasp`, `vacuum:all` (in a vacuum ruleset).
@@ -332,6 +332,44 @@ Match classes in the "Known as" tables: `reference` (the implementation the nati
 | [`protoapi-stable-package-no-import-unstable`](protoapi-stable-package-no-import-unstable.md) |  | Protocol Buffers | off without a `buf.yaml` |  |
 | [`protoapi-syntax-specified`](protoapi-syntax-specified.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
 | [`protoapi-protovalidate`](protoapi-protovalidate.md) |  | Protocol Buffers | off without a `buf.yaml` |  |
+
+## GraphQL
+
+| Rule | Checks | Formats | Native default | Recommended |
+|---|---|---|---|---|
+| [`alphabetize`](alphabetize.md) | Fields, enum values, arguments and definitions are in alphabetical order. | GraphQL schemas | warn |  |
+| [`description-style`](description-style.md) | Descriptions use one style, block or inline. | GraphQL schemas | warn |  |
+| [`input-name`](input-name.md) | Mutation arguments are named input, of a type named after the mutation. | GraphQL schemas | warn |  |
+| [`known-argument-names`](known-argument-names.md) | Directive usages name only arguments their directive defines. | GraphQL schemas | error | yes |
+| [`known-directives`](known-directives.md) | Directive usages name defined directives at locations they allow. | GraphQL schemas | error | yes |
+| [`known-type-names`](known-type-names.md) | Every referenced type is defined. | GraphQL schemas | error | yes |
+| [`lone-schema-definition`](lone-schema-definition.md) | The document has at most one schema definition. | GraphQL schemas | error | yes |
+| [`naming-convention`](naming-convention.md) | Names follow the configured conventions. | GraphQL schemas | warn |  |
+| [`no-hashtag-description`](no-hashtag-description.md) | Definitions are described with strings, not # comments. | GraphQL schemas | warn |  |
+| [`no-root-type`](no-root-type.md) | The schema has no mutation or subscription root type (as configured). | GraphQL schemas | warn |  |
+| [`no-scalar-result-type-on-mutation`](no-scalar-result-type-on-mutation.md) | Mutations do not return scalars. | GraphQL schemas | warn |  |
+| [`no-typename-prefix`](no-typename-prefix.md) | Field names do not start with the name of their type. | GraphQL schemas | warn |  |
+| [`no-unreachable-types`](no-unreachable-types.md) | Every type and directive is reachable from the root types. | GraphQL schemas | warn |  |
+| [`possible-type-extension`](possible-type-extension.md) | Extensions extend a defined type of the same kind. | GraphQL schemas | error | yes |
+| [`provided-required-arguments`](provided-required-arguments.md) | Directive usages give every required argument. | GraphQL schemas | error | yes |
+| [`relay-arguments`](relay-arguments.md) | Fields that return a connection have Relay pagination arguments. | GraphQL schemas | warn |  |
+| [`relay-connection-types`](relay-connection-types.md) | Connection types follow the Relay connection specification. | GraphQL schemas | warn |  |
+| [`relay-edge-types`](relay-edge-types.md) | Edge types follow the Relay connection specification. | GraphQL schemas | warn |  |
+| [`relay-page-info`](relay-page-info.md) | PageInfo follows the Relay connection specification. | GraphQL schemas | warn |  |
+| [`require-deprecation-date`](require-deprecation-date.md) | Deprecations name a deletion date that has not passed. | GraphQL schemas | warn |  |
+| [`require-deprecation-reason`](require-deprecation-reason.md) | Deprecations give a reason. | GraphQL schemas | warn |  |
+| [`require-description`](require-description.md) | Definitions have descriptions (as configured). | GraphQL schemas | warn |  |
+| [`require-field-of-type-query-in-mutation-result`](require-field-of-type-query-in-mutation-result.md) | Mutation result types have a field of the query type. | GraphQL schemas | warn |  |
+| [`require-nullable-fields-with-oneof`](require-nullable-fields-with-oneof.md) | Fields of @oneOf types and inputs are nullable. | GraphQL schemas | warn |  |
+| [`require-nullable-result-in-root`](require-nullable-result-in-root.md) | Root fields have nullable results. | GraphQL schemas | warn |  |
+| [`require-type-pattern-with-oneof`](require-type-pattern-with-oneof.md) | @oneOf output types have error and ok fields. | GraphQL schemas | warn |  |
+| [`strict-id-in-types`](strict-id-in-types.md) | Output types have exactly one non-null unique identifier. | GraphQL schemas | warn |  |
+| [`unique-directive-names`](unique-directive-names.md) | Each directive is defined once. | GraphQL schemas | error | yes |
+| [`unique-directive-names-per-location`](unique-directive-names-per-location.md) | Non-repeatable directives are used at most once per location. | GraphQL schemas | error | yes |
+| [`unique-enum-value-names`](unique-enum-value-names.md) | Enum values are unique ignoring case. | GraphQL schemas | warn |  |
+| [`unique-field-definition-names`](unique-field-definition-names.md) | Each field of a type is defined once. | GraphQL schemas | error | yes |
+| [`unique-operation-types`](unique-operation-types.md) | Each root operation type is defined once. | GraphQL schemas | error | yes |
+| [`unique-type-names`](unique-type-names.md) | Each type is defined once. | GraphQL schemas | error | yes |
 
 ## Not documented here
 

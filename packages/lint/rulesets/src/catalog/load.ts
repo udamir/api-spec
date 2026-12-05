@@ -6,13 +6,14 @@ import { catalogOf, parseCatalogPart, type CatalogPart } from "./parse.ts"
 import type { Catalog } from "./types.ts"
 
 /** The data files of the catalog. */
-export type CatalogPartName = "api" | "proto"
+export type CatalogPartName = "api" | "proto" | "graphql"
 
-export const CATALOG_PARTS: readonly CatalogPartName[] = ["api", "proto"]
+export const CATALOG_PARTS: readonly CatalogPartName[] = ["api", "proto", "graphql"]
 
 const importers: Readonly<Record<CatalogPartName, () => Promise<{ default: unknown }>>> = {
   api: () => import("./data/api.json", { with: { type: "json" } }),
   proto: () => import("./data/proto.json", { with: { type: "json" } }),
+  graphql: () => import("./data/graphql.json", { with: { type: "json" } }),
 }
 
 const cache = new Map<CatalogPartName, Promise<CatalogPart>>()

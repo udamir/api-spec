@@ -39,6 +39,7 @@ const VENDOR_NAMES = new Set([
   "spectral-owasp",
   "buf",
   "api-linter",
+  "graphql-eslint",
 ])
 const API_VERSIONS = ["oas2", "oas3_0", "oas3_1", "oas3_2", "async2", "async3", "arazzo1"] as const
 const FAMILY_VERSIONS: Record<string, readonly string[]> = {
@@ -165,6 +166,8 @@ const readSources = (design: string): Sources => {
   sources.vendorRules["spectral-owasp"] = read(join(tools, "data/spectral-owasp.json"))
   sources.vendorRules["buf"] = (spectral["protoapi"] ?? []).map((r) => r.aliases?.[0]).concat("PROTOVALIDATE")
   sources.vendorRules["api-linter"] = (read(join(tools, "data/apilinter.json")) as { id: string }[]).map((r) => r.id)
+  const graphqlEslint = read(join(tools, "data/graphql-eslint.json")) as { rules: { id: string }[] }
+  sources.vendorRules["graphql-eslint"] = graphqlEslint.rules.map((r) => `@graphql-eslint/${r.id}`)
   return sources
 }
 
@@ -384,6 +387,30 @@ const aipRule = (rule: Json): Json => ({
   implementations: { spectral: false, native: "write" },
 })
 
+/**
+ * A graphql-eslint schema rule (stage TG): GraphAPI only, its canonical id graphql-eslint's name and its alias the
+ * ESLint-qualified `@graphql-eslint/<name>` with the plugin's schema presets.
+ */
+const graphqlRule = (rule: Json): Json => ({
+  id: String(rule["id"]),
+  families: ["graphapi"],
+  versions: ["graphapi"],
+  category: String(rule["category"]),
+  summary: String(rule["summary"]),
+  status: "core",
+  aliases: [
+    {
+      vendor: "graphql-eslint",
+      id: `@graphql-eslint/${String(rule["id"])}`,
+      versions: ["graphapi"],
+      match: "reference",
+      graphqlEslint: { presets: rule["presets"] },
+    },
+  ],
+  native: rule["native"],
+  implementations: { spectral: false, native: "existing" },
+})
+
 const notRule = (entry: Json): Json => ({
   vendor: String(entry["vendor"]),
   id: String(entry["id"]),
@@ -393,7 +420,7 @@ const notRule = (entry: Json): Json => ({
 // ------------------------------------------------------------------ output
 
 /** The repository's catalog data from the design's inventory. */
-export const generate = (design: string): { api: Json; proto: Json; presets: Json; vendors: Json } => {
+export const generate = (design: string): { api: Json; proto: Json; graphql: Json; presets: Json; vendors: Json } => {
   const yamlFile = join(design, "catalog/unified-rules.yaml")
   const inventory = parse<Json>(readFileSync(yamlFile, "utf8"))
   const sources = readSources(design)
@@ -412,7 +439,14 @@ export const generate = (design: string): { api: Json; proto: Json; presets: Jso
     ...header,
     rules: [...(inventory["protoapi"] as Json[]).map(protoRule), ...(inventory["aip"] as Json[]).map(aipRule)],
   }
-  return { api, proto, presets: spectralPresetsData(api), vendors: { ...header, vendors: sources.vendorRules } }
+  const graphql = { ...header, rules: ((inventory["graphql"] as Json[] | undefined) ?? []).map(graphqlRule) }
+  return {
+    api,
+    proto,
+    graphql,
+    presets: spectralPresetsData(api),
+    vendors: { ...header, vendors: sources.vendorRules },
+  }
 }
 
 const compact = (value: unknown, depth: number): boolean =>
@@ -437,11 +471,12 @@ export const serialize = (value: unknown): string => `${pretty(value, 0)}\n`
 
 const main = (): void => {
   const design = resolve(process.argv[2] ?? DEFAULT_DESIGN)
-  const { api, proto, presets, vendors } = generate(design)
+  const { api, proto, graphql, presets, vendors } = generate(design)
   mkdirSync(DATA_DIR, { recursive: true })
   mkdirSync(dirname(VENDOR_FILE), { recursive: true })
   writeFileSync(join(DATA_DIR, "api.json"), serialize(api))
   writeFileSync(join(DATA_DIR, "proto.json"), serialize(proto))
+  writeFileSync(join(DATA_DIR, "graphql.json"), serialize(graphql))
   writeFileSync(join(DATA_DIR, PRESETS_FILE), serialize(presets))
   writeFileSync(VENDOR_FILE, serialize(vendors))
   console.log(

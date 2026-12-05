@@ -25,7 +25,7 @@ export {
 } from "./describe.ts"
 export { CATALOG_PARTS, loadCatalog, type CatalogPartName } from "./load.ts"
 export { catalogOf, parseCatalogPart, VENDORS, type CatalogPart } from "./parse.ts"
-export { PRESET_NAMES, presetSettings, type PresetMode } from "./presets.ts"
+export { graphqlPresetOf, PRESET_NAMES, presetSettings, type PresetMode } from "./presets.ts"
 export { COMPAT_MODES, isCompatMode, VENDOR_PROFILES } from "./profiles.ts"
 export { spectralImplementation } from "./spectral.ts"
 export {

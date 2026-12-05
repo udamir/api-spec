@@ -36,7 +36,7 @@ interface VendorRules {
 const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"))
 
 export const repositoryCatalog = (): Catalog =>
-  catalogOf(["api", "proto"].map((part) => parseCatalogPart(readJson(join(DATA_DIR, `${part}.json`)), part)))
+  catalogOf(["api", "proto", "graphql"].map((part) => parseCatalogPart(readJson(join(DATA_DIR, `${part}.json`)), part)))
 
 const vendorIds = (rules: VendorRules, vendor: Vendor): string[] => {
   const value = rules.vendors[vendor]
@@ -123,10 +123,11 @@ export const ambiguousIds = (catalog: Catalog): string[] => {
 }
 
 const freshnessProblems = (design: string): string[] => {
-  const { api, proto, presets, vendors } = generate(design)
+  const { api, proto, graphql, presets, vendors } = generate(design)
   const files: [string, unknown][] = [
     [join(DATA_DIR, "api.json"), api],
     [join(DATA_DIR, "proto.json"), proto],
+    [join(DATA_DIR, "graphql.json"), graphql],
     [join(DATA_DIR, PRESETS_FILE), presets],
     [VENDOR_FILE, vendors],
   ]

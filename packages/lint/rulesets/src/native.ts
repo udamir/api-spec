@@ -22,6 +22,7 @@ const VERSION_FAMILY: Readonly<Record<Version, FormatFamily>> = {
   async3: "asyncapi",
   arazzo1: "arazzo",
   proto: "protoapi",
+  graphapi: "graphapi",
 }
 
 /** The request's versions in `families` (null: all of them). */
@@ -72,16 +73,38 @@ export const unlessPorted =
     request.setting.profile === "native" && Object.hasOwn(registry, request.rule.id) ? [] : provider(request)
 
 let loading: Promise<readonly ImplementationProvider[]> | undefined
+let graphqlLoading: Promise<ImplementationProvider> | undefined
+let withGraphql: Promise<readonly ImplementationProvider[]> | undefined
 
-/**
- * The implementations the catalog uses besides the Spectral rules: the native rule ports (imported on the first call)
- * and parser-js's rules. What `compileCatalog` callers pass by default (the loader's
- * configurations, `builtinRulesetsFor`).
- */
-export const loadNativeImplementations = (): Promise<readonly ImplementationProvider[]> => {
+/** The GraphQL rules (graphql-eslint's schema rules, stage TG), their own entry imported on the first call. */
+export const loadGraphqlImplementation = (): Promise<ImplementationProvider> => {
+  graphqlLoading ??= import("@aspec/lint-functions/graphql").then(({ graphqlRules }) =>
+    nativeImplementation(
+      Object.fromEntries(Object.entries(graphqlRules).map(([id, implementation]) => [id, [implementation]])),
+    ),
+  )
+  return graphqlLoading
+}
+
+/** The native rule ports of the API catalog and parser-js's rules (imported on the first call). */
+const loadApiImplementations = (): Promise<readonly ImplementationProvider[]> => {
   loading ??= import("@aspec/lint-functions/native").then(({ nativeRules }) => [
     nativeImplementation(nativeRules),
     unlessPorted(nativeRules, asyncApiParserImplementation()),
   ])
   return loading
+}
+
+/**
+ * The implementations the catalog uses besides the Spectral rules: the native rule ports, parser-js's rules and, unless
+ * `graphql` is false, the GraphQL rules (each imported on the first call). What `compileCatalog` callers pass by
+ * default (the loader's configurations); `builtinRulesetsFor` and the API presets leave the GraphQL rules out.
+ */
+export const loadNativeImplementations = (graphql = true): Promise<readonly ImplementationProvider[]> => {
+  if (!graphql) return loadApiImplementations()
+  withGraphql ??= Promise.all([loadApiImplementations(), loadGraphqlImplementation()]).then(([api, graphqlRules]) => [
+    ...api,
+    graphqlRules,
+  ])
+  return withGraphql
 }

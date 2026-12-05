@@ -5,7 +5,8 @@
 // parser-js's rules).
 // `aspec:protoapi` is buf's defaults.
 
-import { loadCatalog } from "./catalog/load.ts"
+import { loadCatalog, type CatalogPartName } from "./catalog/load.ts"
+import { graphqlPresetOf } from "./catalog/presets.ts"
 import { SEVERITY_NAMES, type PresetUse } from "./catalog/describe.ts"
 import type { CompatMode } from "./catalog/types.ts"
 import PRESETS from "./catalog/data/spectral-presets.json" with { type: "json" }
@@ -81,8 +82,9 @@ export const builtinRulesetsFor = (compat: CompatMode): Promise<Readonly<Record<
   if (compat === "auto" || compat === "spectral") return Promise.resolve(builtinRulesets)
   let rulesets = byCompat.get(compat)
   if (rulesets === undefined) {
-    rulesets = Promise.all([loadCatalog(["api"]), loadNativeImplementations()]).then(([catalog, implementations]) =>
-      rulesetsOf((name, base) => compileSpectralPreset(name, base, { catalog, compat, implementations })),
+    rulesets = Promise.all([loadCatalog(["api"]), loadNativeImplementations(false)]).then(
+      ([catalog, implementations]) =>
+        rulesetsOf((name, base) => compileSpectralPreset(name, base, { catalog, compat, implementations })),
     )
     byCompat.set(compat, rulesets)
   }
@@ -91,16 +93,30 @@ export const builtinRulesetsFor = (compat: CompatMode): Promise<Readonly<Record<
 
 const nativePresets = new Map<string, Promise<BuiltinRuleset>>()
 
+/** The catalog parts a native preset compiles from: GraphQL's for graphql-eslint's presets and GraphAPI documents. */
+const presetParts = (name: string, family: string | undefined): CatalogPartName[] => {
+  if (graphqlPresetOf(name) !== undefined) return ["graphql"]
+  return family === "graphapi" ? ["api", "graphql"] : ["api"]
+}
+
 /**
- * `aspec:recommended` or `aspec:all` under a compat mode, compiled once per (name, mode) on first use from the
- * API catalog and the native implementations (both imported then), with the `spectral:*` rules as the implementations
- * of Spectral-only rules (D-56, roadmap C10).
+ * `aspec:recommended`, `aspec:all` or a `graphql-eslint:*` preset under a compat mode, compiled once per (name, mode,
+ * parts) on first use from the catalog and the native implementations (both imported then), with the `spectral:*`
+ * rules as the implementations of Spectral-only rules (D-56, roadmap C10). For a GraphAPI document (`family`
+ * `graphapi`) the `aspec:*` presets have the GraphQL rules too (design 16 §16.6.7); for other documents they are
+ * compiled without them, so neither the GraphQL rules nor their catalog part load for them.
  */
-export const loadNativePreset = (name: string, compat: CompatMode = "auto"): Promise<BuiltinRuleset> => {
-  const key = `${name}\u0000${compat}`
+export const loadNativePreset = (
+  name: string,
+  compat: CompatMode = "auto",
+  family?: string,
+): Promise<BuiltinRuleset> => {
+  const parts = presetParts(name, family)
+  const key = `${name}\u0000${compat}\u0000${parts.join()}`
   let preset = nativePresets.get(key)
   if (preset === undefined) {
-    preset = Promise.all([loadCatalog(["api"]), loadNativeImplementations()]).then(([catalog, implementations]) =>
+    const graphql = parts.includes("graphql")
+    preset = Promise.all([loadCatalog(parts), loadNativeImplementations(graphql)]).then(([catalog, implementations]) =>
       compileNativePreset(name, { catalog, implementations, builtins: builtinRulesets, compat }),
     )
     nativePresets.set(key, preset)

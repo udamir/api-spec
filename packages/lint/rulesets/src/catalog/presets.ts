@@ -34,7 +34,22 @@ export const PRESET_NAMES: readonly string[] = [
   "vacuum:all",
   "aspec:recommended",
   "aspec:all",
+  "graphql-eslint:schema-recommended",
+  "graphql-eslint:schema-all",
+  "graphql-eslint:schema-relay",
 ]
+
+/** graphql-eslint's schema configs. */
+const GRAPHQL_PRESETS = ["schema-recommended", "schema-all", "schema-relay"]
+
+/**
+ * The graphql-eslint config a preset name names: `graphql-eslint:<config>`, with the plugin's flat-config name
+ * (`graphql-eslint:flat/<config>`) as an alias; undefined for another name.
+ */
+export const graphqlPresetOf = (name: string): string | undefined => {
+  const match = /^graphql-eslint:(?:flat\/)?(.+)$/.exec(name)
+  return match?.[1] !== undefined && GRAPHQL_PRESETS.includes(match[1]) ? match[1] : undefined
+}
 
 const SPECTRAL_VERSIONS: Readonly<Record<string, readonly Version[]>> = {
   "spectral:oas": FAMILY_VERSIONS.oas,
@@ -116,6 +131,15 @@ const vacuumPreset = (catalog: Catalog, name: string, mode: PresetMode): CellSet
   })
 }
 
+/** graphql-eslint's schema configs, faithful copies: its severities and options. */
+const graphqlPreset = (catalog: Catalog, config: string): CellSetting[] =>
+  vendorTargets(catalog, "graphql-eslint").flatMap((target) => {
+    const setting = target.alias.graphqlEslint?.presets[config]
+    if (setting === undefined) return []
+    const options = setting.options ?? undefined
+    return settingsOf(target, setting.severity, `graphql-eslint:${config}`, { options })
+  })
+
 /** The native default severity: chapter 15's choice, else the first Spectral alias', else warn. */
 const nativeSeverity = (rule: CatalogRule): PresetSeverity =>
   rule.native?.severity ?? rule.aliases.find((alias) => alias.spectral !== undefined)?.spectral?.severity ?? "warn"
@@ -125,7 +149,16 @@ const nativeSeverity = (rule: CatalogRule): PresetSeverity =>
  * enables such rules (`allowedValues: [application/json]` of the mime-type rules, D-86). `aspec:all` sets them.
  */
 const requiredOptions = (rule: CatalogRule): Readonly<Record<string, unknown>> | undefined =>
-  rule.aliases.find((alias) => alias.redoclyOptions?.all !== undefined)?.redoclyOptions?.all
+  rule.aliases.find((alias) => alias.redoclyOptions?.all !== undefined)?.redoclyOptions?.all ?? graphqlOptions(rule)
+
+/**
+ * The options of graphql-eslint's `schema-all` (else `schema-relay`) for a GraphQL rule: several of its rules check
+ * nothing without options (`alphabetize`, `require-description`), so `aspec:all` takes graphql-eslint's.
+ */
+const graphqlOptions = (rule: CatalogRule): Readonly<Record<string, unknown>> | undefined => {
+  const presets = rule.aliases.find((alias) => alias.graphqlEslint !== undefined)?.graphqlEslint?.presets
+  return (presets?.["schema-all"] ?? presets?.["schema-relay"])?.options ?? undefined
+}
 
 const nativePreset = (catalog: Catalog, name: string, all: boolean): CellSetting[] =>
   [...catalog.rules.values()]
@@ -150,5 +183,7 @@ export const presetSettings = (catalog: Catalog, name: string, mode: PresetMode 
   if (redocly !== undefined) return redoclyPreset(catalog, redocly)
   if (name.startsWith("vacuum:") && PRESET_NAMES.includes(name)) return vacuumPreset(catalog, name, mode)
   if (name === "aspec:recommended" || name === "aspec:all") return nativePreset(catalog, name, name === "aspec:all")
+  const graphql = graphqlPresetOf(name)
+  if (graphql !== undefined) return graphqlPreset(catalog, graphql)
   throw new AspecLintError("ruleset-invalid", `Unknown preset "${name}" (known: ${PRESET_NAMES.join(", ")})`)
 }

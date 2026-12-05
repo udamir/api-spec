@@ -40,7 +40,7 @@ const refuseResolver = async (resolver: string, cwd: string): Promise<never> => 
 
 /** A ruleset file that does not exist (Spectral: "Could not read ruleset at …"). */
 const checkRulesetFile = async (ruleset: string, cwd: string): Promise<void> => {
-  if (/^(?:https?:|spectral:|aspec:|fast-lint:)/.test(ruleset)) return
+  if (/^(?:https?:|spectral:|aspec:|fast-lint:|graphql-eslint:)/.test(ruleset)) return
   const file = isAbsolute(ruleset) ? ruleset : resolve(cwd, ruleset)
   if (!(await exists(file))) throw new CliError(`Could not read ruleset at ${file}.`, { missing: true })
 }

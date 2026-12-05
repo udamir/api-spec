@@ -87,6 +87,16 @@ export const namedRules = (rules: Readonly<Record<string, Rule>>, name: string):
 }
 
 /**
+ * A setting with options of native catalog rules an extended preset compiled (their options come from the catalog's
+ * implementations, so the catalog compiles the setting, as a layer).
+ */
+export const setsPresetOptions = (rules: Readonly<Record<string, Rule>>, operation: Operation): boolean => {
+  if (operation.kind !== "set" || operation.options === undefined) return false
+  const named = namedRules(rules, operation.name)
+  return named.length > 0 && named.every((rule) => rule.type === "native" && rule.canonical !== undefined)
+}
+
+/**
  * Applies the operations to the rules: definitions compile, settings change the rules they name. A setting naming no
  * rule goes to `unknown` (a catalog id, resolved by the caller, or an unknown rule).
  */
@@ -103,10 +113,13 @@ export const applySettings = (
       continue
     }
     const named = namedRules(rules, operation.name)
-    for (const rule of named) rules[rule.name] = withSetting(rule, operation.value)
-    if (named.length === 0) unknown.push(operation)
-    else if (operation.options !== undefined)
-      errors.push(errorAt(operation.place, "options are accepted for catalog rules only", "invalid-rule-definition"))
+    if (setsPresetOptions(rules, operation)) unknown.push(operation)
+    else {
+      for (const rule of named) rules[rule.name] = withSetting(rule, operation.value)
+      if (named.length === 0) unknown.push(operation)
+      else if (operation.options !== undefined)
+        errors.push(errorAt(operation.place, "options are accepted for catalog rules only", "invalid-rule-definition"))
+    }
   }
 }
 
@@ -116,8 +129,11 @@ export const unknownRule = (
   message = `unknown rule "${operation.name}"`,
 ): RulesetValidationError => errorAt(operation.place, message, "invalid-rule-definition")
 
-/** The ruleset's formats: those of the extended rulesets, then every format declarative rules can see. */
+/**
+ * The ruleset's formats: those of the extended rulesets, then every format declarative rules can see but GraphAPI
+ * (registered for GraphAPI documents only, `forGraphapi`, so "unrecognized format" messages do not name it).
+ */
 export const formatsOf = (base: Ruleset): Ruleset["formats"] => [
   ...base.formats,
-  ...Object.values(FORMATS).filter((format) => !base.formats.includes(format)),
+  ...Object.values(FORMATS).filter((format) => format !== FORMATS["graphapi"] && !base.formats.includes(format)),
 ]

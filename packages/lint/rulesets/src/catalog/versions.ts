@@ -22,6 +22,7 @@ import {
   oas3_0,
   oas3_1,
   oas3_2,
+  graphapi,
   protoapi,
 } from "@aspec/lint-model"
 import type { Family, Version } from "./types.ts"
@@ -36,6 +37,7 @@ export const VERSIONS: readonly Version[] = [
   "async3",
   "arazzo1",
   "proto",
+  "graphapi",
 ]
 
 /** The versions of each family (`any`: every API version). */
@@ -44,6 +46,7 @@ export const FAMILY_VERSIONS: Readonly<Record<Family, readonly Version[]>> = {
   aas: ["async2", "async3"],
   arazzo: ["arazzo1"],
   proto: ["proto"],
+  graphapi: ["graphapi"],
   any: ["oas2", "oas3_0", "oas3_1", "oas3_2", "async2", "async3", "arazzo1"],
 }
 
@@ -65,6 +68,7 @@ const FORMAT_VERSIONS = new Map<Format, readonly Version[]>([
   [arazzo1_0, ["arazzo1"]],
   [arazzo1_1, ["arazzo1"]],
   [protoapi, ["proto"]],
+  [graphapi, ["graphapi"]],
 ])
 
 /** The format an IR rule runs on for one version. */
@@ -78,6 +82,7 @@ const VERSION_FORMAT: Readonly<Record<Version, Format>> = {
   // Arazzo 1.0 and 1.1: Redocly's `arazzo1` and `arazzo1_1` sections share one major version
   arazzo1,
   proto: protoapi,
+  graphapi,
 }
 
 /** `versions` in catalog order, each once. */

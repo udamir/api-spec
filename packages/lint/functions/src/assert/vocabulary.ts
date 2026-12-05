@@ -19,6 +19,7 @@ import {
   oas3,
   oas3_0,
   oas3_1,
+  graphapi,
   oas3_2,
   protoapi,
 } from "@aspec/lint-model"
@@ -152,9 +153,10 @@ export const FAMILIES: Readonly<Record<string, FormatFamily>> = {
   openapi: "openapi",
   asyncapi: "asyncapi",
   protoapi: "protoapi",
+  graphapi: "graphapi",
 }
 
-/** Spectral's format names (`@stoplight/spectral-formats`) and `protoapi`. */
+/** Spectral's format names (`@stoplight/spectral-formats`), `protoapi` and `graphapi`. */
 export const FORMATS: Readonly<Record<string, Format>> = {
   oas2,
   oas3,
@@ -173,6 +175,7 @@ export const FORMATS: Readonly<Record<string, Format>> = {
   aas3_0,
   aas3_1,
   protoapi,
+  graphapi,
 }
 
 /** The formats a family name stands for in a rule's `formats` (the major formats match every version). */
@@ -180,6 +183,7 @@ export const FAMILY_FORMATS: Readonly<Record<string, readonly Format[]>> = {
   openapi: [oas2, oas3],
   asyncapi: [aas2, aas3],
   protoapi: [protoapi],
+  graphapi: [graphapi],
 }
 
 /** Casings of Spectral's `casing` function. */

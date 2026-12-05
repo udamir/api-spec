@@ -23,6 +23,7 @@ export const DIALECT_VENDORS: Readonly<Record<Exclude<Dialect, "native">, readon
   vacuum: ["vacuum"],
   buf: ["buf"],
   "api-linter": ["api-linter"],
+  "graphql-eslint": ["graphql-eslint"],
 }
 
 /** A catalog rule a written id selects: with the vendor alias it was written as, or null for the canonical id. */

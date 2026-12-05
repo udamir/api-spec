@@ -73,7 +73,8 @@ describe("GraphQL input", () => {
     await expect(lint({ text: SDL }, { ruleset: config, engine: "model" })).rejects.toThrow(
       'The document: GraphAPI documents have no model, so engine "model"',
     )
-    const linter = createLinter({ cwd: tmpdir(), discover: false, engine: "model" })
+    // the default preset has the GraphQL rules for GraphAPI documents; a ruleset without rules for them runs
+    const linter = createLinter({ cwd: tmpdir(), discover: false, engine: "model", ruleset: "spectral:oas" })
     expect(await linter.lint(schema)).toEqual([])
   })
 

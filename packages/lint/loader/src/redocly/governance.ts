@@ -20,7 +20,7 @@ export const VERSION_SECTIONS = {
   async2: "async2Rules",
   async3: "async3Rules",
   arazzo1: "arazzo1Rules",
-} as const satisfies Record<Exclude<Version, "proto">, string>
+} as const satisfies Record<Exclude<Version, "proto" | "graphapi">, string>
 
 export type LintedVersion = keyof typeof VERSION_SECTIONS
 

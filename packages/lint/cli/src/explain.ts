@@ -59,6 +59,7 @@ const FAMILIES: readonly (readonly [string, readonly (readonly [string, string])
   ],
   ["Arazzo", [["arazzo1", "1.0 and 1.1"]]],
   ["Protocol Buffers", [["proto", ""]]],
+  ["GraphQL", [["graphapi", "schemas"]]],
 ]
 
 /** Catalog versions as words (`OpenAPI 3.0, 3.1; AsyncAPI 3.x`), as the rule documentation writes them. */

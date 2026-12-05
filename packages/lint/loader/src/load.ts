@@ -107,9 +107,15 @@ const loadDefinition = async (file: string, session: Session): Promise<unknown> 
 export const catalogOf = async (options: LoadOptions): Promise<Catalog> =>
   options.catalog ?? (await (await import("@aspec/lint-rulesets")).loadCatalog())
 
-/** The implementations of the options, else `@aspec/lint-rulesets`' native ones (loaded on first use). */
-export const implementationsOf = async (options: LoadOptions): Promise<readonly ImplementationProvider[]> =>
-  options.implementations ?? (await (await import("@aspec/lint-rulesets")).loadNativeImplementations())
+/**
+ * The implementations of the options, else `@aspec/lint-rulesets`' native ones (loaded on first use); the GraphQL rules
+ * only for configurations that can name them (`aspec-lint.yaml`), not for Redocly and vacuum files.
+ */
+export const implementationsOf = async (
+  options: LoadOptions,
+  graphql = true,
+): Promise<readonly ImplementationProvider[]> =>
+  options.implementations ?? (await (await import("@aspec/lint-rulesets")).loadNativeImplementations(graphql))
 
 const builtinsOf = async (options: LoadOptions): Promise<Readonly<Record<string, Ruleset>>> =>
   options.builtins ?? (await defaultBuiltins())
@@ -138,7 +144,7 @@ const loadRedocly = async (file: string, io: LoaderIO, options: LoadOptions): Pr
     io,
     catalog: await catalogOf(options),
     builtins: await builtinsOf(options),
-    implementations: await implementationsOf(options),
+    implementations: await implementationsOf(options, false),
     ...(options.allowRemote === undefined ? {} : { allowRemote: options.allowRemote }),
     ...(options.compat === undefined ? {} : { compat: options.compat }),
   })
@@ -165,7 +171,7 @@ const loadVacuum = async (file: string, io: LoaderIO, options: LoadOptions): Pro
     io,
     catalog: await catalogOf(options),
     builtins: await builtinsOf(options),
-    implementations: await implementationsOf(options),
+    implementations: await implementationsOf(options, false),
     ...(options.allowRemote === undefined ? {} : { allowRemote: options.allowRemote }),
     ...(options.compat === undefined ? {} : { compat: options.compat }),
   })
@@ -208,7 +214,7 @@ export const loadVendorFiles = async (files: readonly string[], options: LoadOpt
       io,
       catalog: await catalogOf(options),
       builtins: await builtinsOf(options),
-      implementations: await implementationsOf(options),
+      implementations: await implementationsOf(options, false),
       ...(options.allowRemote === undefined ? {} : { allowRemote: options.allowRemote }),
       ...(options.compat === undefined ? {} : { compat: options.compat }),
       loadSpectral: (file) => loadRuleset(file, options),

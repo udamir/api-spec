@@ -148,7 +148,10 @@ const rule: Schema = {
   },
 }
 
-/** A setting: a severity, or `{ severity, options }` (`options`: a catalog rule's native options, chapter 15). */
+/**
+ * A setting: a severity, `{ severity, options }` (`options`: a catalog rule's native options, chapter 15), or ESLint's
+ * `[severity, options]` (graphql-eslint's rules, design 16 §16.6.7).
+ */
 const setting = conditional(
   OBJECT,
   {
@@ -157,7 +160,11 @@ const setting = conditional(
     additionalProperties: false,
     properties: { severity, options: { type: "object" } },
   },
-  severity,
+  conditional(
+    ARRAY,
+    { type: "array", minItems: 1, maxItems: 2, prefixItems: [severity, { type: "object" }] },
+    severity,
+  ),
 )
 
 const rules: Schema = {

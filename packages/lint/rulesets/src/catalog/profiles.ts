@@ -22,4 +22,5 @@ export const VENDOR_PROFILES: Readonly<Record<Vendor, Profile>> = {
   vacuum: "native",
   buf: "native",
   "api-linter": "native",
+  "graphql-eslint": "graphql-eslint",
 }

@@ -25,17 +25,19 @@ describe("aspec-lint.yaml extending the native presets", () => {
       "extends: aspec:recommended\nrules:\n  operation-summary: off\n  tags-alphabetical: error\n",
     )
     const rules = loaded.ruleset.rules
-    expect(enabled(loaded.ruleset).size).toBe(105)
+    // the 105 API rules and the 11 spec-level GraphQL rules (TR-43)
+    expect(enabled(loaded.ruleset).size).toBe(105 + 11)
     expect(rules["operation-summary"]?.enabled).toBe(false)
     expect(rules["tags-alphabetical"]).toMatchObject({ enabled: true, severity: 0, code: "tags-alphabetical" })
     expect(rules["operation-tags"]).toMatchObject({ enabled: true, severity: 1, canonical: "operation-tags" })
   })
 
   it("takes Spectral's extends modes and aspec:all", async () => {
-    expect(enabled((await load("extends: [[aspec:recommended, all]]\n")).ruleset).size).toBe(138)
+    // the 138 API rules and graphql-eslint's 33 schema rules
+    expect(enabled((await load("extends: [[aspec:recommended, all]]\n")).ruleset).size).toBe(138 + 33)
     expect(enabled((await load("extends: [[aspec:recommended, off]]\n")).ruleset).size).toBe(0)
-    expect(enabled((await load("extends: aspec:all\n")).ruleset).size).toBe(138)
-    expect(enabled((await load("extends: fast-lint:all\n")).ruleset).size).toBe(138)
+    expect(enabled((await load("extends: aspec:all\n")).ruleset).size).toBe(138 + 33)
+    expect(enabled((await load("extends: fast-lint:all\n")).ruleset).size).toBe(138 + 33)
   })
 
   it("uses a given built-in of that name, and rejects unknown built-in names", async () => {

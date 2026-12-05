@@ -4,22 +4,33 @@
 import type { Rule, Ruleset, SeverityOrOff } from "@aspec/lint-core"
 
 /** A tool whose rule ids are aliases of catalog rules. */
-export type Vendor = "spectral" | "redocly" | "asyncapi-parser" | "vacuum" | "spectral-owasp" | "buf" | "api-linter"
+export type Vendor =
+  | "spectral"
+  | "redocly"
+  | "asyncapi-parser"
+  | "vacuum"
+  | "spectral-owasp"
+  | "buf"
+  | "api-linter"
+  | "graphql-eslint"
 
-/** The format families of catalog rules (`aas`: AsyncAPI; `any`: every API family). */
-export type Family = "oas" | "aas" | "arazzo" | "proto" | "any"
+/** The format families of catalog rules (`aas`: AsyncAPI; `graphapi`: GraphQL schemas; `any`: every API family). */
+export type Family = "oas" | "aas" | "arazzo" | "proto" | "graphapi" | "any"
 
 /** A format version a cell applies to: Redocly's version sections, plus protobuf. */
-export type Version = "oas2" | "oas3_0" | "oas3_1" | "oas3_2" | "async2" | "async3" | "arazzo1" | "proto"
+export type Version = "oas2" | "oas3_0" | "oas3_1" | "oas3_2" | "async2" | "async3" | "arazzo1" | "proto" | "graphapi"
 
-/** How results are presented and which implementation runs (design 14 §14.3; no vacuum profile, D-54). */
-export type Profile = "spectral" | "redocly" | "native"
+/**
+ * How results are presented and which implementation runs (design 14 §14.3; no vacuum profile, D-54; graphql-eslint's
+ * messages for its schema rules, design 16 §16.6.7).
+ */
+export type Profile = "spectral" | "redocly" | "native" | "graphql-eslint"
 
 /** `--compat`: `auto` keeps each cell's profile; the others override it where the rule has that implementation. */
 export type CompatMode = "auto" | "spectral" | "redocly" | "vacuum" | "native"
 
 /** The kind of configuration a rule id is written in, which decides the alias tables it resolves through. */
-export type Dialect = "spectral" | "redocly" | "vacuum" | "buf" | "api-linter" | "native"
+export type Dialect = "spectral" | "redocly" | "vacuum" | "buf" | "api-linter" | "graphql-eslint" | "native"
 
 /** `core`: in the 1.0 catalog; `candidate`: a vacuum-only check after 1.0; `pack`: a rule of a pack (`security`, `aip`). */
 export type RuleStatus = "core" | "candidate" | "pack"
@@ -40,6 +51,12 @@ export type RedoclyPresetRow = readonly [
   PresetSeverity | null,
   PresetSeverity | null,
 ]
+
+/** A graphql-eslint preset's setting of a rule: its severity and options (null: none). */
+export interface GraphqlPresetSetting {
+  readonly severity: PresetSeverity
+  readonly options: Readonly<Record<string, unknown>> | null
+}
 
 /** A vendor's rule id for (part of) a catalog rule. */
 export interface CatalogAlias {
@@ -65,6 +82,11 @@ export interface CatalogAlias {
     readonly recommended: boolean
     readonly presets: readonly string[]
   }
+  /**
+   * graphql-eslint's settings of the rule in its schema presets (`schema-recommended`, `schema-all`, `schema-relay`), as
+   * the plugin writes them: a severity, or `[severity, options]`.
+   */
+  readonly graphqlEslint?: { readonly presets: Readonly<Partial<Record<string, GraphqlPresetSetting>>> }
 }
 
 /**

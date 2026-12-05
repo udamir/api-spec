@@ -175,6 +175,7 @@ const PROFILE_LOCATIONS: Readonly<Record<Profile, RuleLocations | undefined>> = 
   spectral: undefined,
   redocly: { missingMember: "member", keys: true, related: true },
   native: { missingMember: "member", keys: true, related: true },
+  "graphql-eslint": { missingMember: "member", keys: true, related: true },
 }
 
 /** The name (before `#2`, ...) and result code of a piece. */

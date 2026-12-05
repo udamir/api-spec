@@ -15,8 +15,16 @@ const enabledCanonical = (rules: Readonly<Record<string, { canonical?: string; e
   )
 
 describe("native presets", () => {
-  it("names aspec:recommended and aspec:all, the first the default", () => {
-    expect(NATIVE_PRESET_NAMES).toEqual(["aspec:recommended", "aspec:all"])
+  it("names aspec:recommended and aspec:all, the first the default, and graphql-eslint's schema presets", () => {
+    expect(NATIVE_PRESET_NAMES).toEqual([
+      "aspec:recommended",
+      "aspec:all",
+      "graphql-eslint:schema-recommended",
+      "graphql-eslint:schema-all",
+      "graphql-eslint:schema-relay",
+    ])
+    expect(isNativePresetName("graphql-eslint:flat/schema-all")).toBe(true)
+    expect(isNativePresetName("graphql-eslint:operations-all")).toBe(false)
     expect(DEFAULT_PRESET).toBe("aspec:recommended")
     expect(isNativePresetName("aspec:all")).toBe(true)
     expect(isNativePresetName("aspec:protoapi")).toBe(false)

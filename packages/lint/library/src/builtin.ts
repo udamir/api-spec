@@ -17,8 +17,8 @@ export const rulesetsModule = (): Promise<typeof Rulesets> => {
   return rulesets
 }
 
-/** True for a name of the built-in namespaces (`spectral:oas`, `aspec:protoapi`, …). */
-export const isBuiltinName = (name: string): boolean => /^(?:spectral|aspec|fast-lint):/.test(name)
+/** True for a name of the built-in namespaces (`spectral:oas`, `aspec:protoapi`, `graphql-eslint:schema-all`, …). */
+export const isBuiltinName = (name: string): boolean => /^(?:spectral|aspec|fast-lint|graphql-eslint):/.test(name)
 
 /**
  * The built-in rulesets under a compat mode (D-66): `auto` and `spectral` the Spectral presets as they are, the others
@@ -29,13 +29,14 @@ export const builtinsFor = async (
 ): Promise<Readonly<Record<string, Rulesets.BuiltinRuleset>>> => (await rulesetsModule()).builtinRulesetsFor(compat)
 
 /**
- * A built-in ruleset by name under a compat mode (`aspec:recommended` and `aspec:all` compiled from the catalog
- * on first use); an unknown name rejects with `ruleset-not-found`.
+ * A built-in ruleset by name under a compat mode (`aspec:recommended`, `aspec:all` and graphql-eslint's presets compiled
+ * from the catalog on first use; for a document of `family` `graphapi`, the `aspec:*` presets with the GraphQL rules);
+ * an unknown name rejects with `ruleset-not-found`.
  */
-export const builtinRuleset = async (written: string, compat?: CompatMode): Promise<Ruleset> => {
+export const builtinRuleset = async (written: string, compat?: CompatMode, family?: string): Promise<Ruleset> => {
   const name = presetName(written)
   const module = await rulesetsModule()
-  if (module.isNativePresetName(name)) return module.loadNativePreset(name, compat)
+  if (module.isNativePresetName(name)) return module.loadNativePreset(name, compat, family)
   const builtinRulesets = await builtinsFor(compat)
   const found = Object.hasOwn(builtinRulesets, name) ? builtinRulesets[name] : undefined
   if (found === undefined) throw new AspecLintError("ruleset-not-found", `Unknown built-in ruleset ${name}`)
@@ -50,8 +51,10 @@ export const DEFAULT_RULESET = "aspec:recommended"
  * (OpenAPI, AsyncAPI, Arazzo 1.0 and 1.1, anything unrecognized), `aspec:protoapi` with buf's defaults for a
  * protobuf module given as a parsed document (D-38).
  */
-export const defaultRuleset = (data: unknown, compat?: CompatMode): Promise<Ruleset> =>
-  builtinRuleset(familyOf(detectFormats(data)) === "protoapi" ? "aspec:protoapi" : DEFAULT_RULESET, compat)
+export const defaultRuleset = (data: unknown, compat?: CompatMode): Promise<Ruleset> => {
+  const family = familyOf(detectFormats(data))
+  return builtinRuleset(family === "protoapi" ? "aspec:protoapi" : DEFAULT_RULESET, compat, family)
+}
 
 /** The import paths of a module's own files (buf's targets, the buf functions' `files` option). */
 export const ownImportPaths = (document: ProtoDocument): string[] =>

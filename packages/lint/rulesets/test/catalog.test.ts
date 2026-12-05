@@ -48,6 +48,7 @@ describe("catalog data", () => {
       "spectral-owasp": 32,
       buf: 47,
       "api-linter": 350,
+      "graphql-eslint": 33,
     })
     expect(report.ambiguous).toEqual(["oas3-api-servers", "oas3-valid-schema-example", "asyncapi-message-examples"])
   })
@@ -158,8 +159,8 @@ const xWebhooks = (name: string) =>
   presetSettings(catalog, name).filter(({ cell }) => cell.facet?.startsWith("x-webhooks") === true)
 
 describe("presets over the catalog", () => {
-  it("aspec:recommended has the 105 rules of D-56", () => {
-    expect(rulesOn("aspec:recommended").size).toBe(105)
+  it("aspec:recommended has the 105 rules of D-56 and the 11 spec-level GraphQL rules (TR-43)", () => {
+    expect(rulesOn("aspec:recommended").size).toBe(105 + 11)
   })
 
   it("selects Redocly's x-webhooks cells only through Redocly's presets (owner decision 2026-12-04)", () => {

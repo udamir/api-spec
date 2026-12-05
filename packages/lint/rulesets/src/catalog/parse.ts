@@ -20,6 +20,7 @@ import type {
   CatalogAlias,
   CatalogRule,
   Family,
+  GraphqlPresetSetting,
   Implementations,
   NativeChoice,
   NotRule,
@@ -38,11 +39,12 @@ export const VENDORS: readonly Vendor[] = [
   "spectral-owasp",
   "buf",
   "api-linter",
+  "graphql-eslint",
 ]
 
 const vendor = literal(VENDORS)
 const version = literal(VERSIONS)
-const family = literal<Family>(["oas", "aas", "arazzo", "proto", "any"])
+const family = literal<Family>(["oas", "aas", "arazzo", "proto", "graphapi", "any"])
 const severity = literal(["error", "warn", "info", "hint"] as const)
 const presetSeverity = nullable(literal(["error", "warn", "info", "hint", "off"] as const))
 const strings = list(string)
@@ -69,12 +71,31 @@ const vacuumDefaults = (value: unknown, path: string): CatalogAlias["vacuum"] =>
 
 const redoclyPreset = literal<RedoclyPreset>(["minimal", "recommended", "recommended-strict", "all", "spec"])
 
-const vendorDefaults = (f: Fields): Pick<CatalogAlias, "spectral" | "redocly" | "redoclyOptions" | "vacuum"> => {
+const presetSeverityName = literal(["error", "warn", "info", "hint", "off"] as const)
+
+/** A graphql-eslint preset setting: a severity, or `[severity, options]`. */
+const graphqlSetting: Reader<GraphqlPresetSetting> = (value, path) => {
+  const items: readonly unknown[] = Array.isArray(value) ? value : [value]
+  return {
+    severity: presetSeverityName(items[0], `${path}/0`),
+    options: items[1] === undefined ? null : object(items[1], `${path}/1`),
+  }
+}
+
+const graphqlDefaults = (value: unknown, path: string): CatalogAlias["graphqlEslint"] => ({
+  presets: fields(value, path).get("presets", record(string, graphqlSetting)),
+})
+
+const vendorDefaults = (
+  f: Fields,
+): Pick<CatalogAlias, "spectral" | "redocly" | "redoclyOptions" | "vacuum" | "graphqlEslint"> => {
   const spectral = f.opt("spectral", spectralDefaults, undefined)
   const redocly = f.opt("redocly", record(version, redoclyRow), undefined)
   const redoclyOptions = f.opt("redoclyOptions", record(redoclyPreset, object), undefined)
   const vacuum = f.opt("vacuum", vacuumDefaults, undefined)
+  const graphqlEslint = f.opt("graphqlEslint", graphqlDefaults, undefined)
   return {
+    ...(graphqlEslint === undefined ? {} : { graphqlEslint }),
     ...(spectral === undefined ? {} : { spectral }),
     ...(redocly === undefined ? {} : { redocly }),
     ...(redoclyOptions === undefined ? {} : { redoclyOptions }),

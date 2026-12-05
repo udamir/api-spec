@@ -73,6 +73,7 @@ const FAMILY: Readonly<Record<Version, string>> = {
   async3: "asyncapi",
   arazzo1: "arazzo",
   proto: "protoapi",
+  graphapi: "graphapi",
 }
 
 const familyOf = (version: Version, families: ReadonlySet<string>): boolean => families.has(FAMILY[version])

@@ -13,7 +13,7 @@ import type { CatalogSetting } from "../layers/ir.ts"
 import type { RulesetValidationError } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
 import { allSettings, scopesOf, settingsFor, type Scopes } from "./apis.ts"
-import { applySettings, extendBuiltins, formatsOf } from "./build.ts"
+import { applySettings, extendBuiltins, formatsOf, setsPresetOptions } from "./build.ts"
 import { collect, errorAt, type Collected, type Operation } from "./collect.ts"
 import type { ConfigFile } from "./files.ts"
 import { withNativePresets } from "./presets.ts"
@@ -106,7 +106,7 @@ export class NativeRuleset implements LoadedRuleset {
       ruleset,
       explicit: new Set([...own, ...(scoped?.settings ?? [])].map((operation) => operation.name)),
       settings: operations.flatMap((operation) =>
-        operation.kind === "set" && !Object.hasOwn(ruleset.rules, operation.name)
+        operation.kind === "set" && isCatalogSetting(ruleset, operation)
           ? [{ id: operation.name, value: operation.value, options: operation.options }]
           : [],
       ),
@@ -125,6 +125,13 @@ export class NativeRuleset implements LoadedRuleset {
     return [...this.#root, ...settingsFor(this.#scopes, this.source, source).settings]
   }
 }
+
+/**
+ * A setting the catalog compiles: one naming no rule of the IR, or giving options to a catalog rule an extended preset
+ * has (`applySettings` leaves both to the layers).
+ */
+const isCatalogSetting = (ruleset: Ruleset, operation: Operation & { readonly kind: "set" }): boolean =>
+  !Object.hasOwn(ruleset.rules, operation.name) || setsPresetOptions(ruleset.rules, operation)
 
 /** The `ignoreFiles` of a configuration (validated by the schema), relative to its directory. */
 export const ignoreFilesOf = (root: ConfigFile): readonly string[] | undefined => {

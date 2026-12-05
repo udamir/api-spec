@@ -8,19 +8,26 @@
 import { setOwn, type Rule, type Ruleset } from "@aspec/lint-core"
 import { applyCompat } from "./catalog/compat.ts"
 import { compileCatalog } from "./catalog/compile.ts"
-import { presetSettings } from "./catalog/presets.ts"
+import { graphqlPresetOf, presetSettings } from "./catalog/presets.ts"
 import { spectralImplementation } from "./catalog/spectral.ts"
 import type { Catalog, CompatMode, CompiledCatalog, ImplementationProvider } from "./catalog/types.ts"
 import type { BuiltinRuleset } from "./types.ts"
 
 /** The native presets of the catalog that are built-in rulesets. */
-export const NATIVE_PRESET_NAMES: readonly string[] = ["aspec:recommended", "aspec:all"]
+export const NATIVE_PRESET_NAMES: readonly string[] = [
+  "aspec:recommended",
+  "aspec:all",
+  "graphql-eslint:schema-recommended",
+  "graphql-eslint:schema-all",
+  "graphql-eslint:schema-relay",
+]
 
 /** The ruleset used without any configuration (D-42 amended by the owner, 2026-12-04). */
 export const DEFAULT_PRESET = "aspec:recommended"
 
-/** True for `aspec:recommended` and `aspec:all`. */
-export const isNativePresetName = (name: string): boolean => NATIVE_PRESET_NAMES.includes(name)
+/** True for `aspec:recommended`, `aspec:all` and graphql-eslint's schema presets (with their flat-config names). */
+export const isNativePresetName = (name: string): boolean =>
+  NATIVE_PRESET_NAMES.includes(name) || graphqlPresetOf(name) !== undefined
 
 export interface NativePresetOptions {
   readonly catalog: Catalog

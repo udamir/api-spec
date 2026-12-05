@@ -38,10 +38,19 @@ const PROTOAPI: Choice = { kind: "protoapi" }
 
 const isRemote = (file: string): boolean => /^https?:/i.test(file)
 
+/** A built-in preset's ruleset for GraphAPI documents (`aspec:*` with the GraphQL rules), by the loaded preset. */
+const graphapiVariants = new WeakMap<LoadedRuleset, () => Promise<Ruleset>>()
+
+const loadBuiltin = async (name: string, options: LintOptions): Promise<Choice> => {
+  const loaded = asLoaded(await builtinRuleset(name, options.compat))
+  graphapiVariants.set(loaded, () => builtinRuleset(name, options.compat, "graphapi"))
+  return { kind: "loaded", loaded }
+}
+
 const loadNamed = async (written: string, options: LintOptions): Promise<Choice> => {
   const name = presetName(written)
   if (name === "aspec:protoapi") return { kind: "protoapi" }
-  if (isBuiltinName(name)) return { kind: "loaded", loaded: asLoaded(await builtinRuleset(name, options.compat)) }
+  if (isBuiltinName(name)) return loadBuiltin(name, options)
   const file = isRemote(name) || isAbsolute(name) ? name : resolve(options.cwd ?? process.cwd(), name)
   if (basename(file) === "buf.yaml") {
     const io = options.loader?.io
@@ -119,9 +128,16 @@ const choose = async (selection: Selection, unit: Unit, referenced: readonly str
   throw new AspecLintError("ruleset-not-found", "No ruleset has been found")
 }
 
+/** The ruleset of a GraphAPI document: a built-in preset's GraphAPI variant, else the choice's ruleset. */
+const graphapiRuleset = async (selection: Selection, unit: Unit, referenced: readonly string[]): Promise<Ruleset> => {
+  const choice = selection.given ?? selection.discovered
+  const variant = choice?.kind === "loaded" ? graphapiVariants.get(choice.loaded) : undefined
+  return forGraphapi(variant === undefined ? await choose(selection, unit, referenced) : await variant())
+}
+
 /** The ruleset of one unit; `referenced` are the other documents its bundle read (location overrides need them). */
 export const rulesetFor = async (selection: Selection, unit: Unit, referenced: readonly string[]): Promise<Ruleset> => {
   if (unit.proto !== undefined) return protoRuleset(selection, unit, unit.proto)
-  const ruleset = await choose(selection, unit, referenced)
-  return graphapi(unit.document.data, unit.document.source) ? forGraphapi(ruleset) : ruleset
+  if (graphapi(unit.document.data, unit.document.source)) return graphapiRuleset(selection, unit, referenced)
+  return choose(selection, unit, referenced)
 }
