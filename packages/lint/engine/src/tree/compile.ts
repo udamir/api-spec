@@ -60,6 +60,8 @@ export class Compiler implements StateHost {
   readonly root: State
   /** States created so far (a measure of the program's size). */
   stateCount = 0
+  /** Some rule's path trees follow `$ref`s (`follow: "resolved"`): only then does a run follow references. */
+  readonly follows: boolean
   readonly #visitors = new Map<string, Bound[]>()
   readonly #refs = new Map<string, Bound[]>()
   readonly #leaves = new Map<string, Bound[]>()
@@ -75,6 +77,7 @@ export class Compiler implements StateHost {
     const roots: Position[] = []
     for (const ir of rules) if (applies(ir, tree.family, tree.version)) this.#addRule(ir, runs, roots)
     this.rules = runs
+    this.follows = roots.some((root) => root.follow)
     this.#dead = deadOf(tree, options.prune === true, this.#targets())
     this.root = this.state(tree.root, roots)
   }

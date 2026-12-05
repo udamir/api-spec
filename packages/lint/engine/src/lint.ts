@@ -167,16 +167,16 @@ const treeRoute = async (run: Run): Promise<TreeRoute | undefined> =>
 
 /**
  * How the walk of the bundle follows references for `follow: "resolved"` path rules: on a dereferenced document with
- * references, the bundle's hoisted members filtered by the entry as written; none on the resolved tree.
+ * references, the bundle's hoisted members filtered by the entry as written; none on the resolved tree. Only a program
+ * with such rules follows them, and reads the sites then.
  */
 const followIn = (run: Run, tree: "model-raw" | "model-resolved"): { follow?: FollowOptions } => {
   if (tree !== "model-raw" || !run.dereferenced || !run.inventory.dereferences) return {}
   const replay = run.options.replay !== false
   if (run.bundle.bundled) return { follow: { replay, entry: run.entry.data } }
-  const sites = sitesOf(run)
   // the reference graph knows the sites of every bundle of one file
   /* v8 ignore next */
-  return { follow: sites === undefined ? { replay } : { replay, sites } }
+  return { follow: { replay, sites: () => run.inventory.referenceSites() ?? [] } }
 }
 
 /** The `$ref` sites the reference graph found while bundling (a bundle of one file), for the followed walks. */

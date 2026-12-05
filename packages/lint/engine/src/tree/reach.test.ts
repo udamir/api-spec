@@ -143,3 +143,28 @@ describe("probe walks", () => {
     expect(deadPositions(tree, new Set(["test:Reference"])).has(site)).toBe(false)
   })
 })
+
+const plain = treeRule(defineRule({ id: "plain", severity: "hint", paths: { unknown: { "/a": {} } } }))
+const followed = treeRule(
+  defineRule({ id: "followed", severity: "hint", follow: "resolved", paths: { unknown: { "/a": {} } } }),
+)
+
+const followingRun = (rules: Parameters<typeof programFor>[0]): TreeRun =>
+  new TreeRun(
+    {
+      rules,
+      tree: undefined,
+      root: { a: { $ref: "#/b" }, b: {} },
+      sink: new Sink(),
+      sinkTree: "model-raw",
+      follow: {},
+    },
+    programFor(rules, treeWith({})),
+  )
+
+describe("references followed in a walk", () => {
+  it('only for a program with `follow: "resolved"` positions', () => {
+    expect(followingRun([plain]).walker.followWalk).toBeNull()
+    expect(followingRun([plain, followed]).walker.followWalk).not.toBeNull()
+  })
+})

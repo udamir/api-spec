@@ -54,7 +54,8 @@ export interface TreeRunInput {
   readonly bundle?: BundleFacts
   /**
    * `follow: "resolved"` positions continue into `$ref` targets as Spectral's resolved tree has them (design chapter 16
-   * §16.5.4); absent: they see every `$ref` object as written (a document that is never dereferenced).
+   * §16.5.4); absent: they see every `$ref` object as written (a document that is never dereferenced). Unused by a
+   * program without such positions: its walk follows no reference.
    */
   readonly follow?: FollowOptions
 }
@@ -125,7 +126,7 @@ export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
     this.tagServices = input.tagServices === true
     this.summaryFallback = input.summaryFallback === true
     this.family = familyOf(compiler.tree.family)
-    const follow = input.follow
+    const follow = compiler.follows ? input.follow : undefined
     this.walker = new Walker(this, follow === undefined ? null : new FollowWalk(input.root, follow))
     const writtenRef = input.writtenRef
     this.view = new View(compiler.tree.family, compiler.tree.version, {
