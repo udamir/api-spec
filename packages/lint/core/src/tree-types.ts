@@ -13,7 +13,10 @@ import type { JsonPath, Range, Segment, Suggestion } from "./types.ts"
 /** Severity of a rule as authored. */
 export type SeverityLabel = "error" | "warn" | "info" | "hint"
 
-/** API types: the built-in ones, and the families of registered kind providers. */
+/**
+ * API types: the built-in ones, and the families of registered kind providers. An open string set (extension point,
+ * design §16.4.8): new families are minor; exhaustive switches over it are not promised.
+ */
 export type Family = "openapi" | "asyncapi" | "arazzo" | "graphapi" | "protoapi" | (string & {})
 
 /** Options of a rule, as configured (or the rule's defaults). */
@@ -31,7 +34,10 @@ export type Profile = "native" | "redocly" | "spectral"
  */
 export type Follow = "written" | "resolved"
 
-/** The `$ref` a node is written as: at a reference site, or where bundling inlined a `$ref` to another file. */
+/**
+ * The `$ref` a node is written as: at a reference site, or where bundling inlined a `$ref` to another file. Sealed
+ * (implemented by the engine only): new members are minor (extension point, design §16.4.8).
+ */
 export interface RefView {
   /** The `$ref` as written in its file (in the bundle when the host does not know the written text). */
   readonly written: string
@@ -45,7 +51,10 @@ export interface RefView {
   readonly targetPath: JsonPath | undefined
 }
 
-/** A kind node above the visited one (its parent chain passes through `$ref` sites). */
+/**
+ * A kind node above the visited one (its parent chain passes through `$ref` sites). Sealed (implemented by the engine
+ * only): new members are minor (extension point, design §16.4.8).
+ */
 export interface ParentView {
   readonly value: unknown
   readonly key: Segment | undefined
@@ -61,7 +70,9 @@ export interface ParentView {
 
 /**
  * What a visitor sees at a node. One object per run, updated in place: valid only during the call, read-only; copy
- * what you keep (`path` and `writtenPath` are fresh arrays per read; `value` is the document's own value).
+ * what you keep (`path` and `writtenPath` are fresh arrays per read; `value` is the document's own value). No promise
+ * on the identity of the view across calls. Sealed (implemented by the engine only): new members are minor (extension
+ * point, design §16.4.8).
  */
 export interface NodeView {
   readonly value: unknown
@@ -105,7 +116,11 @@ export interface ReportPlace {
   readonly message?: string
 }
 
-/** A problem. `path` is below the visited node (the root in `finalize`), `at` absolute. */
+/**
+ * A problem. `path` is below the visited node (the root in `finalize`), `at` absolute. `onKey`, `from` and `related`
+ * reach the result only when the rule's `locations` keep them (`keys`, `related`). One options object (extension
+ * point, design §16.4.8): new optional fields are minor, their default keeps the previous behaviour.
+ */
 export interface Report extends ReportPlace {
   readonly message: string
   /**
@@ -166,7 +181,10 @@ export interface BundleFacts {
   readonly adapterFacts?: Partial<AdapterFacts>
 }
 
-/** The rule's view of one run: one object per (rule, document), created before the walk. */
+/**
+ * The rule's view of one run: one object per (rule, document), created before the walk. Sealed (implemented by the
+ * engine only): new members are minor (extension point, design §16.4.8).
+ */
 export interface RuleContext<S = unknown, O extends Options = Options> {
   readonly options: O
   /** The collector state `create` made (undefined without `create`). */
@@ -220,7 +238,11 @@ export interface PathTree<S = unknown, O extends Options = Options> extends Path
   readonly [key: `/${string}`]: PathTree<S, O> | undefined
 }
 
-/** A tree rule as authored (`defineRule`). */
+/**
+ * A tree rule as authored (`defineRule`). One options object (extension point, design §16.4.8): new optional fields are
+ * minor, their default keeps the previous behaviour. `options.defaults` are the rule's defaults; the configuration
+ * that enables the rule merges them with its own options.
+ */
 export interface RuleDefinition<S = unknown, O extends Options = Options> {
   /** Canonical id: the result code. */
   readonly id: string
