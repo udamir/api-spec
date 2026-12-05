@@ -1,0 +1,230 @@
+rule	line	column	endLine	endColumn	message
+alphabetize	100	3	100	10	field "planets" should be before field "totalCount"
+alphabetize	1001	3	1001	9	field "cursor" should be before field "node"
+alphabetize	1016	3	1016	8	field "model" should be before field "name"
+alphabetize	1022	3	1022	16	field "manufacturers" should be before field "vehicleClass"
+alphabetize	1025	3	1025	16	field "costInCredits" should be before field "manufacturers"
+alphabetize	1031	3	1031	7	field "crew" should be before field "length"
+alphabetize	1037	3	1037	23	field "maxAtmospheringSpeed" should be before field "passengers"
+alphabetize	1040	3	1040	16	field "cargoCapacity" should be before field "maxAtmospheringSpeed"
+alphabetize	1047	46	1047	52	input value "before" should be before input value "first"
+alphabetize	1048	3	1048	17	field "filmConnection" should be before field "pilotConnection"
+alphabetize	1048	45	1048	51	input value "before" should be before input value "first"
+alphabetize	1051	3	1051	10	field "created" should be before field "filmConnection"
+alphabetize	1057	3	1057	5	field "id" should be before field "edited"
+alphabetize	1066	3	1066	8	field "edges" should be before field "pageInfo"
+alphabetize	1084	3	1084	8	field "films" should be before field "totalCount"
+alphabetize	109	3	109	9	field "cursor" should be before field "node"
+alphabetize	1093	3	1093	9	field "cursor" should be before field "node"
+alphabetize	11	3	11	12	field "episodeID" should be before field "title"
+alphabetize	1102	3	1102	8	field "edges" should be before field "pageInfo"
+alphabetize	1120	3	1120	9	field "pilots" should be before field "totalCount"
+alphabetize	1129	3	1129	9	field "cursor" should be before field "node"
+alphabetize	1138	3	1138	8	field "edges" should be before field "pageInfo"
+alphabetize	1165	3	1165	9	field "cursor" should be before field "node"
+alphabetize	118	3	118	8	field "edges" should be before field "pageInfo"
+alphabetize	136	3	136	8	field "films" should be before field "totalCount"
+alphabetize	145	3	145	9	field "cursor" should be before field "node"
+alphabetize	154	3	154	8	field "edges" should be before field "pageInfo"
+alphabetize	17	3	17	11	field "director" should be before field "openingCrawl"
+alphabetize	172	3	172	10	field "species" should be before field "totalCount"
+alphabetize	181	3	181	9	field "cursor" should be before field "node"
+alphabetize	190	3	190	8	field "edges" should be before field "pageInfo"
+alphabetize	208	3	208	12	field "starships" should be before field "totalCount"
+alphabetize	217	3	217	9	field "cursor" should be before field "node"
+alphabetize	226	3	226	8	field "edges" should be before field "pageInfo"
+alphabetize	24	48	24	54	input value "before" should be before input value "first"
+alphabetize	25	49	25	55	input value "before" should be before input value "first"
+alphabetize	253	3	253	9	field "cursor" should be before field "node"
+alphabetize	26	48	26	54	input value "before" should be before input value "first"
+alphabetize	27	3	27	22	field "characterConnection" should be before field "vehicleConnection"
+alphabetize	27	50	27	56	input value "before" should be before input value "first"
+alphabetize	274	3	274	12	field "endCursor" should be before field "startCursor"
+alphabetize	28	47	28	53	input value "before" should be before input value "first"
+alphabetize	283	3	283	8	field "edges" should be before field "pageInfo"
+alphabetize	301	3	301	9	field "people" should be before field "totalCount"
+alphabetize	31	3	31	10	field "created" should be before field "planetConnection"
+alphabetize	310	3	310	9	field "cursor" should be before field "node"
+alphabetize	323	3	323	12	field "birthYear" should be before field "name"
+alphabetize	353	3	353	12	field "homeworld" should be before field "skinColor"
+alphabetize	354	3	354	17	field "filmConnection" should be before field "homeworld"
+alphabetize	354	45	354	51	input value "before" should be before input value "first"
+alphabetize	358	49	358	55	input value "before" should be before input value "first"
+alphabetize	359	48	359	54	input value "before" should be before input value "first"
+alphabetize	362	3	362	10	field "created" should be before field "vehicleConnection"
+alphabetize	368	3	368	5	field "id" should be before field "edited"
+alphabetize	37	3	37	5	field "id" should be before field "edited"
+alphabetize	377	3	377	8	field "edges" should be before field "pageInfo"
+alphabetize	395	3	395	8	field "films" should be before field "totalCount"
+alphabetize	404	3	404	9	field "cursor" should be before field "node"
+alphabetize	413	3	413	8	field "edges" should be before field "pageInfo"
+alphabetize	431	3	431	12	field "starships" should be before field "totalCount"
+alphabetize	440	3	440	9	field "cursor" should be before field "node"
+alphabetize	449	3	449	8	field "edges" should be before field "pageInfo"
+alphabetize	46	3	46	8	field "edges" should be before field "pageInfo"
+alphabetize	476	3	476	9	field "cursor" should be before field "node"
+alphabetize	488	3	488	11	field "diameter" should be before field "name"
+alphabetize	500	3	500	16	field "orbitalPeriod" should be before field "rotationPeriod"
+alphabetize	506	3	506	10	field "gravity" should be before field "orbitalPeriod"
+alphabetize	512	3	512	11	field "climates" should be before field "population"
+alphabetize	521	3	521	15	field "surfaceWater" should be before field "terrains"
+alphabetize	522	3	522	21	field "residentConnection" should be before field "surfaceWater"
+alphabetize	522	49	522	55	input value "before" should be before input value "first"
+alphabetize	523	3	523	17	field "filmConnection" should be before field "residentConnection"
+alphabetize	523	45	523	51	input value "before" should be before input value "first"
+alphabetize	526	3	526	10	field "created" should be before field "filmConnection"
+alphabetize	532	3	532	5	field "id" should be before field "edited"
+alphabetize	541	3	541	8	field "edges" should be before field "pageInfo"
+alphabetize	559	3	559	8	field "films" should be before field "totalCount"
+alphabetize	568	3	568	9	field "cursor" should be before field "node"
+alphabetize	577	3	577	8	field "edges" should be before field "pageInfo"
+alphabetize	595	3	595	12	field "residents" should be before field "totalCount"
+alphabetize	6	6	6	10	type "Film" should be before schema definition
+alphabetize	604	3	604	9	field "cursor" should be before field "node"
+alphabetize	613	3	613	8	field "edges" should be before field "pageInfo"
+alphabetize	631	3	631	10	field "planets" should be before field "totalCount"
+alphabetize	64	3	64	13	field "characters" should be before field "totalCount"
+alphabetize	640	3	640	9	field "cursor" should be before field "node"
+alphabetize	644	39	644	45	input value "before" should be before input value "first"
+alphabetize	646	3	646	12	field "allPeople" should be before field "film"
+alphabetize	646	40	646	46	input value "before" should be before input value "first"
+alphabetize	648	3	648	13	field "allPlanets" should be before field "person"
+alphabetize	648	41	648	47	input value "before" should be before input value "first"
+alphabetize	650	3	650	13	field "allSpecies" should be before field "planet"
+alphabetize	650	41	650	47	input value "before" should be before input value "first"
+alphabetize	652	3	652	15	field "allStarships" should be before field "species"
+alphabetize	652	43	652	49	input value "before" should be before input value "first"
+alphabetize	654	3	654	14	field "allVehicles" should be before field "starship"
+alphabetize	654	42	654	48	input value "before" should be before input value "first"
+alphabetize	658	3	658	7	field "node" should be before field "vehicle"
+alphabetize	670	3	670	17	field "classification" should be before field "name"
+alphabetize	676	3	676	16	field "averageHeight" should be before field "designation"
+alphabetize	700	3	700	11	field "language" should be before field "skinColors"
+alphabetize	703	3	703	12	field "homeworld" should be before field "language"
+alphabetize	704	47	704	53	input value "before" should be before input value "first"
+alphabetize	705	3	705	17	field "filmConnection" should be before field "personConnection"
+alphabetize	705	45	705	51	input value "before" should be before input value "first"
+alphabetize	708	3	708	10	field "created" should be before field "filmConnection"
+alphabetize	714	3	714	5	field "id" should be before field "edited"
+alphabetize	723	3	723	8	field "edges" should be before field "pageInfo"
+alphabetize	73	3	73	9	field "cursor" should be before field "node"
+alphabetize	741	3	741	10	field "species" should be before field "totalCount"
+alphabetize	750	3	750	9	field "cursor" should be before field "node"
+alphabetize	759	3	759	8	field "edges" should be before field "pageInfo"
+alphabetize	777	3	777	8	field "films" should be before field "totalCount"
+alphabetize	786	3	786	9	field "cursor" should be before field "node"
+alphabetize	795	3	795	8	field "edges" should be before field "pageInfo"
+alphabetize	813	3	813	9	field "people" should be before field "totalCount"
+alphabetize	82	3	82	8	field "edges" should be before field "pageInfo"
+alphabetize	822	3	822	9	field "cursor" should be before field "node"
+alphabetize	834	3	834	8	field "model" should be before field "name"
+alphabetize	843	3	843	16	field "manufacturers" should be before field "starshipClass"
+alphabetize	846	3	846	16	field "costInCredits" should be before field "manufacturers"
+alphabetize	852	3	852	7	field "crew" should be before field "length"
+alphabetize	861	3	861	23	field "maxAtmospheringSpeed" should be before field "passengers"
+alphabetize	864	3	864	19	field "hyperdriveRating" should be before field "maxAtmospheringSpeed"
+alphabetize	876	3	876	16	field "cargoCapacity" should be before field "MGLT"
+alphabetize	883	46	883	52	input value "before" should be before input value "first"
+alphabetize	884	3	884	17	field "filmConnection" should be before field "pilotConnection"
+alphabetize	884	45	884	51	input value "before" should be before input value "first"
+alphabetize	887	3	887	10	field "created" should be before field "filmConnection"
+alphabetize	893	3	893	5	field "id" should be before field "edited"
+alphabetize	902	3	902	8	field "edges" should be before field "pageInfo"
+alphabetize	920	3	920	8	field "films" should be before field "totalCount"
+alphabetize	929	3	929	9	field "cursor" should be before field "node"
+alphabetize	938	3	938	8	field "edges" should be before field "pageInfo"
+alphabetize	956	3	956	9	field "pilots" should be before field "totalCount"
+alphabetize	965	3	965	9	field "cursor" should be before field "node"
+alphabetize	974	3	974	8	field "edges" should be before field "pageInfo"
+alphabetize	992	3	992	12	field "starships" should be before field "totalCount"
+naming-convention	873	3	873	7	Field "MGLT" should be in camelCase format
+no-typename-prefix	1019	3	1019	15	Field "vehicleClass" starts with the name of the parent type "Vehicle"
+no-typename-prefix	840	3	840	16	Field "starshipClass" starts with the name of the parent type "Starship"
+relay-edge-types	100	12	100	19	A list type should only wrap an edge type.
+relay-edge-types	1022	18	1022	25	A list type should only wrap an edge type.
+relay-edge-types	1084	10	1084	15	A list type should only wrap an edge type.
+relay-edge-types	1120	11	1120	18	A list type should only wrap an edge type.
+relay-edge-types	1156	13	1156	21	A list type should only wrap an edge type.
+relay-edge-types	136	10	136	15	A list type should only wrap an edge type.
+relay-edge-types	172	12	172	20	A list type should only wrap an edge type.
+relay-edge-types	20	14	20	21	A list type should only wrap an edge type.
+relay-edge-types	208	14	208	23	A list type should only wrap an edge type.
+relay-edge-types	244	13	244	21	A list type should only wrap an edge type.
+relay-edge-types	301	11	301	18	A list type should only wrap an edge type.
+relay-edge-types	395	10	395	15	A list type should only wrap an edge type.
+relay-edge-types	431	14	431	23	A list type should only wrap an edge type.
+relay-edge-types	467	13	467	21	A list type should only wrap an edge type.
+relay-edge-types	512	13	512	20	A list type should only wrap an edge type.
+relay-edge-types	515	13	515	20	A list type should only wrap an edge type.
+relay-edge-types	559	10	559	15	A list type should only wrap an edge type.
+relay-edge-types	595	14	595	21	A list type should only wrap an edge type.
+relay-edge-types	631	12	631	19	A list type should only wrap an edge type.
+relay-edge-types	64	15	64	22	A list type should only wrap an edge type.
+relay-edge-types	685	14	685	21	A list type should only wrap an edge type.
+relay-edge-types	691	15	691	22	A list type should only wrap an edge type.
+relay-edge-types	697	15	697	22	A list type should only wrap an edge type.
+relay-edge-types	741	12	741	20	A list type should only wrap an edge type.
+relay-edge-types	777	10	777	15	A list type should only wrap an edge type.
+relay-edge-types	813	11	813	18	A list type should only wrap an edge type.
+relay-edge-types	843	18	843	25	A list type should only wrap an edge type.
+relay-edge-types	920	10	920	15	A list type should only wrap an edge type.
+relay-edge-types	956	11	956	18	A list type should only wrap an edge type.
+relay-edge-types	992	14	992	23	A list type should only wrap an edge type.
+require-description	643	6	643	10	Description is required for type "Root"
+require-description	644	3	644	11	Description is required for field "allFilms" in type "Root"
+require-description	645	3	645	7	Description is required for field "film" in type "Root"
+require-description	646	3	646	12	Description is required for field "allPeople" in type "Root"
+require-description	647	3	647	9	Description is required for field "person" in type "Root"
+require-description	648	3	648	13	Description is required for field "allPlanets" in type "Root"
+require-description	649	3	649	9	Description is required for field "planet" in type "Root"
+require-description	650	3	650	13	Description is required for field "allSpecies" in type "Root"
+require-description	651	3	651	10	Description is required for field "species" in type "Root"
+require-description	652	3	652	15	Description is required for field "allStarships" in type "Root"
+require-description	653	3	653	11	Description is required for field "starship" in type "Root"
+require-description	654	3	654	14	Description is required for field "allVehicles" in type "Root"
+require-description	655	3	655	10	Description is required for field "vehicle" in type "Root"
+strict-id-in-types	104	6	104	21	type "FilmPlanetsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1061	6	1061	28	type "VehicleFilmsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1088	6	1088	22	type "VehicleFilmsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1097	6	1097	29	type "VehiclePilotsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1124	6	1124	23	type "VehiclePilotsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	113	6	113	21	type "FilmsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1133	6	1133	24	type "VehiclesConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1160	6	1160	18	type "VehiclesEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	140	6	140	15	type "FilmsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	149	6	149	27	type "FilmSpeciesConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	176	6	176	21	type "FilmSpeciesEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	185	6	185	29	type "FilmStarshipsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	212	6	212	23	type "FilmStarshipsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	221	6	221	28	type "FilmVehiclesConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	248	6	248	22	type "FilmVehiclesEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	263	6	263	14	type "PageInfo" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	278	6	278	22	type "PeopleConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	305	6	305	16	type "PeopleEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	372	6	372	27	type "PersonFilmsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	399	6	399	21	type "PersonFilmsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	408	6	408	31	type "PersonStarshipsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	41	6	41	30	type "FilmCharactersConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	435	6	435	25	type "PersonStarshipsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	444	6	444	30	type "PersonVehiclesConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	471	6	471	24	type "PersonVehiclesEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	536	6	536	27	type "PlanetFilmsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	563	6	563	21	type "PlanetFilmsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	572	6	572	31	type "PlanetResidentsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	599	6	599	25	type "PlanetResidentsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	608	6	608	23	type "PlanetsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	635	6	635	17	type "PlanetsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	68	6	68	24	type "FilmCharactersEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	718	6	718	23	type "SpeciesConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	745	6	745	17	type "SpeciesEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	754	6	754	28	type "SpeciesFilmsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	77	6	77	27	type "FilmPlanetsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	781	6	781	22	type "SpeciesFilmsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	790	6	790	29	type "SpeciesPeopleConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	817	6	817	23	type "SpeciesPeopleEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	897	6	897	29	type "StarshipFilmsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	924	6	924	23	type "StarshipFilmsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	933	6	933	30	type "StarshipPilotsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	960	6	960	24	type "StarshipPilotsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	969	6	969	25	type "StarshipsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	996	6	996	19	type "StarshipsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.

@@ -1,0 +1,628 @@
+rule	line	column	endLine	endColumn	message
+alphabetize	1001	3	1001	7	field "data" should be before field "markdown"
+alphabetize	1003	23	1003	25	input value "id" should be before input value "module"
+alphabetize	1003	3	1003	5	field "js" should be before field "user"
+alphabetize	1007	6	1007	26	type "MarkdownUserNameData" should be before type "MarkdownUserNameRenderer"
+alphabetize	101	3	101	14	field "screennames" should be before field "segments"
+alphabetize	1012	6	1012	24	type "CustomNameRenderer" should be before type "MarkdownUserNameData"
+alphabetize	1019	23	1019	25	input value "id" should be before input value "module"
+alphabetize	1019	3	1019	5	field "js" should be before field "user"
+alphabetize	1027	11	1027	29	interface "UserNameRenderable" should be before union "UserNameRenderer"
+alphabetize	103	3	103	14	field "subscribers" should be before field "subscribeStatus"
+alphabetize	1031	7	1031	28	input "ProfilePictureOptions" should be before interface "UserNameRenderable"
+alphabetize	1043	3	1043	13	field "actorCount" should be before field "actors"
+alphabetize	1071	5	1071	10	input value "named" should be before input value "orderby"
+alphabetize	1073	5	1073	9	input value "find" should be before input value "scale"
+alphabetize	1075	5	1075	7	input value "if" should be before input value "isViewerFriend"
+alphabetize	1077	5	1077	11	input value "traits" should be before input value "unless"
+alphabetize	108	3	108	11	field "username" should be before field "websites"
+alphabetize	1080	3	1080	5	field "id" should be before field "hometown"
+alphabetize	1081	23	1081	25	input value "id" should be before input value "module"
+alphabetize	1087	3	1087	17	field "alternate_name" should be before field "name"
+alphabetize	1090	3	1090	15	field "nameRenderer" should be before field "nameRendererNoSupportedArg"
+alphabetize	1097	3	1097	21	field "storyCommentSearch" should be before field "storySearch"
+alphabetize	1098	3	1098	17	field "profilePicture" should be before field "storyCommentSearch"
+alphabetize	1098	31	1098	37	input value "preset" should be before input value "size"
+alphabetize	1099	3	1099	18	field "profile_picture" should be before field "profilePicture"
+alphabetize	1101	3	1101	14	field "screennames" should be before field "segments"
+alphabetize	1103	3	1103	14	field "subscribers" should be before field "subscribeStatus"
+alphabetize	1109	3	1109	11	field "username" should be before field "websites"
+alphabetize	1111	3	1111	20	field "plainUserRenderer" should be before field "viewerSavedState"
+alphabetize	1114	5	1114	11	input value "preset" should be before input value "size"
+alphabetize	1115	5	1115	17	input value "cropPosition" should be before input value "preset"
+alphabetize	1117	5	1117	25	input value "additionalParameters" should be before input value "fileExtension"
+alphabetize	1120	3	1120	12	field "neighbors" should be before field "profilePicture2"
+alphabetize	1121	3	1121	19	field "nearest_neighbor" should be before field "neighbors"
+alphabetize	1123	3	1123	12	field "actor_key" should be before field "parents"
+alphabetize	1127	6	1127	25	enum "NameRendererContext" should be before type "User"
+alphabetize	1134	3	1134	8	input value "limit" should be before input value "text"
+alphabetize	1139	7	1139	30	input "StoryCommentSearchInput" should be before input "StorySearchInput"
+alphabetize	1141	3	1141	8	input value "limit" should be before input value "text"
+alphabetize	1145	6	1145	22	type "ItemFilterResult" should be before input "StoryCommentSearchInput"
+alphabetize	1149	7	1149	22	input "ItemFilterInput" should be before type "ItemFilterResult"
+alphabetize	115	6	115	13	type "Chicken" should be before union "UserOrPage"
+alphabetize	1155	3	1155	8	field "actor" should be before field "configs"
+alphabetize	1156	3	1156	15	field "account_user" should be before field "actor"
+alphabetize	1159	35	1159	39	input value "find" should be before input value "first"
+alphabetize	1164	3	1164	22	field "marketplace_explore" should be before field "timezoneEstimate"
+alphabetize	1171	6	1171	25	type "MarketPlaceSettings" should be before type "Viewer"
+alphabetize	1173	3	1173	13	field "categories" should be before field "location"
+alphabetize	1176	6	1176	29	type "MarketPlaceSellLocation" should be before type "MarketPlaceSettings"
+alphabetize	1178	3	1178	11	field "latitude" should be before field "longitude"
+alphabetize	1181	6	1181	34	type "MarketplaceExploreConnection" should be before type "MarketPlaceSellLocation"
+alphabetize	1189	6	1189	17	enum "Environment" should be before type "ViewerNotificationsUpdateAllSeenStateResponsePayload"
+alphabetize	1191	3	1191	9	enum value "MOBILE" should be before enum value "WEB"
+alphabetize	1201	3	1201	8	enum value "LARGE" should be before enum value "SMALL"
+alphabetize	1204	6	1204	23	enum "PersonalityTraits" should be before enum "PhotoSize"
+alphabetize	1223	6	1223	18	enum "CropPosition" should be before enum "TopLevelCommentsOrdering"
+alphabetize	1225	3	1225	9	enum value "CENTER" should be before enum value "TOP"
+alphabetize	1226	3	1226	9	enum value "BOTTOM" should be before enum value "CENTER"
+alphabetize	124	8	124	12	scalar "JSON" should be before interface "MaybeNodeInterface"
+alphabetize	1241	6	1241	14	type "Settings" should be before enum "TestEnums"
+alphabetize	1244	3	1244	16	field "notifications" should be before field "notificationSounds"
+alphabetize	1247	6	1247	18	type "IDFieldTests" should be before type "Settings"
+alphabetize	1250	3	1250	5	field "id" should be before field "id_null"
+alphabetize	1252	8	1252	19	scalar "IDFieldIsID" should be before type "IDFieldTests"
+alphabetize	127	7	127	16	union "MaybeNode" should be before scalar "NonNodeID"
+alphabetize	129	11	129	40	interface "AllConcreteTypesImplementNode" should be before union "MaybeNode"
+alphabetize	13	12	13	17	directive "defer" should be before directive "fixme_fat_interface"
+alphabetize	146	7	146	16	union "NeverNode" should be before type "NonNodeNoID"
+alphabetize	15	3	15	5	input value "if" should be before input value "label"
+alphabetize	157	6	157	11	type "Route" should be before input "WayPoint"
+alphabetize	167	6	167	14	type "Mutation" should be before type "RouteStep"
+alphabetize	169	3	169	18	field "actorNameChange" should be before field "actorSubscribe"
+alphabetize	175	3	175	16	field "commentDelete" should be before field "commentsCreate"
+alphabetize	187	3	187	14	field "setLocation" should be before field "viewerNotificationsUpdateAllSeenState"
+alphabetize	193	3	193	25	field "commentCreateSubscribe" should be before field "feedbackLikeSubscribe"
+alphabetize	199	7	199	26	input "ActorSubscribeInput" should be before type "Subscription"
+alphabetize	20	3	20	16	input value "initial_count" should be before input value "label"
+alphabetize	203	7	203	27	input "ActorNameChangeInput" should be before input "ActorSubscribeInput"
+alphabetize	21	3	21	5	input value "if" should be before input value "initial_count"
+alphabetize	213	3	213	11	input value "feedback" should be before input value "feedbackId"
+alphabetize	218	3	218	11	input value "feedback" should be before input value "feedbackId"
+alphabetize	221	7	221	30	input "CommentfeedbackFeedback" should be before input "CommentsCreateInput"
+alphabetize	229	7	229	37	input "CommentCreateSubscriptionInput" should be before input "FeedbackcommentComment"
+alphabetize	248	3	248	13	input value "feedbackId" should be before input value "userID"
+alphabetize	249	3	249	14	input value "description" should be before input value "feedbackId"
+alphabetize	25	12	25	21	directive "fetchable" should be before directive "stream"
+alphabetize	260	7	260	20	input "LocationInput" should be before input "UpdateAllSeenStateInput"
+alphabetize	262	3	262	11	input value "latitude" should be before input value "longitude"
+alphabetize	269	6	269	35	type "ActorSubscribeResponsePayload" should be before type "setLocationResponsePayload"
+alphabetize	27	12	27	26	directive "client_polling" should be before directive "fetchable"
+alphabetize	273	6	273	28	type "ActorNameChangePayload" should be before type "ActorSubscribeResponsePayload"
+alphabetize	285	7	285	25	input "CheckinSearchInput" should be before type "CheckinSearchResult"
+alphabetize	287	3	287	9	input value "inputs" should be before input value "query"
+alphabetize	294	6	294	22	type "PlainCommentBody" should be before input "StoryUpdateInput"
+alphabetize	298	6	298	25	type "MarkdownCommentBody" should be before type "PlainCommentBody"
+alphabetize	302	7	302	18	union "CommentBody" should be before type "MarkdownCommentBody"
+alphabetize	304	6	304	13	type "Comment" should be before union "CommentBody"
+alphabetize	307	3	307	13	field "actorCount" should be before field "actors"
+alphabetize	33	3	33	8	field "items" should be before field "route"
+alphabetize	334	5	334	9	input value "find" should be before input value "orderby"
+alphabetize	336	5	336	7	input value "if" should be before input value "isViewerFriend"
+alphabetize	338	5	338	11	input value "traits" should be before input value "unless"
+alphabetize	341	3	341	5	field "id" should be before field "hometown"
+alphabetize	347	31	347	37	input value "preset" should be before input value "size"
+alphabetize	35	3	35	12	field "maybeNode" should be before field "maybeNodeInterface"
+alphabetize	358	3	358	14	field "screennames" should be before field "segments"
+alphabetize	360	3	360	14	field "subscribers" should be before field "subscribeStatus"
+alphabetize	362	3	362	15	field "commentsFrom" should be before field "topLevelComments"
+alphabetize	366	3	366	11	field "username" should be before field "websites"
+alphabetize	37	3	37	8	field "named" should be before field "neverNode"
+alphabetize	374	6	374	34	type "CommentCreateResponsePayload" should be before type "ConfigCreateSubscriptResponsePayload"
+alphabetize	38	3	38	5	field "me" should be before field "named"
+alphabetize	388	6	388	34	type "CommentDeleteResponsePayload" should be before type "CommentsCreateResponsePayload"
+alphabetize	402	6	402	24	type "CommentsConnection" should be before type "StoryUpdateResponsePayload"
+alphabetize	414	6	414	29	type "CommentBodiesConnection" should be before type "CommentsEdge"
+alphabetize	435	6	435	12	type "Config" should be before type "ConfigsConnectionEdge"
+alphabetize	437	3	437	12	field "isEnabled" should be before field "name"
+alphabetize	447	23	447	25	input value "id" should be before input value "module"
+alphabetize	448	3	448	8	field "actor" should be before field "js"
+alphabetize	450	3	450	13	field "actorCount" should be before field "actors"
+alphabetize	466	3	466	16	field "commentBodies" should be before field "comments"
+alphabetize	48	3	48	12	field "_mutation" should be before field "viewer"
+alphabetize	483	5	483	9	input value "find" should be before input value "orderby"
+alphabetize	485	5	485	7	input value "if" should be before input value "isViewerFriend"
+alphabetize	487	5	487	11	input value "traits" should be before input value "unless"
+alphabetize	490	3	490	5	field "id" should be before field "hometown"
+alphabetize	496	31	496	37	input value "preset" should be before input value "size"
+alphabetize	498	3	498	14	field "screennames" should be before field "segments"
+alphabetize	50	3	50	17	field "fetch__Chicken" should be before field "fetch__User"
+alphabetize	500	3	500	14	field "subscribers" should be before field "subscribeStatus"
+alphabetize	503	5	503	10	input value "first" should be before input value "orderBy"
+alphabetize	508	3	508	11	field "username" should be before field "websites"
+alphabetize	521	3	521	5	field "id" should be before field "feedback"
+alphabetize	524	3	524	12	field "actor_key" should be before field "tracking"
+alphabetize	54	3	54	10	field "bicycle" should be before field "userOrPage"
+alphabetize	542	3	542	9	field "height" should be before field "width"
+alphabetize	552	6	552	16	type "LikersEdge" should be before type "LikersOfContentConnection"
+alphabetize	561	11	561	17	interface "Entity" should be before interface "Named"
+alphabetize	569	6	569	24	type "NewsFeedConnection" should be before type "SimpleNamed"
+alphabetize	57	6	57	13	type "Bicycle" should be before type "Query"
+alphabetize	578	3	578	13	field "showBeeper" should be before field "sortKey"
+alphabetize	584	3	584	13	field "actorCount" should be before field "actors"
+alphabetize	60	3	60	13	field "actorCount" should be before field "actors"
+alphabetize	610	5	610	9	input value "find" should be before input value "orderby"
+alphabetize	612	5	612	7	input value "if" should be before input value "isViewerFriend"
+alphabetize	614	5	614	11	input value "traits" should be before input value "unless"
+alphabetize	617	3	617	5	field "id" should be before field "hometown"
+alphabetize	623	31	623	37	input value "preset" should be before input value "size"
+alphabetize	625	3	625	14	field "screennames" should be before field "segments"
+alphabetize	627	3	627	14	field "subscribers" should be before field "subscribeStatus"
+alphabetize	632	3	632	11	field "username" should be before field "websites"
+alphabetize	636	11	636	16	interface "Actor" should be before interface "Node"
+alphabetize	648	5	648	9	input value "find" should be before input value "orderby"
+alphabetize	650	5	650	7	input value "if" should be before input value "isViewerFriend"
+alphabetize	652	5	652	11	input value "traits" should be before input value "unless"
+alphabetize	655	3	655	5	field "id" should be before field "hometown"
+alphabetize	659	3	659	17	field "nameRenderable" should be before field "nameRenderer"
+alphabetize	660	31	660	37	input value "preset" should be before input value "size"
+alphabetize	663	3	663	14	field "subscribers" should be before field "subscribeStatus"
+alphabetize	666	3	666	11	field "username" should be before field "websites"
+alphabetize	667	3	667	12	field "actor_key" should be before field "username"
+alphabetize	677	3	677	13	field "actorCount" should be before field "actors"
+alphabetize	703	5	703	9	input value "find" should be before input value "orderby"
+alphabetize	705	5	705	7	input value "if" should be before input value "isViewerFriend"
+alphabetize	707	5	707	11	input value "traits" should be before input value "unless"
+alphabetize	710	3	710	5	field "id" should be before field "hometown"
+alphabetize	717	3	717	17	field "nameRenderable" should be before field "nameRenderer"
+alphabetize	718	31	718	37	input value "preset" should be before input value "size"
+alphabetize	720	3	720	14	field "screennames" should be before field "segments"
+alphabetize	722	3	722	14	field "subscribers" should be before field "subscribeStatus"
+alphabetize	727	3	727	11	field "username" should be before field "websites"
+alphabetize	729	3	729	15	field "nameWithArgs" should be before field "viewerSavedState"
+alphabetize	731	3	731	12	field "actor_key" should be before field "nameWithDefaultArgs"
+alphabetize	736	3	736	14	field "hasNextPage" should be before field "hasPreviousPage"
+alphabetize	737	3	737	12	field "endCursor" should be before field "hasNextPage"
+alphabetize	752	6	752	17	type "PendingPost" should be before type "PendingPostsConnectionEdge"
+alphabetize	763	3	763	14	field "countryCode" should be before field "displayNumber"
+alphabetize	779	6	779	18	type "NonNodeStory" should be before type "SegmentsEdge"
+alphabetize	783	3	783	5	field "id" should be before field "feedback"
+alphabetize	787	3	787	11	field "comments" should be before field "tracking"
+alphabetize	794	3	794	12	field "actor_key" should be before field "comments"
+alphabetize	802	3	802	18	field "canViewerDelete" should be before field "photo"
+alphabetize	806	3	806	8	field "actor" should be before field "seenState"
+alphabetize	808	3	808	13	field "actorCount" should be before field "actors"
+alphabetize	834	5	834	9	input value "find" should be before input value "orderby"
+alphabetize	836	5	836	7	input value "if" should be before input value "isViewerFriend"
+alphabetize	838	5	838	11	input value "traits" should be before input value "unless"
+alphabetize	841	3	841	5	field "id" should be before field "hometown"
+alphabetize	847	31	847	37	input value "preset" should be before input value "size"
+alphabetize	849	3	849	14	field "screennames" should be before field "segments"
+alphabetize	851	3	851	14	field "subscribers" should be before field "subscribeStatus"
+alphabetize	856	3	856	11	field "username" should be before field "websites"
+alphabetize	858	3	858	12	field "actor_key" should be before field "viewerSavedState"
+alphabetize	86	5	86	9	input value "find" should be before input value "orderby"
+alphabetize	869	3	869	8	field "actor" should be before field "seenState"
+alphabetize	871	3	871	13	field "actorCount" should be before field "actors"
+alphabetize	88	5	88	7	input value "if" should be before input value "isViewerFriend"
+alphabetize	897	5	897	9	input value "find" should be before input value "orderby"
+alphabetize	899	5	899	7	input value "if" should be before input value "isViewerFriend"
+alphabetize	9	12	9	27	directive "customDirective" should be before schema definition
+alphabetize	90	5	90	11	input value "traits" should be before input value "unless"
+alphabetize	901	5	901	11	input value "traits" should be before input value "unless"
+alphabetize	904	3	904	5	field "id" should be before field "hometown"
+alphabetize	910	31	910	37	input value "preset" should be before input value "size"
+alphabetize	912	3	912	14	field "screennames" should be before field "segments"
+alphabetize	914	3	914	14	field "subscribers" should be before field "subscribeStatus"
+alphabetize	919	3	919	11	field "username" should be before field "websites"
+alphabetize	921	3	921	9	field "flight" should be before field "viewerSavedState"
+alphabetize	922	3	922	12	field "actor_key" should be before field "flight"
+alphabetize	928	3	928	12	field "styleList" should be before field "target"
+alphabetize	93	3	93	5	field "id" should be before field "hometown"
+alphabetize	952	3	952	9	field "ranges" should be before field "text"
+alphabetize	955	7	955	16	input "InputText" should be before type "Text"
+alphabetize	957	3	957	9	input value "ranges" should be before input value "text"
+alphabetize	980	8	980	20	scalar "JSDependency" should be before type "UnfriendResponsePayload"
+alphabetize	982	11	982	21	interface "HasJsField" should be before scalar "JSDependency"
+alphabetize	983	23	983	25	input value "id" should be before input value "module"
+alphabetize	988	3	988	7	field "data" should be before field "plaintext"
+alphabetize	99	31	99	37	input value "preset" should be before input value "size"
+alphabetize	990	23	990	25	input value "id" should be before input value "module"
+alphabetize	990	3	990	5	field "js" should be before field "user"
+alphabetize	994	6	994	23	type "PlainUserNameData" should be before type "PlainUserNameRenderer"
+alphabetize	999	6	999	30	type "MarkdownUserNameRenderer" should be before type "PlainUserNameData"
+naming-convention	1087	3	1087	17	Field "alternate_name" should be in camelCase format
+naming-convention	1099	3	1099	18	Field "profile_picture" should be in camelCase format
+naming-convention	11	12	11	31	Directive "fixme_fat_interface" should be in camelCase format
+naming-convention	1121	3	1121	19	Field "nearest_neighbor" should be in camelCase format
+naming-convention	1123	3	1123	12	Field "actor_key" should be in camelCase format
+naming-convention	115	25	115	35	Argument "field_name" should be in camelCase format
+naming-convention	1156	3	1156	15	Field "account_user" should be in camelCase format
+naming-convention	1164	3	1164	22	Field "marketplace_explore" should be in camelCase format
+naming-convention	1165	5	1165	31	Input value "marketplace_browse_context" should be in camelCase format
+naming-convention	1166	5	1166	23	Input value "with_price_between" should be in camelCase format
+naming-convention	1168	3	1168	23	Field "marketplace_settings" should be in camelCase format
+naming-convention	120	11	120	29	Interface "MaybeNodeInterface" should not have "Interface" suffix
+naming-convention	1217	3	1217	16	Enum value "chronological" should be in UPPER_CASE format
+naming-convention	1218	3	1218	18	Enum value "ranked_threaded" should be in UPPER_CASE format
+naming-convention	1219	3	1219	18	Enum value "recent_activity" should be in UPPER_CASE format
+naming-convention	1220	3	1220	11	Enum value "toplevel" should be in UPPER_CASE format
+naming-convention	1237	3	1237	7	Enum value "mark" should be in UPPER_CASE format
+naming-convention	1238	3	1238	7	Enum value "zuck" should be in UPPER_CASE format
+naming-convention	1242	3	1242	11	Field "cache_id" should be in camelCase format
+naming-convention	1248	3	1248	14	Field "id_non_null" should be in camelCase format
+naming-convention	1249	3	1249	10	Field "id_null" should be in camelCase format
+naming-convention	20	3	20	16	Input value "initial_count" should be in camelCase format
+naming-convention	22	3	22	23	Input value "use_customized_batch" should be in camelCase format
+naming-convention	25	22	25	32	Input value "field_name" should be in camelCase format
+naming-convention	265	6	265	32	Type "setLocationResponsePayload" should be in PascalCase format
+naming-convention	27	12	27	26	Directive "client_polling" should be in camelCase format
+naming-convention	30	3	30	21	Field "checkinSearchQuery" should not have "Query" suffix
+naming-convention	40	3	40	19	Field "node_id_required" should be in camelCase format
+naming-convention	48	3	48	12	Field "_mutation" should be in camelCase format
+naming-convention	48	3	48	12	Leading underscores are not allowed
+naming-convention	49	3	49	14	Field "fetch__User" should be in camelCase format
+naming-convention	50	18	50	26	Input value "input_id" should be in camelCase format
+naming-convention	50	3	50	17	Field "fetch__Chicken" should be in camelCase format
+naming-convention	51	23	51	37	Input value "input_fetch_id" should be in camelCase format
+naming-convention	51	3	51	22	Field "fetch__NonNodeStory" should be in camelCase format
+naming-convention	524	3	524	12	Field "actor_key" should be in camelCase format
+naming-convention	543	3	543	13	Field "test_enums" should be in camelCase format
+naming-convention	667	3	667	12	Field "actor_key" should be in camelCase format
+naming-convention	731	3	731	12	Field "actor_key" should be in camelCase format
+naming-convention	779	50	779	60	Argument "field_name" should be in camelCase format
+naming-convention	784	3	784	11	Field "fetch_id" should be in camelCase format
+naming-convention	794	3	794	12	Field "actor_key" should be in camelCase format
+naming-convention	858	3	858	12	Field "actor_key" should be in camelCase format
+naming-convention	922	3	922	12	Field "actor_key" should be in camelCase format
+naming-convention	926	3	926	11	Field "cache_id" should be in camelCase format
+naming-convention	934	3	934	14	Field "postal_code" should be in camelCase format
+no-hashtag-description	356	3			Unexpected GraphQL descriptions as hashtag `#` for input value "first" in field "segments". Prefer using `"""` for multiline, or `"` for a single line description.
+no-hashtag-description	798	3			Unexpected GraphQL descriptions as hashtag `#` for field "photo" in type "PhotoStory". Prefer using `"""` for multiline, or `"` for a single line description.
+no-hashtag-description	801	3			Unexpected GraphQL descriptions as hashtag `#` for field "canViewerDelete" in type "PhotoStory". Prefer using `"""` for multiline, or `"` for a single line description.
+no-hashtag-description	805	3			Unexpected GraphQL descriptions as hashtag `#` for field "actor" in type "PhotoStory". Prefer using `"""` for multiline, or `"` for a single line description.
+no-hashtag-description	864	3			Unexpected GraphQL descriptions as hashtag `#` for field "canViewerDelete" in type "Story". Prefer using `"""` for multiline, or `"` for a single line description.
+no-hashtag-description	868	3			Unexpected GraphQL descriptions as hashtag `#` for field "actor" in type "Story". Prefer using `"""` for multiline, or `"` for a single line description.
+no-root-type	167	6	167	14	Root type `Mutation` is forbidden.
+no-root-type	191	6	191	18	Root type `Subscription` is forbidden.
+no-typename-prefix	1109	3	1109	11	Field "username" starts with the name of the parent type "User"
+no-typename-prefix	316	3	316	14	Field "commentBody" starts with the name of the parent type "Comment"
+no-typename-prefix	317	3	317	11	Field "comments" starts with the name of the parent type "Comment"
+no-typename-prefix	362	3	362	15	Field "commentsFrom" starts with the name of the parent type "Comment"
+no-typename-prefix	475	3	475	11	Field "feedback" starts with the name of the parent type "Feedback"
+no-typename-prefix	667	3	667	12	Field "actor_key" starts with the name of the parent type "Actor"
+no-typename-prefix	758	3	758	14	Field "phoneNumber" starts with the name of the parent type "Phone"
+no-typename-prefix	951	3	951	7	Field "text" starts with the name of the parent type "Text"
+no-unreachable-types	1247	6	1247	18	Object type `IDFieldTests` is unreachable.
+no-unreachable-types	1252	8	1252	19	Scalar type `IDFieldIsID` is unreachable.
+no-unreachable-types	1253	6	1253	24	Object type `IDFieldIsIDNonNull` is unreachable.
+no-unreachable-types	1256	6	1256	21	Object type `IDFieldIsIDNull` is unreachable.
+no-unreachable-types	944	6	944	21	Object type `SubscribersEdge` is unreachable.
+relay-arguments	103	3	103	14	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	104	3	104	19	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	1083	3	1083	9	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	1103	3	1103	14	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	1104	3	1104	19	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	1154	3	1154	10	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	1159	3	1159	11	Field `newsFeed` must contain an argument `before`, that return String or Scalar.
+relay-arguments	1159	3	1159	11	Field `newsFeed` must contain an argument `last`, that return Int.
+relay-arguments	1160	3	1160	22	Field `notificationStories` must contain an argument `before`, that return String or Scalar.
+relay-arguments	1160	3	1160	22	Field `notificationStories` must contain an argument `last`, that return Int.
+relay-arguments	1161	3	1161	15	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	1164	3	1164	22	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	343	3	343	9	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	360	3	360	14	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	361	3	361	19	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	492	3	492	9	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	500	3	500	14	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	501	3	501	19	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	619	3	619	9	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	627	3	627	14	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	628	3	628	19	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	663	3	663	14	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	712	3	712	9	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	722	3	722	14	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	723	3	723	19	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	843	3	843	9	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	851	3	851	14	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	852	3	852	19	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	906	3	906	9	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	914	3	914	14	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	915	3	915	19	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	95	3	95	9	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-connection-types	1181	6	1181	34	Connection type must contain a field `edges` that return a list type.
+relay-connection-types	1181	6	1181	34	Connection type must contain a field `pageInfo` that return a non-null `PageInfo` Object type.
+relay-connection-types	405	13	405	21	`pageInfo` field must return a non-null `PageInfo` Object type.
+relay-connection-types	417	13	417	21	`pageInfo` field must return a non-null `PageInfo` Object type.
+relay-connection-types	428	13	428	21	`pageInfo` field must return a non-null `PageInfo` Object type.
+relay-connection-types	530	13	530	21	`pageInfo` field must return a non-null `PageInfo` Object type.
+relay-connection-types	549	13	549	21	`pageInfo` field must return a non-null `PageInfo` Object type.
+relay-connection-types	571	13	571	21	`pageInfo` field must return a non-null `PageInfo` Object type.
+relay-connection-types	744	13	744	21	`pageInfo` field must return a non-null `PageInfo` Object type.
+relay-connection-types	941	13	941	21	`pageInfo` field must return a non-null `PageInfo` Object type.
+relay-connection-types	967	13	967	21	`pageInfo` field must return a non-null `PageInfo` Object type.
+relay-edge-types	101	16	101	27	A list type should only wrap an edge type.
+relay-edge-types	1042	11	1042	17	A list type should only wrap an edge type.
+relay-edge-types	1045	14	1045	20	A list type should only wrap an edge type.
+relay-edge-types	1061	19	1061	26	A list type should only wrap an edge type.
+relay-edge-types	107	13	107	20	A list type should only wrap an edge type.
+relay-edge-types	1095	40	1095	57	A list type should only wrap an edge type.
+relay-edge-types	1096	41	1096	47	A list type should only wrap an edge type.
+relay-edge-types	1097	55	1097	63	A list type should only wrap an edge type.
+relay-edge-types	1101	16	1101	27	A list type should only wrap an edge type.
+relay-edge-types	1106	11	1106	29	A list type should only wrap an edge type.
+relay-edge-types	1108	13	1108	20	A list type should only wrap an edge type.
+relay-edge-types	1120	14	1120	20	A list type should only wrap an edge type.
+relay-edge-types	1122	12	1122	19	A list type should only wrap an edge type.
+relay-edge-types	1157	17	1157	30	A list type should only wrap an edge type.
+relay-edge-types	1173	15	1173	22	A list type should only wrap an edge type.
+relay-edge-types	1186	12	1186	18	A list type should only wrap an edge type.
+relay-edge-types	158	10	158	20	A list type should only wrap an edge type.
+relay-edge-types	278	22	278	25	A list type should only wrap an edge type.
+relay-edge-types	306	11	306	17	A list type should only wrap an edge type.
+relay-edge-types	309	14	309	20	A list type should only wrap an edge type.
+relay-edge-types	325	19	325	26	A list type should only wrap an edge type.
+relay-edge-types	358	16	358	27	A list type should only wrap an edge type.
+relay-edge-types	365	13	365	20	A list type should only wrap an edge type.
+relay-edge-types	382	13	382	21	A list type should only wrap an edge type.
+relay-edge-types	383	13	383	22	A list type should only wrap an edge type.
+relay-edge-types	394	22	394	25	A list type should only wrap an edge type.
+relay-edge-types	41	22	41	27	A list type should only wrap an edge type.
+relay-edge-types	431	6	431	27	Edge type must contain a field `cursor` that return either a String, Scalar, or a non-null wrapper wrapper around one of those types.
+relay-edge-types	431	6	431	27	Edge type's field `node` must implement `Node` interface.
+relay-edge-types	449	11	449	17	A list type should only wrap an edge type.
+relay-edge-types	452	14	452	20	A list type should only wrap an edge type.
+relay-edge-types	46	33	46	39	A list type should only wrap an edge type.
+relay-edge-types	474	19	474	26	A list type should only wrap an edge type.
+relay-edge-types	498	16	498	27	A list type should only wrap an edge type.
+relay-edge-types	507	13	507	20	A list type should only wrap an edge type.
+relay-edge-types	509	13	509	19	A list type should only wrap an edge type.
+relay-edge-types	583	11	583	17	A list type should only wrap an edge type.
+relay-edge-types	586	14	586	20	A list type should only wrap an edge type.
+relay-edge-types	59	11	59	17	A list type should only wrap an edge type.
+relay-edge-types	601	19	601	26	A list type should only wrap an edge type.
+relay-edge-types	62	14	62	20	A list type should only wrap an edge type.
+relay-edge-types	625	16	625	27	A list type should only wrap an edge type.
+relay-edge-types	631	13	631	20	A list type should only wrap an edge type.
+relay-edge-types	638	14	638	20	A list type should only wrap an edge type.
+relay-edge-types	640	19	640	26	A list type should only wrap an edge type.
+relay-edge-types	661	16	661	27	A list type should only wrap an edge type.
+relay-edge-types	665	13	665	20	A list type should only wrap an edge type.
+relay-edge-types	676	11	676	17	A list type should only wrap an edge type.
+relay-edge-types	679	14	679	20	A list type should only wrap an edge type.
+relay-edge-types	694	19	694	26	A list type should only wrap an edge type.
+relay-edge-types	720	16	720	27	A list type should only wrap an edge type.
+relay-edge-types	726	13	726	20	A list type should only wrap an edge type.
+relay-edge-types	747	6	747	32	Edge type's field `node` must implement `Node` interface.
+relay-edge-types	77	19	77	26	A list type should only wrap an edge type.
+relay-edge-types	807	11	807	17	A list type should only wrap an edge type.
+relay-edge-types	810	14	810	20	A list type should only wrap an edge type.
+relay-edge-types	825	19	825	26	A list type should only wrap an edge type.
+relay-edge-types	849	16	849	27	A list type should only wrap an edge type.
+relay-edge-types	855	13	855	20	A list type should only wrap an edge type.
+relay-edge-types	862	16	862	32	A list type should only wrap an edge type.
+relay-edge-types	870	11	870	17	A list type should only wrap an edge type.
+relay-edge-types	873	14	873	20	A list type should only wrap an edge type.
+relay-edge-types	888	19	888	26	A list type should only wrap an edge type.
+relay-edge-types	912	16	912	27	A list type should only wrap an edge type.
+relay-edge-types	918	13	918	20	A list type should only wrap an edge type.
+relay-edge-types	928	14	928	21	A list type should only wrap an edge type.
+relay-edge-types	952	11	952	18	A list type should only wrap an edge type.
+relay-page-info	735	3	735	18	Field `hasPreviousPage` must return non-null Boolean.
+relay-page-info	736	3	736	14	Field `hasNextPage` must return non-null Boolean.
+require-description	1007	6	1007	26	Description is required for type "MarkdownUserNameData"
+require-description	1012	6	1012	24	Description is required for type "CustomNameRenderer"
+require-description	1017	6	1017	23	Description is required for type "PlainUserRenderer"
+require-description	1022	7	1022	23	Description is required for union "UserNameRenderer"
+require-description	1027	11	1027	29	Description is required for interface "UserNameRenderable"
+require-description	1031	7	1031	28	Description is required for input "ProfilePictureOptions"
+require-description	1035	6	1035	10	Description is required for type "User"
+require-description	11	12	11	31	Description is required for directive "fixme_fat_interface"
+require-description	1127	6	1127	25	Description is required for enum "NameRendererContext"
+require-description	113	7	113	17	Description is required for union "UserOrPage"
+require-description	1132	7	1132	23	Description is required for input "StorySearchInput"
+require-description	1139	7	1139	30	Description is required for input "StoryCommentSearchInput"
+require-description	1145	6	1145	22	Description is required for type "ItemFilterResult"
+require-description	1149	7	1149	22	Description is required for input "ItemFilterInput"
+require-description	115	6	115	13	Description is required for type "Chicken"
+require-description	1153	6	1153	12	Description is required for type "Viewer"
+require-description	1171	6	1171	25	Description is required for type "MarketPlaceSettings"
+require-description	1176	6	1176	29	Description is required for type "MarketPlaceSellLocation"
+require-description	1181	6	1181	34	Description is required for type "MarketplaceExploreConnection"
+require-description	1185	6	1185	58	Description is required for type "ViewerNotificationsUpdateAllSeenStateResponsePayload"
+require-description	1189	6	1189	17	Description is required for enum "Environment"
+require-description	1194	6	1194	30	Description is required for enum "MarketplaceBrowseContext"
+require-description	1199	6	1199	15	Description is required for enum "PhotoSize"
+require-description	120	11	120	29	Description is required for interface "MaybeNodeInterface"
+require-description	1204	6	1204	23	Description is required for enum "PersonalityTraits"
+require-description	1211	6	1211	15	Description is required for enum "StoryType"
+require-description	1216	6	1216	30	Description is required for enum "TopLevelCommentsOrdering"
+require-description	1223	6	1223	18	Description is required for enum "CropPosition"
+require-description	1231	6	1231	19	Description is required for enum "FileExtension"
+require-description	1236	6	1236	15	Description is required for enum "TestEnums"
+require-description	124	8	124	12	Description is required for scalar "JSON"
+require-description	1241	6	1241	14	Description is required for type "Settings"
+require-description	1247	6	1247	18	Description is required for type "IDFieldTests"
+require-description	125	8	125	17	Description is required for scalar "NonNodeID"
+require-description	1252	8	1252	19	Description is required for scalar "IDFieldIsID"
+require-description	1253	6	1253	24	Description is required for type "IDFieldIsIDNonNull"
+require-description	1256	6	1256	21	Description is required for type "IDFieldIsIDNull"
+require-description	1260	8	1260	28	Description is required for scalar "ReactFlightComponent"
+require-description	1261	8	1261	24	Description is required for scalar "ReactFlightProps"
+require-description	127	7	127	16	Description is required for union "MaybeNode"
+require-description	129	11	129	40	Description is required for interface "AllConcreteTypesImplementNode"
+require-description	13	12	13	17	Description is required for directive "defer"
+require-description	133	6	133	14	Description is required for type "FakeNode"
+require-description	137	6	137	13	Description is required for type "NonNode"
+require-description	142	6	142	17	Description is required for type "NonNodeNoID"
+require-description	146	7	146	16	Description is required for union "NeverNode"
+require-description	148	6	148	10	Description is required for type "Task"
+require-description	152	7	152	15	Description is required for input "WayPoint"
+require-description	157	6	157	11	Description is required for type "Route"
+require-description	161	6	161	15	Description is required for type "RouteStep"
+require-description	167	6	167	14	Description is required for type "Mutation"
+require-description	18	12	18	18	Description is required for directive "stream"
+require-description	191	6	191	18	Description is required for type "Subscription"
+require-description	199	7	199	26	Description is required for input "ActorSubscribeInput"
+require-description	203	7	203	27	Description is required for input "ActorNameChangeInput"
+require-description	207	7	207	39	Description is required for input "ApplicationRequestDeleteAllInput"
+require-description	211	7	211	25	Description is required for input "CommentCreateInput"
+require-description	216	7	216	26	Description is required for input "CommentsCreateInput"
+require-description	221	7	221	30	Description is required for input "CommentfeedbackFeedback"
+require-description	225	7	225	29	Description is required for input "FeedbackcommentComment"
+require-description	229	7	229	37	Description is required for input "CommentCreateSubscriptionInput"
+require-description	234	7	234	25	Description is required for input "CommentDeleteInput"
+require-description	238	7	238	26	Description is required for input "CommentsDeleteInput"
+require-description	242	7	242	24	Description is required for input "FeedbackLikeInput"
+require-description	246	7	246	30	Description is required for input "FeedbackLikeInputStrict"
+require-description	25	12	25	21	Description is required for directive "fetchable"
+require-description	252	7	252	25	Description is required for input "NodeSaveStateInput"
+require-description	256	7	256	30	Description is required for input "UpdateAllSeenStateInput"
+require-description	260	7	260	20	Description is required for input "LocationInput"
+require-description	265	6	265	32	Description is required for type "setLocationResponsePayload"
+require-description	269	6	269	35	Description is required for type "ActorSubscribeResponsePayload"
+require-description	27	12	27	26	Description is required for directive "client_polling"
+require-description	273	6	273	28	Description is required for type "ActorNameChangePayload"
+require-description	277	6	277	48	Description is required for type "ApplicationRequestDeleteAllResponsePayload"
+require-description	281	6	281	25	Description is required for type "CheckinSearchResult"
+require-description	285	7	285	25	Description is required for input "CheckinSearchInput"
+require-description	29	6	29	11	Description is required for type "Query"
+require-description	290	7	290	23	Description is required for input "StoryUpdateInput"
+require-description	294	6	294	22	Description is required for type "PlainCommentBody"
+require-description	298	6	298	25	Description is required for type "MarkdownCommentBody"
+require-description	302	7	302	18	Description is required for union "CommentBody"
+require-description	304	6	304	13	Description is required for type "Comment"
+require-description	370	6	370	42	Description is required for type "ConfigCreateSubscriptResponsePayload"
+require-description	374	6	374	34	Description is required for type "CommentCreateResponsePayload"
+require-description	381	6	381	35	Description is required for type "CommentsCreateResponsePayload"
+require-description	388	6	388	34	Description is required for type "CommentDeleteResponsePayload"
+require-description	393	6	393	35	Description is required for type "CommentsDeleteResponsePayload"
+require-description	398	6	398	32	Description is required for type "StoryUpdateResponsePayload"
+require-description	402	6	402	24	Description is required for type "CommentsConnection"
+require-description	408	6	408	18	Description is required for type "CommentsEdge"
+require-description	414	6	414	29	Description is required for type "CommentBodiesConnection"
+require-description	420	6	420	23	Description is required for type "CommentBodiesEdge"
+require-description	426	6	426	23	Description is required for type "ConfigsConnection"
+require-description	431	6	431	27	Description is required for type "ConfigsConnectionEdge"
+require-description	435	6	435	12	Description is required for type "Config"
+require-description	440	6	440	10	Description is required for type "Date"
+require-description	446	6	446	14	Description is required for type "Feedback"
+require-description	513	6	513	33	Description is required for type "FeedbackLikeResponsePayload"
+require-description	517	11	517	19	Description is required for interface "FeedUnit"
+require-description	527	6	527	23	Description is required for type "FriendsConnection"
+require-description	533	6	533	17	Description is required for type "FriendsEdge"
+require-description	539	6	539	11	Description is required for type "Image"
+require-description	546	6	546	31	Description is required for type "LikersOfContentConnection"
+require-description	552	6	552	16	Description is required for type "LikersEdge"
+require-description	557	11	557	16	Description is required for interface "Named"
+require-description	561	11	561	17	Description is required for interface "Entity"
+require-description	565	6	565	17	Description is required for type "SimpleNamed"
+require-description	569	6	569	24	Description is required for type "NewsFeedConnection"
+require-description	57	6	57	13	Description is required for type "Bicycle"
+require-description	574	6	574	18	Description is required for type "NewsFeedEdge"
+require-description	581	11	581	15	Description is required for interface "Node"
+require-description	636	11	636	16	Description is required for interface "Actor"
+require-description	670	6	670	35	Description is required for type "NodeSavedStateResponsePayload"
+require-description	674	6	674	10	Description is required for type "Page"
+require-description	734	6	734	14	Description is required for type "PageInfo"
+require-description	741	6	741	28	Description is required for type "PendingPostsConnection"
+require-description	747	6	747	32	Description is required for type "PendingPostsConnectionEdge"
+require-description	752	6	752	17	Description is required for type "PendingPost"
+require-description	756	6	756	11	Description is required for type "Phone"
+require-description	761	6	761	17	Description is required for type "PhoneNumber"
+require-description	766	6	766	16	Description is required for type "Screenname"
+require-description	771	6	771	14	Description is required for type "Segments"
+require-description	775	6	775	18	Description is required for type "SegmentsEdge"
+require-description	779	6	779	18	Description is required for type "NonNodeStory"
+require-description	797	6	797	16	Description is required for type "PhotoStory"
+require-description	861	6	861	11	Description is required for type "Story"
+require-description	9	12	9	27	Description is required for directive "customDirective"
+require-description	925	6	925	21	Description is required for type "StoryAttachment"
+require-description	931	6	931	19	Description is required for type "StreetAddress"
+require-description	938	6	938	27	Description is required for type "SubscribersConnection"
+require-description	944	6	944	21	Description is required for type "SubscribersEdge"
+require-description	950	6	950	10	Description is required for type "Text"
+require-description	955	7	955	16	Description is required for input "InputText"
+require-description	960	6	960	18	Description is required for type "TimezoneInfo"
+require-description	964	6	964	32	Description is required for type "TopLevelCommentsConnection"
+require-description	971	7	971	20	Description is required for input "UnfriendInput"
+require-description	975	6	975	29	Description is required for type "UnfriendResponsePayload"
+require-description	980	8	980	20	Description is required for scalar "JSDependency"
+require-description	982	11	982	21	Description is required for interface "HasJsField"
+require-description	986	6	986	27	Description is required for type "PlainUserNameRenderer"
+require-description	994	6	994	23	Description is required for type "PlainUserNameData"
+require-description	999	6	999	30	Description is required for type "MarkdownUserNameRenderer"
+require-field-of-type-query-in-mutation-result	168	47	168	76	Mutation result type "ActorSubscribeResponsePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	169	49	169	71	Mutation result type "ActorNameChangePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	172	6	172	48	Mutation result type "ApplicationRequestDeleteAllResponsePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	173	45	173	73	Mutation result type "CommentCreateResponsePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	174	47	174	76	Mutation result type "CommentsCreateResponsePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	175	45	175	73	Mutation result type "CommentDeleteResponsePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	176	47	176	76	Mutation result type "CommentsDeleteResponsePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	177	43	177	70	Mutation result type "FeedbackLikeResponsePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	180	6	180	33	Mutation result type "FeedbackLikeResponsePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	181	52	181	79	Mutation result type "FeedbackLikeResponsePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	182	46	182	75	Mutation result type "NodeSavedStateResponsePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	183	35	183	58	Mutation result type "UnfriendResponsePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	186	6	186	58	Mutation result type "ViewerNotificationsUpdateAllSeenStateResponsePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	187	38	187	64	Mutation result type "setLocationResponsePayload" must contain field of type "Query"
+require-field-of-type-query-in-mutation-result	188	41	188	67	Mutation result type "StoryUpdateResponsePayload" must contain field of type "Query"
+strict-id-in-types	1007	6	1007	26	type "MarkdownUserNameData" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1012	6	1012	24	type "CustomNameRenderer" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1017	6	1017	23	type "PlainUserRenderer" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1145	6	1145	22	type "ItemFilterResult" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1153	6	1153	12	type "Viewer" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1171	6	1171	25	type "MarketPlaceSettings" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1176	6	1176	29	type "MarketPlaceSellLocation" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1181	6	1181	34	type "MarketplaceExploreConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1185	6	1185	58	type "ViewerNotificationsUpdateAllSeenStateResponsePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1241	6	1241	14	type "Settings" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1247	6	1247	18	type "IDFieldTests" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1256	6	1256	21	type "IDFieldIsIDNull" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	137	6	137	13	type "NonNode" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	142	6	142	17	type "NonNodeNoID" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	148	6	148	10	type "Task" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	157	6	157	11	type "Route" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	161	6	161	15	type "RouteStep" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	265	6	265	32	type "setLocationResponsePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	269	6	269	35	type "ActorSubscribeResponsePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	273	6	273	28	type "ActorNameChangePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	277	6	277	48	type "ApplicationRequestDeleteAllResponsePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	281	6	281	25	type "CheckinSearchResult" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	294	6	294	22	type "PlainCommentBody" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	298	6	298	25	type "MarkdownCommentBody" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	370	6	370	42	type "ConfigCreateSubscriptResponsePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	374	6	374	34	type "CommentCreateResponsePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	381	6	381	35	type "CommentsCreateResponsePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	388	6	388	34	type "CommentDeleteResponsePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	393	6	393	35	type "CommentsDeleteResponsePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	398	6	398	32	type "StoryUpdateResponsePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	402	6	402	24	type "CommentsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	408	6	408	18	type "CommentsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	414	6	414	29	type "CommentBodiesConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	420	6	420	23	type "CommentBodiesEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	426	6	426	23	type "ConfigsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	431	6	431	27	type "ConfigsConnectionEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	435	6	435	12	type "Config" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	440	6	440	10	type "Date" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	513	6	513	33	type "FeedbackLikeResponsePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	527	6	527	23	type "FriendsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	533	6	533	17	type "FriendsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	539	6	539	11	type "Image" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	546	6	546	31	type "LikersOfContentConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	552	6	552	16	type "LikersEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	565	6	565	17	type "SimpleNamed" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	569	6	569	24	type "NewsFeedConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	574	6	574	18	type "NewsFeedEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	670	6	670	35	type "NodeSavedStateResponsePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	734	6	734	14	type "PageInfo" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	741	6	741	28	type "PendingPostsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	747	6	747	32	type "PendingPostsConnectionEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	752	6	752	17	type "PendingPost" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	756	6	756	11	type "Phone" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	761	6	761	17	type "PhoneNumber" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	766	6	766	16	type "Screenname" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	771	6	771	14	type "Segments" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	775	6	775	18	type "SegmentsEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	925	6	925	21	type "StoryAttachment" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	931	6	931	19	type "StreetAddress" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	938	6	938	27	type "SubscribersConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	944	6	944	21	type "SubscribersEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	950	6	950	10	type "Text" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	960	6	960	18	type "TimezoneInfo" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	964	6	964	32	type "TopLevelCommentsConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	975	6	975	29	type "UnfriendResponsePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	986	6	986	27	type "PlainUserNameRenderer" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	994	6	994	23	type "PlainUserNameData" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	999	6	999	30	type "MarkdownUserNameRenderer" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.

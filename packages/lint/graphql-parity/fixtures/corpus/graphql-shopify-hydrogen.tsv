@@ -1,0 +1,1595 @@
+rule	line	column	endLine	endColumn	message
+alphabetize	10004	5	10004	7	input value "id" should be before input value "customerAccessToken"
+alphabetize	10030	5	10030	14	input value "addressId" should be before input value "customerAccessToken"
+alphabetize	10064	5	10064	13	input value "password" should be before input value "resetUrl"
+alphabetize	10077	5	10077	13	input value "customer" should be before input value "customerAccessToken"
+alphabetize	10090	5	10090	19	input value "paymentRequest" should be before input value "sourceIdentifier"
+alphabetize	1010	5	1010	8	input value "key" should be before input value "namespace"
+alphabetize	10104	5	10104	19	input value "paymentRequest" should be before input value "token"
+alphabetize	10109	5	10109	19	input value "idempotencyKey" should be before input value "paymentRequest"
+alphabetize	10153	3	10153	13	field "canceledAt" should be before field "cancelReason"
+alphabetize	10212	5	10212	10	input value "after" should be before input value "first"
+alphabetize	10222	5	10222	11	input value "before" should be before input value "last"
+alphabetize	10253	3	10253	5	field "id" should be before field "fulfillmentStatus"
+alphabetize	10267	5	10267	10	input value "after" should be before input value "first"
+alphabetize	10277	5	10277	11	input value "before" should be before input value "last"
+alphabetize	10297	5	10297	8	input value "key" should be before input value "namespace"
+alphabetize	10444	3	10444	8	enum value "OTHER" should be before enum value "STAFF"
+alphabetize	10495	3	10495	13	enum value "AUTHORIZED" should be before enum value "PENDING"
+alphabetize	10515	3	10515	7	enum value "PAID" should be before enum value "VOIDED"
+alphabetize	10533	3	10533	22	enum value "PARTIALLY_FULFILLED" should be before enum value "UNFULFILLED"
+alphabetize	10538	3	10538	12	enum value "FULFILLED" should be before enum value "PARTIALLY_FULFILLED"
+alphabetize	10548	3	10548	22	enum value "PENDING_FULFILLMENT" should be before enum value "RESTOCKED"
+alphabetize	10553	3	10553	7	enum value "OPEN" should be before enum value "PENDING_FULFILLMENT"
+alphabetize	10558	3	10558	14	enum value "IN_PROGRESS" should be before enum value "OPEN"
+alphabetize	1056	3	1056	28	input value "copyFromCustomerAddressId" should be before input value "deliveryAddress"
+alphabetize	10664	3	10664	5	enum value "ID" should be before enum value "TOTAL_PRICE"
+alphabetize	10690	3	10690	9	field "handle" should be before field "createdAt"
+alphabetize	10695	3	10695	5	field "id" should be before field "handle"
+alphabetize	10709	5	10709	8	input value "key" should be before input value "namespace"
+alphabetize	10821	3	10821	5	enum value "ID" should be before enum value "UPDATED_AT"
+alphabetize	10938	3	10938	7	enum value "PAGE" should be before enum value "PRODUCT"
+alphabetize	10943	3	10943	10	enum value "ARTICLE" should be before enum value "PAGE"
+alphabetize	10963	3	10963	10	enum value "PICK_UP" should be before enum value "SHIPPING"
+alphabetize	10981	3	10981	6	input value "max" should be before input value "min"
+alphabetize	11011	5	11011	25	input value "ignoreUnknownOptions" should be before input value "selectedOptions"
+alphabetize	11016	5	11016	25	input value "caseInsensitiveMatch" should be before input value "ignoreUnknownOptions"
+alphabetize	11041	5	11041	10	input value "after" should be before input value "first"
+alphabetize	11051	5	11051	11	input value "before" should be before input value "last"
+alphabetize	11072	3	11072	14	field "description" should be before field "createdAt"
+alphabetize	11097	3	11097	5	field "id" should be before field "handle"
+alphabetize	11111	5	11111	10	input value "after" should be before input value "first"
+alphabetize	11121	5	11121	11	input value "before" should be before input value "last"
+alphabetize	11151	5	11151	10	input value "after" should be before input value "first"
+alphabetize	11161	5	11161	11	input value "before" should be before input value "last"
+alphabetize	11186	5	11186	8	input value "key" should be before input value "namespace"
+alphabetize	11242	5	11242	25	input value "ignoreUnknownOptions" should be before input value "selectedOptions"
+alphabetize	11247	5	11247	25	input value "caseInsensitiveMatch" should be before input value "ignoreUnknownOptions"
+alphabetize	11262	5	11262	10	input value "after" should be before input value "first"
+alphabetize	11272	5	11272	11	input value "before" should be before input value "last"
+alphabetize	11303	3	11303	27	field "variantBySelectedOptions" should be before field "updatedAt"
+alphabetize	11314	5	11314	25	input value "ignoreUnknownOptions" should be before input value "selectedOptions"
+alphabetize	11319	5	11319	25	input value "caseInsensitiveMatch" should be before input value "ignoreUnknownOptions"
+alphabetize	11334	5	11334	10	input value "after" should be before input value "first"
+alphabetize	11344	5	11344	11	input value "before" should be before input value "last"
+alphabetize	11378	3	11378	8	enum value "PRICE" should be before enum value "TITLE"
+alphabetize	11383	3	11383	15	enum value "BEST_SELLING" should be before enum value "PRICE"
+alphabetize	11403	3	11403	21	enum value "COLLECTION_DEFAULT" should be before enum value "MANUAL"
+alphabetize	11460	3	11460	11	input value "category" should be before input value "variantOption"
+alphabetize	11470	3	11470	14	input value "productType" should be before input value "taxonomyMetafield"
+alphabetize	11480	3	11480	8	input value "price" should be before input value "productVendor"
+alphabetize	11495	3	11495	6	input value "tag" should be before input value "variantMetafield"
+alphabetize	11515	3	11515	5	enum value "ID" should be before enum value "POSITION"
+alphabetize	11533	3	11533	5	enum value "ID" should be before enum value "POSITION"
+alphabetize	11570	3	11570	5	field "id" should be before field "firstSelectableVariant"
+alphabetize	11619	3	11619	16	enum value "COMPLEMENTARY" should be before enum value "RELATED"
+alphabetize	11632	3	11632	15	enum value "PRODUCT_TYPE" should be before enum value "TITLE"
+alphabetize	11642	3	11642	13	enum value "UPDATED_AT" should be before enum value "VENDOR"
+alphabetize	11647	3	11647	13	enum value "CREATED_AT" should be before enum value "UPDATED_AT"
+alphabetize	11652	3	11652	15	enum value "BEST_SELLING" should be before enum value "CREATED_AT"
+alphabetize	11662	3	11662	5	enum value "ID" should be before enum value "PRICE"
+alphabetize	11700	5	11700	10	input value "after" should be before input value "first"
+alphabetize	11710	5	11710	11	input value "before" should be before input value "last"
+alphabetize	11728	5	11728	10	input value "after" should be before input value "first"
+alphabetize	11738	5	11738	11	input value "before" should be before input value "last"
+alphabetize	11744	3	11744	5	field "id" should be before field "groupedBy"
+alphabetize	11763	5	11763	8	input value "key" should be before input value "namespace"
+alphabetize	11810	5	11810	10	input value "after" should be before input value "first"
+alphabetize	11820	5	11820	11	input value "before" should be before input value "last"
+alphabetize	11853	5	11853	10	input value "after" should be before input value "first"
+alphabetize	11863	5	11863	11	input value "before" should be before input value "last"
+alphabetize	11893	5	11893	10	input value "first" should be before input value "near"
+alphabetize	11898	5	11898	10	input value "after" should be before input value "first"
+alphabetize	11908	5	11908	11	input value "before" should be before input value "last"
+alphabetize	12034	3	12034	6	enum value "SKU" should be before enum value "TITLE"
+alphabetize	12039	3	12039	11	enum value "POSITION" should be before enum value "SKU"
+alphabetize	12044	3	12044	5	enum value "ID" should be before enum value "POSITION"
+alphabetize	1213	3	1213	20	input value "companyLocationId" should be before input value "phone"
+alphabetize	12142	5	12142	10	input value "after" should be before input value "first"
+alphabetize	12152	5	12152	11	input value "before" should be before input value "last"
+alphabetize	12165	5	12165	10	input value "query" should be before input value "sortKey"
+alphabetize	12178	5	12178	7	input value "id" should be before input value "handle"
+alphabetize	12199	5	12199	10	input value "after" should be before input value "first"
+alphabetize	12209	5	12209	11	input value "before" should be before input value "last"
+alphabetize	12222	5	12222	10	input value "query" should be before input value "sortKey"
+alphabetize	12272	5	12272	10	input value "after" should be before input value "first"
+alphabetize	12282	5	12282	11	input value "before" should be before input value "last"
+alphabetize	12295	5	12295	10	input value "query" should be before input value "sortKey"
+alphabetize	12319	5	12319	10	input value "after" should be before input value "first"
+alphabetize	12329	5	12329	11	input value "before" should be before input value "last"
+alphabetize	12344	5	12344	9	input value "near" should be before input value "sortKey"
+alphabetize	12378	5	12378	12	input value "sortKey" should be before input value "type"
+alphabetize	12383	5	12383	10	input value "first" should be before input value "sortKey"
+alphabetize	12388	5	12388	10	input value "after" should be before input value "first"
+alphabetize	12398	5	12398	11	input value "before" should be before input value "last"
+alphabetize	12434	5	12434	7	input value "id" should be before input value "handle"
+alphabetize	12455	5	12455	10	input value "after" should be before input value "first"
+alphabetize	12465	5	12465	11	input value "before" should be before input value "last"
+alphabetize	12478	5	12478	10	input value "query" should be before input value "sortKey"
+alphabetize	12552	5	12552	18	input value "productHandle" should be before input value "productId"
+alphabetize	12557	5	12557	11	input value "intent" should be before input value "productHandle"
+alphabetize	12577	3	12577	11	field "products" should be before field "productTypes"
+alphabetize	12586	5	12586	10	input value "after" should be before input value "first"
+alphabetize	12596	5	12596	11	input value "before" should be before input value "last"
+alphabetize	12609	5	12609	10	input value "query" should be before input value "sortKey"
+alphabetize	12625	5	12625	10	input value "after" should be before input value "first"
+alphabetize	12635	5	12635	11	input value "before" should be before input value "last"
+alphabetize	12650	5	12650	10	input value "query" should be before input value "sortKey"
+alphabetize	12655	5	12655	11	input value "prefix" should be before input value "query"
+alphabetize	12698	5	12698	10	input value "after" should be before input value "first"
+alphabetize	12708	5	12708	11	input value "before" should be before input value "last"
+alphabetize	12716	5	12716	10	input value "query" should be before input value "reverse"
+alphabetize	12734	6	12734	31	type "ScriptDiscountApplication" should be before type "SEO"
+alphabetize	12865	3	12865	7	enum value "PAGE" should be before enum value "PRODUCT"
+alphabetize	12870	3	12870	10	enum value "ARTICLE" should be before enum value "PAGE"
+alphabetize	12885	3	12885	7	enum value "HIDE" should be before enum value "SHOW"
+alphabetize	12896	6	12896	21	enum "SearchableField" should be before enum "SearchUnavailableProductsType"
+alphabetize	12996	3	12996	5	field "id" should be before field "description"
+alphabetize	13010	5	13010	8	input value "key" should be before input value "namespace"
+alphabetize	13260	5	13260	10	input value "after" should be before input value "first"
+alphabetize	13270	5	13270	11	input value "before" should be before input value "last"
+alphabetize	13460	3	13460	5	field "id" should be before field "description"
+alphabetize	13479	5	13479	8	input value "key" should be before input value "namespace"
+alphabetize	13597	3	13597	10	enum value "MONTHLY" should be before enum value "WEEKLY"
+alphabetize	13617	3	13617	5	field "id" should be before field "frequency"
+alphabetize	13692	3	13692	5	field "id" should be before field "fullPrice"
+alphabetize	1372	3	1372	5	field "id" should be before field "action"
+alphabetize	13893	3	13893	9	input value "detail" should be before input value "label"
+alphabetize	13898	3	13898	9	input value "amount" should be before input value "detail"
+alphabetize	13908	3	13908	18	input value "maxDeliveryDate" should be before input value "minDeliveryDate"
+alphabetize	13913	3	13913	27	input value "deliveryExpectationLabel" should be before input value "maxDeliveryDate"
+alphabetize	13928	3	13928	9	enum value "PICKUP" should be before enum value "SHIPPING"
+alphabetize	13958	3	13958	9	input value "amount" should be before input value "label"
+alphabetize	1396	3	1396	5	field "id" should be before field "errors"
+alphabetize	13988	3	13988	6	input value "alt" should be before input value "url"
+alphabetize	14024	3	14024	11	input value "subtotal" should be before input value "total"
+alphabetize	14031	3	14031	12	input value "discounts" should be before input value "subtotal"
+alphabetize	14048	3	14048	18	input value "deliveryMethods" should be before input value "totalTax"
+alphabetize	14059	3	14059	9	input value "locale" should be before input value "selectedDeliveryMethodType"
+alphabetize	14069	3	14069	16	input value "paymentMethod" should be before input value "presentmentCurrency"
+alphabetize	14154	3	14154	19	input value "requiresShipping" should be before input value "sku"
+alphabetize	14159	3	14159	8	input value "image" should be before input value "requiresShipping"
+alphabetize	14169	3	14169	17	input value "finalLinePrice" should be before input value "originalLinePrice"
+alphabetize	14186	3	14186	17	input value "finalItemPrice" should be before input value "originalItemPrice"
+alphabetize	1426	3	1426	5	field "id" should be before field "completedAt"
+alphabetize	14314	3	14314	9	input value "amount" should be before input value "label"
+alphabetize	14366	3	14366	13	input value "finalTotal" should be before input value "originalTotal"
+alphabetize	14399	3	14399	5	field "id" should be before field "handle"
+alphabetize	14427	3	14427	5	field "id" should be before field "handle"
+alphabetize	14553	3	14553	13	enum value "COLLECTION" should be before enum value "PRODUCT"
+alphabetize	14561	3	14561	13	enum value "METAOBJECT" should be before enum value "PAGE"
+alphabetize	14566	3	14566	7	enum value "BLOG" should be before enum value "METAOBJECT"
+alphabetize	14571	3	14571	10	enum value "ARTICLE" should be before enum value "BLOG"
+alphabetize	14690	3	14690	34	enum value "BUYER_IDENTITY_EMAIL_IS_INVALID" should be before enum value "NO_DELIVERY_GROUP_SELECTED"
+alphabetize	14724	3	14724	28	enum value "DELIVERY_ADDRESS_REQUIRED" should be before enum value "DELIVERY_ZONE_REQUIRED_FOR_COUNTRY"
+alphabetize	14726	3	14726	33	enum value "MERCHANDISE_LINE_LIMIT_REACHED" should be before enum value "MERCHANDISE_NOT_APPLICABLE"
+alphabetize	14768	3	14768	27	enum value "PAYMENTS_METHOD_REQUIRED" should be before enum value "PAYMENTS_METHOD_UNAVAILABLE"
+alphabetize	14770	3	14770	32	enum value "PAYMENTS_PHONE_NUMBER_INVALID" should be before enum value "PAYMENTS_UNACCEPTABLE_PAYMENT_AMOUNT"
+alphabetize	14776	3	14776	42	enum value "PAYMENTS_BILLING_ADDRESS_ZONE_NOT_FOUND" should be before enum value "PAYMENTS_WALLET_CONTENT_MISSING"
+alphabetize	14784	3	14784	26	enum value "TAXES_LINE_ID_NOT_FOUND" should be before enum value "TAXES_MUST_BE_DEFINED"
+alphabetize	14785	3	14785	36	enum value "TAXES_DELIVERY_GROUP_ID_NOT_FOUND" should be before enum value "TAXES_LINE_ID_NOT_FOUND"
+alphabetize	14864	3	14864	5	field "id" should be before field "ancestors"
+alphabetize	14882	3	14882	6	input value "key" should be before input value "namespace"
+alphabetize	14919	6	14919	26	type "UnitPriceMeasurement" should be before scalar "URL"
+alphabetize	14963	3	14963	9	enum value "LENGTH" should be before enum value "WEIGHT"
+alphabetize	14968	3	14968	7	enum value "AREA" should be before enum value "LENGTH"
+alphabetize	14993	3	14993	5	enum value "CL" should be before enum value "ML"
+alphabetize	15008	3	15008	7	enum value "FLOZ" should be before enum value "M3"
+alphabetize	15023	3	15023	6	enum value "GAL" should be before enum value "QT"
+alphabetize	15033	3	15033	4	enum value "G" should be before enum value "MG"
+alphabetize	15053	3	15053	5	enum value "MM" should be before enum value "OZ"
+alphabetize	15058	3	15058	5	enum value "CM" should be before enum value "MM"
+alphabetize	15068	3	15068	5	enum value "IN" should be before enum value "M"
+alphabetize	15073	3	15073	5	enum value "FT" should be before enum value "IN"
+alphabetize	15083	3	15083	5	enum value "M2" should be before enum value "YD"
+alphabetize	15088	3	15088	6	enum value "FT2" should be before enum value "M2"
+alphabetize	15222	3	15222	31	enum value "IDEMPOTENCY_KEY_ALREADY_USED" should be before enum value "PAYMENT_REQUEST_NOT_FOUND"
+alphabetize	15250	3	15250	5	field "id" should be before field "alt"
+alphabetize	15315	3	15315	12	input value "analytics" should be before input value "preferences"
+alphabetize	15338	3	15338	8	enum value "GRAMS" should be before enum value "KILOGRAMS"
+alphabetize	15348	3	15348	9	enum value "OUNCES" should be before enum value "POUNDS"
+alphabetize	163	3	163	5	field "id" should be before field "balanceV2"
+alphabetize	1640	5	1640	16	input value "withCompany" should be before input value "withName"
+alphabetize	1728	6	1728	37	type "CartDeliveryAddressesAddPayload" should be before input "CartDeliveryAddressInput"
+alphabetize	1838	3	1838	14	input value "countryCode" should be before input value "longitude"
+alphabetize	1855	5	1855	10	input value "after" should be before input value "first"
+alphabetize	1865	5	1865	11	input value "before" should be before input value "last"
+alphabetize	1896	3	1896	5	field "id" should be before field "groupType"
+alphabetize	1943	3	1943	20	enum value "ONE_TIME_PURCHASE" should be before enum value "SUBSCRIPTION"
+alphabetize	2029	3	2029	14	input value "coordinates" should be before input value "pickupHandle"
+alphabetize	2047	3	2047	13	input value "cardSource" should be before input value "sessionId"
+alphabetize	205	5	205	10	input value "after" should be before input value "first"
+alphabetize	2052	3	2052	28	input value "acceptedSubscriptionTerms" should be before input value "cardSource"
+alphabetize	215	5	215	11	input value "before" should be before input value "last"
+alphabetize	2150	3	2150	27	enum value "INVALID_MERCHANDISE_LINE" should be before enum value "LESS_THAN"
+alphabetize	2160	3	2160	42	enum value "MERCHANDISE_LINE_TRANSFORMERS_RUN_ERROR" should be before enum value "MERCHANDISE_NOT_APPLICABLE"
+alphabetize	2180	3	2180	25	enum value "INVALID_DELIVERY_GROUP" should be before enum value "NOTE_TOO_LONG"
+alphabetize	2195	3	2195	18	enum value "INVALID_PAYMENT" should be before enum value "PENDING_DELIVERY_GROUPS"
+alphabetize	2205	3	2205	32	enum value "PAYMENT_METHOD_NOT_APPLICABLE" should be before enum value "PAYMENT_METHOD_NOT_SUPPORTED"
+alphabetize	2210	3	2210	44	enum value "INVALID_PAYMENT_DEFERRED_PAYMENT_REQUIRED" should be before enum value "PAYMENT_METHOD_NOT_APPLICABLE"
+alphabetize	2225	3	2225	21	enum value "INVALID_METAFIELDS" should be before enum value "VALIDATION_CUSTOM"
+alphabetize	2235	3	2235	27	enum value "INVALID_COMPANY_LOCATION" should be before enum value "MISSING_CUSTOMER_ACCESS_TOKEN"
+alphabetize	2250	3	2250	19	enum value "MAXIMUM_EXCEEDED" should be before enum value "MINIMUM_NOT_MET"
+alphabetize	2260	3	2260	44	enum value "ONLY_ONE_DELIVERY_ADDRESS_CAN_BE_SELECTED" should be before enum value "TOO_MANY_DELIVERY_ADDRESSES"
+alphabetize	2265	3	2265	30	enum value "INVALID_DELIVERY_ADDRESS_ID" should be before enum value "ONLY_ONE_DELIVERY_ADDRESS_CAN_BE_SELECTED"
+alphabetize	2270	3	2270	45	enum value "BUYER_CANNOT_PURCHASE_FOR_COMPANY_LOCATION" should be before enum value "INVALID_DELIVERY_ADDRESS_ID"
+alphabetize	2275	3	2275	37	enum value "BUNDLES_AND_ADDONS_CANNOT_BE_MIXED" should be before enum value "BUYER_CANNOT_PURCHASE_FOR_COMPANY_LOCATION"
+alphabetize	2290	3	2290	31	enum value "PARENT_LINE_NESTING_TOO_DEEP" should be before enum value "PARENT_LINE_NOT_FOUND"
+alphabetize	2300	3	2300	30	enum value "GIFT_CARD_RECIPIENT_INVALID" should be before enum value "PARENT_LINE_OPERATION_BLOCKED"
+alphabetize	2305	3	2305	28	enum value "ADDRESS_FIELD_IS_REQUIRED" should be before enum value "GIFT_CARD_RECIPIENT_INVALID"
+alphabetize	2315	3	2315	32	enum value "ADDRESS_FIELD_CONTAINS_EMOJIS" should be before enum value "ADDRESS_FIELD_IS_TOO_LONG"
+alphabetize	2340	3	2340	31	enum value "INVALID_ZIP_CODE_FOR_COUNTRY" should be before enum value "INVALID_ZIP_CODE_FOR_PROVINCE"
+alphabetize	2350	3	2350	21	enum value "PROVINCE_NOT_FOUND" should be before enum value "ZIP_CODE_NOT_SUPPORTED"
+alphabetize	2360	3	2360	36	enum value "PAYMENTS_CREDIT_CARD_BASE_EXPIRED" should be before enum value "UNSPECIFIED_ADDRESS_ERROR"
+alphabetize	2415	3	2415	30	enum value "SELLING_PLAN_NOT_APPLICABLE" should be before enum value "VARIANT_REQUIRES_SELLING_PLAN"
+alphabetize	2425	3	2425	17	enum value "CART_TOO_LARGE" should be before enum value "SERVICE_UNAVAILABLE"
+alphabetize	2545	3	2545	16	input value "discountCodes" should be before input value "lines"
+alphabetize	2558	3	2558	16	input value "buyerIdentity" should be before input value "note"
+alphabetize	2587	3	2587	7	input value "type" should be before input value "value"
+alphabetize	261	3	261	5	field "id" should be before field "handle"
+alphabetize	2630	3	2630	5	field "id" should be before field "estimatedCost"
+alphabetize	2726	3	2726	16	input value "merchandiseId" should be before input value "quantity"
+alphabetize	2736	3	2736	9	input value "parent" should be before input value "sellingPlanId"
+alphabetize	2794	3	2794	11	input value "quantity" should be before input value "viewKey"
+alphabetize	2799	3	2799	16	input value "merchandiseId" should be before input value "quantity"
+alphabetize	280	5	280	8	input value "key" should be before input value "namespace"
+alphabetize	2806	3	2806	13	input value "attributes" should be before input value "merchandiseId"
+alphabetize	2817	6	2817	25	type "CartLinesAddPayload" should be before input "CartLineUpdateInput"
+alphabetize	2884	3	2884	6	input value "key" should be before input value "ownerId"
+alphabetize	2912	3	2912	6	input value "key" should be before input value "ownerId"
+alphabetize	2918	3	2918	7	input value "type" should be before input value "value"
+alphabetize	2982	3	2982	20	input value "freePaymentMethod" should be before input value "sourceIdentifier"
+alphabetize	2985	3	2985	22	input value "directPaymentMethod" should be before input value "freePaymentMethod"
+alphabetize	3090	3	3090	5	field "id" should be before field "address"
+alphabetize	3118	3	3118	13	input value "oneTimeUse" should be before input value "selected"
+alphabetize	3148	3	3148	13	input value "oneTimeUse" should be before input value "selected"
+alphabetize	3324	3	3324	29	enum value "DUPLICATE_DELIVERY_ADDRESS" should be before enum value "PAYMENTS_GIFT_CARDS_UNAVAILABLE"
+alphabetize	3329	3	3329	29	enum value "DISCOUNT_CODE_NOT_HONOURED" should be before enum value "DUPLICATE_DELIVERY_ADDRESS"
+alphabetize	3339	3	3339	30	enum value "DISCOUNT_CURRENTLY_INACTIVE" should be before enum value "DISCOUNT_NOT_FOUND"
+alphabetize	3349	3	3349	40	enum value "DISCOUNT_CUSTOMER_USAGE_LIMIT_REACHED" should be before enum value "DISCOUNT_USAGE_LIMIT_REACHED"
+alphabetize	3354	3	3354	33	enum value "DISCOUNT_CUSTOMER_NOT_ELIGIBLE" should be before enum value "DISCOUNT_CUSTOMER_USAGE_LIMIT_REACHED"
+alphabetize	3369	3	3369	33	enum value "DISCOUNT_PURCHASE_NOT_IN_RANGE" should be before enum value "DISCOUNT_QUANTITY_NOT_IN_RANGE"
+alphabetize	3374	3	3374	34	enum value "DISCOUNT_NO_ENTITLED_LINE_ITEMS" should be before enum value "DISCOUNT_PURCHASE_NOT_IN_RANGE"
+alphabetize	3384	3	3384	38	enum value "DISCOUNT_INCOMPATIBLE_PURCHASE_TYPE" should be before enum value "DISCOUNT_NO_ENTITLED_SHIPPING_LINES"
+alphabetize	3428	3	3428	5	field "id" should be before field "handle"
+alphabetize	3447	5	3447	8	input value "key" should be before input value "namespace"
+alphabetize	3479	5	3479	10	input value "after" should be before input value "first"
+alphabetize	3489	5	3489	11	input value "before" should be before input value "last"
+alphabetize	3506	5	3506	12	input value "filters" should be before input value "sortKey"
+alphabetize	3583	3	3583	5	enum value "ID" should be before enum value "UPDATED_AT"
+alphabetize	3619	3	3619	5	field "id" should be before field "contentHtml"
+alphabetize	3678	3	3678	13	field "externalId" should be before field "createdAt"
+alphabetize	3683	3	3683	5	field "id" should be before field "externalId"
+alphabetize	3697	5	3697	8	input value "key" should be before input value "namespace"
+alphabetize	3735	3	3735	5	field "id" should be before field "createdAt"
+alphabetize	3763	3	3763	13	field "externalId" should be before field "createdAt"
+alphabetize	3768	3	3768	5	field "id" should be before field "externalId"
+alphabetize	3787	5	3787	8	input value "key" should be before input value "namespace"
+alphabetize	3846	3	3846	27	enum value "PAYMENT_AMOUNT_TOO_SMALL" should be before enum value "PAYMENT_TRANSIENT_ERROR"
+alphabetize	3850	3	3850	27	enum value "PAYMENT_INVALID_CURRENCY" should be before enum value "PAYMENT_INVALID_PAYMENT_METHOD"
+alphabetize	3851	3	3851	30	enum value "PAYMENT_INVALID_CREDIT_CARD" should be before enum value "PAYMENT_INVALID_CURRENCY"
+alphabetize	3852	3	3852	34	enum value "PAYMENT_INVALID_BILLING_ADDRESS" should be before enum value "PAYMENT_INVALID_CREDIT_CARD"
+alphabetize	3853	3	3853	24	enum value "PAYMENT_CARD_DECLINED" should be before enum value "PAYMENT_INVALID_BILLING_ADDRESS"
+alphabetize	3854	3	3854	22	enum value "PAYMENT_CALL_ISSUER" should be before enum value "PAYMENT_CARD_DECLINED"
+alphabetize	3899	3	3899	5	field "id" should be before field "estimatedCost"
+alphabetize	3954	3	3954	11	enum value "AT_LEAST" should be before enum value "EXACT"
+alphabetize	397	3	397	13	enum value "BLOG_TITLE" should be before enum value "TITLE"
+alphabetize	4011	3	4011	5	enum value "AL" should be before enum value "AX"
+alphabetize	402	3	402	9	enum value "AUTHOR" should be before enum value "BLOG_TITLE"
+alphabetize	4021	3	4021	5	enum value "AD" should be before enum value "DZ"
+alphabetize	4031	3	4031	5	enum value "AI" should be before enum value "AO"
+alphabetize	4036	3	4036	5	enum value "AG" should be before enum value "AI"
+alphabetize	4046	3	4046	5	enum value "AM" should be before enum value "AR"
+alphabetize	4056	3	4056	5	enum value "AC" should be before enum value "AW"
+alphabetize	4066	3	4066	5	enum value "AT" should be before enum value "AU"
+alphabetize	4081	3	4081	5	enum value "BH" should be before enum value "BS"
+alphabetize	4086	3	4086	5	enum value "BD" should be before enum value "BH"
+alphabetize	4091	3	4091	5	enum value "BB" should be before enum value "BD"
+alphabetize	4101	3	4101	5	enum value "BE" should be before enum value "BY"
+alphabetize	4111	3	4111	5	enum value "BJ" should be before enum value "BZ"
+alphabetize	412	3	412	15	enum value "PUBLISHED_AT" should be before enum value "UPDATED_AT"
+alphabetize	4126	3	4126	5	enum value "BO" should be before enum value "BT"
+alphabetize	4131	3	4131	5	enum value "BA" should be before enum value "BO"
+alphabetize	4141	3	4141	5	enum value "BV" should be before enum value "BW"
+alphabetize	4146	3	4146	5	enum value "BR" should be before enum value "BV"
+alphabetize	4156	3	4156	5	enum value "BN" should be before enum value "IO"
+alphabetize	4161	3	4161	5	enum value "BG" should be before enum value "BN"
+alphabetize	4166	3	4166	5	enum value "BF" should be before enum value "BG"
+alphabetize	417	3	417	5	enum value "ID" should be before enum value "PUBLISHED_AT"
+alphabetize	4181	3	4181	5	enum value "CA" should be before enum value "KH"
+alphabetize	4191	3	4191	5	enum value "BQ" should be before enum value "CV"
+alphabetize	4201	3	4201	5	enum value "CF" should be before enum value "KY"
+alphabetize	4211	3	4211	5	enum value "CL" should be before enum value "TD"
+alphabetize	4226	3	4226	5	enum value "CC" should be before enum value "CX"
+alphabetize	4241	3	4241	5	enum value "CG" should be before enum value "KM"
+alphabetize	4246	3	4246	5	enum value "CD" should be before enum value "CG"
+alphabetize	4266	3	4266	5	enum value "CU" should be before enum value "HR"
+alphabetize	4286	3	4286	5	enum value "CI" should be before enum value "CZ"
+alphabetize	4296	3	4296	5	enum value "DJ" should be before enum value "DK"
+alphabetize	4326	3	4326	5	enum value "GQ" should be before enum value "SV"
+alphabetize	4331	3	4331	5	enum value "ER" should be before enum value "GQ"
+alphabetize	4336	3	4336	5	enum value "EE" should be before enum value "ER"
+alphabetize	4346	3	4346	5	enum value "ET" should be before enum value "SZ"
+alphabetize	4361	3	4361	5	enum value "FJ" should be before enum value "FO"
+alphabetize	4366	3	4366	5	enum value "FI" should be before enum value "FJ"
+alphabetize	4391	3	4391	5	enum value "GA" should be before enum value "TF"
+alphabetize	4401	3	4401	5	enum value "GE" should be before enum value "GM"
+alphabetize	4406	3	4406	5	enum value "DE" should be before enum value "GE"
+alphabetize	4426	3	4426	5	enum value "GL" should be before enum value "GR"
+alphabetize	4431	3	4431	5	enum value "GD" should be before enum value "GL"
+alphabetize	4446	3	4446	5	enum value "GG" should be before enum value "GT"
+alphabetize	4471	3	4471	5	enum value "HM" should be before enum value "HT"
+alphabetize	4481	3	4481	5	enum value "HN" should be before enum value "VA"
+alphabetize	4486	3	4486	5	enum value "HK" should be before enum value "HN"
+alphabetize	4501	3	4501	5	enum value "IN" should be before enum value "IS"
+alphabetize	4506	3	4506	5	enum value "ID" should be before enum value "IN"
+alphabetize	4516	3	4516	5	enum value "IQ" should be before enum value "IR"
+alphabetize	4521	3	4521	5	enum value "IE" should be before enum value "IQ"
+alphabetize	4531	3	4531	5	enum value "IL" should be before enum value "IM"
+alphabetize	4551	3	4551	5	enum value "JE" should be before enum value "JP"
+alphabetize	4566	3	4566	5	enum value "KE" should be before enum value "KZ"
+alphabetize	4586	3	4586	5	enum value "KW" should be before enum value "XK"
+alphabetize	4591	3	4591	5	enum value "KG" should be before enum value "KW"
+alphabetize	4606	3	4606	5	enum value "LB" should be before enum value "LV"
+alphabetize	4616	3	4616	5	enum value "LR" should be before enum value "LS"
+alphabetize	4626	3	4626	5	enum value "LI" should be before enum value "LY"
+alphabetize	4646	3	4646	5	enum value "MG" should be before enum value "MO"
+alphabetize	4661	3	4661	5	enum value "MV" should be before enum value "MY"
+alphabetize	4666	3	4666	5	enum value "ML" should be before enum value "MV"
+alphabetize	4676	3	4676	5	enum value "MQ" should be before enum value "MT"
+alphabetize	4696	3	4696	5	enum value "MX" should be before enum value "YT"
+alphabetize	4701	3	4701	5	enum value "MD" should be before enum value "MX"
+alphabetize	4706	3	4706	5	enum value "MC" should be before enum value "MD"
+alphabetize	4716	3	4716	5	enum value "ME" should be before enum value "MN"
+alphabetize	4726	3	4726	5	enum value "MA" should be before enum value "MS"
+alphabetize	4736	3	4736	5	enum value "MM" should be before enum value "MZ"
+alphabetize	4751	3	4751	5	enum value "NP" should be before enum value "NR"
+alphabetize	4756	3	4756	5	enum value "NL" should be before enum value "NP"
+alphabetize	4761	3	4761	5	enum value "AN" should be before enum value "NL"
+alphabetize	4776	3	4776	5	enum value "NI" should be before enum value "NZ"
+alphabetize	4781	3	4781	5	enum value "NE" should be before enum value "NI"
+alphabetize	4796	3	4796	5	enum value "NF" should be before enum value "NU"
+alphabetize	4801	3	4801	5	enum value "MK" should be before enum value "NF"
+alphabetize	4826	3	4826	5	enum value "PA" should be before enum value "PS"
+alphabetize	4841	3	4841	5	enum value "PE" should be before enum value "PY"
+alphabetize	4856	3	4856	5	enum value "PL" should be before enum value "PN"
+alphabetize	4871	3	4871	5	enum value "CM" should be before enum value "QA"
+alphabetize	4896	3	4896	5	enum value "BL" should be before enum value "RW"
+alphabetize	4906	3	4906	5	enum value "KN" should be before enum value "SH"
+alphabetize	4931	3	4931	5	enum value "SM" should be before enum value "WS"
+alphabetize	4941	3	4941	5	enum value "SA" should be before enum value "ST"
+alphabetize	4951	3	4951	5	enum value "RS" should be before enum value "SN"
+alphabetize	4966	3	4966	5	enum value "SG" should be before enum value "SL"
+alphabetize	4976	3	4976	5	enum value "SK" should be before enum value "SX"
+alphabetize	4981	3	4981	5	enum value "SI" should be before enum value "SK"
+alphabetize	4986	3	4986	5	enum value "SB" should be before enum value "SI"
+alphabetize	5001	3	5001	5	enum value "GS" should be before enum value "ZA"
+alphabetize	5016	3	5016	5	enum value "ES" should be before enum value "SS"
+alphabetize	5031	3	5031	5	enum value "SD" should be before enum value "VC"
+alphabetize	5041	3	5041	5	enum value "SJ" should be before enum value "SR"
+alphabetize	5046	3	5046	5	enum value "SE" should be before enum value "SJ"
+alphabetize	5051	3	5051	5	enum value "CH" should be before enum value "SE"
+alphabetize	5066	3	5066	5	enum value "TJ" should be before enum value "TW"
+alphabetize	5076	3	5076	5	enum value "TH" should be before enum value "TZ"
+alphabetize	5086	3	5086	5	enum value "TG" should be before enum value "TL"
+alphabetize	5106	3	5106	5	enum value "TA" should be before enum value "TT"
+alphabetize	5121	3	5121	5	enum value "TM" should be before enum value "TR"
+alphabetize	5126	3	5126	5	enum value "TC" should be before enum value "TM"
+alphabetize	5141	3	5141	5	enum value "UA" should be before enum value "UG"
+alphabetize	5146	3	5146	5	enum value "AE" should be before enum value "UA"
+alphabetize	5161	3	5161	5	enum value "UM" should be before enum value "US"
+alphabetize	5181	3	5181	5	enum value "VE" should be before enum value "VU"
+alphabetize	5191	3	5191	5	enum value "VG" should be before enum value "VN"
+alphabetize	5201	3	5201	5	enum value "EH" should be before enum value "WF"
+alphabetize	5241	3	5241	9	enum value "BOTTOM" should be before enum value "TOP"
+alphabetize	5284	3	5284	6	enum value "EUR" should be before enum value "USD"
+alphabetize	5294	3	5294	6	enum value "CAD" should be before enum value "GBP"
+alphabetize	5299	3	5299	6	enum value "AFN" should be before enum value "CAD"
+alphabetize	5314	3	5314	6	enum value "AOA" should be before enum value "DZD"
+alphabetize	5324	3	5324	6	enum value "AMD" should be before enum value "ARS"
+alphabetize	5334	3	5334	6	enum value "AUD" should be before enum value "AWG"
+alphabetize	5344	3	5344	6	enum value "AZN" should be before enum value "BBD"
+alphabetize	5359	3	5359	6	enum value "BHD" should be before enum value "BSD"
+alphabetize	5374	3	5374	6	enum value "BMD" should be before enum value "BZD"
+alphabetize	5384	3	5384	6	enum value "BAM" should be before enum value "BTN"
+alphabetize	5394	3	5394	6	enum value "BOB" should be before enum value "BRL"
+alphabetize	54	3	54	8	input value "buyer" should be before input value "preferredLocationId"
+alphabetize	5404	3	5404	6	enum value "BND" should be before enum value "BWP"
+alphabetize	5409	3	5409	6	enum value "BGN" should be before enum value "BND"
+alphabetize	541	3	541	5	field "id" should be before field "estimatedCost"
+alphabetize	5419	3	5419	6	enum value "KHR" should be before enum value "MMK"
+alphabetize	5424	3	5424	6	enum value "CVE" should be before enum value "KHR"
+alphabetize	5434	3	5434	6	enum value "KYD" should be before enum value "XCG"
+alphabetize	5444	3	5444	6	enum value "CLP" should be before enum value "XAF"
+alphabetize	5464	3	5464	6	enum value "CDF" should be before enum value "KMF"
+alphabetize	5479	3	5479	6	enum value "CZK" should be before enum value "HRK"
+alphabetize	5499	3	5499	6	enum value "EGP" should be before enum value "XCD"
+alphabetize	5524	3	5524	6	enum value "FJD" should be before enum value "XPF"
+alphabetize	5539	3	5539	6	enum value "GHS" should be before enum value "GMD"
+alphabetize	5554	3	5554	6	enum value "GEL" should be before enum value "GYD"
+alphabetize	5564	3	5564	6	enum value "HNL" should be before enum value "HTG"
+alphabetize	5569	3	5569	6	enum value "HKD" should be before enum value "HNL"
+alphabetize	5584	3	5584	6	enum value "INR" should be before enum value "ISK"
+alphabetize	5589	3	5589	6	enum value "IDR" should be before enum value "INR"
+alphabetize	5614	3	5614	6	enum value "JEP" should be before enum value "JPY"
+alphabetize	5629	3	5629	6	enum value "KES" should be before enum value "KZT"
+alphabetize	5644	3	5644	6	enum value "KGS" should be before enum value "KWD"
+alphabetize	5659	3	5659	6	enum value "LBP" should be before enum value "LVL"
+alphabetize	5669	3	5669	6	enum value "LRD" should be before enum value "LSL"
+alphabetize	5699	3	5699	6	enum value "MVR" should be before enum value "MWK"
+alphabetize	5704	3	5704	6	enum value "MRU" should be before enum value "MVR"
+alphabetize	5719	3	5719	6	enum value "MUR" should be before enum value "MYR"
+alphabetize	5724	3	5724	6	enum value "MDL" should be before enum value "MUR"
+alphabetize	5729	3	5729	6	enum value "MAD" should be before enum value "MDL"
+alphabetize	5754	3	5754	6	enum value "ANG" should be before enum value "NPR"
+alphabetize	5764	3	5764	6	enum value "NIO" should be before enum value "NZD"
+alphabetize	5769	3	5769	6	enum value "NGN" should be before enum value "NIO"
+alphabetize	5794	3	5794	6	enum value "PGK" should be before enum value "PKR"
+alphabetize	5804	3	5804	6	enum value "PEN" should be before enum value "PYG"
+alphabetize	5844	3	5844	6	enum value "SHP" should be before enum value "WST"
+alphabetize	5849	3	5849	6	enum value "SAR" should be before enum value "SHP"
+alphabetize	5854	3	5854	6	enum value "RSD" should be before enum value "SAR"
+alphabetize	5869	3	5869	6	enum value "SDG" should be before enum value "SGD"
+alphabetize	5889	3	5889	6	enum value "KRW" should be before enum value "ZAR"
+alphabetize	5899	3	5899	6	enum value "SBD" should be before enum value "SSP"
+alphabetize	5904	3	5904	6	enum value "LKR" should be before enum value "SBD"
+alphabetize	5919	3	5919	6	enum value "SEK" should be before enum value "SZL"
+alphabetize	5924	3	5924	6	enum value "CHF" should be before enum value "SEK"
+alphabetize	5934	3	5934	6	enum value "THB" should be before enum value "TWD"
+alphabetize	5944	3	5944	6	enum value "TTD" should be before enum value "TZS"
+alphabetize	5949	3	5949	6	enum value "TND" should be before enum value "TTD"
+alphabetize	5959	3	5959	6	enum value "TMT" should be before enum value "TRY"
+alphabetize	5969	3	5969	6	enum value "UAH" should be before enum value "UGX"
+alphabetize	5974	3	5974	6	enum value "AED" should be before enum value "UAH"
+alphabetize	5994	3	5994	6	enum value "VES" should be before enum value "VUV"
+alphabetize	6019	3	6019	6	enum value "BYN" should be before enum value "ZMW"
+alphabetize	6115	5	6115	10	input value "after" should be before input value "first"
+alphabetize	6125	5	6125	11	input value "before" should be before input value "last"
+alphabetize	6146	3	6146	17	field "defaultAddress" should be before field "createdAt"
+alphabetize	6166	3	6166	5	field "id" should be before field "firstName"
+alphabetize	6185	5	6185	8	input value "key" should be before input value "namespace"
+alphabetize	619	5	619	10	input value "after" should be before input value "first"
+alphabetize	6217	5	6217	10	input value "after" should be before input value "first"
+alphabetize	6227	5	6227	11	input value "before" should be before input value "last"
+alphabetize	6240	5	6240	10	input value "query" should be before input value "sortKey"
+alphabetize	629	5	629	11	input value "before" should be before input value "last"
+alphabetize	63	6	63	16	type "ApiVersion" should be before directive "inContext"
+alphabetize	642	5	642	10	input value "query" should be before input value "sortKey"
+alphabetize	6493	3	6493	8	input value "email" should be before input value "lastName"
+alphabetize	6501	3	6501	11	input value "password" should be before input value "phone"
+alphabetize	6506	3	6506	19	input value "acceptsMarketing" should be before input value "password"
+alphabetize	656	3	656	5	field "id" should be before field "handle"
+alphabetize	6584	3	6584	20	enum value "CUSTOMER_DISABLED" should be before enum value "UNIDENTIFIED_CUSTOMER"
+alphabetize	6594	3	6594	21	enum value "CONTAINS_HTML_TAGS" should be before enum value "PASSWORD_STARTS_OR_ENDS_WITH_WHITESPACE"
+alphabetize	6609	3	6609	18	enum value "ALREADY_ENABLED" should be before enum value "TOKEN_INVALID"
+alphabetize	6619	3	6619	13	enum value "BAD_DOMAIN" should be before enum value "NOT_FOUND"
+alphabetize	6679	3	6679	11	input value "password" should be before input value "resetToken"
+alphabetize	670	5	670	8	input value "key" should be before input value "namespace"
+alphabetize	6722	3	6722	8	input value "email" should be before input value "lastName"
+alphabetize	6730	3	6730	11	input value "password" should be before input value "phone"
+alphabetize	6735	3	6735	19	input value "acceptsMarketing" should be before input value "password"
+alphabetize	6805	3	6805	36	input value "deliveryAddressValidationStrategy" should be before input value "oneTimeUse"
+alphabetize	6808	3	6808	20	input value "customerAddressId" should be before input value "deliveryAddressValidationStrategy"
+alphabetize	6834	3	6834	10	enum value "PICK_UP" should be before enum value "SHIPPING"
+alphabetize	6844	3	6844	8	enum value "LOCAL" should be before enum value "RETAIL"
+alphabetize	6854	3	6854	7	enum value "NONE" should be before enum value "PICKUP_POINT"
+alphabetize	6869	3	6869	14	enum value "ANDROID_PAY" should be before enum value "APPLE_PAY"
+alphabetize	7081	3	7081	14	field "embeddedUrl" should be before field "embedUrl"
+alphabetize	7091	3	7091	5	field "id" should be before field "host"
+alphabetize	7173	3	7173	10	enum value "BOOLEAN" should be before enum value "PRICE_RANGE"
+alphabetize	7186	3	7186	5	field "id" should be before field "count"
+alphabetize	7221	5	7221	10	input value "after" should be before input value "first"
+alphabetize	7231	5	7231	11	input value "before" should be before input value "last"
+alphabetize	7322	3	7322	5	field "id" should be before field "alt"
+alphabetize	7364	11	7364	24	interface "HasMetafields" should be before scalar "HTML"
+alphabetize	7377	5	7377	8	input value "key" should be before input value "namespace"
+alphabetize	7403	3	7403	6	input value "key" should be before input value "namespace"
+alphabetize	7412	6	7412	11	type "Image" should be before scalar "ISO8601DateTime"
+alphabetize	7426	3	7426	5	field "id" should be before field "height"
+alphabetize	7449	5	7449	14	input value "maxHeight" should be before input value "maxWidth"
+alphabetize	7454	5	7454	9	input value "crop" should be before input value "maxHeight"
+alphabetize	7464	5	7464	25	input value "preferredContentType" should be before input value "scale"
+alphabetize	749	3	749	5	enum value "ID" should be before enum value "TITLE"
+alphabetize	7511	3	7511	6	enum value "JPG" should be before enum value "PNG"
+alphabetize	7541	3	7541	12	input value "maxHeight" should be before input value "maxWidth"
+alphabetize	7547	3	7547	23	input value "preferredContentType" should be before input value "scale"
+alphabetize	824	3	824	20	input value "companyLocationId" should be before input value "customerAccessToken"
+alphabetize	8277	3	8277	5	enum value "ZH" should be before enum value "ZU"
+alphabetize	8282	3	8282	5	enum value "PT" should be before enum value "ZH"
+alphabetize	8287	3	8287	5	enum value "CU" should be before enum value "PT"
+alphabetize	8297	3	8297	5	enum value "LA" should be before enum value "VO"
+alphabetize	8307	3	8307	5	enum value "MO" should be before enum value "SH"
+alphabetize	8349	3	8349	5	field "id" should be before field "address"
+alphabetize	8363	5	8363	8	input value "key" should be before input value "namespace"
+alphabetize	839	3	839	13	enum value "MASTERCARD" should be before enum value "VISA"
+alphabetize	844	3	844	11	enum value "DISCOVER" should be before enum value "MASTERCARD"
+alphabetize	849	3	849	19	enum value "AMERICAN_EXPRESS" should be before enum value "DISCOVER"
+alphabetize	8493	3	8493	7	enum value "CITY" should be before enum value "NAME"
+alphabetize	8549	5	8549	16	input value "withCompany" should be before input value "withName"
+alphabetize	8560	3	8560	5	field "id" should be before field "formattedArea"
+alphabetize	8714	3	8714	5	field "id" should be before field "handle"
+alphabetize	8728	5	8728	8	input value "key" should be before input value "namespace"
+alphabetize	8754	3	8754	5	field "id" should be before field "alt"
+alphabetize	8840	3	8840	8	enum value "VIMEO" should be before enum value "YOUTUBE"
+alphabetize	8853	3	8853	5	field "id" should be before field "alt"
+alphabetize	8893	3	8893	5	field "id" should be before field "asJson"
+alphabetize	8911	3	8911	8	enum value "IMAGE" should be before enum value "MODEL_VIEWER"
+alphabetize	8924	3	8924	5	field "id" should be before field "handle"
+alphabetize	9	12	9	28	directive "accessRestricted" should be before schema definition
+alphabetize	9000	3	9000	13	enum value "COLLECTION" should be before enum value "FRONTPAGE"
+alphabetize	9015	3	9015	10	enum value "CATALOG" should be before enum value "PRODUCT"
+alphabetize	9025	3	9025	7	enum value "BLOG" should be before enum value "PAGE"
+alphabetize	9030	3	9030	10	enum value "ARTICLE" should be before enum value "BLOG"
+alphabetize	9045	3	9045	7	enum value "HTTP" should be before enum value "SHOP_POLICY"
+alphabetize	9055	3	9055	24	enum value "CUSTOMER_ACCOUNT_PAGE" should be before enum value "METAOBJECT"
+alphabetize	907	3	907	11	field "delivery" should be before field "createdAt"
+alphabetize	9071	3	9071	14	field "description" should be before field "createdAt"
+alphabetize	9076	3	9076	5	field "id" should be before field "description"
+alphabetize	9115	5	9115	10	input value "after" should be before input value "first"
+alphabetize	9125	5	9125	11	input value "before" should be before input value "last"
+alphabetize	9139	3	9139	8	field "value" should be before field "updatedAt"
+alphabetize	9159	3	9159	21	enum value "APP_NOT_AUTHORIZED" should be before enum value "METAFIELD_DOES_NOT_EXIST"
+alphabetize	919	5	919	10	input value "after" should be before input value "first"
+alphabetize	9192	3	9192	6	input value "key" should be before input value "namespace"
+alphabetize	929	5	929	11	input value "before" should be before input value "last"
+alphabetize	9319	3	9319	11	enum value "TOO_LONG" should be before enum value "TOO_SHORT"
+alphabetize	9324	3	9324	16	enum value "INVALID_OWNER" should be before enum value "TOO_LONG"
+alphabetize	9334	3	9334	15	enum value "INVALID_TYPE" should be before enum value "INVALID_VALUE"
+alphabetize	9339	3	9339	21	enum value "APP_NOT_AUTHORIZED" should be before enum value "INVALID_TYPE"
+alphabetize	9365	3	9365	5	field "id" should be before field "handle"
+alphabetize	9441	5	9441	10	input value "after" should be before input value "first"
+alphabetize	9451	5	9451	11	input value "before" should be before input value "last"
+alphabetize	9505	3	9505	5	field "id" should be before field "alt"
+alphabetize	9612	5	9612	19	input value "billingAddress" should be before input value "cartId"
+alphabetize	9623	5	9623	18	input value "buyerIdentity" should be before input value "cartId"
+alphabetize	9656	5	9656	14	input value "addresses" should be before input value "cartId"
+alphabetize	966	3	966	5	field "id" should be before field "estimatedCost"
+alphabetize	9671	5	9671	15	input value "addressIds" should be before input value "cartId"
+alphabetize	9686	5	9686	14	input value "addresses" should be before input value "cartId"
+alphabetize	9701	5	9701	14	input value "addresses" should be before input value "cartId"
+alphabetize	9746	5	9746	23	input value "appliedGiftCardIds" should be before input value "cartId"
+alphabetize	980	5	980	10	input value "after" should be before input value "first"
+alphabetize	990	5	990	11	input value "before" should be before input value "last"
+alphabetize	9907	5	9907	17	input value "attemptToken" should be before input value "cartId"
+alphabetize	9978	5	9978	12	input value "address" should be before input value "customerAccessToken"
+description-style	10012	3	10012	445	Unexpected inline description for field "customerCreate" in type "Mutation"
+description-style	10020	3	10020	377	Unexpected inline description for field "customerDefaultAddressUpdate" in type "Mutation"
+description-style	10033	3	10033	757	Unexpected inline description for field "customerRecover" in type "Mutation"
+description-style	10041	3	10041	847	Unexpected inline description for field "customerReset" in type "Mutation"
+description-style	10054	3	10054	639	Unexpected inline description for field "customerResetByUrl" in type "Mutation"
+description-style	10067	3	10067	685	Unexpected inline description for field "customerUpdate" in type "Mutation"
+description-style	10080	3	10080	866	Unexpected inline description for field "shopPayPaymentRequestSessionCreate" in type "Mutation"
+description-style	10094	3	10094	1213	Unexpected inline description for field "shopPayPaymentRequestSessionSubmit" in type "Mutation"
+description-style	10118	1	10118	413	Unexpected inline description for interface "Node"
+description-style	10312	3	10312	102	Unexpected inline description for field "name" in type "Order"
+description-style	10335	3	10335	216	Unexpected inline description for field "processedAt" in type "Order"
+description-style	10343	3	10343	94	Unexpected inline description for field "shippingDiscountAllocations" in type "Order"
+description-style	10447	1	10447	67	Unexpected inline description for type "OrderConnection"
+description-style	1046	1	1046	670	Unexpected inline description for input "CartAddressInput"
+description-style	10470	1	10470	81	Unexpected inline description for type "OrderEdge"
+description-style	10523	1	10523	412	Unexpected inline description for enum "OrderFulfillmentStatus"
+description-style	10616	1	10616	75	Unexpected inline description for type "OrderLineItemConnection"
+description-style	10634	1	10634	89	Unexpected inline description for type "OrderLineItemEdge"
+description-style	10666	3	10666	163	Unexpected inline description for enum value "RELEVANCE" in enum "OrderSortKeys"
+description-style	10670	1	10670	617	Unexpected inline description for type "Page"
+description-style	10750	1	10750	66	Unexpected inline description for type "PageConnection"
+description-style	10768	1	10768	80	Unexpected inline description for type "PageEdge"
+description-style	10781	1	10781	294	Unexpected inline description for type "PageInfo"
+description-style	1079	1	1079	370	Unexpected inline description for type "CartAutomaticDiscountAllocation"
+description-style	10823	3	10823	163	Unexpected inline description for enum value "RELEVANCE" in enum "PageSortKeys"
+description-style	10836	3	10836	116	Unexpected inline description for field "items" in type "PaginatedSitemapResources"
+description-style	10864	3	10864	168	Unexpected inline description for field "enabledPresentmentCurrencies" in type "PaymentSettings"
+description-style	10893	1	10893	573	Unexpected inline description for type "PredictiveSearchResult"
+description-style	10971	1	10971	539	Unexpected inline description for input "PriceRangeFilter"
+description-style	10984	1	10984	445	Unexpected inline description for type "PricingPercentageValue"
+description-style	10997	1	10997	1233	Unexpected inline description for type "Product"
+description-style	10999	3	10999	702	Unexpected inline description for field "adjacentVariants" in type "Product"
+description-style	11079	3	11079	151	Unexpected inline description for field "descriptionHtml" in type "Product"
+description-style	11082	3	11082	1549	Unexpected inline description for field "encodedVariantAvailability" in type "Product"
+description-style	11085	3	11085	1511	Unexpected inline description for field "encodedVariantExistence" in type "Product"
+description-style	11088	3	11088	106	Unexpected inline description for field "featuredImage" in type "Product"
+description-style	11091	3	11091	197	Unexpected inline description for field "handle" in type "Product"
+description-style	11201	3	11201	125	Unexpected inline description for field "onlineStoreUrl" in type "Product"
+description-style	11214	3	11214	189	Unexpected inline description for field "priceRange" in type "Product"
+description-style	11217	3	11217	112	Unexpected inline description for field "productType" in type "Product"
+description-style	11230	3	11230	270	Unexpected inline description for field "selectedOrFirstAvailableVariant" in type "Product"
+description-style	11280	3	11280	148	Unexpected inline description for field "seo" in type "Product"
+description-style	11283	3	11283	461	Unexpected inline description for field "tags" in type "Product"
+description-style	11286	3	11286	210	Unexpected inline description for field "title" in type "Product"
+description-style	11299	3	11299	267	Unexpected inline description for field "updatedAt" in type "Product"
+description-style	113	1	113	84	Unexpected inline description for input "ApplePayWalletHeaderInput"
+description-style	11302	3	11302	241	Unexpected inline description for field "variantBySelectedOptions" in type "Product"
+description-style	11368	1	11368	548	Unexpected inline description for enum "ProductCollectionSortKeys"
+description-style	11405	3	11405	163	Unexpected inline description for enum value "RELEVANCE" in enum "ProductCollectionSortKeys"
+description-style	11409	1	11409	69	Unexpected inline description for type "ProductConnection"
+description-style	11432	1	11432	83	Unexpected inline description for type "ProductEdge"
+description-style	11445	1	11445	356	Unexpected inline description for input "ProductFilter"
+description-style	11517	3	11517	163	Unexpected inline description for enum value "RELEVANCE" in enum "ProductImageSortKeys"
+description-style	11535	3	11535	163	Unexpected inline description for enum value "RELEVANCE" in enum "ProductMediaSortKeys"
+description-style	11539	1	11539	739	Unexpected inline description for type "ProductOption"
+description-style	11562	1	11562	864	Unexpected inline description for type "ProductOptionValue"
+description-style	11564	3	11564	220	Unexpected inline description for field "firstSelectableVariant" in type "ProductOptionValue"
+description-style	11583	1	11583	266	Unexpected inline description for type "ProductOptionValueSwatch"
+description-style	11596	1	11596	138	Unexpected inline description for type "ProductPriceRange"
+description-style	11609	1	11609	171	Unexpected inline description for enum "ProductRecommendationIntent"
+description-style	11622	1	11622	400	Unexpected inline description for enum "ProductSortKeys"
+description-style	1163	1	1163	839	Unexpected inline description for type "CartBuyerIdentity"
+description-style	11664	3	11664	163	Unexpected inline description for enum value "RELEVANCE" in enum "ProductSortKeys"
+description-style	11668	1	11668	1008	Unexpected inline description for type "ProductVariant"
+description-style	11690	3	11690	89	Unexpected inline description for field "components" in type "ProductVariant"
+description-style	11718	3	11718	80	Unexpected inline description for field "groupedBy" in type "ProductVariant"
+description-style	1175	3	1175	538	Unexpected inline description for field "deliveryAddressPreferences" in type "CartBuyerIdentity"
+description-style	11828	3	11828	178	Unexpected inline description for field "requiresComponents" in type "ProductVariant"
+description-style	1189	3	1189	234	Unexpected inline description for field "preferences" in type "CartBuyerIdentity"
+description-style	11947	1	11947	460	Unexpected inline description for type "ProductVariantComponent"
+description-style	11960	1	11960	85	Unexpected inline description for type "ProductVariantComponentConnection"
+description-style	11978	1	11978	99	Unexpected inline description for type "ProductVariantComponentEdge"
+description-style	1198	1	1198	657	Unexpected inline description for input "CartBuyerIdentityInput"
+description-style	11991	1	11991	76	Unexpected inline description for type "ProductVariantConnection"
+description-style	12009	1	12009	90	Unexpected inline description for type "ProductVariantEdge"
+description-style	12046	3	12046	163	Unexpected inline description for enum value "RELEVANCE" in enum "ProductVariantSortKeys"
+description-style	12070	1	12070	124	Unexpected inline description for type "QuantityPriceBreak"
+description-style	12072	3	12072	67	Unexpected inline description for field "minimumQuantity" in type "QuantityPriceBreak"
+description-style	12075	3	12075	63	Unexpected inline description for field "price" in type "QuantityPriceBreak"
+description-style	12079	1	12079	80	Unexpected inline description for type "QuantityPriceBreakConnection"
+description-style	12097	1	12097	94	Unexpected inline description for type "QuantityPriceBreakEdge"
+description-style	12110	1	12110	66	Unexpected inline description for type "QuantityRule"
+description-style	12112	3	12112	302	Unexpected inline description for field "increment" in type "QuantityRule"
+description-style	12115	3	12115	198	Unexpected inline description for field "maximum" in type "QuantityRule"
+description-style	12118	3	12118	150	Unexpected inline description for field "minimum" in type "QuantityRule"
+description-style	12122	1	12122	1171	Unexpected inline description for type "QueryRoot"
+description-style	12124	3	12124	533	Unexpected inline description for field "article" in type "QueryRoot"
+description-style	12132	3	12132	489	Unexpected inline description for field "articles" in type "QueryRoot"
+description-style	12164	5	12164	372	Unexpected inline description for input value "query" in field "articles"
+description-style	12168	3	12168	446	Unexpected inline description for field "blog" in type "QueryRoot"
+description-style	12181	3	12181	440	Unexpected inline description for field "blogByHandle" in type "QueryRoot"
+description-style	12189	3	12189	247	Unexpected inline description for field "blogs" in type "QueryRoot"
+description-style	12221	5	12221	345	Unexpected inline description for input value "query" in field "blogs"
+description-style	12225	3	12225	630	Unexpected inline description for field "cart" in type "QueryRoot"
+description-style	12233	3	12233	80	Unexpected inline description for field "cartCompletionAttempt" in type "QueryRoot"
+description-style	12241	3	12241	292	Unexpected inline description for field "collection" in type "QueryRoot"
+description-style	12254	3	12254	222	Unexpected inline description for field "collectionByHandle" in type "QueryRoot"
+description-style	12262	3	12262	302	Unexpected inline description for field "collections" in type "QueryRoot"
+description-style	12294	5	12294	338	Unexpected inline description for input value "query" in field "collections"
+description-style	12298	3	12298	690	Unexpected inline description for field "customer" in type "QueryRoot"
+description-style	12306	3	12306	661	Unexpected inline description for field "localization" in type "QueryRoot"
+description-style	12309	3	12309	720	Unexpected inline description for field "locations" in type "QueryRoot"
+description-style	12347	3	12347	792	Unexpected inline description for field "menu" in type "QueryRoot"
+description-style	12355	3	12355	447	Unexpected inline description for field "metaobject" in type "QueryRoot"
+description-style	12368	3	12368	524	Unexpected inline description for field "metaobjects" in type "QueryRoot"
+description-style	12406	3	12406	443	Unexpected inline description for field "node" in type "QueryRoot"
+description-style	1241	3	1241	234	Unexpected inline description for input value "preferences" in input "CartBuyerIdentityInput"
+description-style	12414	3	12414	563	Unexpected inline description for field "nodes" in type "QueryRoot"
+description-style	12424	3	12424	762	Unexpected inline description for field "page" in type "QueryRoot"
+description-style	12437	3	12437	104	Unexpected inline description for field "pageByHandle" in type "QueryRoot"
+description-style	12445	3	12445	262	Unexpected inline description for field "pages" in type "QueryRoot"
+description-style	12477	5	12477	345	Unexpected inline description for input value "query" in field "pages"
+description-style	12486	3	12486	1077	Unexpected inline description for field "predictiveSearch" in type "QueryRoot"
+description-style	12523	3	12523	476	Unexpected inline description for field "product" in type "QueryRoot"
+description-style	12536	3	12536	271	Unexpected inline description for field "productByHandle" in type "QueryRoot"
+description-style	12538	5	12538	199	Unexpected inline description for input value "handle" in field "productByHandle"
+description-style	12542	3	12542	760	Unexpected inline description for field "productRecommendations" in type "QueryRoot"
+description-style	12560	3	12560	235	Unexpected inline description for field "productTags" in type "QueryRoot"
+description-style	12568	3	12568	388	Unexpected inline description for field "productTypes" in type "QueryRoot"
+description-style	12576	3	12576	256	Unexpected inline description for field "products" in type "QueryRoot"
+description-style	12608	5	12608	1653	Unexpected inline description for input value "query" in field "products"
+description-style	12612	3	12612	183	Unexpected inline description for field "publicApiVersions" in type "QueryRoot"
+description-style	12615	3	12615	868	Unexpected inline description for field "search" in type "QueryRoot"
+description-style	1265	1	1265	74	Unexpected inline description for enum "CartCardSource"
+description-style	1267	3	1267	144	Unexpected inline description for enum value "SAVED_CREDIT_CARD" in enum "CartCardSource"
+description-style	12677	3	12677	773	Unexpected inline description for field "shop" in type "QueryRoot"
+description-style	12680	3	12680	892	Unexpected inline description for field "sitemap" in type "QueryRoot"
+description-style	12688	3	12688	205	Unexpected inline description for field "urlRedirects" in type "QueryRoot"
+description-style	12715	5	12715	328	Unexpected inline description for input value "query" in field "urlRedirects"
+description-style	12720	1	12720	132	Unexpected inline description for type "SEO"
+description-style	12733	1	12733	294	Unexpected inline description for type "ScriptDiscountApplication"
+description-style	12776	1	12776	756	Unexpected inline description for type "SearchQuerySuggestion"
+description-style	12794	1	12794	51	Unexpected inline description for union "SearchResultItem"
+description-style	12797	1	12797	78	Unexpected inline description for type "SearchResultItemConnection"
+description-style	12825	1	12825	92	Unexpected inline description for type "SearchResultItemEdge"
+description-style	1291	1	1291	166	Unexpected inline description for type "CartCodeDiscountAllocation"
+description-style	12943	1	12943	425	Unexpected inline description for type "SelectedOption"
+description-style	12971	1	12971	478	Unexpected inline description for type "SellingPlan"
+description-style	13046	1	13046	710	Unexpected inline description for type "SellingPlanAllocation"
+description-style	13069	1	13069	83	Unexpected inline description for type "SellingPlanAllocationConnection"
+description-style	13087	1	13087	97	Unexpected inline description for type "SellingPlanAllocationEdge"
+description-style	13175	1	13175	73	Unexpected inline description for type "SellingPlanConnection"
+description-style	13198	1	13198	87	Unexpected inline description for type "SellingPlanEdge"
+description-style	13231	1	13231	523	Unexpected inline description for type "SellingPlanGroup"
+description-style	13279	1	13279	78	Unexpected inline description for type "SellingPlanGroupConnection"
+description-style	13297	1	13297	92	Unexpected inline description for type "SellingPlanGroupEdge"
+description-style	13430	1	13430	1171	Unexpected inline description for type "Shop"
+description-style	14369	1	14369	86	Unexpected inline description for input "ShopPayWalletContentInput"
+description-style	1439	1	1439	707	Unexpected inline description for type "CartCost"
+description-style	14412	1	14412	265	Unexpected inline description for type "ShopPolicyWithDefault"
+description-style	14449	3	14449	293	Unexpected inline description for field "resources" in type "Sitemap"
+description-style	14518	1	14518	214	Unexpected inline description for type "SitemapResourceMetaobject"
+description-style	14560	3	14560	247	Unexpected inline description for enum value "METAOBJECT" in enum "SitemapType"
+description-style	14584	1	14584	1006	Unexpected inline description for type "StoreAvailability"
+description-style	14607	1	14607	80	Unexpected inline description for type "StoreAvailabilityConnection"
+description-style	14625	1	14625	93	Unexpected inline description for type "StoreAvailabilityEdge"
+description-style	14638	1	14638	68	Unexpected inline description for type "StringConnection"
+description-style	14656	1	14656	82	Unexpected inline description for type "StringEdge"
+description-style	14837	3	14837	217	Unexpected inline description for field "pollAfter" in type "SubmitThrottled"
+description-style	14841	1	14841	366	Unexpected inline description for type "Swatch"
+description-style	14854	1	14854	915	Unexpected inline description for type "TaxonomyCategory"
+description-style	14872	1	14872	109	Unexpected inline description for input "TaxonomyMetafieldFilter"
+description-style	14915	1	14915	299	Unexpected inline description for scalar "URL"
+description-style	14918	1	14918	617	Unexpected inline description for type "UnitPriceMeasurement"
+description-style	15116	1	15116	154	Unexpected inline description for scalar "UnsignedInt64"
+description-style	15139	1	15139	73	Unexpected inline description for type "UrlRedirectConnection"
+description-style	15157	1	15157	87	Unexpected inline description for type "UrlRedirectEdge"
+description-style	15240	1	15240	735	Unexpected inline description for type "Video"
+description-style	15328	1	15328	233	Unexpected inline description for enum "WeightUnit"
+description-style	1585	1	1585	41	Unexpected inline description for type "CartDelivery"
+description-style	1607	3	1607	93	Unexpected inline description for field "address2" in type "CartDeliveryAddress"
+description-style	1620	3	1620	78	Unexpected inline description for field "countryCode" in type "CartDeliveryAddress"
+description-style	1668	3	1668	110	Unexpected inline description for field "phone" in type "CartDeliveryAddress"
+description-style	1671	3	1671	64	Unexpected inline description for field "provinceCode" in type "CartDeliveryAddress"
+description-style	1684	3	1684	84	Unexpected inline description for input value "address1" in input "CartDeliveryAddressInput"
+description-style	1687	3	1687	93	Unexpected inline description for input value "address2" in input "CartDeliveryAddressInput"
+description-style	1690	3	1690	56	Unexpected inline description for input value "city" in input "CartDeliveryAddressInput"
+description-style	1693	3	1693	58	Unexpected inline description for input value "company" in input "CartDeliveryAddressInput"
+description-style	1711	3	1711	110	Unexpected inline description for input value "phone" in input "CartDeliveryAddressInput"
+description-style	176	1	176	647	Unexpected inline description for type "Article"
+description-style	1809	3	1809	89	Unexpected inline description for field "countryCode" in type "CartDeliveryCoordinatesPreference"
+description-style	1837	3	1837	89	Unexpected inline description for input value "countryCode" in input "CartDeliveryCoordinatesPreferenceInput"
+description-style	1841	1	1841	518	Unexpected inline description for type "CartDeliveryGroup"
+description-style	1904	1	1904	79	Unexpected inline description for type "CartDeliveryGroupConnection"
+description-style	1922	1	1922	93	Unexpected inline description for type "CartDeliveryGroupEdge"
+description-style	1935	1	1935	63	Unexpected inline description for enum "CartDeliveryGroupType"
+description-style	1942	3	1942	136	Unexpected inline description for enum value "ONE_TIME_PURCHASE" in enum "CartDeliveryGroupType"
+description-style	1958	1	1958	619	Unexpected inline description for type "CartDeliveryOption"
+description-style	1991	1	1991	233	Unexpected inline description for type "CartDeliveryPreference"
+description-style	20	3	20	178	Unexpected inline description for input value "if" in directive "defer"
+description-style	2003	3	2003	208	Unexpected inline description for field "pickupHandle" in type "CartDeliveryPreference"
+description-style	2032	1	2032	84	Unexpected inline description for input "CartDirectPaymentMethodInput"
+description-style	2055	1	2055	700	Unexpected inline description for interface "CartDiscountAllocation"
+description-style	2079	1	2079	420	Unexpected inline description for type "CartDiscountApplication"
+description-style	2102	1	2102	549	Unexpected inline description for type "CartDiscountCode"
+description-style	2135	1	2135	263	Unexpected inline description for enum "CartErrorCode"
+description-style	23	3	23	246	Unexpected inline description for input value "label" in directive "defer"
+description-style	2428	1	2428	625	Unexpected inline description for type "CartEstimatedCost"
+description-style	2456	1	2456	89	Unexpected inline description for input "CartFreePaymentMethodInput"
+description-style	2524	1	2524	404	Unexpected inline description for input "CartInput"
+description-style	2554	3	2554	112	Unexpected inline description for input value "note" in input "CartInput"
+description-style	2557	3	2557	235	Unexpected inline description for input value "buyerIdentity" in input "CartInput"
+description-style	2572	3	2572	184	Unexpected inline description for input value "sourceName" in input "CartInput"
+description-style	2576	1	2576	337	Unexpected inline description for input "CartInputMetafieldInput"
+description-style	2583	3	2583	122	Unexpected inline description for input value "value" in input "CartInputMetafieldInput"
+description-style	2586	3	2586	144	Unexpected inline description for input value "type" in input "CartInputMetafieldInput"
+description-style	2590	1	2590	757	Unexpected inline description for type "CartLine"
+description-style	2663	1	2663	495	Unexpected inline description for type "CartLineCost"
+description-style	2686	1	2686	84	Unexpected inline description for type "CartLineEstimatedCost"
+description-style	2709	1	2709	643	Unexpected inline description for input "CartLineInput"
+description-style	2779	1	2779	457	Unexpected inline description for input "CartLineUpdateInput"
+description-style	2883	3	2883	159	Unexpected inline description for input value "key" in input "CartMetafieldDeleteInput"
+description-style	2911	3	2911	163	Unexpected inline description for input value "key" in input "CartMetafieldsSetInput"
+description-style	2914	3	2914	122	Unexpected inline description for input value "value" in input "CartMetafieldsSetInput"
+description-style	2917	3	2917	144	Unexpected inline description for input value "type" in input "CartMetafieldsSetInput"
+description-style	2971	1	2971	84	Unexpected inline description for input "CartPaymentInput"
+description-style	2978	3	2978	127	Unexpected inline description for input value "sourceIdentifier" in input "CartPaymentInput"
+description-style	2981	3	2981	152	Unexpected inline description for input value "freePaymentMethod" in input "CartPaymentInput"
+description-style	2984	3	2984	106	Unexpected inline description for input value "directPaymentMethod" in input "CartPaymentInput"
+description-style	2987	3	2987	114	Unexpected inline description for input value "walletPaymentMethod" in input "CartPaymentInput"
+description-style	3011	1	3011	233	Unexpected inline description for type "CartPreferences"
+description-style	3018	3	3018	127	Unexpected inline description for field "wallet" in type "CartPreferences"
+description-style	3080	1	3080	46	Unexpected inline description for type "CartSelectableAddress"
+description-style	310	3	310	58	Unexpected inline description for field "tags" in type "Article"
+description-style	3103	1	3103	480	Unexpected inline description for input "CartSelectableAddressInput"
+description-style	3156	1	3156	86	Unexpected inline description for input "CartSelectedDeliveryOptionInput"
+description-style	3238	1	3238	128	Unexpected inline description for type "CartThrottled"
+description-style	3271	1	3271	84	Unexpected inline description for input "CartWalletPaymentMethodInput"
+description-style	3284	1	3284	339	Unexpected inline description for type "CartWarning"
+description-style	3397	1	3397	99	Unexpected inline description for input "CategoryFilter"
+description-style	3405	1	3405	784	Unexpected inline description for type "Collection"
+description-style	3422	3	3422	122	Unexpected inline description for field "handle" in type "Collection"
+description-style	3530	1	3530	72	Unexpected inline description for type "CollectionConnection"
+description-style	354	1	354	69	Unexpected inline description for type "ArticleConnection"
+description-style	3553	1	3553	86	Unexpected inline description for type "CollectionEdge"
+description-style	3585	3	3585	163	Unexpected inline description for enum value "RELEVANCE" in enum "CollectionSortKeys"
+description-style	3589	1	3589	94	Unexpected inline description for scalar "Color"
+description-style	3637	1	3637	69	Unexpected inline description for type "CommentConnection"
+description-style	3655	1	3655	83	Unexpected inline description for type "CommentEdge"
+description-style	3668	1	3668	509	Unexpected inline description for type "Company"
+description-style	372	1	372	83	Unexpected inline description for type "ArticleEdge"
+description-style	3753	1	3753	552	Unexpected inline description for type "CompanyLocation"
+description-style	3957	1	3957	540	Unexpected inline description for type "Country"
+description-style	3996	1	3996	439	Unexpected inline description for enum "CountryCode"
+description-style	419	3	419	163	Unexpected inline description for enum value "RELEVANCE" in enum "ArticleSortKeys"
+description-style	423	1	423	898	Unexpected inline description for type "Attribute"
+description-style	425	3	425	80	Unexpected inline description for field "key" in type "Attribute"
+description-style	428	3	428	59	Unexpected inline description for field "value" in type "Attribute"
+description-style	432	1	432	479	Unexpected inline description for input "AttributeInput"
+description-style	445	1	445	462	Unexpected inline description for type "AutomaticDiscountApplication"
+description-style	473	1	473	423	Unexpected inline description for interface "BaseCartDiscountApplication"
+description-style	501	1	501	566	Unexpected inline description for interface "BaseCartLine"
+description-style	5274	1	5274	167	Unexpected inline description for enum "CurrencyCode"
+description-style	564	1	564	74	Unexpected inline description for type "BaseCartLineConnection"
+description-style	582	1	582	88	Unexpected inline description for type "BaseCartLineEdge"
+description-style	595	1	595	701	Unexpected inline description for type "Blog"
+description-style	6096	1	6096	819	Unexpected inline description for type "Customer"
+description-style	62	1	62	501	Unexpected inline description for type "ApiVersion"
+description-style	6239	5	6239	308	Unexpected inline description for input value "query" in field "orders"
+description-style	6253	3	6253	146	Unexpected inline description for field "tags" in type "Customer"
+description-style	6262	1	6262	875	Unexpected inline description for type "CustomerAccessToken"
+description-style	6275	1	6275	379	Unexpected inline description for input "CustomerAccessTokenCreateInput"
+description-style	641	5	641	372	Unexpected inline description for input value "query" in field "articles"
+description-style	6478	1	6478	549	Unexpected inline description for input "CustomerCreateInput"
+description-style	6495	3	6495	110	Unexpected inline description for input value "phone" in input "CustomerCreateInput"
+description-style	650	3	650	90	Unexpected inline description for field "handle" in type "Blog"
+description-style	6549	1	6549	312	Unexpected inline description for enum "CustomerErrorCode"
+description-style	6707	1	6707	497	Unexpected inline description for input "CustomerUpdateInput"
+description-style	6724	3	6724	154	Unexpected inline description for input value "phone" in input "CustomerUpdateInput"
+description-style	6747	3	6747	210	Unexpected inline description for field "customerAccessToken" in type "CustomerUpdatePayload"
+description-style	6781	1	6781	242	Unexpected inline description for scalar "DateTime"
+description-style	6784	1	6784	141	Unexpected inline description for scalar "Decimal"
+description-style	6792	1	6792	55	Unexpected inline description for input "DeliveryAddressInput"
+description-style	6799	3	6799	183	Unexpected inline description for input value "oneTimeUse" in input "DeliveryAddressInput"
+description-style	6807	3	6807	104	Unexpected inline description for input value "customerAddressId" in input "DeliveryAddressInput"
+description-style	6811	1	6811	708	Unexpected inline description for enum "DeliveryAddressValidationStrategy"
+description-style	6818	3	6818	186	Unexpected inline description for enum value "STRICT" in enum "DeliveryAddressValidationStrategy"
+description-style	6882	1	6882	394	Unexpected inline description for type "DiscountAllocation"
+description-style	6895	1	6895	607	Unexpected inline description for interface "DiscountApplication"
+description-style	6918	1	6918	418	Unexpected inline description for enum "DiscountApplicationAllocationMethod"
+description-style	6936	1	6936	81	Unexpected inline description for type "DiscountApplicationConnection"
+description-style	6954	1	6954	95	Unexpected inline description for type "DiscountApplicationEdge"
+description-style	6967	1	6967	392	Unexpected inline description for enum "DiscountApplicationTargetSelection"
+description-style	6985	1	6985	108	Unexpected inline description for enum "DiscountApplicationTargetType"
+description-style	6998	1	6998	697	Unexpected inline description for type "DiscountCodeApplication"
+description-style	701	1	701	66	Unexpected inline description for type "BlogConnection"
+description-style	7046	1	7046	298	Unexpected inline description for type "Domain"
+description-style	7114	1	7114	744	Unexpected inline description for type "Filter"
+description-style	7126	3	7126	130	Unexpected inline description for field "presentation" in type "Filter"
+description-style	7140	1	7140	88	Unexpected inline description for enum "FilterPresentation"
+description-style	7158	1	7158	267	Unexpected inline description for enum "FilterType"
+description-style	7176	1	7176	958	Unexpected inline description for type "FilterValue"
+description-style	719	1	719	80	Unexpected inline description for type "BlogEdge"
+description-style	7193	3	7193	303	Unexpected inline description for field "input" in type "FilterValue"
+description-style	7207	1	7207	516	Unexpected inline description for type "Fulfillment"
+description-style	7244	3	7244	107	Unexpected inline description for field "trackingInfo" in type "Fulfillment"
+description-style	7253	1	7253	303	Unexpected inline description for type "FulfillmentLineItem"
+description-style	7266	1	7266	81	Unexpected inline description for type "FulfillmentLineItemConnection"
+description-style	7284	1	7284	95	Unexpected inline description for type "FulfillmentLineItemEdge"
+description-style	7312	1	7312	528	Unexpected inline description for type "GenericFile"
+description-style	7360	1	7360	198	Unexpected inline description for scalar "HTML"
+description-style	7363	1	7363	929	Unexpected inline description for interface "HasMetafields"
+description-style	7393	1	7393	538	Unexpected inline description for input "HasMetafieldsIdentifier"
+description-style	7411	1	7411	684	Unexpected inline description for type "Image"
+description-style	7428	3	7428	162	Unexpected inline description for field "originalSrc" in type "Image"
+description-style	7436	3	7436	183	Unexpected inline description for field "thumbhash" in type "Image"
+description-style	7439	3	7439	252	Unexpected inline description for field "transformedSrc" in type "Image"
+description-style	7467	3	7467	441	Unexpected inline description for field "url" in type "Image"
+description-style	7481	1	7481	67	Unexpected inline description for type "ImageConnection"
+description-style	751	3	751	163	Unexpected inline description for enum value "RELEVANCE" in enum "BlogSortKeys"
+description-style	7519	1	7519	81	Unexpected inline description for type "ImageEdge"
+description-style	7532	1	7532	193	Unexpected inline description for input "ImageTransformInput"
+description-style	7534	3	7534	533	Unexpected inline description for input value "crop" in input "ImageTransformInput"
+description-style	7537	3	7537	48	Unexpected inline description for input value "maxWidth" in input "ImageTransformInput"
+description-style	7540	3	7540	49	Unexpected inline description for input value "maxHeight" in input "ImageTransformInput"
+description-style	7543	3	7543	86	Unexpected inline description for input value "scale" in input "ImageTransformInput"
+description-style	7546	3	7546	161	Unexpected inline description for input value "preferredContentType" in input "ImageTransformInput"
+description-style	755	1	755	337	Unexpected inline description for type "Brand"
+description-style	7566	1	7566	284	Unexpected inline description for scalar "JSON"
+description-style	7569	1	7569	698	Unexpected inline description for type "Language"
+description-style	7587	1	7587	734	Unexpected inline description for enum "LanguageCode"
+description-style	788	1	788	52	Unexpected inline description for type "BrandColorGroup"
+description-style	80	1	80	87	Unexpected inline description for input "ApplePayWalletContentInput"
+description-style	801	1	801	36	Unexpected inline description for type "BrandColors"
+description-style	814	1	814	515	Unexpected inline description for input "BuyerInput"
+description-style	8310	1	8310	1021	Unexpected inline description for type "Localization"
+description-style	8339	1	8339	617	Unexpected inline description for type "Location"
+description-style	8384	1	8384	42	Unexpected inline description for type "LocationAddress"
+description-style	8436	3	8436	84	Unexpected inline description for field "provinceCode" in type "LocationAddress"
+description-style	8445	1	8445	70	Unexpected inline description for type "LocationConnection"
+description-style	8463	1	8463	84	Unexpected inline description for type "LocationEdge"
+description-style	8501	1	8501	648	Unexpected inline description for type "MailingAddress"
+description-style	8508	3	8508	93	Unexpected inline description for field "address2" in type "MailingAddress"
+description-style	8526	3	8526	78	Unexpected inline description for field "countryCode" in type "MailingAddress"
+description-style	8529	3	8529	78	Unexpected inline description for field "countryCodeV2" in type "MailingAddress"
+description-style	8582	3	8582	110	Unexpected inline description for field "phone" in type "MailingAddress"
+description-style	8590	3	8590	64	Unexpected inline description for field "provinceCode" in type "MailingAddress"
+description-style	8599	1	8599	77	Unexpected inline description for type "MailingAddressConnection"
+description-style	8617	1	8617	90	Unexpected inline description for type "MailingAddressEdge"
+description-style	862	1	862	476	Unexpected inline description for type "Cart"
+description-style	8630	1	8630	693	Unexpected inline description for input "MailingAddressInput"
+description-style	8632	3	8632	84	Unexpected inline description for input value "address1" in input "MailingAddressInput"
+description-style	8635	3	8635	93	Unexpected inline description for input value "address2" in input "MailingAddressInput"
+description-style	8638	3	8638	56	Unexpected inline description for input value "city" in input "MailingAddressInput"
+description-style	8641	3	8641	58	Unexpected inline description for input value "company" in input "MailingAddressInput"
+description-style	8659	3	8659	110	Unexpected inline description for input value "phone" in input "MailingAddressInput"
+description-style	8673	1	8673	495	Unexpected inline description for type "ManualDiscountApplication"
+description-style	8706	1	8706	672	Unexpected inline description for type "Market"
+description-style	8708	3	8708	92	Unexpected inline description for field "handle" in type "Market"
+description-style	8744	1	8744	797	Unexpected inline description for interface "Media"
+description-style	8772	1	8772	66	Unexpected inline description for type "MediaConnection"
+description-style	8815	1	8815	81	Unexpected inline description for type "MediaEdge"
+description-style	8843	1	8843	621	Unexpected inline description for type "MediaImage"
+description-style	8914	1	8914	753	Unexpected inline description for type "Menu"
+description-style	8942	1	8942	886	Unexpected inline description for type "MenuItem"
+description-style	8985	1	8985	63	Unexpected inline description for union "MenuItemResource"
+description-style	9058	1	9058	143	Unexpected inline description for union "Merchandise"
+description-style	9061	1	9061	1134	Unexpected inline description for type "Metafield"
+description-style	909	3	909	165	Unexpected inline description for field "deliveryGroups" in type "Cart"
+description-style	9128	3	9128	134	Unexpected inline description for field "type" in type "Metafield"
+description-style	9182	1	9182	362	Unexpected inline description for input "MetafieldFilter"
+description-style	9200	1	9200	291	Unexpected inline description for union "MetafieldParentResource"
+description-style	9218	1	9218	529	Unexpected inline description for union "MetafieldReference"
+description-style	9231	1	9231	80	Unexpected inline description for type "MetafieldReferenceConnection"
+description-style	9249	1	9249	94	Unexpected inline description for type "MetafieldReferenceEdge"
+description-style	9342	1	9342	973	Unexpected inline description for type "Metaobject"
+description-style	9354	3	9354	133	Unexpected inline description for field "fields" in type "Metaobject"
+description-style	936	5	936	610	Unexpected inline description for input value "withCarrierRates" in field "deliveryGroups"
+description-style	9372	3	9372	127	Unexpected inline description for field "seo" in type "Metaobject"
+description-style	9386	1	9386	72	Unexpected inline description for type "MetaobjectConnection"
+description-style	9404	1	9404	86	Unexpected inline description for type "MetaobjectEdge"
+description-style	9417	1	9417	465	Unexpected inline description for type "MetaobjectField"
+description-style	9454	3	9454	125	Unexpected inline description for field "type" in type "MetaobjectField"
+description-style	9568	1	9568	268	Unexpected inline description for type "MoneyV2"
+description-style	9585	3	9585	240	Unexpected inline description for field "cartAttributesUpdate" in type "Mutation"
+description-style	9615	3	9615	636	Unexpected inline description for field "cartBuyerIdentityUpdate" in type "Mutation"
+description-style	9622	5	9622	236	Unexpected inline description for input value "buyerIdentity" in field "cartBuyerIdentityUpdate"
+description-style	9636	3	9636	370	Unexpected inline description for field "cartCreate" in type "Mutation"
+description-style	9644	3	9644	307	Unexpected inline description for field "cartDeliveryAddressesAdd" in type "Mutation"
+description-style	9659	3	9659	169	Unexpected inline description for field "cartDeliveryAddressesRemove" in type "Mutation"
+description-style	9674	3	9674	571	Unexpected inline description for field "cartDeliveryAddressesReplace" in type "Mutation"
+description-style	9689	3	9689	296	Unexpected inline description for field "cartDeliveryAddressesUpdate" in type "Mutation"
+description-style	9704	3	9704	601	Unexpected inline description for field "cartDiscountCodesUpdate" in type "Mutation"
+description-style	9719	3	9719	363	Unexpected inline description for field "cartGiftCardCodesAdd" in type "Mutation"
+description-style	9734	3	9734	308	Unexpected inline description for field "cartGiftCardCodesRemove" in type "Mutation"
+description-style	9749	3	9749	309	Unexpected inline description for field "cartGiftCardCodesUpdate" in type "Mutation"
+description-style	9764	3	9764	611	Unexpected inline description for field "cartLinesAdd" in type "Mutation"
+description-style	9779	3	9779	223	Unexpected inline description for field "cartLinesRemove" in type "Mutation"
+description-style	9801	3	9801	552	Unexpected inline description for field "cartLinesUpdate" in type "Mutation"
+description-style	9816	3	9816	286	Unexpected inline description for field "cartMetafieldDelete" in type "Mutation"
+description-style	9824	3	9824	741	Unexpected inline description for field "cartMetafieldsSet" in type "Mutation"
+description-style	9834	3	9834	246	Unexpected inline description for field "cartNoteUpdate" in type "Mutation"
+description-style	9882	3	9882	749	Unexpected inline description for field "cartSelectedDeliveryOptionsUpdate" in type "Mutation"
+description-style	9906	5	9906	176	Unexpected inline description for input value "attemptToken" in field "cartSubmitForCompletion"
+description-style	9910	3	9910	769	Unexpected inline description for field "customerAccessTokenCreate" in type "Mutation"
+description-style	9918	3	9918	644	Unexpected inline description for field "customerAccessTokenCreateWithMultipass" in type "Mutation"
+description-style	9926	3	9926	512	Unexpected inline description for field "customerAccessTokenDelete" in type "Mutation"
+description-style	9934	3	9934	764	Unexpected inline description for field "customerAccessTokenRenew" in type "Mutation"
+description-style	9942	3	9942	702	Unexpected inline description for field "customerActivate" in type "Mutation"
+description-style	9955	3	9955	587	Unexpected inline description for field "customerActivateByUrl" in type "Mutation"
+description-style	9968	3	9968	452	Unexpected inline description for field "customerAddressCreate" in type "Mutation"
+description-style	9981	3	9981	480	Unexpected inline description for field "customerAddressDelete" in type "Mutation"
+description-style	9994	3	9994	677	Unexpected inline description for field "customerAddressUpdate" in type "Mutation"
+input-name	10004	5	10004	7	Input "id" should be named "input" for "Mutation.customerAddressUpdate"
+input-name	10009	5	10009	12	Input "address" should be named "input" for "Mutation.customerAddressUpdate"
+input-name	10025	5	10025	24	Input "customerAccessToken" should be named "input" for "Mutation.customerDefaultAddressUpdate"
+input-name	10030	5	10030	14	Input "addressId" should be named "input" for "Mutation.customerDefaultAddressUpdate"
+input-name	10038	5	10038	10	Input "email" should be named "input" for "Mutation.customerRecover"
+input-name	10046	5	10046	7	Input "id" should be named "input" for "Mutation.customerReset"
+input-name	10059	5	10059	13	Input "resetUrl" should be named "input" for "Mutation.customerResetByUrl"
+input-name	10064	5	10064	13	Input "password" should be named "input" for "Mutation.customerResetByUrl"
+input-name	10072	5	10072	24	Input "customerAccessToken" should be named "input" for "Mutation.customerUpdate"
+input-name	10077	5	10077	13	Input "customer" should be named "input" for "Mutation.customerUpdate"
+input-name	10085	5	10085	21	Input "sourceIdentifier" should be named "input" for "Mutation.shopPayPaymentRequestSessionCreate"
+input-name	10090	5	10090	19	Input "paymentRequest" should be named "input" for "Mutation.shopPayPaymentRequestSessionCreate"
+input-name	10099	5	10099	10	Input "token" should be named "input" for "Mutation.shopPayPaymentRequestSessionSubmit"
+input-name	10104	5	10104	19	Input "paymentRequest" should be named "input" for "Mutation.shopPayPaymentRequestSessionSubmit"
+input-name	10109	5	10109	19	Input "idempotencyKey" should be named "input" for "Mutation.shopPayPaymentRequestSessionSubmit"
+input-name	10114	5	10114	14	Input "orderName" should be named "input" for "Mutation.shopPayPaymentRequestSessionSubmit"
+input-name	9592	5	9592	15	Input "attributes" should be named "input" for "Mutation.cartAttributesUpdate"
+input-name	9597	5	9597	11	Input "cartId" should be named "input" for "Mutation.cartAttributesUpdate"
+input-name	9607	5	9607	11	Input "cartId" should be named "input" for "Mutation.cartBillingAddressUpdate"
+input-name	9612	5	9612	19	Input "billingAddress" should be named "input" for "Mutation.cartBillingAddressUpdate"
+input-name	9620	5	9620	11	Input "cartId" should be named "input" for "Mutation.cartBuyerIdentityUpdate"
+input-name	9623	5	9623	18	Input "buyerIdentity" should be named "input" for "Mutation.cartBuyerIdentityUpdate"
+input-name	9633	5	9633	11	Input "cartId" should be named "input" for "Mutation.cartClone"
+input-name	9649	5	9649	11	Input "cartId" should be named "input" for "Mutation.cartDeliveryAddressesAdd"
+input-name	9656	5	9656	14	Input "addresses" should be named "input" for "Mutation.cartDeliveryAddressesAdd"
+input-name	9664	5	9664	11	Input "cartId" should be named "input" for "Mutation.cartDeliveryAddressesRemove"
+input-name	9671	5	9671	15	Input "addressIds" should be named "input" for "Mutation.cartDeliveryAddressesRemove"
+input-name	9679	5	9679	11	Input "cartId" should be named "input" for "Mutation.cartDeliveryAddressesReplace"
+input-name	9686	5	9686	14	Input "addresses" should be named "input" for "Mutation.cartDeliveryAddressesReplace"
+input-name	9694	5	9694	11	Input "cartId" should be named "input" for "Mutation.cartDeliveryAddressesUpdate"
+input-name	9701	5	9701	14	Input "addresses" should be named "input" for "Mutation.cartDeliveryAddressesUpdate"
+input-name	9709	5	9709	11	Input "cartId" should be named "input" for "Mutation.cartDiscountCodesUpdate"
+input-name	9716	5	9716	18	Input "discountCodes" should be named "input" for "Mutation.cartDiscountCodesUpdate"
+input-name	9724	5	9724	11	Input "cartId" should be named "input" for "Mutation.cartGiftCardCodesAdd"
+input-name	9731	5	9731	18	Input "giftCardCodes" should be named "input" for "Mutation.cartGiftCardCodesAdd"
+input-name	9739	5	9739	11	Input "cartId" should be named "input" for "Mutation.cartGiftCardCodesRemove"
+input-name	9746	5	9746	23	Input "appliedGiftCardIds" should be named "input" for "Mutation.cartGiftCardCodesRemove"
+input-name	9754	5	9754	11	Input "cartId" should be named "input" for "Mutation.cartGiftCardCodesUpdate"
+input-name	9761	5	9761	18	Input "giftCardCodes" should be named "input" for "Mutation.cartGiftCardCodesUpdate"
+input-name	9769	5	9769	11	Input "cartId" should be named "input" for "Mutation.cartLinesAdd"
+input-name	9776	5	9776	10	Input "lines" should be named "input" for "Mutation.cartLinesAdd"
+input-name	9784	5	9784	11	Input "cartId" should be named "input" for "Mutation.cartLinesRemove"
+input-name	9791	5	9791	12	Input "lineIds" should be named "input" for "Mutation.cartLinesRemove"
+input-name	9798	5	9798	13	Input "viewKeys" should be named "input" for "Mutation.cartLinesRemove"
+input-name	9806	5	9806	11	Input "cartId" should be named "input" for "Mutation.cartLinesUpdate"
+input-name	9813	5	9813	10	Input "lines" should be named "input" for "Mutation.cartLinesUpdate"
+input-name	9831	5	9831	15	Input "metafields" should be named "input" for "Mutation.cartMetafieldsSet"
+input-name	9839	5	9839	11	Input "cartId" should be named "input" for "Mutation.cartNoteUpdate"
+input-name	9844	5	9844	9	Input "note" should be named "input" for "Mutation.cartNoteUpdate"
+input-name	9854	5	9854	11	Input "cartId" should be named "input" for "Mutation.cartPaymentUpdate"
+input-name	9859	5	9859	12	Input "payment" should be named "input" for "Mutation.cartPaymentUpdate"
+input-name	9869	5	9869	11	Input "cartId" should be named "input" for "Mutation.cartPrepareForCompletion"
+input-name	9879	5	9879	11	Input "cartId" should be named "input" for "Mutation.cartRemovePersonalData"
+input-name	9887	5	9887	11	Input "cartId" should be named "input" for "Mutation.cartSelectedDeliveryOptionsUpdate"
+input-name	9894	5	9894	28	Input "selectedDeliveryOptions" should be named "input" for "Mutation.cartSelectedDeliveryOptionsUpdate"
+input-name	9904	5	9904	11	Input "cartId" should be named "input" for "Mutation.cartSubmitForCompletion"
+input-name	9907	5	9907	17	Input "attemptToken" should be named "input" for "Mutation.cartSubmitForCompletion"
+input-name	9923	5	9923	19	Input "multipassToken" should be named "input" for "Mutation.customerAccessTokenCreateWithMultipass"
+input-name	9931	5	9931	24	Input "customerAccessToken" should be named "input" for "Mutation.customerAccessTokenDelete"
+input-name	9939	5	9939	24	Input "customerAccessToken" should be named "input" for "Mutation.customerAccessTokenRenew"
+input-name	9947	5	9947	7	Input "id" should be named "input" for "Mutation.customerActivate"
+input-name	9960	5	9960	18	Input "activationUrl" should be named "input" for "Mutation.customerActivateByUrl"
+input-name	9965	5	9965	13	Input "password" should be named "input" for "Mutation.customerActivateByUrl"
+input-name	9973	5	9973	24	Input "customerAccessToken" should be named "input" for "Mutation.customerAddressCreate"
+input-name	9978	5	9978	12	Input "address" should be named "input" for "Mutation.customerAddressCreate"
+input-name	9986	5	9986	7	Input "id" should be named "input" for "Mutation.customerAddressDelete"
+input-name	9991	5	9991	24	Input "customerAccessToken" should be named "input" for "Mutation.customerAddressDelete"
+input-name	9999	5	9999	24	Input "customerAccessToken" should be named "input" for "Mutation.customerAddressUpdate"
+naming-convention	14506	11	14506	35	Interface "SitemapResourceInterface" should not have "Interface" suffix
+naming-convention	7561	6	7561	29	Type "InContextAnnotationType" should not have "Type" suffix
+no-root-type	9584	6	9584	14	Root type `Mutation` is forbidden.
+no-typename-prefix	10318	3	10318	14	Field "orderNumber" starts with the name of the parent type "Order"
+no-typename-prefix	11218	3	11218	14	Field "productType" starts with the name of the parent type "Product"
+no-typename-prefix	13537	3	13537	29	Field "shopPayInstallmentsPricing" starts with the name of the parent type "Shop"
+no-typename-prefix	3934	3	3934	8	Field "count" starts with the name of the parent type "Count"
+no-typename-prefix	7212	3	7212	23	Field "fulfillmentLineItems" starts with the name of the parent type "Fulfillment"
+no-typename-prefix	8759	3	8759	19	Field "mediaContentType" starts with the name of the parent type "Media"
+no-unreachable-types	7553	6	7553	25	Object type `InContextAnnotation` is unreachable.
+no-unreachable-types	7561	6	7561	29	Object type `InContextAnnotationType` is unreachable.
+no-unreachable-types	9	12	9	28	Directive `accessRestricted` is unreachable.
+relay-arguments	12561	3	12561	14	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-arguments	12569	3	12569	15	A field that returns a Connection type must include forward pagination arguments (`first` and `after`), backward pagination arguments (`last` and `before`), or both.
+relay-edge-types	10188	21	10188	33	A list type should only wrap an edge type.
+relay-edge-types	1023	6	1023	17	A list type should only wrap an edge type.
+relay-edge-types	10310	6	10310	17	A list type should only wrap an edge type.
+relay-edge-types	10344	32	10344	53	A list type should only wrap an edge type.
+relay-edge-types	10369	6	10369	19	A list type should only wrap an edge type.
+relay-edge-types	10457	10	10457	18	A list type should only wrap an edge type.
+relay-edge-types	10583	21	10583	33	A list type should only wrap an edge type.
+relay-edge-types	10588	24	10588	45	A list type should only wrap an edge type.
+relay-edge-types	10626	10	10626	26	A list type should only wrap an edge type.
+relay-edge-types	10635	6	10635	23	Edge type's field `node` must implement `Node` interface.
+relay-edge-types	1071	15	1071	31	A list type should only wrap an edge type.
+relay-edge-types	10722	6	10722	17	A list type should only wrap an edge type.
+relay-edge-types	1076	13	1076	27	A list type should only wrap an edge type.
+relay-edge-types	10760	10	10760	17	A list type should only wrap an edge type.
+relay-edge-types	10837	10	10837	37	A list type should only wrap an edge type.
+relay-edge-types	10847	23	10847	35	A list type should only wrap an edge type.
+relay-edge-types	10865	33	10865	48	A list type should only wrap an edge type.
+relay-edge-types	10875	28	10875	44	A list type should only wrap an edge type.
+relay-edge-types	10898	13	10898	23	A list type should only wrap an edge type.
+relay-edge-types	10903	16	10903	29	A list type should only wrap an edge type.
+relay-edge-types	10908	10	10908	17	A list type should only wrap an edge type.
+relay-edge-types	10913	13	10913	23	A list type should only wrap an edge type.
+relay-edge-types	10918	12	10918	36	A list type should only wrap an edge type.
+relay-edge-types	11017	6	11017	23	A list type should only wrap an edge type.
+relay-edge-types	11199	6	11199	17	A list type should only wrap an edge type.
+relay-edge-types	11212	6	11212	22	A list type should only wrap an edge type.
+relay-edge-types	11284	9	11284	18	A list type should only wrap an edge type.
+relay-edge-types	11419	12	11419	21	A list type should only wrap an edge type.
+relay-edge-types	11424	10	11424	20	A list type should only wrap an edge type.
+relay-edge-types	1155	15	1155	31	A list type should only wrap an edge type.
+relay-edge-types	11554	17	11554	38	A list type should only wrap an edge type.
+relay-edge-types	11559	11	11559	20	A list type should only wrap an edge type.
+relay-edge-types	1160	13	1160	27	A list type should only wrap an edge type.
+relay-edge-types	1176	31	1176	49	A list type should only wrap an edge type.
+relay-edge-types	11776	6	11776	17	A list type should only wrap an edge type.
+relay-edge-types	11839	20	11839	37	A list type should only wrap an edge type.
+relay-edge-types	11970	10	11970	36	A list type should only wrap an edge type.
+relay-edge-types	11979	6	11979	33	Edge type's field `node` must implement `Node` interface.
+relay-edge-types	12001	10	12001	27	A list type should only wrap an edge type.
+relay-edge-types	12089	10	12089	31	A list type should only wrap an edge type.
+relay-edge-types	12098	6	12098	28	Edge type's field `node` must implement `Node` interface.
+relay-edge-types	12422	6	12422	12	A list type should only wrap an edge type.
+relay-edge-types	12558	6	12558	15	A list type should only wrap an edge type.
+relay-edge-types	1257	15	1257	31	A list type should only wrap an edge type.
+relay-edge-types	12613	22	12613	35	A list type should only wrap an edge type.
+relay-edge-types	1262	13	1262	27	A list type should only wrap an edge type.
+relay-edge-types	12807	10	12807	29	A list type should only wrap an edge type.
+relay-edge-types	12817	19	12817	28	A list type should only wrap an edge type.
+relay-edge-types	1283	15	1283	31	A list type should only wrap an edge type.
+relay-edge-types	1288	13	1288	27	A list type should only wrap an edge type.
+relay-edge-types	13023	6	13023	17	A list type should only wrap an edge type.
+relay-edge-types	13033	12	13033	32	A list type should only wrap an edge type.
+relay-edge-types	13038	21	13038	50	A list type should only wrap an edge type.
+relay-edge-types	13056	21	13056	60	A list type should only wrap an edge type.
+relay-edge-types	13079	10	13079	34	A list type should only wrap an edge type.
+relay-edge-types	13088	6	13088	31	Edge type's field `node` must implement `Node` interface.
+relay-edge-types	13185	10	13185	24	A list type should only wrap an edge type.
+relay-edge-types	13199	6	13199	21	Edge type's field `node` must implement `Node` interface.
+relay-edge-types	13246	12	13246	37	A list type should only wrap an edge type.
+relay-edge-types	13289	10	13289	29	A list type should only wrap an edge type.
+relay-edge-types	13298	6	13298	26	Edge type's field `node` must implement `Node` interface.
+relay-edge-types	13324	11	13324	20	A list type should only wrap an edge type.
+relay-edge-types	13445	32	13445	45	A list type should only wrap an edge type.
+relay-edge-types	13492	6	13492	17	A list type should only wrap an edge type.
+relay-edge-types	13532	21	13532	35	A list type should only wrap an edge type.
+relay-edge-types	13542	25	13542	47	A list type should only wrap an edge type.
+relay-edge-types	13582	10	13582	49	A list type should only wrap an edge type.
+relay-edge-types	13657	19	13657	54	A list type should only wrap an edge type.
+relay-edge-types	13712	20	13712	58	A list type should only wrap an edge type.
+relay-edge-types	13718	18	13718	27	A list type should only wrap an edge type.
+relay-edge-types	13723	14	13723	45	A list type should only wrap an edge type.
+relay-edge-types	13728	14	13728	46	A list type should only wrap an edge type.
+relay-edge-types	13753	18	13753	54	A list type should only wrap an edge type.
+relay-edge-types	1391	11	1391	29	A list type should only wrap an edge type.
+relay-edge-types	14094	18	14094	49	A list type should only wrap an edge type.
+relay-edge-types	14104	18	14104	49	A list type should only wrap an edge type.
+relay-edge-types	14259	15	14259	66	A list type should only wrap an edge type.
+relay-edge-types	14274	15	14274	66	A list type should only wrap an edge type.
+relay-edge-types	14334	14	14334	46	A list type should only wrap an edge type.
+relay-edge-types	14617	10	14617	30	A list type should only wrap an edge type.
+relay-edge-types	14626	6	14626	27	Edge type's field `node` must implement `Node` interface.
+relay-edge-types	14648	10	14648	19	A list type should only wrap an edge type.
+relay-edge-types	14815	11	14815	29	A list type should only wrap an edge type.
+relay-edge-types	14859	14	14859	33	A list type should only wrap an edge type.
+relay-edge-types	1511	15	1511	31	A list type should only wrap an edge type.
+relay-edge-types	15149	10	15149	24	A list type should only wrap an edge type.
+relay-edge-types	1516	13	1516	27	A list type should only wrap an edge type.
+relay-edge-types	15177	10	15177	18	A list type should only wrap an edge type.
+relay-edge-types	15197	10	15197	18	A list type should only wrap an edge type.
+relay-edge-types	15270	12	15270	26	A list type should only wrap an edge type.
+relay-edge-types	1595	6	1595	30	A list type should only wrap an edge type.
+relay-edge-types	1641	6	1641	15	A list type should only wrap an edge type.
+relay-edge-types	1737	15	1737	31	A list type should only wrap an edge type.
+relay-edge-types	1742	13	1742	27	A list type should only wrap an edge type.
+relay-edge-types	1757	15	1757	31	A list type should only wrap an edge type.
+relay-edge-types	1762	13	1762	27	A list type should only wrap an edge type.
+relay-edge-types	1777	15	1777	31	A list type should only wrap an edge type.
+relay-edge-types	1782	13	1782	27	A list type should only wrap an edge type.
+relay-edge-types	1797	15	1797	31	A list type should only wrap an edge type.
+relay-edge-types	1802	13	1802	27	A list type should only wrap an edge type.
+relay-edge-types	1881	20	1881	41	A list type should only wrap an edge type.
+relay-edge-types	1886	24	1886	49	A list type should only wrap an edge type.
+relay-edge-types	1914	10	1914	30	A list type should only wrap an edge type.
+relay-edge-types	1923	6	1923	27	Edge type's field `node` must implement `Node` interface.
+relay-edge-types	2001	19	2001	50	A list type should only wrap an edge type.
+relay-edge-types	2004	17	2004	26	A list type should only wrap an edge type.
+relay-edge-types	2127	15	2127	31	A list type should only wrap an edge type.
+relay-edge-types	2132	13	2132	27	A list type should only wrap an edge type.
+relay-edge-types	2476	15	2476	31	A list type should only wrap an edge type.
+relay-edge-types	2481	13	2481	27	A list type should only wrap an edge type.
+relay-edge-types	2496	15	2496	31	A list type should only wrap an edge type.
+relay-edge-types	2501	13	2501	27	A list type should only wrap an edge type.
+relay-edge-types	2516	15	2516	31	A list type should only wrap an edge type.
+relay-edge-types	2521	13	2521	27	A list type should only wrap an edge type.
+relay-edge-types	2605	15	2605	27	A list type should only wrap an edge type.
+relay-edge-types	2620	6	2620	31	A list type should only wrap an edge type.
+relay-edge-types	2826	15	2826	31	A list type should only wrap an edge type.
+relay-edge-types	2831	13	2831	27	A list type should only wrap an edge type.
+relay-edge-types	2846	15	2846	31	A list type should only wrap an edge type.
+relay-edge-types	2851	13	2851	27	A list type should only wrap an edge type.
+relay-edge-types	2866	15	2866	31	A list type should only wrap an edge type.
+relay-edge-types	2871	13	2871	27	A list type should only wrap an edge type.
+relay-edge-types	2899	15	2899	42	A list type should only wrap an edge type.
+relay-edge-types	2928	15	2928	26	A list type should only wrap an edge type.
+relay-edge-types	293	6	293	17	A list type should only wrap an edge type.
+relay-edge-types	2933	15	2933	40	A list type should only wrap an edge type.
+relay-edge-types	2948	15	2948	31	A list type should only wrap an edge type.
+relay-edge-types	2953	13	2953	27	A list type should only wrap an edge type.
+relay-edge-types	3003	15	3003	31	A list type should only wrap an edge type.
+relay-edge-types	3008	13	3008	27	A list type should only wrap an edge type.
+relay-edge-types	3019	11	3019	19	A list type should only wrap an edge type.
+relay-edge-types	3052	15	3052	31	A list type should only wrap an edge type.
+relay-edge-types	3072	15	3072	31	A list type should only wrap an edge type.
+relay-edge-types	3077	13	3077	27	A list type should only wrap an edge type.
+relay-edge-types	311	9	311	18	A list type should only wrap an edge type.
+relay-edge-types	3181	15	3181	31	A list type should only wrap an edge type.
+relay-edge-types	3186	13	3186	27	A list type should only wrap an edge type.
+relay-edge-types	3201	11	3201	32	A list type should only wrap an edge type.
+relay-edge-types	3226	15	3226	31	A list type should only wrap an edge type.
+relay-edge-types	3263	10	3263	18	A list type should only wrap an edge type.
+relay-edge-types	3460	6	3460	17	A list type should only wrap an edge type.
+relay-edge-types	3540	10	3540	23	A list type should only wrap an edge type.
+relay-edge-types	364	10	364	20	A list type should only wrap an edge type.
+relay-edge-types	3647	10	3647	20	A list type should only wrap an edge type.
+relay-edge-types	3710	6	3710	17	A list type should only wrap an edge type.
+relay-edge-types	3800	6	3800	17	A list type should only wrap an edge type.
+relay-edge-types	3874	15	3874	27	A list type should only wrap an edge type.
+relay-edge-types	3889	6	3889	31	A list type should only wrap an edge type.
+relay-edge-types	3904	19	3904	30	A list type should only wrap an edge type.
+relay-edge-types	3962	23	3962	34	A list type should only wrap an edge type.
+relay-edge-types	516	15	516	27	A list type should only wrap an edge type.
+relay-edge-types	531	6	531	31	A list type should only wrap an edge type.
+relay-edge-types	574	10	574	25	A list type should only wrap an edge type.
+relay-edge-types	6198	6	6198	17	A list type should only wrap an edge type.
+relay-edge-types	6254	9	6254	18	A list type should only wrap an edge type.
+relay-edge-types	6300	23	6300	43	A list type should only wrap an edge type.
+relay-edge-types	6305	15	6305	27	A list type should only wrap an edge type.
+relay-edge-types	6320	23	6320	43	A list type should only wrap an edge type.
+relay-edge-types	6340	15	6340	27	A list type should only wrap an edge type.
+relay-edge-types	6355	15	6355	27	A list type should only wrap an edge type.
+relay-edge-types	6375	23	6375	43	A list type should only wrap an edge type.
+relay-edge-types	6410	23	6410	43	A list type should only wrap an edge type.
+relay-edge-types	6415	15	6415	27	A list type should only wrap an edge type.
+relay-edge-types	6430	23	6430	43	A list type should only wrap an edge type.
+relay-edge-types	6435	15	6435	27	A list type should only wrap an edge type.
+relay-edge-types	6445	23	6445	43	A list type should only wrap an edge type.
+relay-edge-types	6455	15	6455	27	A list type should only wrap an edge type.
+relay-edge-types	6470	23	6470	43	A list type should only wrap an edge type.
+relay-edge-types	6475	15	6475	27	A list type should only wrap an edge type.
+relay-edge-types	648	12	648	28	A list type should only wrap an edge type.
+relay-edge-types	6521	23	6521	43	A list type should only wrap an edge type.
+relay-edge-types	6526	15	6526	27	A list type should only wrap an edge type.
+relay-edge-types	6541	23	6541	43	A list type should only wrap an edge type.
+relay-edge-types	6546	15	6546	27	A list type should only wrap an edge type.
+relay-edge-types	6634	23	6634	43	A list type should only wrap an edge type.
+relay-edge-types	6639	15	6639	27	A list type should only wrap an edge type.
+relay-edge-types	6659	23	6659	43	A list type should only wrap an edge type.
+relay-edge-types	6664	15	6664	27	A list type should only wrap an edge type.
+relay-edge-types	6699	23	6699	43	A list type should only wrap an edge type.
+relay-edge-types	6704	15	6704	27	A list type should only wrap an edge type.
+relay-edge-types	6753	23	6753	43	A list type should only wrap an edge type.
+relay-edge-types	6758	15	6758	27	A list type should only wrap an edge type.
+relay-edge-types	6773	10	6773	18	A list type should only wrap an edge type.
+relay-edge-types	683	6	683	17	A list type should only wrap an edge type.
+relay-edge-types	6946	10	6946	32	A list type should only wrap an edge type.
+relay-edge-types	7038	10	7038	18	A list type should only wrap an edge type.
+relay-edge-types	711	10	711	17	A list type should only wrap an edge type.
+relay-edge-types	7137	11	7137	25	A list type should only wrap an edge type.
+relay-edge-types	7250	6	7250	32	A list type should only wrap an edge type.
+relay-edge-types	7276	10	7276	32	A list type should only wrap an edge type.
+relay-edge-types	7285	6	7285	29	Edge type's field `node` must implement `Node` interface.
+relay-edge-types	7390	6	7390	17	A list type should only wrap an edge type.
+relay-edge-types	7491	10	7491	18	A list type should only wrap an edge type.
+relay-edge-types	7520	6	7520	15	Edge type's field `node` must implement `Node` interface.
+relay-edge-types	806	12	806	30	A list type should only wrap an edge type.
+relay-edge-types	811	14	811	32	A list type should only wrap an edge type.
+relay-edge-types	8315	23	8315	33	A list type should only wrap an edge type.
+relay-edge-types	8320	23	8320	34	A list type should only wrap an edge type.
+relay-edge-types	8376	6	8376	17	A list type should only wrap an edge type.
+relay-edge-types	8414	14	8414	23	A list type should only wrap an edge type.
+relay-edge-types	8455	10	8455	21	A list type should only wrap an edge type.
+relay-edge-types	8550	6	8550	15	A list type should only wrap an edge type.
+relay-edge-types	8609	10	8609	27	A list type should only wrap an edge type.
+relay-edge-types	867	21	867	39	A list type should only wrap an edge type.
+relay-edge-types	8741	6	8741	17	A list type should only wrap an edge type.
+relay-edge-types	8782	10	8782	18	A list type should only wrap an edge type.
+relay-edge-types	882	15	882	27	A list type should only wrap an edge type.
+relay-edge-types	8929	10	8929	21	A list type should only wrap an edge type.
+relay-edge-types	8952	10	8952	21	A list type should only wrap an edge type.
+relay-edge-types	8967	9	8967	18	A list type should only wrap an edge type.
+relay-edge-types	9174	10	9174	18	A list type should only wrap an edge type.
+relay-edge-types	9241	10	9241	31	A list type should only wrap an edge type.
+relay-edge-types	9279	10	9279	18	A list type should only wrap an edge type.
+relay-edge-types	9355	11	9355	29	A list type should only wrap an edge type.
+relay-edge-types	9396	10	9396	23	A list type should only wrap an edge type.
+relay-edge-types	943	24	943	49	A list type should only wrap an edge type.
+relay-edge-types	951	25	951	55	A list type should only wrap an edge type.
+relay-edge-types	9525	12	9525	28	A list type should only wrap an edge type.
+relay-edge-types	956	18	956	37	A list type should only wrap an edge type.
+require-deprecation-date	10091	8	10091	18	Directive "@deprecated" must have a deletion date for input value "paymentRequest" in field "shopPayPaymentRequestSessionCreate"
+require-deprecation-date	10359	29	10359	39	Directive "@deprecated" must have a deletion date for field "subtotalPriceV2" in type "Order"
+require-deprecation-date	10379	27	10379	37	Directive "@deprecated" must have a deletion date for field "totalPriceV2" in type "Order"
+require-deprecation-date	10389	30	10389	40	Directive "@deprecated" must have a deletion date for field "totalRefundedV2" in type "Order"
+require-deprecation-date	10399	35	10399	45	Directive "@deprecated" must have a deletion date for field "totalShippingPriceV2" in type "Order"
+require-deprecation-date	10409	24	10409	34	Directive "@deprecated" must have a deletion date for field "totalTaxV2" in type "Order"
+require-deprecation-date	1085	6	1085	16	Directive "@deprecated" must have a deletion date for field "discountApplication" in type "CartAutomaticDiscountAllocation"
+require-deprecation-date	11559	23	11559	33	Directive "@deprecated" must have a deletion date for field "values" in type "ProductOption"
+require-deprecation-date	11688	30	11688	40	Directive "@deprecated" must have a deletion date for field "compareAtPriceV2" in type "ProductVariant"
+require-deprecation-date	1177	6	1177	16	Directive "@deprecated" must have a deletion date for field "deliveryAddressPreferences" in type "CartBuyerIdentity"
+require-deprecation-date	11786	22	11786	32	Directive "@deprecated" must have a deletion date for field "priceV2" in type "ProductVariant"
+require-deprecation-date	12187	12	12187	22	Directive "@deprecated" must have a deletion date for field "blogByHandle" in type "QueryRoot"
+require-deprecation-date	12260	18	12260	28	Directive "@deprecated" must have a deletion date for field "collectionByHandle" in type "QueryRoot"
+require-deprecation-date	1239	6	1239	16	Directive "@deprecated" must have a deletion date for input value "deliveryAddressPreferences" in input "CartBuyerIdentityInput"
+require-deprecation-date	12443	12	12443	22	Directive "@deprecated" must have a deletion date for field "pageByHandle" in type "QueryRoot"
+require-deprecation-date	12540	15	12540	25	Directive "@deprecated" must have a deletion date for field "productByHandle" in type "QueryRoot"
+require-deprecation-date	1302	6	1302	16	Directive "@deprecated" must have a deletion date for field "discountApplication" in type "CartCodeDiscountAllocation"
+require-deprecation-date	13713	6	13713	16	Directive "@deprecated" must have a deletion date for field "deliveryMethods" in type "ShopPayPaymentRequest"
+require-deprecation-date	14049	6	14049	16	Directive "@deprecated" must have a deletion date for input value "deliveryMethods" in input "ShopPayPaymentRequestInput"
+require-deprecation-date	14234	6	14234	16	Directive "@deprecated" must have a deletion date for field "paymentRequest" in type "ShopPayPaymentRequestSession"
+require-deprecation-date	1470	6	1470	16	Directive "@deprecated" must have a deletion date for field "totalDutyAmount" in type "CartCost"
+require-deprecation-date	1478	6	1478	16	Directive "@deprecated" must have a deletion date for field "totalDutyAmountEstimated" in type "CartCost"
+require-deprecation-date	148	27	148	37	Directive "@deprecated" must have a deletion date for field "amountUsedV2" in type "AppliedGiftCard"
+require-deprecation-date	1486	6	1486	16	Directive "@deprecated" must have a deletion date for field "totalTaxAmount" in type "CartCost"
+require-deprecation-date	1494	6	1494	16	Directive "@deprecated" must have a deletion date for field "totalTaxAmountEstimated" in type "CartCost"
+require-deprecation-date	1527	6	1527	16	Directive "@deprecated" must have a deletion date for field "discountApplication" in type "CartCustomDiscountAllocation"
+require-deprecation-date	158	24	158	34	Directive "@deprecated" must have a deletion date for field "balanceV2" in type "AppliedGiftCard"
+require-deprecation-date	181	27	181	37	Directive "@deprecated" must have a deletion date for field "author" in type "Article"
+require-deprecation-date	2061	6	2061	16	Directive "@deprecated" must have a deletion date for field "discountApplication" in interface "CartDiscountAllocation"
+require-deprecation-date	2625	42	2625	52	Directive "@deprecated" must have a deletion date for field "estimatedCost" in type "CartLine"
+require-deprecation-date	3894	42	3894	52	Directive "@deprecated" must have a deletion date for field "estimatedCost" in type "ComponentizableCartLine"
+require-deprecation-date	3983	6	3983	16	Directive "@deprecated" must have a deletion date for field "market" in type "Country"
+require-deprecation-date	536	42	536	52	Directive "@deprecated" must have a deletion date for field "estimatedCost" in interface "BaseCartLine"
+require-deprecation-date	5754	8	5754	18	Directive "@deprecated" must have a deletion date for enum value "ANG" in enum "CurrencyCode"
+require-deprecation-date	6025	6	6025	16	Directive "@deprecated" must have a deletion date for enum value "BYR" in enum "CurrencyCode"
+require-deprecation-date	6058	6	6058	16	Directive "@deprecated" must have a deletion date for enum value "STD" in enum "CurrencyCode"
+require-deprecation-date	6086	6	6086	16	Directive "@deprecated" must have a deletion date for enum value "VEF" in enum "CurrencyCode"
+require-deprecation-date	6305	30	6305	40	Directive "@deprecated" must have a deletion date for field "userErrors" in type "CustomerAccessTokenCreatePayload"
+require-deprecation-date	6415	30	6415	40	Directive "@deprecated" must have a deletion date for field "userErrors" in type "CustomerActivatePayload"
+require-deprecation-date	6435	30	6435	40	Directive "@deprecated" must have a deletion date for field "userErrors" in type "CustomerAddressCreatePayload"
+require-deprecation-date	6455	30	6455	40	Directive "@deprecated" must have a deletion date for field "userErrors" in type "CustomerAddressDeletePayload"
+require-deprecation-date	6475	30	6475	40	Directive "@deprecated" must have a deletion date for field "userErrors" in type "CustomerAddressUpdatePayload"
+require-deprecation-date	6526	30	6526	40	Directive "@deprecated" must have a deletion date for field "userErrors" in type "CustomerCreatePayload"
+require-deprecation-date	6546	30	6546	40	Directive "@deprecated" must have a deletion date for field "userErrors" in type "CustomerDefaultAddressUpdatePayload"
+require-deprecation-date	6639	30	6639	40	Directive "@deprecated" must have a deletion date for field "userErrors" in type "CustomerRecoverPayload"
+require-deprecation-date	6664	30	6664	40	Directive "@deprecated" must have a deletion date for field "userErrors" in type "CustomerResetByUrlPayload"
+require-deprecation-date	6704	30	6704	40	Directive "@deprecated" must have a deletion date for field "userErrors" in type "CustomerResetPayload"
+require-deprecation-date	6758	30	6758	40	Directive "@deprecated" must have a deletion date for field "userErrors" in type "CustomerUpdatePayload"
+require-deprecation-date	6933	8	6933	18	Directive "@deprecated" must have a deletion date for enum value "ONE" in enum "DiscountApplicationAllocationMethod"
+require-deprecation-date	7081	22	7081	32	Directive "@deprecated" must have a deletion date for field "embeddedUrl" in type "ExternalVideo"
+require-deprecation-date	7429	22	7429	32	Directive "@deprecated" must have a deletion date for field "originalSrc" in type "Image"
+require-deprecation-date	7434	14	7434	24	Directive "@deprecated" must have a deletion date for field "src" in type "Image"
+require-deprecation-date	7465	12	7465	22	Directive "@deprecated" must have a deletion date for field "transformedSrc" in type "Image"
+require-deprecation-date	8336	6	8336	16	Directive "@deprecated" must have a deletion date for field "market" in type "Localization"
+require-deprecation-date	8527	24	8527	34	Directive "@deprecated" must have a deletion date for field "countryCode" in type "MailingAddress"
+require-deprecation-date	8894	6	8894	16	Directive "@deprecated" must have a deletion date for field "id" in type "MediaPresentation"
+require-deprecation-date	944	6	944	16	Directive "@deprecated" must have a deletion date for field "discountAllocations" in type "Cart"
+require-deprecation-date	961	38	961	48	Directive "@deprecated" must have a deletion date for field "estimatedCost" in type "Cart"
+require-field-of-type-query-in-mutation-result	10010	6	10010	34	Mutation result type "CustomerAddressUpdatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	10018	6	10018	27	Mutation result type "CustomerCreatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	10031	6	10031	41	Mutation result type "CustomerDefaultAddressUpdatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	10039	6	10039	28	Mutation result type "CustomerRecoverPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	10052	6	10052	26	Mutation result type "CustomerResetPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	10065	6	10065	31	Mutation result type "CustomerResetByUrlPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	10078	6	10078	27	Mutation result type "CustomerUpdatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	10092	6	10092	47	Mutation result type "ShopPayPaymentRequestSessionCreatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	10115	6	10115	47	Mutation result type "ShopPayPaymentRequestSessionSubmitPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9598	6	9598	33	Mutation result type "CartAttributesUpdatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9613	6	9613	37	Mutation result type "CartBillingAddressUpdatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9624	6	9624	36	Mutation result type "CartBuyerIdentityUpdatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9634	6	9634	22	Mutation result type "CartClonePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9642	6	9642	23	Mutation result type "CartCreatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9657	6	9657	37	Mutation result type "CartDeliveryAddressesAddPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9672	6	9672	40	Mutation result type "CartDeliveryAddressesRemovePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9687	6	9687	41	Mutation result type "CartDeliveryAddressesReplacePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9702	6	9702	40	Mutation result type "CartDeliveryAddressesUpdatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9717	6	9717	36	Mutation result type "CartDiscountCodesUpdatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9732	6	9732	33	Mutation result type "CartGiftCardCodesAddPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9747	6	9747	36	Mutation result type "CartGiftCardCodesRemovePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9762	6	9762	36	Mutation result type "CartGiftCardCodesUpdatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9777	6	9777	25	Mutation result type "CartLinesAddPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9799	6	9799	28	Mutation result type "CartLinesRemovePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9814	6	9814	28	Mutation result type "CartLinesUpdatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9822	6	9822	32	Mutation result type "CartMetafieldDeletePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9832	6	9832	30	Mutation result type "CartMetafieldsSetPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9845	6	9845	27	Mutation result type "CartNoteUpdatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9860	6	9860	30	Mutation result type "CartPaymentUpdatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9870	6	9870	37	Mutation result type "CartPrepareForCompletionPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9880	6	9880	35	Mutation result type "CartRemovePersonalDataPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9895	6	9895	46	Mutation result type "CartSelectedDeliveryOptionsUpdatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9908	6	9908	36	Mutation result type "CartSubmitForCompletionPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9916	6	9916	38	Mutation result type "CustomerAccessTokenCreatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9924	6	9924	51	Mutation result type "CustomerAccessTokenCreateWithMultipassPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9932	6	9932	38	Mutation result type "CustomerAccessTokenDeletePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9940	6	9940	37	Mutation result type "CustomerAccessTokenRenewPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9953	6	9953	29	Mutation result type "CustomerActivatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9966	6	9966	34	Mutation result type "CustomerActivateByUrlPayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9979	6	9979	34	Mutation result type "CustomerAddressCreatePayload" must contain field of type "QueryRoot"
+require-field-of-type-query-in-mutation-result	9992	6	9992	34	Mutation result type "CustomerAddressDeletePayload" must contain field of type "QueryRoot"
+require-nullable-result-in-root	12166	6	12166	23	Unexpected non-null result type "ArticleConnection" in type "QueryRoot"
+require-nullable-result-in-root	12223	6	12223	20	Unexpected non-null result type "BlogConnection" in type "QueryRoot"
+require-nullable-result-in-root	12296	6	12296	26	Unexpected non-null result type "CollectionConnection" in type "QueryRoot"
+require-nullable-result-in-root	12307	17	12307	29	Unexpected non-null result type "Localization" in type "QueryRoot"
+require-nullable-result-in-root	12345	6	12345	24	Unexpected non-null result type "LocationConnection" in type "QueryRoot"
+require-nullable-result-in-root	12404	6	12404	26	Unexpected non-null result type "MetaobjectConnection" in type "QueryRoot"
+require-nullable-result-in-root	12479	6	12479	20	Unexpected non-null result type "PageConnection" in type "QueryRoot"
+require-nullable-result-in-root	12484	20	12484	35	Unexpected non-null result type "PaymentSettings" in type "QueryRoot"
+require-nullable-result-in-root	12566	6	12566	22	Unexpected non-null result type "StringConnection" in type "QueryRoot"
+require-nullable-result-in-root	12574	6	12574	22	Unexpected non-null result type "StringConnection" in type "QueryRoot"
+require-nullable-result-in-root	12610	6	12610	23	Unexpected non-null result type "ProductConnection" in type "QueryRoot"
+require-nullable-result-in-root	12675	6	12675	32	Unexpected non-null result type "SearchResultItemConnection" in type "QueryRoot"
+require-nullable-result-in-root	12678	9	12678	13	Unexpected non-null result type "Shop" in type "QueryRoot"
+require-nullable-result-in-root	12686	6	12686	13	Unexpected non-null result type "Sitemap" in type "QueryRoot"
+require-nullable-result-in-root	12717	6	12717	27	Unexpected non-null result type "UrlRedirectConnection" in type "QueryRoot"
+strict-id-in-types	10448	6	10448	21	type "OrderConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	10471	6	10471	15	type "OrderEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	10574	6	10574	19	type "OrderLineItem" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	10617	6	10617	29	type "OrderLineItemConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1062	6	1062	33	type "CartAttributesUpdatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	10635	6	10635	23	type "OrderLineItemEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	10751	6	10751	20	type "PageConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	10769	6	10769	14	type "PageEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	10782	6	10782	14	type "PageInfo" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1080	6	1080	37	type "CartAutomaticDiscountAllocation" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	10830	6	10830	31	type "PaginatedSitemapResources" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	10843	6	10843	21	type "PaymentSettings" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	10894	6	10894	28	type "PredictiveSearchResult" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	10985	6	10985	28	type "PricingPercentageValue" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1111	6	1111	38	type "CartAutomaticDiscountApplication" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	11410	6	11410	23	type "ProductConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	11433	6	11433	17	type "ProductEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1146	6	1146	37	type "CartBillingAddressUpdatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	11584	6	11584	30	type "ProductOptionValueSwatch" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	11597	6	11597	23	type "ProductPriceRange" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1164	6	1164	23	type "CartBuyerIdentity" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	11948	6	11948	29	type "ProductVariantComponent" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	11961	6	11961	39	type "ProductVariantComponentConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	11979	6	11979	33	type "ProductVariantComponentEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	11992	6	11992	30	type "ProductVariantConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	12010	6	12010	24	type "ProductVariantEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	12053	6	12053	23	type "PurchasingCompany" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	12071	6	12071	24	type "QuantityPriceBreak" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	12080	6	12080	34	type "QuantityPriceBreakConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	12098	6	12098	28	type "QuantityPriceBreakEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	12111	6	12111	18	type "QuantityRule" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1248	6	1248	36	type "CartBuyerIdentityUpdatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	12721	6	12721	9	type "SEO" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	12734	6	12734	31	type "ScriptDiscountApplication" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1274	6	1274	22	type "CartClonePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	12777	6	12777	27	type "SearchQuerySuggestion" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	12798	6	12798	32	type "SearchResultItemConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	12826	6	12826	26	type "SearchResultItemEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1292	6	1292	32	type "CartCodeDiscountAllocation" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	12944	6	12944	20	type "SelectedOption" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13047	6	13047	27	type "SellingPlanAllocation" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13070	6	13070	37	type "SellingPlanAllocationConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13088	6	13088	31	type "SellingPlanAllocationEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13103	6	13103	42	type "SellingPlanAllocationPriceAdjustment" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13133	6	13133	31	type "SellingPlanCheckoutCharge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13148	6	13148	46	type "SellingPlanCheckoutChargePercentageValue" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13176	6	13176	27	type "SellingPlanConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13199	6	13199	21	type "SellingPlanEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13214	6	13214	43	type "SellingPlanFixedAmountPriceAdjustment" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13224	6	13224	37	type "SellingPlanFixedPriceAdjustment" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1323	6	1323	33	type "CartCodeDiscountApplication" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13232	6	13232	22	type "SellingPlanGroup" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13280	6	13280	32	type "SellingPlanGroupConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13298	6	13298	26	type "SellingPlanGroupEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13315	6	13315	28	type "SellingPlanGroupOption" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13355	6	13355	23	type "SellingPlanOption" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13370	6	13370	42	type "SellingPlanPercentagePriceAdjustment" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13380	6	13380	32	type "SellingPlanPriceAdjustment" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13403	6	13403	39	type "SellingPlanRecurringBillingPolicy" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13418	6	13418	40	type "SellingPlanRecurringDeliveryPolicy" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1363	6	1363	34	type "CartCompletionActionRequired" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13653	6	13653	32	type "ShopPayInstallmentsPricing" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13708	6	13708	27	type "ShopPayPaymentRequest" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13779	6	13779	39	type "ShopPayPaymentRequestContactField" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13839	6	13839	41	type "ShopPayPaymentRequestDeliveryMethod" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1387	6	1387	26	type "CartCompletionFailed" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13934	6	13934	35	type "ShopPayPaymentRequestDiscount" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	13964	6	13964	32	type "ShopPayPaymentRequestImage" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1402	6	1402	30	type "CartCompletionProcessing" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14075	6	14075	35	type "ShopPayPaymentRequestLineItem" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1417	6	1417	27	type "CartCompletionSuccess" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14199	6	14199	34	type "ShopPayPaymentRequestReceipt" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14224	6	14224	34	type "ShopPayPaymentRequestSession" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14250	6	14250	47	type "ShopPayPaymentRequestSessionCreatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14265	6	14265	47	type "ShopPayPaymentRequestSessionSubmitPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14280	6	14280	39	type "ShopPayPaymentRequestShippingLine" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14320	6	14320	35	type "ShopPayPaymentRequestShopUser" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14330	6	14330	45	type "ShopPayPaymentRequestTotalShippingPrice" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1440	6	1440	14	type "CartCost" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14413	6	14413	27	type "ShopPolicyWithDefault" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14443	6	14443	13	type "Sitemap" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14461	6	14461	18	type "SitemapImage" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14481	6	14481	21	type "SitemapResource" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14519	6	14519	31	type "SitemapResourceMetaobject" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14577	6	14577	25	type "SocialLoginProvider" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14585	6	14585	23	type "StoreAvailability" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14608	6	14608	33	type "StoreAvailabilityConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14626	6	14626	27	type "StoreAvailabilityEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14639	6	14639	22	type "StringConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14657	6	14657	16	type "StringEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14672	6	14672	21	type "SubmissionError" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14796	6	14796	27	type "SubmitAlreadyAccepted" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14806	6	14806	18	type "SubmitFailed" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14821	6	14821	19	type "SubmitSuccess" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14836	6	14836	21	type "SubmitThrottled" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14842	6	14842	12	type "Swatch" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14903	6	14903	17	type "Translation" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	14919	6	14919	26	type "UnitPriceMeasurement" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1502	6	1502	23	type "CartCreatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	15140	6	15140	27	type "UrlRedirectConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	15158	6	15158	21	type "UrlRedirectEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	15173	6	15173	15	type "UserError" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	15188	6	15188	54	type "UserErrorsShopPayPaymentRequestSessionUserErrors" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1522	6	1522	34	type "CartCustomDiscountAllocation" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	15276	6	15276	17	type "VideoSource" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1553	6	1553	35	type "CartCustomDiscountApplication" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1586	6	1586	18	type "CartDelivery" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1601	6	1601	25	type "CartDeliveryAddress" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1728	6	1728	37	type "CartDeliveryAddressesAddPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1748	6	1748	40	type "CartDeliveryAddressesRemovePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1768	6	1768	41	type "CartDeliveryAddressesReplacePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1788	6	1788	40	type "CartDeliveryAddressesUpdatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1808	6	1808	39	type "CartDeliveryCoordinatesPreference" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1905	6	1905	33	type "CartDeliveryGroupConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1923	6	1923	27	type "CartDeliveryGroupEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1959	6	1959	24	type "CartDeliveryOption" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	1992	6	1992	28	type "CartDeliveryPreference" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2080	6	2080	29	type "CartDiscountApplication" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2103	6	2103	22	type "CartDiscountCode" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2118	6	2118	36	type "CartDiscountCodesUpdatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2429	6	2429	23	type "CartEstimatedCost" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2467	6	2467	33	type "CartGiftCardCodesAddPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2487	6	2487	36	type "CartGiftCardCodesRemovePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2507	6	2507	36	type "CartGiftCardCodesUpdatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2664	6	2664	18	type "CartLineCost" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2687	6	2687	27	type "CartLineEstimatedCost" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2742	6	2742	26	type "CartLineInstructions" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2772	6	2772	32	type "CartLineParentRelationship" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2817	6	2817	25	type "CartLinesAddPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2837	6	2837	28	type "CartLinesRemovePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2857	6	2857	28	type "CartLinesUpdatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2890	6	2890	32	type "CartMetafieldDeletePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2924	6	2924	30	type "CartMetafieldsSetPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2939	6	2939	27	type "CartNoteUpdatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2959	6	2959	24	type "CartOperationError" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	2994	6	2994	30	type "CartPaymentUpdatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3012	6	3012	21	type "CartPreferences" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3043	6	3043	37	type "CartPrepareForCompletionPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3063	6	3063	35	type "CartRemovePersonalDataPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3172	6	3172	46	type "CartSelectedDeliveryOptionsUpdatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3192	6	3192	24	type "CartStatusNotReady" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3207	6	3207	21	type "CartStatusReady" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3217	6	3217	36	type "CartSubmitForCompletionPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3239	6	3239	19	type "CartThrottled" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3254	6	3254	19	type "CartUserError" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	327	6	327	19	type "ArticleAuthor" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3285	6	3285	17	type "CartWarning" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3531	6	3531	26	type "CollectionConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	355	6	355	23	type "ArticleConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3554	6	3554	20	type "CollectionEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3625	6	3625	19	type "CommentAuthor" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3638	6	3638	23	type "CommentConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3656	6	3656	17	type "CommentEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	373	6	373	17	type "ArticleEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3816	6	3816	30	type "CompletePaymentChallenge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3826	6	3826	21	type "CompletionError" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3930	6	3930	11	type "Count" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	3958	6	3958	13	type "Country" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	424	6	424	15	type "Attribute" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	446	6	446	34	type "AutomaticDiscountApplication" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	5257	6	5257	14	type "Currency" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	565	6	565	28	type "BaseCartLineConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	583	6	583	22	type "BaseCartLineEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6263	6	6263	25	type "CustomerAccessToken" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6291	6	6291	38	type "CustomerAccessTokenCreatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	63	6	63	16	type "ApiVersion" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6311	6	6311	51	type "CustomerAccessTokenCreateWithMultipassPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6326	6	6326	38	type "CustomerAccessTokenDeletePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6346	6	6346	37	type "CustomerAccessTokenRenewPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6361	6	6361	34	type "CustomerActivateByUrlPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6396	6	6396	29	type "CustomerActivatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6421	6	6421	34	type "CustomerAddressCreatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6441	6	6441	34	type "CustomerAddressDeletePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6461	6	6461	34	type "CustomerAddressUpdatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6512	6	6512	27	type "CustomerCreatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6532	6	6532	41	type "CustomerDefaultAddressUpdatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6630	6	6630	28	type "CustomerRecoverPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6645	6	6645	31	type "CustomerResetByUrlPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6685	6	6685	26	type "CustomerResetPayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6741	6	6741	27	type "CustomerUpdatePayload" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6764	6	6764	23	type "CustomerUserError" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6883	6	6883	24	type "DiscountAllocation" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6937	6	6937	35	type "DiscountApplicationConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6955	6	6955	29	type "DiscountApplicationEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	6999	6	6999	29	type "DiscountCodeApplication" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	702	6	702	20	type "BlogConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7047	6	7047	12	type "Domain" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7115	6	7115	12	type "Filter" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7177	6	7177	17	type "FilterValue" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	720	6	720	14	type "BlogEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7208	6	7208	17	type "Fulfillment" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7254	6	7254	25	type "FulfillmentLineItem" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7267	6	7267	35	type "FulfillmentLineItemConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7285	6	7285	29	type "FulfillmentLineItemEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7300	6	7300	29	type "FulfillmentTrackingInfo" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7412	6	7412	11	type "Image" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7482	6	7482	21	type "ImageConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7520	6	7520	15	type "ImageEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7553	6	7553	25	type "InContextAnnotation" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	756	6	756	11	type "Brand" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7561	6	7561	29	type "InContextAnnotationType" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	7570	6	7570	14	type "Language" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	789	6	789	21	type "BrandColorGroup" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	802	6	802	17	type "BrandColors" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	8311	6	8311	18	type "Localization" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	8385	6	8385	21	type "LocationAddress" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	8446	6	8446	24	type "LocationConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	8464	6	8464	18	type "LocationEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	8600	6	8600	30	type "MailingAddressConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	8618	6	8618	24	type "MailingAddressEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	8674	6	8674	31	type "ManualDiscountApplication" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	8773	6	8773	21	type "MediaConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	8816	6	8816	15	type "MediaEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	9165	6	9165	30	type "MetafieldDeleteUserError" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	9232	6	9232	34	type "MetafieldReferenceConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	9250	6	9250	28	type "MetafieldReferenceEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	9265	6	9265	28	type "MetafieldsSetUserError" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	9387	6	9387	26	type "MetaobjectConnection" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	9405	6	9405	20	type "MetaobjectEdge" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	9418	6	9418	21	type "MetaobjectField" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	9481	6	9481	19	type "MetaobjectSEO" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	9531	6	9531	19	type "Model3dSource" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
+strict-id-in-types	9569	6	9569	13	type "MoneyV2" must have exactly one non-nullable unique identifier. Accepted name: id. Accepted type: ID.
