@@ -6,14 +6,13 @@
 //
 //   node --conditions=source scripts/check-walk.ts [filter] [--kernel json-crawl]
 //
-// `--kernel json-crawl` drives the same compiled program and walker with json-crawl 1.3's `syncCrawl` (the
-// conformance test of TR-04; JSON_CRAWL: the json-crawl 1.3 sources, default the PoC's vendored copy). Corpus
+// `--kernel json-crawl` drives the same compiled program and walker with the published json-crawl 1.3.0's `syncCrawl`
+// (the conformance test of TR-04, `scripts/json-crawl-kernel.ts`). Corpus
 // directories: FAST_LINT_CORPUS, FAST_LINT_TEST_CORPUS, FAST_LINT_PROTOAPI (a missing one is skipped with a note).
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
-import { pathToFileURL } from "node:url"
 import { parseDocument } from "@aspec/lint-adapters"
 import { defineRule, toPointer, type NodeView } from "@aspec/lint-core"
 import { runTree, Sink, treeRule } from "@aspec/lint-engine/tree"
@@ -26,7 +25,6 @@ const GH = resolve(import.meta.dirname, "../../../..")
 const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")
 const TEST_CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? join(GH, "fast-linter-test-corpus")
 const PROTOAPI = process.env["FAST_LINT_PROTOAPI"] ?? join(GH, "rules-design-poc/corpus")
-const JSON_CRAWL = process.env["JSON_CRAWL"] ?? join(GH, "rules-design-poc/vendor/json-crawl-1.3/src/index.ts")
 
 const args = process.argv.slice(2)
 const kernelIndex = args.indexOf("--kernel")
@@ -99,7 +97,7 @@ const treeWalk = async (data: unknown, key: string): Promise<string[] | undefine
     }),
   )
   const input = { rules: [probe], tree, root: data, sink: new Sink(), sinkTree: "model-raw" as const }
-  if (KERNEL === "json-crawl") await jsonCrawlWalk(input, pathToFileURL(JSON_CRAWL).href)
+  if (KERNEL === "json-crawl") jsonCrawlWalk(input)
   else runTree(input)
   return got
 }
@@ -117,10 +115,6 @@ const report = (file: string, expected: readonly string[], got: readonly string[
 }
 
 const main = async (): Promise<number> => {
-  if (KERNEL === "json-crawl" && !existsSync(JSON_CRAWL)) {
-    console.log(`check-walk --kernel json-crawl skipped: no json-crawl 1.3 sources at ${JSON_CRAWL}`)
-    return 0
-  }
   let documents = 0
   let nodes = 0
   let failures = 0

@@ -108,6 +108,7 @@
     "@aspec/jv": "workspace:*",
     "@stoplight/yaml-ast-parser": "0.0.50",
     "api-ref-bundler": "1.1.0",
+    "json-crawl": "1.3.0",
     "protoapi": "0.1.0"
   },
   "optionalDependencies": {

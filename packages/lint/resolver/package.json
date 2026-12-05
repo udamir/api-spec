@@ -15,7 +15,8 @@
   },
   "dependencies": {
     "@aspec/lint-core": "workspace:*",
-    "api-ref-bundler": "1.1.0"
+    "api-ref-bundler": "1.1.0",
+    "json-crawl": "1.3.0"
   },
   "engines": {
     "node": ">=22.18"

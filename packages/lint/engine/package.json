@@ -24,7 +24,8 @@
     "@aspec/lint-kinds": "workspace:*",
     "@aspec/lint-model": "workspace:*",
     "@aspec/lint-query": "workspace:*",
-    "@aspec/lint-resolver": "workspace:*"
+    "@aspec/lint-resolver": "workspace:*",
+    "json-crawl": "1.3.0"
   },
   "devDependencies": {
     "@aspec/lint-adapters": "workspace:*"

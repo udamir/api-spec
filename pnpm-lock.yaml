@@ -201,6 +201,9 @@ importers:
       api-ref-bundler:
         specifier: 1.1.0
         version: 1.1.0
+      json-crawl:
+        specifier: 1.3.0
+        version: 1.3.0
       protoapi:
         specifier: 0.1.0
         version: 0.1.0(@bufbuild/protobuf@2.17.0)
@@ -417,6 +420,9 @@ importers:
       '@aspec/lint-resolver':
         specifier: workspace:*
         version: link:../resolver
+      json-crawl:
+        specifier: 1.3.0
+        version: 1.3.0
     devDependencies:
       '@aspec/lint-adapters':
         specifier: workspace:*
@@ -538,6 +544,9 @@ importers:
       api-ref-bundler:
         specifier: 1.1.0
         version: 1.1.0
+      json-crawl:
+        specifier: 1.3.0
+        version: 1.3.0
 
   packages/lint/rulesets:
     dependencies:
@@ -3541,6 +3550,10 @@ packages:
 
   json-crawl@1.2.0:
     resolution: {integrity: sha512-fNVoylzzpQx++/XEqChuX4Hyf3M1U1mM8zpWn6kAfQHbuHsSxuW1AgnjqL62kPl2PHuMdCMKgWs6iU1Go1gj9Q==}
+    engines: {node: '>=18.0.0'}
+
+  json-crawl@1.3.0:
+    resolution: {integrity: sha512-eebBbsoULkzy4aq2s2RS0/+VSxpMuLdH/VRkAJZco0pEv/jL974qpKY0+IhMytC6J4/YAZw8NAQSiQ575BOhgw==}
     engines: {node: '>=18.0.0'}
 
   json-parse-even-better-errors@2.3.1:
@@ -7575,6 +7588,8 @@ snapshots:
   json-crawl@0.4.2: {}
 
   json-crawl@1.2.0: {}
+
+  json-crawl@1.3.0: {}
 
   json-parse-even-better-errors@2.3.1: {}
 
