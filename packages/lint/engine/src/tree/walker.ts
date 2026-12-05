@@ -12,6 +12,7 @@ import { Frame, type FrameHost } from "./frame.ts"
 import { isNested, type Entry } from "./record.ts"
 import type { Bound } from "./rules.ts"
 import { refOf, resolveChain, type Resolved } from "./chain.ts"
+import { followsReferences } from "./reach.ts"
 import { slotOf, type State } from "./state.ts"
 import { place, type View } from "./view.ts"
 
@@ -107,7 +108,8 @@ export class Walker {
   resolved: ResolvedFollow | null = null
   /** How the walk follows references; null: `follow` positions see every `$ref` object as written. */
   readonly followWalk: FollowWalk | null
-  readonly #memo = new Map<object, Frame>()
+  /** The frames per value, the walk memo; null when no object can be reached twice (`followsReferences`). */
+  readonly #memo: Map<object, Frame> | null
   #head: Frame | undefined = undefined
   readonly #resolved = new Map<string, Resolved | null>()
   readonly #resolvedSiblings = new Map<string, Resolved | null>()
@@ -118,6 +120,7 @@ export class Walker {
     this.host = env.frames
     this.childRules = env.compiler.root
     this.followWalk = followWalk
+    this.#memo = followWalk === null && !followsReferences(env.compiler.tree) ? null : new Map<object, Frame>()
   }
 
   /** The step at the cursor's node: true when the walk descends into its children (`childRules`, …). */
@@ -350,7 +353,7 @@ export class Walker {
 
   /** The frame of (value, kind, scope) if visited; keeps the value's memo head for `#remember`. */
   #find(value: object, kindId: number, scope: number): Frame | undefined {
-    const head = this.#memo.get(value)
+    const head = this.#memo?.get(value)
     this.#head = head
     for (let f: Frame | null = head ?? null; f !== null; f = f.next)
       if (f.kindId === kindId && f.state === scope) return f
@@ -360,7 +363,7 @@ export class Walker {
   /** Records a frame of the value `#find` looked up last. */
   #remember(frame: Frame, value: object): Frame {
     const head = this.#head
-    if (head === undefined) this.#memo.set(value, frame)
+    if (head === undefined) this.#memo?.set(value, frame)
     else {
       frame.next = head.next
       head.next = frame

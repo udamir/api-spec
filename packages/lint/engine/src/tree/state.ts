@@ -5,6 +5,7 @@
 
 import type { DynamicLabels, KindMeta, KindNode, PropertyRule } from "@aspec/lint-kinds"
 import type { Position } from "./paths.ts"
+import { inert, memberPositions } from "./reach.ts"
 import type { Bound } from "./rules.ts"
 
 /** Scope operation codes (`@aspec/lint-kinds` `SCOPE_OP`). */
@@ -169,9 +170,12 @@ export interface StateInit {
   readonly host: StateHost
 }
 
-/** No child of a node can be a position or carry a visitor: no path positions, no path key, a fixed position. */
+/**
+ * No child of a node can be a kind node or carry a visitor: no path positions, a fixed position, and no kind node below
+ * (no path key, or only structural positions without kind nodes below them).
+ */
 const isLeaf = (struct: KindNode | undefined, positions: readonly Position[], dynamic: boolean): boolean =>
-  positions.length === 0 && struct !== undefined && !dynamic && !Object.keys(struct).some((key) => key.startsWith("/"))
+  positions.length === 0 && struct !== undefined && !dynamic && memberPositions(struct).every(inert)
 
 const NO_META: KindMeta = {}
 const NO_DYNAMIC: DynamicLabels = {}
