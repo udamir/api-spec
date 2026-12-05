@@ -1,0 +1,79 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`description rules > description-style: block by default, inline as configured 1`] = `
+[
+  "28:3-28:6 components.enums.E.values.B Unexpected inline description for enum value "B" in enum "E"",
+  "32:3-32:8 components.directives.d.args.a Unexpected inline description for input value "a" in directive "d"",
+  "3:1-3:8  Unexpected inline description for type "Query"",
+  "7:5-7:13 queries.a.args.x Unexpected inline description for input value "x" in field "a"",
+]
+`;
+
+exports[`description rules > description-style: block by default, inline as configured 2`] = `
+[
+  "1:1-1:1  Description of the schema is not a single-line string",
+  "30:1-30:1 components.directives.d Description of directive "d" is not a single-line string",
+  "5:3-5:3 queries.a Description of field "a" in type "Query" is not a single-line string",
+]
+`;
+
+exports[`description rules > no-hashtag-description: # comments right before a definition or member 1`] = `
+[
+  "10:3-10:3 queries.b Unexpected GraphQL descriptions as hashtag \`#\` for field "b" in type "Query".
+Prefer using \`"""\` for multiline, or \`"\` for a single line description.",
+  "20:5-20:5 queries.f.args.y Unexpected GraphQL descriptions as hashtag \`#\` for input value "y" in field "f".
+Prefer using \`"""\` for multiline, or \`"\` for a single line description.",
+  "24:1-24:1 components.enums.E Unexpected GraphQL descriptions as hashtag \`#\` for enum "E".
+Prefer using \`"""\` for multiline, or \`"\` for a single line description.",
+  "26:3-26:3 components.enums.E Unexpected GraphQL descriptions as hashtag \`#\` for enum "E".
+Prefer using \`"""\` for multiline, or \`"\` for a single line description.",
+]
+`;
+
+exports[`description rules > no-hashtag-description: # comments right before a definition or member 2`] = `
+[
+  "10:3-10:3 queries.b Comment before field "b" in type "Query" is a "#" comment, not a description",
+  "20:5-20:5 queries.f.args.y Comment before input value "y" in field "f" is a "#" comment, not a description",
+  "24:1-24:1 components.enums.E Comment before enum "E" is a "#" comment, not a description",
+  "26:3-26:3 components.enums.E Comment before enum "E" is a "#" comment, not a description",
+]
+`;
+
+exports[`description rules > no-hashtag-description: # comments right before a definition or member 3`] = `
+[
+  "2:1-2:1 components.interfaces.I Comment before a definition is a "#" comment, not a description",
+  "5:1-5:1  Comment before a definition is a "#" comment, not a description",
+]
+`;
+
+exports[`description rules > require-description: kinds, types, root fields and ignored selectors 1`] = `
+[
+  "11:3-11:4 queries.b Description is required for field "b" in type "Query"",
+  "12:3-12:4 queries.c Description is required for field "c" in type "Query"",
+  "14:3-14:4 queries.d Description is required for field "d" in type "Query"",
+  "18:3-18:4 queries.e Description is required for field "e" in type "Query"",
+  "19:3-19:4 queries.f Description is required for field "f" in type "Query"",
+  "25:6-25:7 components.enums.E Description is required for enum "E"",
+  "34:6-34:7 components.objects.T Description is required for type "T"",
+  "35:11-35:12 components.interfaces.I Description is required for interface "I"",
+  "36:7-36:9 components.inputObjects.In Description is required for input "In"",
+  "37:7-37:8 components.unions.U Description is required for union "U"",
+  "38:8-38:9 components.scalars.S Description is required for scalar "S"",
+]
+`;
+
+exports[`description rules > require-description: kinds, types, root fields and ignored selectors 2`] = `
+[
+  "12:3-12:4 queries.c Field "c" in type "Query" has no description",
+  "14:3-14:4 queries.d Field "d" in type "Query" has no description",
+  "18:3-18:4 queries.e Field "e" in type "Query" has no description",
+  "19:3-19:4 queries.f Field "f" in type "Query" has no description",
+  "25:6-25:7 components.enums.E Enum "E" has no description",
+  "27:3-27:4 components.enums.E.values.A Enum value "A" in enum "E" has no description",
+  "34:23-34:25 components.objects.T.methods.id Field "id" in type "T" has no description",
+  "35:15-35:17 components.interfaces.I.methods.id Field "id" in interface "I" has no description",
+  "36:7-36:9 components.inputObjects.In Input "In" has no description",
+  "37:7-37:8 components.unions.U Union "U" has no description",
+  "38:8-38:9 components.scalars.S Scalar "S" has no description",
+]
+`;

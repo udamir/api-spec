@@ -1,0 +1,46 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`alphabetize > checks the configured members and the definitions 1`] = `
+[
+  "10:12-10:13 components.directives.d directive "d" should be before enum "E"",
+  "10:22-10:23 components.directives.d.args.a input value "a" should be before input value "b"",
+  "11:60-11:61 components.objects.T.methods.b field "b" should be before field "updatedAt"",
+  "11:76-11:77 components.objects.T.methods.b argument "a" should be before argument "b"",
+  "12:8-12:9 components.scalars.A scalar "A" should be before type "T"",
+  "1:21-1:22 queries.a field "a" should be before field "b"",
+  "1:31-1:32 queries.a.args.y input value "y" should be before input value "z"",
+  "3:13-3:18  type "Query" should be before schema definition",
+  "4:6-4:11  type "Query" should be before type "Query"",
+  "5:11-5:12 components.interfaces.I interface "I" should be before type "Query"",
+  "5:22-5:23 components.interfaces.I.methods.x field "x" should be before field "y"",
+  "7:19-7:20 components.inputObjects.In.properties.a input value "a" should be before input value "b"",
+  "8:12-8:13 components.enums.E.values.A enum value "A" should be before enum value "B"",
+  "8:6-8:7 components.enums.E enum "E" should be before input "In"",
+]
+`;
+
+exports[`alphabetize > checks the configured members and the definitions 2`] = `
+[
+  "10:12-10:13 components.directives.d Directive "d" is not in alphabetical order: it comes before "E"",
+  "10:22-10:23 components.directives.d.args.a Input value "a" is not in alphabetical order: it comes before "b"",
+  "11:25-11:27 components.objects.T.methods.id Field "id" is not in alphabetical order: it comes before "createdAt"",
+  "11:60-11:61 components.objects.T.methods.b Field "b" is not in alphabetical order: it comes before "updatedAt"",
+  "11:76-11:77 components.objects.T.methods.b Argument "a" is not in alphabetical order: it comes before "b"",
+  "12:8-12:9 components.scalars.A Scalar "A" is not in alphabetical order: it comes before "T"",
+  "1:21-1:22 queries.a Field "a" is not in alphabetical order: it comes before "b"",
+  "1:31-1:32 queries.a.args.y Input value "y" is not in alphabetical order: it comes before "z"",
+  "3:13-3:18  Type "Query" is not in alphabetical order: it comes before the schema definition",
+  "4:6-4:11  Type "Query" is not in alphabetical order: it comes before "Query"",
+  "5:11-5:12 components.interfaces.I Interface "I" is not in alphabetical order: it comes before "Query"",
+  "5:22-5:23 components.interfaces.I.methods.x Field "x" is not in alphabetical order: it comes before "y"",
+  "7:19-7:20 components.inputObjects.In.properties.a Input value "a" is not in alphabetical order: it comes before "b"",
+  "8:12-8:13 components.enums.E.values.A Enum value "A" is not in alphabetical order: it comes before "B"",
+  "8:6-8:7 components.enums.E Enum "E" is not in alphabetical order: it comes before "In"",
+]
+`;
+
+exports[`alphabetize > checks the configured members and the definitions 3`] = `
+[
+  "5:22-5:23 components.interfaces.I.methods.x field "x" should be before field "y"",
+]
+`;

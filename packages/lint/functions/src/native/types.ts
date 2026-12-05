@@ -12,7 +12,7 @@ import type { AsyncApiSpecs } from "../asyncapi/specs.ts"
  * The profiles a native implementation serves: Redocly's behaviour and presentation, or fast-lint's. A request with
  * the catalog's `spectral` profile (vacuum's settings) is served as `native`.
  */
-export type NativeProfile = "native" | "redocly"
+export type NativeProfile = "native" | "redocly" | "graphql-eslint"
 
 /** What a native implementation is asked for: one catalog rule under one setting. */
 export interface NativeRuleRequest {

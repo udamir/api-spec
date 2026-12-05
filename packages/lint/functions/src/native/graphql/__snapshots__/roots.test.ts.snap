@@ -1,0 +1,96 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`root type rules > input-name: argument names, and input type names with checkInputType 1`] = `
+[
+  "10:10-10:14 mutations.rename.args.name Input "name" should be named "input" for "Mutation.rename"",
+  "11:10-11:14 mutations.delete.args.data Input "data" should be named "input" for "Mutation.delete"",
+  "15:32-15:36 mutations.promote.args.user Input "user" should be named "input" for "Mutation.promote"",
+]
+`;
+
+exports[`root type rules > input-name: argument names, and input type names with checkInputType 2`] = `
+[
+  "10:10-10:14 mutations.rename.args.name Argument "name" of "Mutation.rename" is not named "input"",
+  "10:16-10:22 mutations.rename.args.name Input type "String" is not named "renameInput"",
+  "10:31-10:42 mutations.rename.args.input Input type "renameinput" is not named "renameInput"",
+  "11:10-11:14 mutations.delete.args.data Argument "data" of "Mutation.delete" is not named "input"",
+  "11:17-11:28 mutations.delete.args.data Input type "DeleteInput" is not named "deleteInput"",
+  "15:32-15:36 mutations.promote.args.user Argument "user" of "Mutation.promote" is not named "input"",
+  "15:38-15:40 mutations.promote.args.user Input type "ID" is not named "promoteInput"",
+  "2:12-2:14 queries.user.args.id Input type "ID" is not named "userInput"",
+  "2:17-2:22 queries.user.args.Input Argument "Input" of "Query.user" is not named "input"",
+  "2:24-2:33 queries.user.args.Input Input type "UserInput" is not named "userInput"",
+  "2:8-2:10 queries.user.args.id Argument "id" of "Query.user" is not named "input"",
+  "9:21-9:36 mutations.createUser.args.input Input type "CreateUserInput" is not named "createUserInput"",
+]
+`;
+
+exports[`root type rules > input-name: argument names, and input type names with checkInputType 3`] = `
+[
+  "10:10-10:14 mutations.rename.args.name Input "name" should be named "input" for "Mutation.rename"",
+  "10:16-10:22 mutations.rename.args.name Input type \`String\` name should be \`renameInput\`.",
+  "11:10-11:14 mutations.delete.args.data Input "data" should be named "input" for "Mutation.delete"",
+  "15:32-15:36 mutations.promote.args.user Input "user" should be named "input" for "Mutation.promote"",
+  "15:38-15:40 mutations.promote.args.user Input type \`ID\` name should be \`promoteInput\`.",
+]
+`;
+
+exports[`root type rules > no-root-type: the disallowed root types' definitions and extensions 1`] = `
+[
+  "15:13-15:21  Root type \`Mutation\` is forbidden.",
+  "16:6-16:18  Root type \`Subscription\` is forbidden.",
+  "8:6-8:14  Root type \`Mutation\` is forbidden.",
+]
+`;
+
+exports[`root type rules > no-root-type: the disallowed root types' definitions and extensions 2`] = `
+[
+  "16:6-16:18  Root type "Subscription" is not allowed",
+]
+`;
+
+exports[`root type rules > no-scalar-result-type-on-mutation and require-field-of-type-query-in-mutation-result 1`] = `
+[
+  "10:45-10:51 mutations.rename Unexpected scalar result type \`String\` for field "rename" in type "Mutation"",
+  "11:33-11:40 mutations.delete Unexpected scalar result type \`Boolean\` for field "delete" in type "Mutation"",
+]
+`;
+
+exports[`root type rules > no-scalar-result-type-on-mutation and require-field-of-type-query-in-mutation-result 2`] = `
+[
+  "10:45-10:51 mutations.rename Mutation "rename" returns the scalar "String"",
+  "11:33-11:40 mutations.delete Mutation "delete" returns the scalar "Boolean"",
+]
+`;
+
+exports[`root type rules > no-scalar-result-type-on-mutation and require-field-of-type-query-in-mutation-result 3`] = `
+[
+  "9:40-9:44 mutations.createUser Mutation result type "User" must contain field of type "Query"",
+]
+`;
+
+exports[`root type rules > no-scalar-result-type-on-mutation and require-field-of-type-query-in-mutation-result 4`] = `
+[
+  "9:40-9:44 mutations.createUser Mutation result type "User" has no field of type "Query"",
+]
+`;
+
+exports[`root type rules > require-nullable-result-in-root: non-null named results of query and mutation fields 1`] = `
+[
+  "11:33-11:40 mutations.delete Unexpected non-null result Boolean in type "Mutation"",
+  "15:43-15:49 mutations.promote Unexpected non-null result type "Result" in type "Mutation"",
+  "2:36-2:40 queries.user Unexpected non-null result type "User" in type "Query"",
+  "3:10-3:13 queries.count Unexpected non-null result Int in type "Query"",
+  "5:10-5:17 queries.ghost Unexpected non-null result  in type "Query"",
+]
+`;
+
+exports[`root type rules > require-nullable-result-in-root: non-null named results of query and mutation fields 2`] = `
+[
+  "11:33-11:40 mutations.delete Field "delete" of root type "Mutation" has a non-null result",
+  "15:43-15:49 mutations.promote Field "promote" of root type "Mutation" has a non-null result",
+  "2:36-2:40 queries.user Field "user" of root type "Query" has a non-null result",
+  "3:10-3:13 queries.count Field "count" of root type "Query" has a non-null result",
+  "5:10-5:17 queries.ghost Field "ghost" of root type "Query" has a non-null result",
+]
+`;

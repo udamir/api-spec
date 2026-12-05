@@ -1,0 +1,50 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`deprecation rules > require-deprecation-date: missing, malformed, invalid and past dates 1`] = `
+[
+  "10:51-10:63 queries.h Invalid "40/40/2020" deletion date for field "h" in type "Query"",
+  "12:13-12:23 components.enums.E.values.A Directive "@deprecated" must have a deletion date for enum value "A" in enum "E"",
+  "13:9-13:19 components.objects.O Directive "@deprecated" must have a deletion date for type "O"",
+  "14:56-14:64 components.scalars.S Deletion date must be in format "DD/MM/YYYY" for ",
+  "3:11-3:21 queries.a Directive "@deprecated" must have a deletion date for field "a" in type "Query"",
+  "4:11-4:21 queries.b Directive "@deprecated" must have a deletion date for field "b" in type "Query"",
+  "5:3-5:4 queries.c field "c" in type "Query" сan be removed",
+  "6:51-6:61 queries.d Deletion date must be in format "DD/MM/YYYY" for field "d" in type "Query"",
+  "7:3-7:4 queries.e field "e" in type "Query" сan be removed",
+  "9:13-9:23 queries.g.args.x Directive "@deprecated" must have a deletion date for input value "x" in field "g"",
+  "9:3-9:4 queries.g field "g" in type "Query" сan be removed",
+]
+`;
+
+exports[`deprecation rules > require-deprecation-date: missing, malformed, invalid and past dates 2`] = `
+[
+  "10:11-10:21 queries.h Deprecation of field "h" in type "Query" has no "removeAt" argument",
+  "12:13-12:23 components.enums.E.values.A Deprecation of enum value "A" in enum "E" has no "removeAt" argument",
+  "13:9-13:19 components.objects.O Deprecation of type "O" has no "removeAt" argument",
+  "14:18-14:28 components.scalars.S Deprecation of "@deprecated" has no "removeAt" argument",
+  "3:11-3:21 queries.a Deprecation of field "a" in type "Query" has no "removeAt" argument",
+  "4:11-4:21 queries.b Deprecation of field "b" in type "Query" has no "removeAt" argument",
+  "5:11-5:21 queries.c Deprecation of field "c" in type "Query" has no "removeAt" argument",
+  "6:11-6:21 queries.d Deprecation of field "d" in type "Query" has no "removeAt" argument",
+  "7:11-7:21 queries.e Deprecation of field "e" in type "Query" has no "removeAt" argument",
+  "8:11-8:21 queries.f Deprecation of field "f" in type "Query" has no "removeAt" argument",
+  "9:47-9:48 queries.g.args.x Deletion date of input value "x" in field "g" is not written as "DD/MM/YYYY"",
+  "9:57-9:67 queries.g Deprecation of field "g" in type "Query" has no "removeAt" argument",
+]
+`;
+
+exports[`deprecation rules > require-deprecation-reason: a missing, empty or blank reason 1`] = `
+[
+  "13:9-13:19 components.objects.O Deprecation reason is required for type "O".",
+  "3:11-3:21 queries.a Deprecation reason is required for field "a" in type "Query".",
+  "4:11-4:21 queries.b Deprecation reason is required for field "b" in type "Query".",
+]
+`;
+
+exports[`deprecation rules > require-deprecation-reason: a missing, empty or blank reason 2`] = `
+[
+  "13:9-13:19 components.objects.O Deprecation of type "O" has no reason",
+  "3:11-3:21 queries.a Deprecation of field "a" in type "Query" has no reason",
+  "4:11-4:21 queries.b Deprecation of field "b" in type "Query" has no reason",
+]
+`;

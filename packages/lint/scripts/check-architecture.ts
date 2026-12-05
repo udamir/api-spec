@@ -3,7 +3,7 @@
 // 1. Every workspace import in `src` is declared in the package's dependencies, and the package graph is acyclic.
 // 2. The module import graph inside each package is acyclic.
 // 3. Startup-path rules (design P7): no Spectral, nimma or lodash import in any `src` file, and Ajv, protoapi,
-//    `@bufbuild/protobuf`, graphql, gqlapi and `@aspec/lint-functions/native` only through dynamic `import()`.
+//    `@bufbuild/protobuf`, graphql, gqlapi, `@aspec/lint-functions/native` and `/graphql` only through dynamic `import()`.
 // 4. Browser rule: no module the `@aspec/lint/embed` entry loads (static or dynamic imports, workspace packages
 //    followed, `@aspec/jv/examples` and `@aspec/lint-engine/tree` included, type-only imports skipped) imports a Node
 //    built-in (`scripts/browser-embed.ts` runs it in Chromium).
@@ -70,6 +70,7 @@ const LAZY_ONLY = [
   /^graphql(?:\/|$)/,
   /^gqlapi/,
   /^@aspec\/lint-functions\/native/,
+  /^@aspec\/lint-functions\/graphql/,
   /^@aspec\/lint-reporters\/redocly/,
 ]
 

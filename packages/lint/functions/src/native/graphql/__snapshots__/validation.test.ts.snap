@@ -1,0 +1,143 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 1`] = `
+[
+  "4:17-4:20 subscriptions.a Unknown type "Usr". Did you mean "U"?",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 2`] = `
+[
+  "4:17-4:20 subscriptions.a Type "Usr" is not defined; did you mean "U"",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 3`] = `
+[
+  "4:22-4:29 subscriptions.a Unknown directive "@unknown".",
+  "4:31-4:41 subscriptions.a Directive "@onlyObject" may not be used on FIELD_DEFINITION.",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 4`] = `
+[
+  "4:22-4:29 subscriptions.a Directive "@unknown" is not defined",
+  "4:31-4:41 subscriptions.a Directive "@onlyObject" is not allowed on FIELD_DEFINITION",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 5`] = `
+[
+  "15:29-15:32 components.objects.U.methods.x Unknown argument "why" on directive "@deprecated".",
+  "4:63-4:68 subscriptions.b Unknown argument "roles" on directive "@auth". Did you mean "role"?",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 6`] = `
+[
+  "15:29-15:32 components.objects.U.methods.x Argument "why" is not defined on directive "@deprecated"",
+  "4:63-4:68 subscriptions.b Argument "roles" is not defined on directive "@auth"; did you mean "role"",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 7`] = `
+[
+  "4:58-4:62 subscriptions.b Directive "@auth" argument "role" of type "String!" is required, but it was not provided.",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 8`] = `
+[
+  "4:58-4:62 subscriptions.b Directive "@auth" has no argument "role", which is required (type "String!")",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 9`] = `
+[
+  "2:1-2:7  Must provide only one schema definition.",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 10`] = `
+[
+  "2:1-2:7  Schema is defined more than once",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 11`] = `
+[
+  "6:1-6:5 components.objects.T Cannot extend non-input object type "T".",
+  "8:13-8:20 components.objects.Missing Cannot extend type "Missing" because it is not defined.",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 12`] = `
+[
+  "6:1-6:5 components.objects.T Type "T" is not a input object type and cannot be extended as one",
+  "8:13-8:20 components.objects.Missing Extended type "Missing" is not defined",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 13`] = `
+[
+  "4:6-4:11  There can be only one type named "Query".",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 14`] = `
+[
+  "4:6-4:11  Type "Query" is defined more than once",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 15`] = `
+[
+  "6:10-6:11 components.objects.T.methods.a Field "T.a" can only be defined once.",
+  "6:10-6:11 components.objects.T.methods.a Field "T.a" can only be defined once.",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 16`] = `
+[
+  "6:10-6:11 components.objects.T.methods.a Field "a" of type "T" is defined more than once",
+  "6:10-6:11 components.objects.T.methods.a Field "a" of type "T" is defined more than once",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 17`] = `
+[
+  "1:10-1:15  There can be only one query type in schema.",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 18`] = `
+[
+  "1:10-1:15  Schema defines the query type more than once",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 19`] = `
+[
+  "12:12-12:15 components.directives.dup There can be only one directive named "@dup".",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 20`] = `
+[
+  "12:12-12:15 components.directives.dup Directive "@dup" is defined more than once",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 21`] = `
+[
+  "15:18-15:28 components.objects.U.methods.x The directive "@deprecated" can only be used once at this location.",
+  "4:76-4:79 subscriptions.b The directive "@tag" can only be used once at this location.",
+]
+`;
+
+exports[`graphql-js validations > report graphql-js's SDL problems where graphql-eslint locates them 22`] = `
+[
+  "15:18-15:28 components.objects.U.methods.x Directive "@deprecated" is used more than once here",
+  "4:76-4:79 subscriptions.b Directive "@tag" is used more than once here",
+]
+`;

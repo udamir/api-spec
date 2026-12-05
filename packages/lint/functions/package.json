@@ -31,6 +31,11 @@
       "types": "./dist/native.d.mts",
       "default": "./dist/native.mjs"
     },
+    "./graphql": {
+      "source": "./src/native/graphql/index.ts",
+      "types": "./dist/graphql.d.mts",
+      "default": "./dist/graphql.mjs"
+    },
     "./package.json": "./package.json"
   },
   "dependencies": {
