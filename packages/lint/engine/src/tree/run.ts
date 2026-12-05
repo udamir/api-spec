@@ -8,6 +8,7 @@ import {
   type ExamplesOptions,
   type FormatFamily,
   type JsonPath,
+  type ModelNode,
   type PathTree,
   type Profile,
   type TreeRule,
@@ -18,6 +19,7 @@ import { Sink, type Tree } from "../sink.ts"
 import { Compiler, STATE_LIMIT } from "./compile.ts"
 import { RuleCtx, type ReportEnv } from "./context.ts"
 import { RunExamples, SCHEMA_POSITIONS } from "./examples.ts"
+import { kindIndex, type IndexInput } from "./nodes.ts"
 import type { FrameHost } from "./frame.ts"
 import { Kernel } from "./kernel.ts"
 import { treeRule, type Bound, type RuleRt } from "./rules.ts"
@@ -197,21 +199,40 @@ export const hasDeep = (tree: PathTree | undefined): boolean => {
   return false
 }
 
+/** The state of the first rule after a run of `rules` on a document (a probe's collection), into a sink of its own. */
+const probeState = (rules: readonly TreeRule[], input: IndexInput & { readonly tree: KindTree }): unknown => {
+  const run = new TreeRun(
+    {
+      rules,
+      tree: input.tree,
+      root: input.root,
+      sink: new Sink(),
+      sinkTree: "model-raw",
+      tagServices: input.tagServices,
+      summaryFallback: input.summaryFallback,
+    },
+    programFor(rules, input.tree),
+  )
+  run.run()
+  return run.contexts[0]?.state
+}
+
 const POSITION_RULES: readonly TreeRule[] = [treeRule(SCHEMA_POSITIONS)]
 
 /** The schema nodes of a document: a walk of its kind tree with the collector of `SCHEMA_POSITIONS`. */
 export const schemaPositions = (root: unknown, tree: KindTree): readonly SchemaPosition[] => {
-  const run = new TreeRun(
-    { rules: POSITION_RULES, tree, root, sink: new Sink(), sinkTree: "model-raw" },
-    programFor(POSITION_RULES, tree),
-  )
-  run.run()
-  const state = run.contexts[0]?.state
+  const state = probeState(POSITION_RULES, { root, tree, tagServices: false, summaryFallback: false })
   /* v8 ignore next -- the collector applies to every tree; its `create` makes the list */
   return isPositions(state) ? state : []
 }
 
 const isPositions = (state: unknown): state is readonly SchemaPosition[] => Array.isArray(state)
+
+/**
+ * The model's index of a document (`NativeRuleContext.nodes` of v1 rules on the tree engine): one walk with a probe of
+ * every kind, on the first request.
+ */
+export const nodesOf = (input: IndexInput): ((kind: string) => readonly ModelNode[]) => kindIndex(input, probeState)
 
 /** Runs tree rules on one document. */
 export const runTree = (input: TreeRunInput): void => {
