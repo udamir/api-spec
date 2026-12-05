@@ -64,9 +64,10 @@ export interface LintOptions {
    */
   readonly cache?: string
   /**
-   * Worker threads of `lintFiles` (default 1: every document in this thread). `"auto"`: one per twelve documents to lint,
-   * at most one fewer than the available parallelism; fewer than two means this thread. Also the threads that may build
-   * one large protobuf module (several MiB, `@fast-lint/adapters` "Large modules"); `"auto"` there: every core, at most 8.
+   * Worker processes of `lintFiles` (default 1: every document in this thread). `"auto"`: one per mebibyte of entry
+   * documents to lint, at most half the available parallelism; fewer than two means this thread. Also the threads that
+   * may build one large protobuf module (several MiB, `@fast-lint/adapters` "Large modules"); `"auto"` there: every core,
+   * at most 8.
    */
   readonly workers?: number | "auto"
   /**
@@ -155,7 +156,7 @@ export interface Linter {
   /** Lints every document of the input; results in document order, each document's in Spectral's order. */
   lint(input: LintInput): Promise<Result[]>
   /**
-   * Lints several inputs, in worker threads when `workers` allows: yields each input's results (as `lint` gives them)
+   * Lints several inputs, in worker processes when `workers` allows: yields each input's results (as `lint` gives them)
    * in input order, whatever order the workers finish in; rejects at the first input, in order, whose lint fails.
    * `Array.fromAsync(linter.lintFiles(inputs))` collects them.
    */

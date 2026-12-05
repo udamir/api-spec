@@ -7,9 +7,9 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { parseDocument } from "@fast-lint/adapters"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
-import { FILES_PER_WORKER, lintMany, workerCount, workerOptions } from "./files.ts"
+import { BYTES_PER_WORKER, lintMany, workerCount, workerOptions } from "./files.ts"
 import { createLinter, FileLinter } from "./lint.ts"
-import type { PoolWorker, Spawn, Task } from "./pool.ts"
+import { END, type Spawn, type Task, type ToWorker } from "./pool.ts"
 import type { LintInput, LintOptions } from "./types.ts"
 
 /** Every item of an async iterable, in order. */
@@ -43,6 +43,22 @@ module.exports = {
 }
 `
 
+/** A rule that ends the process it runs in when that is a lint worker: every worker crashes on its first task. */
+const CRASH_RULES = `module.exports = {
+  rules: {
+    "crash-in-worker": {
+      given: "$.info",
+      then: {
+        function: () => {
+          if (/worker\\.(ts|mjs)$/.test(process.argv[1] ?? "")) process.exit(3)
+          return [{ message: "linted here" }]
+        },
+      },
+    },
+  },
+}
+`
+
 let base = ""
 
 const write = (files: Record<string, string>): void => {
@@ -61,6 +77,7 @@ beforeAll(() => {
   write({
     "rules.yaml": RULES,
     "rules.js": JS_RULES,
+    "crash.js": CRASH_RULES,
     "a.yaml": doc("alpha", "components:\n  schemas:\n    Pet:\n      $ref: ./pet.yaml\n"),
     "pet.yaml": 'type: object\ndescription: ""\n',
     "b.yaml": doc("Beta"),
@@ -87,8 +104,9 @@ const fakeSpawn = (options: { fail?: boolean; hold?: (task: Task) => boolean } =
   const spawn: Spawn = (setup) => {
     const worker = Object.assign(new EventEmitter(), {
       terminated: false,
-      postMessage: (task: Task | null) => {
-        if (task === null) return
+      send: (message: ToWorker) => {
+        if (message === END || !("index" in message)) return
+        const task = message
         received.push(task)
         if (options.hold?.(task) === true) return
         if (options.fail === true) {
@@ -106,23 +124,27 @@ const fakeSpawn = (options: { fail?: boolean; hold?: (task: Task) => boolean } =
       },
     })
     workers.push(worker)
-    return worker as unknown as PoolWorker
+    return worker
   }
   return { spawn, received, workers }
 }
 
+const work = (count: number, mebibytes: number) => ({ count, bytes: mebibytes * BYTES_PER_WORKER })
+
 describe("workerCount", () => {
-  it("uses this thread for one worker, and one worker per four documents in auto mode", () => {
-    expect(workerCount(undefined, 10, 8)).toBe(1)
-    expect(workerCount(4, 10, 8)).toBe(4)
-    expect(workerCount(4, 3, 8)).toBe(3)
-    expect(workerCount(0, 3, 8)).toBe(1)
-    expect(workerCount(2.5, 3, 8)).toBe(2)
-    expect(workerCount("auto", 2 * FILES_PER_WORKER - 1, 8)).toBe(1)
-    expect(workerCount("auto", 2 * FILES_PER_WORKER, 8)).toBe(2)
-    expect(workerCount("auto", 100, 8)).toBe(7)
-    expect(workerCount("auto", 82, 15)).toBe(6)
-    expect(workerCount("auto", 100, 1)).toBe(1)
+  it("uses this thread for one worker, and in auto mode one worker per mebibyte, at most half the cores", () => {
+    expect(workerCount(undefined, work(10, 9), 8)).toBe(1)
+    expect(workerCount(4, work(10, 0), 8)).toBe(4)
+    expect(workerCount(4, work(3, 9), 8)).toBe(3)
+    expect(workerCount(0, work(3, 9), 8)).toBe(1)
+    expect(workerCount(2.5, work(3, 9), 8)).toBe(2)
+    expect(workerCount("auto", work(48, 1.9), 15)).toBe(1)
+    expect(workerCount("auto", work(12, 2.7), 15)).toBe(2)
+    expect(workerCount("auto", work(5, 4.9), 15)).toBe(4)
+    expect(workerCount("auto", work(81, 48), 15)).toBe(7)
+    expect(workerCount("auto", work(81, 48), 8)).toBe(4)
+    expect(workerCount("auto", work(3, 48), 15)).toBe(3)
+    expect(workerCount("auto", work(81, 48), 3)).toBe(1)
   })
 
   it("sends workers serializable options only", () => {
@@ -149,6 +171,12 @@ describe("lintFiles with workers", () => {
     const single = await collect({ ruleset: "rules.js" }, NAMES.slice(0, 4))
     expect(single.results.flat().map((result) => result.code)).toContain("title-upper")
     expect(await collect({ ruleset: "rules.js", workers: 2 }, NAMES.slice(0, 4))).toStrictEqual(single)
+  })
+
+  it("lints in this thread the inputs of worker processes that crash", async () => {
+    const single = await collect({ ruleset: "crash.js" }, NAMES.slice(0, 4))
+    expect(single.results.flat().map((result) => result.message)).toEqual(Array(4).fill("linted here"))
+    expect(await collect({ ruleset: "crash.js", workers: 2 }, NAMES.slice(0, 4))).toStrictEqual(single)
   })
 
   it("rejects at the first failing input, in input order, with the error of a run in one thread", async () => {
@@ -211,6 +239,14 @@ describe("lintFiles with workers", () => {
       expect(results).toHaveLength(2)
       break
     }
+    expect(fake.workers.every((worker) => Reflect.get(worker, "terminated") === true)).toBe(true)
+  })
+
+  it("stops the workers when the ruleset cannot be loaded", async () => {
+    const fake = fakeSpawn({ hold: () => true })
+    const linter = new FileLinter({ cwd: base, ruleset: "missing.yaml", workers: 2 })
+    await expect(collectAll(lintMany(linter, NAMES.slice(0, 4), fake.spawn))).rejects.toThrow()
+    expect(fake.workers).toHaveLength(2)
     expect(fake.workers.every((worker) => Reflect.get(worker, "terminated") === true)).toBe(true)
   })
 

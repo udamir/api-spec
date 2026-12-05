@@ -1,8 +1,10 @@
-// The worker pool of `lintFiles` (design 02 §2.10, review R-11, R-46): worker threads that each load the ruleset once
-// and lint whole inputs (one unit is never split), fed one task at a time, largest first. A worker that fails or exits
-// loses only its current task, which the caller lints again in its own thread; the order of results is the caller's.
+// The worker pool of `lintFiles` (design 02 §2.10, review R-11, R-46, D-48): worker processes that each load the
+// ruleset once and lint whole inputs (one unit is never split), fed one task at a time, largest first. A worker that
+// fails or exits loses only its current task, which the caller lints again in its own thread; the order of results is
+// the caller's. Processes, not threads: the isolates of one process share V8's platform threads (garbage collection,
+// optimizing compiles), so threads slow each other down (the largest document: 542 ms next to one other worker,
+// 1,164 ms next to thirteen); processes do not. Starting one is `spawn.ts`, loaded only when a pool starts.
 
-import { Worker } from "node:worker_threads"
 import type { CacheKeys, Run } from "./result-cache.ts"
 import type { LintInput, LintOptions } from "./types.ts"
 import { toRun } from "./wire.ts"
@@ -19,20 +21,22 @@ export interface WorkerSetup {
   readonly keys: CacheKeys | undefined
 }
 
-/** The part of `Worker` the pool uses. */
-export type PoolWorker = Pick<Worker, "postMessage" | "on" | "terminate">
+/** What the pool sends a worker: its setup first, then tasks, then `END` when there is no task left. */
+export type ToWorker = WorkerSetup | Task | typeof END
 
+/** The last message to a worker: it closes its channel and exits. */
+export const END = "end"
+
+/** A worker as the pool uses it. */
+export interface PoolWorker {
+  send(message: ToWorker): void
+  on(event: "message", listener: (message: unknown) => void): unknown
+  on(event: "error" | "exit", listener: () => void): unknown
+  terminate(): unknown
+}
+
+/** Starts a worker with its setup (`spawn.ts`: a child process). */
 export type Spawn = (setup: WorkerSetup) => PoolWorker
-
-/** The worker module next to this one: `worker.ts` from source (with the `source` condition), `worker.mjs` built. */
-export const workerEntry = (url: string): { readonly url: URL; readonly options: { execArgv?: string[] } } =>
-  url.endsWith(".ts")
-    ? { url: new URL("./worker.ts", url), options: { execArgv: ["--conditions=source"] } }
-    : { url: new URL("./worker.mjs", url), options: {} }
-
-const ENTRY = workerEntry(import.meta.url)
-
-export const spawnWorker: Spawn = (setup) => new Worker(ENTRY.url, { ...ENTRY.options, workerData: setup })
 
 /** A worker's reply: a run, or undefined for a failed task (or a message of any other shape). */
 const runOf = toRun
@@ -45,7 +49,7 @@ export class Pool {
   readonly #current = new Map<PoolWorker, number>()
 
   /** Starts `size` workers on `tasks`, in the order given. */
-  constructor(tasks: readonly Task[], size: number, setup: WorkerSetup, spawn: Spawn = spawnWorker) {
+  constructor(tasks: readonly Task[], size: number, setup: WorkerSetup, spawn: Spawn) {
     this.#queue = [...tasks]
     for (const { index } of tasks)
       this.#replies.set(index, new Promise((resolve) => this.#settlers.set(index, resolve)))
@@ -82,13 +86,11 @@ export class Pool {
     const task = this.#queue.shift()
     if (task === undefined) {
       this.#current.delete(worker)
-      // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a worker thread has no target origin
-      worker.postMessage(null)
+      worker.send(END)
       return
     }
     this.#current.set(worker, task.index)
-    // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a worker thread has no target origin
-    worker.postMessage(task)
+    worker.send(task)
   }
 
   #reply(worker: PoolWorker, value: unknown): void {

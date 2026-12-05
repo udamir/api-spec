@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events"
 import { describe, expect, it } from "vite-plus/test"
-import { Pool, workerEntry, type PoolWorker, type Task, type WorkerSetup } from "./pool.ts"
+import { END, Pool, type Task, type WorkerSetup } from "./pool.ts"
 import type { Run } from "./result-cache.ts"
 
 const run = (code: string): Run => ({
@@ -21,7 +21,7 @@ class FakeWorker extends EventEmitter {
   readonly posted: unknown[] = []
   terminated = false
 
-  postMessage(value: unknown): void {
+  send(value: unknown): void {
     this.posted.push(value)
   }
 
@@ -46,7 +46,7 @@ const start = (count: number, list: Task[]) => {
   const pool = new Pool(list, count, setup, () => {
     const worker = new FakeWorker()
     workers.push(worker)
-    return worker as unknown as PoolWorker
+    return worker
   })
   return { pool, workers }
 }
@@ -60,9 +60,9 @@ describe("Pool", () => {
     two.answer()
     expect(two.posted.at(-1)).toEqual({ index: 2, input: "c" })
     two.answer()
-    expect(two.posted.at(-1)).toBeNull()
+    expect(two.posted.at(-1)).toBe(END)
     one.answer()
-    expect(one.posted.at(-1)).toBeNull()
+    expect(one.posted.at(-1)).toBe(END)
     expect(await Promise.all([0, 1, 2].map(async (index) => pool.result(index)))).toEqual([
       run("a"),
       run("b"),
@@ -94,13 +94,5 @@ describe("Pool", () => {
     pool.close()
     expect(workers[0]?.terminated).toBe(true)
     expect([await pool.result(0), await pool.result(1)]).toEqual([undefined, undefined])
-  })
-
-  it("starts the worker module next to it", () => {
-    expect(workerEntry("file:///p/src/pool.ts")).toEqual({
-      url: new URL("file:///p/src/worker.ts"),
-      options: { execArgv: ["--conditions=source"] },
-    })
-    expect(workerEntry("file:///p/dist/index.mjs")).toEqual({ url: new URL("file:///p/dist/worker.mjs"), options: {} })
   })
 })

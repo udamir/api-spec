@@ -1,6 +1,7 @@
 // `lintFiles`: several inputs, each input's results in input order. Cache hits are answered first in this thread; the
-// rest go to a worker pool when there are enough of them (`workerCount`), else are linted here one by one. A task its
-// worker could not finish is linted here, so an input that fails rejects with the same error as a run without workers.
+// rest go to a pool of worker processes when there is enough work (`workerCount`), else are linted here one by one. A
+// task its worker could not finish is linted here, so an input that fails rejects with the same error as a run without
+// workers.
 
 import { stat } from "node:fs/promises"
 import { availableParallelism } from "node:os"
@@ -21,13 +22,28 @@ export interface Session {
   account(input: LintInput, run: Run): void
 }
 
-/** Documents per worker in `"auto"` mode: below twice this, the documents are linted in this thread. */
-export const FILES_PER_WORKER = 12
+/** The inputs left for workers: how many, and the bytes of their entry documents. */
+export interface Work {
+  readonly count: number
+  readonly bytes: number
+}
 
-/** The number of workers: 1 means this thread. */
-export const workerCount = (option: LintOptions["workers"], pending: number, parallelism: number): number => {
-  const wanted = option === "auto" ? Math.min(parallelism - 1, Math.floor(pending / FILES_PER_WORKER)) : (option ?? 1)
-  return Math.max(1, Math.min(Math.floor(wanted), pending))
+/**
+ * Entry-document bytes per worker in `"auto"` mode: a worker process costs 60-100 ms and 130-150 ms of CPU to start
+ * (modules and ruleset) and runs cold code, so it pays off from about a mebibyte of documents (48 documents of 1 MB in
+ * all: fastest in this thread; 2.7 MB: 2 workers -14%; 4.9 MB in 5 documents: 4 workers -27%).
+ */
+export const BYTES_PER_WORKER = 1 << 20
+
+/**
+ * The number of workers: 1 means this thread. `"auto"`: one per `BYTES_PER_WORKER`, at most half the available
+ * parallelism (a worker process keeps about two cores busy: its thread and V8's garbage collection and compiler
+ * threads; on 15 cores 6-8 workers are the fastest on every measured set, 10 are slower).
+ */
+export const workerCount = (option: LintOptions["workers"], work: Work, parallelism: number): number => {
+  const wanted =
+    option === "auto" ? Math.min(Math.floor(parallelism / 2), Math.floor(work.bytes / BYTES_PER_WORKER)) : (option ?? 1)
+  return Math.max(1, Math.min(Math.floor(wanted), work.count))
 }
 
 interface Planned {
@@ -77,20 +93,66 @@ export const workerOptions = (options: LintOptions, keys: CacheKeys | undefined)
   }
 }
 
-const startPool = async (session: Session, planned: readonly Planned[], spawn?: Spawn): Promise<Pool | undefined> => {
+/** A pool for the inputs workers can take, when there is enough work; worker processes start with `spawn.ts`. */
+const startPool = async (
+  session: Session,
+  planned: readonly Planned[],
+  keys: CacheKeys | undefined,
+  spawn?: Spawn,
+): Promise<Pool | undefined> => {
   const options = session.options
   const tasks = planned.flatMap((item, index) =>
     item.hit === undefined && isTransferable(item.input) ? [{ index, input: item.input, weight: item.weight }] : [],
   )
-  const size = workerCount(options.workers, tasks.length, availableParallelism())
-  if (size < 2 || !transferableOptions(options) || options.signal?.aborted === true) return undefined
-  const keys = (await session.store())?.keys
+  const bytes = tasks.reduce((sum, task) => sum + task.weight, 0)
+  const size = workerCount(options.workers, { count: tasks.length, bytes }, availableParallelism())
+  if (size < 2 || !transferableOptions(options)) return undefined
+  const start = spawn ?? (await import("./spawn.ts")).spawnWorker
+  if (options.signal?.aborted === true) return undefined
   const ordered: Task[] = tasks
     .sort((a, b) => b.weight - a.weight || a.index - b.index)
     .map(({ index, input }) => ({ index, input }))
-  const pool = new Pool(ordered, size, { options: workerOptions(options, keys), keys }, spawn)
+  const pool = new Pool(ordered, size, { options: workerOptions(options, keys), keys }, start)
   options.signal?.addEventListener("abort", () => pool.close(), { once: true })
   return pool
+}
+
+const plan = async (
+  session: Session,
+  store: ResultStore | undefined,
+  inputs: readonly LintInput[],
+): Promise<Planned[]> => {
+  const planned: Planned[] = []
+  for (const input of inputs) planned.push(await planOne(session, store, input))
+  return planned
+}
+
+/** The plan and the pool; the pool is undefined when the inputs are linted in this thread. */
+interface Started {
+  readonly planned: readonly Planned[]
+  readonly pool: Pool | undefined
+}
+
+/**
+ * Without a result cache no input is a hit and workers need no cache keys, so they start before this thread loads the
+ * ruleset (each worker loads its own meanwhile; two workers on tiny documents: 147 → 130 ms). Undefined with a result
+ * cache.
+ */
+const startEarly = async (
+  session: Session,
+  inputs: readonly LintInput[],
+  spawn?: Spawn,
+): Promise<Started | undefined> => {
+  if (session.options.cache !== undefined) return undefined
+  const planned = await plan(session, undefined, inputs)
+  return { planned, pool: await startPool(session, planned, undefined, spawn) }
+}
+
+/** With a result cache: the hits, then a pool for the rest. */
+const startAfterLookup = async (session: Session, inputs: readonly LintInput[], spawn?: Spawn): Promise<Started> => {
+  const store = await session.store()
+  const planned = await plan(session, store, inputs)
+  return { planned, pool: await startPool(session, planned, store?.keys, spawn) }
 }
 
 const settle = async (session: Session, item: Planned, run: Run | undefined): Promise<Result[]> => {
@@ -107,14 +169,13 @@ export async function* lintMany(
   inputs: readonly LintInput[],
   spawn?: Spawn,
 ): AsyncGenerator<Result[], void, undefined> {
-  await session.selection()
-  const store = await session.store()
-  const planned: Planned[] = []
-  for (const input of inputs) planned.push(await planOne(session, store, input))
-  const pool = await startPool(session, planned, spawn)
+  let started: Started | undefined = await startEarly(session, inputs, spawn)
   try {
+    await session.selection()
+    started ??= await startAfterLookup(session, inputs, spawn)
+    const { planned, pool } = started
     for (const [index, item] of planned.entries()) yield await settle(session, item, await pool?.result(index))
   } finally {
-    pool?.close()
+    started?.pool?.close()
   }
 }

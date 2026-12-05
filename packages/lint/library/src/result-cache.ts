@@ -7,7 +7,6 @@
 import { randomUUID } from "node:crypto"
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import { join } from "node:path"
-import { threadId } from "node:worker_threads"
 import { getProp, isString } from "@fast-lint/core"
 import { sha256 } from "./fingerprint.ts"
 import { VERSION } from "./version.ts"
@@ -137,7 +136,7 @@ export class ResultStore {
       body: sha256(body),
     }
     const file = join(this.#directory, probe.slot)
-    const temporary = `${file}.${String(process.pid)}-${String(threadId)}-${randomUUID()}.tmp`
+    const temporary = `${file}.${String(process.pid)}-${randomUUID()}.tmp`
     try {
       await mkdir(this.#directory, { recursive: true })
       await writeFile(temporary, `${JSON.stringify(header)}\n${body}`)

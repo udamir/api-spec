@@ -163,7 +163,7 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
   {
     name: "workers",
     type: "string",
-    description: "worker threads for many documents: a number, or auto (by document count and CPUs)",
+    description: "worker processes for many documents: a number, or auto (by document size and CPUs)",
     default: "auto",
   },
   ...IGNORE_OPTIONS,

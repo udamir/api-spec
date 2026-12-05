@@ -1,6 +1,7 @@
-// The lint worker's entry (`pool.ts` starts it): serves the main thread's tasks (`serve.ts`).
+// The lint worker's entry (`pool.ts` starts it as a child process): serves the calling process's tasks over the IPC
+// channel (`serve.ts`).
 
-import { parentPort, workerData } from "node:worker_threads"
-import { serve } from "./serve.ts"
+import { processPort, serve } from "./serve.ts"
 
-if (parentPort !== null) serve(parentPort, workerData)
+const port = processPort(process)
+if (port !== undefined) serve(port)

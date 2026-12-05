@@ -118,6 +118,8 @@ describe("applying ignore files", () => {
   it("matches the rule by its catalog id under the native profile", async () => {
     const results = await createLinter({ cwd: base, compat: "native" }).lint("a.yaml")
     expect(results.map((result) => result.code)).toEqual(["operation-summary"])
+    const many = createLinter({ cwd: base, compat: "native", workers: 2 }).lintFiles(["a.yaml", "b.yaml"])
+    expect((await many.next()).value).toEqual(results)
   })
 
   it("reads none with an empty list, or the given files; applies none when told not to", async () => {
@@ -130,10 +132,10 @@ describe("applying ignore files", () => {
     expect(await discovered.lint(join(base, "a.yaml"))).toHaveLength(1)
   })
 
-  it("accounts runs answered by the result cache and by worker threads", async () => {
-    const options: LintOptions = { cwd: base, cache: join(base, ".cache"), workers: 2 }
+  it("accounts runs answered by the result cache and by worker processes", async () => {
+    const cached: LintOptions = { cwd: base, cache: join(base, ".cache"), workers: 2 }
     const inputs = ["a.yaml", "b.yaml", "a.yaml"]
-    for (const round of [1, 2]) {
+    for (const [round, options] of [cached, cached, { cwd: base, workers: 2 }].entries()) {
       const linter = createLinter(options)
       const all: Result[] = []
       for await (const results of linter.lintFiles(inputs)) all.push(...results)

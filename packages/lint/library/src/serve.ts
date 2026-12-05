@@ -1,16 +1,23 @@
-// The worker side of the pool: a linter created once from the main thread's options (so the ruleset is loaded and
-// compiled once per worker, JavaScript rulesets through the compat module hook of this thread), which lints one task
-// per message and replies with the results and the rules used, or `{ failed: true }` (the main thread lints that input
-// again to report its error). `null` closes the port, which ends the worker.
+// The worker side of the pool: a linter created once from the setup the pool sends first (so the ruleset is loaded and
+// compiled once per worker, JavaScript rulesets through the compat module hook of this process), which lints one task
+// per message and replies with the results and the rules used, or `{ failed: true }` (the calling thread lints that
+// input again to report its error). `END` closes the channel, which ends the worker.
 
-import type { MessagePort } from "node:worker_threads"
 import { getProp, isString } from "@fast-lint/core"
 import { FileLinter } from "./lint.ts"
+import { END } from "./pool.ts"
 import type { CacheKeys } from "./result-cache.ts"
 import { runBody, toInput, toOptions } from "./wire.ts"
 
-/** The port the worker talks through (`parentPort`, or one end of a `MessageChannel` in tests). */
-export type ServePort = Pick<MessagePort, "on" | "postMessage" | "close">
+/** The channel a worker serves: its process's IPC channel (`processPort`), or a `MessageChannel` port in tests. */
+export interface ServePort {
+  on(event: "message", listener: (message: unknown) => void): unknown
+  postMessage(message: unknown): void
+  close(): void
+}
+
+/** What `processPort` needs of `process`. */
+export type ServeProcess = Pick<NodeJS.Process, "on" | "send" | "disconnect" | "connected">
 
 const keysOf = (value: unknown): CacheKeys | undefined => {
   const [environment, ruleset, options] = ["environment", "ruleset", "options"].map((key) => getProp(value, key))
@@ -18,7 +25,7 @@ const keysOf = (value: unknown): CacheKeys | undefined => {
 }
 
 const handle = async (linter: FileLinter, port: ServePort, message: unknown): Promise<void> => {
-  if (message === null) {
+  if (message === END) {
     port.close()
     return
   }
@@ -32,11 +39,40 @@ const handle = async (linter: FileLinter, port: ServePort, message: unknown): Pr
   }
 }
 
-/** Serves the tasks of `port` with a linter built from the worker's data (`WorkerSetup`). */
-export const serve = (port: ServePort, data: unknown): void => {
-  const linter = new FileLinter(toOptions(getProp(data, "options")), keysOf(getProp(data, "keys")))
+/** The linter of a worker's setup (`WorkerSetup`): the calling thread's options and cache keys. */
+const linterOf = (setup: unknown): FileLinter =>
+  new FileLinter(toOptions(getProp(setup, "options")), keysOf(getProp(setup, "keys")))
+
+/** Serves the tasks of `port`: the first message is the setup, every other a task (or `END`), handled in order. */
+export const serve = (port: ServePort): void => {
+  let linter: FileLinter | undefined
   let queue = Promise.resolve()
   port.on("message", (message) => {
-    queue = queue.then(() => handle(linter, port, message))
+    if (linter === undefined) {
+      linter = linterOf(message)
+      return
+    }
+    const current = linter
+    queue = queue.then(() => handle(current, port, message))
   })
+}
+
+const ignoreError = (): void => {
+  // a reply the pool cannot receive any more: it has closed the channel or gone, and lints the task itself
+}
+
+/** The IPC channel of a process started by the pool as a port; undefined for a process without one. */
+export const processPort = (host: ServeProcess): ServePort | undefined => {
+  const { send, disconnect } = host
+  if (send === undefined || disconnect === undefined) return undefined
+  return {
+    on: (event, listener) => host.on(event, listener),
+    postMessage: (message) => {
+      // a reply after the pool closed the channel has nobody to go to
+      if (host.connected) send.call(host, message, ignoreError)
+    },
+    close: () => {
+      disconnect.call(host)
+    },
+  }
 }
