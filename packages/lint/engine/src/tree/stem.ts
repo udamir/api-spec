@@ -98,6 +98,8 @@ export class StemGraph {
   /** The pointers met so far as a trie (a node per prefix): its node ids are the graph's. */
   readonly #trie = new Map<number, Map<string, number>>()
   readonly #edges: number[][] = []
+  /** The nodes some edge leads to (only they, and nodes on a cycle, can be reached from another node). */
+  readonly #targets = new Set<number>()
   #components: Components | undefined = undefined
   readonly #reach = new Map<number, Set<number>>()
 
@@ -133,7 +135,10 @@ export class StemGraph {
     let prefix = -1
     for (let k = 1; k < location.length; k++) {
       prefix = this.#node(prefix, itemAt(location, k - 1))
-      if (k > common && prefix !== t) itemAt(this.#edges, prefix).push(t)
+      if (k > common && prefix !== t) {
+        itemAt(this.#edges, prefix).push(t)
+        this.#targets.add(t)
+      }
     }
   }
 
@@ -173,7 +178,9 @@ export class StemGraph {
    * target (added for this very site), so there reachability is "same cyclic component"; elsewhere it walks.
    */
   #reaches(components: Components, t: number, c: number, below: boolean): boolean {
-    if (!below) return this.#reachFrom(t).has(c)
+    // a node no edge leads to is reached from nowhere (most prefixes: `components`, the sites themselves), so the
+    // nodes reachable from a target are listed only when needed: a chain of n targets stays O(n), not O(n²)
+    if (!below) return this.#targets.has(c) && this.#reachFrom(t).has(c)
     const { comp, cyclic } = components
     const ct = itemAt(comp, t)
     return comp[c] === ct && cyclic[ct] === 1

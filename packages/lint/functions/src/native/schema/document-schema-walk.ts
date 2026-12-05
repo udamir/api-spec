@@ -6,10 +6,12 @@
 //
 // The walk keeps the place it is at as one mutable path (a member's key pushed before it is walked, popped after) and
 // materializes a path only when it is read (a report, an ignored node, a scalar's identity), and it keeps each type's
-// member order in a table built once per type: no array, closure or result object per node besides the visit.
+// member order in a table built once per type. It runs on an explicit stack of frames (an object's members, an array's
+// items, what follows a reference's target) instead of recursion, in the same order, so neither nesting nor a chain of
+// references of any depth can overflow the stack.
 
 import { isPlainObject, itemAt, toPointer, type JsonPath } from "@aspec/lint-core"
-import { resolveTreeRef, type Hop } from "./document-schema-refs.ts"
+import { resolveTreeRef, type Hop, type Target } from "./document-schema-refs.ts"
 import {
   isNamedType,
   SPEC_EXTENSION,
@@ -34,6 +36,12 @@ export interface Visit {
 }
 
 type Segment = string | number
+type Node = Readonly<Record<string, unknown>>
+
+/** Work left at a place of the walk: it runs when it is on top of the stack, until it removes itself. */
+interface Frame {
+  step(walk: Walk): void
+}
 
 /** The state of one walk. */
 class Walk {
@@ -50,6 +58,7 @@ class Walk {
   declare readonly ignoredValues: Set<unknown>
   /** The visit the visitor sees, moved to each node. */
   declare readonly current: WalkVisit
+  declare readonly frames: Frame[]
 
   constructor(root: unknown, visit: (visit: Visit) => void) {
     this.root = root
@@ -61,6 +70,7 @@ class Walk {
     this.ignored = new Set()
     this.ignoredValues = new Set()
     this.current = new WalkVisit(this)
+    this.frames = []
   }
 }
 
@@ -107,7 +117,7 @@ class WalkVisit implements Visit {
 }
 
 /** A reference object (the `$ref` member read first: most nodes have none). */
-const isRef = (value: unknown): value is Readonly<Record<string, unknown>> =>
+const isRef = (value: unknown): value is Node =>
   typeof value === "object" &&
   value !== null &&
   typeof (value as { readonly $ref?: unknown }).$ref === "string" &&
@@ -127,12 +137,7 @@ interface Members {
 
 const membersOfType = new WeakMap<NormalizedNodeType, Members>()
 
-/** The last type looked up (the walk asks twice per node). */
-let lastType: NormalizedNodeType | undefined
-let lastMembers: Members | undefined
-
 const membersTable = (type: NormalizedNodeType): Members => {
-  if (type === lastType && lastMembers !== undefined) return lastMembers
   let members = membersOfType.get(type)
   if (members === undefined) {
     const declared = Object.keys(type.properties)
@@ -141,8 +146,6 @@ const membersTable = (type: NormalizedNodeType): Members => {
     members = { declared, order, open }
     membersOfType.set(type, members)
   }
-  lastType = type
-  lastMembers = members
   return members
 }
 
@@ -156,114 +159,227 @@ const memberField = (type: NormalizedNodeType, name: string, value: unknown): No
 }
 
 /**
- * Walks a member (at the walk's place plus its key), when its type is a node type or resolves to one. A value that is
- * no reference goes straight to `visitOnce`: the walk recurses through three frames per level (`visitOnce`,
- * `walkDeclared` or `walkOthers`, `walkMember`), which bounds how deeply nested a document it walks.
+ * Starts a member (at the walk's place plus its key) when its type is a node type or resolves to one: its key is
+ * pushed (true; the frame that walks the members pops it when the member's work is done).
  */
-const walkMember = (walk: Walk, type: NormalizedNodeType, name: string, value: unknown): void => {
+const startMember = (walk: Walk, type: NormalizedNodeType, name: string, value: unknown): boolean => {
   const field = memberField(type, name, value)
   if (isNamedType(field)) {
     walk.path.push(name)
-    if (isRef(value)) walkRef(walk, value, field, name)
-    else {
-      walk.site = undefined
-      visitOnce(walk, value, field, name)
-    }
-    walk.path.pop()
-  } else if (field?.directResolveAs !== undefined) {
+    startNode(walk, value, field, name)
+    return true
+  }
+  if (field?.directResolveAs !== undefined) {
     walk.path.push(name)
-    walkNode(walk, { $ref: value }, field.directResolveAs, name)
-    walk.path.pop()
+    startNode(walk, { $ref: value }, field.directResolveAs, name)
+    return true
   }
   // a reference in a scalar field is resolved, but nothing visits a scalar
+  return false
 }
 
-/** The declared members among `names`, in the tree's order. */
-const sortedDeclared = (order: ReadonlyMap<string, number>, names: readonly string[]): string[] => {
-  const found: [number, string][] = []
-  for (const name of names) {
-    const position = order.get(name)
-    if (position !== undefined) found.push([position, name])
-  }
-  return found.sort((left, right) => left[0] - right[0]).map((entry) => entry[1])
-}
+/** The declared members of a node in the tree's order: as bits of two words (at most 64 members), else sorted. */
+class DeclaredOrder {
+  declare readonly names: readonly string[] | undefined
+  declare low: number
+  declare high: number
 
-/** Walks the members of `names` present in the node, in that order. */
-const walkSorted = (
-  walk: Walk,
-  type: NormalizedNodeType,
-  node: Readonly<Record<string, unknown>>,
-  names: readonly string[],
-) => {
-  for (const name of names) {
-    const value = node[name]
-    if (value !== undefined) walkMember(walk, type, name, value)
-  }
-}
-
-/**
- * The declared members of a node in the tree's order: the positions of the node's declared members as the bits of two
- * words (a type declares at most 64 members, else they are sorted), walked lowest first.
- */
-const walkDeclared = (
-  walk: Walk,
-  type: NormalizedNodeType,
-  node: Readonly<Record<string, unknown>>,
-  names: readonly string[],
-) => {
-  const { declared, order } = membersTable(type)
-  if (declared.length > 64) {
-    walkSorted(walk, type, node, sortedDeclared(order, names))
-    return
-  }
-  let low = 0
-  let high = 0
-  for (const name of names) {
-    const position = order.get(name)
-    if (position === undefined) continue
-    if (position < 32) low |= 1 << position
-    else high |= 1 << (position - 32)
-  }
-  for (let word = 0; word < 2; word++)
-    for (let bits = word === 0 ? low : high; bits !== 0; bits &= bits - 1) {
-      const name = itemAt(declared, word * 32 + 31 - Math.clz32(bits & -bits))
-      const value = node[name]
-      if (value !== undefined) walkMember(walk, type, name, value)
+  constructor(members: Members, names: readonly string[]) {
+    const { declared, order } = members
+    this.low = 0
+    this.high = 0
+    if (declared.length > 64) {
+      const found: [number, string][] = []
+      for (const name of names) {
+        const position = order.get(name)
+        if (position !== undefined) found.push([position, name])
+      }
+      this.names = found.sort((left, right) => left[0] - right[0]).map((entry) => entry[1])
+      return
     }
-}
+    this.names = undefined
+    for (const name of names) {
+      const position = order.get(name)
+      if (position === undefined) continue
+      if (position < 32) this.low |= 1 << position
+      else this.high |= 1 << (position - 32)
+    }
+  }
 
-/** The members of an object after its declared ones: the others (or only the extensions), in the node's order. */
-const walkOthers = (
-  walk: Walk,
-  type: NormalizedNodeType,
-  node: Readonly<Record<string, unknown>>,
-  names: readonly string[],
-) => {
-  const { order, open } = membersTable(type)
-  const prefix = type.extensionsPrefix
-  if (!open && prefix === undefined) return
-  for (const name of names) {
-    if (order.has(name) || !(open || (prefix !== undefined && name.startsWith(prefix)))) continue
-    const value = node[name]
-    if (value !== undefined) walkMember(walk, type, name, value)
+  /** The next declared member present (lowest position first), or undefined. */
+  next(declared: readonly string[], index: number): string | undefined {
+    if (this.names !== undefined) return this.names[index]
+    const word = this.low !== 0 ? 0 : 1
+    const bits = word === 0 ? this.low : this.high
+    if (bits === 0) return undefined
+    const lowest = bits & -bits
+    if (word === 0) this.low &= bits - 1
+    else this.high &= bits - 1
+    return itemAt(declared, word * 32 + 31 - Math.clz32(lowest))
   }
 }
 
-const walkItems = (walk: Walk, type: NormalizedNodeType, items: readonly unknown[]): void => {
-  const itemsType = type.items
-  if (itemsType === undefined) return
-  const chosen = typeof itemsType === "function"
-  for (let index = 0; index < items.length; index++) {
-    const item = items[index]
+/** The members of an object after its visit: the declared ones first (in the tree's order), then the others. */
+class ObjectFrame implements Frame {
+  declare readonly type: NormalizedNodeType
+  declare readonly node: Node
+  declare readonly keys: readonly string[]
+  declare readonly members: Members
+  declare readonly declared: DeclaredOrder
+  /** The declared members are walked; then the index of the next other member. */
+  declare others: boolean
+  declare index: number
+  /** A member's key is on the walk's path. */
+  declare pushed: boolean
+
+  constructor(type: NormalizedNodeType, node: Node, keys: readonly string[]) {
+    this.type = type
+    this.node = node
+    this.keys = keys
+    this.members = membersTable(type)
+    this.declared = new DeclaredOrder(this.members, keys)
+    this.others = false
+    this.index = 0
+    this.pushed = false
+  }
+
+  step(walk: Walk): void {
+    if (this.pushed) walk.path.pop()
+    this.pushed = false
+    const name = this.others ? this.nextOther() : this.nextDeclared()
+    if (name === undefined) {
+      walk.frames.pop()
+      return
+    }
+    const value = this.node[name]
+    if (value !== undefined) this.pushed = startMember(walk, this.type, name, value)
+  }
+
+  nextDeclared(): string | undefined {
+    const name = this.declared.next(this.members.declared, this.index)
+    if (name !== undefined) {
+      this.index++
+      return name
+    }
+    this.others = true
+    // only a catch-all type or one with extensions walks members besides the declared ones
+    this.index = this.members.open || this.type.extensionsPrefix !== undefined ? 0 : this.keys.length
+    return this.nextOther()
+  }
+
+  nextOther(): string | undefined {
+    const { order, open } = this.members
+    const prefix = this.type.extensionsPrefix
+    while (this.index < this.keys.length) {
+      const name = itemAt(this.keys, this.index++)
+      if (order.has(name) || !(open || (prefix !== undefined && name.startsWith(prefix)))) continue
+      return name
+    }
+    return undefined
+  }
+}
+
+/** The items of an array after its visit. */
+class ItemsFrame implements Frame {
+  declare readonly items: readonly unknown[]
+  declare readonly itemsType: FieldType
+  declare index: number
+
+  constructor(items: readonly unknown[], itemsType: FieldType) {
+    this.items = items
+    this.itemsType = itemsType
+    this.index = 0
+  }
+
+  step(walk: Walk): void {
+    if (this.index > 0) walk.path.pop()
+    const index = this.index++
+    if (index >= this.items.length) {
+      walk.frames.pop()
+      return
+    }
+    const item = this.items[index]
     walk.path.push(index)
-    let itemType = chosen ? itemsType(item, toPointer(walk.path)) : itemsType
+    const chosen = this.itemsType
+    let itemType = typeof chosen === "function" ? chosen(item, toPointer(walk.path)) : chosen
     let value = item
     if (!isNamedType(itemType) && itemType?.directResolveAs !== undefined) {
       itemType = itemType.directResolveAs
       value = { $ref: item }
     }
-    if (isNamedType(itemType)) walkNode(walk, value, itemType, index)
-    walk.path.pop()
+    if (isNamedType(itemType)) startNode(walk, value, itemType, index)
+  }
+}
+
+/** The members written next to `$ref` (those the target does not share), walked at the reference's place. */
+class SiblingsFrame implements Frame {
+  declare readonly type: NormalizedNodeType
+  declare readonly node: Node
+  declare readonly resolved: Node
+  declare readonly keys: readonly string[]
+  declare index: number
+  declare pushed: boolean
+
+  constructor(type: NormalizedNodeType, node: Node, target: unknown) {
+    this.type = type
+    this.node = node
+    this.resolved = isPlainObject(target) ? target : {}
+    this.keys = Object.keys(node)
+    this.index = 0
+    this.pushed = false
+  }
+
+  step(walk: Walk): void {
+    if (this.pushed) walk.path.pop()
+    this.pushed = false
+    while (this.index < this.keys.length) {
+      const name = itemAt(this.keys, this.index++)
+      if (name === "$ref" || this.node[name] === this.resolved[name]) continue
+      this.pushed = startMember(walk, this.type, name, this.node[name])
+      return
+    }
+    walk.frames.pop()
+  }
+}
+
+/** What follows a reference's target (walked at the target's place): the reference's place back, the chain, siblings. */
+class RefFrame implements Frame {
+  declare readonly type: NormalizedNodeType
+  declare readonly node: Node
+  declare readonly key: Segment
+  declare readonly site: Segment[]
+  declare readonly hop: Hop | undefined
+  declare readonly target: unknown
+  declare readonly siblings: boolean
+  declare phase: number
+
+  constructor(
+    at: { readonly walk: Walk; readonly node: Node; readonly type: NormalizedNodeType; readonly key: Segment },
+    target: Target,
+    siblings: boolean,
+  ) {
+    this.type = at.type
+    this.node = at.node
+    this.key = at.key
+    this.site = at.walk.path
+    this.hop = target.hop
+    this.target = target.node
+    this.siblings = siblings
+    this.phase = 0
+  }
+
+  step(walk: Walk): void {
+    walk.path = this.site
+    const phase = this.phase++
+    if (phase === 0) {
+      const hop = this.hop
+      // the first composed reference of the chain, walked at its own place (the rest of the chain follows from it)
+      if (hop !== undefined && !walk.composed.has(keyOf(this.type, hop.path))) {
+        walk.path = hop.path.slice()
+        startNode(walk, hop.node, this.type, this.key)
+      }
+    } else if (phase === 1 && this.siblings) walk.frames.push(new SiblingsFrame(this.type, this.node, this.target))
+    else walk.frames.pop()
   }
 }
 
@@ -288,7 +404,7 @@ const visitNode = (walk: Walk, visit: WalkVisit): void => {
   if (!isIgnored(walk, visit.node)) walk.visit(visit)
 }
 
-/** Visits the node at the walk's place (met at `walk.site`, else there) once per type and walks its members. */
+/** Visits the node at the walk's place (met at `walk.site`, else there) once per type; its members are walked next. */
 const visitOnce = (walk: Walk, node: unknown, type: NormalizedNodeType, key: Segment): void => {
   const object = isPlainObject(node) ? node : undefined
   const container = object !== undefined || Array.isArray(node)
@@ -299,21 +415,19 @@ const visitOnce = (walk: Walk, node: unknown, type: NormalizedNodeType, key: Seg
   if (seen.add(seenKey).size === size) return
   if (object === undefined) {
     visitNode(walk, walk.current.at(node, type, key, undefined))
-    if (Array.isArray(node)) walkItems(walk, type, node)
+    if (Array.isArray(node) && type.items !== undefined) walk.frames.push(new ItemsFrame(node, type.items))
     return
   }
   // the member names are read once, for the visitor and the walk
   const keys = Object.keys(object)
   visitNode(walk, walk.current.at(node, type, key, keys))
-  // the members in walk order: the declared ones first (in the tree's order), then the others
-  walkDeclared(walk, type, object, keys)
-  walkOthers(walk, type, object, keys)
+  walk.frames.push(new ObjectFrame(type, object, keys))
 }
 
 /** Redocly's `walkNode` for a value at the walk's place. */
-const walkNode = (walk: Walk, node: unknown, type: NormalizedNodeType, key: Segment): void => {
+const startNode = (walk: Walk, node: unknown, type: NormalizedNodeType, key: Segment): void => {
   if (isRef(node)) {
-    walkRef(walk, node, type, key)
+    startRef(walk, node, type, key)
     return
   }
   walk.site = undefined
@@ -321,18 +435,15 @@ const walkNode = (walk: Walk, node: unknown, type: NormalizedNodeType, key: Segm
 }
 
 /** Redocly's `walkNode` for a reference at the walk's place: its target, the chain's composed references, siblings. */
-const walkRef = (walk: Walk, node: Readonly<Record<string, unknown>>, type: NormalizedNodeType, key: Segment): void => {
+const startRef = (walk: Walk, node: Node, type: NormalizedNodeType, key: Segment): void => {
   const composed = Object.keys(node).length > 1
   const composedSeen = composed && markComposed(walk, keyOf(type, walk.path))
   const target = resolveTreeRef(walk.root, node)
   if (target === undefined) return
-  const site = walk.path
+  walk.frames.push(new RefFrame({ walk, node, type, key }, target, composed && !composedSeen))
+  walk.site = walk.path
   walk.path = target.path.slice()
-  walk.site = site
   visitOnce(walk, target.node, type, key)
-  walk.path = site
-  walkChain(walk, type, target.chain, key)
-  if (composed && !composedSeen) walkSiblings(walk, type, node, target.node)
 }
 
 /** Records a composed reference as walked; true when it was walked before. */
@@ -342,32 +453,13 @@ const markComposed = (walk: Walk, key: string): boolean => {
   return seen
 }
 
-/** The members written next to `$ref` (those the target does not share), walked at the reference's place. */
-const walkSiblings = (
-  walk: Walk,
-  type: NormalizedNodeType,
-  node: Readonly<Record<string, unknown>>,
-  target: unknown,
-): void => {
-  const resolved = isPlainObject(target) ? target : {}
-  for (const name of Object.keys(node))
-    if (name !== "$ref" && node[name] !== resolved[name]) walkMember(walk, type, name, node[name])
-}
-
-/** The first composed reference a resolution passed through (the rest of the chain follows from it). */
-const walkChain = (walk: Walk, type: NormalizedNodeType, chain: readonly Hop[], key: Segment): void => {
-  const hop = chain[0]
-  if (hop === undefined || walk.composed.has(keyOf(type, hop.path))) return
-  const site = walk.path
-  walk.path = hop.path.slice()
-  walkNode(walk, hop.node, type, key)
-  walk.path = site
-}
-
 /**
  * Walks the document from its root type, calling `visit` on each node a top-level visitor sees. A visit's paths are
  * valid while `visit` runs.
  */
 export const walkDocument = (root: unknown, rootType: NormalizedNodeType, visit: (visit: Visit) => void): void => {
-  walkNode(new Walk(root, visit), root, rootType, "")
+  const walk = new Walk(root, visit)
+  startNode(walk, root, rootType, "")
+  const frames = walk.frames
+  for (let top = frames.at(-1); top !== undefined; top = frames.at(-1)) top.step(walk)
 }

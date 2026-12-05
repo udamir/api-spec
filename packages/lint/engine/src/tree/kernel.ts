@@ -6,6 +6,7 @@
 
 import { itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
 import type { Compiler } from "./compile.ts"
+import { Counts } from "./counts.ts"
 import { isResolvedFollow, type ResolvedFollow } from "./follow-walk.ts"
 import type { Frame } from "./frame.ts"
 import type { State } from "./state.ts"
@@ -55,26 +56,30 @@ export class Kernel {
   #top = -1
   /** The level at `#top`. */
   #level: Level | null = null
+  /**
+   * In a walk that follows references: the containers of the open levels, and the `$ref` objects on the chains of the
+   * open followed targets (the followed walk asks about them at every `$ref` it decides: a set, not a scan of the
+   * levels, keeps that O(1) at any depth).
+   */
+  readonly #containers: Counts | null
+  readonly #chains = new Counts()
 
   constructor(walker: Walker, compiler: Compiler) {
     this.#walker = walker
     this.#compiler = compiler
+    this.#containers = walker.followWalk === null ? null : new Counts()
     walker.followWalk?.drivenBy(this)
   }
 
   /** True when the object is the container of an open level: its dereference is in progress. */
   isOpen(value: object): boolean {
-    for (let i = 0; i <= this.#top; i++) if (this.#levels[i]?.container === value) return true
-    return false
+    /* v8 ignore next -- only a walk that follows references asks */
+    return this.#containers?.has(value) ?? false
   }
 
   /** True when the `$ref` object is on the chain of an open followed target: its resolution is in progress. */
   isResolving(node: object): boolean {
-    for (let i = 0; i <= this.#top; i++) {
-      const closing = this.#levels[i]?.closing
-      if (closing != null && isResolvedFollow(closing) && closing.chain.includes(node)) return true
-    }
-    return false
+    return this.#chains.has(node)
   }
 
   /** Walks `root` from the program's root state. */
@@ -141,6 +146,7 @@ export class Kernel {
     let level = this.#levels[index]
     if (level === undefined) this.#levels.push((level = new Level(rules)))
     this.#level = level
+    level.container = NONE
     level.rules = rules
     level.uniform = undefined
     level.follow = null
@@ -152,6 +158,7 @@ export class Kernel {
     const walker = this.#walker
     const level = this.#push(rules)
     level.container = container
+    this.#containers?.add(container)
     if (walker.childLeave !== null) {
       level.closing = walker.childLeave
       walker.childLeave = null
@@ -178,6 +185,7 @@ export class Kernel {
   }
 
   #close(level: Level): void {
+    if (level.container !== NONE) this.#containers?.delete(level.container)
     const top = --this.#top
     this.#level = top < 0 ? null : itemAt(this.#levels, top)
     if (level.restore !== null) {
@@ -200,6 +208,7 @@ export class Kernel {
     /* v8 ignore next -- a walker answers a target only when it follows references */
     if (walk === null) return
     level.closing = target
+    for (const node of target.chain) this.#chains.add(node)
     level.recording = false
     level.restoreBase = walk.base
     level.restoreBaseDepth = walk.baseDepth
@@ -226,6 +235,7 @@ export class Kernel {
     const walk = this.#walker.followWalk
     /* v8 ignore next -- only a walk that follows references opens such a level */
     if (walk === null) return
+    for (const node of target.chain) this.#chains.delete(node)
     if (level.recording) walk.end(this.#walker.segs, target)
     walk.base = level.restoreBase
     walk.baseDepth = level.restoreBaseDepth

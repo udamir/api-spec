@@ -28,6 +28,13 @@ const TRANSITIONS: readonly (readonly number[])[] = [
 ]
 const ACTIONS: Readonly<Record<string, number>> = { receive: 1, send: 2 }
 
+/** A recording being replayed: its entries, the next one, and the site its calls take their place from. */
+interface Replaying {
+  readonly entries: readonly Entry[]
+  index: number
+  readonly site: Pick<ResolvedFollow, "depth" | "key" | "container">
+}
+
 /** The state after a position's scope operation; AsyncAPI 3 operations take it from their `action`. */
 export const applyScope = (op: number, state: number, value: unknown): number => {
   if (op === 0) return state
@@ -201,25 +208,34 @@ export class Walker {
     }
   }
 
-  /** The calls of a recording at a site: the target's own calls take the site's key and container. */
+  /**
+   * The calls of a recording at a site: the target's own calls take the site's key and container. Nested recordings
+   * are replayed from an explicit stack (no recursion: targets nested to any depth cannot overflow the stack).
+   */
   #replayAll(
     walk: FollowWalk,
     entries: readonly Entry[],
     site: Pick<ResolvedFollow, "depth" | "key" | "container">,
   ): void {
-    const depth = site.depth
-    for (const entry of entries) {
+    const stack: Replaying[] = [{ entries, index: 0, site }]
+    for (let top = stack.at(-1); top !== undefined; top = stack.at(-1)) {
+      const entry = top.entries[top.index++]
+      if (entry === undefined) {
+        stack.pop()
+        continue
+      }
+      const depth = top.site.depth
       const at = depth + entry.rel.length
       for (let i = 0; i < entry.rel.length; i++) this.segs[depth + i] = itemAt(entry.rel, i)
       if (isNested(entry)) {
-        this.#replayAll(walk, entry.sub, { depth: at, key: entry.key, container: entry.container })
+        stack.push({ entries: entry.sub, index: 0, site: { depth: at, key: entry.key, container: entry.container } })
         continue
       }
       const root = entry.rel.length === 0
       this.depth = at
       this.value = entry.value
-      this.key = root ? site.key : entry.key
-      this.container = root ? site.container : entry.container
+      this.key = root ? top.site.key : entry.key
+      this.container = root ? top.site.container : entry.container
       this.scope = entry.scope
       walk.replayCall = entry
       this.#dispatch(entry.list, null)

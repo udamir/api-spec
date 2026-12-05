@@ -382,7 +382,7 @@ describe("document-schema helpers", () => {
     expect(resolveTreeRef({ "%E0%A4%A": 2 }, { $ref: "#/%E0%A4%A" })?.node).toBe(2)
     expect(resolveTreeRef({ a: 1 }, { $ref: "#" })?.node).toEqual({ a: 1 })
     expect(resolveTreeRef({ a: 1 }, { $ref: "x.yaml#/a" })).toBeUndefined()
-    expect(resolveTreeRef({ a: [1] }, { $ref: "#/a/0" })).toEqual({ node: 1, path: ["a", 0], chain: [] })
+    expect(resolveTreeRef({ a: [1] }, { $ref: "#/a/0" })).toEqual({ node: 1, path: ["a", 0], hop: undefined })
     expect(isMappingRef("data:x")).toBe(true)
     expect(() => normalizeTypes({ A: { properties: { b: "B" } } })).toThrow("Unknown type name found: B")
   })
