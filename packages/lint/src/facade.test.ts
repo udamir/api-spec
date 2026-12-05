@@ -2,6 +2,8 @@
 // the package it stands for (or the curated subset of `/compat`), so the build bundles one copy of each.
 
 import * as compat from "@aspec/lint-compat"
+import * as core from "@aspec/lint-core"
+import * as kinds from "@aspec/lint-kinds"
 import * as library from "@aspec/lint-library"
 import * as embedding from "@aspec/lint-library/embed"
 import * as reporters from "@aspec/lint-reporters"
@@ -26,9 +28,17 @@ describe("@aspec/lint entries", () => {
     expect(Object.keys(entry).every((name) => name in compat)).toBe(true)
   })
 
-  it("keep /rule, /kinds and /convert free of run-time members until their APIs land", async () => {
-    expect(Object.keys(await import("./rule.ts"))).toEqual([])
-    expect(Object.keys(await import("./kinds.ts"))).toEqual([])
+  it("expose only the rule API from /rule and the provider contract from /kinds", async () => {
+    const rule = await import("./rule.ts")
+    expect(Object.keys(rule)).toEqual(["defineRule"])
+    expect(rule.defineRule).toBe(core.defineRule)
+    const entry = await import("./kinds.ts")
+    expect(Object.keys(entry).sort()).toEqual(["defineKinds", "registerKinds"])
+    expect(entry.defineKinds).toBe(kinds.defineKinds)
+    expect(entry.registerKinds).toBe(kinds.registerKinds)
+  })
+
+  it("keep /convert free of run-time members until the converter lands", async () => {
     expect(Object.keys(await import("./convert.ts"))).toEqual([])
   })
 })
