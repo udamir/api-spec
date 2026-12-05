@@ -21,6 +21,8 @@ Format detection (Spectral's formats plus ProtoAPI and Arazzo 1.1), kind trees f
 | `inputFields(op)`, `outputFields(op): ReadonlyMap<string, ModelNode>` | input and output fields of an operation by name (below) |
 | `operationsOf(node): readonly ModelNode[]` | operations of an `Api` (every canonical `Operation`, callbacks and webhooks included), of a ProtoAPI service (its methods), of an OpenAPI tag (operations whose `tags` names it); empty otherwise |
 | `typeOf(field): ModelNode \| undefined` | the definition of a field's type: the target of a reference field or of its `items` reference, the message or enum of a ProtoAPI field (also of a repeated item or a map value); undefined for an inline or scalar type |
+| `firstOfKinds(node, kinds): boolean \| undefined` | true when no node of the same value with one of `kinds` (format or canonical) comes before `node` in crawl order: a rule that checks each value once among those kinds asks this instead of keeping a set of checked values (answered from the memo chain and the crawl ordinal, nothing allocated); undefined for a node this package did not build |
+| `nodesOfKinds(model, kinds): readonly ModelNode[]` | the nodes of several kinds in crawl order, each once (one kind: `model.nodes(kind)` itself) |
 | `casing(name): Casing \| undefined` | the first of `flat`, `camel`, `pascal`, `kebab`, `snake`, `cobol`, `macro` whose Spectral `casing` pattern (digits allowed) matches |
 | `isCasing(name, casing)` | `name` matches Spectral's pattern for `casing` |
 | `convert(name, to: Casing \| FormatFamily)` | `name` in a casing, or in the field-name convention of a family (camel for OpenAPI, AsyncAPI, JSON Schema, Arazzo; snake for ProtoAPI; unchanged for `unknown`) |

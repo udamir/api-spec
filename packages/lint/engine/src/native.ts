@@ -39,7 +39,6 @@ export interface NativeEnv {
 }
 
 const EMPTY: JsonPath = []
-const NONE: readonly Subscription[] = []
 
 const sourceDocumentOf =
   (documents: ReadonlyMap<string, unknown>) =>
@@ -77,28 +76,40 @@ const subscribe = (rule: NativeRule, env: NativeEnv): Subscription => {
   return subscription
 }
 
-/** Runs one stage of a rule (`create`, `when` + `check`, `finalize`); an exception becomes the rule's `rule-error`. */
+/** An exception of a rule's stage becomes the rule's `rule-error`. */
+const failed = (subscription: Subscription, env: NativeEnv, stage: string, error: unknown): void => {
+  env.sink.fail(
+    subscription.rule,
+    env.tree,
+    subscription.current?.path ?? EMPTY,
+    `${stage} threw an exception: ${errorMessage(error)}`,
+  )
+}
+
+/** Runs one stage of a rule (`create`, `finalize`); an exception becomes the rule's `rule-error`. */
 const guarded = (subscription: Subscription, env: NativeEnv, stage: string, run: () => void): void => {
   try {
     run()
   } catch (error) {
-    env.sink.fail(
-      subscription.rule,
-      env.tree,
-      subscription.current?.path ?? EMPTY,
-      `${stage} threw an exception: ${errorMessage(error)}`,
-    )
+    failed(subscription, env, stage, error)
   }
 }
 
+/** `when` + `check` at a node, once per node (the hot path: no closure per call). */
 const check = (subscription: Subscription, node: ModelNode, env: NativeEnv): void => {
   if (subscription.last === node) return
   subscription.last = node
-  const { rule, context } = subscription
   subscription.current = node
-  guarded(subscription, env, "check", () => {
-    if (rule.when === undefined || rule.when(node)) rule.check?.(node, context, subscription.state)
-  })
+  const rule = subscription.rule
+  try {
+    if (rule.when === undefined || rule.when(node)) rule.check?.(node, subscription.context, subscription.state)
+  } catch (error) {
+    failed(subscription, env, "check", error)
+  }
+}
+
+const checkAll = (list: readonly Subscription[] | undefined, node: ModelNode, env: NativeEnv): void => {
+  if (list !== undefined) for (const subscription of list) check(subscription, node, env)
 }
 
 const dispatchTable = (subscriptions: readonly Subscription[]): Map<string, Subscription[]> => {
@@ -121,11 +132,11 @@ export const runNative = (rules: readonly NativeRule[], env: NativeEnv): void =>
       subscription.state = subscription.rule.create?.()
     })
   const table = dispatchTable(subscriptions)
+  const stats = env.stats
   env.model.visit((node) => {
-    env.stats.modelNodes++
-    for (const subscription of table.get(node.kind) ?? NONE) check(subscription, node, env)
-    for (const kind of node.canonical)
-      for (const subscription of table.get(kind) ?? NONE) check(subscription, node, env)
+    stats.modelNodes++
+    checkAll(table.get(node.kind), node, env)
+    for (const label of node.canonical) checkAll(table.get(label), node, env)
   })
   for (const subscription of subscriptions) {
     subscription.current = undefined

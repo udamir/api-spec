@@ -59,14 +59,18 @@ export class ModelStore {
   }
 
   add(node: Node): void {
+    node.ordinal = this.nodes.length
     this.nodes.push(node)
     this.indexAs(node.kind, node)
     for (const label of node.canonical) this.indexAs(label, node)
     if (!isObjectLike(node.value)) return
     const head = this.memo.get(node.value)
-    if (head === undefined) this.memo.set(node.value, node)
-    else {
+    if (head === undefined) {
+      this.memo.set(node.value, node)
+      node.first = node
+    } else {
       node.next = head.next
+      node.first = head
       head.next = node
     }
   }

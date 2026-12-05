@@ -33,6 +33,10 @@ export class Node implements ModelNode {
   target: Node | null = null
   /** Next node of the same value (another kind or scope): the memo chain. */
   next: Node | null = null
+  /** The first node of the same value (the head of the memo chain); null for a primitive value. */
+  first: Node | null = null
+  /** Position in crawl order (the visit order). */
+  ordinal = 0
   /** The node whose path prefixes this one, and the segments after it (an absolute path when `base` is null). */
   base: Node | null = null
   tail: readonly Segment[] = NO_PATH

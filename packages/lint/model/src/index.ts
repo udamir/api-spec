@@ -38,6 +38,7 @@ export {
   versionOf,
 } from "./formats.ts"
 export { buildModel, type Model, type ModelOptions } from "./model.ts"
+export { firstOfKinds, nodesOfKinds } from "./order.ts"
 export type { ModelReference, References } from "./references.ts"
 export type { CanonicalKind } from "./rules.ts"
 export type { CanonicalType } from "./properties.ts"
