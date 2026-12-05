@@ -5,7 +5,9 @@ import { closestPath, decodePointerFragment, decodeSegment, escapedPointer, loda
 
 const require = createRequire(import.meta.url)
 const runtime = require("@stoplight/spectral-runtime") as typeof Runtime
-const lodash = require("lodash") as { get(data: unknown, path: (string | number)[]): unknown }
+// The oracle is the lodash Spectral itself runs (`lodash` is not a dependency of the workspace packages).
+const spectralRequire = createRequire(require.resolve("@stoplight/spectral-core"))
+const lodash = spectralRequire("lodash") as { get(data: unknown, path: (string | number)[]): unknown }
 
 const paths: (string | number)[][] = [
   [],

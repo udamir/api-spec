@@ -256,6 +256,28 @@ const checkEngine = (run: Run): void => {
     )
 }
 
+/** The rule stages: Spectral's groups, then the native rules and their pending promises; checkpoints between them. */
+const ruleStages = async (run: Run, results: LintResult[]): Promise<void> => {
+  const { signal } = run.options
+  await checkpoint(signal)
+  if (overflowed(() => runCompat(run))) results.push(tooDeep(run.entry, "spectral"))
+  await checkpoint(signal)
+  if (await nativeStage(run)) results.push(tooDeep(run.entry, "native"))
+  if (run.sink.promises.length > 0) await Promise.all(run.sink.promises)
+  await checkpoint(signal)
+}
+
+/** The rule results mapped and appended, the run's statistics recorded, then everything de-duplicated and sorted. */
+const finish = (run: Run, exact: ExactFilter, results: LintResult[]): LintResult[] => {
+  run.stats.resolved = run.inventory.isResolved
+  if (overflowed(() => appendAll(results, ruleResults(run, exact)))) results.push(tooDeep(run.entry, "results"))
+  if (run.options.suppressions !== undefined) {
+    run.stats.suppressed = exact.count
+    run.stats.usedSuppressions = exact.used
+  }
+  return prepareResults(results)
+}
+
 /**
  * Lints one bundled document with a compiled ruleset and returns Spectral's results: diagnostics, rule results mapped
  * to the files and nodes where they are written, suppressions applied, de-duplicated and sorted.
@@ -267,17 +289,6 @@ export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOption
   const exact = exactFilter(options.suppressions)
   const results = diagnostics(run, exact)
   if (run.formats === null && ruleset.formats.length > 0) results.push(unrecognizedFormat(run.entry, ruleset.formats))
-  await checkpoint(options.signal)
-  if (overflowed(() => runCompat(run))) results.push(tooDeep(run.entry, "spectral"))
-  await checkpoint(options.signal)
-  if (await nativeStage(run)) results.push(tooDeep(run.entry, "native"))
-  if (run.sink.promises.length > 0) await Promise.all(run.sink.promises)
-  await checkpoint(options.signal)
-  run.stats.resolved = run.inventory.isResolved
-  if (overflowed(() => appendAll(results, ruleResults(run, exact)))) results.push(tooDeep(run.entry, "results"))
-  if (options.suppressions !== undefined) {
-    run.stats.suppressed = exact.count
-    run.stats.usedSuppressions = exact.used
-  }
-  return prepareResults(results)
+  await ruleStages(run, results)
+  return finish(run, exact, results)
 }
