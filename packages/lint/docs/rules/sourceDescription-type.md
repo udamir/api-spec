@@ -9,7 +9,7 @@ Source descriptions have a type.
 | Formats | Arazzo 1.0 and 1.1 |
 | Category | arazzo |
 | Status | core |
-| Native default | error, in `fast-lint:recommended` |
+| Native default | error, in `aspec:recommended` |
 | Behaviour | redocly (whose behaviour the native rule takes) |
 
 ## What it checks
@@ -35,8 +35,8 @@ Source descriptions have a type.
 | `redocly:spec` | error |
 | `vacuum:arazzo` | error |
 | `vacuum:all` | error |
-| `fast-lint:recommended` | error |
-| `fast-lint:all` | error |
+| `aspec:recommended` | error |
+| `aspec:all` | error |
 
 Presets not listed leave the rule off.
 
@@ -106,6 +106,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain sourceDescription-type` to see how your configuration sets it.
+Run `aspec lint explain sourceDescription-type` to see how your configuration sets it.

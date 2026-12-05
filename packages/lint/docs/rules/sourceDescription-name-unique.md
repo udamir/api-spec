@@ -9,7 +9,7 @@ Source description names are unique.
 | Formats | Arazzo 1.0 and 1.1 |
 | Category | arazzo |
 | Status | core |
-| Native default | error, in `fast-lint:recommended` |
+| Native default | error, in `aspec:recommended` |
 | Behaviour | redocly (whose behaviour the native rule takes) |
 | Facets | `source` |
 
@@ -34,8 +34,8 @@ Source description names are unique.
 | `redocly:spec` | error |
 | `vacuum:arazzo` | error |
 | `vacuum:all` | error |
-| `fast-lint:recommended` | error |
-| `fast-lint:all` | error |
+| `aspec:recommended` | error |
+| `aspec:all` | error |
 
 Presets not listed leave the rule off.
 
@@ -70,6 +70,6 @@ workflows:
 
 ## Origins and vendor profiles
 
-Comes from Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain sourceDescription-name-unique` to see how your configuration sets it.
+Run `aspec lint explain sourceDescription-name-unique` to see how your configuration sets it.

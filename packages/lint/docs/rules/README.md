@@ -2,16 +2,16 @@
 
 # Rules
 
-fast-lint's built-in rules: one catalog built from Spectral's, Redocly's, vacuum's, parser-js's, the Spectral OWASP ruleset's and buf's rules, each vendor's id an alias of the rule (218 rules with a page).
+aspec lint's built-in rules (formerly fast-lint's): one catalog built from Spectral's, Redocly's, vacuum's, parser-js's, the Spectral OWASP ruleset's and buf's rules, each vendor's id an alias of the rule (218 rules with a page).
 
 ## Presets
 
-- `fast-lint:recommended`, the default without a configuration file: 105 rules: 51 errors, 53 warnings, 1 info. Errors only for specification violations; style and best practices are warnings.
-- `fast-lint:all`: every core rule at its native default.
-- `fast-lint:protoapi`: the protobuf rules as a module's `buf.yaml` selects them; without one, buf's v1 `DEFAULT` rules.
+- `aspec:recommended`, the default without a configuration file: 105 rules: 51 errors, 53 warnings, 1 info. Errors only for specification violations; style and best practices are warnings.
+- `aspec:all`: every core rule at its native default.
+- `aspec:protoapi`: the protobuf rules as a module's `buf.yaml` selects them; without one, buf's v1 `DEFAULT` rules.
 - Vendor presets, faithful copies of each vendor's selection run with that vendor's profile: `spectral:oas`, `spectral:asyncapi`, `spectral:arazzo`, `redocly:minimal`, `redocly:recommended`, `redocly:recommended-strict`, `redocly:all`, `redocly:spec` (as `extends` names of a `redocly.yaml`), `vacuum:oas`, `vacuum:asyncapi`, `vacuum:arazzo`, `vacuum:owasp`, `vacuum:all` (in a vacuum ruleset).
 
-Each page lists the rule's ids per vendor, its severity in every preset, its options, a failing and a passing example taken from the vendor test suites (with the native rule's results) and how the vendor profiles differ. `fast-lint explain <rule-id>` prints the same for a canonical or vendor id, with the setting your configuration gives it.
+Each page lists the rule's ids per vendor, its severity in every preset, its options, a failing and a passing example taken from the vendor test suites (with the native rule's results) and how the vendor profiles differ. `aspec lint explain <rule-id>` prints the same for a canonical or vendor id, with the setting your configuration gives it.
 
 Match classes in the "Known as" tables: `reference` (the implementation the native rule was checked against), `same` (the same predicate), `partial` (the vendor rule checks part of it, or more), `name` (the same name, a different check where noted), `new` (a vendor rule productized as a catalog rule); a suffix such as `/no-oas2` names what the vendor's rule leaves out; `composite` (the vendor id covers several catalog rules).
 
@@ -243,7 +243,7 @@ Match classes in the "Known as" tables: `reference` (the implementation the nati
 | [`step-stepId`](step-stepId.md) | stepId follows ^[A-Za-z0-9_\-]+$. | Arazzo 1.0 and 1.1 | warn | yes |
 | [`step-operationPath`](step-operationPath.md) | Steps use operationId rather than operationPath. | Arazzo 1.0 and 1.1 | hint |  |
 
-## Pack `fast-lint:security`
+## Pack `aspec:security`
 
 | Rule | Checks | Formats | Native default | Recommended |
 |---|---|---|---|---|
@@ -292,45 +292,45 @@ Match classes in the "Known as" tables: `reference` (the implementation the nati
 | [`protoapi-comment-oneof`](protoapi-comment-oneof.md) |  | Protocol Buffers | off without a `buf.yaml` |  |
 | [`protoapi-comment-rpc`](protoapi-comment-rpc.md) |  | Protocol Buffers | off without a `buf.yaml` |  |
 | [`protoapi-comment-service`](protoapi-comment-service.md) |  | Protocol Buffers | off without a `buf.yaml` |  |
-| [`protoapi-directory-same-package`](protoapi-directory-same-package.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-enum-first-value-zero`](protoapi-enum-first-value-zero.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-enum-no-allow-alias`](protoapi-enum-no-allow-alias.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-enum-pascal-case`](protoapi-enum-pascal-case.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-enum-value-prefix`](protoapi-enum-value-prefix.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-enum-value-upper-snake-case`](protoapi-enum-value-upper-snake-case.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-enum-zero-value-suffix`](protoapi-enum-zero-value-suffix.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-field-lower-snake-case`](protoapi-field-lower-snake-case.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
+| [`protoapi-directory-same-package`](protoapi-directory-same-package.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-enum-first-value-zero`](protoapi-enum-first-value-zero.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-enum-no-allow-alias`](protoapi-enum-no-allow-alias.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-enum-pascal-case`](protoapi-enum-pascal-case.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-enum-value-prefix`](protoapi-enum-value-prefix.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-enum-value-upper-snake-case`](protoapi-enum-value-upper-snake-case.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-enum-zero-value-suffix`](protoapi-enum-zero-value-suffix.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-field-lower-snake-case`](protoapi-field-lower-snake-case.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
 | [`protoapi-field-no-descriptor`](protoapi-field-no-descriptor.md) |  | Protocol Buffers | off without a `buf.yaml` |  |
 | [`protoapi-field-not-required`](protoapi-field-not-required.md) |  | Protocol Buffers | off without a `buf.yaml` |  |
-| [`protoapi-file-lower-snake-case`](protoapi-file-lower-snake-case.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-import-no-public`](protoapi-import-no-public.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
+| [`protoapi-file-lower-snake-case`](protoapi-file-lower-snake-case.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-import-no-public`](protoapi-import-no-public.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
 | [`protoapi-import-no-weak`](protoapi-import-no-weak.md) |  | Protocol Buffers | off without a `buf.yaml` |  |
-| [`protoapi-import-used`](protoapi-import-used.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-message-pascal-case`](protoapi-message-pascal-case.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-oneof-lower-snake-case`](protoapi-oneof-lower-snake-case.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-package-defined`](protoapi-package-defined.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-package-directory-match`](protoapi-package-directory-match.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-package-lower-snake-case`](protoapi-package-lower-snake-case.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
+| [`protoapi-import-used`](protoapi-import-used.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-message-pascal-case`](protoapi-message-pascal-case.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-oneof-lower-snake-case`](protoapi-oneof-lower-snake-case.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-package-defined`](protoapi-package-defined.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-package-directory-match`](protoapi-package-directory-match.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-package-lower-snake-case`](protoapi-package-lower-snake-case.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
 | [`protoapi-package-no-import-cycle`](protoapi-package-no-import-cycle.md) |  | Protocol Buffers | off without a `buf.yaml` |  |
-| [`protoapi-package-same-csharp-namespace`](protoapi-package-same-csharp-namespace.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-package-same-directory`](protoapi-package-same-directory.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-package-same-go-package`](protoapi-package-same-go-package.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-package-same-java-multiple-files`](protoapi-package-same-java-multiple-files.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-package-same-java-package`](protoapi-package-same-java-package.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-package-same-php-namespace`](protoapi-package-same-php-namespace.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-package-same-ruby-package`](protoapi-package-same-ruby-package.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-package-same-swift-prefix`](protoapi-package-same-swift-prefix.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-package-version-suffix`](protoapi-package-version-suffix.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
+| [`protoapi-package-same-csharp-namespace`](protoapi-package-same-csharp-namespace.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-package-same-directory`](protoapi-package-same-directory.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-package-same-go-package`](protoapi-package-same-go-package.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-package-same-java-multiple-files`](protoapi-package-same-java-multiple-files.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-package-same-java-package`](protoapi-package-same-java-package.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-package-same-php-namespace`](protoapi-package-same-php-namespace.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-package-same-ruby-package`](protoapi-package-same-ruby-package.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-package-same-swift-prefix`](protoapi-package-same-swift-prefix.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-package-version-suffix`](protoapi-package-version-suffix.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
 | [`protoapi-rpc-no-client-streaming`](protoapi-rpc-no-client-streaming.md) |  | Protocol Buffers | off without a `buf.yaml` |  |
 | [`protoapi-rpc-no-server-streaming`](protoapi-rpc-no-server-streaming.md) |  | Protocol Buffers | off without a `buf.yaml` |  |
-| [`protoapi-rpc-pascal-case`](protoapi-rpc-pascal-case.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-rpc-request-response-unique`](protoapi-rpc-request-response-unique.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-rpc-request-standard-name`](protoapi-rpc-request-standard-name.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-rpc-response-standard-name`](protoapi-rpc-response-standard-name.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-service-pascal-case`](protoapi-service-pascal-case.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
-| [`protoapi-service-suffix`](protoapi-service-suffix.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
+| [`protoapi-rpc-pascal-case`](protoapi-rpc-pascal-case.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-rpc-request-response-unique`](protoapi-rpc-request-response-unique.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-rpc-request-standard-name`](protoapi-rpc-request-standard-name.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-rpc-response-standard-name`](protoapi-rpc-response-standard-name.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-service-pascal-case`](protoapi-service-pascal-case.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
+| [`protoapi-service-suffix`](protoapi-service-suffix.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
 | [`protoapi-stable-package-no-import-unstable`](protoapi-stable-package-no-import-unstable.md) |  | Protocol Buffers | off without a `buf.yaml` |  |
-| [`protoapi-syntax-specified`](protoapi-syntax-specified.md) |  | Protocol Buffers | error (`fast-lint:protoapi`) |  |
+| [`protoapi-syntax-specified`](protoapi-syntax-specified.md) |  | Protocol Buffers | error (`aspec:protoapi`) |  |
 | [`protoapi-protovalidate`](protoapi-protovalidate.md) |  | Protocol Buffers | off without a `buf.yaml` |  |
 
 ## Not documented here

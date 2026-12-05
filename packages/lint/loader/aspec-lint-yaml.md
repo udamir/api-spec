@@ -1,9 +1,9 @@
-# `fast-lint.yaml` format reference
+# `aspec-lint.yaml` format reference
 
-`fast-lint.yaml` (also `.fast-lint.yaml`, `fast-lint.yml`, `fast-lint.json`) is fast-lint's native configuration: declarative rules over the canonical model of `@fast-lint/model` (design 04 §4.2), the built-in rulesets and rule files they extend, severity settings and API scoping (04 §4.4). One rule written against canonical kinds runs on OpenAPI 2.0–3.2, AsyncAPI 2.x/3.x and protobuf (ProtoAPI) documents. The file is validated against a JSON Schema (`packages/loader/src/native/schema.ts`); every invalid value is reported with its path, file, line and column.
+`aspec-lint.yaml` (also `.aspec-lint.yaml`, `aspec-lint.yml`, `aspec-lint.json`) is aspec lint's native configuration: declarative rules over the canonical model of `@aspec/lint-model` (design 04 §4.2), the built-in rulesets and rule files they extend, severity settings and API scoping (04 §4.4). One rule written against canonical kinds runs on OpenAPI 2.0–3.2, AsyncAPI 2.x/3.x and protobuf (ProtoAPI) documents. The file is validated against a JSON Schema (`loader/src/native/schema.ts`); every invalid value is reported with its path, file, line and column.
 
 ```yaml
-# fast-lint.yaml
+# aspec-lint.yaml
 extends:
   - spectral:oas                      # built-in rulesets, Spectral's modes: [spectral:oas, all]
   - ./conventions                     # a rule file, or a directory of them (*.yaml, *.yml, *.json, code-point order)
@@ -32,8 +32,8 @@ overrides:
 
 | Member | Value |
 |---|---|
-| `extends` | a string or a list: a built-in ruleset name (`spectral:oas`, `spectral:asyncapi`, `fast-lint:protoapi`, any name the host registers), `[name, mode]` with `recommended` (default), `all` or `off`, a path to a Spectral ruleset (a `.spectral.*` file, a JavaScript or TypeScript module, a URL, or a YAML/JSON file with Spectral's members or a rule with `given`; also `[path, mode]`), or a path to a rule file or a directory of rule files. Built-in and Spectral rulesets are compiled together with Spectral's `extends` semantics (an extended Spectral ruleset's `overrides` do not apply, as in Spectral); rule files are read before the file that extends them, each once (cycles end). |
-| `rules` | rule id → a declarative rule (an object with `on`), or a setting (`error`, `warn`, `info`, `hint`, `off`, `0`–`3`, `{ severity }`, or `{ severity, options }` for a catalog rule: its native options, chapter 15, which `fast-lint explain` lists) of a rule defined earlier (by its name, or the result code of its IR rules) or of a catalog rule (its canonical id, or a vendor id every vendor means the same rules by, D-65). A later definition of the same id replaces the earlier one; `off` disables a rule and keeps its severity; a severity enables it. A setting naming neither is an error. |
+| `extends` | a string or a list: a built-in ruleset name (`spectral:oas`, `spectral:asyncapi`, `aspec:protoapi`, any name the host registers), `[name, mode]` with `recommended` (default), `all` or `off`, a path to a Spectral ruleset (a `.spectral.*` file, a JavaScript or TypeScript module, a URL, or a YAML/JSON file with Spectral's members or a rule with `given`; also `[path, mode]`), or a path to a rule file or a directory of rule files. Built-in and Spectral rulesets are compiled together with Spectral's `extends` semantics (an extended Spectral ruleset's `overrides` do not apply, as in Spectral); rule files are read before the file that extends them, each once (cycles end). |
+| `rules` | rule id → a declarative rule (an object with `on`), or a setting (`error`, `warn`, `info`, `hint`, `off`, `0`–`3`, `{ severity }`, or `{ severity, options }` for a catalog rule: its native options, chapter 15, which `aspec lint explain` lists) of a rule defined earlier (by its name, or the result code of its IR rules) or of a catalog rule (its canonical id, or a vendor id every vendor means the same rules by, D-65). A later definition of the same id replaces the earlier one; `off` disables a rule and keeps its severity; a severity enables it. A setting naming neither is an error. |
 | `formats` | the default `formats` of the declarative rules of this file (in rule files too). |
 | `parserOptions` | `{ duplicateKeys, incompatibleValues }`: the severities of the parser's diagnostics, as in Spectral rulesets. |
 | `import` | vendor configuration files merged below this one (design 14 §14.5): `.spectral.*` and `redocly.yaml` by name, any other file as `{ file, dialect: spectral \| redocly \| vacuum }` (vacuum rulesets are never discovered, D-58). Each is compiled with its own tool's semantics into a layer of catalog settings; per cell, an explicit setting (a file's `rules`, version sections, overrides) beats a preset one (`extends`), then this file beats the imports and a later import beats an earlier one. |
@@ -42,7 +42,7 @@ overrides:
 | `overrides` | `{ apis?, files?, rules }`: settings for the documents of the APIs whose names match `apis` (glob patterns) or whose paths match `files` (Spectral's override globs). |
 | `description`, `x-…` | documentation and extensions, ignored. |
 
-A configuration that sets catalog rules its IR does not have, or imports vendor files, is merged as layers; `fast-lint config print` shows each catalog rule's winning setting and the files that set it. A configuration whose only member is one `import:` entry (besides `ignoreFiles`, `description` and `x-` members) is that vendor file, loaded by its own front end exactly as when it is given or discovered itself, so its results are unchanged (what `fast-lint migrate` writes by default). When merged as a layer, this file brings parser options only when it writes `parserOptions`, and formats only when it has rules, so an imported vendor file's parser options and formats apply.
+A configuration that sets catalog rules its IR does not have, or imports vendor files, is merged as layers; `aspec lint config print` shows each catalog rule's winning setting and the files that set it. A configuration whose only member is one `import:` entry (besides `ignoreFiles`, `description` and `x-` members) is that vendor file, loaded by its own front end exactly as when it is given or discovered itself, so its results are unchanged (what `aspec lint migrate` writes by default). When merged as a layer, this file brings parser options only when it writes `parserOptions`, and formats only when it has rules, so an imported vendor file's parser options and formats apply.
 
 On protobuf modules the module's `buf.yaml` is the base: this file's declarative rules are added and its settings applied on top (by `protoapi-*` name or buf id); the settings of what it extends do not apply there. Spectral and Redocly configurations lint JSON and YAML documents only.
 
@@ -99,7 +99,7 @@ Messages are Spectral's where a Spectral core function does the same check, so r
 | `minLength`, `maxLength` | the length of a string or array, the number of an object's keys | `must have a length of at least 10` |
 | `length: n` or `{ min, max }` | exact length; Spectral's `length` (numbers measured as themselves) | Spectral's for `{ min, max }` |
 | `format` | a string format of JSON Schema (`date`, `date-time`, `email`, `uri`, `uuid`, `ipv4`, … ajv-formats "full") | `"x-sunset" property must match format "date"` |
-| `schema: {…}` | the value is valid against the JSON Schema (`@fast-lint/validator`, Spectral's `schema` function) | Spectral's |
+| `schema: {…}` | the value is valid against the JSON Schema (`@aspec/jv`, Spectral's `schema` function) | Spectral's |
 | `contains: [...]` | an array (or a string, as a list of one) holds every value | `must contain "c"` |
 | `sortOrder` | `asc`, `desc` or `{ direction, property }` (strings compared lower-cased) | `must be sorted in ascending order` |
 | `ref` | `true`: the subject as written is a `$ref` object (also one that bundling inlined); `false`: it is not; a pattern: its `$ref` as written in its file matches (`./pet.yaml`, not the bundle pointer) | `must be a reference` |

@@ -1,28 +1,30 @@
-# fast-lint
+# aspec lint (`@aspec/lint`)
+
+> Formerly **fast-lint**. The linter moved into the aspec monorepo as `@aspec/lint`; its command is `aspec lint` of the `aspec` package. Old names keep working: `fast-lint.yaml` (after `aspec-lint.yaml` and the `lint:` section of `aspec.yaml`), the `fast-lint:*` presets, `// fast-lint:ignore`, the `FAST_LINT_*` environment variables. What changed is listed in [Migrating from fast-lint](docs/migration/README.md#from-fast-lint).
 
 A fast linter for OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, Arazzo 1.0–1.1 and Protocol Buffers (`.proto` modules and buf images, through ProtoAPI) that runs Spectral rulesets unchanged, reads `redocly.yaml` (Redocly's rules, presets, configurable rules and `.redocly.lint-ignore.yaml`) and vacuum rulesets with their ignore files and `x-lint-ignore`, and accepts buf lint's rule IDs, categories, `buf.yaml` and ignore comments.
 
 ```bash
-fast-lint lint openapi.yaml                       # fast-lint:recommended, or the fast-lint.yaml / .spectral.yaml / redocly.yaml found
-fast-lint explain operation-tags                  # a rule: its vendor ids, presets, options and your configuration's setting
-fast-lint lint --ruleset .spectral.yaml --format sarif --output report.sarif specs/*.yaml
-fast-lint lint proto/                             # a protobuf module: fast-lint:protoapi, configured by buf.yaml
-fast-lint lint --ruleset redocly.yaml openapi.yaml  # Redocly's rules and results (--compat redocly: Redocly's output)
-fast-lint migrate --native                        # a fast-lint.yaml for your .spectral.yaml / redocly.yaml, with what changes
+aspec lint openapi.yaml                         # aspec:recommended, or the aspec-lint.yaml / .spectral.yaml / redocly.yaml found
+aspec lint explain operation-tags               # a rule: its vendor ids, presets, options and your configuration's setting
+aspec lint --ruleset .spectral.yaml --format sarif --output report.sarif specs/*.yaml
+aspec lint proto/                               # a protobuf module: aspec:protoapi, configured by buf.yaml
+aspec lint --ruleset redocly.yaml openapi.yaml  # Redocly's rules and results (--compat redocly: Redocly's output)
+aspec lint migrate --native                     # an aspec-lint.yaml for your .spectral.yaml / redocly.yaml, with what changes
 ```
 
 The built-in rules are documented one page per rule in [docs/rules](docs/rules/README.md) (generated from the catalog). The design is in `../fast-linter-design/`; the packages and their dependencies are in [ARCHITECTURE.md](ARCHITECTURE.md), the decisions taken during the build in [DECISIONS.md](DECISIONS.md), the state of the work in [STATUS.md](STATUS.md), how to work on it in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Features
 
-- **One catalog of built-in rules** (575 rules with their Spectral, Redocly, vacuum, parser-js, buf and API Linter ids): `fast-lint:recommended` (105 rules, the default without configuration) and `fast-lint:all` with fast-lint's own messages and configurable options, one page per rule in [docs/rules](docs/rules/README.md), and `fast-lint explain <rule>` for any canonical or vendor id.
+- **One catalog of built-in rules** (575 rules with their Spectral, Redocly, vacuum, parser-js, buf and API Linter ids): `aspec:recommended` (105 rules, the default without configuration) and `aspec:all` with aspec lint's own messages and configurable options, one page per rule in [docs/rules](docs/rules/README.md), and `aspec lint explain <rule>` for any canonical or vendor id.
 - **Vendor configurations as the vendor runs them**: Spectral rulesets (`.spectral.yaml/.js/.ts`, custom functions, `@stoplight/*` imports; 597 of Spectral's 600 rule scenarios identical, the rest a known resolver difference), `redocly.yaml` (presets, configurable rules, assertions, `.redocly.lint-ignore.yaml`; Redocly CLI's own tests and a 267-document differential per preset with every difference explained), vacuum rulesets and `vacuum:owasp`, `buf.yaml`; vendor output formats with `--compat`.
-- **`fast-lint.yaml`**: declarative rules over canonical kinds, `import:` of vendor files, catalog rules by canonical id with `{ severity, options }`, overrides, `apis` scoping, named ignore files.
+- **`aspec-lint.yaml`**: declarative rules over canonical kinds, `import:` of vendor files, catalog rules by canonical id with `{ severity, options }`, overrides, `apis` scoping, named ignore files.
 - **Robust on any input**: self-referencing schemas, nesting beyond the stack (one `document-too-deep` error), 200,000-item arrays and multi-megabyte strings are fuzzed with every preset; no crash, hang or rule error.
 - **Fast**: a result cache, worker processes, a lean startup and performance budgets in CI (`pnpm bench:check`).
 
-**Benchmark** ([BENCHMARK.md](BENCHMARK.md), cold processes, same rules and results): with Spectral's rules fast-lint lints the 11.6 MB GitHub description in 0.47 s (Spectral 6.17.1: 11.3 s) and an 81-document corpus in 2.5 s with one worker, 0.84 s with `--workers auto` (Spectral: 34 s); from the same `redocly.yaml` it lints GitHub in 0.60 s (Redocly CLI 2.87.0: 0.94 s) and the corpus in 2.1 s (Redocly: 4.0 s); its own default, `fast-lint:recommended`, takes 0.45 s and 2.2 s (0.88 s with `--workers auto`). It starts in 90 ms (Spectral: 260 ms, Redocly: 94 ms; 57 ms with warm caches), so on a single small document it is as fast as Redocly, not faster. On googleapis it is 1.3 times faster than buf (3.2 s against 4.1 s) and starts slower (91 ms against 66 ms). Every tool, ruleset and failure is listed there.
+**Benchmark** ([BENCHMARK.md](BENCHMARK.md), cold processes, same rules and results): with Spectral's rules aspec lint lints the 11.6 MB GitHub description in 0.47 s (Spectral 6.17.1: 11.3 s) and an 81-document corpus in 2.5 s with one worker, 0.84 s with `--workers auto` (Spectral: 34 s); from the same `redocly.yaml` it lints GitHub in 0.60 s (Redocly CLI 2.87.0: 0.94 s) and the corpus in 2.1 s (Redocly: 4.0 s); its own default, `aspec:recommended`, takes 0.45 s and 2.2 s (0.88 s with `--workers auto`). It starts in 90 ms (Spectral: 260 ms, Redocly: 94 ms; 57 ms with warm caches), so on a single small document it is as fast as Redocly, not faster. On googleapis it is 1.3 times faster than buf (3.2 s against 4.1 s) and starts slower (91 ms against 66 ms). Every tool, ruleset and failure is listed there.
 
 ## Migrating
 
-Spectral, Redocly and vacuum configurations run unchanged: `fast-lint lint` reads `.spectral.*` (custom functions and `@stoplight/*` imports included), `redocly.yaml` with `.redocly.lint-ignore.yaml`, and vacuum rulesets given with `--ruleset` (their ignore files with `--ignore-file`), with the vendor's results. `fast-lint migrate` writes a `fast-lint.yaml` that imports them unchanged; `fast-lint migrate --native` moves the built-in rules to fast-lint's own and prints what changes per rule. Guides with the option mapping, known differences and a CI example: [from Spectral](docs/migration/from-spectral.md), [from Redocly](docs/migration/from-redocly.md), [from vacuum](docs/migration/from-vacuum.md) ([overview](docs/migration/README.md)).
+Spectral, Redocly and vacuum configurations run unchanged: `aspec lint` reads `.spectral.*` (custom functions and `@stoplight/*` imports included), `redocly.yaml` with `.redocly.lint-ignore.yaml`, and vacuum rulesets given with `--ruleset` (their ignore files with `--ignore-file`), with the vendor's results. `aspec lint migrate` writes a `aspec-lint.yaml` that imports them unchanged; `aspec lint migrate --native` moves the built-in rules to aspec lint's own and prints what changes per rule. Guides with the option mapping, known differences and a CI example: [from Spectral](docs/migration/from-spectral.md), [from Redocly](docs/migration/from-redocly.md), [from vacuum](docs/migration/from-vacuum.md) ([overview](docs/migration/README.md)).

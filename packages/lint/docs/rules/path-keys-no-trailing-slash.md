@@ -9,7 +9,7 @@ Paths do not end with a slash.
 | Formats | OpenAPI 2.0, 3.0, 3.1, 3.2 |
 | Category | paths |
 | Status | core |
-| Native default | warn, in `fast-lint:recommended` |
+| Native default | warn, in `aspec:recommended` |
 | Behaviour | common (whose behaviour the native rule takes) |
 
 ## What it checks
@@ -37,8 +37,8 @@ Vendor-only part (`x-webhooks`, Redocly's profile only): OpenAPI 3.0 `x-webhooks
 | `redocly:all` | error |
 | `vacuum:oas` | warn |
 | `vacuum:all` | warn |
-| `fast-lint:recommended` | warn |
-| `fast-lint:all` | warn |
+| `aspec:recommended` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -72,6 +72,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain path-keys-no-trailing-slash` to see how your configuration sets it.
+Run `aspec lint explain path-keys-no-trailing-slash` to see how your configuration sets it.

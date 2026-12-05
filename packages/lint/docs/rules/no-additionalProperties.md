@@ -8,7 +8,7 @@ Object schemas do not allow arbitrary additionalProperties.
 |---|---|
 | Formats | OpenAPI 3.0, 3.1, 3.2 |
 | Category | security |
-| Status | pack `fast-lint:security` |
+| Status | pack `aspec:security` |
 | Native default | warn |
 
 ## What it checks
@@ -38,7 +38,7 @@ Presets not listed leave the rule off.
 | `direction` | "all" or "request" | `"all"` |
 | `requireFalse` | a boolean | `false` |
 
-In `fast-lint.yaml`:
+In `aspec-lint.yaml` (or the `lint:` section of `aspec.yaml`):
 
 ```yaml
 rules:
@@ -86,6 +86,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from vacuum, Spectral OWASP ruleset. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from vacuum, Spectral OWASP ruleset. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain no-additionalProperties` to see how your configuration sets it.
+Run `aspec lint explain no-additionalProperties` to see how your configuration sets it.

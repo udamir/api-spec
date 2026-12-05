@@ -9,7 +9,7 @@ The document uses the latest AsyncAPI version.
 | Formats | AsyncAPI 2.x, 3.x |
 | Category | info |
 | Status | core |
-| Native default | info, in `fast-lint:recommended` |
+| Native default | info, in `aspec:recommended` |
 | Behaviour | spectral (whose behaviour the native rule takes) |
 
 ## What it checks
@@ -31,8 +31,8 @@ The document uses the latest AsyncAPI version.
 | `spectral:asyncapi` | info |
 | `vacuum:asyncapi` | info (AsyncAPI 3.x) |
 | `vacuum:all` | info (AsyncAPI 3.x) |
-| `fast-lint:recommended` | info |
-| `fast-lint:all` | info |
+| `aspec:recommended` | info |
+| `aspec:all` | info |
 
 Presets not listed leave the rule off.
 
@@ -42,7 +42,7 @@ Presets not listed leave the rule off.
 |---|---|---|
 | `latest` | a version | `"3.1.0"` |
 
-In `fast-lint.yaml`:
+In `aspec-lint.yaml` (or the `lint:` section of `aspec.yaml`):
 
 ```yaml
 rules:
@@ -77,6 +77,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Spectral, vacuum, AsyncAPI parser-js. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, vacuum, AsyncAPI parser-js. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain latest-version` to see how your configuration sets it.
+Run `aspec lint explain latest-version` to see how your configuration sets it.

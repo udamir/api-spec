@@ -9,7 +9,7 @@
 | Formats | OpenAPI 3.0, 3.1, 3.2 |
 | Category | spec |
 | Status | core |
-| Native default | error, in `fast-lint:recommended` |
+| Native default | error, in `aspec:recommended` |
 | Behaviour | redocly (whose behaviour the native rule takes) |
 
 ## What it checks
@@ -33,8 +33,8 @@ Overlaps oas3_2-no-deprecated-xml-attribute (different predicate: invalid combin
 | `redocly:recommended-strict` | error (OpenAPI 3.2) |
 | `redocly:all` | error (OpenAPI 3.2) |
 | `redocly:spec` | error (OpenAPI 3.2) |
-| `fast-lint:recommended` | error |
-| `fast-lint:all` | error |
+| `aspec:recommended` | error |
+| `aspec:all` | error |
 
 Presets not listed leave the rule off.
 
@@ -108,6 +108,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Redocly. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Redocly. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain spec-no-invalid-xml-combinations` to see how your configuration sets it.
+Run `aspec lint explain spec-no-invalid-xml-combinations` to see how your configuration sets it.

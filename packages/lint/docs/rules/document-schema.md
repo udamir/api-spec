@@ -9,7 +9,7 @@ The document conforms to its specification's structure.
 | Formats | OpenAPI 2.0, 3.0, 3.1, 3.2; AsyncAPI 2.x, 3.x; Arazzo 1.0 and 1.1 |
 | Category | structure |
 | Status | core |
-| Native default | error, in `fast-lint:recommended` |
+| Native default | error, in `aspec:recommended` |
 | Behaviour | spectral (whose behaviour the native rule takes) |
 | Facets | `resolved`, `unresolved` |
 
@@ -50,8 +50,8 @@ Redocly's struct validates against its own type trees (7,300 lines shared with t
 | `vacuum:asyncapi` | error (AsyncAPI 3.x); warn (AsyncAPI 3.x) |
 | `vacuum:arazzo` | error (Arazzo 1.0 and 1.1) |
 | `vacuum:all` | error (OpenAPI 2.0, 3.0, 3.1, 3.2; AsyncAPI 3.x; Arazzo 1.0 and 1.1); warn (AsyncAPI 3.x) |
-| `fast-lint:recommended` | error |
-| `fast-lint:all` | error |
+| `aspec:recommended` | error |
+| `aspec:all` | error |
 
 Presets not listed leave the rule off.
 
@@ -64,7 +64,7 @@ Presets not listed leave the rule off.
 
 Catalog: validator (json-schema | type-tree).
 
-In `fast-lint.yaml`:
+In `aspec-lint.yaml` (or the `lint:` section of `aspec.yaml`):
 
 ```yaml
 rules:
@@ -106,8 +106,8 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Spectral, Redocly, vacuum, AsyncAPI parser-js. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, Redocly, vacuum, AsyncAPI parser-js. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
 How the vendors differ: spectral {validator: json-schema}; redocly {validator: type-tree}.
 
-Run `fast-lint explain document-schema` to see how your configuration sets it.
+Run `aspec lint explain document-schema` to see how your configuration sets it.

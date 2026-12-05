@@ -41,7 +41,7 @@ Vendor-only part (`x-webhooks`, Redocly's profile only): OpenAPI 3.0 `x-webhooks
 | `redocly:all` | error (OpenAPI 3.0, 3.1, 3.2) |
 | `vacuum:oas` | warn (OpenAPI 2.0) |
 | `vacuum:all` | warn (OpenAPI 2.0, 3.0, 3.1, 3.2); info (AsyncAPI 3.x) |
-| `fast-lint:all` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -53,7 +53,7 @@ Presets not listed leave the rule off.
 
 Catalog: hosts ([example.com] | [example.com, localhost]).
 
-In `fast-lint.yaml`:
+In `aspec-lint.yaml` (or the `lint:` section of `aspec.yaml`):
 
 ```yaml
 rules:
@@ -92,8 +92,8 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
 How the vendors differ: spectral {hosts:[example.com]}; redocly {hosts:[example.com, localhost]}.
 
-Run `fast-lint explain no-server-example.com` to see how your configuration sets it.
+Run `aspec lint explain no-server-example.com` to see how your configuration sets it.

@@ -9,7 +9,7 @@ Success criteria are unique.
 | Formats | Arazzo 1.0 and 1.1 |
 | Category | arazzo |
 | Status | core |
-| Native default | warn, in `fast-lint:recommended` |
+| Native default | warn, in `aspec:recommended` |
 | Behaviour | redocly (whose behaviour the native rule takes) |
 
 ## What it checks
@@ -30,8 +30,8 @@ Success criteria are unique.
 | `redocly:recommended-strict` | error |
 | `redocly:all` | error |
 | `redocly:spec` | error |
-| `fast-lint:recommended` | warn |
-| `fast-lint:all` | warn |
+| `aspec:recommended` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -122,6 +122,6 @@ workflows:
 
 ## Origins and vendor profiles
 
-Comes from Redocly. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Redocly. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain criteria-unique` to see how your configuration sets it.
+Run `aspec lint explain criteria-unique` to see how your configuration sets it.

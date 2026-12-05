@@ -8,7 +8,7 @@ Responses declare rate-limit headers.
 |---|---|
 | Formats | OpenAPI 3.0, 3.1, 3.2 |
 | Category | security |
-| Status | pack `fast-lint:security` |
+| Status | pack `aspec:security` |
 | Native default | warn |
 
 ## What it checks
@@ -37,7 +37,7 @@ Presets not listed leave the rule off.
 |---|---|---|
 | `headerSets` | an array of arrays of strings | `[["RateLimit"],["RateLimit-Limit","RateLimit-Reset"],["X-RateLimit-Limit"],["X-Rate-Limit-Limit"]]` |
 
-In `fast-lint.yaml`:
+In `aspec-lint.yaml` (or the `lint:` section of `aspec.yaml`):
 
 ```yaml
 rules:
@@ -93,6 +93,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from vacuum, Spectral OWASP ruleset. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from vacuum, Spectral OWASP ruleset. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain rate-limit` to see how your configuration sets it.
+Run `aspec lint explain rate-limit` to see how your configuration sets it.

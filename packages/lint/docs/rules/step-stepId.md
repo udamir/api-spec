@@ -9,7 +9,7 @@ stepId follows ^[A-Za-z0-9_\-]+$.
 | Formats | Arazzo 1.0 and 1.1 |
 | Category | arazzo |
 | Status | core |
-| Native default | warn, in `fast-lint:recommended` |
+| Native default | warn, in `aspec:recommended` |
 | Behaviour | spectral (whose behaviour the native rule takes) |
 | Facets | `stepId` |
 
@@ -30,8 +30,8 @@ stepId follows ^[A-Za-z0-9_\-]+$.
 |---|---|
 | `spectral:arazzo` | warn |
 | `vacuum:all` | warn |
-| `fast-lint:recommended` | warn |
-| `fast-lint:all` | warn |
+| `aspec:recommended` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -41,7 +41,7 @@ Presets not listed leave the rule off.
 |---|---|---|
 | `pattern` | a string | `"^[A-Za-z0-9_\\-]+$"` |
 
-In `fast-lint.yaml`:
+In `aspec-lint.yaml` (or the `lint:` section of `aspec.yaml`):
 
 ```yaml
 rules:
@@ -52,6 +52,6 @@ rules:
 
 ## Origins and vendor profiles
 
-Comes from Spectral, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain step-stepId` to see how your configuration sets it.
+Run `aspec lint explain step-stepId` to see how your configuration sets it.

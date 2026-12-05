@@ -1,6 +1,6 @@
-# @fast-lint/reporters
+# @aspec/lint-reporters
 
-Output formats for lint results. The formats have Spectral CLI's names and Spectral's layouts; by default their output is correct (valid XML, full escaping, fast-lint's names: "Correct output" below), and with `spectralCompat: true` they write the same bytes as `@stoplight/spectral-formatters` 1.6.0 (the version Spectral CLI 6.17.1 uses), quirks included, except for the deviations listed below. The package has no runtime dependency besides `@fast-lint/core` and no Node API: it runs in browsers (the `pretty` width measurement needs the RegExp `v` flag: Node 20+, current browsers; that expression is compiled on first use, as it takes about 7 ms).
+Output formats for lint results. The formats have Spectral CLI's names and Spectral's layouts; by default their output is correct (valid XML, full escaping, aspec lint's names: "Correct output" below), and with `spectralCompat: true` they write the same bytes as `@stoplight/spectral-formatters` 1.6.0 (the version Spectral CLI 6.17.1 uses), quirks included, except for the deviations listed below. The package has no runtime dependency besides `@aspec/lint-core` and no Node API: it runs in browsers (the `pretty` width measurement needs the RegExp `v` flag: Node 20+, current browsers; that expression is compiled on first use, as it takes about 7 ms).
 
 ## Exports
 
@@ -44,9 +44,9 @@ Output formats for lint results. The formats have Spectral CLI's names and Spect
 
 `stylish`, `pretty`, `text`, `teamcity`, `junit`, `html` and `markdown` only show results with a `source` (Spectral groups by source); `json`, `sarif`, `github-actions` and `code-climate` show every result, with the path `.` for a result without a source.
 
-## Redocly dialect (`@fast-lint/reporters/redocly`)
+## Redocly dialect (`@aspec/lint-reporters/redocly`)
 
-Redocly CLI 2.87.0's `redocly lint` formats (D-54, design 13 §13.6, stage C6), a separate entry loaded only when one is written. No runtime dependency besides `@fast-lint/core`.
+Redocly CLI 2.87.0's `redocly lint` formats (D-54, design 13 §13.6, stage C6), a separate entry loaded only when one is written. No runtime dependency besides `@aspec/lint-core`.
 
 | Export | Semantics |
 |---|---|
@@ -55,7 +55,7 @@ Redocly CLI 2.87.0's `redocly lint` formats (D-54, design 13 §13.6, stage C6), 
 | `redoclyTotals(results, ignored?)`, `type RedoclyTotals` | Redocly's `getTotals`: errors, warnings (every other severity: Redocly has no info or hint), ignored (results an ignore file suppressed). |
 | `validatingLine`, `validatedLine`, `lintSummary(totals, apis, color)` | the stderr lines of `redocly lint`: `validating <path>...` (`… using lint rules for api '<alias>'...`), `<path>: validated in <ms>`, and `printLintTotals` (the verdict, warnings, ignored problems, the ignore-file hint). |
 
-Options (`RedoclyFormatOptions`): `cwd` (sources are printed relative to it as Node's `path.relative` does; absolute URLs unchanged), `color` (colorette's styles), `maxProblems`, `totals` (`json` and `markdown`), `version` (`json`'s `version`: the command line passes fast-lint's version, Redocly prints its own), `readSource` (the text of a source, for `codeframe`), `locate` (Redocly's positions of a path in a source: the command line passes `@fast-lint/adapters`' `redoclyLocator`, the node yaml-ast-parser gives for the pointer, as Redocly computes them at format time; without it the result's range). A result maps to Redocly's problem as: `ruleId` the result code, `error` for severity 0 and `warn` otherwise, the pointer `#/…` with `~` and `/` escaped, `reportOnKey` from `onKey`, `from` from `from`, `reference` from `documentationUrl` (none for the rules whose reports never carry one: `struct`, `no-duplicated-tag-names`, `no-illogical-composition-keywords`, `sourceDescriptions-not-empty`), `suggest`. `json` writes each problem's members in the order Redocly's rule passes them to `report` (a table per rule in `src/redocly/order.ts`).
+Options (`RedoclyFormatOptions`): `cwd` (sources are printed relative to it as Node's `path.relative` does; absolute URLs unchanged), `color` (colorette's styles), `maxProblems`, `totals` (`json` and `markdown`), `version` (`json`'s `version`: the command line passes aspec lint's version, Redocly prints its own), `readSource` (the text of a source, for `codeframe`), `locate` (Redocly's positions of a path in a source: the command line passes `@aspec/lint-adapters`' `redoclyLocator`, the node yaml-ast-parser gives for the pointer, as Redocly computes them at format time; without it the result's range). A result maps to Redocly's problem as: `ruleId` the result code, `error` for severity 0 and `warn` otherwise, the pointer `#/…` with `~` and `/` escaped, `reportOnKey` from `onKey`, `from` from `from`, `reference` from `documentationUrl` (none for the rules whose reports never carry one: `struct`, `no-duplicated-tag-names`, `no-illogical-composition-keywords`, `sourceDescriptions-not-empty`), `suggest`. `json` writes each problem's members in the order Redocly's rule passes them to `report` (a table per rule in `src/redocly/order.ts`).
 
 Verified byte for byte against Redocly CLI 2.87.0 (`test/redocly-results.corpus.test.ts`, run when Redocly is installed in `../fast-lint-bench`): Redocly's own problems (its `json` output turned back into results, `from` positions read from its `codeframe`) on its e2e lint fixtures and on corpus documents with `extends: [recommended]`, every format with `--max-problems 100000`, `codeframe` at the default 100, `codeframe`, `stylish` and `summary` coloured, and the stderr lines: 149 of 149 linted cases identical with `FAST_LINT_FULL=1` (5 fixtures where Redocly stops before linting are skipped).
 
@@ -71,25 +71,25 @@ All of these checks run in Spectral compatibility mode (`spectralCompat: true`).
 
 ## Correct output and Spectral compatibility mode
 
-Spectral's formatters have quirks that make some output invalid or misleading (D-11). By default fast-lint writes correct output; `spectralCompat: true` (command line: `--spectral-compat`) keeps every quirk for byte parity:
+Spectral's formatters have quirks that make some output invalid or misleading (D-11). By default aspec lint writes correct output; `spectralCompat: true` (command line: `--spectral-compat`) keeps every quirk for byte parity:
 
 | Format | Default | `spectralCompat: true` (Spectral 6.17.1) |
 |---|---|---|
-| `junit` | valid XML 1.0: the source, the class name and the rule code escaped like every other value, every `]]>` of the CDATA text split, characters XML cannot hold (C0 controls other than tab and line breaks, U+FFFE, U+FFFF, lone surrogates) written as U+FFFD; `package="fast-lint"`, test case names `fast-lint.<code>(<path>)` | the source and the rule code unescaped (a path with `&` or `"` gives invalid XML), only the first `]]>` of the message and of the path split, controls and lone surrogates as character references XML forbids; `org.spectral` |
+| `junit` | valid XML 1.0: the source, the class name and the rule code escaped like every other value, every `]]>` of the CDATA text split, characters XML cannot hold (C0 controls other than tab and line breaks, U+FFFE, U+FFFF, lone surrogates) written as U+FFFD; `package="aspec lint"`, test case names `fast-lint.<code>(<path>)` | the source and the rule code unescaped (a path with `&` or `"` gives invalid XML), only the first `]]>` of the message and of the path split, controls and lone surrogates as character references XML forbids; `org.spectral` |
 | `teamcity` | the file escaped like the other values | the file unescaped |
 | `github-actions` | `@actions/core`'s escaping: `%`, `\r`, `\n` in the message and the documentation link, and also `,` and `:` in the `title` and `file` properties | only `\n` in the message |
 | `stylish` | the table as text-table writes it | the first `<digits><white space><digits>` of each table line rewritten as `<digits>:<digits>` (ESLint's code for its `line column` cells, which Spectral's `line:column` cells never match: it changes digits in messages and paths) |
 | `markdown` | every cell padded to the width of its column | a cell padded to the width of the first column of its row that has the same text |
-| `html` | "fast-lint Report" | "Spectral Report" |
+| `html` | "aspec lint Report" | "Spectral Report" |
 | `sarif` | `sourceLanguage` from node-sarif-builder's extension table, else `unknown` | an extension named like an `Object.prototype` member gives `{}` (`__proto__`) or no language |
 
 Both modes take the language table as it is (`https://example.com` is "DIGITAL Command Language"). `src/correct.test.ts` checks the default: `junit` output of every hand-written case parses as XML (a strict well-formedness check in `test/xml.ts`) and its attributes and CDATA decode to the results, workflow commands and TeamCity values unescape to the results.
 
 ## Deviations from Spectral
 
-| Where | Spectral 6.17.1 | fast-lint | Why |
+| Where | Spectral 6.17.1 | aspec lint | Why |
 |---|---|---|---|
-| `sarif` tool | `spectral`, Spectral's version, `https://github.com/stoplightio/spectral` | `fast-lint`, `toolVersion`, `toolInformationUri` (each omitted when absent) | tool identity |
+| `sarif` tool | `spectral`, Spectral's version, `https://github.com/stoplightio/spectral` | `aspec lint`, `toolVersion`, `toolInformationUri` (each omitted when absent) | tool identity |
 | `html` | ` - Generated on <Date.toString()>` after the summary | left out | determinism (design 01 N6) |
 | `pretty` | width from `process.stdout.columns` | `width` option | determinism; absent gives Spectral's non-terminal layout |
 | `github-actions`, `sarif`, `code-climate` | paths relative to `process.cwd()` | relative to `cwd`; absolute without it | determinism, no Node API |

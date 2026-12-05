@@ -9,7 +9,7 @@ Server host/pathname has no empty {} variable.
 | Formats | AsyncAPI 2.x, 3.x |
 | Category | servers |
 | Status | core |
-| Native default | warn, in `fast-lint:recommended` |
+| Native default | warn, in `aspec:recommended` |
 | Behaviour | spectral (whose behaviour the native rule takes) |
 
 ## What it checks
@@ -32,8 +32,8 @@ Server host/pathname has no empty {} variable.
 | `spectral:asyncapi` | warn |
 | `vacuum:asyncapi` | error (AsyncAPI 3.x) |
 | `vacuum:all` | error (AsyncAPI 3.x) |
-| `fast-lint:recommended` | warn |
-| `fast-lint:all` | warn |
+| `aspec:recommended` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -71,6 +71,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Spectral, vacuum, AsyncAPI parser-js. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, vacuum, AsyncAPI parser-js. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain server-no-empty-variable` to see how your configuration sets it.
+Run `aspec lint explain server-no-empty-variable` to see how your configuration sets it.

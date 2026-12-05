@@ -9,7 +9,7 @@ Markdown text has no script tags, eval, event handlers or javascript: URLs.
 | Formats | OpenAPI 2.0, 3.0, 3.1, 3.2; AsyncAPI 2.x, 3.x; Arazzo 1.0 and 1.1 |
 | Category | security |
 | Status | core |
-| Native default | warn, in `fast-lint:recommended` |
+| Native default | warn, in `aspec:recommended` |
 | Behaviour | merged (whose behaviour the native rule takes) |
 | Facets | `script`, `eval`, `event-handler`, `javascript-url` |
 
@@ -43,8 +43,8 @@ Vendor-only part (`x-webhooks`, Redocly's profile only): OpenAPI 3.0 `x-webhooks
 | `vacuum:oas` | error (OpenAPI 2.0, 3.0, 3.1, 3.2) |
 | `vacuum:arazzo` | warn (Arazzo 1.0 and 1.1) |
 | `vacuum:all` | error (OpenAPI 2.0, 3.0, 3.1, 3.2); warn (Arazzo 1.0 and 1.1) |
-| `fast-lint:recommended` | warn |
-| `fast-lint:all` | warn |
+| `aspec:recommended` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -80,6 +80,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain no-unsafe-markdown` to see how your configuration sets it.
+Run `aspec lint explain no-unsafe-markdown` to see how your configuration sets it.

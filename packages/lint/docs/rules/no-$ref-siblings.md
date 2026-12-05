@@ -9,7 +9,7 @@ $ref has no sibling keys (where the version forbids them).
 | Formats | OpenAPI 2.0, 3.0, 3.1, 3.2; AsyncAPI 2.x, 3.x |
 | Category | references |
 | Status | core |
-| Native default | warn, in `fast-lint:recommended` |
+| Native default | warn, in `aspec:recommended` |
 | Behaviour | redocly (whose behaviour the native rule takes) |
 
 ## What it checks
@@ -36,8 +36,8 @@ $ref has no sibling keys (where the version forbids them).
 | `redocly:spec` | error |
 | `vacuum:oas` | error (OpenAPI 2.0, 3.0, 3.1) |
 | `vacuum:all` | error (OpenAPI 2.0, 3.0, 3.1) |
-| `fast-lint:recommended` | warn |
-| `fast-lint:all` | warn |
+| `aspec:recommended` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -45,7 +45,7 @@ Presets not listed leave the rule off.
 
 Catalog: allowed (per version: summary/description in 3.1+).
 
-In `fast-lint.yaml`:
+In `aspec-lint.yaml` (or the `lint:` section of `aspec.yaml`):
 
 ```yaml
 rules:
@@ -97,8 +97,8 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
 How the vendors differ: spectral {selection: compat, entry document only}; redocly {type-aware walk, every file}.
 
-Run `fast-lint explain no-$ref-siblings` to see how your configuration sets it.
+Run `aspec lint explain no-$ref-siblings` to see how your configuration sets it.

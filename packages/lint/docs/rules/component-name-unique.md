@@ -26,7 +26,7 @@ Component names are unique across component maps.
 | Preset | Severity |
 |---|---|
 | `redocly:all` | error |
-| `fast-lint:all` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -42,7 +42,7 @@ Presets not listed leave the rule off.
 
 Catalog: schemas, parameters, responses, requestBodies (severity per map).
 
-In `fast-lint.yaml`:
+In `aspec-lint.yaml` (or the `lint:` section of `aspec.yaml`):
 
 ```yaml
 rules:
@@ -83,6 +83,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Redocly. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Redocly. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain component-name-unique` to see how your configuration sets it.
+Run `aspec lint explain component-name-unique` to see how your configuration sets it.

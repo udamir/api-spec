@@ -9,7 +9,7 @@ allOf/anyOf/oneOf combinations are satisfiable and not redundant.
 | Formats | OpenAPI 3.0, 3.1, 3.2 |
 | Category | schemas |
 | Status | core |
-| Native default | warn, in `fast-lint:recommended` |
+| Native default | warn, in `aspec:recommended` |
 | Behaviour | redocly (whose behaviour the native rule takes) |
 
 ## What it checks
@@ -37,8 +37,8 @@ Vendor-only part (`x-webhooks`, Redocly's profile only): OpenAPI 3.0 `x-webhooks
 | `redocly:all` | error |
 | `vacuum:oas` | error (OpenAPI 3.0, 3.1, 3.2); warn (OpenAPI 3.0, 3.1, 3.2) |
 | `vacuum:all` | error (OpenAPI 3.0, 3.1, 3.2); warn (OpenAPI 3.0, 3.1, 3.2) |
-| `fast-lint:recommended` | warn |
-| `fast-lint:all` | warn |
+| `aspec:recommended` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -86,6 +86,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain no-illogical-composition-keywords` to see how your configuration sets it.
+Run `aspec lint explain no-illogical-composition-keywords` to see how your configuration sets it.

@@ -1,4 +1,4 @@
-# @fast-lint/query
+# @aspec/lint-query
 
 Spectral's JSONPath dialect, matched for many expressions in one walk of a document, with the semantics of nimma 0.2.3 as Spectral 6.17.1 runs it (nimma with its jsonpath-plus fallback). Also Spectral's `then.field` targets and the expressions of its `#{{...}}` message templates. No eval, no code generation, no runtime dependency on nimma, jsonpath-plus, lodash or expr-eval.
 
@@ -65,7 +65,7 @@ nimma 0.2.3 behaviour reproduced (much of it is nimma's own bugs, kept for parit
 
 ## Performance
 
-`bench/compare.ts` times compile + query of the same expression groups against nimma (median of 7 runs, 3 for documents over 3 MB, after a warm-up) on the 79 corpus documents: on Spectral's parsed data nimma takes 1,629 ms and `QueryPlan` 938 ms (1.7x; query alone 891 ms); on plain copies of the same data (`--plain`, closer to fast-lint's adapters) nimma takes 2,066 ms and `QueryPlan` 719 ms (2.9x). Spectral's YAML data is slower to walk for both engines (its objects are not in fast-property mode). Run it with `node --expose-gc --conditions=source packages/query/bench/compare.ts [--plain] [name filter]`.
+`bench/compare.ts` times compile + query of the same expression groups against nimma (median of 7 runs, 3 for documents over 3 MB, after a warm-up) on the 79 corpus documents: on Spectral's parsed data nimma takes 1,629 ms and `QueryPlan` 938 ms (1.7x; query alone 891 ms); on plain copies of the same data (`--plain`, closer to aspec lint's adapters) nimma takes 2,066 ms and `QueryPlan` 719 ms (2.9x). Spectral's YAML data is slower to walk for both engines (its objects are not in fast-property mode). Run it with `node --expose-gc --conditions=source query/bench/compare.ts [--plain] [name filter]`.
 
 ## Tests
 

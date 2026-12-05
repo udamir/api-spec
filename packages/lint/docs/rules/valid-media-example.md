@@ -9,7 +9,7 @@ Media type, parameter, header and message examples validate against their schema
 | Formats | OpenAPI 2.0, 3.0, 3.1, 3.2; AsyncAPI 2.x |
 | Category | examples |
 | Status | core |
-| Native default | warn, in `fast-lint:recommended` |
+| Native default | warn, in `aspec:recommended` |
 | Behaviour | merged (whose behaviour the native rule takes) |
 | Facets | `media-type`, `parameter`, `header`, `message`, `message-custom-format` |
 
@@ -46,8 +46,8 @@ Vendor-only part (`x-webhooks`, Redocly's profile only): OpenAPI 3.0 `x-webhooks
 | `redocly:all` | error (OpenAPI 2.0, 3.0, 3.1, 3.2) |
 | `vacuum:oas` | warn (OpenAPI 3.0, 3.1, 3.2) |
 | `vacuum:all` | warn (OpenAPI 3.0, 3.1, 3.2) |
-| `fast-lint:recommended` | warn |
-| `fast-lint:all` | warn |
+| `aspec:recommended` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -59,7 +59,7 @@ Presets not listed leave the rule off.
 
 Catalog: allowAdditionalProperties (bool).
 
-In `fast-lint.yaml`:
+In `aspec-lint.yaml` (or the `lint:` section of `aspec.yaml`):
 
 ```yaml
 rules:
@@ -105,8 +105,8 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Spectral, Redocly, vacuum, AsyncAPI parser-js. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, Redocly, vacuum, AsyncAPI parser-js. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
 How the vendors differ: spectral {all facets in one rule}; redocly {media-type and parameter split, closed objects in 3.0 recommended}.
 
-Run `fast-lint explain valid-media-example` to see how your configuration sets it.
+Run `aspec lint explain valid-media-example` to see how your configuration sets it.

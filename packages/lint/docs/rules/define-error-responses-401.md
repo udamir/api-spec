@@ -8,7 +8,7 @@ Operations declare a 401 response.
 |---|---|
 | Formats | OpenAPI 2.0, 3.0, 3.1, 3.2 |
 | Category | security |
-| Status | pack `fast-lint:security` |
+| Status | pack `aspec:security` |
 | Native default | warn |
 
 ## What it checks
@@ -54,6 +54,6 @@ paths:
 
 ## Origins and vendor profiles
 
-Comes from vacuum, Spectral OWASP ruleset. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from vacuum, Spectral OWASP ruleset. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain define-error-responses-401` to see how your configuration sets it.
+Run `aspec lint explain define-error-responses-401` to see how your configuration sets it.

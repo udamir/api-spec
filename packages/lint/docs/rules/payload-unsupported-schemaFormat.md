@@ -31,7 +31,7 @@ Payload validation is only available for the default schemaFormat.
 | `spectral:asyncapi` | info |
 | `vacuum:asyncapi` | info (AsyncAPI 3.x) |
 | `vacuum:all` | info (AsyncAPI 3.x) |
-| `fast-lint:all` | info |
+| `aspec:all` | info |
 
 Presets not listed leave the rule off.
 
@@ -82,6 +82,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Spectral, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain payload-unsupported-schemaFormat` to see how your configuration sets it.
+Run `aspec lint explain payload-unsupported-schemaFormat` to see how your configuration sets it.

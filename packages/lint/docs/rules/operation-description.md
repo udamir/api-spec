@@ -9,7 +9,7 @@ Every operation has a description.
 | Formats | OpenAPI 2.0, 3.0, 3.1, 3.2; AsyncAPI 2.x, 3.x |
 | Category | docs |
 | Status | core |
-| Native default | warn, in `fast-lint:recommended` |
+| Native default | warn, in `aspec:recommended` |
 | Behaviour | spectral (whose behaviour the native rule takes) |
 
 ## What it checks
@@ -39,8 +39,8 @@ Vendor-only part (`x-webhooks`, Redocly's profile only): OpenAPI 3.0 `x-webhooks
 | `vacuum:oas` | warn (OpenAPI 2.0, 3.0, 3.1, 3.2) |
 | `vacuum:asyncapi` | error (AsyncAPI 3.x) |
 | `vacuum:all` | warn (OpenAPI 2.0, 3.0, 3.1, 3.2); error (AsyncAPI 3.x) |
-| `fast-lint:recommended` | warn |
-| `fast-lint:all` | warn |
+| `aspec:recommended` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -76,6 +76,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain operation-description` to see how your configuration sets it.
+Run `aspec lint explain operation-description` to see how your configuration sets it.

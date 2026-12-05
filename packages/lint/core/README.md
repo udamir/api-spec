@@ -1,6 +1,6 @@
-# @fast-lint/core
+# @aspec/lint-core
 
-Shared types and helpers of every fast-lint package. No runtime dependencies; runs in Node and browsers.
+Shared types and helpers of every aspec lint package. No runtime dependencies; runs in Node and browsers.
 
 ## Types
 

@@ -9,7 +9,7 @@ Every required property is defined.
 | Formats | OpenAPI 2.0, 3.0, 3.1, 3.2; AsyncAPI 2.x, 3.x; Arazzo 1.0 and 1.1 |
 | Category | schemas |
 | Status | core |
-| Native default | warn, in `fast-lint:recommended` |
+| Native default | warn, in `aspec:recommended` |
 | Behaviour | redocly (whose behaviour the native rule takes) |
 
 ## What it checks
@@ -35,8 +35,8 @@ Vendor-only part (`x-webhooks`, Redocly's profile only): OpenAPI 3.0 `x-webhooks
 | `redocly:recommended-strict` | error |
 | `redocly:all` | error |
 | `vacuum:all` | warn (OpenAPI 3.0, 3.1, 3.2) |
-| `fast-lint:recommended` | warn |
-| `fast-lint:all` | warn |
+| `aspec:recommended` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -87,6 +87,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain no-required-schema-properties-undefined` to see how your configuration sets it.
+Run `aspec lint explain no-required-schema-properties-undefined` to see how your configuration sets it.

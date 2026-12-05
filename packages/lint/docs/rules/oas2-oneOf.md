@@ -9,7 +9,7 @@ oneOf is not used in 2.0.
 | Formats | OpenAPI 2.0 |
 | Category | schemas |
 | Status | core |
-| Native default | error, in `fast-lint:recommended` |
+| Native default | error, in `aspec:recommended` |
 | Behaviour | merged (whose behaviour the native rule takes) |
 
 ## What it checks
@@ -30,8 +30,8 @@ oneOf is not used in 2.0.
 | `spectral:oas` | warn |
 | `vacuum:oas` | error |
 | `vacuum:all` | error |
-| `fast-lint:recommended` | error |
-| `fast-lint:all` | error |
+| `aspec:recommended` | error |
+| `aspec:all` | error |
 
 Presets not listed leave the rule off.
 
@@ -66,6 +66,6 @@ paths:
 
 ## Origins and vendor profiles
 
-Comes from Spectral, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain oas2-oneOf` to see how your configuration sets it.
+Run `aspec lint explain oas2-oneOf` to see how your configuration sets it.

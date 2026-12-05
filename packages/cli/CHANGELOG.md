@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Highlights
+
+- **`aspec lint`.** The linter formerly called fast-lint is now part of aspec: `aspec lint [documents..]` lints OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, Arazzo 1.0–1.1 and protobuf modules with Spectral rulesets, `redocly.yaml`, vacuum rulesets, `buf.yaml`, an `aspec-lint.yaml` (or the `lint:` section of `aspec.yaml`) or the built-in `aspec:recommended`; `aspec lint explain <rule-id>`, `aspec lint migrate` and `aspec lint config print` complete the group. It takes Spectral CLI's flags and formats and needs no aspec tree. `--report` renders its results in aspec's report envelope as `lint/<rule>` findings. From fast-lint: the old configuration file, preset names and environment variables keep working; a missing file now exits 3 and an internal failure 4.
+
+### Requirements
+
+Node.js 22.18 or newer, and git.
+
 ## 0.1.0
 
 First release.

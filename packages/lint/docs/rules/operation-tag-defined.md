@@ -9,7 +9,7 @@ Operation tags are declared in the root tags list.
 | Formats | OpenAPI 2.0, 3.0, 3.1, 3.2 |
 | Category | tags |
 | Status | core |
-| Native default | warn, in `fast-lint:recommended` |
+| Native default | warn, in `aspec:recommended` |
 | Behaviour | common (whose behaviour the native rule takes) |
 | Facets | `undeclared` |
 
@@ -37,8 +37,8 @@ Vendor-only part (`x-webhooks`, Redocly's profile only): OpenAPI 3.0 `x-webhooks
 | `redocly:all` | error |
 | `vacuum:oas` | warn (OpenAPI 3.0, 3.1, 3.2) |
 | `vacuum:all` | warn (OpenAPI 3.0, 3.1, 3.2) |
-| `fast-lint:recommended` | warn |
-| `fast-lint:all` | warn |
+| `aspec:recommended` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -82,6 +82,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from Spectral, Redocly, vacuum. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain operation-tag-defined` to see how your configuration sets it.
+Run `aspec lint explain operation-tag-defined` to see how your configuration sets it.

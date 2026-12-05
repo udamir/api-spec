@@ -1,4 +1,4 @@
-# @fast-lint/model
+# @aspec/lint-model
 
 Format detection (Spectral's formats plus ProtoAPI and Arazzo 1.1), kind trees for OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, Arazzo 1.0–1.1 and ProtoAPI 0.1, canonical kinds and properties, and the model crawl that follows references (design 02 §2.6, 03 §3.1–3.3, 04 §4.1–4.3; review R-04, R-17, R-18, R-19, R-48, R-51, Q12–Q14).
 

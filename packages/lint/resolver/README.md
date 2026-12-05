@@ -1,6 +1,6 @@
-# @fast-lint/resolver
+# @aspec/lint-resolver
 
-Bundling of multi-file APIs into one document with a bundle source map, Spectral's resolved tree (cut-mode dereference), the two-phase origin mapping and the Spectral-shaped inventory views, on api-ref-bundler 1.1.0 (design 02 §2.3 "Bundling", §2.5, 06 P3 and P11). No Node API: paths are POSIX paths resolved as `path.posix.resolve` resolves them (`src/paths.ts`, against `process.cwd()` when there is a `process`, else `/`), so the package runs in browsers (the `fast-lint/embed` entry).
+Bundling of multi-file APIs into one document with a bundle source map, Spectral's resolved tree (cut-mode dereference), the two-phase origin mapping and the Spectral-shaped inventory views, on api-ref-bundler 1.1.0 (design 02 §2.3 "Bundling", §2.5, 06 P3 and P11). No Node API: paths are POSIX paths resolved as `path.posix.resolve` resolves them (`src/paths.ts`, against `process.cwd()` when there is a `process`, else `/`), so the package runs in browsers (the `@aspec/lint/embed` entry).
 
 ## Exports
 
@@ -59,4 +59,4 @@ Verified by differential tests against `@stoplight/spectral-core` 1.24.1 (`Docum
 ## Library notes (api-ref-bundler 1.1.0)
 
 - The source map covers inlined subtrees and nested inlines as well as hoisted definitions (`#/paths/~1pets` → `paths/pets.yaml`); alias slots and inline sites are told apart by looking for the `$ref` they replaced.
-- Requests: (1) `cycles: "cut"` over the multi-file graph of the Stripe split exhausts memory (more than 4 GB) because targets are not shared across document contexts; fast-lint dereferences the bundle instead. (2) A sync bundler factory over a built graph (`createBundler` is async; a merged bundle needs `buildReferenceGraphSync` and `dereferenceSync`, two graph builds). (3) A `stringRefs: false` option: string-valued sites (`discriminator.mapping`) make the loader read files named after mapping values. (4) An option not to crawl the members of `$ref` nodes into the graph, as json-ref-resolver does.
+- Requests: (1) `cycles: "cut"` over the multi-file graph of the Stripe split exhausts memory (more than 4 GB) because targets are not shared across document contexts; aspec lint dereferences the bundle instead. (2) A sync bundler factory over a built graph (`createBundler` is async; a merged bundle needs `buildReferenceGraphSync` and `dereferenceSync`, two graph builds). (3) A `stringRefs: false` option: string-valued sites (`discriminator.mapping`) make the loader read files named after mapping values. (4) An option not to crawl the members of `$ref` nodes into the graph, as json-ref-resolver does.

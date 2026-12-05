@@ -25,7 +25,7 @@ Every message has a messageId (2.x).
 
 | Preset | Severity |
 |---|---|
-| `fast-lint:all` | warn |
+| `aspec:all` | warn |
 
 Presets not listed leave the rule off.
 
@@ -70,6 +70,6 @@ No results.
 
 ## Origins and vendor profiles
 
-Comes from AsyncAPI parser-js. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from AsyncAPI parser-js. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
-Run `fast-lint explain message-messageId` to see how your configuration sets it.
+Run `aspec lint explain message-messageId` to see how your configuration sets it.

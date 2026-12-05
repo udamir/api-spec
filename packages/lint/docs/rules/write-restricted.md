@@ -8,7 +8,7 @@ Operations that change state (post, put, patch, delete) have a security requirem
 |---|---|
 | Formats | OpenAPI 2.0, 3.0, 3.1, 3.2 |
 | Category | security |
-| Status | pack `fast-lint:security` |
+| Status | pack `aspec:security` |
 | Native default | warn |
 
 ## What it checks
@@ -41,7 +41,7 @@ Presets not listed leave the rule off.
 
 Catalog: allowEmptyRequirement (bool).
 
-In `fast-lint.yaml`:
+In `aspec-lint.yaml` (or the `lint:` section of `aspec.yaml`):
 
 ```yaml
 rules:
@@ -52,8 +52,8 @@ rules:
 
 ## Origins and vendor profiles
 
-Comes from vacuum, Spectral OWASP ruleset. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with fast-lint's messages. By its canonical id or through `fast-lint:*` presets it runs natively.
+Comes from vacuum, Spectral OWASP ruleset. Configured by a vendor's id (in `.spectral.*`, `redocly.yaml`, a vacuum ruleset or with `--compat`), the rule runs as that vendor has it: Spectral's and Redocly's own messages and locations, vacuum's options with aspec lint's messages. By its canonical id or through `aspec:*` presets it runs natively.
 
 How the vendors differ: vacuum owasp-protection-global-unsafe {allowEmptyRequirement:true}; owasp-protection-global-unsafe-strict {allowEmptyRequirement:false}.
 
-Run `fast-lint explain write-restricted` to see how your configuration sets it.
+Run `aspec lint explain write-restricted` to see how your configuration sets it.
