@@ -9,7 +9,7 @@ import type { Compiler } from "./compile.ts"
 import { isResolvedFollow, type ResolvedFollow } from "./follow-walk.ts"
 import type { Frame } from "./frame.ts"
 import type { State } from "./state.ts"
-import type { FollowTarget, Walker } from "./walker.ts"
+import type { FollowTarget, PendingLeave, Walker } from "./walker.ts"
 
 /** One open container (or a pending follow target) of the walk. */
 class Level {
@@ -34,8 +34,11 @@ class Level {
   /** The path (and its length) to restore when the level closes (it held a follow target's subtree). */
   restore: Segment[] | null = null
   restoreDepth = 0
-  /** The target of `follow` positions whose subtree the level holds: its walk state is restored when it closes. */
-  closing: ResolvedFollow | null = null
+  /**
+   * What runs when the level closes: the target of `follow` positions whose subtree it holds (its walk state is
+   * restored), or the `leave` visitors of the kind node whose children it holds.
+   */
+  closing: ResolvedFollow | PendingLeave | null = null
   /** It recorded the target's calls. */
   recording = false
   restoreBase: JsonPath | null = null
@@ -67,7 +70,10 @@ export class Kernel {
 
   /** True when the `$ref` object is on the chain of an open followed target: its resolution is in progress. */
   isResolving(node: object): boolean {
-    for (let i = 0; i <= this.#top; i++) if (this.#levels[i]?.closing?.chain.includes(node) === true) return true
+    for (let i = 0; i <= this.#top; i++) {
+      const closing = this.#levels[i]?.closing
+      if (closing != null && isResolvedFollow(closing) && closing.chain.includes(node)) return true
+    }
     return false
   }
 
@@ -146,6 +152,10 @@ export class Kernel {
     const walker = this.#walker
     const level = this.#push(rules)
     level.container = container
+    if (walker.childLeave !== null) {
+      level.closing = walker.childLeave
+      walker.childLeave = null
+    }
     const array = Array.isArray(container)
     const uniform = this.#compiler.uniform(rules, array)
     level.uniform = uniform
@@ -174,7 +184,13 @@ export class Kernel {
       this.#walker.segs = level.restore
       this.#walker.depth = level.restoreDepth
     }
-    if (level.closing !== null) this.#closeResolved(level)
+    if (level.closing !== null) this.#closing(level, level.closing)
+  }
+
+  #closing(level: Level, closing: ResolvedFollow | PendingLeave): void {
+    level.closing = null
+    if (isResolvedFollow(closing)) this.#closeResolved(level)
+    else this.#walker.leave(closing)
   }
 
   /** Visits the target of `follow` positions at its site's path (or replays what was recorded below it). */
@@ -207,7 +223,6 @@ export class Kernel {
   }
 
   #closeResolved(level: Level): void {
-    level.closing = null
     const walk = this.#walker.followWalk
     /* v8 ignore next -- only a walk that follows references opens such a level */
     if (walk === null) return

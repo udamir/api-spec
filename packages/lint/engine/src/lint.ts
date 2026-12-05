@@ -20,6 +20,7 @@ import { bundleDiagnostics, unrecognizedFormat } from "./diagnostics.ts"
 import { exactFilter, type ExactFilter } from "./exact.ts"
 import { runNative } from "./native.ts"
 import { sourceIndex } from "./places.ts"
+import type { FollowOptions } from "./tree/follow-walk.ts"
 import { COLLECTED_REFERENCES, planFor, type Formats, type RulePlan } from "./plan.ts"
 import { prepareResults } from "./prepare.ts"
 import { toResult, type ReportEnv } from "./report.ts"
@@ -134,6 +135,16 @@ type TreeRoute = typeof TreeRouteModule
 const treeRoute = async (run: Run): Promise<TreeRoute | undefined> =>
   routesOf(run.plan.native, run.options.engine ?? "auto").tree.length > 0 ? import("./tree-route.ts") : undefined
 
+/**
+ * How the walk of the bundle follows references for `follow: "resolved"` path rules: on a dereferenced document with
+ * references, the bundle's hoisted members filtered by the entry as written; none on the resolved tree.
+ */
+const followIn = (run: Run, tree: "model-raw" | "model-resolved"): { follow?: FollowOptions } => {
+  if (tree !== "model-raw" || !run.dereferenced || !run.inventory.dereferences) return {}
+  const replay = run.options.replay !== false
+  return { follow: run.bundle.bundled ? { replay, entry: run.entry.data } : { replay } }
+}
+
 const runModels = (run: Run, route: TreeRoute | undefined): void => {
   const { native } = run.plan
   if (native.length === 0) return
@@ -153,7 +164,8 @@ const runModels = (run: Run, route: TreeRoute | undefined): void => {
     const routes = routesOf(rules, run.options.engine ?? "auto")
     // the tree route is loaded whenever the plan has a rule on the tree engine
     /* v8 ignore next */
-    if (routes.tree.length > 0) route?.runNativeOnTree(routes.tree, { ...env, tree, root: data, formats, modelOptions })
+    if (routes.tree.length > 0)
+      route?.runNativeOnTree(routes.tree, { ...env, tree, root: data, formats, modelOptions, ...followIn(run, tree) })
     if (routes.model.length > 0)
       runNative(routes.model, { ...env, tree, root: data, model: buildModel(data, formats, modelOptions) })
   }

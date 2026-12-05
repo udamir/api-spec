@@ -97,6 +97,7 @@ export const createInventory = (bundle: Bundle): Inventory => {
     get isResolved() {
       return resolution !== undefined || state.bundler === null
     },
+    dereferences: state.bundler !== null,
     get entryDereference() {
       dereference ??= state.ignoresReferences
         ? untouchedDereference(bundle.entry.data)

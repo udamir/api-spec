@@ -98,6 +98,11 @@ export class FollowWalk {
     this.#entry = "entry" in options ? counterparts(root, options.entry) : undefined
   }
 
+  /** True below a followed target (or while a call below one is replayed). */
+  get inTarget(): boolean {
+    return this.base !== null || this.replayWritten !== null
+  }
+
   /** The kernel that drives the walk (set before the walk). */
   drivenBy(kernel: Driver): void {
     this.#kernel = kernel

@@ -17,6 +17,7 @@ import {
 import type { RawExtras, RawPlace, Sink, Tree } from "../sink.ts"
 import type { Frame } from "./frame.ts"
 import type { RuleRt } from "./rules.ts"
+import { Scoped } from "./scoped.ts"
 import type { View } from "./view.ts"
 
 /** What a context reports into and reads from. */
@@ -33,6 +34,8 @@ export interface ReportEnv {
   readonly root: unknown
   /** Host data of the v1 adapter (`V1Host`), opaque here. */
   readonly v1: unknown
+  /** Host data of converted Spectral rules (`SpectralHost`), opaque here. */
+  readonly spectral: unknown
   /** The bundle's facts of the document (`RuleContext.bundle`; the walk of the bundle only). */
   readonly bundle: BundleFacts | undefined
   /** The document's example validator for the options (`RuleContext.examples`). */
@@ -103,12 +106,27 @@ export class RuleCtx implements RuleContext {
   readonly rule: RuleRt
   readonly env: ReportEnv
   readonly options: Options
-  state: unknown = undefined
+  /** A scoped collector's states (`RuleDefinition.scope`); undefined for other rules. */
+  readonly scoped: Scoped | undefined
+  #state: unknown = undefined
 
   constructor(rule: RuleRt, env: ReportEnv) {
     this.rule = rule
     this.env = env
     this.options = rule.ir.options
+    const scope = rule.def.scope
+    this.scoped =
+      scope === undefined ? undefined : new Scoped({ scope, create: (o) => rule.def.create?.(o) }, this.options)
+  }
+
+  /** The collector state: the document's, or for a scoped collector the visited node's owner's. */
+  get state(): unknown {
+    return this.scoped === undefined ? this.#state : this.scoped.get(this.env.view, this.env.walking)
+  }
+
+  set state(state: unknown) {
+    if (this.scoped === undefined) this.#state = state
+    else this.scoped.set(this.env.view, this.env.walking, state)
   }
 
   get profile(): Profile {

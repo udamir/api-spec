@@ -55,6 +55,7 @@ export class Compiler implements StateHost {
   stateCount = 0
   readonly #visitors = new Map<string, Bound[]>()
   readonly #refs = new Map<string, Bound[]>()
+  readonly #leaves = new Map<string, Bound[]>()
   readonly #kindIds = new Map<string, number>()
   readonly #states = new Map<KindNode | undefined, Map<string, State>>()
 
@@ -83,6 +84,9 @@ export class Compiler implements StateHost {
     const ref = rule.def.ref
     if (ref !== undefined)
       for (const kind of rule.targets) this.#add(this.#refs, kind, { visit: ref, rule, call: "ref" })
+    const leave = rule.def.leave
+    if (leave !== undefined)
+      for (const kind of rule.targets) this.#add(this.#leaves, kind, { visit: leave, rule, call: "leave" })
   }
 
   #add(index: Map<string, Bound[]>, kind: string, b: Pick<Bound, "visit" | "rule" | "call">): void {
@@ -125,6 +129,8 @@ export class Compiler implements StateHost {
     })
     this.stateCount++
     if (kind !== "") this.#registerOnce(state)
+    if (kind !== "" && this.#leaves.size > 0)
+      state.leaves = [kind, ...possibleLabels(state)].some((n) => this.#leaves.has(n))
     return state
   }
 
@@ -144,6 +150,14 @@ export class Compiler implements StateHost {
     for (const label of labels) addOnce(list, this.#visitors.get(label) ?? NO_BOUND)
     list.push(...state.pathVisitors)
     return { labels, visitors: list.length === 0 ? NO_BOUND : list }
+  }
+
+  /** `StateHost`: the `leave` visitors of a label slot (kind, then label targets). */
+  leaveSlot(state: State, slot: number): readonly Bound[] {
+    const list: Bound[] = []
+    addOnce(list, this.#leaves.get(state.kind) ?? NO_BOUND)
+    for (const label of slotLabels(state, slot)) addOnce(list, this.#leaves.get(label) ?? NO_BOUND)
+    return list
   }
 
   /** `StateHost`: at a `$ref` site, the reference kind's and role labels' visitors, `ref` visitors, path visitors. */

@@ -91,6 +91,8 @@ export interface Inventory {
   readonly resolved: unknown
   /** True once `resolved` has been built (or the document has no references). */
   readonly isResolved: boolean
+  /** The bundle has `$ref`s the dereference replaces (false: none, or references are ignored, so `resolved` is the data). */
+  readonly dereferences: boolean
   /** The entry as Spectral's json-ref-resolver dereferences it: its graph node's `refMap`, what it freezes. */
   readonly entryDereference: EntryDereference
   /** Maps a path of the resolved (or unresolved) tree to where its node is written; `null` where Spectral has none. */

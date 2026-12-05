@@ -22,7 +22,7 @@ export interface RuleRt {
 }
 
 /** The kind of call a bound visitor makes. */
-export type CallKind = "visit" | "ref"
+export type CallKind = "visit" | "ref" | "leave"
 
 /** A visitor bound to its rule: what a state runs at a node. */
 export interface Bound {

@@ -48,6 +48,8 @@ export interface TreeRunInput {
   readonly writtenRef?: (path: JsonPath) => WrittenReference | undefined
   /** Host data for rules on the v1 adapter (read by `v1.ts`). */
   readonly v1?: unknown
+  /** Host data for converted Spectral rules (read by `spectral-route.ts`). */
+  readonly spectral?: unknown
   /** The bundle's facts of the document (`RuleContext.bundle`, built-in rules; the walk of the bundle only). */
   readonly bundle?: BundleFacts
   /**
@@ -136,6 +138,10 @@ export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
     return this.input.v1
   }
 
+  get spectral(): unknown {
+    return this.input.spectral
+  }
+
   get bundle(): BundleFacts | undefined {
     return this.input.bundle
   }
@@ -179,14 +185,21 @@ export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
   #stage(ctx: RuleCtx, stage: "create" | "finalize"): void {
     const def = ctx.rule.def
     try {
-      if (stage === "finalize") def.finalize?.(ctx)
+      if (stage === "finalize") this.#finalize(ctx)
       else {
-        ctx.state = def.create?.(ctx.options)
+        // a scoped collector creates its states per owner, on first use
+        if (ctx.scoped === undefined) ctx.state = def.create?.(ctx.options)
         ctx.rule.ir.start?.(ctx)
       }
     } catch (error) {
       this.fail(ctx.rule, stage, error)
     }
+  }
+
+  #finalize(ctx: RuleCtx): void {
+    const def = ctx.rule.def
+    if (ctx.scoped === undefined) def.finalize?.(ctx)
+    else ctx.scoped.finalizeEach(() => def.finalize?.(ctx))
   }
 
   /** TR-26: a program above the state limit names the rules whose `"/**"` trees multiply its states. */

@@ -3,16 +3,7 @@
 // the state, applies the scope, keeps the memo per (value, kind, scope), creates a frame for kind nodes only, runs the
 // state's visitors and answers whether to descend (and with what), and which `$ref` target to visit next.
 
-import {
-  getProp,
-  hasOwn,
-  isObject,
-  isObjectLike,
-  itemAt,
-  type JsonPath,
-  type Segment,
-  unescapePointerToken,
-} from "@aspec/lint-core"
+import { getProp, isObject, isObjectLike, itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
 import type { Compiler } from "./compile.ts"
 import type { RuleCtx } from "./context.ts"
 import type { FollowWalk, ResolvedFollow } from "./follow-walk.ts"
@@ -20,6 +11,7 @@ import { isRefNode } from "./followed.ts"
 import { Frame, type FrameHost } from "./frame.ts"
 import { isNested, type Entry } from "./record.ts"
 import type { Bound } from "./rules.ts"
+import { refOf, resolveChain, type Resolved } from "./chain.ts"
 import { slotOf, type State } from "./state.ts"
 import { place, type View } from "./view.ts"
 
@@ -34,7 +26,6 @@ const TRANSITIONS: readonly (readonly number[])[] = [
   [0, 2, 1, 3, 5, 4],
 ]
 const ACTIONS: Readonly<Record<string, number>> = { receive: 1, send: 2 }
-const MAX_CHAIN = 64
 
 /** The state after a position's scope operation; AsyncAPI 3 operations take it from their `action`. */
 export const applyScope = (op: number, state: number, value: unknown): number => {
@@ -46,21 +37,6 @@ export const applyScope = (op: number, state: number, value: unknown): number =>
 /** AsyncAPI 3 operation: `action: receive` is input, `send` is output, anything else no scope. */
 const actionRow = (action: unknown): number => ACTIONS[typeof action === "string" ? action : ""] ?? 3
 
-/** The `$ref` of a reference object; with `siblings`, a `$ref` next to other members is no reference. */
-export const refOf = (value: object, siblings: boolean): string | undefined => {
-  const ref = getProp(value, "$ref")
-  if (typeof ref !== "string") return undefined
-  if (siblings) for (const key in value) if (key !== "$ref" && hasOwn(value, key)) return undefined
-  return ref
-}
-
-/** A resolved local reference: the target, where it is written, and the object it is a member of. */
-export interface Resolved {
-  readonly value: unknown
-  readonly path: JsonPath
-  readonly container: unknown
-}
-
 /** A node to visit next, where it is written: a `$ref` target with the site's kind and scope. */
 export interface FollowTarget {
   readonly value: unknown
@@ -70,6 +46,16 @@ export interface FollowTarget {
   readonly rules: State
   /** The site (or the schema with a `$ref` applicator) the target is visited below. */
   readonly site: Frame
+}
+
+/** The `leave` visitors of a kind node, run when its children's level closes. */
+export interface PendingLeave {
+  readonly frame: Frame
+  readonly key: Segment | undefined
+  readonly container: unknown
+  /** The node's path length. */
+  readonly depth: number
+  readonly list: readonly Bound[]
 }
 
 /** The run a walker belongs to. */
@@ -106,6 +92,8 @@ export class Walker {
   follow: FollowTarget | null = null
   /** The frame the node is (or was memoized as): a followed target's frame for its site. */
   entered: Frame | null = null
+  /** The `leave` visitors of the node, for its children's level (set when it descends). */
+  childLeave: PendingLeave | null = null
   /** The target `follow` positions continue into at the node (a `$ref` object), visited next at the node's path. */
   resolved: ResolvedFollow | null = null
   /** How the walk follows references; null: `follow` positions see every `$ref` object as written. */
@@ -183,7 +171,7 @@ export class Walker {
 
   /** True below a followed target. */
   get inFollowed(): boolean {
-    return this.followWalk !== null && (this.followWalk.base !== null || this.followWalk.replayWritten !== null)
+    return this.followWalk?.inTarget === true
   }
 
   /** Replays the calls recorded below a followed target, under the path of the site (its first `depth` segments). */
@@ -225,18 +213,22 @@ export class Walker {
   }
 
   #primitive(state: State): boolean {
-    if (state.kind === "" || !state.primitive) {
-      const run = state.kind === "" ? state : this.env.compiler.pathOnly(state)
-      if (run !== null && run.pathVisitors.length > 0) this.#dispatch(run.pathVisitors, null)
-      return false
-    }
+    if (state.kind === "" || !state.primitive) return this.#primitivePath(state)
     const scope = this.#stateFor(state)
     const slot = slotOf(state, false, scope, this.env.tagServices)
     const visitors = state.visitorsAt(slot)
-    if (visitors.length === 0 && !this.keep) return false
+    if (visitors.length === 0 && !this.keep && !state.leaves) return false
     const frame = new Frame(this, state, scope, state.labelsAt(slot))
     this.entered = frame
     if (visitors.length > 0) this.#dispatch(visitors, frame)
+    if (state.leaves) this.#leaveAfter(state.leavesAt(slot), frame, false)
+    return false
+  }
+
+  /** A primitive at a position that is no kind node: its path visitors. */
+  #primitivePath(state: State): false {
+    const run = state.kind === "" ? state : this.env.compiler.pathOnly(state)
+    if (run !== null && run.pathVisitors.length > 0) this.#dispatch(run.pathVisitors, null)
     return false
   }
 
@@ -277,7 +269,42 @@ export class Walker {
       const ref = getProp(value, "$ref")
       if (typeof ref === "string") this.follow = this.#followOf(state, ref, frame)
     }
-    return state.leaf ? false : this.#descend(state, frame, scope)
+    const descends = state.leaf ? false : this.#descend(state, frame, scope)
+    if (state.leaves) this.#leaveAfter(state.leavesAt(slot), frame, descends)
+    return descends
+  }
+
+  /** The node's `leave` visitors (those `once` admits): run now, or when its children's level closes. */
+  #leaveAfter(leaves: readonly Bound[], frame: Frame, descends: boolean): void {
+    const list = leaves.filter((b) => !this.#skips(b, frame))
+    if (list.length === 0) return
+    if (!descends) return this.#call(list, frame)
+    this.childLeave = { frame, key: this.key, container: this.container, depth: this.depth, list }
+  }
+
+  /** Runs `leave` visitors at their node, after its children. */
+  leave(pending: PendingLeave): void {
+    const frame = pending.frame
+    this.depth = pending.depth
+    this.value = frame.value
+    this.key = pending.key
+    this.container = pending.container
+    this.#call(pending.list, frame)
+  }
+
+  /** Calls visitors at a node without the `once` and kind filters (applied when they were chosen). */
+  #call(list: readonly Bound[], frame: Frame): void {
+    const view = this.env.view
+    view.value = this.value
+    view.key = this.key
+    view.container = this.container
+    view.state = frame.state
+    place(view, frame, frame.parentNode)
+    for (const b of list) {
+      const ctx = this.env.contexts[b.rule.index]
+      /* v8 ignore next -- every rule of the program has a context */
+      if (ctx !== undefined) this.#callOne(b, view, ctx)
+    }
   }
 
   /** A `$ref` site: the reference kind's visitors, then its target at its written path with the site's kind. */
@@ -351,12 +378,12 @@ export class Walker {
       const ctx = contexts[b.rule.index]
       /* v8 ignore next -- every rule of the program has a context */
       if (ctx === undefined) continue
-      this.#call(b, view, ctx)
+      this.#callOne(b, view, ctx)
     }
   }
 
   /** One visitor at the node: its filter, then the visitor; a throw is the rule's `rule-error`. */
-  #call(b: Bound, view: View, ctx: RuleCtx): void {
+  #callOne(b: Bound, view: View, ctx: RuleCtx): void {
     let stage = "when"
     try {
       if (b.when === undefined || b.when(view, ctx)) {
@@ -408,47 +435,4 @@ export class Walker {
   }
 }
 
-/** A local reference resolved through reference chains (at most 64 steps); null when it does not resolve. */
-export const resolveChain = (root: unknown, ref: string, siblings: boolean): Resolved | null => {
-  let current: string | undefined = ref
-  for (let step = 0; step < MAX_CHAIN && current?.startsWith("#"); step++) {
-    const path = fragmentPath(current)
-    // the container is the root for the root itself (`#`)
-    let container: unknown = root
-    let value: unknown = root
-    for (const segment of path) {
-      if (!isObjectLike(value) || !hasOwn(value, segment)) return null
-      container = value
-      value = Reflect.get(value, segment)
-    }
-    if (value === undefined) return null
-    current = isObjectLike(value) ? refOf(value, siblings) : undefined
-    if (current === undefined) return { value, path, container }
-  }
-  return null
-}
-
-/**
- * The path of a `#`-fragment pointer, as core's `fromPointer`: each token `%`-decoded (kept as written when malformed),
- * then unescaped (`~1`, `~0`); tokens with neither `%` nor `~` (almost all) are kept as they are.
- */
-const fragmentPath = (pointer: string): string[] => {
-  const body = pointer.slice(1)
-  if (body === "") return []
-  const tokens = body.slice(body.startsWith("/") ? 1 : 0).split("/")
-  for (let i = 0; i < tokens.length; i++) {
-    /* v8 ignore next -- the index is below the token count */
-    const token = tokens[i] ?? ""
-    if (token.includes("%")) tokens[i] = unescapePointerToken(safeDecode(token))
-    else if (token.includes("~")) tokens[i] = unescapePointerToken(token)
-  }
-  return tokens
-}
-
-const safeDecode = (token: string): string => {
-  try {
-    return decodeURIComponent(token)
-  } catch {
-    return token
-  }
-}
+export { refOf, resolveChain, type Resolved } from "./chain.ts"

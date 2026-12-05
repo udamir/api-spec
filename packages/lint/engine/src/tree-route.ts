@@ -8,6 +8,7 @@ import type { BundleFacts, Format, JsonPath, NativeRule } from "@aspec/lint-core
 import { builtinTree } from "@aspec/lint-kinds"
 import { treeKey } from "@aspec/lint-model"
 import type { NativeEnv } from "./native.ts"
+import type { FollowOptions } from "./tree/follow-walk.ts"
 import { nodesOf, runTree } from "./tree/run.ts"
 import { adaptNatives, V1Host } from "./tree/v1.ts"
 import type { LintOptions } from "./types.ts"
@@ -15,6 +16,8 @@ import type { LintOptions } from "./types.ts"
 export interface TreeRouteEnv extends Omit<NativeEnv, "model"> {
   readonly formats: ReadonlySet<Format>
   readonly modelOptions: NonNullable<LintOptions["model"]>
+  /** `follow: "resolved"` path rules follow references in this walk (the bundle of a dereferenced document). */
+  readonly follow?: FollowOptions
 }
 
 /** What the bundle knows of the document (`RuleContext.bundle`), for the walk of the bundle. */
@@ -54,5 +57,6 @@ export const runNativeOnTree = (rules: readonly NativeRule[], env: TreeRouteEnv)
       ? { writtenRef: (path: JsonPath) => bundle.writtenRef(path), bundle: factsOf(env) }
       : {}),
     v1: host,
+    ...(env.follow === undefined ? {} : { follow: env.follow }),
   })
 }

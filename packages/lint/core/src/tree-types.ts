@@ -226,6 +226,17 @@ export interface RuleDefinition<S = unknown, O extends Options = Options> {
   /** Node filter of the kind targets. */
   readonly when?: NodeFilter<S, O>
   readonly visit?: Visitor<S, O>
+  /**
+   * Kind targets: runs after the node's children were walked (post-order: Redocly's `leave` visitors), with the node
+   * as `visit` saw it; skipped where `once` or `when` skipped the visit.
+   */
+  readonly leave?: Visitor<S, O>
+  /**
+   * A scoped collector: `create` makes one state per node of this kind or label (an owner: a workflow, an operation);
+   * `ctx.state` is the state of the nearest owner at or above the visited node (one state for the nodes outside every
+   * owner), and `finalize` runs once per state after the walk, in the order the states were created.
+   */
+  readonly scope?: string
   /** Runs at `$ref` sites of the rule's kinds (with `node.ref()`). */
   readonly ref?: Visitor<S, O>
   /** Collector: state per document, created before the walk. */

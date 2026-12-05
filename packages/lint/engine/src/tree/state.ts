@@ -41,6 +41,8 @@ export interface StateHost {
   slot(state: State, slot: number): { labels: readonly string[]; visitors: readonly Bound[] }
   /** The visitors at a `$ref` site of the state's position. */
   siteVisitors(state: State): readonly Bound[]
+  /** The `leave` visitors of a label slot. */
+  leaveSlot(state: State, slot: number): readonly Bound[]
 }
 
 export class State {
@@ -73,6 +75,9 @@ export class State {
   /** Labels and visitors per label slot (enum, scope, tag service), built on first use. */
   readonly slotLabels: (readonly string[] | undefined)[] = []
   readonly slotVisitors: (readonly Bound[] | undefined)[] = []
+  readonly slotLeaves: (readonly Bound[] | undefined)[] = []
+  /** Some rule has `leave` visitors for the position's kind or one of its labels (set by the compiler). */
+  leaves = false
   #siteVisitors: readonly Bound[] | undefined = undefined
   // children, built on first use by the compiler
   readonly children = new Map<string, State | null>()
@@ -131,6 +136,13 @@ export class State {
   /** Kind, label and path visitors of a node of this state in a label slot. */
   visitorsAt(slot: number): readonly Bound[] {
     return this.slotVisitors[slot] ?? this.#fill(slot).visitors
+  }
+
+  /** `leave` visitors of a node of this state in a label slot. */
+  leavesAt(slot: number): readonly Bound[] {
+    let list = this.slotLeaves[slot]
+    if (list === undefined) this.slotLeaves[slot] = list = this.host.leaveSlot(this, slot)
+    return list
   }
 
   /** Visitors at a `$ref` site of this position. */
