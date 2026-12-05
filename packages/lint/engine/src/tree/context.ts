@@ -2,8 +2,10 @@
 // allocates nothing; reports become raw results of the existing pipeline (origin mapping, ranges, suppressions, dedupe
 // and sort happen there, as for native rules).
 
+import type { ExampleValidator } from "@aspec/jv/examples"
 import {
   SEVERITY,
+  type ExamplesOptions,
   type JsonPath,
   type Options,
   type Profile,
@@ -30,6 +32,8 @@ export interface ReportEnv {
   readonly root: unknown
   /** Host data of the v1 adapter (`V1Host`), opaque here. */
   readonly v1: unknown
+  /** The document's example validator for the options (`RuleContext.examples`). */
+  examples(options: ExamplesOptions): ExampleValidator
 }
 
 const EMPTY: JsonPath = []
@@ -132,5 +136,9 @@ export class RuleCtx implements RuleContext {
 
   sourceDocument(url: string): unknown {
     return this.env.sourceDocuments?.get(url)
+  }
+
+  examples(options: ExamplesOptions): ExampleValidator {
+    return this.env.examples(options)
   }
 }

@@ -391,10 +391,17 @@ importers:
         specifier: workspace:*
         version: link:../rulesets
 
-  packages/lint/core: {}
+  packages/lint/core:
+    dependencies:
+      '@aspec/jv':
+        specifier: workspace:*
+        version: link:../../jv
 
   packages/lint/engine:
     dependencies:
+      '@aspec/jv':
+        specifier: workspace:*
+        version: link:../../jv
       '@aspec/lint-core':
         specifier: workspace:*
         version: link:../core

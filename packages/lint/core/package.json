@@ -13,7 +13,9 @@
     },
     "./package.json": "./package.json"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@aspec/jv": "workspace:*"
+  },
   "engines": {
     "node": ">=22.18"
   }

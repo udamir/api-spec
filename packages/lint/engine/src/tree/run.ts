@@ -2,8 +2,10 @@
 // kind tree (compiled once per process, states on first use), one context per rule, `create` in rule order, one walk,
 // `finalize` in rule order. Reports go to the sink of the existing result pipeline.
 
+import type { ExampleValidator, SchemaPosition } from "@aspec/jv/examples"
 import {
   errorMessage,
+  type ExamplesOptions,
   type FormatFamily,
   type JsonPath,
   type PathTree,
@@ -11,12 +13,13 @@ import {
   type TreeRule,
 } from "@aspec/lint-core"
 import type { KindTree } from "@aspec/lint-kinds"
-import type { Sink, Tree } from "../sink.ts"
+import { Sink, type Tree } from "../sink.ts"
 import { Compiler, STATE_LIMIT } from "./compile.ts"
 import { RuleCtx, type ReportEnv } from "./context.ts"
+import { RunExamples, SCHEMA_POSITIONS } from "./examples.ts"
 import type { FrameHost } from "./frame.ts"
 import { Kernel } from "./kernel.ts"
-import type { Bound, RuleRt } from "./rules.ts"
+import { treeRule, type Bound, type RuleRt } from "./rules.ts"
 import { View } from "./view.ts"
 import { resolveChain, Walker, type WalkerEnv } from "./walker.ts"
 
@@ -92,6 +95,7 @@ export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
   readonly family: FormatFamily
   readonly walker: Walker
   walking = false
+  #examples: RunExamples | undefined = undefined
 
   constructor(input: TreeRunInput, compiler: Compiler) {
     this.input = input
@@ -119,6 +123,15 @@ export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
 
   get frames(): FrameHost {
     return this
+  }
+
+  examples(options: ExamplesOptions): ExampleValidator {
+    this.#examples ??= new RunExamples({
+      root: this.root,
+      version: this.compiler.tree.version,
+      schemaPositions: () => schemaPositions(this.root, this.compiler.tree),
+    })
+    return this.#examples.validator(options)
   }
 
   resolveRef(ref: string): unknown {
@@ -182,6 +195,22 @@ export const hasDeep = (tree: PathTree | undefined): boolean => {
   }
   return false
 }
+
+const POSITION_RULES: readonly TreeRule[] = [treeRule(SCHEMA_POSITIONS)]
+
+/** The schema nodes of a document: a walk of its kind tree with the collector of `SCHEMA_POSITIONS`. */
+export const schemaPositions = (root: unknown, tree: KindTree): readonly SchemaPosition[] => {
+  const run = new TreeRun(
+    { rules: POSITION_RULES, tree, root, sink: new Sink(), sinkTree: "model-raw" },
+    programFor(POSITION_RULES, tree),
+  )
+  run.run()
+  const state = run.contexts[0]?.state
+  /* v8 ignore next -- the collector applies to every tree; its `create` makes the list */
+  return isPositions(state) ? state : []
+}
+
+const isPositions = (state: unknown): state is readonly SchemaPosition[] => Array.isArray(state)
 
 /** Runs tree rules on one document. */
 export const runTree = (input: TreeRunInput): void => {

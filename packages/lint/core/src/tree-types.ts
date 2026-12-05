@@ -4,6 +4,7 @@
 // Visitors and predicates are declared with method syntax, so their parameters are bivariant: a rule with its own state
 // and options type is still a `RuleDefinition` (the engine holds rules of many state types in one list).
 
+import type { ExampleValidator, ExampleVersion, Semantics } from "@aspec/jv/examples"
 import type { FileLocation, RuleLocations } from "./location-types.ts"
 import type { RuleBase, Scope } from "./ruleset-types.ts"
 import type { JsonPath, Segment, Suggestion } from "./types.ts"
@@ -107,6 +108,16 @@ export type Messages = Readonly<
   Record<string, { readonly native: string; readonly redocly?: string; readonly spectral?: string }>
 >
 
+/** Options of `RuleContext.examples`: the document's example validator for a semantics. */
+export interface ExamplesOptions {
+  /** Whose results: aspec lint's native wording, Redocly's or Spectral's (`@aspec/jv/examples` semantics). */
+  readonly semantics: Semantics
+  /** Objects without `additionalProperties` are closed (default: Redocly's closed, the others open). */
+  readonly closed?: boolean
+  /** The specification version (default: the document's, from its kind tree). */
+  readonly version?: ExampleVersion
+}
+
 /** The rule's view of one run: one object per (rule, document), created before the walk. */
 export interface RuleContext<S = unknown, O extends Options = Options> {
   readonly options: O
@@ -118,6 +129,12 @@ export interface RuleContext<S = unknown, O extends Options = Options> {
   message(id: string, args?: Readonly<Record<string, unknown>>): string
   /** The parsed document an Arazzo source description's `url` names, when the host loaded it. */
   sourceDocument(url: string): unknown
+  /**
+   * The document's example validator (`@aspec/jv/examples`) for these options: one per (document, options), shared by
+   * every rule of the run and memoized per source location (a value reached from several sites is validated once).
+   * The tree engine provides it on every run; optional so that contexts which wrap another need not forward it.
+   */
+  examples?(options: ExamplesOptions): ExampleValidator
 }
 
 /** A visitor (bivariant in its parameters). */
