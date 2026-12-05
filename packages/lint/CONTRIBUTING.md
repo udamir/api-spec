@@ -17,6 +17,8 @@ pnpm coverage                             # all tests, 100 % thresholds
 pnpm test:parity                          # the slow parity suites at full size (FAST_LINT_FULL=1)
 pnpm build                                # one vp pack: @aspec/lint's dist (build @aspec/jv first: pnpm -r build)
 pnpm verify                               # typecheck + check + architecture + catalog + check-walk + coverage + build: the gate for every commit
+pnpm --filter @aspec/api-check check     # compatibility suite on the packed tarballs (API reports, publint, attw, exports, type tests, consumer fixture; docs/api-review.md)
+pnpm --filter @aspec/api-check check:update   # accept the current API reports and consumer output after reviewing the diff
 pnpm docs:rules                           # regenerate docs/rules after a catalog, native rule or message change (check:catalog compares)
 pnpm bench:check                          # performance and `aspec lint` startup budgets (after pnpm -r build)
 pnpm lint:dev lint <file>                 # run the command group from source (the built one: aspec lint <file>)
@@ -32,6 +34,7 @@ node --conditions=source scripts/engine-differential.ts [ruleset]          # --e
 - **Tests** are colocated (`src/<file>.test.ts`) and import from `vite-plus/test`. Larger fixtures, converted third-party suites and their converters live in `packages/<name>/test/` and `scripts/convert/`.
 - **Imports.** Relative imports end in `.ts`; type-only imports use `import type`. Other packages are imported by package name (`@aspec/lint-core`), only when declared in `package.json` `dependencies`; each package exposes its public API from `src/index.ts`. No Spectral, nimma or lodash import in any `src` file; Ajv, protoapi and `@bufbuild/protobuf` only through dynamic `import()` (startup path, design P7). Spectral 6.17.1 is a root dev dependency: the oracle for differential tests and fixture recording, never a runtime dependency.
 - **No console** outside `cli/src/io.ts` and `main.ts`.
+- **Public API.** `@aspec/lint/rule`, `@aspec/lint/kinds`, `@aspec/jv` and `@aspec/jv/examples` are semver-frozen (design chapter 16 §16.4.8, [docs/api-review.md](docs/api-review.md)): the monorepo's `pnpm verify` fails on an unreviewed API report diff, a type test, a contract test (`src/contract.test.ts`) or a consumer-fixture change of those entries. Members that are not public carry `@internal` (stripped from the published types); deprecate with `@deprecated` plus `deprecate()` from `@aspec/lint-core`, remove in the next major.
 
 ## Invariants
 
