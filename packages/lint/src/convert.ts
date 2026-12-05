@@ -4,8 +4,11 @@
 // `verify` compares the results of two configurations on documents and generated mutations.
 
 export { convertAndVerify as convert, verify } from "@aspec/lint-library/convert"
+export type { Result } from "@aspec/lint-library"
 export type {
+  ConvertDialect,
   ConvertOptions,
+  ConvertResult,
   ConvertRun,
   Difference,
   Fidelity,

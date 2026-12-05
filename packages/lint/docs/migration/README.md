@@ -1,15 +1,17 @@
 # Migrating to aspec lint
 
-aspec lint reads the configuration of the linter you use today, so a migration has two steps you can take one at a time:
+aspec lint reads the configuration of the linter you use today, so a migration has steps you can take one at a time:
 
 1. **Drop-in.** Run `aspec lint` in the directory with your `.spectral.yaml` or `redocly.yaml` (a vacuum ruleset with `--ruleset`). The rules, severities, overrides, custom functions and ignore files work unchanged and give the results your current tool gives (the differences that remain are listed in each guide).
-2. **Native.** `aspec lint migrate` writes an `aspec-lint.yaml` for that configuration. By default it imports the vendor files as they are, so nothing changes; `aspec lint migrate --native` moves every rule aspec lint implements natively into `aspec-lint.yaml` under aspec lint's rule ids and prints what changes rule by rule.
+2. **Native.** `aspec lint migrate` writes an `aspec-lint.yaml` for that configuration. By default it imports the vendor files as they are, so nothing changes; `aspec lint migrate --native` moves every rule aspec lint implements natively into `aspec-lint.yaml` under aspec lint's rule ids and prints what changes rule by rule, and converts your custom rules through `aspec lint convert`.
+3. **Custom rules.** [`aspec lint convert`](convert.md) turns your own Spectral rules and Redocly configurable rules into native [declarative rules](../rules/format/README.md) of `aspec-lint.yaml` where their results stay the same, keeps the others with the import, and verifies the conversion on your documents (exit 1 on any difference).
 
 | You use | Guide |
 |---|---|
 | Spectral (`.spectral.yaml`, `.spectral.js`, `.spectral.ts`, rulesets on npm) | [From Spectral](from-spectral.md) |
 | Redocly CLI (`redocly.yaml`, `.redocly.lint-ignore.yaml`) | [From Redocly](from-redocly.md) |
 | vacuum (a vacuum ruleset, `--ignore-file`) | [From vacuum](from-vacuum.md) |
+| your own rules, any of the above | [`aspec lint convert`](convert.md) |
 
 ## `aspec lint migrate`
 
@@ -66,7 +68,7 @@ Each built-in rule the configuration enables becomes a setting of the aspec lint
 
 The summary lists every rule: `rule (severity) ← vendor ids` with what changes — the result code, the message (aspec lint's wording), options kept for the vendor's behaviour, the native rule's behaviour where the vendors differ, where results are located (Spectral reports a missing member at its parent, aspec lint at the member), the format versions the native rule also checks (`also checks async2, async3`: the Spectral rule is for OpenAPI only) — then the rules kept with the vendor and why, then the custom rules and the custom functions they call. Ignore files and comment ignores keep working: entries written with vendor ids suppress the aspec lint rule they are aliases of.
 
-With documents, `migrate --native` lints them both ways and prints how many results are identical, how many are at the same place with another code or message, and which codes differ. On aspec lint's suites, results at the same place: Redocly's e2e configurations 96 %, Redocly's rule unit configurations 96 %, the OpenLint rulesets 100 % (their rules are custom); the full numbers are in STATUS.md.
+Your custom rules go through [`aspec lint convert`](convert.md): those whose conversion is exact become native rules of `aspec-lint.yaml` (listed under "Custom rules through aspec lint convert"), the others stay with the import. With documents, `migrate --native` lints them both ways (the converter's verifier) and prints how many results are identical, how many are at the same place with another code or message, and which codes differ. On aspec lint's suites, results at the same place: Redocly's e2e configurations 96 %, Redocly's rule unit configurations 96 %, the OpenLint rulesets 100 % (their rules are custom); the full numbers are in STATUS.md.
 
 ## `--ignore-file`
 

@@ -48,6 +48,10 @@ vacuum's rules already run aspec lint's native implementations, so `--native` ch
 
 Without `--native`, `aspec lint migrate -r ruleset.yaml --ignore-file vacuum-ignore.yaml --write` writes an `aspec-lint.yaml` that imports the ruleset and names the ignore file, and every result stays the same; after that, `aspec lint openapi.yaml` needs no options at all.
 
+## Custom rules: `aspec lint convert`
+
+The custom rules of a vacuum ruleset are Spectral-format rules, but vacuum resolves fields and words messages its own way, so `aspec lint convert -r ruleset.yaml --accept approximate openapi.yaml` converts them as approximate: each is written only when it verifies identical on the documents and their mutations, else it stays with the import. See [`aspec lint convert`](convert.md).
+
 ## CI (GitHub Actions)
 
 ```yaml

@@ -68,6 +68,10 @@ The `aspec-lint.yaml` keeps importing `.spectral.yaml` for your custom rules, ov
 
 To stay with Spectral's behaviour but on aspec lint's configuration format, run `aspec lint migrate --write` (without `--native`): the file only imports `.spectral.yaml` and every result stays the same.
 
+## Custom rules: `aspec lint convert`
+
+Your own rules can move too: `aspec lint convert .spectral.yaml specs/*.yaml` writes each rule whose `given` is in the certified subset and whose functions are core functions as a declarative path rule of `aspec-lint.yaml` in the Spectral dialect (`dialect: spectral`), keeps the others with the import, and verifies the result on your documents and generated mutations of them (exit 1 on any difference). `migrate --native` does the same for the custom rules. Rules without `formats` are approximate (Spectral runs them on any document; add `formats` to your rule, or pass `--accept approximate` to write them when they verify). See [`aspec lint convert`](convert.md).
+
 ## CI (GitHub Actions)
 
 ```yaml

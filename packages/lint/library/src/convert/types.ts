@@ -2,7 +2,6 @@
 // level per rule, and the verification that lints documents with the original and the converted configuration.
 // Types only.
 
-import type { MigrationDialect } from "@aspec/lint-loader"
 import type { Result } from "../types.ts"
 import type { MutationTarget } from "./mutate.ts"
 
@@ -13,9 +12,10 @@ export type Fidelity = "exact" | "exact with options" | "approximate" | "not con
 export type Route = "tree" | "catalog" | "fallback"
 
 /** The dialect of a converted configuration: a vendor's, or aspec lint's own (`aspec-lint.yaml`, `buf.yaml`). */
-export type ConvertDialect = MigrationDialect | "native" | "buf"
+export type ConvertDialect = "spectral" | "redocly" | "vacuum" | "eslint" | "native" | "buf"
 
 export interface ConvertOptions {
+  /** The working directory: where the configuration is found and `aspec-lint.yaml` goes (default `process.cwd()`). */
   /** The configuration file to convert (relative to `cwd`); default: the vendor configuration found in `cwd`. */
   readonly file?: string
   /** Several vendor files merged (as `migrate` takes them), instead of `file`. */
@@ -29,13 +29,14 @@ export interface ConvertOptions {
    * The dialect of a vendor `file` (default: by its name and content). `aspec-lint.yaml` and `buf.yaml` are known by
    * their names.
    */
-  readonly from?: MigrationDialect | "auto"
+  readonly from?: "auto" | "spectral" | "redocly" | "vacuum" | "eslint"
   readonly cwd?: string
-  /** Output form of converted rules: declarative YAML (default) or TypeScript (`defineRule`; not yet: YAML is kept). */
-  readonly to?: "yaml" | "ts"
   /** Write approximate conversions too (each must verify identical, else it stays on the fallback route). */
   readonly acceptApproximate?: boolean
-  /** Rules kept on the fallback route whatever their fidelity, with why (a verification that found differences). */
+  /**
+   * @internal Rules kept on the fallback route whatever their fidelity, with why (a verification that found
+   * differences).
+   */
   readonly keep?: ReadonlyMap<string, string>
 }
 

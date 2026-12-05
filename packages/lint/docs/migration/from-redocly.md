@@ -66,6 +66,10 @@ On Redocly's own test configurations, `--native` results are at the same place a
 
 To keep Redocly's results exactly but on aspec lint's configuration, use `aspec lint migrate --write` (no `--native`).
 
+## Configurable rules: `aspec lint convert`
+
+`aspec lint convert redocly.yaml openapi.yaml` writes each `rule/…` configurable rule into `aspec-lint.yaml` in the Redocly dialect (`dialect: redocly`, with the spec versions it is configured for): the same definition compiled by the same dialect, so its problems stay Redocly's. Rules that call plugin assertion functions, that `apis` sets per API, or that version sections configure differently stay in `redocly.yaml` through the import. The conversion is verified on the documents (exit 1 on a difference); see [`aspec lint convert`](convert.md).
+
 ## CI (GitHub Actions)
 
 ```yaml
