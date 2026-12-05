@@ -9,17 +9,24 @@ describe("certified filters as positions", () => {
       name: undefined,
       schema: { type: "object", required: ["deprecated"], properties: { deprecated: TRUTHY } },
     })
-    expect(filterPosition("?(!@['x-a'].b)")?.schema).toEqual({
-      not: {
-        type: "object",
-        required: ["x-a"],
-        properties: { "x-a": { type: "object", required: ["b"], properties: { b: TRUTHY } } },
-      },
+    expect(filterPosition("?(@['x-a'].b)")?.schema).toEqual({
+      type: "object",
+      required: ["x-a"],
+      properties: { "x-a": { type: "object", required: ["b"], properties: { b: TRUTHY } } },
+    })
+    // a member of null throws: a negated test is false on null
+    expect(filterPosition("!@['x-a']")?.schema).toEqual({
+      allOf: [{ not: { type: "null" } }, { not: { type: "object", required: ["x-a"], properties: { "x-a": TRUTHY } } }],
     })
     expect(filterPosition('@["in"] === "query" && @.required !== true')?.schema).toEqual({
       allOf: [
         { type: "object", required: ["in"], properties: { in: { const: "query" } } },
-        { not: { type: "object", required: ["required"], properties: { required: { const: true } } } },
+        {
+          allOf: [
+            { not: { type: "null" } },
+            { not: { type: "object", required: ["required"], properties: { required: { const: true } } } },
+          ],
+        },
       ],
     })
     expect(filterPosition("@.a === -1.5 && @.b === null && @.c === false")?.schema).toMatchObject({
@@ -55,6 +62,8 @@ describe("certified filters as positions", () => {
       "@.a = 1",
       "@.x.",
       "@path === 'a'",
+      "!@.a.b",
+      "@.a.b !== 1",
       "a",
       "x === 1",
     ])

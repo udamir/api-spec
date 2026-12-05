@@ -1,9 +1,10 @@
 // Certified Spectral filters (a last-step `[?(…)]` reading `@` and `@property`, design chapter 16 §16.6.2) as
 // declarative positions (§16.7.3): conjunctions (`&&`) of member tests on `@` become a `when` with a JSON Schema of the
-// node (`@.a.b` truthy, `!@.a.b`, `@.a.b === literal`, `@.a.b !== literal`), and `@property === 'name'` names the
-// position's last segment instead of `*`. JavaScript's member reads are kept exactly: a member of a value that is no
-// object is undefined (`type: object`, which excludes arrays), falsy values are `false`, `0`, `""` and `null` (JSON has
-// no `NaN`), `===` is the schema's `const` on a present member. Names JavaScript reads from prototypes (`length`,
+// node (`@.a.b` truthy, `@.a.b === literal`, and one member deep `!@.a`, `@.a !== literal`), and `@property === 'name'`
+// names the position's last segment instead of `*`. JavaScript's member reads are kept exactly: a member of a value
+// that is no object is undefined (`type: object`, which excludes arrays), a member of `null` throws (the filter is
+// false), falsy values are `false`, `0`, `""` and `null` (JSON has no `NaN`), `===` is the schema's `const` on a
+// present member. Names JavaScript reads from prototypes (`length`,
 // `toString`, …), array indexes and anything else stay with the fallback route.
 
 /** A filter as a position: the name its last segment takes (`@property === 'name'`), the `when` schema of `@`. */
@@ -57,6 +58,13 @@ const atMember = (names: readonly string[], leaf: Schema): Schema =>
 /** One test of a conjunction: the schema of `@`, or the name of `@property`. */
 type Test = { readonly schema: Schema } | { readonly name: string }
 
+/**
+ * A negated member test: true where the positive one is false, except that reading a member of `null` throws (the
+ * filter is then false). One member deep only: deeper, an absent or `null` member on the way would throw too.
+ */
+const negation = (names: readonly string[], positive: Schema): Test | undefined =>
+  names.length === 1 ? { schema: { allOf: [{ not: { type: "null" } }, { not: positive }] } } : undefined
+
 /** `@property === 'name'`: a name that is no index (an array item's key is a number, never equal to a string). */
 const keyTest = (operator: string | undefined, value: unknown): Test | undefined =>
   operator === "===" && typeof value === "string" && !INDEX.test(value) ? { name: value } : undefined
@@ -71,7 +79,7 @@ const comparison = (text: string): Test | undefined => {
   const names = memberPath(left.trim())
   if (names === undefined) return undefined
   const equal = atMember(names, { const: literal.value })
-  return { schema: operator === "===" ? equal : { not: equal } }
+  return operator === "===" ? { schema: equal } : negation(names, equal)
 }
 
 const testOf = (text: string): Test | undefined => {
@@ -79,7 +87,7 @@ const testOf = (text: string): Test | undefined => {
   const names = memberPath(negated ? text.slice(1).trim() : text)
   if (names !== undefined) {
     const truthy = atMember(names, { not: { enum: FALSY } })
-    return { schema: negated ? { not: truthy } : truthy }
+    return negated ? negation(names, truthy) : { schema: truthy }
   }
   return comparison(text)
 }
