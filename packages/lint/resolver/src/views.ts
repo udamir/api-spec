@@ -1,7 +1,6 @@
 // Spectral-shaped `IDocument` views for rule functions.
 
 import {
-  getProp,
   hasOwn,
   isObjectLike,
   type DocumentView,
@@ -9,6 +8,7 @@ import {
   type JsonPath,
   type ParsedDocument,
 } from "@aspec/lint-core"
+import { syncCrawl, type CrawlContext } from "json-crawl"
 
 export interface ViewOptions {
   readonly formats?: ReadonlySet<Format> | null | undefined
@@ -16,15 +16,24 @@ export interface ViewOptions {
   readonly path?: JsonPath
 }
 
+const DONE = { done: true }
+
 /** Object → path, for objects of a document's data, built on first use. */
-const pathIndex = (data: unknown): WeakMap<object, JsonPath> => {
+export const pathIndex = (data: unknown): WeakMap<object, JsonPath> => {
   const index = new WeakMap<object, JsonPath>()
-  const visit = (value: unknown, path: JsonPath): void => {
-    if (!isObjectLike(value) || index.has(value)) return
-    index.set(value, path)
-    for (const key of Object.keys(value)) visit(getProp(value, key), [...path, key])
-  }
-  visit(data, [])
+  // json-crawl with one reused context (D-12): paths are built only for objects met for the first time
+  syncCrawl(
+    data,
+    (ctx: CrawlContext<{}>) => {
+      const value = ctx.value
+      if (!isObjectLike(value)) return undefined
+      if (index.has(value)) return DONE
+      // `Object.keys` strings, array indexes included (json-crawl's paths hold numbers for indexes)
+      index.set(value, ctx.path.map(String))
+      return undefined
+    },
+    { reuseContext: true },
+  )
   return index
 }
 

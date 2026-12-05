@@ -1,23 +1,36 @@
 // `lintDocument` for hosts that have already parsed (and bundled) a document (design 02 §2.12, F19): the data is
 // read, not modified; references to other files are read only through the host's `readFile` and `parse`.
 
-import { getProp, isObjectLike, type LintResult, type ParsedDocument, type Ruleset } from "@aspec/lint-core"
+import { isObjectLike, type LintResult, type ParsedDocument, type Ruleset } from "@aspec/lint-core"
+import { syncCrawl, type CrawlContext } from "json-crawl"
 import { bundle, type BundleOptions } from "@aspec/lint-resolver"
 import { lint } from "./lint.ts"
 import type { DocumentInput, DocumentOptions } from "./types.ts"
 
+const DONE = { done: true }
+const TERMINATE = { terminate: true }
+
 /** Whether any object of the data has a `$ref` member (each shared object is looked at once). */
 export const hasRefs = (data: unknown): boolean => {
   const seen = new WeakSet<object>()
-  const stack: unknown[] = [data]
-  while (stack.length > 0) {
-    const node = stack.pop()
-    if (!isObjectLike(node) || seen.has(node)) continue
-    if (Object.hasOwn(node, "$ref")) return true
-    seen.add(node)
-    for (const key of Object.keys(node)) stack.push(getProp(node, key))
-  }
-  return false
+  let found = false
+  // json-crawl with one reused context (D-12): stops at the first `$ref`
+  syncCrawl(
+    data,
+    (ctx: CrawlContext<{}>) => {
+      const node = ctx.value
+      if (!isObjectLike(node)) return undefined
+      if (seen.has(node)) return DONE
+      if (Object.hasOwn(node, "$ref")) {
+        found = true
+        return TERMINATE
+      }
+      seen.add(node)
+      return undefined
+    },
+    { reuseContext: true },
+  )
+  return found
 }
 
 const noLocation = (): undefined => undefined

@@ -5,7 +5,10 @@
 
 import { hasOwn, isObjectLike, itemAt, pathToPointer, type JsonPath } from "@aspec/lint-core"
 import { DepGraph } from "./dep-graph.ts"
+import { syncCrawl, type CrawlContext } from "json-crawl"
 import { isRef, refOf } from "./walk.ts"
+
+const DONE = { done: true }
 
 /** `@stoplight/json`'s `decodePointer`: percent-decoding (each escape alone when the whole fails), then `~1`, `~0`. */
 const decodeToken = (token: string): string => {
@@ -43,7 +46,7 @@ const addToPointer = (pointer: string, key: string): string =>
   `${pointer}/${key.replaceAll("~", "~0").replaceAll("/", "~1")}`
 
 /** What the crawl of the entry collects. */
-interface Crawl {
+export interface Crawl {
   /** Reference node pointer → target pointer, for local references. */
   readonly pointers: DepGraph
   /** Prefixes of reference nodes that diverge from their target → the target (json-ref-resolver's stems). */
@@ -89,15 +92,35 @@ const addReference = (crawl: Crawl, ref: string, path: string[], pointer: string
   crawl.pointers.addDependency(pointer, target.pointer)
 }
 
-/** `ResolveCrawler#computeGraph`: own members in `for…in` order; a reference node is not entered. */
-const crawlNode = (crawl: Crawl, value: unknown, path: string[], pointer: string): void => {
-  if (isRef(value)) return addReference(crawl, refOf(value), path, pointer)
-  if (!isObjectLike(value)) return
-  for (const key of Object.keys(value)) {
-    path.push(key)
-    crawlNode(crawl, Reflect.get(value, key), path, addToPointer(pointer, key))
-    path.pop()
-  }
+/**
+ * Nesting at which the reference scan stops with a `RangeError`, as the recursive scan it replaces stopped at the stack
+ * limit (D-126): host data with a cycle (`lintDocument`) would otherwise be crawled without end.
+ */
+export const SCAN_DEPTH_LIMIT = 10_000
+
+/**
+ * `ResolveCrawler#computeGraph`: own members in `for…in` order; a reference node is not entered. On json-crawl with one
+ * reused context (D-12): the path and the pointer are built at reference nodes only.
+ */
+export const crawlReferences = (crawl: Crawl, data: unknown): void => {
+  syncCrawl(
+    data,
+    (ctx: CrawlContext<{}>) => {
+      const value = ctx.value
+      if (!isRef(value)) {
+        // `depth` is always set with `reuseContext`
+        if (Number(ctx.depth) > SCAN_DEPTH_LIMIT) throw new RangeError("The reference scan exceeded its nesting limit")
+        return undefined
+      }
+      // json-ref-resolver's paths are `Object.keys` strings, array indexes included
+      const path = ctx.path.map(String)
+      let pointer = "#"
+      for (const key of path) pointer = addToPointer(pointer, key)
+      addReference(crawl, refOf(value), path, pointer)
+      return DONE
+    },
+    { reuseContext: true },
+  )
 }
 
 /** One write of the inline dereference: the reference node at `path` is replaced by the node at `target`. */
@@ -230,7 +253,7 @@ export const untouchedDereference = (data: unknown): EntryDereference => ({
 /** json-ref-resolver's dereference of the entry: the refMap of its graph node and what immer freezes. */
 export const entryDereference = (data: unknown, external: ExternalRefs): EntryDereference => {
   const crawl: Crawl = { pointers: new DepGraph(), stems: new DepGraph(), external: [] }
-  crawlNode(crawl, data, [], "#")
+  crawlReferences(crawl, data)
   const refMap: Record<string, string> = {}
   for (const path of crawl.external) {
     const target = external.node(path)
