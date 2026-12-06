@@ -16,7 +16,7 @@ import {
   type WrittenReference,
 } from "@aspec/lint-core"
 import type { KindTree } from "@aspec/lint-kinds"
-import { Sink, type Tree } from "../sink.ts"
+import { FunctionFailure, Sink, type Tree } from "../sink.ts"
 import { Compiler, STATE_LIMIT } from "./compile.ts"
 import { RuleCtx, type ReportEnv } from "./context.ts"
 import { RunExamples, SCHEMA_POSITIONS } from "./examples.ts"
@@ -171,7 +171,12 @@ export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
     this.fail(bound.rule, stage, error)
   }
 
+  /** A rule's failure at a stage; a hosted Spectral function's failure keeps its own message and lint target. */
   fail(rule: RuleRt, stage: string, error: unknown): void {
+    if (error instanceof FunctionFailure) {
+      this.sink.fail(rule.ir, this.tree, this.walking ? error.path : [], error.message)
+      return
+    }
     const path = this.walking ? this.view.path : []
     this.sink.fail(rule.ir, this.tree, path, `Function "${stage}" threw an exception: ${errorMessage(error)}`)
   }

@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vite-plus/test"
 import type { BundleFacts, FunctionContext, JsonPath, NodeView, Report, RuleContext } from "@aspec/lint-core"
+import { FunctionFailure } from "@aspec/lint-engine"
 import { hosted, spectralKernel, type HostedFunction } from "./hosted.ts"
 
 const DOCUMENT = {
@@ -43,6 +44,16 @@ const unfacted = (input: unknown, _options: null, context: FunctionContext) => {
 }
 
 const visitOf = (fn: HostedFunction) => () => run(hosted(fn, {}, { name: "r" }), node("v", ["a"]))
+
+/** The failure a hosted function gives at a lint target below the match. */
+const failureOf = (fn: HostedFunction): unknown => {
+  try {
+    run(hosted(fn, { field: "x" }, { name: "r", resolved: false }), node({ x: 1 }, ["a"]))
+  } catch (error) {
+    return error
+  }
+  return undefined
+}
 
 describe("hosted", () => {
   it("calls the function on each lint target of the field with its options and Spectral's context", () => {
@@ -142,7 +153,20 @@ describe("hosted", () => {
         return { message: "x" }
       }),
     ).toThrow('Function "named" failed: it returned something other than an array')
-    expect(visitOf(() => [{ path: [] }])).toThrow("invalid result")
+    expect(visitOf(() => [{ path: [] }])).toThrow(new FunctionFailure('Function "" failed: invalid result', ["a"]))
+  })
+
+  it("fails as Spectral's runner words it, under the function's own name, at the lint target", () => {
+    const thrown = failureOf(function explode() {
+      throw new Error("boom")
+    })
+    expect(thrown).toBeInstanceOf(FunctionFailure)
+    expect(thrown).toMatchObject({ message: 'Function "explode" threw an exception: boom', path: ["a", "x"] })
+    const value = failureOf(function quiet() {
+      // oxlint-disable-next-line no-throw-literal -- a function may throw anything
+      throw "not an error"
+    })
+    expect(value).toMatchObject({ message: 'Function "quiet" threw an exception', path: ["a", "x"] })
   })
 })
 

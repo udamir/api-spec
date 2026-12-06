@@ -84,6 +84,21 @@ export const failedMessage = (functionName: string, error: unknown): string =>
   `Function "${functionName}" failed: ${errorMessage(error)}`
 
 /**
+ * A failure of a Spectral function a tree rule hosts (`@aspec/lint-compat`'s `hosted` and `spectralKernel`), worded as
+ * Spectral's runner words it (`threwMessage`, `failedMessage`): the tree route reports its message as it is, at the
+ * function's lint target (`path`, a path of the walked tree), not as the failure of the visitor that called it.
+ */
+export class FunctionFailure extends Error {
+  readonly path: JsonPath
+
+  constructor(message: string, path: JsonPath) {
+    super(message)
+    this.name = "FunctionFailure"
+    this.path = path
+  }
+}
+
+/**
  * A path segment as Spectral reads it (`decodeSegmentFragment` turns anything but a string into `String(segment)`, so
  * an array `["paths"]` is `"paths"`); `undefined` for a value `String` throws on (Spectral's lint would fail).
  */

@@ -21,7 +21,7 @@ import {
   type RuleView,
   type Visitor,
 } from "@aspec/lint-core"
-import { resolvedValues, resultParts } from "@aspec/lint-engine"
+import { failedMessage, FunctionFailure, resolvedValues, resultParts, threwMessage } from "@aspec/lint-engine"
 import { coreFunctions } from "@aspec/lint-functions"
 import { selectField } from "@aspec/lint-query"
 import { spectralFormats } from "./modules.ts"
@@ -175,17 +175,29 @@ interface Call {
   readonly view: RuleView
 }
 
-/** The function's results as reports at the places they name (default: the lint target). */
+/**
+ * The function's results as reports at the places they name (default: the lint target). An output Spectral's runner
+ * rejects is the rule's failure with the runner's message, at the lint target.
+ */
 const reportAll = (out: unknown, call: Call, at: { path: JsonPath; match: Match; ctx: RuleContext }): void => {
   if (out === undefined) return
   if (isThenable(out))
     throw new TypeError(`Function "${call.name}" returned a promise: asynchronous results are not hosted`)
   if (!Array.isArray(out))
-    throw new TypeError(`Function "${call.name}" failed: it returned something other than an array`)
+    throw new FunctionFailure(failedMessage(call.name, "it returned something other than an array"), at.path)
   for (const item of out) {
     const parts = resultParts(item)
-    if (parts === undefined) throw new TypeError(`Function "${call.name}" failed: invalid result`)
+    if (parts === undefined) throw new FunctionFailure(failedMessage(call.name, "invalid result"), at.path)
     at.ctx.report({ message: messageOf(call.template, parts.message), at: at.match.written(parts.path ?? at.path) })
+  }
+}
+
+/** The function's output at a lint target; a throw is the rule's failure, worded as Spectral's runner words it. */
+const callAt = (call: Call, value: unknown, context: FunctionContext): unknown => {
+  try {
+    return Reflect.apply(call.fn, undefined, [value, call.then.functionOptions ?? null, context])
+  } catch (error) {
+    throw new FunctionFailure(threwMessage(call.name, error), context.path)
   }
 }
 
@@ -203,8 +215,7 @@ const visitorOf =
     for (const target of selectField(match.value, call.then.field)) {
       const path = target.path.length > 0 ? [...match.path, ...target.path] : match.path
       context.path = path
-      const out: unknown = Reflect.apply(call.fn, undefined, [target.value, call.then.functionOptions ?? null, context])
-      reportAll(out, call, { path, match, ctx })
+      reportAll(callAt(call, target.value, context), call, { path, match, ctx })
     }
   }
 

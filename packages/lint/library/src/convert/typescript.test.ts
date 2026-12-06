@@ -7,6 +7,8 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { afterAll, describe, expect, it } from "vite-plus/test"
+import type { LoadedRuleset } from "@aspec/lint-loader"
+import { createLinter } from "../lint.ts"
 import { convert, convertAndVerify, convertedOf, RULES_MODULE, unproven, type RuleConversion } from "./index.ts"
 
 const dirs: string[] = []
@@ -229,6 +231,47 @@ module.exports = {
     const run = await convertAndVerify({ cwd, emit: "ts", documents })
     expect(run.verification?.mutations).toBe(24)
     expect(run.verification?.differences).toEqual([])
+  })
+
+  it("reports a hosted function that throws under its own name, as Spectral does", async () => {
+    const cwd = tree({
+      ".spectral.yaml": `functions: [explode, quiet]
+rules:
+  explodes:
+    formats: [oas3]
+    given: $.paths[*][*]
+    then: { field: description, function: explode }
+  quiet:
+    formats: [oas3]
+    given: $.info
+    resolved: false
+    then: { function: quiet }
+`,
+      "functions/explode.js":
+        "module.exports = function explode(input) {\n  if (input === 'ok') throw new Error('no ' + input)\n}\n",
+      "functions/quiet.js": "module.exports = function quiet() {\n  throw 'not an error'\n}\n",
+      "api.yaml": API,
+    })
+    const run = await convertAndVerify({ cwd, emit: "ts", documents: ["api.yaml"] })
+    expect(byRule(run.rules)).toEqual({
+      explodes: "aspec-lint.rules.ts exact",
+      quiet: "aspec-lint.rules.ts exact",
+    })
+    expect(run.verification?.differences).toEqual([])
+    // the same rule errors on the tree route (the converted module) and on the automaton (Spectral's rules)
+    const errorsOf = async (ruleset: string | LoadedRuleset): Promise<string[]> => {
+      const results = await createLinter({ discover: false, ruleset }).lint({
+        text: API,
+        source: join(cwd, "api.yaml"),
+      })
+      return results.filter((result) => result.code === "rule-error").map((result) => result.message)
+    }
+    const expected = [
+      'Rule "quiet": Function "quiet" threw an exception',
+      'Rule "explodes": Function "explode" threw an exception: no ok',
+    ]
+    expect(await errorsOf(join(cwd, ".spectral.yaml"))).toEqual(expected)
+    expect(await errorsOf(await convertedOf(run))).toEqual(expected)
   })
 
   it("attributes a rule error to the rule its message names", () => {
