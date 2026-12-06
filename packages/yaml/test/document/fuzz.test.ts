@@ -49,7 +49,8 @@ const problems = (document: YamlDocument, text: string, options: DocumentOptions
   if (document.errors.length > 0 || options.jsonModel === true) return undefined
   const difference = firstDifference(document.data, parse(text, options))
   if (difference !== undefined) return `data differs from parse at ${difference}`
-  if (options.merge === true) return undefined
+  // merged members have no span of their own: merge keys are on with YAML 1.1 (the option or `%YAML 1.1`)
+  if (options.merge ?? (options.schema === "yaml-1.1" || /^%YAML 1\.[01]/m.test(text))) return undefined
   const missing = paths(document.data).find((path) => document.locate(path) === undefined)
   return missing === undefined ? undefined : `no span at ${missing.join("/")}`
 }

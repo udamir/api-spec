@@ -125,6 +125,7 @@ const member = (c: ComposerBase, f: Frame, key: string): void => {
   f.keyTail = -1
   f.key = key
   f.skip = f.quiet
+  f.drop = false
   if (f.quiet) return
   const seen = f.seen
   const repeated = Object.hasOwn(f.data, key) && f.merged?.delete(key) !== true
@@ -167,7 +168,9 @@ const duplicate = (c: ComposerBase, f: Frame, key: string): void => {
     related,
   })
   if (policy !== DUPLICATE_LAST) {
-    f.skip = true
+    // as `parse` does, the repeated member is read for its anchors and aliases; the JSON model has neither
+    if (c.settings.strict) f.skip = true
+    else f.drop = true
     return
   }
   const table = c.table

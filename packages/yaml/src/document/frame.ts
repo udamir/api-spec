@@ -42,6 +42,8 @@ export class Frame {
   /** In a mapping: a key was read and its value comes next; whether that value is kept; the key and its span. */
   keyed = false
   skip = false
+  /** The pending member repeats a key under `duplicateKeys: 'first'`: read (anchors, aliases), not stored. */
+  drop = false
   merging = false
   key = ""
   keyStart = 0
@@ -71,6 +73,7 @@ export class Frame {
     this.tail = TAIL_LINE
     this.keyed = false
     this.skip = false
+    this.drop = false
     this.merging = false
     this.seen = undefined
     this.merged = undefined

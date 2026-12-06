@@ -134,7 +134,10 @@ export class ComposerBase {
       ;(f.data as unknown[]).push(value)
       return
     }
-    if (!f.merging) return store(f.data as Mapping, f.key, value)
+    if (!f.merging) {
+      if (!f.drop) store(f.data as Mapping, f.key, value)
+      return
+    }
     f.merging = false
     this.mergeIn(f, value)
   }
