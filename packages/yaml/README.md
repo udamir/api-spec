@@ -1,6 +1,6 @@
 # @aspec/yaml
 
-A YAML library without a depth limit, no runtime dependencies and no Node built-ins (it runs in browsers and workers). Its public API: `parse` reads YAML 1.2 as plain data, about 2× faster than js-yaml, with aliases as shared objects (no alias limit); `stringify` writes a value as a YAML document, `yamlScalar` and `yamlKey` give the text of one scalar or key exactly as `stringify` writes it, in every YAML scalar style, and whatever the style the text reads back as the same value in every YAML 1.1 and 1.2 reader. `parseDocument` reads a document with its errors and warnings (stable codes, spans), the span of any node by path and its comments, and with `jsonModel: true` as aspec's CLI reads its files. `patch` edits a YAML text by path and keeps its comments. The package also carries the YAML parser of [aspec lint](https://github.com/udamir/api-spec/tree/HEAD/packages/lint), which reads YAML exactly as Spectral and Redocly CLI read it, as the internal entry `@aspec/yaml/spectral` ([below](#the-spectral-reader-internal)).
+A YAML library without a depth limit, no runtime dependencies and no Node built-ins (it runs in browsers and workers). Its public API: `parse` reads YAML 1.2 (the whole of the 1.2.2 specification: every production, every numbered example and every case of the YAML test suite) as plain data, about 2× faster than js-yaml, with aliases as shared objects (no alias limit) and, with `maps: true`, keys of any kind; `stringify` writes a value as a YAML document, `yamlScalar` and `yamlKey` give the text of one scalar or key exactly as `stringify` writes it, in every YAML scalar style, and whatever the style the text reads back as the same value in every YAML 1.1 and 1.2 reader. `parseDocument` reads a document with its errors and warnings (stable codes, spans), the span of any node by path and its comments, and with `jsonModel: true` as aspec's CLI reads its files. `patch` edits a YAML text by path and keeps its comments. The package also carries the YAML parser of [aspec lint](https://github.com/udamir/api-spec/tree/HEAD/packages/lint), which reads YAML exactly as Spectral and Redocly CLI read it, as the internal entry `@aspec/yaml/spectral` ([below](#the-spectral-reader-internal)).
 
 ```sh
 npm install @aspec/yaml
@@ -9,8 +9,8 @@ npm install @aspec/yaml
 ```ts
 import { parse, stringify, yamlKey, yamlScalar } from "@aspec/yaml" // or "@aspec/yaml/emit": the writer alone
 
-parse("a: &x [1, 0x1F, yes]\nb: *x") // { a: [1, 31, "yes"], b: <the same array> }; options: schema ("core",
-// "yaml-1.1"), merge (`<<`), duplicateKeys ("error", "first", "last"), all (every document); throws YamlSyntaxError
+parse("a: &x [1, 0x1F, yes]\nb: *x") // { a: [1, 31, "yes"], b: <the same array> }; throws YamlSyntaxError
+parse("? [a, b]\n: c\n1: d", { maps: true }) // Map { ["a", "b"] => "c", 1 => "d" }
 
 stringify({ openapi: "3.1.0", paths: { "/pets/{id}": { get: { responses: { "200": { description: "A pet\nor none\n" } } } } } })
 // openapi: 3.1.0
@@ -33,6 +33,26 @@ yamlScalar("a\nb", { multiline: "folded" }) // ">-\n  a\n\n  b"
 yamlKey("200", { quote: "single" }) // "'200'"
 ```
 
+## Reading YAML
+
+`parse(input, options?)` reads YAML 1.2.2 as data: mappings are plain objects (a `__proto__` key is an own property), sequences arrays, an alias the anchored value itself (a cycle for a recursive alias). It throws a `YamlSyntaxError` at the first error, with a stable `code` and the span of the offending text.
+
+- **Input**: a string, or the stream's bytes (`Uint8Array`) in UTF-8, UTF-16 or UTF-32, either byte order, found by the byte order mark or the null bytes around the first character as the specification says (`invalid-encoding` for bytes that are not valid in it). A byte order mark may start any document.
+- **`schema`**: how plain scalars are typed. `"core"` (the default): `null`, `~`, the empty node, `true`/`True`/`TRUE`, `false`…, integers (`12`, `+12`, `0o17`, `0x1F`), floats (`1.5`, `1e3`, `.inf`, `-.Inf`, `.nan`), anything else a string. `"json"`: only `null`, `true`, `false` and JSON numbers; any other plain scalar, keys included, is an `unresolved-scalar` error. `"failsafe"`: every scalar is a string. `"yaml-1.1"`: the core schema and `yes`, `on`, `0b101`, `010`, `1_000`, `1:30`, merge keys; a document with `%YAML 1.1` reads with it unless `schema` says otherwise.
+- **`maps: true`**: every mapping is a `Map` whose keys keep their values: numbers, booleans, null, and sequences and mappings (a collection as a key, which a plain object cannot hold: without `maps` it is a `complex-key` error). Keys are unique as YAML compares nodes: `1` and `"1"` are two keys, `[a]` twice is one (collections by content, a mapping in any order); an integer and a float of the same value are one JavaScript number.
+- **`duplicateKeys`**: a key defined twice is an error (`"error"`, the default: the specification requires unique keys), or the first or last value wins (`"first"`, `"last"`). **`merge`**: `<<` merge keys (on for YAML 1.1). **`all: true`**: every document of the stream, each with its own anchors and `%TAG` handles; else a second document is an error and an empty stream is `null`.
+- **Tags**: `!!str`, `!!null`, `!!bool`, `!!int`, `!!float`, `!!seq`, `!!map` and the non-specific `!` type their node (content that does not fit is `invalid-tagged-value`, as is a tag on a node of the other kind); `%TAG` handles and verbatim tags (`!<tag:…>`) are resolved. A tag the schema does not know (`!ref`, `!!binary`, `!!set`) cannot be constructed: the node is read as it is written (a scalar as its text, untyped), and `parseDocument` reports it and gives its tag.
+- **Characters**: only printable characters outside quoted scalars (a control character, DEL, U+FFFE or a lone surrogate there is `invalid-character`); every character but the C0 controls inside them. Line breaks (LF, CR, CRLF) are read as `\n`; NEL, U+2028 and U+2029 are content.
+
+Conformance, checked by the tests: every production ([1] to [211]) and every requirement of the specification by its examples or cases, its 132 numbered examples, and the [YAML test suite](https://github.com/yaml/yaml-test-suite) (data-2022-01-17): all 94 invalid cases rejected; all 308 valid ones read as the data of their own events with `maps: true` (15 hold a collection as a key, which plain objects cannot hold; 2 define a key twice, which the specification forbids: they read with `duplicateKeys`), their `out.yaml` and `emit.yaml` as the same data, and every document written by `stringify` reads back the same.
+
+Performance (Node 26, fresh processes, interleaved, medians of 3 rounds, load average 3–5; [BENCHMARK.md](BENCHMARK.md#data-parse)):
+
+| Input | `parse` | js-yaml 4.3.2 `load` | yaml 2.9.1 `parse` |
+|---|---|---|---|
+| 49 YAML API descriptions (17.2 MB) | 85 ms, 52 MB | 165 ms, 229 MB | 1,549 ms, 4.7 GB |
+| Stripe (3.6 MB) | 19 ms, 9 MB | 35 ms, 50 MB | 303 ms, 1.1 GB |
+
 ## Reading a document
 
 ```ts
@@ -46,15 +66,16 @@ doc.locate(["b"], { key: true }) // the key's span
 doc.comments // [{ path: [], placement: "after", text: " end" }]
 ```
 
-`parseDocument(text, options?)` never throws on its input. It takes `parse`'s options and:
+`parseDocument(input, options?)` never throws on its input. It takes `parse`'s options and:
 
 - `data`: what `parse` reads; null after a syntax error (the first one ends the document).
-- `errors` and `warnings`: `{ code, message, span, related? }`. Errors: the scanner's syntax errors, `extra-document` (on the second document's root), `duplicate-key` (by `duplicateKeys`, with the earlier definitions in `related`), `undefined-alias`, `complex-key`, `invalid-merge`, `invalid-tagged-value`. Warnings: `duplicate-key` under `"first"` and `"last"`, `unknown-tag`.
-- `locate(path, { key })`: the span of a node from its content (after its anchor and tag) to its end, a block collection to the end of its last entry, as yaml 2 reports ranges; a key without a value spans the key, an empty value is an empty span where the value would be; `key: true` gives a member's key. Paths through an alias continue in the anchored node.
+- `errors` and `warnings`: `{ code, message, span, related? }`. Errors: the syntax errors (`invalid-character`, `invalid-encoding`, `invalid-tag` …), `extra-document` (on the second document's root), `duplicate-key` (by `duplicateKeys`, with the earlier definitions in `related`), `undefined-alias`, `complex-key` (without `maps`), `invalid-merge`, `invalid-tagged-value`, `unresolved-scalar` (the JSON schema). Warnings: `duplicate-key` under `"first"` and `"last"`, `unknown-tag`, `inexact-integer` (an integer a number holds rounded), `newer-version` (`%YAML 1.3`: read as 1.2), `reserved-directive` (ignored), `yaml-1.1-line-break` (NEL, LS or PS in a `%YAML 1.1` document, a line break in YAML 1.1 and content in 1.2), `flow-indentation` (a flow collection's closing `]` or `}` at or below its block's indentation: an error in YAML 1.2 that `parse` and `parseDocument` read as js-yaml does, since API descriptions are often written so). The JSON model reports the findings of aspec's CLI only.
+- `tag(path)`: the node's tag as resolved (`tag:yaml.org,2002:str`, `!ref`, `!` for the non-specific tag; a verbatim tag as written), undefined without one: with the data, what an application needs to construct the types it knows.
+- `locate(path, { key })`: the span of a node from its content (after its anchor and tag) to its end, a block collection to the end of its last entry, as yaml 2 reports ranges; a key without a value spans the key, an empty value is an empty span where the value would be; `key: true` gives a member's key. Paths through an alias continue in the anchored node; a member is found by its key's text (with `maps`, a member whose key is a collection has no path).
 - `comments: true`: every comment at its node, `before` it (the lines above; a collection's leading comment goes to its first entry), on the `key` line of a member whose scalar value follows below, or `after` it (on its line, or below it indented deeper than its collection); the document's own at `[]`.
 - `jsonModel: true`: aspec's CLI's strict read. Values as yaml 2 reads the YAML 1.2 core schema (a tagged scalar that does not fit its tag is a string, an alias is null), merge-conflict marker lines are `conflict-marker` errors found before reading, and warnings for what JSON cannot hold: `alias`, `anchor`, `tag` (outside the core schema), `non-string-key` (the key is its text), `complex-key` (the member is dropped), `non-finite-number` (null), `inexact-integer`, `too-deep` (nesting deeper than 256 levels, the CLI's limit: null).
 
-The JSON model gives the findings, values, ranges and comments of aspec's CLI (`packages/cli/src/yaml/parse.ts` and `comments.ts` on yaml 2.9.1) on its test inputs, its fixtures and the reference corpus (949 files), 12× faster than it; the remaining differences, on invalid YAML and exotic inputs, are listed in [BENCHMARK.md](BENCHMARK.md#document-parse). No depth limit: 1,000,000 levels in linear time.
+The JSON model gives the findings, values, ranges and comments of aspec's CLI (`packages/cli/src/yaml/parse.ts` and `comments.ts` on yaml 2.9.1) on its test inputs, its fixtures and the reference corpus (949 files), 11–12× faster than it; the remaining differences, on invalid YAML and exotic inputs, are listed in [BENCHMARK.md](BENCHMARK.md#document-parse). No depth limit: 1,000,000 levels in linear time.
 
 ## Editing a document
 
@@ -91,7 +112,7 @@ result.ok && result.text
 | `ScalarOptions`, `StringifyOptions`, `FlowStyle`, `Path`, `YamlComment` | the options (below) |
 | `YamlSyntaxError`, `Span` | what `parse` throws: a `SyntaxError` with a stable `code` and the `span` (offsets, 1-based lines and columns) of the offending text; the message ends with the line and column |
 
-`@aspec/yaml/emit` exports the same three functions and types with no parser module in its graph, so a page that only writes YAML never loads a parser whatever its bundler does: 5.4 KB minified and gzipped for all three (2.9 KB for `yamlScalar` and `yamlKey`).
+`@aspec/yaml/emit` exports the same three functions and types with no parser module in its graph, so a page that only writes YAML never loads a parser whatever its bundler does: 5.5 KB minified and gzipped for all three (2.8 KB for `yamlScalar` and `yamlKey`).
 
 ### Options
 
@@ -116,7 +137,7 @@ One style per kind of string. Numbers, booleans and null are always plain.
 
 ### Data model
 
-JSON's: an object is a mapping of its own enumerable string keys in their order, `toJSON` is called (a `Date` becomes its ISO string, quoted), a member whose value is `undefined`, a function or a symbol is left out and such an item is `null`. Numbers JSON cannot write are `.inf`, `-.inf` and `.nan`, and `-0` is `-0.0` (js-yaml reads `-0` as 0); every integer is written as JavaScript prints it (`9007199254740994`, `1e+21`). An object met twice is written twice (no anchors); a value that contains itself throws a TypeError naming its JSON pointer, as do a BigInt, a root that is `undefined`, a function or a symbol, and an invalid option.
+JSON's, and `Map`s: an object is a mapping of its own enumerable string keys in their order, a `Map` a mapping of its entries (a string key as an object's, a number, boolean or null key in its plain form, a collection key as an explicit `? ` key), so what `parse` reads with `maps: true` is written back; `toJSON` is called (a `Date` becomes its ISO string, quoted), a member whose value is `undefined`, a function or a symbol is left out and such an item is `null`. Numbers JSON cannot write are `.inf`, `-.inf` and `.nan`, and `-0` is `-0.0` (js-yaml reads `-0` as 0); every integer is written as JavaScript prints it (`9007199254740994`, `1e+21`). An object met twice is written twice (no anchors); a value that contains itself throws a TypeError naming its JSON pointer, as do a BigInt, a root that is `undefined`, a function or a symbol, and an invalid option.
 
 There is no depth limit: the writer keeps its state on an explicit stack, so 1,000,000 nested sequences (`- - - … x`) are written in linear time (about 0.1 s). A deep chain of maps is as long as its indentation (n levels take about n² spaces); yaml 2.9.1 and js-yaml 4.3.2 fail at 2,000 and 5,000 levels.
 
@@ -126,14 +147,14 @@ Checked by the tests: every style and fallback with exact texts, at the top leve
 
 ### Performance
 
-Node 26, fresh processes, interleaved, medians of 3 rounds, load average 10 ([BENCHMARK.md](BENCHMARK.md#writer)):
+Node 26, fresh processes, interleaved, medians of 3 rounds, load average 4 ([BENCHMARK.md](BENCHMARK.md#writer)):
 
 | Work | `@aspec/yaml` | api-doc-viewer's `yamlString` | js-yaml 4.3.2 `dump` | yaml 2.9.1 `stringify` | `JSON.stringify(v, null, 2)` |
 |---|---|---|---|---|---|
-| a scalar (49,179 strings of Stripe's description) | 100 ns | 117 ns | 365 ns | 1,173 ns | |
-| a key (70,145 keys) | 24 ns | 27 ns | 230 ns | 1,119 ns | |
-| Stripe (3.6 MB of YAML) as a document | 12.5 ms, 19 MB | | 62.7 ms, 141 MB | 162 ms, 385 MB | 11.2 ms, 11 MB |
-| 49 YAML API descriptions | 104 ms, 87 MB | | 293 ms, 669 MB | 753 ms, 1.7 GB | 59 ms, 52 MB |
+| a scalar (49,179 strings of Stripe's description) | 97 ns | 96 ns | 324 ns | 1,189 ns | |
+| a key (70,145 keys) | 21 ns | 29 ns | 193 ns | 1,057 ns | |
+| Stripe (3.6 MB of YAML) as a document | 11.7 ms, 19 MB | | 53.4 ms, 141 MB | 145 ms, 385 MB | 10.7 ms, 11 MB |
+| 49 YAML API descriptions | 94 ms, 87 MB | | 301 ms, 669 MB | 669 ms, 1.7 GB | 48 ms, 52 MB |
 
 ## The Spectral reader (internal)
 
