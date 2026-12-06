@@ -15,20 +15,46 @@ export interface RunOptions {
   readonly input?: string;
 }
 
-/** Runs `file args` and resolves with its exit code and output; never rejects on a non-zero exit. */
+/**
+ * Errors of writing a child's stdin that only mean the child closed its end first (it exited, or never reads stdin):
+ * the child's exit code and output decide the result then. Any other stdin error is a real failure.
+ */
+const CLOSED_STDIN: ReadonlySet<unknown> = new Set(['EPIPE', 'ECONNRESET', 'ERR_STREAM_DESTROYED']);
+
+const errorCode = (error: unknown): unknown => (error instanceof Error ? Reflect.get(error, 'code') : undefined);
+
+/** The note a result gets when the child closed stdin before reading input it was given. */
+export const UNREAD_INPUT = '[runProcess] the child closed stdin before reading its input';
+
+/**
+ * Runs `file args` and resolves with its exit code and output; never rejects on a non-zero exit. A child that closes
+ * its stdin early (EPIPE under load: it exited before the input was written) is not an error; if it was given input
+ * it did not read, the result's stderr says so. Any other failure to write stdin rejects.
+ */
 export function runProcess(file: string, args: readonly string[], options: RunOptions): Promise<ProcessResult> {
   const command = [file, ...args].join(' ');
-  return new Promise((resolve) => {
+  const input = options.input ?? '';
+  return new Promise((resolve, reject) => {
+    let unread = false;
+    let failure: unknown;
     const child = execFile(
       file,
       args,
       { cwd: options.cwd, env: options.env, maxBuffer: 256 * 1024 * 1024 },
       (error, stdout, stderr) => {
+        if (failure !== undefined) return reject(failure);
         const exitCode = error === null ? 0 : typeof error.code === 'number' ? error.code : 1;
-        resolve({ command, exitCode, stdout, stderr });
+        resolve({ command, exitCode, stdout, stderr: unread ? `${stderr}\n${UNREAD_INPUT}\n` : stderr });
       },
     );
-    child.stdin?.end(options.input ?? '');
+    const stdin = child.stdin;
+    if (stdin === null) return;
+    stdin.on('error', (error) => {
+      if (CLOSED_STDIN.has(errorCode(error))) unread = input.length > 0;
+      else failure = error;
+    });
+    if (input.length > 0) stdin.end(input);
+    else stdin.end();
   });
 }
 
