@@ -1,0 +1,55 @@
+# `@aspec/yaml` benchmark
+
+Measured on 2026-12-06 with the first release candidate (1.0.0-rc.1, commits `0bdbf76` … `f7a943f` on `feature/lint`).
+Fresh processes, interleaved, medians of 3 rounds. The machine was loaded (load average 18–40 during the competitor
+runs, 6–8 during the end-to-end lint runs); the A/A noise floor of the parse comparison was ±9 %, so treat
+differences under 10 % as noise.
+
+## Inputs
+
+- Corpus: the 49 YAML documents of the reference corpus (17.2 MB), and its JSON documents.
+- Generated: a mapping with 100,000 keys; 5,000 anchors with 100,000 aliases; nesting to 1,000,000 levels.
+- The official YAML test suite (valid and invalid cases).
+
+## Parsers
+
+| Parser | Capability | Corpus | Allocation | 100,000 keys | Depth limit |
+|---|---|---|---|---|---|
+| `@aspec/yaml` | data + positions | 294 ms | 250 MB | 62 ms | none (1,000,000 levels in linear time) |
+| `@stoplight/yaml-ast-parser` + walk (the linter before) | data + positions | 390 ms | 364 MB | 76 ms | fails at 2,000 |
+| `@stoplight/yaml` | data + positions | 441 ms | 715 MB | over 180 s | fails at 2,000 |
+| `js-yaml` | data only | 268 ms | 227 MB | 63 ms | `maxDepth` 100 |
+| `yaml` 2.9.1 | data only | 2,235 ms | 4.7 GB | over 180 s | fails at 1,000 |
+
+- Anchors (5,000 anchors, 100,000 aliases): `@aspec/yaml` 59 ms; `@stoplight/yaml` 528 ms and 1 GB; `yaml` 2.9.1
+  over 180 s.
+- JSON corpus: `@aspec/yaml` 297 ms; `JSON.parse` 54 ms.
+- No parser threw or reported an error on any corpus file.
+
+## YAML test suite
+
+| Parser | Valid | Invalid |
+|---|---|---|
+| `@aspec/yaml` | 210 / 308 (2 throw) | 71 / 94 |
+| `@stoplight/yaml-ast-parser` | 210 / 308 | 71 / 94 |
+| `js-yaml` | 258 / 308 | 81 / 94 |
+| `yaml` | 285 / 308 | 93 / 94 |
+
+`@aspec/yaml` 1.0.0-rc.1 reproduces yaml-ast-parser's grammar exactly (Spectral parity), so its suite results equal
+yaml-ast-parser's. The planned YAML 1.2 scanner (`docs/universal-design.md`, stage S2) is where the pass rate rises.
+
+## In the linter (before → after)
+
+| Measure | Before | After | Change |
+|---|---|---|---|
+| Parse, YAML corpus | 302 ms | 220 ms | −24 % (Zoom −26 %, Stripe −26 %, Atlassian −37 %) |
+| Allocation per corpus pass | 359 MB | 250 MB | −30 % |
+| `spectral:oas`, 49 YAML documents | 935 ms | 840 ms | −10 % |
+| `aspec:recommended`, 49 YAML documents | | | −6 % |
+| Redocly `recommended`, 49 YAML documents | | | −7 % |
+| All 79 documents (YAML and JSON) | | | within noise |
+
+## Against aspec's own strict parser (`packages/cli/src/yaml`)
+
+On parsing with ranges, `@aspec/yaml` took 414 ms against 2,037 ms for aspec's strict parser (built on `yaml`), 4.9×
+faster — but the strict parser is a different grammar with its own findings, so the numbers are not results-identical.
