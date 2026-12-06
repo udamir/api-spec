@@ -17,44 +17,52 @@ export const createRulesetFunction: (spec: RulesetFunctionSpec, fn: RulesetFunct
 export class Document {
     // Warning: (ae-forgotten-export) The symbol "Parser" needs to be exported by the entry point compat.d.mts
     constructor(input: string, parser?: Parser, source?: string);
-    // (undocumented)
     get data(): unknown;
-    // (undocumented)
     get diagnostics(): readonly unknown[];
-    // Warning: (ae-forgotten-export) The symbol "JsonPath" needs to be exported by the entry point compat.d.mts
-    //
-    // (undocumented)
     getRangeForJsonPath(path: JsonPath, closest?: boolean): unknown;
-    // (undocumented)
     readonly input: string;
     // Warning: (ae-forgotten-export) The symbol "ParserResult" needs to be exported by the entry point compat.d.mts
-    //
-    // (undocumented)
     readonly parserResult: ParserResult;
-    // (undocumented)
     readonly source: string | null;
-    // (undocumented)
     trapAccess<T extends object>(target: T): T;
 }
+
+// @public
+export interface ExamplesOptions {
+    readonly closed?: boolean;
+    readonly semantics: Semantics;
+    readonly version?: ExampleVersion;
+}
+
+// @public
+export type Family = "openapi" | "asyncapi" | "arazzo" | "graphapi" | "protoapi" | (string & {});
+
+// @public
+export interface FileLocation {
+    readonly path: JsonPath;
+    readonly source: string | null;
+}
+
+// @public
+export type Format = ((document: unknown, source?: string | null) => boolean) & {
+    readonly displayName: string;
+};
 
 // @public
 export class Formats<T extends {
     readonly displayName?: string | undefined;
     readonly name: string;
 }> extends Set<T> {
-    // (undocumented)
     toJSON(): string[];
 }
 
-// Warning: (ae-forgotten-export) The symbol "Visitor" needs to be exported by the entry point compat.d.mts
-//
 // @public
 export const hosted: (fn: HostedFunction, then: SpectralThen, rule: SpectralRuleInfo) => Visitor;
 
 // @public
 export type HostedFunction = (input: never, options: never, context: never) => unknown;
 
-// @public (undocumented)
+// @public
 export interface InstallOptions {
     readonly api?: "registerHooks" | "register";
 }
@@ -64,29 +72,116 @@ export interface InstallOptions {
 // @public
 export const installSpectralHooks: (facades: Readonly<Record<string, Members>>, options?: InstallOptions) => void;
 
-// @public (undocumented)
+// @public
 export const Json: Parser;
 
 // @public
+export type JsonPath = readonly Segment[];
+
+// @public
+export interface NodeView {
+    readonly container: unknown;
+    readonly family: Family;
+    readonly followed: boolean;
+    readonly key: Segment | undefined;
+    readonly kind: string;
+    readonly labels: readonly string[];
+    parent(kind?: string): ParentView | undefined;
+    readonly path: JsonPath;
+    prop(name: string): unknown;
+    ref(): RefView | undefined;
+    readonly scope: Scope;
+    readonly value: unknown;
+    readonly version: string;
+    readonly writtenPath: JsonPath;
+}
+
+// @public
+export type Options = Readonly<Record<string, unknown>>;
+
+// @public
+export interface ParentView {
+    readonly key: Segment | undefined;
+    readonly kind: string;
+    readonly labels: readonly string[];
+    parent(kind?: string): ParentView | undefined;
+    readonly path: JsonPath;
+    readonly reference: boolean;
+    readonly value: unknown;
+}
+
+// @public
+export interface Position {
+    readonly character: number;
+    readonly line: number;
+}
+
+// @public
+export type Profile = "native" | "redocly" | "spectral";
+
+// @public
+export interface Range {
+    readonly end: Position;
+    readonly start: Position;
+}
+
+// @public
+export interface RefView {
+    readonly inlined: boolean;
+    readonly source: string | undefined;
+    readonly targetKind: string | undefined;
+    readonly targetPath: JsonPath | undefined;
+    readonly written: string;
+}
+
+// @public
+export interface Report extends ReportPlace {
+    readonly documentationUrl?: string;
+    readonly from?: ReportPlace | "site";
+    readonly message: string;
+    readonly range?: Range;
+    readonly related?: readonly ReportPlace[];
+    readonly severity?: Severity;
+    readonly suggest?: readonly Suggestion[];
+}
+
+// @public
+export interface ReportPlace {
+    readonly at?: JsonPath;
+    readonly location?: FileLocation;
+    readonly message?: string;
+    readonly onKey?: boolean;
+    readonly path?: JsonPath;
+}
+
+// @public
+export interface RuleContext<S = unknown, O extends Options = Options> {
+    examples(options: ExamplesOptions): ExampleValidator;
+    message(id: string, args?: Readonly<Record<string, unknown>>): string;
+    readonly options: O;
+    readonly profile: Profile;
+    report(report: Report): void;
+    sourceDocument(url: string): unknown;
+    state: S;
+}
+
+// @public
 export class Ruleset {
-    // (undocumented)
     readonly [RULESET_DEFINITION]: unknown;
     constructor(definition: unknown, context?: {
         readonly source?: string;
     });
-    // (undocumented)
     readonly definition: unknown;
-    // (undocumented)
     readonly source: string | null;
 }
 
 // Warning: (ae-forgotten-export) The symbol "FunctionContext" needs to be exported by the entry point compat.d.mts
 // Warning: (ae-forgotten-export) The symbol "FunctionOutput" needs to be exported by the entry point compat.d.mts
 //
-// @public (undocumented)
+// @public
 export type RulesetFunctionImplementation = (input: unknown, options: unknown, context: FunctionContext) => FunctionOutput | Promise<FunctionOutput>;
 
-// @public (undocumented)
+// @public
 export interface RulesetFunctionSpec {
     readonly errorOnInvalidInput?: boolean;
     readonly input: unknown;
@@ -96,19 +191,23 @@ export interface RulesetFunctionSpec {
 // @public
 export class RulesetValidationError extends Error {
     constructor(code: string, message: string, path: JsonPath);
-    // (undocumented)
     readonly code: string;
-    // (undocumented)
     readonly path: JsonPath;
 }
 
 // @public
+export type Scope = "request" | "response" | null;
+
+// @public
+export type Segment = string | number;
+
+// @public
+export type Severity = "error" | "warn" | "info" | "hint";
+
+// @public
 export class Spectral {
-    // (undocumented)
     ruleset: unknown;
-    // (undocumented)
     run(_document: unknown): Promise<never>;
-    // (undocumented)
     setRuleset(ruleset: unknown): void;
 }
 
@@ -284,30 +383,37 @@ export const stoplightTypes: {
     }>;
 };
 
-// @public (undocumented)
+// @public
+export type Suggestion = string | number | boolean | null;
+
+// @public
+export type Visitor<S = unknown, O extends Options = Options> = {
+    visit(node: NodeView, ctx: RuleContext<S, O>): void;
+}["visit"];
+
+// @public
 export const Yaml: Parser;
 
 // Warnings were encountered during analysis:
 //
-// dist/compat.d.mts:117:3 - (ae-forgotten-export) The symbol "parseYaml" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:118:3 - (ae-forgotten-export) The symbol "parseJson" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:171:3 - (ae-forgotten-export) The symbol "getDiagnosticSeverity" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:229:3 - (ae-forgotten-export) The symbol "Format" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:254:3 - (ae-forgotten-export) The symbol "extractDraftVersion" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:255:3 - (ae-forgotten-export) The symbol "detectDialect" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:304:3 - (ae-forgotten-export) The symbol "printError" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:305:3 - (ae-forgotten-export) The symbol "printPath" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:306:3 - (ae-forgotten-export) The symbol "printValue" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:307:3 - (ae-forgotten-export) The symbol "decodeSegmentFragment" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:308:3 - (ae-forgotten-export) The symbol "startsWithProtocol" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:309:3 - (ae-forgotten-export) The symbol "isAbsoluteRef" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:310:3 - (ae-forgotten-export) The symbol "traverseObjUntilRef" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:311:3 - (ae-forgotten-export) The symbol "getEndRef" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:312:3 - (ae-forgotten-export) The symbol "safePointerToPath" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:313:3 - (ae-forgotten-export) The symbol "getClosestJsonPath" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:314:3 - (ae-forgotten-export) The symbol "fetch_2" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:316:3 - (ae-forgotten-export) The symbol "readFile" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:317:3 - (ae-forgotten-export) The symbol "readParsable" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:126:3 - (ae-forgotten-export) The symbol "parseYaml" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:127:3 - (ae-forgotten-export) The symbol "parseJson" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:199:3 - (ae-forgotten-export) The symbol "getDiagnosticSeverity" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:303:3 - (ae-forgotten-export) The symbol "extractDraftVersion" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:304:3 - (ae-forgotten-export) The symbol "detectDialect" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:353:3 - (ae-forgotten-export) The symbol "printError" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:354:3 - (ae-forgotten-export) The symbol "printPath" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:355:3 - (ae-forgotten-export) The symbol "printValue" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:356:3 - (ae-forgotten-export) The symbol "decodeSegmentFragment" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:357:3 - (ae-forgotten-export) The symbol "startsWithProtocol" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:358:3 - (ae-forgotten-export) The symbol "isAbsoluteRef" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:359:3 - (ae-forgotten-export) The symbol "traverseObjUntilRef" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:360:3 - (ae-forgotten-export) The symbol "getEndRef" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:361:3 - (ae-forgotten-export) The symbol "safePointerToPath" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:362:3 - (ae-forgotten-export) The symbol "getClosestJsonPath" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:363:3 - (ae-forgotten-export) The symbol "fetch_2" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:365:3 - (ae-forgotten-export) The symbol "readFile" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:366:3 - (ae-forgotten-export) The symbol "readParsable" needs to be exported by the entry point compat.d.mts
 
 // (No @packageDocumentation comment for this package)
 

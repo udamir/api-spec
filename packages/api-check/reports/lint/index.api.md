@@ -6,20 +6,16 @@
 
 // @public
 export interface AbortSignalLike {
-    // (undocumented)
     readonly aborted: boolean;
-    // (undocumented)
     addEventListener(type: "abort", listener: () => void, options?: {
         readonly once?: boolean;
     }): void;
-    // (undocumented)
     readonly reason?: unknown;
 }
 
-// @public (undocumented)
+// @public
 export class AspecLintError extends Error {
     constructor(code: ErrorCode, message: string, options?: ErrorOptions);
-    // (undocumented)
     readonly code: ErrorCode;
 }
 
@@ -32,7 +28,7 @@ export const createLinter: (options?: LintOptions) => Linter;
 // @public
 export const DEFAULT_RULESET = "aspec:recommended";
 
-// @public (undocumented)
+// @public
 export type ErrorCode = "ruleset-invalid" | "ruleset-not-found" | "document-unreadable" | "unsupported-input" | "function-error" | "aborted" | "internal";
 
 // @public
@@ -50,7 +46,6 @@ export interface Explanation {
 
 // @public
 export interface GeneratedIgnoreFile {
-    // (undocumented)
     readonly file: string;
     readonly problems: number;
 }
@@ -64,7 +59,6 @@ export const lint: (input: LintInput, options?: LintOptions) => Promise<Result[]
 // @public
 export interface LintedResults {
     readonly document: string;
-    // (undocumented)
     readonly results: readonly Result[];
 }
 
@@ -88,7 +82,7 @@ export type LintInput = string | {
     readonly source?: string | null;
 };
 
-// @public (undocumented)
+// @public
 export interface LintOptions {
     readonly allowRemote?: readonly string[];
     readonly applyIgnoreFiles?: boolean;
@@ -111,22 +105,15 @@ export interface LintOptions {
 // @public
 export interface LintResult {
     readonly canonical?: string;
-    // (undocumented)
     readonly code: string;
-    // (undocumented)
     readonly documentationUrl?: string;
     readonly from?: RelatedLocation;
-    // (undocumented)
     readonly message: string;
     readonly onKey?: boolean;
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly range: Range;
     readonly related?: readonly RelatedLocation[];
-    // (undocumented)
     readonly severity: SeverityNumber;
-    // (undocumented)
     readonly source?: string;
     readonly suggest?: readonly Suggestion[];
 }
@@ -150,38 +137,28 @@ export const loadRuleset: (file: string, options?: LoadOptions, compat?: CompatM
 
 // @public
 export interface Location {
-    // (undocumented)
     readonly range: Range;
-    // (undocumented)
     readonly source: string | null;
 }
 
 // @public
 export interface Position {
-    // (undocumented)
     readonly character: number;
-    // (undocumented)
     readonly line: number;
 }
 
 // @public
 export interface Range {
-    // (undocumented)
     readonly end: Position;
-    // (undocumented)
     readonly start: Position;
 }
 
 // @public
 export interface RelatedLocation {
-    // (undocumented)
     readonly message?: string;
     readonly onKey?: boolean;
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly range: Range;
-    // (undocumented)
     readonly source?: string;
 }
 
@@ -211,12 +188,9 @@ export interface RuleExplanation {
 
 // @public
 export interface RuleInfo {
-    // (undocumented)
     readonly description: string | undefined;
-    // (undocumented)
     readonly documentationUrl: string | undefined;
     readonly enabled: boolean;
-    // (undocumented)
     readonly name: string;
     readonly severity: number;
 }
@@ -225,7 +199,6 @@ export interface RuleInfo {
 export interface RuleOption {
     readonly default: unknown;
     readonly expected: string;
-    // (undocumented)
     readonly name: string;
 }
 
@@ -257,14 +230,12 @@ export type TextEncoding = "ascii" | "utf8" | "utf-8" | "utf16le" | "utf-16le" |
 export interface UnusedSuppression {
     readonly file: string;
     readonly ignoreFile: string;
-    // (undocumented)
     readonly pointer: string;
     readonly rule: string;
-    // (undocumented)
     readonly source: string;
 }
 
-// @public (undocumented)
+// @public
 export const VERSION: string;
 
 // (No @packageDocumentation comment for this package)

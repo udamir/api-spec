@@ -16,8 +16,9 @@ export { mutationsOf, type Mutation, type MutationTarget } from "./mutate.ts"
 export { resultKey, unmatched, verify, type Side } from "./verify.ts"
 export type * from "./types.ts"
 
-/** A conversion and its verification (absent without documents). */
+/** A conversion and its verification. */
 export interface ConvertRun extends ConvertResult {
+  /** The verification of the configuration written; absent for an ESLint configuration (not verified). */
   readonly verification?: Verification
 }
 

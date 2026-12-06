@@ -29,6 +29,10 @@ export interface RuleMeta {
   readonly rulesetDocumentationUrl?: string | undefined
 }
 
+/**
+ * Options of `formatResults`. One options object (extension point, design §16.4.8): new optional fields are minor, their
+ * default keeps the previous behaviour.
+ */
 export interface FormatOptions {
   /** `junit` lists the results of this severity or more severe (Spectral's `--fail-severity`). Default 0 (error). */
   readonly failSeverity?: SeverityNumber | undefined

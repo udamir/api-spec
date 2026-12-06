@@ -5,7 +5,18 @@
 // `verify` compares the results of two configurations on documents and generated mutations.
 
 export { convertAndVerify as convert, verify } from "@aspec/lint-library/convert"
-export type { Result } from "@aspec/lint-library"
+export type { Result, RulesetInput } from "@aspec/lint-library"
+export type { LoadedRuleset } from "@aspec/lint-loader"
+export type {
+  JsonPath,
+  LintResult,
+  Position,
+  Range,
+  RelatedLocation,
+  Segment,
+  SeverityNumber,
+  Suggestion,
+} from "@aspec/lint-core"
 export type {
   ConvertDialect,
   ConvertOptions,

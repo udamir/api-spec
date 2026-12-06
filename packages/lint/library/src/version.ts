@@ -3,4 +3,5 @@
 
 import packageJson from "../../package.json" with { type: "json" }
 
+/** The version of `@aspec/lint`, as its `package.json` gives it. */
 export const VERSION: string = packageJson.version

@@ -11,6 +11,7 @@ export interface ParserResult {
   readonly diagnostics: readonly LintResult[]
 }
 
+/** A parser of the facade (spectral-parsers' `IParser` shape). */
 export interface Parser {
   parse(input: string): ParserResult
   getLocationForJsonPath(result: ParserResult, path: JsonPath, closest?: boolean): { readonly range: Range } | undefined
@@ -39,6 +40,7 @@ const locate = (result: ParserResult, path: JsonPath, closest: boolean): { reado
 /** Objects keep their key order already (`@aspec/lint-adapters` builds them in source order). */
 const trapAccess = <T extends object>(target: T): T => target
 
+/** spectral-parsers `Yaml`: YAML text with Spectral-identical data, diagnostics and ranges. */
 export const Yaml: Parser = {
   parse: parseYaml,
   // Spectral's Yaml parser ignores `closest`
@@ -46,6 +48,7 @@ export const Yaml: Parser = {
   trapAccess,
 }
 
+/** spectral-parsers `Json`: JSON text with Spectral-identical data, diagnostics and ranges. */
 export const Json: Parser = {
   parse: parseJson,
   getLocationForJsonPath: (result, path, closest = false) => locate(result, path, closest),

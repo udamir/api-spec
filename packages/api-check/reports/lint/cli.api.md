@@ -4,24 +4,18 @@
 
 ```ts
 
-// @public (undocumented)
+// @public
 export interface CliIO {
     readonly color: boolean;
-    // (undocumented)
     readonly cwd: string;
     readonly env: Readonly<Record<string, string | undefined>>;
     readonly errorColor: boolean;
     readFile?(path: string, encoding: BufferEncoding): Promise<string>;
-    // (undocumented)
     readStdin(encoding: BufferEncoding): Promise<string>;
-    // (undocumented)
     stderr(text: string): Promise<void>;
-    // (undocumented)
     readonly stdinIsTTY: boolean;
-    // (undocumented)
     stdout(text: string): Promise<void>;
     readonly width: number | undefined;
-    // (undocumented)
     writeFile(path: string, text: string): Promise<void>;
 }
 
@@ -31,31 +25,22 @@ export type JsonPath = readonly Segment[];
 // @public
 export interface LintResult {
     readonly canonical?: string;
-    // (undocumented)
     readonly code: string;
-    // (undocumented)
     readonly documentationUrl?: string;
     readonly from?: RelatedLocation;
-    // (undocumented)
     readonly message: string;
     readonly onKey?: boolean;
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly range: Range;
     readonly related?: readonly RelatedLocation[];
-    // (undocumented)
     readonly severity: SeverityNumber;
-    // (undocumented)
     readonly source?: string;
     readonly suggest?: readonly Suggestion[];
 }
 
 // @public
 export interface Position {
-    // (undocumented)
     readonly character: number;
-    // (undocumented)
     readonly line: number;
 }
 
@@ -64,22 +49,16 @@ export const processIO: (proc: NodeJS.Process) => CliIO;
 
 // @public
 export interface Range {
-    // (undocumented)
     readonly end: Position;
-    // (undocumented)
     readonly start: Position;
 }
 
 // @public
 export interface RelatedLocation {
-    // (undocumented)
     readonly message?: string;
     readonly onKey?: boolean;
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly range: Range;
-    // (undocumented)
     readonly source?: string;
 }
 
@@ -88,7 +67,6 @@ export const run: (argv: readonly string[], io: CliIO, hooks?: RunHooks) => Prom
 
 // @public
 export interface RunHooks {
-    // (undocumented)
     readonly results?: (results: readonly LintResult[]) => void;
 }
 

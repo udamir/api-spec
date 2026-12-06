@@ -45,6 +45,7 @@ const threaded = (register: Register, state: HookState): Installation => {
   return { state, port: port1 }
 }
 
+/** Options of `installSpectralHooks`. */
 export interface InstallOptions {
   /** `register` forces `module.register` even where `module.registerHooks` exists (tests). */
   readonly api?: "registerHooks" | "register"

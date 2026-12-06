@@ -19,6 +19,7 @@ import { items, members } from "../values.ts"
 /**
  * A loaded ruleset (`loadRuleset`, `Linter.ruleset`): an opaque handle to pass back as `LintOptions.ruleset`, so that
  * several linters share one load. Only `source`, `files` and `notes` are public; the compiled rules are internal.
+ * Sealed (made by the loader only): new members are minor (extension point, design §16.4.8).
  */
 export interface LoadedRuleset {
   /** The ruleset file (`null` for a definition compiled from memory). */

@@ -8,7 +8,9 @@ import { matchPattern, parsePattern } from "@aspec/lint-functions/assert"
 
 /** Where a converted rule checks: its result code, its path patterns and the fields its checks read. */
 export interface MutationTarget {
+  /** The rule's result code. */
   readonly code: string
+  /** The rule's path patterns (compact patterns of the declarative `paths`). */
   readonly patterns: readonly string[]
   /** The fields of its checks (`undefined`: the matched value itself; `@key` is not mutated). */
   readonly fields: readonly (string | undefined)[]

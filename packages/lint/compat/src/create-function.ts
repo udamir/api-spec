@@ -85,6 +85,7 @@ const optionsValidator = (name: string, schema: unknown): ((options: unknown) =>
   }
 }
 
+/** spectral-core's `createRulesetFunction` specification: the JSON Schemas of the function's input and options. */
 export interface RulesetFunctionSpec {
   /** JSON Schema of the input; `null`: any input. */
   readonly input: unknown
@@ -94,6 +95,10 @@ export interface RulesetFunctionSpec {
   readonly options: unknown
 }
 
+/**
+ * The function `createRulesetFunction` wraps, Spectral's `(input, options, context)`: it returns its problems (`{
+ * message, path? }` items) or nothing, or a promise of them.
+ */
 export type RulesetFunctionImplementation = (
   input: unknown,
   options: unknown,

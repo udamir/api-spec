@@ -39,7 +39,9 @@ export const unmatched = (a: readonly Result[], b: readonly Result[]): Result[] 
 
 /** What one side of the comparison lints with. */
 export interface Side {
+  /** The configuration: a file, a built-in name, or a ruleset `loadRuleset` loaded. */
   readonly ruleset: RulesetInput
+  /** Its ignore files (`LintOptions.ignoreFiles`). */
   readonly ignoreFiles?: readonly string[]
 }
 

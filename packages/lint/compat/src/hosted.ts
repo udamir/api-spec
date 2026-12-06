@@ -28,11 +28,16 @@ import { spectralFormats } from "./modules.ts"
 
 /**
  * A Spectral rule function as a ruleset declares it, `(input, options, context)`: any parameter types are accepted
- * (they are the function's own business), the result is checked when it returns.
+ * (they are the function's own business), the result is checked when it returns. Frozen: semver from 1.0 (a type of
+ * the converter helpers, design §16.4.8).
  */
 export type HostedFunction = (input: never, options: never, context: never) => unknown
 
-/** One `then` item of the Spectral rule: the function's lint targets and options. */
+/**
+ * One `then` item of the Spectral rule: the function's lint targets and options. Frozen: semver from 1.0 (a type of the
+ * converter helpers, design §16.4.8); one options object: new optional fields are minor, their default keeps the
+ * previous behaviour.
+ */
 export interface SpectralThen {
   /** Spectral's `field`: `@key`, a JSONPath (`$…`) or a lodash path below the matched value. */
   readonly field?: string
@@ -42,7 +47,11 @@ export interface SpectralThen {
   readonly key?: boolean
 }
 
-/** The Spectral rule a function runs for: what its context's `rule` holds, and the rule's message. */
+/**
+ * The Spectral rule a function runs for: what its context's `rule` holds, and the rule's message. Frozen: semver from
+ * 1.0 (a type of the converter helpers, design §16.4.8); one options object: new optional fields are minor, their
+ * default keeps the previous behaviour.
+ */
 export interface SpectralRuleInfo {
   /** The rule's name: `context.rule.name`. */
   readonly name: string
@@ -58,7 +67,10 @@ export interface SpectralRuleInfo {
   readonly formats?: readonly string[]
 }
 
-/** The names of Spectral's core functions (`@stoplight/spectral-functions`). */
+/**
+ * The names of Spectral's core functions (`@stoplight/spectral-functions`). Frozen: semver from 1.0 (a type of the
+ * converter helpers, design §16.4.8); a new name is minor (it widens what `spectralKernel` accepts).
+ */
 export type SpectralCoreFunction =
   | "alphabetical"
   | "casing"
@@ -229,11 +241,19 @@ const callOf = (fn: HostedFunction, name: string, then: SpectralThen, rule: Spec
   view: ruleView(rule),
 })
 
-/** A visitor that calls a ruleset's function at the match, as Spectral's runner calls it. */
+/**
+ * A visitor that calls a ruleset's function at the match, as Spectral's runner calls it. Frozen: semver from 1.0 (a
+ * converter helper, design §16.4.8: the TypeScript `aspec lint convert --emit ts` writes calls it into users'
+ * repositories).
+ */
 export const hosted = (fn: HostedFunction, then: SpectralThen, rule: SpectralRuleInfo): Visitor =>
   visitorOf(callOf(fn, fn.name, then, rule))
 
-/** A visitor that calls one of Spectral's core functions at the match (aspec lint's implementation of it). */
+/**
+ * A visitor that calls one of Spectral's core functions at the match (aspec lint's implementation of it); throws a
+ * `TypeError` for a name that is not one. Frozen: semver from 1.0 (a converter helper, design §16.4.8: the TypeScript
+ * `aspec lint convert --emit ts` writes calls it into users' repositories).
+ */
 export const spectralKernel = (name: SpectralCoreFunction, then: SpectralThen, rule: SpectralRuleInfo): Visitor => {
   const fn = coreFunctions[name]
   if (fn === undefined) throw new TypeError(`"${name}" is not one of Spectral's core functions`)

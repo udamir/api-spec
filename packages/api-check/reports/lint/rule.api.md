@@ -23,9 +23,7 @@ export type Family = "openapi" | "asyncapi" | "arazzo" | "graphapi" | "protoapi"
 
 // @public
 export interface FileLocation {
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly source: string | null;
 }
 
@@ -50,10 +48,8 @@ export type NodeFilter<S = unknown, O extends Options = Options> = {
 // @public
 export interface NodeView {
     readonly container: unknown;
-    // (undocumented)
     readonly family: Family;
     readonly followed: boolean;
-    // (undocumented)
     readonly key: Segment | undefined;
     readonly kind: string;
     readonly labels: readonly string[];
@@ -61,9 +57,7 @@ export interface NodeView {
     readonly path: JsonPath;
     prop(name: string): unknown;
     ref(): RefView | undefined;
-    // (undocumented)
     readonly scope: Scope;
-    // (undocumented)
     readonly value: unknown;
     readonly version: string;
     readonly writtenPath: JsonPath;
@@ -74,39 +68,30 @@ export type Options = Readonly<Record<string, unknown>>;
 
 // @public
 export interface ParentView {
-    // (undocumented)
     readonly key: Segment | undefined;
-    // (undocumented)
     readonly kind: string;
-    // (undocumented)
     readonly labels: readonly string[];
     parent(kind?: string): ParentView | undefined;
     readonly path: JsonPath;
     readonly reference: boolean;
-    // (undocumented)
     readonly value: unknown;
 }
 
 // @public
 export interface PathNode<S = unknown, O extends Options = Options> {
     readonly kinds?: readonly string[];
-    // (undocumented)
     readonly visit?: Visitor<S, O>;
-    // (undocumented)
     readonly when?: NodeFilter<S, O>;
 }
 
 // @public
 export interface PathTree<S = unknown, O extends Options = Options> extends PathNode<S, O> {
-    // (undocumented)
     readonly [key: `/${string}`]: PathTree<S, O> | undefined;
 }
 
 // @public
 export interface Position {
-    // (undocumented)
     readonly character: number;
-    // (undocumented)
     readonly line: number;
 }
 
@@ -115,9 +100,7 @@ export type Profile = "native" | "redocly" | "spectral";
 
 // @public
 export interface Range {
-    // (undocumented)
     readonly end: Position;
-    // (undocumented)
     readonly start: Position;
 }
 
@@ -132,16 +115,12 @@ export interface RefView {
 
 // @public
 export interface Report extends ReportPlace {
-    // (undocumented)
     readonly documentationUrl?: string;
     readonly from?: ReportPlace | "site";
-    // (undocumented)
     readonly message: string;
     readonly range?: Range;
-    // (undocumented)
     readonly related?: readonly ReportPlace[];
     readonly severity?: Severity;
-    // (undocumented)
     readonly suggest?: readonly Suggestion[];
 }
 
@@ -158,11 +137,8 @@ export interface ReportPlace {
 export interface RuleContext<S = unknown, O extends Options = Options> {
     examples(options: ExamplesOptions): ExampleValidator;
     message(id: string, args?: Readonly<Record<string, unknown>>): string;
-    // (undocumented)
     readonly options: O;
-    // (undocumented)
     readonly profile: Profile;
-    // (undocumented)
     report(report: Report): void;
     sourceDocument(url: string): unknown;
     state: S;
@@ -171,13 +147,10 @@ export interface RuleContext<S = unknown, O extends Options = Options> {
 // @public
 export interface RuleDefinition<S = unknown, O extends Options = Options> {
     create?(options: O): S;
-    // (undocumented)
     readonly description?: string;
-    // (undocumented)
     readonly documentationUrl?: string;
     readonly families?: readonly Family[];
     finalize?(ctx: RuleContext<S, O>): void;
-    // (undocumented)
     readonly follow?: Follow;
     readonly id: string;
     readonly kinds?: readonly string[] | Readonly<Record<string, Visitor<S, O>>>;
@@ -185,17 +158,14 @@ export interface RuleDefinition<S = unknown, O extends Options = Options> {
     readonly locations?: RuleLocations;
     readonly messages?: Messages;
     readonly once?: boolean;
-    // (undocumented)
     readonly options?: {
         readonly defaults: O;
     };
     readonly paths?: Readonly<Partial<Record<Family, PathTree<S, O>>>>;
     readonly ref?: Visitor<S, O>;
     readonly scope?: string;
-    // (undocumented)
     readonly severity: Severity;
     readonly versions?: readonly string[];
-    // (undocumented)
     readonly visit?: Visitor<S, O>;
     readonly when?: NodeFilter<S, O>;
 }

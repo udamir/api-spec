@@ -48,6 +48,10 @@ export interface ParsedInput {
 /** Every input the library reads: the public ones and a parsed document (not exported by the public entries). */
 export type AnyInput = LintInput | ParsedInput
 
+/**
+ * Options of `lint`, `createLinter`, `explain`. One options object (extension point, design §16.4.8): new optional
+ * fields are minor, their default keeps the previous behaviour.
+ */
 export interface LintOptions {
   /** The ruleset for every document. Absent: the discovered ruleset file, else the built-in ruleset per format. */
   readonly ruleset?: RulesetInput
@@ -82,7 +86,7 @@ export interface LintOptions {
   /**
    * Result cache directory (the command line's cache directory): results of JSON and YAML documents read from files are
    * kept in `<cache>/<version>/results` and reused while the document, every file its bundle read or probed, the
-   * ruleset, the options, fast-lint and Node are unchanged. Absent: no result cache.
+   * ruleset, the options, `@aspec/lint` and Node are unchanged. Absent: no result cache.
    */
   readonly cache?: string
   /**
@@ -132,11 +136,13 @@ export interface LintOptions {
 export interface UnusedSuppression {
   /** The ignore file. */
   readonly ignoreFile: string
-  /** The document as the ignore file names it, and resolved. */
+  /** The document as the ignore file names it (relative to the ignore file's directory, or a URL). */
   readonly file: string
+  /** The document resolved: an absolute path or a URL, as results name their `source`. */
   readonly source: string
-  /** The rule id and pointer as written. */
+  /** The rule id as written (the vendor's id). */
   readonly rule: string
+  /** The pointer as written (Redocly's `#/paths/~1pets/get/summary`). */
   readonly pointer: string
 }
 
@@ -161,11 +167,13 @@ export interface SuppressionReport {
 export interface LintedResults {
   /** The entry document (relative to `cwd`). */
   readonly document: string
+  /** The document's results, as `lint` gave them. */
   readonly results: readonly Result[]
 }
 
 /** A written ignore file. */
 export interface GeneratedIgnoreFile {
+  /** The path of the ignore file written. */
   readonly file: string
   /** The problems written (results without a file are not). */
   readonly problems: number
@@ -173,8 +181,11 @@ export interface GeneratedIgnoreFile {
 
 /** What the reporters and a ruleset overview need to know about one rule. */
 export interface RuleInfo {
+  /** The rule's name as the ruleset names it (the results' `code`). */
   readonly name: string
+  /** One line: what the rule checks; undefined when the ruleset gives none. */
   readonly description: string | undefined
+  /** The rule's documentation page; undefined when the ruleset names none. */
   readonly documentationUrl: string | undefined
   /** 0 error, 1 warn, 2 info, 3 hint; -1 off. */
   readonly severity: number
@@ -182,7 +193,10 @@ export interface RuleInfo {
   readonly enabled: boolean
 }
 
-/** A linter keeps the loaded ruleset between runs. */
+/**
+ * A linter keeps the loaded ruleset between runs. Sealed (made by `createLinter` only): new members are minor (extension
+ * point, design §16.4.8).
+ */
 export interface Linter {
   /** Lints every document of the input; results in document order, each document's in Spectral's order. */
   lint(input: LintInput): Promise<Result[]>
@@ -212,31 +226,45 @@ export interface Linter {
   generateIgnoreFile(linted: readonly LintedResults[]): Promise<GeneratedIgnoreFile>
 }
 
-/** A document a host has already parsed and bundled (design 02 §2.12): the data is read, never modified. */
+/**
+ * A document a host has already parsed and bundled (design 02 §2.12): the data is read, never modified. Made by hosts:
+ * new optional fields are minor, their default keeps the previous behaviour (extension point, design §16.4.8).
+ */
 export interface HostDocument {
+  /** The parsed (and bundled) document. */
   readonly data: unknown
+  /** The document's file or URL: the results' `source`, and the source a loaded ruleset's overrides match. */
   readonly source?: string | null
   /** Location of the node at `path`; without it every range is 0:0 and results carry their pointer only. */
   readonly locate?: (path: JsonPath, closest: boolean) => Location | undefined
   /** Parser diagnostics the host wants reported (duplicate keys, YAML errors). */
   readonly diagnostics?: readonly LintResult[]
+  /** Object keys at `path` in source order, when the host knows it (Spectral's `alphabetical` needs it). */
   readonly keyOrder?: (path: JsonPath) => readonly string[] | undefined
+  /** Inline suppressions the host found in comments, which the data does not carry. */
   readonly directives?: readonly SuppressionDirective[]
 }
 
 /** Entries of a host's view (entry id → the pointers it shows): operations, schemas, channels, … */
 export type EntryMap = Readonly<Record<string, readonly string[]>>
 
+/** Results per severity. */
 export interface SeverityCounts {
+  /** Results of severity 0. */
   readonly error: number
+  /** Results of severity 1. */
   readonly warn: number
+  /** Results of severity 2. */
   readonly info: number
+  /** Results of severity 3. */
   readonly hint: number
 }
 
 /** Counts of a set of results. */
 export interface Counts {
+  /** Every result. */
   readonly total: number
+  /** Results per severity. */
   readonly bySeverity: SeverityCounts
   /** Results per rule code. */
   readonly byRule: Readonly<Record<string, number>>
@@ -244,9 +272,11 @@ export interface Counts {
 
 /** What an overview and a sidebar show: document totals, counts per entry, and the results outside every entry. */
 export interface LintSummary {
+  /** Counts of every result of the document. */
   readonly document: Counts
   /** Every entry of the map, also those without results. */
   readonly entries: Readonly<Record<string, Counts>>
+  /** Counts of `outsideResults`. */
   readonly outside: Counts
   /** Results whose pointer is under no entry (`/tags`, path-level parameters, components no entry names). */
   readonly outsideResults: readonly Result[]
@@ -256,6 +286,7 @@ export interface LintSummary {
 export interface OperationEntry {
   /** Entry id: the operation's pointer. */
   readonly id: string
+  /** RFC 6901 pointer of the operation in the document. */
   readonly pointer: string
   /** `operationId`, the AsyncAPI 3 operation key, or the rpc name. */
   readonly name: string | undefined
@@ -265,11 +296,19 @@ export interface OperationEntry {
   readonly path: string | undefined
 }
 
+/**
+ * Options of `lintDocument`. One options object (extension point, design §16.4.8): new optional fields are minor, their
+ * default keeps the previous behaviour.
+ */
 export interface EmbedOptions {
-  /** The ruleset (default: the built-in ruleset of the document's format). Files are not read in embed mode. */
+  /**
+   * The ruleset: one `loadRuleset` loaded, or a built-in ruleset's name (default: the built-in ruleset of the
+   * document's format). Files are not read in embed mode.
+   */
   readonly ruleset?: LoadedRuleset | string
   /** The entries of the summary (default: the document's operations, by pointer). */
   readonly entries?: EntryMap
+  /** Spectral's `ignoreUnknownFormat`. */
   readonly ignoreUnknownFormat?: boolean
   /** Checked between stages; the run yields to the host's event loop there and rejects once aborted. */
   readonly signal?: AbortSignalLike
@@ -281,11 +320,13 @@ export interface EmbedReport {
   readonly results: readonly Result[]
   /** Results by pointer, for placing them on the host's structure. */
   readonly byPointer: ReadonlyMap<string, readonly Result[]>
+  /** Counts for the document, per entry and outside every entry. */
   readonly summary: LintSummary
   /** The operations of the document (the default entries). */
   readonly operations: readonly OperationEntry[]
 }
 
+/** Options of `lintOperation`: those of `lintDocument` and earlier results. */
 export interface OperationOptions extends EmbedOptions {
   /** Results of a full lint of the same document version (CI, a cached run): no lint is run when given. */
   readonly results?: readonly Result[]
@@ -293,10 +334,14 @@ export interface OperationOptions extends EmbedOptions {
 
 /** One operation's results: those under it and under the definitions it references. */
 export interface OperationReport {
+  /** The operation's (or entry's) pointer, as given. */
   readonly pointer: string
   /** The operation's pointer and the pointers of the definitions it references, transitively. */
   readonly pointers: readonly string[]
+  /** The results under `pointers`. */
   readonly results: readonly Result[]
+  /** `results` by pointer. */
   readonly byPointer: ReadonlyMap<string, readonly Result[]>
+  /** Counts of `results`. */
   readonly counts: Counts
 }

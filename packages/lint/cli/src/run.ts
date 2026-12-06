@@ -169,6 +169,7 @@ const lintAll = async (settings: LintSettings, io: CliIO): Promise<Outcome | und
 
 /** What a host running the command (aspec) learns besides the output: the results of a lint, before they are written. */
 export interface RunHooks {
+  /** Called once per lint with every document's results, before the formatter writes them. */
   readonly results?: (results: readonly LintResult[]) => void
 }
 

@@ -17,10 +17,16 @@ export type Severity = "error" | "warn" | "info" | "hint"
 // `Family` is declared once, with the kind trees (`@aspec/lint/rule` and `@aspec/lint/kinds` publish the same type).
 export type { Family } from "@aspec/lint-kinds"
 
-/** Options of a rule, as configured (or the rule's defaults). */
+/**
+ * Options of a rule, as configured (or the rule's defaults): the rule's own type `O` narrows it (`defineRule` infers it
+ * from `options.defaults`).
+ */
 export type Options = Readonly<Record<string, unknown>>
 
-/** The profile whose messages a run uses (native wording, or a vendor's). */
+/**
+ * The profile whose messages and locations a run uses: native wording, or a vendor's (`redocly`, `spectral`), as the
+ * configuration chose (the `compat` option, or the configuration file's dialect).
+ */
 export type Profile = "native" | "redocly" | "spectral"
 
 /**
@@ -54,9 +60,13 @@ export interface RefView {
  * only): new members are minor (extension point, design §16.4.8).
  */
 export interface ParentView {
+  /** The node's value (the document's own value: read it, never modify it). */
   readonly value: unknown
+  /** The node's key in its container (a member name or an array index); undefined at the root. */
   readonly key: Segment | undefined
+  /** The node's format kind (`oas:Operation`). */
   readonly kind: string
+  /** The node's canonical labels, as a visit at it sees them. */
   readonly labels: readonly string[]
   /** A `$ref` site whose target the walk visits below it. */
   readonly reference: boolean
@@ -70,10 +80,12 @@ export interface ParentView {
  * What a visitor sees at a node. One object per run, updated in place: valid only during the call, read-only; copy
  * what you keep (`path` and `writtenPath` are fresh arrays per read; `value` is the document's own value). No promise
  * on the identity of the view across calls. Sealed (implemented by the engine only): new members are minor (extension
- * point, design §16.4.8).
+ * point, design §16.4.8). Kind, label, family and version names are open string sets: new ones are minor.
  */
 export interface NodeView {
+  /** The value at the position (the document's own value: read it, never modify it). */
   readonly value: unknown
+  /** The value's key in its container (a member name or an array index); undefined at the root. */
   readonly key: Segment | undefined
   /** The object or array the value is a member of (undefined at the root). */
   readonly container: unknown
@@ -81,9 +93,11 @@ export interface NodeView {
   readonly kind: string
   /** Canonical labels of this visit, value- and scope-dependent ones included. */
   readonly labels: readonly string[]
+  /** The API type of the document (`openapi`, `asyncapi`, `arazzo`, `graphapi`, `protoapi`, or a provider's). */
   readonly family: Family
   /** The catalog version (`oas3_1`, `async2`, `arazzo1`, `graphapi`, `protoapi`). */
   readonly version: string
+  /** The request or response side the node belongs to; null outside both. */
   readonly scope: Scope
   /** The path of this visit (fresh array per read): the resolved path for `follow: "resolved"` targets. */
   readonly path: JsonPath
@@ -124,6 +138,7 @@ export interface ReportPlace {
  * default keeps the previous behaviour.
  */
 export interface Report extends ReportPlace {
+  /** The result's message (`ctx.message(id, args)` gives the rule's template in the run's profile). */
   readonly message: string
   /**
    * The range in the document's text the result names, instead of the range its path is written at: for adapters whose
@@ -132,19 +147,27 @@ export interface Report extends ReportPlace {
   readonly range?: Range
   /** The `$ref` site the node was reached through (Redocly's `from`): a place, or `"site"` for the visit's own site. */
   readonly from?: ReportPlace | "site"
+  /** Further places of the problem (Redocly's several locations); kept with the rule's `locations.related`. */
   readonly related?: readonly ReportPlace[]
+  /** Values the problem's value may have been meant as (Redocly's "Did you mean" lines). */
   readonly suggest?: readonly Suggestion[]
   /** The result's severity instead of the rule's. */
   readonly severity?: Severity
+  /** The result's documentation page instead of the rule's. */
   readonly documentationUrl?: string
 }
 
-/** Message templates per profile; `{name}` placeholders. */
+/**
+ * Message templates by message id, per profile (`native` required, a vendor's wording optional); `{name}` placeholders.
+ */
 export type Messages = Readonly<
   Record<string, { readonly native: string; readonly redocly?: string; readonly spectral?: string }>
 >
 
-/** Options of `RuleContext.examples`: the document's example validator for a semantics. */
+/**
+ * Options of `RuleContext.examples`: the document's example validator for a semantics. One options object (extension
+ * point, design §16.4.8): new optional fields are minor, their default keeps the previous behaviour.
+ */
 export interface ExamplesOptions {
   /** Whose results: aspec lint's native wording, Redocly's or Spectral's (`@aspec/jv/examples` semantics). */
   readonly semantics: Semantics
@@ -188,10 +211,13 @@ export interface BundleFacts {
  * engine only): new members are minor (extension point, design §16.4.8).
  */
 export interface RuleContext<S = unknown, O extends Options = Options> {
+  /** The rule's options as configured, merged with `options.defaults` by the configuration. */
   readonly options: O
   /** The collector state `create` made (undefined without `create`). */
   state: S
+  /** The run's profile: which wording `message` picks and which vendor conventions results follow. */
   readonly profile: Profile
+  /** Reports a problem at the visited node (at the document root in `finalize`). */
   report(report: Report): void
   /** A message of the rule's table in the run's profile (the native one when the profile has none), filled in. */
   message(id: string, args?: Readonly<Record<string, unknown>>): string
@@ -223,11 +249,16 @@ export type NodeFilter<S = unknown, O extends Options = Options> = {
   when(node: NodeView, ctx: RuleContext<S, O>): boolean
 }["when"]
 
-/** A position of a path tree: what runs there. */
+/**
+ * A position of a path tree: what runs there. Authored by rules: new optional fields are minor (extension point, design
+ * §16.4.8).
+ */
 export interface PathNode<S = unknown, O extends Options = Options> {
+  /** Runs at every node at this position (that passes `kinds` and `when`). */
   readonly visit?: Visitor<S, O>
   /** Only nodes whose kind or labels include one of these. */
   readonly kinds?: readonly string[]
+  /** Only nodes for which it returns true. */
   readonly when?: NodeFilter<S, O>
 }
 
@@ -238,6 +269,7 @@ export interface PathNode<S = unknown, O extends Options = Options> {
  * (`"/~1pets"` is the key `/pets`, `"/x-~2"` the key `x-*`; a key ending in an unescaped `*` is a prefix).
  */
 export interface PathTree<S = unknown, O extends Options = Options> extends PathNode<S, O> {
+  /** The positions below this one, by key pattern (`"/name"`, `"/x-*"`, `"/*"`, `"/**"`, `"/0"`). */
   readonly [key: `/${string}`]: PathTree<S, O> | undefined
 }
 
@@ -249,23 +281,29 @@ export interface PathTree<S = unknown, O extends Options = Options> extends Path
 export interface RuleDefinition<S = unknown, O extends Options = Options> {
   /** Canonical id: the result code. */
   readonly id: string
+  /** The results' severity unless the configuration or a report sets one. */
   readonly severity: Severity
+  /** One line: what the rule checks (`RuleInfo.description` of `Linter.rules()`). */
   readonly description?: string
+  /** The rule's documentation page: the results' `documentationUrl`. */
   readonly documentationUrl?: string
   /** API types the rule runs on (absent: every type that has one of its targets). */
   readonly families?: readonly Family[]
   /** Catalog versions the rule runs on (absent: every version). */
   readonly versions?: readonly string[]
+  /** The rule's options: `defaults` gives their type and the values used where the configuration sets none. */
   readonly options?: { readonly defaults: O }
   /** Kind targets: format kinds or labels with the rule's `visit`, or a visitor per kind. */
   readonly kinds?: readonly string[] | Readonly<Record<string, Visitor<S, O>>>
   /** Path targets per API type. */
   readonly paths?: Readonly<Partial<Record<Family, PathTree<S, O>>>>
+  /** `$ref` handling of the path targets (default `"written"`). */
   readonly follow?: Follow
   /** Kind targets: check each object once over every kind and scope it is visited with (default true). */
   readonly once?: boolean
   /** Node filter of the kind targets. */
   readonly when?: NodeFilter<S, O>
+  /** Kind targets: the visitor of the kinds listed in `kinds` (a `kinds` map has a visitor per kind instead). */
   readonly visit?: Visitor<S, O>
   /**
    * Kind targets: runs after the node's children were walked (post-order: Redocly's `leave` visitors), with the node

@@ -4,6 +4,7 @@
 
 /** One option of a rule's native implementation. */
 export interface RuleOption {
+  /** The option's name. */
   readonly name: string
   /** The native default (`aspec:recommended`, `aspec:all` and the canonical id without options use it). */
   readonly default: unknown

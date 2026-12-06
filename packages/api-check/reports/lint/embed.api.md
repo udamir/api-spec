@@ -6,13 +6,10 @@
 
 // @public
 export interface AbortSignalLike {
-    // (undocumented)
     readonly aborted: boolean;
-    // (undocumented)
     addEventListener(type: "abort", listener: () => void, options?: {
         readonly once?: boolean;
     }): void;
-    // (undocumented)
     readonly reason?: unknown;
 }
 
@@ -22,16 +19,13 @@ export const countResults: (results: readonly Result[]) => Counts;
 // @public
 export interface Counts {
     readonly byRule: Readonly<Record<string, number>>;
-    // (undocumented)
     readonly bySeverity: SeverityCounts;
-    // (undocumented)
     readonly total: number;
 }
 
-// @public (undocumented)
+// @public
 export interface EmbedOptions {
     readonly entries?: EntryMap;
-    // (undocumented)
     readonly ignoreUnknownFormat?: boolean;
     readonly ruleset?: LoadedRuleset | string;
     readonly signal?: AbortSignalLike;
@@ -42,7 +36,6 @@ export interface EmbedReport {
     readonly byPointer: ReadonlyMap<string, readonly Result[]>;
     readonly operations: readonly OperationEntry[];
     readonly results: readonly Result[];
-    // (undocumented)
     readonly summary: LintSummary;
 }
 
@@ -51,15 +44,11 @@ export type EntryMap = Readonly<Record<string, readonly string[]>>;
 
 // @public
 export interface HostDocument {
-    // (undocumented)
     readonly data: unknown;
     readonly diagnostics?: readonly LintResult[];
-    // (undocumented)
     readonly directives?: readonly SuppressionDirective[];
-    // (undocumented)
     readonly keyOrder?: (path: JsonPath) => readonly string[] | undefined;
     readonly locate?: (path: JsonPath, closest: boolean) => Location | undefined;
-    // (undocumented)
     readonly source?: string | null;
 }
 
@@ -75,32 +64,23 @@ export const lintOperation: (input: HostDocument, pointer: string, options?: Ope
 // @public
 export interface LintResult {
     readonly canonical?: string;
-    // (undocumented)
     readonly code: string;
-    // (undocumented)
     readonly documentationUrl?: string;
     readonly from?: RelatedLocation;
-    // (undocumented)
     readonly message: string;
     readonly onKey?: boolean;
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly range: Range;
     readonly related?: readonly RelatedLocation[];
-    // (undocumented)
     readonly severity: SeverityNumber;
-    // (undocumented)
     readonly source?: string;
     readonly suggest?: readonly Suggestion[];
 }
 
 // @public
 export interface LintSummary {
-    // (undocumented)
     readonly document: Counts;
     readonly entries: Readonly<Record<string, Counts>>;
-    // (undocumented)
     readonly outside: Counts;
     readonly outsideResults: readonly Result[];
 }
@@ -114,9 +94,7 @@ export interface LoadedRuleset {
 
 // @public
 export interface Location {
-    // (undocumented)
     readonly range: Range;
-    // (undocumented)
     readonly source: string | null;
 }
 
@@ -129,44 +107,35 @@ export interface OperationEntry {
     readonly method: string | undefined;
     readonly name: string | undefined;
     readonly path: string | undefined;
-    // (undocumented)
     readonly pointer: string;
 }
 
 // @public
 export const operationMap: (operations: readonly OperationEntry[]) => EntryMap;
 
-// @public (undocumented)
+// @public
 export interface OperationOptions extends EmbedOptions {
     readonly results?: readonly Result[];
 }
 
 // @public
 export interface OperationReport {
-    // (undocumented)
     readonly byPointer: ReadonlyMap<string, readonly Result[]>;
-    // (undocumented)
     readonly counts: Counts;
-    // (undocumented)
     readonly pointer: string;
     readonly pointers: readonly string[];
-    // (undocumented)
     readonly results: readonly Result[];
 }
 
 // @public
 export interface Position {
-    // (undocumented)
     readonly character: number;
-    // (undocumented)
     readonly line: number;
 }
 
 // @public
 export interface Range {
-    // (undocumented)
     readonly end: Position;
-    // (undocumented)
     readonly start: Position;
 }
 
@@ -175,14 +144,10 @@ export const referencedPointers: (data: unknown, pointer: string) => string[];
 
 // @public
 export interface RelatedLocation {
-    // (undocumented)
     readonly message?: string;
     readonly onKey?: boolean;
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly range: Range;
-    // (undocumented)
     readonly source?: string;
 }
 
@@ -197,15 +162,11 @@ export const resultsUnder: (results: readonly Result[], pointers: Iterable<strin
 // @public
 export type Segment = string | number;
 
-// @public (undocumented)
+// @public
 export interface SeverityCounts {
-    // (undocumented)
     readonly error: number;
-    // (undocumented)
     readonly hint: number;
-    // (undocumented)
     readonly info: number;
-    // (undocumented)
     readonly warn: number;
 }
 
@@ -220,11 +181,8 @@ export const summarize: (results: readonly Result[], entries: EntryMap) => LintS
 
 // @public
 export interface SuppressionDirective {
-    // (undocumented)
     readonly cascade: boolean;
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly rules: readonly string[];
 }
 

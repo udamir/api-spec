@@ -19,8 +19,11 @@ export type SeverityOrOff = SeverityNumber | -1
  * declarations need neither Node's nor the DOM's types.
  */
 export interface AbortSignalLike {
+  /** True once the signal is aborted: the run then rejects with `AspecLintError("aborted")`. */
   readonly aborted: boolean
+  /** The abort reason, when the signal carries one. */
   readonly reason?: unknown
+  /** Registers a listener called when the signal aborts (`lintFiles` closes its worker processes there). */
   addEventListener(type: "abort", listener: () => void, options?: { readonly once?: boolean }): void
 }
 
@@ -41,19 +44,25 @@ export type TextEncoding =
 
 /** A position in a text: 0-based line and character (UTF-16 code units). */
 export interface Position {
+  /** 0-based line. */
   readonly line: number
+  /** 0-based character in the line, in UTF-16 code units. */
   readonly character: number
 }
 
 /** A range in a text; `end` is exclusive. */
 export interface Range {
+  /** The first position of the range. */
   readonly start: Position
+  /** The position after the range (exclusive). */
   readonly end: Position
 }
 
 /** A range in a named source. A located node can live in another file than the entry document. */
 export interface Location {
+  /** The file or URL the range is in; `null` for a source-less document (linted from text without a name). */
   readonly source: string | null
+  /** The range in that source's text. */
   readonly range: Range
 }
 
@@ -62,15 +71,23 @@ export type Suggestion = string | number | boolean | null
 
 /**
  * One lint result. The members up to `range` are Spectral's `IRuleResult`, so Spectral's formatters and consumers
- * read these results unchanged; the optional members after it carry `@aspec/lint` metadata.
+ * read these results unchanged; the optional members after it carry `@aspec/lint` metadata. New optional members are
+ * minor (extension point, design §16.4.8).
  */
 export interface LintResult {
+  /** The rule's id as the configuration names it (`parser` for parser diagnostics). */
   readonly code: string
+  /** The message for people, placeholders filled in. */
   readonly message: string
+  /** The path of the problem's node in the document `source` names (Spectral's convention). */
   readonly path: JsonPath
+  /** 0 error, 1 warn, 2 info, 3 hint. */
   readonly severity: SeverityNumber
+  /** The file or URL the problem is written in; absent for a source-less document. */
   readonly source?: string
+  /** The range in `source`'s text the problem is located at (0:0 when the host knows no positions). */
   readonly range: Range
+  /** The rule's documentation page, when the rule or the ruleset names one. */
   readonly documentationUrl?: string
   /** `range` is the range of the key of the member at `path` (Redocly's `reportOnKey`; design 13 F2). */
   readonly onKey?: boolean
@@ -89,11 +106,15 @@ export interface LintResult {
 
 /** A location a result refers to besides its own: a path in a source with its range (design 13 F6). */
 export interface RelatedLocation {
+  /** The file or URL the location is in; absent for a source-less document. */
   readonly source?: string
+  /** The path of the location in its source. */
   readonly path: JsonPath
+  /** The range of the location in `source`'s text. */
   readonly range: Range
   /** `range` is the range of the key of the member at `path`. */
   readonly onKey?: boolean
+  /** What the location adds to the problem (Redocly's message of a further location). */
   readonly message?: string
 }
 
@@ -113,13 +134,16 @@ export interface DocumentIndex {
 }
 
 /**
- * An inline suppression written in a source (a `// buf:lint:ignore RULE` comment, an `x-fast-lint-ignore` member):
+ * An inline suppression written in a source (a `// buf:lint:ignore RULE` comment, vacuum's `x-lint-ignore` member):
  * results of `rules` (every rule when empty) at `path`, and below it when `cascade`, are suppressed. Rule names may
  * be aliases (buf rule IDs).
  */
 export interface SuppressionDirective {
+  /** Where the directive applies. */
   readonly path: JsonPath
+  /** The rule names or aliases it suppresses; empty: every rule. */
   readonly rules: readonly string[]
+  /** Results below `path` are suppressed too. */
   readonly cascade: boolean
 }
 

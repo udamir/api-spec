@@ -10,7 +10,7 @@ export const FORMAT_NAMES: readonly FormatName[];
 // @public
 export type FormatName = "json" | "stylish" | "junit" | "html" | "text" | "teamcity" | "pretty" | "github-actions" | "sarif" | "code-climate" | "gitlab" | "markdown";
 
-// @public (undocumented)
+// @public
 export interface FormatOptions {
     readonly color?: boolean | undefined;
     readonly cwd?: string | undefined;
@@ -34,52 +34,37 @@ export type JsonPath = readonly Segment[];
 // @public
 export interface LintResult {
     readonly canonical?: string;
-    // (undocumented)
     readonly code: string;
-    // (undocumented)
     readonly documentationUrl?: string;
     readonly from?: RelatedLocation;
-    // (undocumented)
     readonly message: string;
     readonly onKey?: boolean;
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly range: Range;
     readonly related?: readonly RelatedLocation[];
-    // (undocumented)
     readonly severity: SeverityNumber;
-    // (undocumented)
     readonly source?: string;
     readonly suggest?: readonly Suggestion[];
 }
 
 // @public
 export interface Position {
-    // (undocumented)
     readonly character: number;
-    // (undocumented)
     readonly line: number;
 }
 
 // @public
 export interface Range {
-    // (undocumented)
     readonly end: Position;
-    // (undocumented)
     readonly start: Position;
 }
 
 // @public
 export interface RelatedLocation {
-    // (undocumented)
     readonly message?: string;
     readonly onKey?: boolean;
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly range: Range;
-    // (undocumented)
     readonly source?: string;
 }
 

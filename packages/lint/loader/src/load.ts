@@ -18,7 +18,10 @@ import { isMigratable } from "./migrate/schema.ts"
 import type { NativeLoadOptions } from "./native/index.ts"
 import { isVacuumRuleset } from "./vacuum/detect.ts"
 
-/** Options of loading a configuration file (`loadRuleset`, `LintOptions.loader`). */
+/**
+ * Options of loading a configuration file (`loadRuleset`, `LintOptions.loader`). One options object (extension point,
+ * design §16.4.8): new optional fields are minor, their default keeps the previous behaviour.
+ */
 export interface LoadOptions {
   /**
    * @internal File, package and module access (default: Node's file system, `require.resolve`, `@aspec/lint-compat`).

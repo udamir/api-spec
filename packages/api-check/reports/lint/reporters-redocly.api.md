@@ -16,39 +16,28 @@ export type JsonPath = readonly Segment[];
 // @public
 export interface LintResult {
     readonly canonical?: string;
-    // (undocumented)
     readonly code: string;
-    // (undocumented)
     readonly documentationUrl?: string;
     readonly from?: RelatedLocation;
-    // (undocumented)
     readonly message: string;
     readonly onKey?: boolean;
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly range: Range;
     readonly related?: readonly RelatedLocation[];
-    // (undocumented)
     readonly severity: SeverityNumber;
-    // (undocumented)
     readonly source?: string;
     readonly suggest?: readonly Suggestion[];
 }
 
 // @public
 export interface Position {
-    // (undocumented)
     readonly character: number;
-    // (undocumented)
     readonly line: number;
 }
 
 // @public
 export interface Range {
-    // (undocumented)
     readonly end: Position;
-    // (undocumented)
     readonly start: Position;
 }
 
@@ -58,7 +47,7 @@ export const REDOCLY_FORMAT_NAMES: readonly RedoclyFormatName[];
 // @public
 export type RedoclyFormatName = "codeframe" | "stylish" | "json" | "checkstyle" | "codeclimate" | "summary" | "markdown" | "github-actions" | "junit";
 
-// @public (undocumented)
+// @public
 export interface RedoclyFormatOptions {
     readonly color?: boolean | undefined;
     readonly cwd?: string | undefined;
@@ -71,20 +60,16 @@ export interface RedoclyFormatOptions {
 
 // @public
 export interface RedoclyOutput {
-    // (undocumented)
     readonly hidden: string;
-    // (undocumented)
     readonly output: string;
 }
 
 // @public
 export interface RedoclyPositions {
-    // (undocumented)
     readonly end: {
         readonly line: number;
         readonly col: number;
     };
-    // (undocumented)
     readonly start: {
         readonly line: number;
         readonly col: number;
@@ -93,11 +78,8 @@ export interface RedoclyPositions {
 
 // @public
 export interface RedoclyTotals {
-    // (undocumented)
     readonly errors: number;
-    // (undocumented)
     readonly ignored: number;
-    // (undocumented)
     readonly warnings: number;
 }
 
@@ -106,14 +88,10 @@ export const redoclyTotals: (results: readonly LintResult[], ignored?: number) =
 
 // @public
 export interface RelatedLocation {
-    // (undocumented)
     readonly message?: string;
     readonly onKey?: boolean;
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly range: Range;
-    // (undocumented)
     readonly source?: string;
 }
 

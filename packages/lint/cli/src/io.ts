@@ -3,8 +3,11 @@
 
 import { readFile, writeFile } from "node:fs/promises"
 
+/** The process the command runs in (`processIO(process)`, or a host's or a test's own). Internal: no guarantee. */
 export interface CliIO {
+  /** The working directory: relative paths, configuration discovery. */
   readonly cwd: string
+  /** stdin is a terminal (then a lint without documents does not read it). */
   readonly stdinIsTTY: boolean
   /** ANSI colours on stdout (a terminal, `NO_COLOR` unset). */
   readonly color: boolean
@@ -14,11 +17,15 @@ export interface CliIO {
   readonly width: number | undefined
   /** Environment variables (`ASPEC_LINT_CACHE`, `ASPEC_LINT_CACHE_DIR`, and their legacy `FAST_LINT_*` names). */
   readonly env: Readonly<Record<string, string | undefined>>
+  /** Writes to standard output; resolves once written. */
   stdout(text: string): Promise<void>
+  /** Writes to standard error; resolves once written. */
   stderr(text: string): Promise<void>
+  /** Reads standard input to its end. */
   readStdin(encoding: BufferEncoding): Promise<string>
   /** The text of a linted file (Redocly's code frames); without it they show no source lines. */
   readFile?(path: string, encoding: BufferEncoding): Promise<string>
+  /** Writes a file (`convert`, `migrate`, `--output`). */
   writeFile(path: string, text: string): Promise<void>
 }
 

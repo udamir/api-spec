@@ -10,10 +10,9 @@ export const convert: (options?: ConvertOptions & Partial<VerifyOptions>) => Pro
 // @public
 export type ConvertDialect = "spectral" | "redocly" | "vacuum" | "eslint" | "native" | "buf";
 
-// @public (undocumented)
+// @public
 export interface ConvertOptions {
     readonly acceptApproximate?: boolean;
-    // (undocumented)
     readonly cwd?: string;
     readonly emit?: "yaml" | "ts";
     readonly file?: string;
@@ -30,31 +29,25 @@ export interface ConvertResult {
         readonly file: string;
         readonly text: string;
     };
-    // (undocumented)
     readonly notes: readonly string[];
-    // (undocumented)
     readonly rules: readonly RuleConversion[];
     readonly sources: readonly {
         readonly file: string;
         readonly dialect: ConvertDialect;
     }[];
     readonly targets: readonly MutationTarget[];
-    // (undocumented)
     readonly text: string;
 }
 
 // @public
 export interface ConvertRun extends ConvertResult {
-    // (undocumented)
     readonly verification?: Verification;
 }
 
 // @public
 export interface Difference {
     readonly mutation?: string;
-    // (undocumented)
     readonly result: Result;
-    // (undocumented)
     readonly side: "original" | "converted";
 }
 
@@ -62,16 +55,59 @@ export interface Difference {
 export type Fidelity = "exact" | "exact with options" | "approximate" | "not convertible";
 
 // @public
+export type JsonPath = readonly Segment[];
+
+// @public
+export interface LintResult {
+    readonly canonical?: string;
+    readonly code: string;
+    readonly documentationUrl?: string;
+    readonly from?: RelatedLocation;
+    readonly message: string;
+    readonly onKey?: boolean;
+    readonly path: JsonPath;
+    readonly range: Range;
+    readonly related?: readonly RelatedLocation[];
+    readonly severity: SeverityNumber;
+    readonly source?: string;
+    readonly suggest?: readonly Suggestion[];
+}
+
+// @public
+export interface LoadedRuleset {
+    readonly files: readonly string[];
+    readonly notes?: readonly string[];
+    readonly source: string | null;
+}
+
+// @public
 export interface MutationTarget {
-    // (undocumented)
     readonly code: string;
     readonly fields: readonly (string | undefined)[];
-    // (undocumented)
     readonly patterns: readonly string[];
 }
 
-// Warning: (ae-forgotten-export) The symbol "LintResult" needs to be exported by the entry point convert.d.mts
-//
+// @public
+export interface Position {
+    readonly character: number;
+    readonly line: number;
+}
+
+// @public
+export interface Range {
+    readonly end: Position;
+    readonly start: Position;
+}
+
+// @public
+export interface RelatedLocation {
+    readonly message?: string;
+    readonly onKey?: boolean;
+    readonly path: JsonPath;
+    readonly range: Range;
+    readonly source?: string;
+}
+
 // @public
 export interface Result extends LintResult {
     readonly pointer: string;
@@ -82,11 +118,9 @@ export type Route = "tree" | "catalog" | "fallback";
 
 // @public
 export interface RuleConversion {
-    // (undocumented)
     readonly fidelity: Fidelity;
     readonly output: string;
     readonly reason?: string;
-    // (undocumented)
     readonly route: Route;
     readonly rule: string;
     readonly source: string;
@@ -94,37 +128,38 @@ export interface RuleConversion {
 }
 
 // @public
+export type RulesetInput = string | LoadedRuleset;
+
+// @public
 export interface RuleVerification {
-    // (undocumented)
     readonly differences: readonly Difference[];
-    // (undocumented)
     readonly documents: number;
     readonly fired: number;
-    // (undocumented)
     readonly mutations: number;
     readonly results: number;
 }
 
 // @public
+export type Segment = string | number;
+
+// @public
+export type SeverityNumber = 0 | 1 | 2 | 3;
+
+// @public
 export interface Side {
-    // (undocumented)
     readonly ignoreFiles?: readonly string[];
-    // Warning: (ae-forgotten-export) The symbol "RulesetInput" needs to be exported by the entry point convert.d.mts
-    //
-    // (undocumented)
     readonly ruleset: RulesetInput;
 }
 
 // @public
+export type Suggestion = string | number | boolean | null;
+
+// @public
 export interface Verification {
-    // (undocumented)
     readonly converted: number;
     readonly corpus?: VerificationCorpus;
-    // (undocumented)
     readonly differences: readonly Difference[];
-    // (undocumented)
     readonly documents: number;
-    // (undocumented)
     readonly mutations: number;
     readonly original: number;
     readonly rules: ReadonlyMap<string, RuleVerification>;
@@ -139,9 +174,8 @@ export const verify: (original: Side, converted: Side, options: VerifyOptions & 
     readonly codes?: readonly string[];
 }) => Promise<Verification>;
 
-// @public (undocumented)
+// @public
 export interface VerifyOptions {
-    // (undocumented)
     readonly cwd?: string;
     readonly documents: readonly string[];
     readonly ignoreFiles?: readonly string[];

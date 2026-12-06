@@ -5,7 +5,8 @@ import type { JsonPath } from "./types.ts"
 
 /**
  * How a rule's results are located. Every member defaults to Spectral's convention (the `spectral` profile), so a rule
- * without `locations` reports as Spectral does; the `redocly` and `native` profiles set them.
+ * without `locations` reports as Spectral does; the `redocly` and `native` profiles set them. Authored by rules: new
+ * optional fields are minor, their default keeps the previous behaviour (extension point, design §16.4.8).
  */
 export interface RuleLocations {
   /**
@@ -21,7 +22,9 @@ export interface RuleLocations {
 
 /** A place in one of the files of a bundle, not a path of the bundle: the file's source (`null`: source-less). */
 export interface FileLocation {
+  /** The file (absolute path or URL) as results name their `source`; `null` for a source-less document. */
   readonly source: string | null
+  /** The path in that file. */
   readonly path: JsonPath
 }
 

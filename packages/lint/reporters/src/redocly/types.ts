@@ -16,11 +16,18 @@ export type RedoclyFormatName =
 
 /** Redocly's problem counts (`getTotals`): errors, warnings, and problems an ignore file suppressed. */
 export interface RedoclyTotals {
+  /** Problems of severity error. */
   readonly errors: number
+  /** Every other problem (Redocly has no info or hint severity). */
   readonly warnings: number
+  /** Problems an ignore file suppressed. */
   readonly ignored: number
 }
 
+/**
+ * Options of `formatRedocly`. One options object (extension point, design §16.4.8): new optional fields are minor,
+ * their default keeps the previous behaviour.
+ */
 export interface RedoclyFormatOptions {
   /** Base directory of the relative paths (Redocly: `process.cwd()`). Absent: absolute sources stay absolute. */
   readonly cwd?: string | undefined
@@ -43,12 +50,16 @@ export interface RedoclyFormatOptions {
 
 /** A start and an end, 1-based lines and columns (the end after the last character). */
 export interface RedoclyPositions {
+  /** The first line and column. */
   readonly start: { readonly line: number; readonly col: number }
+  /** The line and the column after the last character. */
   readonly end: { readonly line: number; readonly col: number }
 }
 
 /** What `formatRedocly` writes: the output (Redocly's stdout) and its "more problems hidden" line (stderr). */
 export interface RedoclyOutput {
+  /** The formatted problems (Redocly's stdout). */
   readonly output: string
+  /** The "more problems hidden" line (Redocly's stderr); `""` when `maxProblems` hid nothing. */
   readonly hidden: string
 }
