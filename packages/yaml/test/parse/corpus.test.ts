@@ -12,13 +12,13 @@ const FULL = process.env["FAST_LINT_FULL"] === "1"
 /** The listed differences: a test of the file and the difference, and the cause. */
 const KNOWN: readonly { readonly test: (file: string, difference: string) => boolean; readonly cause: string }[] = [
   {
-    test: (_, difference) => difference.startsWith("we throw: a collection cannot be a mapping key"),
-    cause: "a collection as a key: `parse` throws `complex-key`, yaml makes the key a YAML text",
+    test: (_, difference) => difference.startsWith("we throw: a collection as a mapping key needs `maps: true`"),
+    cause: "a collection as a key: `parse` throws `complex-key` without `maps`, yaml makes the key a YAML text",
   },
   {
     test: (file, difference) =>
       /\/(2XXW|J7PZ|565N|spec-example-2-2[56]-|construct-binary)/.test(file) && !difference.startsWith("we"),
-    cause: "!!set, !!omap, !!binary: yaml builds a Set, a Map, a Uint8Array; `parse` reads them as untagged",
+    cause: "!!set, !!omap, !!binary: yaml builds a Set, a Map, a Uint8Array; `parse` keeps their content as written",
   },
   {
     test: (file, difference) => /\/(SF5V|duplicate-yaml-directive)\//.test(file) && difference.includes("second %YAML"),
