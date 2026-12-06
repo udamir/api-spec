@@ -37,7 +37,11 @@
   "@aspec/lint/kinds": {
     "family": "overlay",
     "detects": true,
-    "duplicate": "registerKinds: the family \"overlay\" or prefix \"ovl\" is taken"
+    "duplicate": "registerKinds: the family \"overlay\" or prefix \"ovl\" is taken",
+    "lint": [
+      "overlay-action-names 1 /actions/1 ovl:Action of overlay overlay1 has no name",
+      "overlay-remove-targets 0 /actions/1/remove An action removes a node"
+    ]
   },
   "@aspec/jv": {
     "standalone": [

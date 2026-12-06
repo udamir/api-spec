@@ -1,6 +1,7 @@
 // Runs the consumer against the installed packages and prints one JSON object per checked entry; the suite compares it
 // with `expected.json`. Only public entries are imported.
 
+import { join } from "node:path"
 import { DocumentValidator, SchemaValidator } from "@aspec/jv"
 import { exampleSites, exampleValidator } from "@aspec/jv/examples"
 import { lint } from "@aspec/lint"
@@ -33,7 +34,13 @@ const rule = (): unknown => ({
   })),
 })
 
-const kinds = (): unknown => {
+const overlayDocument = {
+  overlay: "1.0.0",
+  info: { title: "Pets overlay", version: "1.0.0" },
+  actions: [{ target: "$.info", name: "retitle", update: { title: "Pets" } }, { target: "$.paths['/legacy']", remove: true }],
+}
+
+const kinds = async (): Promise<unknown> => {
   registerKinds(overlay)
   let duplicate = "accepted"
   try {
@@ -41,7 +48,13 @@ const kinds = (): unknown => {
   } catch (error) {
     duplicate = error instanceof Error ? error.message : String(error)
   }
-  return { family: overlay.family, detects: overlay.detect({ overlay: "1.0.0" }), duplicate }
+  // a registered provider's documents are walked with its tree: the rule module's kind and path rules run on them
+  const results = await lint(
+    { text: JSON.stringify(overlayDocument), source: "overlay.json" },
+    { ruleset: join(import.meta.dirname, "..", "overlay", "aspec-lint.yaml"), discover: false },
+  )
+  const findings = results.map((result) => `${result.code} ${result.severity} ${result.pointer} ${result.message}`)
+  return { family: overlay.family, detects: overlay.detect({ overlay: "1.0.0" }), duplicate, lint: findings }
 }
 
 const jv = (): unknown => {
@@ -63,5 +76,5 @@ const library = async (): Promise<unknown> => {
 }
 
 process.stdout.write(
-  `${JSON.stringify({ "@aspec/lint/rule": rule(), "@aspec/lint/kinds": kinds(), "@aspec/jv": jv(), "@aspec/lint": await library() }, null, 2)}\n`,
+  `${JSON.stringify({ "@aspec/lint/rule": rule(), "@aspec/lint/kinds": await kinds(), "@aspec/jv": jv(), "@aspec/lint": await library() }, null, 2)}\n`,
 )

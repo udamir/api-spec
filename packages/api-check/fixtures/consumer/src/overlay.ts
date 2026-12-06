@@ -1,19 +1,16 @@
-// A third-party format: OpenAPI Overlay documents as a kind-tree provider (design chapter 16 §16.3.6).
+// A third-party format: OpenAPI Overlay documents as a kind-tree provider (design chapter 16 §16.3.6). The provider
+// gives the version, revision and root of a tree; the engine derives the rest.
 
 import { defineKinds, type KindTree } from "@aspec/lint/kinds"
 
 const tree: KindTree = {
-  id: "overlay@1.0",
-  family: "overlay",
   version: "overlay1",
-  prefix: "ovl",
   revision: 1,
-  kinds: new Map([["ovl:Document", ["Api"]], ["ovl:Action", []]]),
   root: {
     kind: "ovl:Document",
     labels: ["Api"],
     props: { name: "infoTitle" },
-    "/actions": { kind: "", "/*": { kind: "ovl:Action", props: { name: "member" } } },
+    "/actions": { kind: "", "/*": { kind: "ovl:Action", labels: ["Operation"], props: { name: "member" } } },
   },
 }
 

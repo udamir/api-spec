@@ -1,0 +1,4 @@
+# The consumer's configuration for Overlay documents: two rules from a rule module (`@aspec/lint/rule`).
+rules:
+  overlay-action-names: { module: ../src/overlay-rules.ts }
+  overlay-remove-targets: { module: ../src/overlay-rules.ts }
