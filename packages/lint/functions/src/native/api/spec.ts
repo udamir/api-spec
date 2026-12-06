@@ -1,18 +1,14 @@
-// Specification rules of OpenAPI 3.x (C4b, Redocly's `spec-*` rules; natively Redocly's predicates):
-// `spec-components-invalid-map-name`, `spec-no-invalid-xml-combinations`, `spec-discriminator-defaultMapping`,
-// `spec-no-invalid-additionalOperations`, `spec-no-invalid-encoding-combinations`, `spec-no-invalid-tag-parents`,
-// `spec-example-values`. Redocly 2.87.0 `rules/oas3/spec-*.ts` (MIT, see NOTICE).
+// The checks of the specification rules of OpenAPI 3.x (C4b, `./tree/spec.ts`; Redocly's `spec-*` rules, natively
+// Redocly's predicates): `spec-components-invalid-map-name`, `spec-no-invalid-xml-combinations`,
+// `spec-discriminator-defaultMapping`, `spec-no-invalid-additionalOperations`, `spec-no-invalid-encoding-combinations`,
+// `spec-no-invalid-tag-parents`, `spec-example-values`. Redocly 2.87.0 `rules/oas3/spec-*.ts` (MIT, see NOTICE).
 
 import { getArray, getProp, getString, hasOwn, isObject, isObjectLike, type JsonPath } from "@aspec/lint-core"
 import { noMatch, notAllowed, notDefined, quote } from "../messages.ts"
-import { reportAt } from "./schemas.ts"
-import { implementation, isRedocly, keysOf, oasVersion, printed, refTarget, resolveRef, worded } from "./support.ts"
-import type { NativeRuleRequest, Reports, RuleBody } from "./types.ts"
-import { seenSet } from "./walk.ts"
+import { isRedocly, keysOf, oasVersion, printed, refTarget, resolveRef, worded } from "./support.ts"
+import type { NativeRuleRequest, Reports } from "./types.ts"
 
-type Seen = ReturnType<typeof seenSet>
-
-/** A node as the checks of this file read it (a model node, or a tree port's node view). */
+/** A node as the checks of this file read it (a port's node view). */
 export interface SpecNode {
   readonly kind: string
   readonly key: string | number | undefined
@@ -23,22 +19,14 @@ export interface SpecNode {
 /** A check of one node of the document (`root` gives it, on demand), reporting below the node. */
 export type SpecCheck = (node: SpecNode, context: Reports, root: () => unknown) => void
 
-/** A check of each object of its kinds once (Redocly's top-level visitors), shared with its tree port. */
+/** A check of each object of its kinds once (Redocly's top-level visitors): its tree port's kinds and visitor. */
 export interface OnceCheck {
   readonly on: readonly string[]
   /** The check of one object (the tree port's visitor). */
   readonly visit: SpecCheck
 }
 
-/** A body that checks each object of its kinds once (Redocly's top-level visitors). */
-const once = (on: readonly string[], check: SpecCheck): RuleBody<Seen> & OnceCheck => ({
-  on,
-  visit: check,
-  create: seenSet,
-  check: (node, context, seen) => {
-    if (seen.first(node.value)) check(node, context, () => context.root)
-  },
-})
+const once = (on: readonly string[], visit: SpecCheck): OnceCheck => ({ on, visit })
 
 const COMPONENT_MAPS = [
   "schemas",
@@ -83,15 +71,7 @@ export const invalidMapNames = (
   }
 }
 
-const mapNamesBody = (request: NativeRuleRequest): RuleBody => ({
-  on: ["oas:Components"],
-  check: (node, context) =>
-    invalidMapNames(request, node, context.root, (message, path) =>
-      reportAt(context, node, { message, path, onKey: true }),
-    ),
-})
-
-export const xmlBody = (request: NativeRuleRequest): RuleBody<Seen> & OnceCheck =>
+export const xmlCheck = (request: NativeRuleRequest): OnceCheck =>
   once(["oas:XML"], (node, context, root) => {
     if (oasVersion(root()) !== "oas3_2" || getProp(node.value, "nodeType") === undefined) return
     for (const field of ["attribute", "wrapped"])
@@ -123,7 +103,7 @@ const requiredIn = (root: unknown, schema: unknown, name: string, visited: Set<u
   return tests.some((test) => test() === true)
 }
 
-export const defaultMappingBody = (request: NativeRuleRequest): RuleBody<Seen> & OnceCheck =>
+export const defaultMappingCheck = (request: NativeRuleRequest): OnceCheck =>
   once(["oas:Schema"], (node, context, root) => {
     const discriminator = getProp(node.value, "discriminator")
     const name = getProp(discriminator, "propertyName")
@@ -164,7 +144,7 @@ const misplaced = (request: NativeRuleRequest, key: string): string =>
   )
 
 /** Operations of `additionalOperations`, and those written next to a path item's `$ref` (Redocly walks the siblings). */
-export const additionalOperationsBody = (request: NativeRuleRequest): RuleBody<Seen> & OnceCheck =>
+export const additionalOperationsCheck = (request: NativeRuleRequest): OnceCheck =>
   once(["oas:Operation", "oas:Reference"], (node, context) => {
     if (node.kind === "oas:Reference") {
       for (const key of keysOf(getProp(node.value, "additionalOperations")))
@@ -177,7 +157,7 @@ export const additionalOperationsBody = (request: NativeRuleRequest): RuleBody<S
       context.report({ message: misplaced(request, key), onKey: true })
   })
 
-export const encodingBody = (request: NativeRuleRequest): RuleBody<Seen> & OnceCheck =>
+export const encodingCheck = (request: NativeRuleRequest): OnceCheck =>
   once(["oas:MediaType", "oas:Encoding"], (node, context) => {
     const value = node.value
     if (!isObjectLike(value) || !hasOwn(value, "encoding")) return
@@ -194,7 +174,7 @@ export const encodingBody = (request: NativeRuleRequest): RuleBody<Seen> & OnceC
   })
 
 /** Redocly seeds the visited names with the characters of the tag's name (`new Set(tag.name)`); natively its name. */
-export const tagParentsBody = (request: NativeRuleRequest): RuleBody<Seen> & OnceCheck =>
+export const tagParentsCheck = (request: NativeRuleRequest): OnceCheck =>
   once(["oas:Tag"], (node, context, root) => {
     const parent = getProp(node.value, "parent")
     if (parent === undefined) return
@@ -241,7 +221,7 @@ const EXAMPLE_EXCLUSIVE = [
   ["externalValue", "serializedValue"],
 ] as const
 
-export const exampleValuesBody = (request: NativeRuleRequest): RuleBody<Seen> & OnceCheck =>
+export const exampleValuesCheck = (request: NativeRuleRequest): OnceCheck =>
   once(["oas:Example"], (node, context) => {
     for (const [field, other] of EXAMPLE_EXCLUSIVE)
       if (getProp(node.value, field) !== undefined && getProp(node.value, other) !== undefined)
@@ -255,37 +235,3 @@ export const exampleValuesBody = (request: NativeRuleRequest): RuleBody<Seen> & 
           onKey: true,
         })
   })
-
-export const SPEC_RULES = {
-  "spec-components-invalid-map-name": implementation(
-    "spec-components-invalid-map-name",
-    "spec-components-invalid-map-name",
-    mapNamesBody,
-  ),
-  "spec-no-invalid-xml-combinations": implementation(
-    "spec-no-invalid-xml-combinations",
-    "spec-no-invalid-xml-combinations",
-    xmlBody,
-  ),
-  "spec-discriminator-defaultMapping": implementation(
-    "spec-discriminator-defaultMapping",
-    "spec-discriminator-defaultMapping",
-    defaultMappingBody,
-  ),
-  "spec-no-invalid-additionalOperations": implementation(
-    "spec-no-invalid-additionalOperations",
-    "spec-no-invalid-additionalOperations",
-    additionalOperationsBody,
-  ),
-  "spec-no-invalid-encoding-combinations": implementation(
-    "spec-no-invalid-encoding-combinations",
-    "spec-no-invalid-encoding-combinations",
-    encodingBody,
-  ),
-  "spec-no-invalid-tag-parents": implementation(
-    "spec-no-invalid-tag-parents",
-    "spec-no-invalid-tag-parents",
-    tagParentsBody,
-  ),
-  "spec-example-values": implementation("spec-example-values", "spec-example-values", exampleValuesBody),
-}

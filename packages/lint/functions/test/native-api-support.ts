@@ -1,36 +1,15 @@
-// Test support for the native API rules of C4b (imported by the tests only): creates a rule from its implementation
-// and runs it over the model crawl as the engine does (each node once per rule, `check` with the rule's state,
-// `finalize` after the crawl), listing the reports as `[file#]pointer[@key] message[ from pointer][ !forced severity]` lines.
+// Test support for the native API rules (imported by the tests only): creates a rule from its implementation, runs the
+// tree-rule port it carries (`NativeRule.tree`) on the tree engine's walk of a document and lists the reports as
+// `[file#]pointer[@key] message[ from pointer][ !forced severity]` lines.
 
-import {
-  type JsonPath,
-  type ModelNode,
-  type NativePlace,
-  type NativeRule,
-  type NativeReport,
-  type NativeRuleContext,
-  type UnresolvedReference,
-  type WrittenReference,
-} from "@aspec/lint-core"
-import { buildModel, detectFormats } from "@aspec/lint-model"
+import type { JsonPath, UnresolvedReference, WrittenReference } from "@aspec/lint-core"
+import { Sink, adaptNative, runTree } from "@aspec/lint-engine/tree"
+import { builtinTree } from "@aspec/lint-kinds"
+import { detectFormats, treeKey } from "@aspec/lint-model"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../src/native/api/types.ts"
 import { assertNativeStyle } from "./message-style.ts"
-import { runPort } from "./native-api-tree.ts"
 
 const pointer = (path: JsonPath): string => path.map((segment) => `/${String(segment)}`).join("")
-
-const placePath = (place: NativePlace | NativeReport, current: ModelNode | undefined): JsonPath => [
-  ...(place.at?.path ?? current?.path ?? []),
-  ...(place.path ?? []),
-]
-
-const line = (report: NativeReport, current: ModelNode | undefined): string => {
-  const at = report.location === undefined ? placePath(report, current) : report.location.path
-  const file = report.location === undefined ? "" : `${String(report.location.source)}#`
-  const from = report.from === undefined ? "" : ` from ${pointer(placePath(report.from, current))}`
-  const severity = report.severity === undefined ? "" : ` !${String(report.severity)}`
-  return `${file}${pointer(at)}${report.onKey === true ? "@key" : ""} ${report.message}${from}${severity}`
-}
 
 export interface RunOptions extends Partial<NativeRuleRequest> {
   readonly unresolved?: readonly UnresolvedReference[]
@@ -41,69 +20,46 @@ export interface RunOptions extends Partial<NativeRuleRequest> {
   readonly entry?: unknown
 }
 
-/**
- * The reports of an implementation's rule on `data` (default request: the native profile, no options): its tree-rule
- * port on the tree engine (stage T7: the v1 duplicates are gone), else its v1 rule on the model crawl.
- */
+/** The reports of an implementation's rule on `data` (default request: the native profile, no options). */
 export const runNative = (
   implementation: NativeRuleImplementation,
   data: unknown,
   options: RunOptions = {},
 ): string[] => {
-  const request = requestOf(options)
-  const rule = implementation.create(request)
-  if (rule.tree === undefined) return runModel(rule, data, options)
-  return runPort(rule, data, { ...options, native: request.profile !== "redocly" })
-}
-
-const requestOf = (options: RunOptions): NativeRuleRequest => ({
-  profile: options.profile ?? "native",
-  options: options.options ?? {},
-  facets: options.facets ?? [null],
-  alias: options.alias ?? null,
-})
-
-/** The reports of the v1 rule on the model crawl. */
-const runModel = (rule: NativeRule, data: unknown, options: RunOptions): string[] => {
-  const request = requestOf(options)
-  const formats = detectFormats(data)
-  const model = buildModel(data, formats)
-  const reports: string[] = []
-  let current: ModelNode | undefined
+  const request: NativeRuleRequest = {
+    profile: options.profile ?? "native",
+    options: options.options ?? {},
+    facets: options.facets ?? [null],
+    alias: options.alias ?? null,
+  }
+  const sink = new Sink()
   const written = options.written
-  const context: NativeRuleContext = {
-    report: (report) => {
-      if (request.profile !== "redocly") assertNativeStyle(report.message)
-      reports.push(line(report, current))
-    },
-    options: rule.options,
-    document: {
-      formats,
+  runTree({
+    rules: [adaptNative(implementation.create(request))],
+    tree: builtinTree(treeKey(detectFormats(data))),
+    root: data,
+    sink,
+    sinkTree: "model-raw",
+    writtenRef: (path) => written?.[pointer(path)],
+    bundle: {
       source: options.source ?? null,
       data: options.entry ?? data,
-    } as unknown as NativeRuleContext["document"],
-    nodes: (kind) => model.nodes(kind),
-    root: data,
-    ...(options.unresolved === undefined ? {} : { unresolvedReferences: () => options.unresolved ?? [] }),
-    ...(written === undefined
-      ? {}
-      : { writtenRef: (at: ModelNode | JsonPath) => written[pointer("kind" in at ? at.path : at)] }),
-  }
-  const state = rule.create?.()
-  const seen = new Set<ModelNode>()
-  model.visit((node) => {
-    if (
-      seen.has(node) ||
-      (!(rule.on ?? []).includes(node.kind) && !node.canonical.some((kind) => (rule.on ?? []).includes(kind)))
-    )
-      return
-    seen.add(node)
-    current = node
-    rule.check?.(node, context, state)
+      // a test that names written references stands for a bundle of several files
+      bundled: written !== undefined,
+      writtenRef: (path) => written?.[pointer(path)],
+      unresolved: () => options.unresolved ?? [],
+    },
   })
-  current = undefined
-  rule.finalize?.(state, context)
-  return reports
+  // the native profile's messages follow the style guide
+  if (request.profile !== "redocly")
+    for (const result of sink.results) if (!result.error) assertNativeStyle(result.message)
+  return sink.results.map(({ path, message, extras }) => {
+    const location = extras?.location
+    const at = location === undefined ? pointer(path) : `${String(location.source)}#${pointer(location.path)}`
+    const from = extras?.from === undefined ? "" : ` from ${pointer(extras.from.path)}`
+    const severity = extras?.severity === undefined ? "" : ` !${String(extras.severity)}`
+    return `${at}${extras?.onKey === true ? "@key" : ""} ${message}${from}${severity}`
+  })
 }
 
 /** The reports under both profiles. */

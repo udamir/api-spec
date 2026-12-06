@@ -1,10 +1,9 @@
-// Tree ports of the component rules (`../components.ts`, `../name-unique.ts`; stage T2, class X): collectors whose
-// state the walk fills and whose reports `finalize` makes. `no-unused-components` natively collects the `$ref`s,
-// discriminator mappings and security requirements written anywhere with a `"/**"` path rule (the walk shared by every
-// `"/**"` rule instead of the v1 rule's two walks of its own); under the Redocly profile it collects those of the kinds
-// Redocly's walk visits. `component-name-unique` registers the entry's components at the
-// document and each definition reached through a `$ref` (or inlined by bundling); a node written in the bundle as it
-// is needs no lookup of a written `$ref` unless the bundle holds content of other files.
+// Components (C4b): collectors whose state the walk fills and whose reports `finalize` makes (the checks are
+// `../components.ts`' and `../name-unique.ts`'). `no-unused-components` natively collects the `$ref`s, discriminator
+// mappings and security requirements written anywhere with a `"/**"` path rule (the walk shared by every `"/**"` rule);
+// under the Redocly profile it collects those of the kinds Redocly's walk visits. `component-name-unique` registers the
+// entry's components at the document and each definition reached through a `$ref` (or inlined by bundling); a node
+// written in the bundle as it is needs no lookup of a written `$ref` unless the bundle holds content of other files.
 
 import {
   defineRule,
@@ -30,9 +29,9 @@ import {
 } from "../components.ts"
 import { COMPONENT_KINDS, define, notUnique, register, uniqueState, type Facts, type State } from "../name-unique.ts"
 import { isRedocly, keysOf } from "../support.ts"
-import type { NativeRuleRequest } from "../types.ts"
+import type { NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 import { referencedFrom } from "./nav.ts"
-import type { Port } from "./port.ts"
+import { implementation } from "./port.ts"
 
 // ---------------------------------------------------------------- no-unused-components
 
@@ -179,7 +178,13 @@ const uniquePort = (request: NativeRuleRequest): RuleDefinition =>
     finalize: (ctx) => notUnique(request, ctx.state.names, (problem) => ctx.report(problem)),
   })
 
-export const COMPONENT_PORTS: Readonly<Record<string, Port>> = {
-  "no-unused-components": unusedPort,
-  "component-name-unique": uniquePort,
+export const COMPONENT_RULES: Readonly<Record<string, NativeRuleImplementation>> = {
+  "no-unused-components": implementation("no-unused-components", "no-unused-components", unusedPort, {
+    // Redocly's rule checks OpenAPI 3 documents; natively AsyncAPI's components too
+    families: (request) => (isRedocly(request) ? ["openapi"] : ["openapi", "asyncapi"]),
+  }),
+  // each component type: "off" or a severity name (Redocly's `forceSeverity`), absent: on at the rule's severity
+  "component-name-unique": implementation("component-name-unique", "component-name-unique", uniquePort, {
+    defaults: { schemas: null, parameters: null, responses: null, requestBodies: null, strategy: "default" },
+  }),
 }

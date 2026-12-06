@@ -1,12 +1,14 @@
-// Tree ports of the parameter rules (`../parameters.ts`; stage T1): `boolean-parameter-prefixes` (2.0: a boolean
-// parameter; 3.x: the first schema level of a parameter), `array-parameter-serialization`,
-// `spec-no-invalid-parameter-combinations` and `spec-querystring-parameters` (each object once).
+// Parameters (C4b, Redocly's rules; natively Redocly's behaviour without its `x-webhooks` facet):
+// `boolean-parameter-prefixes` (2.0: a boolean parameter; 3.x: the first schema level of a parameter),
+// `array-parameter-serialization`, `spec-no-invalid-parameter-combinations` and `spec-querystring-parameters` (each
+// object once). The checks are `../parameters.ts`'.
 
 import { defineRule, getProp } from "@aspec/lint-core"
 import { arrayProblem, combinations, querystring, unprefixed } from "../parameters.ts"
 import { oasVersion } from "../support.ts"
+import type { NativeRuleImplementation } from "../types.ts"
 import { nearest, rootOf } from "./nav.ts"
-import type { Port } from "./port.ts"
+import { implementation, type Port } from "./port.ts"
 
 const booleanPrefixes: Port = (request) => {
   const problem = unprefixed(request)
@@ -61,9 +63,28 @@ const querystringParameters: Port = (request) => {
   })
 }
 
-export const PARAMETER_PORTS: Readonly<Record<string, Port>> = {
-  "boolean-parameter-prefixes": booleanPrefixes,
-  "array-parameter-serialization": arraySerialization,
-  "spec-no-invalid-parameter-combinations": invalidCombinations,
-  "spec-querystring-parameters": querystringParameters,
+export const PARAMETER_RULES: Readonly<Record<string, NativeRuleImplementation>> = {
+  "boolean-parameter-prefixes": implementation(
+    "boolean-parameter-prefixes",
+    "boolean-parameter-prefixes",
+    booleanPrefixes,
+    { defaults: { prefixes: ["is", "has"] } },
+  ),
+  "array-parameter-serialization": implementation(
+    "array-parameter-serialization",
+    "array-parameter-serialization",
+    arraySerialization,
+    // absent: every location
+    { defaults: { in: null } },
+  ),
+  "spec-no-invalid-parameter-combinations": implementation(
+    "spec-no-invalid-parameter-combinations",
+    "spec-no-invalid-parameter-combinations",
+    invalidCombinations,
+  ),
+  "spec-querystring-parameters": implementation(
+    "spec-querystring-parameters",
+    "spec-querystring-parameters",
+    querystringParameters,
+  ),
 }

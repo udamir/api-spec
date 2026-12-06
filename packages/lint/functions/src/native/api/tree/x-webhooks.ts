@@ -1,12 +1,15 @@
-// Redocly's OpenAPI 3.0 `x-webhooks` (a vendor facet, D-60, D-64) for the tree ports: the kind trees do not type the
-// extension (D-57), so a port with the facet runs its kind visitors a second time in `finalize`, on the model of the
-// webhooks alone (`../x-webhooks.ts`, a 3.1 document with the same components), reporting at the `x-webhooks` paths,
-// as the v1 rules do. A port of a rule that checks each object once (`once`, the v1 rules' `seenSet`) skips the objects
-// the walk or the replay already checked: the facet's state is the set of checked objects.
+// Redocly's OpenAPI 3.0 `x-webhooks` (a vendor facet, D-60, D-64): Redocly types `x-webhooks` of a 3.0 document as a
+// webhooks map, the kind trees do not (D-57). A port with the facet runs its kind visitors a second time in `finalize`,
+// on a model of the webhooks alone (a 3.1 document with the same components), reporting at the `x-webhooks` paths;
+// Redocly walks `x-webhooks` after `paths` and `components`, so the order of first occurrences is Redocly's. A port of
+// a rule that checks each object once (`once`) skips the objects the walk or the replay already checked: the facet's
+// state is the set of checked objects.
 
 import {
   getPath,
+  getProp,
   getString,
+  isObject,
   isObjectLike,
   type Family,
   type JsonPath,
@@ -20,8 +23,44 @@ import {
   type Scope,
   type Visitor,
 } from "@aspec/lint-core"
-import { documentPath, inWebhooks, xWebhooksModel } from "../x-webhooks.ts"
+import { buildModel, detectFormats, type Model } from "@aspec/lint-model"
 import { referencedFrom } from "./nav.ts"
+
+const shims = new WeakMap<object, Model | null>()
+
+const buildShim = (root: object): Model | null => {
+  const hooks = getProp(root, "x-webhooks")
+  if (!isObject(hooks) || getString(root, "openapi")?.startsWith("3.0") !== true) return null
+  const data = {
+    openapi: "3.1.0",
+    info: { title: "", version: "" },
+    webhooks: hooks,
+    components: getProp(root, "components") ?? {},
+  }
+  return buildModel(data, detectFormats(data))
+}
+
+/** The model of a 3.0 document's `x-webhooks`; undefined when it has none (built once per bundle). */
+export const xWebhooksModel = (root: unknown): Model | undefined => {
+  if (!isObject(root)) return undefined
+  let shim = shims.get(root)
+  if (shim === undefined) {
+    shim = buildShim(root)
+    shims.set(root, shim)
+  }
+  return shim ?? undefined
+}
+
+/** A path of the shim at its place in the document: `webhooks/...` is written as `x-webhooks/...`. */
+export const documentPath = (path: JsonPath): JsonPath =>
+  path[0] === "webhooks" ? ["x-webhooks", ...path.slice(1)] : path
+
+/** The node is reached from the webhooks (components reached only from `components` are not). */
+export const inWebhooks = (node: ModelNode): boolean => {
+  for (let current: ModelNode | undefined = node; current !== undefined; current = current.parent())
+    if (current.path[0] === "webhooks") return true
+  return false
+}
 
 /** The facet's state: the document and the objects checked once. */
 interface Facet {

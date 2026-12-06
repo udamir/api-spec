@@ -1,8 +1,8 @@
-// `component-name-unique` (C4b, Redocly's rule; natively the same): a schema, parameter, response or request body
-// name (the last segment of where it is defined, a file name without its extension for a whole file) is defined at one
-// place only. Places are files and pointers as written: the `$ref` as written (F4) gives the files of a multi-file API.
-// Options `schemas`, `parameters`, `responses`, `requestBodies` (`off` leaves the type out, a severity name gives the
-// type's results that severity: Redocly's `forceSeverity`), `strategy: title`.
+// The collector of `component-name-unique` (C4b, `./tree/components.ts`; Redocly's rule, natively the same): a schema,
+// parameter, response or request body name (the last segment of where it is defined, a file name without its extension
+// for a whole file) is defined at one place only. Places are files and pointers as written: the `$ref` as written (F4)
+// gives the files of a multi-file API. Options `schemas`, `parameters`, `responses`, `requestBodies` (`off` leaves the
+// type out, a severity name gives the type's results that severity: Redocly's `forceSeverity`), `strategy: title`.
 // Redocly 2.87.0 `rules/oas3/component-name-unique.ts` (MIT, see NOTICE).
 
 import {
@@ -10,24 +10,12 @@ import {
   getString,
   SEVERITY,
   type JsonPath,
-  type ModelNode,
-  type NativeRuleContext,
   type SeverityLabel,
   type WrittenReference,
 } from "@aspec/lint-core"
 import { quote } from "../messages.ts"
-import {
-  implementation,
-  isRedocly,
-  keysOf,
-  option,
-  rawNode,
-  placePath,
-  refPlace as target,
-  resolveRef,
-  type Place,
-} from "./support.ts"
-import type { NativeRuleRequest, RuleBody } from "./types.ts"
+import { isRedocly, keysOf, option, placePath, refPlace as target, resolveRef, type Place } from "./support.ts"
+import type { NativeRuleRequest } from "./types.ts"
 
 const TYPES: Readonly<Record<string, string>> = {
   "oas:Schema": "schemas",
@@ -107,14 +95,6 @@ export interface Facts {
   writtenRef(path: JsonPath): WrittenReference | undefined
 }
 
-/** The facts of a v1 run. */
-const factsOf = (context: NativeRuleContext): Facts => ({
-  root: context.root,
-  source: context.document.source,
-  data: context.document.data,
-  writtenRef: (path) => context.writtenRef?.(path),
-})
-
 /** The place a node of the bundle is defined at: through the `$ref` written at its site, or the bundle path. */
 const placeOf = (facts: Facts, path: JsonPath, bundleValue: unknown): Place => {
   const written = facts.writtenRef(path)
@@ -177,15 +157,6 @@ export const define = (request: NativeRuleRequest, facts: Facts, state: State, d
   else add(state, kind, place)
 }
 
-/** A node of a component kind, as the v1 rule visits it. */
-const reference = (request: NativeRuleRequest, node: ModelNode, context: NativeRuleContext, state: State): void => {
-  const site = rawNode(node)
-  const written = context.writtenRef?.(site)
-  if (site === node && written === undefined) return
-  const definition = { kind: node.kind, value: node.value, sitePath: site.path, siteValue: site.value, written }
-  define(request, factsOf(context), state, definition)
-}
-
 const isSeverityName = (value: unknown): value is SeverityLabel =>
   typeof value === "string" && Object.hasOwn(SEVERITY, value)
 
@@ -232,27 +203,3 @@ export const COMPONENT_KINDS = Object.keys(TYPES)
 
 /** A fresh state. */
 export const uniqueState = (): State => ({ components: new Map(), untitled: new Map() })
-
-const body = (request: NativeRuleRequest): RuleBody<State> => ({
-  on: ["oas:Document", ...COMPONENT_KINDS],
-  create: uniqueState,
-  check: (node, context, state) => {
-    if (node.kind === "oas:Document") register(request, factsOf(context), state)
-    else if (enabled(request, String(TYPES[node.kind]))) reference(request, node, context, state)
-  },
-  finalize: (state, context) =>
-    notUnique(request, state, ({ severity, ...problem }) =>
-      context.report({ ...problem, ...(severity === undefined ? {} : { severity: SEVERITY[severity] }) }),
-    ),
-})
-
-export const NAME_UNIQUE_RULES = {
-  // each component type: "off" or a severity name (Redocly's `forceSeverity`), absent: on at the rule's severity
-  "component-name-unique": implementation("component-name-unique", "component-name-unique", body, {
-    schemas: null,
-    parameters: null,
-    responses: null,
-    requestBodies: null,
-    strategy: "default",
-  }),
-}

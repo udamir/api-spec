@@ -1,15 +1,14 @@
-// Responses and media types (C4b): `operation-4xx-problem-details-rfc7807`, `response-contains-header`,
-// `response-contains-property`, `request-mime-type`, `response-mime-type`. Redocly-only rules: the native profile is
-// Redocly's behaviour without its `x-webhooks` facet, with native locations. Redocly 2.87.0
+// The checks of the response rules (C4b, `./tree/responses.ts`): `operation-4xx-problem-details-rfc7807`,
+// `response-contains-header`, `response-contains-property`. Redocly-only rules: the native profile is Redocly's
+// behaviour without its `x-webhooks` facet, with native locations. Redocly 2.87.0
 // `rules/oas3/operation-4xx-problem-details-rfc7807.ts`, `rules/common/response-contains-header.ts`,
 // `rules/oas{2,3}/response-contains-property.ts` (MIT, see NOTICE).
 
 import { getProp, isObject, isPlainObject, type JsonPath } from "@aspec/lint-core"
 import { empty, missing, quote } from "../messages.ts"
-import { reportAt, resolveSchema, schemaHasProperty } from "./schemas.ts"
-import { implementation, isRedocly, keysOf, option, resolveRef, siteKey, worded } from "./support.ts"
-import type { NativeRuleRequest, RuleBody } from "./types.ts"
-import { seenSet } from "./walk.ts"
+import { resolveSchema, schemaHasProperty } from "./schemas.ts"
+import { isRedocly, keysOf, option, resolveRef, worded } from "./support.ts"
+import type { NativeRuleRequest } from "./types.ts"
 
 /** Redocly's `getMatchingStatusCodeRange`: `404` → `4XX`. */
 const codeRange = (code: string): string => code.replace(/^(\d)\d\d$/, (_, digit: string) => `${digit}XX`)
@@ -67,14 +66,6 @@ export const missingHeaders = (
   }
 }
 
-const containsHeaderBody = (request: NativeRuleRequest): RuleBody => ({
-  on: ["oas:Operation"],
-  check: (node, context) =>
-    missingHeaders(request, node, context.root, (message, path) =>
-      reportAt(context, node, { message, path, onKey: true }),
-    ),
-})
-
 /** The first schema level of a response: each media type's `schema` (3.x), the response's `schema` (2.0). */
 export const responseSchemas = (
   root: unknown,
@@ -121,14 +112,6 @@ export const missingProperties = (
     }
   }
 }
-
-const containsPropertyBody = (request: NativeRuleRequest): RuleBody => ({
-  on: ["oas:Operation"],
-  check: (node, context) =>
-    missingProperties(request, node, context.root, (message, path) =>
-      reportAt(context, node, { message, path, onKey: true }),
-    ),
-})
 
 export const PROBLEM_JSON = "application/problem+json"
 
@@ -200,36 +183,4 @@ export const problemResponse = (
   const target = getProp(written, "$ref") === undefined ? undefined : resolveRef(root, written)
   const media = target ?? { value: written, path: [...response.path, "content", PROBLEM_JSON] }
   problemDetails(root, media, isRedocly(request), reports.at)
-}
-
-const rfc7807Body = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => ({
-  on: ["oas:Response"],
-  create: seenSet,
-  check: (node, context, seen) => {
-    if (!seen.first(node.value)) return
-    problemResponse(request, { key: siteKey(node), value: node.value, path: node.path }, context.root, {
-      own: (message) => context.report({ message, onKey: true }),
-      at: (message, path) => reportAt(context, node, { message, path, onKey: true }),
-    })
-  },
-})
-
-export const RESPONSE_RULES = {
-  "operation-4xx-problem-details-rfc7807": implementation(
-    "operation-4xx-problem-details-rfc7807",
-    "operation-4xx-problem-details-rfc7807",
-    rfc7807Body,
-  ),
-  "response-contains-header": implementation(
-    "response-contains-header",
-    "response-contains-header",
-    containsHeaderBody,
-    { names: {} },
-  ),
-  "response-contains-property": implementation(
-    "response-contains-property",
-    "response-contains-property",
-    containsPropertyBody,
-    { names: {} },
-  ),
 }

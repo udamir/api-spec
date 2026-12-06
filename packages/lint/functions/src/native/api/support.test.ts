@@ -1,8 +1,6 @@
-import type { NativeRuleContext } from "@aspec/lint-core"
-import { buildModel, detectFormats } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { openapi } from "../../../test/native-api-support.ts"
-import { inlinedPlace, oasVersion, placePath, refPlace, resolveRef } from "./support.ts"
+import { oasVersion, placePath, refPlace, resolveRef } from "./support.ts"
 
 describe("support", () => {
   it("knows the OpenAPI version section", () => {
@@ -28,17 +26,5 @@ describe("support", () => {
     expect(refPlace("/api/a.yaml", "#/x")).toEqual({ source: "/api/a.yaml", pointer: "#/x" })
     expect(refPlace("/api/a.yaml", "/abs/./b.yaml#")).toEqual({ source: "/abs/b.yaml", pointer: "#/" })
     expect(placePath({ source: "", pointer: "#/c~1d/%7Be%7D/%E0%A4%A" })).toEqual(["c/d", "{e}", "%E0%A4%A"])
-  })
-
-  it("places a node bundling inlined from another file at that file", () => {
-    const data = openapi("3.1.0", {
-      paths: { "/a": {}, "/b": { $ref: "#/components/pathItems/B" } },
-      components: { pathItems: { B: {} } },
-    })
-    const nodes = buildModel(data, detectFormats(data)).nodes("oas:PathItem")
-    const written = { source: null, path: ["paths", "/a"], ref: "./a.yaml" }
-    const context = { writtenRef: () => written } as unknown as NativeRuleContext
-    expect(nodes.map((node) => inlinedPlace(node, context))).toEqual([{ source: "a.yaml", path: [] }, undefined])
-    expect(nodes.map((node) => inlinedPlace(node, {} as NativeRuleContext))).toEqual([undefined, undefined])
   })
 })

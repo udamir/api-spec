@@ -1,26 +1,14 @@
-// `path-params` (C4b). Natively Spectral's `oasPathParam` on `paths` (facets `undefined`, `unused`, `not-required`,
-// `duplicate`; equivalent paths are `no-identical-paths`). Redocly's `path-parameters-defined` (and its deprecated
-// `path-params-defined`): every path item's template against the path parameters of the path item and of each of its
-// operations, a parameter reached through `$ref` reported at its definition with `from` its referencing site.
-// Redocly 2.87.0 `rules/common/path-params-defined.ts` (MIT, see NOTICE); spectral-rulesets 1.23.1 `oasPathParam`
-// (Apache-2.0, see NOTICE).
+// The checks of `path-params` (C4b, `./tree/path-params.ts`). Natively Spectral's `oasPathParam` on `paths` (facets
+// `undefined`, `unused`, `not-required`, `duplicate`; equivalent paths are `no-identical-paths`). Redocly's
+// `path-parameters-defined` (and its deprecated `path-params-defined`): every path item's template against the path
+// parameters of the path item and of each of its operations, a parameter reached through `$ref` reported at its
+// definition with `from` its referencing site. Redocly 2.87.0 `rules/common/path-params-defined.ts` (MIT, see NOTICE);
+// spectral-rulesets 1.23.1 `oasPathParam` (Apache-2.0, see NOTICE).
 
-import { getArray, getProp, isObjectLike, type JsonPath, type ModelNode } from "@aspec/lint-core"
+import { getArray, getProp, isObjectLike, type JsonPath } from "@aspec/lint-core"
 import { notUnique, quote } from "../messages.ts"
-import { documentNode, reportAt } from "./schemas.ts"
-import {
-  facetOn,
-  implementation,
-  isRedocly,
-  keysOf,
-  pathItemOperations,
-  printed,
-  resolved,
-  resolveRef,
-  siteKey,
-} from "./support.ts"
-import type { NativeRuleRequest, Reports, RuleBody } from "./types.ts"
-import { seenSet } from "./walk.ts"
+import { facetOn, keysOf, pathItemOperations, printed, resolved, resolveRef } from "./support.ts"
+import type { NativeRuleRequest, Reports } from "./types.ts"
 
 const TEMPLATE = /\{([a-zA-Z0-9_.-]+)\}+/g
 
@@ -68,13 +56,6 @@ interface Template {
 const MAX_DEPTH_MESSAGE =
   "Maximum callback nesting depth (2) reached. Path parameter validation is limited beyond this depth to prevent infinite recursion."
 
-const callbackDepth = (node: ModelNode): number => {
-  let depth = 0
-  for (let parent = node.parent(); parent !== undefined; parent = parent.parent())
-    if (parent.kind === "oas:Callback") depth++
-  return depth
-}
-
 /** A path item as Redocly's `path-parameters-defined` sees it: its key at its referencing site, its callback depth. */
 export interface PathItemSite {
   readonly key: unknown
@@ -104,23 +85,6 @@ export const redoclyPathItem = (item: PathItemSite, root: unknown, report: (plac
     if (item.depth >= 2) report({ message: MAX_DEPTH_MESSAGE, at: operation.path })
   }
 }
-
-const redoclyBody = (): RuleBody<ReturnType<typeof seenSet>> => ({
-  on: ["oas:PathItem"],
-  create: seenSet,
-  check: (node, context, seen) => {
-    if (!seen.first(node.value)) return
-    const item = { key: siteKey(node), value: node.value, path: node.path, depth: callbackDepth(node) }
-    redoclyPathItem(item, context.root, ({ message, at, onKey, from }) =>
-      reportAt(context, node, {
-        message,
-        path: at,
-        ...(onKey === undefined ? {} : { onKey }),
-        ...(from === undefined ? {} : { from: { at: documentNode(node), path: from } }),
-      }),
-    )
-  },
-})
 
 // ---------------------------------------------------------------- Spectral's `oasPathParam` (native)
 
@@ -193,15 +157,4 @@ export const spectralPaths = (request: NativeRuleRequest, paths: unknown, root: 
     const item = resolved(root, getProp(paths, path))
     if (isObjectLike(item)) checkSpectralPath(run, path, item)
   }
-}
-
-const nativeBody = (request: NativeRuleRequest): RuleBody => ({
-  on: ["oas:Paths"],
-  check: (node, context) => spectralPaths(request, node.value, context.root, context),
-})
-
-export const PATH_PARAMS_RULES = {
-  "path-params": implementation("path-params", "path-parameters-defined", (request) =>
-    isRedocly(request) ? redoclyBody() : nativeBody(request),
-  ),
 }

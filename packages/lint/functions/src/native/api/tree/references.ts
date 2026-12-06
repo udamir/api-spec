@@ -1,8 +1,11 @@
-// Tree ports of the reference rules (`../references.ts`; stage T2, class X). `no-$ref-siblings` checks a Reference
-// Object at its site by the kind of its target (`node.ref().targetKind`), so it keeps no pending set of sites waiting
-// for their target; `spec-strict-refs` keeps the v1 rule's first object per kind and asks for the written `$ref` only
-// at objects of the kinds that allow none; `no-unresolved-refs` reads the bundle's unresolved sites (`ctx.bundle`).
-// Each visit reads an object's keys once for the members next to a `$ref` in its extensions and maps.
+// References (C4b): `no-unresolved-refs` (every unresolved `$ref` site of the bundle, F7, D-62, from `ctx.bundle`; and
+// discriminator mapping values naming no schema), `no-$ref-siblings` (Redocly's type-aware check: members next to a
+// Reference Object's `$ref`, every file of the bundle, by the kind of its target, `node.ref().targetKind`) and
+// `spec-strict-refs` (`$ref` only where the specification allows a Reference Object: each object once per kind, the
+// written `$ref` asked only at objects of the kinds that allow none). Each visit reads an object's keys once for the
+// members next to a `$ref` in its extensions and maps. Redocly 2.87.0
+// `rules/common/{no-unresolved-refs,spec-ref-siblings,spec-strict-refs}.ts`, `rules/oas3/spec-ref-siblings.ts` (MIT,
+// see NOTICE).
 
 import {
   defineRule,
@@ -28,9 +31,9 @@ import {
   TARGET_KINDS,
 } from "../references.ts"
 import { isRedocly, keysOf, oasVersion, refTarget, resolveRef, worded } from "../support.ts"
-import type { NativeRuleRequest } from "../types.ts"
+import type { NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 import { referencedFrom, rootOf } from "./nav.ts"
-import type { Port } from "./port.ts"
+import { implementation } from "./port.ts"
 
 /** The document of a run, from its first visit (the root: kind visits are in document pre-order). */
 interface Rooted {
@@ -255,8 +258,13 @@ const unresolvedPort = (request: NativeRuleRequest): RuleDefinition => {
   })
 }
 
-export const REFERENCE_PORTS: Readonly<Record<string, Port>> = {
-  "no-unresolved-refs": unresolvedPort,
-  "no-$ref-siblings": siblingsPort,
-  "spec-strict-refs": strictPort,
+export const REFERENCE_RULES: Readonly<Record<string, NativeRuleImplementation>> = {
+  "no-unresolved-refs": implementation("no-unresolved-refs", "no-unresolved-refs", unresolvedPort, {
+    families: ["openapi", "asyncapi", "arazzo"],
+    reportsUnresolvedReferences: true,
+  }),
+  "no-$ref-siblings": implementation("no-$ref-siblings", "spec-ref-siblings", siblingsPort, {
+    families: ["openapi", "asyncapi"],
+  }),
+  "spec-strict-refs": implementation("spec-strict-refs", "spec-strict-refs", strictPort),
 }

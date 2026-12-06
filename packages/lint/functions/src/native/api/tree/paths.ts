@@ -1,14 +1,17 @@
-// Tree ports of the path rules (`../paths.ts`, `../ambiguous-paths.ts`; stage T1). Natively the key rules are path
-// rules at `/paths` that check its keys in one visit (one visit per key, `"/paths": { "/*": … }`, measured 2 to 4 times
-// the rule time per corpus round); under the Redocly profile they visit every path item Redocly's walk visits (callbacks
-// and webhooks included, each object once; `path-not-include-query` the path items of `paths`) and report at the key of
-// the referencing site (`rawLocation`), or at the path item, in the file bundling inlined it from (`location`, through
-// `node.ref()` at an inlined node).
+// Path keys (C4b): `no-identical-paths`, `no-ambiguous-paths`, `path-declarations-must-exist`,
+// `path-keys-no-trailing-slash`, `path-not-include-query`, `no-http-verbs-in-paths`, `paths-kebab-case`,
+// `path-segment-plural`, `path-http-verbs-order`; their checks are `../paths.ts`' and `../ambiguous-paths.ts`'.
+// Natively the key rules are path rules at `/paths` that check its keys in one visit (one visit per key, `"/paths": {
+// "/*": … }`, measured 2 to 4 times the rule time per corpus round); under the Redocly profile they visit every path
+// item Redocly's walk visits (callbacks and webhooks included, each object once; `path-not-include-query` the path
+// items of `paths`) and report at the key of the referencing site (`rawLocation`), or at the path item, in the file
+// bundling inlined it from (`location`, through `node.ref()` at an inlined node).
 
 import { defineRule, type FileLocation, type NodeView, type RuleContext, type RuleDefinition } from "@aspec/lint-core"
 import { ambiguousPaths } from "../ambiguous-paths.ts"
 import {
   declarations,
+  DEFAULT_ORDER,
   identicalPaths,
   kebab,
   misordered,
@@ -20,9 +23,9 @@ import {
   type KeyRule,
 } from "../paths.ts"
 import { isRedocly, keysOf, placePath, refPlace } from "../support.ts"
-import type { NativeRuleRequest } from "../types.ts"
+import type { NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 import { nearest, rawPlace, referencedFrom, siteKey } from "./nav.ts"
-import type { Port } from "./port.ts"
+import { implementation, type Port } from "./port.ts"
 
 /** Natively: the keys of `paths`, reported on each key. */
 const nativeKeys = (id: string, rule: KeyRule, request: NativeRuleRequest): RuleDefinition => {
@@ -105,14 +108,34 @@ const verbsOrderPort: Port = (request) => {
   })
 }
 
-export const PATH_PORTS: Readonly<Record<string, Port>> = {
-  "no-identical-paths": pathsPort("no-identical-paths", identicalPaths),
-  "no-ambiguous-paths": pathsPort("no-ambiguous-paths", ambiguousPaths),
-  "path-declarations-must-exist": keyPort("path-declarations-must-exist", declarations),
-  "path-keys-no-trailing-slash": keyPort("path-keys-no-trailing-slash", trailingSlash),
-  "path-not-include-query": keyPort("path-not-include-query", query),
-  "no-http-verbs-in-paths": keyPort("no-http-verbs-in-paths", verbs),
-  "paths-kebab-case": keyPort("paths-kebab-case", kebab),
-  "path-segment-plural": keyPort("path-segment-plural", plural),
-  "path-http-verbs-order": verbsOrderPort,
+/** A key rule's implementation. */
+const keyRule = (id: string, docs: string, rule: KeyRule, defaults: Readonly<Record<string, unknown>> = {}) =>
+  implementation(id, docs, keyPort(id, rule), { defaults })
+
+export const PATH_RULES: Readonly<Record<string, NativeRuleImplementation>> = {
+  "no-identical-paths": implementation(
+    "no-identical-paths",
+    "no-identical-paths",
+    pathsPort("no-identical-paths", identicalPaths),
+  ),
+  "path-declarations-must-exist": keyRule("path-declarations-must-exist", "path-declaration-must-exist", declarations),
+  "path-keys-no-trailing-slash": keyRule("path-keys-no-trailing-slash", "no-path-trailing-slash", trailingSlash),
+  "path-not-include-query": keyRule("path-not-include-query", "path-not-include-query", query),
+  "no-http-verbs-in-paths": keyRule("no-http-verbs-in-paths", "no-http-verbs-in-paths", verbs, {
+    splitIntoWords: false,
+    excludedPaths: [],
+  }),
+  "paths-kebab-case": keyRule("paths-kebab-case", "paths-kebab-case", kebab),
+  "path-segment-plural": keyRule("path-segment-plural", "path-segment-plural", plural, {
+    ignoreLastPathSegment: false,
+    exceptions: [],
+  }),
+  "path-http-verbs-order": implementation("path-http-verbs-order", "path-http-verbs-order", verbsOrderPort, {
+    defaults: { order: DEFAULT_ORDER },
+  }),
+  "no-ambiguous-paths": implementation(
+    "no-ambiguous-paths",
+    "no-ambiguous-paths",
+    pathsPort("no-ambiguous-paths", ambiguousPaths),
+  ),
 }

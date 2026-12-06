@@ -1,11 +1,11 @@
-// `no-ambiguous-paths` (productized from the design 13 PoC): two path keys with the same number of segments and path
-// variables that every request could match both of, segment by segment (a variable matches any segment). Reported at
-// the later key. Redocly's behaviour under both profiles (chapter 15: `behaviour: redocly`). Redocly 2.87.0
-// `rules/oas3/no-ambiguous-paths.ts` (MIT, see NOTICE).
+// The check of `no-ambiguous-paths` (productized from the design 13 PoC; its port is `./tree/paths.ts`'): two path keys
+// with the same number of segments and path variables that every request could match both of, segment by segment (a
+// variable matches any segment). Reported at the later key. Redocly's behaviour under both profiles (chapter 15:
+// `behaviour: redocly`). Redocly 2.87.0 `rules/oas3/no-ambiguous-paths.ts` (MIT, see NOTICE).
 
 import { quote } from "../messages.ts"
-import { implementation, isRedocly, keysOf } from "./support.ts"
-import type { NativeRuleRequest, RuleBody } from "./types.ts"
+import { isRedocly, keysOf } from "./support.ts"
+import type { NativeRuleRequest } from "./types.ts"
 
 interface ParsedPath {
   readonly path: string
@@ -45,14 +45,4 @@ export const ambiguousPaths = (
     if (other !== undefined) report(key, message(request, other.path, key))
     group.push(parsed)
   }
-}
-
-const body = (request: NativeRuleRequest): RuleBody => ({
-  on: ["oas:Paths"],
-  check: (node, context) =>
-    ambiguousPaths(request, node.value, (key, text) => context.report({ message: text, path: [key], onKey: true })),
-})
-
-export const AMBIGUOUS_PATH_RULES = {
-  "no-ambiguous-paths": implementation("no-ambiguous-paths", "no-ambiguous-paths", body),
 }

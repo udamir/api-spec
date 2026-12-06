@@ -118,6 +118,22 @@ describe("component-name-unique", () => {
     ])
   })
 
+  it("names a schema by its title in PascalCase words under `strategy: title`", () => {
+    const doc = openapi("3.1.0", {
+      paths: { "/a": { get: { requestBody: { content: { json: { schema: { $ref: "#/components/schemas/X" } } } } } } },
+      components: { schemas: { PetModel: { type: "object" }, X: { title: " pet model " } } },
+    })
+    const away = { "/paths//a/get/requestBody/content/json/schema": ref([], "./x.yaml") }
+    expect(
+      runNative(rule("component-name-unique"), doc, { written: away, source: SOURCE, options: { strategy: "title" } }),
+    ).toMatchInlineSnapshot(`
+        [
+          "/api/openapi.yaml#/components/schemas/PetModel Schema name "PetModel" is not unique; also defined at "/api/x.yaml"",
+          "/api/x.yaml#/title Schema name "PetModel" is not unique; also defined at "/api/openapi.yaml#/components/schemas/PetModel"",
+        ]
+      `)
+  })
+
   it("leaves out the types an option turns off", () => {
     const options = { schemas: "off", parameters: "off", responses: "off", requestBodies: "off" }
     expect(runNative(rule("component-name-unique"), bundle, { written, source: SOURCE, entry, options })).toEqual([])

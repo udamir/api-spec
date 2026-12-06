@@ -1,4 +1,4 @@
-// Places the rule tests of the v1 rules do not reach, checked port against v1 rule by the harness.
+// Places and branches of the ports the rule tests do not reach.
 import { Sink, adaptNative, runTree } from "@aspec/lint-engine/tree"
 import { builtinTree } from "@aspec/lint-kinds"
 import { detectFormats, treeKey } from "@aspec/lint-model"
@@ -114,5 +114,69 @@ describe("the collector ports (stage T2)", () => {
     expect(
       runNative(rule("operation-operationId-unique"), doc, { profile: "redocly", facets: [null, "x-webhooks"] }),
     ).toEqual(["/x-webhooks/other/get/a Every operation must have a unique `operationId`."])
+  })
+})
+
+describe("the ports' remaining branches", () => {
+  it("allow a configured media type", () => {
+    const content = { "application/json": {}, "text/plain": {} }
+    const doc = openapi("3.1.0", { paths: { "/a": { post: { requestBody: { content } } } } })
+    expect(runBoth(rule("request-mime-type"), doc, { options: { allowedValues: ["application/json"] } })).toEqual({
+      native: [
+        '/paths//a/post/requestBody/content/text/plain@key Media type "text/plain" is not allowed; allowed: "application/json"',
+      ],
+      redocly: ['/paths//a/post/requestBody/content/text/plain@key Mime type "text/plain" is not allowed'],
+    })
+  })
+
+  it("name a single boolean prefix, and accept a required path parameter", () => {
+    const flag = { name: "flag", in: "query", schema: { type: "boolean" } }
+    const doc = openapi("3.1.0", { paths: { "/a": { get: { parameters: [flag] } } } })
+    expect(runBoth(rule("boolean-parameter-prefixes"), doc, { options: { prefixes: ["is"] } })).toEqual({
+      native: ['/paths//a/get/parameters/0/name Boolean parameter "flag" does not start with "is"'],
+      redocly: ["/paths//a/get/parameters/0/name Boolean parameter `flag` should have `is` prefix."],
+    })
+    const id = { name: "id", in: "path", required: true, schema: {} }
+    const path = openapi("3.1.0", { paths: { "/{id}": { get: { parameters: [id] } } } })
+    expect(runBoth(rule("spec-no-invalid-parameter-combinations"), path)).toEqual({ native: [], redocly: [] })
+  })
+
+  it("split words in capitals with `splitIntoWords`", () => {
+    const doc = openapi("3.1.0", { paths: { "/GETitems": {}, "/HTTPGetter": {} } })
+    expect(runBoth(rule("no-http-verbs-in-paths"), doc, { options: { splitIntoWords: true } })).toEqual({
+      native: ['/paths//GETitems@key Path "/GETitems" contains the HTTP method "get"'],
+      redocly: ["/paths//GETitems@key path `/GETitems` should not contain http verb get"],
+    })
+  })
+
+  it("find problem details properties in every `anyOf` branch", () => {
+    const fields = { properties: { type: {}, title: {} } }
+    const content = { "application/problem+json": { schema: { anyOf: [fields, fields] } } }
+    const doc = openapi("3.1.0", { paths: { "/a": { get: { responses: { "404": { description: "d", content } } } } } })
+    expect(runBoth(rule("operation-4xx-problem-details-rfc7807"), doc)).toEqual({ native: [], redocly: [] })
+  })
+
+  it("report only the deprecated XML fields present", () => {
+    const doc = openapi("3.2.0", { components: { schemas: { A: { xml: { nodeType: "element", wrapped: true } } } } })
+    expect(runBoth(rule("spec-no-invalid-xml-combinations"), doc)).toEqual({
+      native: ['/components/schemas/A/xml/wrapped@key XML "wrapped" is deprecated; "nodeType" replaces it'],
+      redocly: [
+        "/components/schemas/A/xml/wrapped@key Remove the deprecated `wrapped` field, because `nodeType` replaces it.",
+      ],
+    })
+  })
+
+  it("collect no `x-webhooks` operations of a document without them", () => {
+    const doc = openapi("3.1.0", {
+      paths: { "/a": { get: { operationId: "x" } }, "/b": { get: { operationId: "x" } } },
+    })
+    expect(
+      runNative(rule("operation-operationId-unique"), doc, { profile: "redocly", facets: [null, "x-webhooks"] }),
+    ).toEqual(["/paths//b/get/x Every operation must have a unique `operationId`."])
+  })
+
+  it("leave an extension without `$ref` alone", () => {
+    const doc = openapi("3.1.0", { info: { title: "t", version: "1", "x-logo": { url: "u" } } })
+    expect(runBoth(rule("no-$ref-siblings"), doc)).toEqual({ native: [], redocly: [] })
   })
 })

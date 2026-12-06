@@ -1,15 +1,13 @@
-// Operation parameters and success responses (C4b). `operation-parameters`: native Spectral's three facets on the
-// operations of `paths` (`oasOpParams`); Redocly's `operation-parameters-unique` (facet `unique`) on the parameter
-// lists of every path item and operation. `operation-success-response`: native Spectral's codes (options `codes`,
-// `allowDefault`); Redocly's `operation-2xx-response` (`Paths > Responses`, webhooks with `validateWebhooks`).
-// Redocly 2.87.0 `rules/common/operation-parameters-unique.ts`, `operation-2xx-response.ts` (MIT, see NOTICE).
+// The checks of operation parameters and success responses (C4b), shared by the ports of `./tree/operation-checks.ts`:
+// natively Spectral's `oasOpParams` (three facets) and `oasOpSuccessResponse` (options `codes`, `allowDefault`);
+// Redocly's `operation-parameters-unique` on the parameter lists of every path item and operation, and the codes of its
+// `operation-2xx-response`. Redocly 2.87.0 `rules/common/operation-parameters-unique.ts`, `operation-2xx-response.ts`
+// (MIT, see NOTICE).
 
-import { getArray, getProp, type ModelNode } from "@aspec/lint-core"
+import { getArray, getProp } from "@aspec/lint-core"
 import { quote } from "../messages.ts"
-import { isPathsOperation } from "./operations.ts"
-import { facetOn, implementation, isRedocly, keysOf, option, printed, resolved, stringsOption } from "./support.ts"
-import type { NativeRuleRequest, Reports, RuleBody } from "./types.ts"
-import { underPaths, underWebhooks } from "./tree/nav.ts"
+import { facetOn, keysOf, option, printed, resolved, stringsOption } from "./support.ts"
+import type { NativeRuleRequest, Reports } from "./types.ts"
 
 /** A parameter that repeats the `name` and `in` of an earlier one. */
 const duplicate = (param: unknown): string =>
@@ -95,15 +93,6 @@ const singleBody = (context: Reports, body: readonly number[]): void => {
     })
 }
 
-const parametersBody = (request: NativeRuleRequest): RuleBody => ({
-  on: ["oas:PathItem", "oas:Operation"],
-  check: (node, context) => {
-    if (isRedocly(request)) redoclyUnique(node, context, context.root)
-    else if (node.kind === "oas:Operation" && isPathsOperation(node))
-      spectralParameters(node, context, request, context.root)
-  },
-})
-
 /** A response code in a code range (`2xx`: Spectral's numeric test, and `2XX` in OpenAPI 3). */
 const inRange = (code: string, range: string, oas3: boolean): boolean => {
   const digit = Number(range[0])
@@ -112,7 +101,7 @@ const inRange = (code: string, range: string, oas3: boolean): boolean => {
   return number >= digit * 100 && number < digit * 100 + 100
 }
 
-const NATIVE_CODES: readonly string[] = ["2xx", "3xx"]
+export const NATIVE_CODES: readonly string[] = ["2xx", "3xx"]
 
 /** Spectral's `oasOpSuccessResponse` with the native options: `codes` (default 2xx and 3xx), `allowDefault`. */
 export const nativeSuccess = (
@@ -135,41 +124,10 @@ export const nativeSuccess = (
   })
 }
 
-/** Redocly's `Paths > Responses` and, with `validateWebhooks`, `WebhooksMap > Responses`. */
-const inRedoclyScope = (node: ModelNode, request: NativeRuleRequest): boolean =>
-  underPaths(node) || (underWebhooks(node) && option(request, "validateWebhooks") === true)
-
 export const REDOCLY_SUCCESS = "Operation must have at least one `2XX` response."
 
 /** Redocly's `validateResponseCodes` for `2XX` on the codes of a responses object. */
 export const hasRedoclySuccess = (responses: unknown, request: NativeRuleRequest): boolean => {
   const allowDefault = option(request, "disallowDefault") !== true
   return keysOf(responses).some((code) => (allowDefault && code === "default") || /^2[0-9Xx]{2}$/.test(code))
-}
-
-const redoclySuccess = (node: ModelNode, context: Reports, request: NativeRuleRequest): void => {
-  if (inRedoclyScope(node, request) && !hasRedoclySuccess(node.value, request))
-    context.report({ message: REDOCLY_SUCCESS, onKey: true })
-}
-
-const successBody = (request: NativeRuleRequest): RuleBody => ({
-  on: isRedocly(request) ? ["oas:Responses", "oas:Operation"] : ["oas:Operation"],
-  check: (node, context) => {
-    // Redocly walks `responses: null` as a Responses object without codes; the model makes no node of it
-    if (isRedocly(request) && node.kind === "oas:Operation") {
-      if (getProp(node.value, "responses") === null && inRedoclyScope(node, request))
-        context.report({ message: REDOCLY_SUCCESS, path: ["responses"], onKey: true })
-    } else if (isRedocly(request)) redoclySuccess(node, context, request)
-    else if (isPathsOperation(node)) nativeSuccess(node, context, request, context.root)
-  },
-})
-
-export const OPERATION_CHECK_RULES = {
-  "operation-parameters": implementation("operation-parameters", "operation-parameters-unique", parametersBody),
-  "operation-success-response": implementation("operation-success-response", "operation-2xx-response", successBody, {
-    codes: [...NATIVE_CODES],
-    allowDefault: false,
-    validateWebhooks: false,
-    disallowDefault: false,
-  }),
 }

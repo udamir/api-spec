@@ -1,32 +1,13 @@
-// Components (C4b): `no-unused-components` (natively merged: every component map, security schemes counted by
-// requirement names, a `$ref` anywhere counts, as a prefix; Redocly: the OpenAPI 3 maps its walk registers, used by
-// references at typed positions and discriminator mappings, schemas extending a discriminator exempt).
-// Redocly 2.87.0 `rules/oas3/no-unused-components.ts` (MIT, see NOTICE).
+// The checks of `no-unused-components` (C4b, `./tree/components.ts`): natively merged (every component map, security
+// schemes counted by requirement names, a `$ref` anywhere counts, as a prefix); Redocly's (the OpenAPI 3 maps its walk
+// registers, used by references at typed positions and discriminator mappings, schemas extending a discriminator
+// exempt). Redocly 2.87.0 `rules/oas3/no-unused-components.ts` (MIT, see NOTICE).
 
-import {
-  escapePointerToken,
-  fromPointer,
-  getPath,
-  getProp,
-  getString,
-  isObject,
-  isObjectLike,
-  type JsonPath,
-} from "@aspec/lint-core"
+import { escapePointerToken, getPath, getProp, getString, type JsonPath } from "@aspec/lint-core"
 import { unused } from "../messages.ts"
-import { reportAt } from "./schemas.ts"
-import {
-  asyncApiMajor,
-  facetOn,
-  implementation,
-  isRedocly,
-  keysOf,
-  oasVersion,
-  refTarget,
-  resolveRef,
-} from "./support.ts"
-import type { NativeRuleRequest, RuleBody } from "./types.ts"
-import { xWebhooksModel } from "./x-webhooks.ts"
+import { asyncApiMajor, facetOn, keysOf, oasVersion, refTarget, resolveRef } from "./support.ts"
+import { xWebhooksModel } from "./tree/x-webhooks.ts"
+import type { NativeRuleRequest } from "./types.ts"
 
 const pathKey = (path: JsonPath): string => JSON.stringify(path.map(String))
 
@@ -147,17 +128,6 @@ export const REDOCLY_KINDS = [
   "oas:SecurityRequirement",
 ]
 
-const redoclyBody = (): RuleBody<RedoclyState> => ({
-  on: REDOCLY_KINDS,
-  create: () => ({ used: new Set(), schemes: new Set() }),
-  check: (node, context, state) => {
-    if (node.kind === "oas:Discriminator") markMapping(node.value, context.root, state.used)
-    else if (node.kind === "oas:SecurityRequirement") keysOf(node.value).forEach((name) => state.schemes.add(name))
-    else markReference(node, context.root, state.used)
-  },
-  finalize: (state, context) => redoclyUnused(context.root, state, (problem) => context.report(problem)),
-})
-
 // ---------------------------------------------------------------- native
 
 /** A key of a path (JSON pointer tokens, so distinct paths have distinct keys). */
@@ -174,39 +144,6 @@ const usedPrefixes = (refs: readonly JsonPath[]): Set<string> => {
     for (const segment of ref) keys.add((key = tokenKey(key, segment)))
   }
   return keys
-}
-
-/** Every `$ref` of the bundle (extensions and examples included) and discriminator mapping values, as pointers. */
-const referenced = (root: unknown): JsonPath[] => {
-  const refs: JsonPath[] = []
-  const stack: unknown[] = [root]
-  const seen = new Set<unknown>()
-  while (stack.length > 0) {
-    const value = stack.pop()
-    if (!isObjectLike(value) || seen.has(value)) continue
-    seen.add(value)
-    const mapping = getProp(value, "propertyName") === undefined ? undefined : getProp(value, "mapping")
-    for (const ref of [getString(value, "$ref"), ...(isObject(mapping) ? Object.values(mapping) : [])])
-      if (typeof ref === "string" && ref.startsWith("#")) refs.push(fromPointer(ref))
-    for (const key of Object.keys(value)) stack.push(getProp(value, key))
-  }
-  return refs
-}
-
-/** The security requirement names of a document: OpenAPI and AsyncAPI 2 requirements anywhere. */
-const requirementNames = (root: unknown): Set<string> => {
-  const names = new Set<string>()
-  const stack: unknown[] = [root]
-  while (stack.length > 0) {
-    const value = stack.pop()
-    if (!isObjectLike(value)) continue
-    const security = getProp(value, "security")
-    if (Array.isArray(security))
-      for (const requirement of security as unknown[])
-        if (isObject(requirement)) Object.keys(requirement).forEach((name) => names.add(name))
-    for (const key of Object.keys(value)) stack.push(getProp(value, key))
-  }
-  return names
 }
 
 interface ComponentMap {
@@ -259,20 +196,4 @@ export const nativeUnused = (
       report({ message: unused(scheme ? "Security scheme" : "Component", name), path, onKey: true })
     }
   }
-}
-
-const nativeBody = (request: NativeRuleRequest): RuleBody => ({
-  on: ["Api"],
-  families: ["openapi", "asyncapi"],
-  check: (node, context) => {
-    const root = context.root
-    const uses = { refs: referenced(root), requirements: requirementNames(root) }
-    nativeUnused(request, root, uses, (problem) => reportAt(context, node, problem))
-  },
-})
-
-export const COMPONENT_RULES = {
-  "no-unused-components": implementation("no-unused-components", "no-unused-components", (request) =>
-    isRedocly(request) ? redoclyBody() : nativeBody(request),
-  ),
 }

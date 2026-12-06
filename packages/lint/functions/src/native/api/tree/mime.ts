@@ -1,13 +1,15 @@
-// Tree ports of `request-mime-type` and `response-mime-type` (`../mime.ts`; stage T1): OpenAPI 2.0's `consumes` and
-// `produces` of the root and the operations; OpenAPI 3.x's media types of what the API consumer sends (an operation's
-// request body, a callback's response, a webhook's response) or receives (the reverse).
+// `request-mime-type` and `response-mime-type` (C4b, Redocly-only rules; native: Redocly's behaviour without its
+// `x-webhooks` facet): OpenAPI 2.0's `consumes` and `produces` of the root and the operations; OpenAPI 3.x's media
+// types of what the API consumer sends (an operation's request body, a callback's response, a webhook's response) or
+// receives (the reverse). The checks are `../mime.ts`'. Redocly 2.87.0 `rules/oas{2,3}/{request,response}-mime-type.ts`
+// (MIT, see NOTICE).
 
 import { defineRule, type NodeView, type RuleContext } from "@aspec/lint-core"
 import { allowedValues, checkContent, checkList, type Direction } from "../mime.ts"
 import { oasVersion } from "../support.ts"
-import type { NativeRuleRequest } from "../types.ts"
+import type { NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 import { nearest, rootOf, underPaths, underWebhooks, type Place } from "./nav.ts"
-import type { Port } from "./port.ts"
+import { implementation, type Port } from "./port.ts"
 
 /** In a callback of an operation of `paths` (Redocly's `Paths > Callback > <kind>`). */
 const inPathsCallback = (node: Place, kind: string): boolean => {
@@ -45,7 +47,20 @@ const mime =
     })
   }
 
-export const MIME_PORTS: Readonly<Record<string, Port>> = {
-  "request-mime-type": mime("request-mime-type", "consumes"),
-  "response-mime-type": mime("response-mime-type", "produces"),
+// `allowedValues` is required (Redocly's error when it is missing); declared for its type
+const mimeDefaults = (): { defaults: Record<string, unknown> } => ({ defaults: { allowedValues: [] } })
+
+export const MIME_RULES: Readonly<Record<string, NativeRuleImplementation>> = {
+  "request-mime-type": implementation(
+    "request-mime-type",
+    "request-mime-type",
+    mime("request-mime-type", "consumes"),
+    mimeDefaults(),
+  ),
+  "response-mime-type": implementation(
+    "response-mime-type",
+    "response-mime-type",
+    mime("response-mime-type", "produces"),
+    mimeDefaults(),
+  ),
 }

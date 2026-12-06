@@ -1,31 +1,8 @@
 // Schema helpers of Redocly's rules (`rules/utils.ts` `resolveSchema`, `schemaHasProperty`; MIT, see NOTICE) over the
-// bundle, and absolute reports (a place anywhere in the bundle, not below the checked node).
+// bundle.
 
-import {
-  getProp,
-  getString,
-  hasOwn,
-  isObject,
-  type JsonPath,
-  type ModelNode,
-  type NativeReport,
-  type NativeRuleContext,
-} from "@aspec/lint-core"
+import { getProp, getString, hasOwn, isObject, type JsonPath } from "@aspec/lint-core"
 import { refTarget, resolveRef } from "./support.ts"
-
-/** The document node above a node (path `[]`): `at` of a report at an absolute path. */
-export const documentNode = (node: ModelNode): ModelNode => {
-  let top = node
-  for (let parent = node.parent(); parent !== undefined; parent = parent.parent()) top = parent
-  return top
-}
-
-/** Reports at an absolute path of the bundle. */
-export const reportAt = (
-  context: NativeRuleContext,
-  node: ModelNode,
-  report: NativeReport & { path: JsonPath },
-): void => context.report({ ...report, at: documentNode(node) })
 
 /** Redocly's `resolveSchema`: the schema (a `$ref` followed) and where it is; `at` is where the value is written. */
 export const resolveSchema = (root: unknown, value: unknown, at: JsonPath): { value: unknown; path: JsonPath } => {

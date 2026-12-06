@@ -1,67 +1,8 @@
-// Shared support of the native API rules (C4b): the builder from a rule body to a `NativeRuleImplementation`, the
-// request's profile, facets and options, references in the bundle (Redocly's `resolve`), and the places Redocly reports
-// at (`location`, `rawLocation`, the key at the referencing site).
+// Shared support of the native API rules (C4b): the request's profile, facets and options, references in the bundle
+// (Redocly's `resolve`), the operations of a path item and the places of written `$ref`s (files and pointers).
 
-import {
-  fromPointer,
-  getPath,
-  getProp,
-  getString,
-  isObject,
-  isObjectLike,
-  isPathPrefix,
-  type JsonPath,
-  type ModelNode,
-  type NativeRule,
-  type NativeRuleContext,
-} from "@aspec/lint-core"
-import { hasVendorFacet } from "../types.ts"
-import type { NativeProfile, NativeRuleImplementation, NativeRuleRequest, RuleBody } from "./types.ts"
-import { withXWebhooks } from "./x-webhooks.ts"
-
-/** Redocly's rule documentation (the `reference` of its problems). */
-export const REDOCLY_DOCS = "https://redocly.com/docs/cli/rules/oas"
-
-const BOTH: readonly NativeProfile[] = ["redocly", "native"]
-
-/** The IR rule of a body; name, severity and formats are placeholders the catalog compilation replaces. */
-const irRule = (id: string, docs: string | null, request: NativeRuleRequest, body: RuleBody): NativeRule => ({
-  type: "native",
-  name: id,
-  description: null,
-  message: null,
-  severity: 1,
-  recommended: true,
-  formats: null,
-  documentationUrl: request.profile === "redocly" && docs !== null ? `${REDOCLY_DOCS}/${docs}` : null,
-  on: body.on,
-  needs: body.needs ?? "raw",
-  options: request.options,
-  families: body.families ?? ["openapi"],
-  ...(body.reportsUnresolvedReferences === true ? { reportsUnresolvedReferences: true } : {}),
-  ...(body.create === undefined ? {} : { create: () => body.create?.() }),
-  check: (node, context, state) => body.check?.(node, context, state),
-  ...(body.finalize === undefined ? {} : { finalize: (state, context) => body.finalize?.(state, context) }),
-})
-
-/**
- * A native implementation: `build` gives the rule body for a request. With Redocly's `x-webhooks` facet the body also
- * runs on OpenAPI 3.0 `x-webhooks` (D-60, D-64). `docs` is the rule's page under Redocly's documentation.
- */
-export const implementation = <S>(
-  id: string,
-  docs: string | null,
-  build: (request: NativeRuleRequest) => RuleBody<S>,
-  defaults: Readonly<Record<string, unknown>> = {},
-): NativeRuleImplementation => ({
-  profiles: BOTH,
-  defaults,
-  pins: {},
-  create: (request) => {
-    const body = build(request) as RuleBody
-    return irRule(id, docs, request, hasVendorFacet(request, "x-webhooks") ? withXWebhooks(body) : body)
-  },
-})
+import { fromPointer, getPath, getProp, getString, isObject, isObjectLike, type JsonPath } from "@aspec/lint-core"
+import type { NativeRuleRequest } from "./types.ts"
 
 export const isRedocly = (request: NativeRuleRequest): boolean => request.profile === "redocly"
 
@@ -137,22 +78,6 @@ export const resolveRef = (root: unknown, value: unknown): Resolved => {
 export const resolved = (root: unknown, value: unknown): unknown =>
   getString(value, "$ref") === undefined ? value : resolveRef(root, value)?.value
 
-/**
- * The reference node a node was reached through (Redocly's `rawLocation` differs from its `location`): the parent holds
- * a `$ref` and the node is not written below it. The engine's `referencedFrom`, for nodes of any model.
- */
-export const referencedFrom = (node: ModelNode): ModelNode | undefined => {
-  const parent = node.parent()
-  if (parent === undefined || getString(parent.value, "$ref") === undefined) return undefined
-  return isPathPrefix(parent.path, node.path) ? undefined : parent
-}
-
-/** Redocly's `rawLocation`: the referencing site of a node reached through `$ref`, else the node. */
-export const rawNode = (node: ModelNode): ModelNode => referencedFrom(node) ?? node
-
-/** Redocly's `key`: the key at the referencing site (a path item `$ref`'d from `paths` has its path as key). */
-export const siteKey = (node: ModelNode): string | number | undefined => rawNode(node).key
-
 /** The OpenAPI version section of the document: `oas2`, `oas3_0`, `oas3_1`, `oas3_2`; undefined otherwise. */
 export const oasVersion = (root: unknown): string | undefined => {
   if (getString(root, "swagger") !== undefined) return "oas2"
@@ -217,21 +142,6 @@ const unescapeSegment = (segment: string): string => {
 /** The path of a place's pointer. */
 export const placePath = (place: Place): JsonPath =>
   place.pointer === "#/" ? [] : place.pointer.slice(2).split("/").map(unescapeSegment)
-
-/**
- * Redocly's `location` of a node whose content bundling inlined from another file (a whole-file `$ref` at a path
- * item): the file and pointer the `$ref` names. Undefined where the node is written in the bundle as it is.
- */
-export const inlinedPlace = (
-  node: ModelNode,
-  context: NativeRuleContext,
-): { source: string; path: JsonPath } | undefined => {
-  if (referencedFrom(node) !== undefined) return undefined
-  const written = context.writtenRef?.(node)
-  if (written === undefined) return undefined
-  const place = refPlace(written.source ?? "", written.ref)
-  return { source: place.source, path: placePath(place) }
-}
 
 /** A value as a JavaScript template string prints it (Redocly's messages interpolate values as written). */
 export const printed = (value: unknown): string =>

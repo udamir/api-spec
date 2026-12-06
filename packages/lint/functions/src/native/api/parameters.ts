@@ -1,16 +1,14 @@
-// Parameters (C4b): `boolean-parameter-prefixes`, `array-parameter-serialization`,
-// `spec-no-invalid-parameter-combinations` and `spec-querystring-parameters` (Redocly's rules; natively Redocly's
-// behaviour without its `x-webhooks` facet). Redocly 2.87.0 `rules/oas{2,3}/boolean-parameter-prefixes.ts`,
+// The checks of the parameter rules (C4b, `./tree/parameters.ts`): `boolean-parameter-prefixes`,
+// `array-parameter-serialization`, `spec-no-invalid-parameter-combinations` and `spec-querystring-parameters`
+// (Redocly's rules; natively Redocly's behaviour without its `x-webhooks` facet). Redocly 2.87.0
+// `rules/oas{2,3}/boolean-parameter-prefixes.ts`,
 // `rules/oas3/{array-parameter-serialization,spec-no-invalid-parameter-combinations,spec-querystring-parameters}.ts`
 // (MIT, see NOTICE).
 
-import { getArray, getProp, type JsonPath, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
+import { getArray, getProp, type JsonPath } from "@aspec/lint-core"
 import { missing, notAllowed, quote, quoteList } from "../messages.ts"
-import { reportAt } from "./schemas.ts"
-import { implementation, isRedocly, oasVersion, printed, resolved, resolveRef, stringsOption } from "./support.ts"
-import type { NativeRuleRequest, Reports, RuleBody } from "./types.ts"
-import { seenSet } from "./walk.ts"
-import { nearest } from "./tree/nav.ts"
+import { isRedocly, printed, resolved, resolveRef, stringsOption } from "./support.ts"
+import type { NativeRuleRequest, Reports } from "./types.ts"
 
 const prefixesText = (prefixes: readonly string[]): string => {
   const wrapped = prefixes.map((prefix) => `\`${prefix}\``)
@@ -27,24 +25,6 @@ export const unprefixed = (request: NativeRuleRequest): ((parameter: unknown) =>
     return isRedocly(request)
       ? `Boolean parameter \`${name}\` should have ${prefixesText(prefixes)} prefix.`
       : `Boolean parameter ${quote(getProp(parameter, "name"))} does not start with ${quoteList(prefixes)}`
-  }
-}
-
-const booleanPrefixesBody = (request: NativeRuleRequest): RuleBody => {
-  const problem = unprefixed(request)
-  const report = (context: NativeRuleContext, parameter: ModelNode): void => {
-    const message = problem(parameter.value)
-    if (message !== undefined) context.report({ message, at: parameter, path: ["name"] })
-  }
-  return {
-    on: ["oas:Parameter", "oas:Schema"],
-    check: (node, context) => {
-      if (getProp(node.value, "type") !== "boolean") return
-      // 2.0: the parameter's own `type`; 3.x: the first schema level of a parameter (`Parameter > Schema`)
-      const oas2 = oasVersion(context.root) === "oas2"
-      const parameter = oas2 ? node : nearest(node, "oas:Parameter", ["oas:Schema"])
-      if (parameter !== undefined && (node.kind === "oas:Parameter") === oas2) report(context, parameter)
-    },
   }
 }
 
@@ -69,19 +49,6 @@ export const arrayProblem = (
     return isRedocly(request)
       ? `Parameter \`${printed(getProp(parameter, "name"))}\` should have \`style\` and \`explode \` fields`
       : `Array parameter ${quote(getProp(parameter, "name"))} does not set both "style" and "explode"`
-  }
-}
-
-const arraySerializationBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
-  const problem = arrayProblem(request)
-  return {
-    on: ["oas:Parameter"],
-    create: seenSet,
-    check: (node, context, seen) => {
-      if (!seen.first(node.value)) return
-      const message = problem(node.value, context.root)
-      if (message !== undefined) context.report({ message })
-    },
   }
 }
 
@@ -134,17 +101,6 @@ export const combinations =
         context.report({ message: messages.exclusive(field, other, object), path: [field], onKey: true })
     if (object === "Parameter" && getProp(node.value, "in") === "path") pathParameter(node, context, messages)
   }
-
-const combinationsBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
-  const check = combinations(request)
-  return {
-    on: ["oas:Parameter", "oas:Header"],
-    create: seenSet,
-    check: (node, context, seen) => {
-      if (seen.first(node.value)) check(node, context)
-    },
-  }
-}
 
 // ---------------------------------------------------------------- spec-querystring-parameters
 
@@ -262,44 +218,3 @@ export const querystring =
       if (getProp(node.value, field) !== undefined)
         reports.report({ message: messages.field(field), path: [field], onKey: true })
   }
-
-const querystringBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
-  const check = querystring(request)
-  return {
-    on: ["oas:Parameter", "oas:PathItem"],
-    create: seenSet,
-    check: (node, context, seen) => {
-      if (!seen.first(node.value)) return
-      check(node, context.root, {
-        report: (report) => context.report(report),
-        at: (message, path) => reportAt(context, node, { message, path }),
-      })
-    },
-  }
-}
-
-export const PARAMETER_RULES = {
-  "boolean-parameter-prefixes": implementation(
-    "boolean-parameter-prefixes",
-    "boolean-parameter-prefixes",
-    booleanPrefixesBody,
-    { prefixes: ["is", "has"] },
-  ),
-  "array-parameter-serialization": implementation(
-    "array-parameter-serialization",
-    "array-parameter-serialization",
-    arraySerializationBody,
-    // absent: every location
-    { in: null },
-  ),
-  "spec-no-invalid-parameter-combinations": implementation(
-    "spec-no-invalid-parameter-combinations",
-    "spec-no-invalid-parameter-combinations",
-    combinationsBody,
-  ),
-  "spec-querystring-parameters": implementation(
-    "spec-querystring-parameters",
-    "spec-querystring-parameters",
-    querystringBody,
-  ),
-}

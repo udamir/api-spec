@@ -4,7 +4,7 @@ import { builtinTree } from "@aspec/lint-kinds"
 import { detectFormats, treeKey } from "@aspec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { openapi } from "../../../../test/native-api-support.ts"
-import { withXWebhooks } from "./x-webhooks.ts"
+import { withXWebhooks, xWebhooksModel } from "./x-webhooks.ts"
 
 const pointer = (path: JsonPath): string => path.map((segment) => `/${String(segment)}`).join("")
 
@@ -122,5 +122,12 @@ describe("the x-webhooks facet of the tree ports", () => {
     expect(run(listOnly, doc)).toEqual([])
     const byKind = withXWebhooks(defineRule({ id: "p", severity: "warn", kinds: { "oas:Operation": visit } }))
     expect(run(byKind, doc)).toEqual(["/paths//a/get get", "/x-webhooks/hook/post post", "/x-webhooks/other/put put"])
+  })
+
+  it("builds the webhooks' model once per bundle, none without `x-webhooks` or outside 3.0", () => {
+    expect(xWebhooksModel(doc)).toBe(xWebhooksModel(doc))
+    expect(xWebhooksModel(openapi("3.1.0", { "x-webhooks": {} }))).toBeUndefined()
+    expect(xWebhooksModel(openapi("3.0.3"))).toBeUndefined()
+    expect(xWebhooksModel("text")).toBeUndefined()
   })
 })

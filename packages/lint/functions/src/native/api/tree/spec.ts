@@ -1,20 +1,21 @@
-// Tree ports of the specification rules of OpenAPI 3.x (`../spec.ts`; stage T1): `spec-components-invalid-map-name`
-// (the component maps, reported where each component is defined) and the checks of each object of their kinds once.
+// Specification rules of OpenAPI 3.x (C4b, Redocly's `spec-*` rules; natively Redocly's predicates):
+// `spec-components-invalid-map-name` (the component maps, reported where each component is defined) and the checks of
+// each object of their kinds once (`../spec.ts`). Redocly 2.87.0 `rules/oas3/spec-*.ts` (MIT, see NOTICE).
 
 import { defineRule } from "@aspec/lint-core"
 import {
-  additionalOperationsBody,
-  defaultMappingBody,
-  encodingBody,
-  exampleValuesBody,
+  additionalOperationsCheck,
+  defaultMappingCheck,
+  encodingCheck,
+  exampleValuesCheck,
   invalidMapNames,
-  tagParentsBody,
-  xmlBody,
+  tagParentsCheck,
+  xmlCheck,
   type OnceCheck,
 } from "../spec.ts"
-import type { NativeRuleRequest } from "../types.ts"
+import type { NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 import { rootOf } from "./nav.ts"
-import type { Port } from "./port.ts"
+import { implementation, type Port } from "./port.ts"
 
 const mapNames: Port = (request) =>
   defineRule({
@@ -33,12 +34,19 @@ const onceCheck =
     return defineRule({ id, severity: "warn", kinds: on, visit: (node, ctx) => visit(node, ctx, () => rootOf(node)) })
   }
 
-export const SPEC_PORTS: Readonly<Record<string, Port>> = {
-  "spec-components-invalid-map-name": mapNames,
-  "spec-no-invalid-xml-combinations": onceCheck("spec-no-invalid-xml-combinations", xmlBody),
-  "spec-discriminator-defaultMapping": onceCheck("spec-discriminator-defaultMapping", defaultMappingBody),
-  "spec-no-invalid-additionalOperations": onceCheck("spec-no-invalid-additionalOperations", additionalOperationsBody),
-  "spec-no-invalid-encoding-combinations": onceCheck("spec-no-invalid-encoding-combinations", encodingBody),
-  "spec-no-invalid-tag-parents": onceCheck("spec-no-invalid-tag-parents", tagParentsBody),
-  "spec-example-values": onceCheck("spec-example-values", exampleValuesBody),
+/** A rule whose id is its page under Redocly's documentation. */
+const rule = (id: string, port: Port): NativeRuleImplementation => implementation(id, id, port)
+
+/** A rule checking each object of its kinds once. */
+const onceRule = (id: string, check: (request: NativeRuleRequest) => OnceCheck): NativeRuleImplementation =>
+  rule(id, onceCheck(id, check))
+
+export const SPEC_RULES: Readonly<Record<string, NativeRuleImplementation>> = {
+  "spec-components-invalid-map-name": rule("spec-components-invalid-map-name", mapNames),
+  "spec-no-invalid-xml-combinations": onceRule("spec-no-invalid-xml-combinations", xmlCheck),
+  "spec-discriminator-defaultMapping": onceRule("spec-discriminator-defaultMapping", defaultMappingCheck),
+  "spec-no-invalid-additionalOperations": onceRule("spec-no-invalid-additionalOperations", additionalOperationsCheck),
+  "spec-no-invalid-encoding-combinations": onceRule("spec-no-invalid-encoding-combinations", encodingCheck),
+  "spec-no-invalid-tag-parents": onceRule("spec-no-invalid-tag-parents", tagParentsCheck),
+  "spec-example-values": onceRule("spec-example-values", exampleValuesCheck),
 }

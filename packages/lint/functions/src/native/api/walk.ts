@@ -1,21 +1,8 @@
-// Redocly's walk (design 13 §13.5): a top-level visitor sees each object once per node type (its first visit wins),
-// and its visiting order (the members its type tree declares first). The walk contexts and places asked of a node's
-// ancestors (`nearest`, `underPaths`, `walkPath`, …) are `./tree/nav.ts`', shared by the v1 rules and their ports.
+// Redocly's visiting order (design 13 §13.5): the members its type tree declares first. The walk contexts and places
+// asked of a node's ancestors (`nearest`, `underPaths`, `walkPath`, …) are `./tree/nav.ts`'.
 
 import { getProp, isObjectLike, type JsonPath } from "@aspec/lint-core"
 import { keysOf, resolved } from "./support.ts"
-
-/** Objects a top-level visitor has seen: `first` is true on the first visit of an object (identity). */
-export const seenSet = (): { first(value: unknown): boolean } => {
-  const seen = new WeakSet<object>()
-  return {
-    first: (value) => {
-      if (!isObjectLike(value) || seen.has(value)) return false
-      seen.add(value)
-      return true
-    },
-  }
-}
 
 /** Redocly walks the members its type tree declares first, in the tree's order: the root's and a path item's. */
 const ROOT_ORDER = [

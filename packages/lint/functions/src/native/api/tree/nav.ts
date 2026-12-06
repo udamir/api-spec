@@ -1,6 +1,6 @@
-// Navigation of the native API rules (design chapter 16 §16.8.3, stages T1 and T2): Redocly's walk contexts and places
-// asked of a node and its parents (`parent(kind)`), whose chain passes through `$ref` sites; the node view, its parents
-// and the v1 rules' model nodes are all `Place`s (the v1 rules' copies of these helpers retired in stage T2).
+// Navigation of the native API rules (design chapter 16 §16.8.3): Redocly's walk contexts and places asked of a node
+// and its parents (`parent(kind)`), whose chain passes through `$ref` sites; the node view and its parents (and the
+// model nodes of the `x-webhooks` replay) are `Place`s.
 
 import { getString, isPathPrefix, type JsonPath, type Segment } from "@aspec/lint-core"
 

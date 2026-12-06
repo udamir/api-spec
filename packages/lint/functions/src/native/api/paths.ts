@@ -1,27 +1,15 @@
-// Path keys (C4b): `no-identical-paths`, `path-declarations-must-exist`, `path-keys-no-trailing-slash`,
-// `path-not-include-query` (common predicates), `no-http-verbs-in-paths`, `paths-kebab-case`, `path-segment-plural`,
-// `path-http-verbs-order` (Redocly's). Natively the key rules check the keys of `paths`; under the Redocly profile
-// every path item Redocly's walk visits (callbacks and webhooks included, each object once). Redocly 2.87.0
-// `rules/common/{no-identical-paths,path-declaration-must-exist,no-path-trailing-slash,path-not-include-query,
+// The checks of the path rules (C4b, `./tree/paths.ts`): `no-identical-paths`, `path-declarations-must-exist`,
+// `path-keys-no-trailing-slash`, `path-not-include-query` (common predicates), `no-http-verbs-in-paths`,
+// `paths-kebab-case`, `path-segment-plural`, `path-http-verbs-order` (Redocly's): a check of one path key, where
+// Redocly reports it and which path items it visits, and the checks of a `paths` object and of a path item. Redocly
+// 2.87.0 `rules/common/{no-identical-paths,path-declaration-must-exist,no-path-trailing-slash,path-not-include-query,
 // no-http-verbs-in-paths,paths-kebab-case,path-segment-plural,path-http-verbs-order}.ts` (MIT, see NOTICE).
 
-import { AspecLintError, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
+import { AspecLintError } from "@aspec/lint-core"
 import { notCase, quote } from "../messages.ts"
 import { isSingular } from "./pluralize.ts"
-import {
-  implementation,
-  inlinedPlace,
-  isRedocly,
-  keysOf,
-  option,
-  rawNode,
-  siteKey,
-  stringsOption,
-  worded,
-} from "./support.ts"
-import type { NativeRuleRequest, RuleBody } from "./types.ts"
-import { seenSet } from "./walk.ts"
-import { nearest } from "./tree/nav.ts"
+import { isRedocly, keysOf, option, stringsOption, worded } from "./support.ts"
+import type { NativeRuleRequest } from "./types.ts"
 
 /** A check of one path key; `at` is the node the key belongs to (the report is on its key). */
 export type KeyCheck = (key: string, report: (message: string) => void) => void
@@ -37,43 +25,6 @@ export interface KeyRule {
   readonly place: KeyPlace
   readonly scope: KeyScope
 }
-
-const redoclyKeyBody = (rule: KeyRule, request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
-  const check = rule.check(request)
-  return {
-    on: ["oas:PathItem"],
-    create: seenSet,
-    check: (node, context, seen) => {
-      if (rule.scope === "paths" ? nearest(node, "oas:Paths", ["oas:PathItem"]) === undefined : !seen.first(node.value))
-        return
-      const at = rule.place === "rawLocation" ? rawNode(node) : node
-      const location = rule.place === "location" ? inlinedPlace(node, context) : undefined
-      check(String(siteKey(node)), (message) =>
-        context.report({ message, onKey: true, ...(location === undefined ? { at } : { location }) }),
-      )
-    },
-  }
-}
-
-/** Natively: the keys of `paths`. */
-const nativeKeyBody = (rule: KeyRule, request: NativeRuleRequest): RuleBody => {
-  const check = rule.check(request)
-  return {
-    on: ["oas:Paths"],
-    check: (node, context) => {
-      for (const key of keysOf(node.value))
-        check(key, (message) => context.report({ message, path: [key], onKey: true }))
-    },
-  }
-}
-
-const keyRule = (id: string, docs: string, rule: KeyRule, defaults: Readonly<Record<string, unknown>> = {}) =>
-  implementation(
-    id,
-    docs,
-    (request) => (isRedocly(request) ? redoclyKeyBody(rule, request) : nativeKeyBody(rule, request)),
-    defaults,
-  )
 
 export const declarations: KeyRule = {
   place: "location",
@@ -216,12 +167,6 @@ export const identicalPaths = (
   }
 }
 
-const identicalBody = (request: NativeRuleRequest): RuleBody => ({
-  on: ["oas:Paths"],
-  check: (node, context) =>
-    identicalPaths(request, node.value, (key, message) => context.report({ message, path: [key], onKey: true })),
-})
-
 export const DEFAULT_ORDER = ["get", "head", "post", "put", "patch", "delete", "options", "query", "trace"]
 
 /** The `order` option (Redocly's error for one that is no array, as an invalid configuration: no rule is built). */
@@ -252,37 +197,4 @@ export const misordered = (
         ),
       )
   })
-}
-
-const verbsOrderBody = (request: NativeRuleRequest): RuleBody<ReturnType<typeof seenSet>> => {
-  const order = verbsOrder(request)
-  return {
-    on: ["oas:PathItem"],
-    create: seenSet,
-    check: (node: ModelNode, context: NativeRuleContext, seen) => {
-      if (seen.first(node.value))
-        misordered(request, order, node.value, (method, message) =>
-          context.report({ message, path: [method], onKey: true }),
-        )
-    },
-  }
-}
-
-export const PATH_RULES = {
-  "no-identical-paths": implementation("no-identical-paths", "no-identical-paths", identicalBody),
-  "path-declarations-must-exist": keyRule("path-declarations-must-exist", "path-declaration-must-exist", declarations),
-  "path-keys-no-trailing-slash": keyRule("path-keys-no-trailing-slash", "no-path-trailing-slash", trailingSlash),
-  "path-not-include-query": keyRule("path-not-include-query", "path-not-include-query", query),
-  "no-http-verbs-in-paths": keyRule("no-http-verbs-in-paths", "no-http-verbs-in-paths", verbs, {
-    splitIntoWords: false,
-    excludedPaths: [],
-  }),
-  "paths-kebab-case": keyRule("paths-kebab-case", "paths-kebab-case", kebab),
-  "path-segment-plural": keyRule("path-segment-plural", "path-segment-plural", plural, {
-    ignoreLastPathSegment: false,
-    exceptions: [],
-  }),
-  "path-http-verbs-order": implementation("path-http-verbs-order", "path-http-verbs-order", verbsOrderBody, {
-    order: DEFAULT_ORDER,
-  }),
 }

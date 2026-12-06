@@ -1,19 +1,33 @@
-// Tree ports of the operation identifier rules (`../operations.ts`; stage T1): `operation-operationId` (natively
-// Spectral's scope: the operations of `paths` and AsyncAPI 2's; Redocly's `Root > PathItem > Operation` and the path
-// items of `components.callbacks`) and `operation-operationId-valid-in-url` (every OpenAPI operation once).
-// `operation-operationId-unique` is a collector (stage T2): each checked operation with an id once, sorted in `finalize`
-// by Redocly's walk order under its profile; with Redocly's `x-webhooks` facet the operations of the 3.0 `x-webhooks`
-// model are collected in `finalize` first, as the v1 rule's replay does (the port owns the facet: no generic replay).
+// Operation identifiers (C4b): `operation-operationId` (natively Spectral's scope: the operations of `paths` and
+// AsyncAPI 2's; Redocly's `Root > PathItem > Operation` and the path items of `components.callbacks`) and
+// `operation-operationId-valid-in-url` (every OpenAPI operation once). `operation-operationId-unique` is a collector:
+// each checked operation with an id once, sorted in `finalize` by Redocly's walk order under its profile; with
+// Redocly's `x-webhooks` facet the operations of the 3.0 `x-webhooks` model are collected in `finalize` first (the port
+// owns the facet: no generic replay). Redocly 2.87.0 `rules/common/operation-operationId*.ts` (MIT, see NOTICE).
 
 import { defineRule, getProp, isObject, type JsonPath, type ModelNode, type RuleContext } from "@aspec/lint-core"
-import { missing, notUnique } from "../../messages.ts"
-import { OPERATION_ID, URL_SAFE, urlUnsafe } from "../operations.ts"
+import { missing, notUnique, quote } from "../../messages.ts"
 import { asyncApiMajor, isRedocly, keysOf, located, oasVersion, pathItemOperations, printed } from "../support.ts"
+import type { NativeRuleImplementation } from "../types.ts"
 import { compareOrder, walkOrder } from "../walk.ts"
-import { documentPath, inWebhooks, xWebhooksModel } from "../x-webhooks.ts"
 import { hasVendorFacet } from "../../types.ts"
 import { isPathsOperation, nearest, rootOf, walkPath, type Place } from "./nav.ts"
-import type { Port } from "./port.ts"
+import { implementation, type Port } from "./port.ts"
+import { documentPath, inWebhooks, xWebhooksModel } from "./x-webhooks.ts"
+
+/** Redocly's messages of a missing and an empty `operationId`. */
+const OPERATION_ID = {
+  missing: "Operation object should contain `operationId` field.",
+  empty: "Operation object `operationId` must be non-empty string.",
+}
+
+// oxlint-disable-next-line no-useless-escape -- Redocly's expression, as written
+const URL_SAFE = /^[A-Za-z0-9-._~:/?#\[\]@!\$&'()*+,;=]*$/
+
+const urlUnsafe = (redocly: boolean, id: unknown): string =>
+  redocly
+    ? "Operation `operationId` should not have URL invalid characters."
+    : `Operation ID ${quote(id)} contains characters that are not valid in a URL`
 
 /** An AsyncAPI 2 operation (`channels.*.publish`, `subscribe`): Spectral's AsyncAPI scope. */
 const isAsyncApi2Operation = (node: Place): boolean =>
@@ -154,8 +168,24 @@ const uniquePort: Port = (request) => {
   })
 }
 
-export const OPERATION_PORTS: Readonly<Record<string, Port>> = {
-  "operation-operationId-unique": uniquePort,
-  "operation-operationId": operationId,
-  "operation-operationId-valid-in-url": validInUrl,
+const OPERATION_FAMILIES = { families: ["openapi", "asyncapi"] } as const
+
+export const OPERATION_RULES: Readonly<Record<string, NativeRuleImplementation>> = {
+  "operation-operationId": implementation(
+    "operation-operationId",
+    "operation-operationId",
+    operationId,
+    OPERATION_FAMILIES,
+  ),
+  "operation-operationId-unique": implementation(
+    "operation-operationId-unique",
+    "operation-operationId-unique",
+    uniquePort,
+    { ...OPERATION_FAMILIES, ownsFacet: true },
+  ),
+  "operation-operationId-valid-in-url": implementation(
+    "operation-operationId-valid-in-url",
+    "operation-operationId-url-safe",
+    validInUrl,
+  ),
 }

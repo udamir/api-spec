@@ -1,27 +1,70 @@
-// Ports of the native API rules to the tree-rule API (design chapter 16 §16.8.3, stage T1): a v1 implementation with a
-// port gives IR rules that carry it (`NativeRule.tree`), so the tree engine runs the port and the model engine `check`.
-// With Redocly's `x-webhooks` facet the port also runs on the 3.0 `x-webhooks` (`x-webhooks.ts`).
+// The native API rule implementations (design chapter 16 §16.8.3): each rule is its tree-rule port (`NativeRule.tree`,
+// a `defineRule` definition per request) and the metadata the catalog compiles it with. With Redocly's `x-webhooks`
+// facet the port also runs on the 3.0 `x-webhooks` (`x-webhooks.ts`).
 
-import type { RuleDefinition } from "@aspec/lint-core"
-import { hasVendorFacet, type NativeRuleImplementation, type NativeRuleRequest } from "../../types.ts"
+import type { FormatFamily, RuleDefinition } from "@aspec/lint-core"
+import {
+  hasVendorFacet,
+  type NativeProfile,
+  type NativeRuleImplementation,
+  type NativeRuleRequest,
+} from "../../types.ts"
 import { withXWebhooks } from "./x-webhooks.ts"
 
 /** The port of a rule for a request. */
 export type Port = (request: NativeRuleRequest) => RuleDefinition
 
+/** Redocly's rule documentation (the `reference` of its problems). */
+const REDOCLY_DOCS = "https://redocly.com/docs/cli/rules/oas"
+
+const BOTH: readonly NativeProfile[] = ["redocly", "native"]
+
+/** What an implementation adds to its port. */
+export interface RuleMeta {
+  /** The native defaults of the rule's options. */
+  readonly defaults?: Readonly<Record<string, unknown>>
+  /** The format families of the IR rule, or of the IR rule for a request. Default: OpenAPI. */
+  readonly families?: readonly FormatFamily[] | ((request: NativeRuleRequest) => readonly FormatFamily[])
+  /** The rule reports every unresolved reference per site (the run drops Spectral's `invalid-ref` diagnostics). */
+  readonly reportsUnresolvedReferences?: boolean
+  /** The port handles Redocly's `x-webhooks` facet itself (a collector, whose state the replay would replace). */
+  readonly ownsFacet?: boolean
+}
+
+const familiesOf = (meta: RuleMeta, request: NativeRuleRequest): readonly FormatFamily[] => {
+  const families = meta.families ?? ["openapi"]
+  return typeof families === "function" ? families(request) : families
+}
+
 /**
- * The implementation with its port. A port that `ownsFacet` handles Redocly's `x-webhooks` itself (a collector, whose
- * state the generic replay would replace).
+ * A native implementation: the IR rule carrying the port for a request; name, severity and formats are placeholders
+ * the catalog compilation replaces. `docs` is the rule's page under Redocly's documentation.
  */
-export const ported = (
-  implementation: NativeRuleImplementation,
+export const implementation = (
+  id: string,
+  docs: string,
   port: Port,
-  ownsFacet = false,
+  meta: RuleMeta = {},
 ): NativeRuleImplementation => ({
-  ...implementation,
+  profiles: BOTH,
+  defaults: meta.defaults ?? {},
+  pins: {},
   create: (request) => {
-    const rule = implementation.create(request)
     const tree = port(request)
-    return { ...rule, tree: !ownsFacet && hasVendorFacet(request, "x-webhooks") ? withXWebhooks(tree) : tree }
+    return {
+      type: "native",
+      name: id,
+      description: null,
+      message: null,
+      severity: 1,
+      recommended: true,
+      formats: null,
+      documentationUrl: request.profile === "redocly" ? `${REDOCLY_DOCS}/${docs}` : null,
+      needs: "raw",
+      options: request.options,
+      families: familiesOf(meta, request),
+      ...(meta.reportsUnresolvedReferences === true ? { reportsUnresolvedReferences: true } : {}),
+      tree: meta.ownsFacet !== true && hasVendorFacet(request, "x-webhooks") ? withXWebhooks(tree) : tree,
+    }
   },
 })
