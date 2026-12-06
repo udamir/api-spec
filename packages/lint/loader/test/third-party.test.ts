@@ -4,7 +4,7 @@
 // 6.17.1 recorded (content and order), except the differences listed in KNOWN with their cause. Skipped when the
 // corpus (FAST_LINT_TEST_CORPUS) is not there.
 
-import { existsSync } from "node:fs"
+import { existsSync, realpathSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
 import { importModule } from "@aspec/lint-compat"
@@ -109,6 +109,12 @@ const RESET_PER_TEST: ReadonlySet<string> = new Set([
 ])
 
 /**
+ * The corpus as `require.cache` keys it: Node records the real path of a module, so a corpus reached through a
+ * symbolic link (FAST_LINT_TEST_CORPUS or the default path pointing at a linked checkout) is matched by its target.
+ */
+const CACHED_CORPUS = existsSync(CORPUS) ? realpathSync(CORPUS) : CORPUS
+
+/**
  * Each upstream test file runs with fresh modules, as Jest gives each test file its own module registry: some rule
  * functions keep state across documents in module variables (IBM's `visitedProperties`). CommonJS modules of the
  * corpus are dropped from the require cache (ES modules cannot be).
@@ -119,7 +125,8 @@ const freshModulesFor = (fixture: Fixture): void => {
   currentFile = file
   modules.clear()
   rulesets.clear()
-  for (const key of Object.keys(require.cache)) if (key.startsWith(CORPUS)) Reflect.deleteProperty(require.cache, key)
+  for (const key of Object.keys(require.cache))
+    if (key.startsWith(CACHED_CORPUS)) Reflect.deleteProperty(require.cache, key)
 }
 
 const run = async (fixture: Fixture, bases: Readonly<Record<string, unknown>>): Promise<string | undefined> => {
