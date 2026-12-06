@@ -1,7 +1,7 @@
 // Security schemes as the security rules read them: the schemes a document defines, the scopes an OAuth2 scheme
-// declares, the requirements of a node and the place a requirement list is written.
+// declares and the items of an AsyncAPI 3 security list.
 
-import { getProp, getString, isObject, type JsonPath, type ModelNode } from "@aspec/lint-core"
+import { getProp, getString, isObject, type JsonPath } from "@aspec/lint-core"
 import { followLocal, specVersion } from "./support.ts"
 
 /** The schemes of a document by name: OpenAPI 2.0's `securityDefinitions`, else `components.securitySchemes`. */
@@ -32,9 +32,6 @@ export const declaredScopes = (root: unknown, scheme: unknown): string[] => {
   return [...new Set(names)]
 }
 
-/** True when a node is a Server's requirement (its holder's list); the holder of a requirement is never a `$ref`. */
-export const isServerSecurity = (node: ModelNode): boolean => node.parent()?.kind === "asyncapi:Server"
-
 // OpenAPI 3.2: a requirement name that is not a component name but a URI names a Security Scheme by its URI
 const COMPONENT_NAME = /^[a-zA-Z0-9.\-_]+$/
 const URI_REFERENCE = /^[\w\-.~:/?#[\]@!$&'()*+,;=%]+$/
@@ -55,13 +52,6 @@ export interface SchemeUse {
   readonly scheme: unknown
   /** Where the scheme is written: the `$ref`'s target in the bundle, or the item itself. */
   readonly schemePath: JsonPath
-}
-
-/** The items of an AsyncAPI 3 `security` list of a node. */
-export const schemeUses = (node: ModelNode, root: unknown): SchemeUse[] => {
-  const list = getProp(node.value, "security")
-  if (!Array.isArray(list)) return []
-  return list.map((item: unknown, i) => schemeUse(item, [...node.path, "security", i], root))
 }
 
 /** An AsyncAPI 3 security list item written at `path`. */

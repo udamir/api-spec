@@ -2,20 +2,29 @@
 // Chapter 15: tag-description Redocly's scope (every Tag, `scope: all`); tags-alphabetical one result per list at the
 // first tag out of order (Spectral's granularity, Redocly's location, `ignoreCase`); no-duplicated-tag-names every tag
 // list (`scope: all`), a duplicate within one list. Under the Redocly profile Redocly's tag-wide name set is kept.
+// Tree rules: tag-description class L (C with `scope: root`), tags-alphabetical and the native no-duplicated-tag-names
+// class C (the document's version and tag list); Redocly's no-duplicated-tag-names (one name set for the document,
+// reported after the walk, class X) a collector.
 
-import { getProp, getString, type JsonPath, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
-import { ownerOf, rootTags, tagName } from "./tag-lists.ts"
+import { getProp, getString, type JsonPath, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { rootTagsOf, tagName } from "./tag-lists.ts"
 import {
   API,
   BOOLEAN,
-  definedAndNonEmpty,
+  definedAndNonEmptyIn,
   implementation,
   isRedocly,
   nativeRule,
   oneOf,
+  ownerOf,
+  port,
   REDOCLY_DOCS,
   followLocal,
   resolveOptions,
+  rootOf,
+  rootState,
+  type PortRule,
+  type Root,
   type SpecVersion,
   versionOf,
 } from "./support.ts"
@@ -27,11 +36,10 @@ const TAG = ["oas:Tag", "asyncapi:Tag"]
 
 const SCOPE = { scope: oneOf("root", "all") }
 
-/** A tag of the root list: OpenAPI's and AsyncAPI 2's `tags`, AsyncAPI 3's `info.tags`. */
-const isRootTag = (node: ModelNode): boolean => {
-  const owner = ownerOf(node)
-  return owner !== undefined && (owner.kind.endsWith(":Document") || owner.kind === "asyncapi:Info")
-}
+const reporter =
+  <S>(ctx: RuleContext<S>): TagReport =>
+  (problem: Problem) =>
+    ctx.report(problem)
 
 // ---------------------------------------------------------------------------------------------------------------
 // tag-description
@@ -53,25 +61,32 @@ export const describedTag = (value: unknown, report: TagReport): void => {
 export const tagScope = (request: NativeRuleRequest): unknown =>
   resolveOptions(request, { scope: "all" }, SCOPE)["scope"]
 
+const descriptionPort = (request: NativeRuleRequest, scope: unknown): PortRule => {
+  if (isRedocly(request))
+    return port({
+      kinds: TAG,
+      visit: (node, ctx) => definedAndNonEmptyIn(node.value, "Tag", "description", reporter(ctx)),
+    })
+  if (scope === "all") return port({ kinds: TAG, visit: (node, ctx) => describedTag(node.value, reporter(ctx)) })
+  // a tag of the root list: OpenAPI's and AsyncAPI 2's `tags`, AsyncAPI 3's `info.tags`
+  return port({
+    kinds: TAG,
+    once: false,
+    visit: (node, ctx) => {
+      const owner = ownerOf(node)
+      if (owner !== undefined && (owner.kind.endsWith(":Document") || owner.kind === "asyncapi:Info"))
+        describedTag(node.value, reporter(ctx))
+    },
+  })
+}
+
 export const tagDescription = implementation({
   defaults: { scope: "all" },
   pins: { spectral: { scope: "root" }, redocly: { scope: "all" }, vacuum: { scope: "root" } },
   create: (request) => {
-    const scope = tagScope(request)
-    if (isRedocly(request))
-      return nativeRule("tag-description", {
-        on: TAG,
-        families: API,
-        documentationUrl: `${REDOCLY_DOCS}/oas/tag-description`,
-        check: (node, context) => definedAndNonEmpty(context, node, "Tag", "description"),
-      })
-    return nativeRule("tag-description", {
-      on: TAG,
-      families: API,
-      check: (node, context) => {
-        if (scope === "all" || isRootTag(node)) describedTag(node.value, (problem) => context.report(problem))
-      },
-    })
+    const tree = descriptionPort(request, tagScope(request))
+    const documentationUrl = isRedocly(request) ? `${REDOCLY_DOCS}/oas/tag-description` : null
+    return nativeRule("tag-description", { families: API, documentationUrl }, tree)
   },
 })
 
@@ -121,27 +136,26 @@ export const alphabeticalRedocly =
 export const ignoreCaseOf = (request: NativeRuleRequest): boolean =>
   resolveOptions(request, { ignoreCase: false }, { ignoreCase: BOOLEAN })["ignoreCase"] === true
 
-const alphabeticalCheck = (redocly: boolean, ignoreCase: boolean) => {
-  const native = alphabeticalNative(ignoreCase)
-  const vendor = alphabeticalRedocly(ignoreCase)
-  return (node: ModelNode, context: NativeRuleContext): void => {
-    const report = (problem: Problem): void => context.report(problem)
-    if (redocly) vendor(node.kind, node.value, report)
-    else native(rootTags(node, context), report)
+const alphabeticalPort = (request: NativeRuleRequest): PortRule => {
+  const ignoreCase = ignoreCaseOf(request)
+  if (isRedocly(request)) {
+    const check = alphabeticalRedocly(ignoreCase)
+    return port({ kinds: ROOT_LISTS, visit: (node, ctx) => check(node.kind, node.value, reporter(ctx)) })
   }
+  const check = alphabeticalNative(ignoreCase)
+  return port<Root>({
+    kinds: ROOT_LISTS,
+    create: rootState,
+    visit: (node, ctx) => check(rootTagsOf(node.kind, versionOf(node), node.value, rootOf(node, ctx)), reporter(ctx)),
+  })
 }
 
 export const tagsAlphabetical = implementation({
   defaults: { ignoreCase: false },
   create: (request) => {
-    const ignoreCase = ignoreCaseOf(request)
-    const redocly = isRedocly(request)
-    return nativeRule("tags-alphabetical", {
-      on: ROOT_LISTS,
-      families: API,
-      documentationUrl: redocly ? `${REDOCLY_DOCS}/oas/tags-alphabetical` : null,
-      check: alphabeticalCheck(redocly, ignoreCase),
-    })
+    const tree = alphabeticalPort(request)
+    const documentationUrl = isRedocly(request) ? `${REDOCLY_DOCS}/oas/tags-alphabetical` : null
+    return nativeRule("tags-alphabetical", { families: API, documentationUrl }, tree)
   },
 })
 
@@ -182,15 +196,15 @@ export const duplicatesOptions = (request: NativeRuleRequest): { kinds: readonly
   return { kinds: options["scope"] === "root" ? [...ROOT_OWNERS] : LISTS, ignoreCase: options["ignoreCase"] === true }
 }
 
-const duplicatesNative = (request: NativeRuleRequest) => {
+const duplicatesNative = (request: NativeRuleRequest): PortRule => {
   const { kinds, ignoreCase } = duplicatesOptions(request)
-  return nativeRule("no-duplicated-tag-names", {
-    on: kinds,
-    families: API,
-    check: (node, context) => {
+  return port<Root>({
+    kinds,
+    create: rootState,
+    visit: (node, ctx) => {
       // AsyncAPI 3 has no root tag list: its `info.tags` is the root list
       if (node.kind === "asyncapi:Document" && versionOf(node) === "async3") return
-      duplicatesInList(node.value, context.root, ignoreCase, (problem) => context.report(problem))
+      duplicatesInList(node.value, rootOf(node, ctx), ignoreCase, reporter(ctx))
     },
   })
 }
@@ -236,27 +250,28 @@ export const duplicateTags = (
   }
 }
 
-/** The kinds of tags. */
-export const TAG_KINDS: readonly string[] = TAG
-
-interface DuplicateState {
-  readonly tags: ModelNode[]
+interface Tags {
+  version: SpecVersion | null
+  readonly tags: MetTag[]
 }
 
-/** Redocly: one set of names for the whole document; every later tag of a seen name is reported at the tag. */
-const duplicatesRedocly = (request: NativeRuleRequest) => {
+const tagVisit = (node: NodeView, ctx: RuleContext<Tags>): void => {
+  const state = ctx.state
+  if (state.version === null) state.version = versionOf(node)
+  state.tags.push({ value: node.value, path: node.path })
+}
+
+/** Redocly: one set of names for the document (a collector of every tag visit), reported in its walk order. */
+const duplicatesRedocly = (request: NativeRuleRequest): PortRule => {
   const ignoreCase = ignoreCaseOf(request)
-  return nativeRule<DuplicateState>("no-duplicated-tag-names", {
-    on: TAG,
-    families: API,
-    create: () => ({ tags: [] }),
-    check: (node, _context, state) => {
-      state.tags.push(node)
-    },
-    finalize: (state, context) => {
-      const first = state.tags[0]
-      if (first === undefined) return
-      duplicateTags(versionOf(first), state.tags, ignoreCase, (problem) => context.report(problem))
+  return port<Tags>({
+    once: false,
+    kinds: Object.fromEntries(TAG.map((kind) => [kind, tagVisit])),
+    create: () => ({ version: null, tags: [] }),
+    finalize: (ctx) => {
+      const { version, tags } = ctx.state
+      if (version === null) return
+      duplicateTags(version, tags, ignoreCase, (problem) => ctx.report(problem))
     },
   })
 }
@@ -264,5 +279,8 @@ const duplicatesRedocly = (request: NativeRuleRequest) => {
 export const noDuplicatedTagNames = implementation({
   defaults: { ignoreCase: false, scope: "all" },
   pins: { spectral: { scope: "root" }, redocly: { scope: "all" }, vacuum: { scope: "root" } },
-  create: (request) => (isRedocly(request) ? duplicatesRedocly(request) : duplicatesNative(request)),
+  create: (request) => {
+    const tree = isRedocly(request) ? duplicatesRedocly(request) : duplicatesNative(request)
+    return nativeRule("no-duplicated-tag-names", { families: API }, tree)
+  },
 })

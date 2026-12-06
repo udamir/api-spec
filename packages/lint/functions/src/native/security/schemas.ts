@@ -4,110 +4,85 @@
 // lists included; `direction: request` limits a rule to schemas of requests (parameters and request bodies), as
 // vacuum checks array and string limits and additional properties.
 
-import { getProp, isObject } from "@aspec/lint-core"
-import { quote, quoteList } from "../messages.ts"
+import { getProp, isObject, toPointer, type NodeView, type RuleContext, type RuleDefinition } from "@aspec/lint-core"
 import { oneOf } from "../meta/support.ts"
+import { quote, quoteList } from "../messages.ts"
 import {
   BOOLEAN,
+  documentOf,
   hasType,
+  type PackOptions,
   packRule,
-  rootOf,
+  port,
   STRINGS,
   strings,
   versionOf,
-  type CheckInput,
-  type PackRule,
 } from "./support.ts"
 
 const TYPED = ["oas:Schema", "oas:Items", "oas:Parameter", "oas:Header"]
 
-const DIRECTION = { direction: oneOf("all", "request") }
+type Check = (node: NodeView, ctx: RuleContext) => void
 
 /** The node is in the direction the options select. */
-const inDirection = (input: CheckInput): boolean =>
-  input.options["direction"] !== "request" || input.node.scope === "request"
+const inDirection = (node: NodeView, ctx: RuleContext): boolean =>
+  ctx.options["direction"] !== "request" || node.scope === "request"
 
 /** A rule over the typed nodes of one `type`, with the `direction` option. */
-const typedRule = (
-  parts: Omit<PackRule, "on" | "check"> & { readonly type: string; readonly check: (input: CheckInput) => void },
-) =>
-  packRule({
-    ...parts,
-    on: TYPED,
-    defaults: { direction: "all", ...parts.defaults },
-    checks: { ...DIRECTION, ...parts.checks },
-    check: (input) => {
-      if (hasType(input.node.value, parts.type) && inDirection(input)) parts.check(input)
+const typedRule = (id: string, type: string, check: Check): RuleDefinition =>
+  port({
+    id,
+    kinds: TYPED,
+    visit: (node, ctx) => {
+      if (hasType(node.value, type) && inDirection(node, ctx)) check(node, ctx)
     },
   })
 
-/** The members of `names` the node has none of. */
-const hasNone = (input: CheckInput, names: readonly string[]): boolean =>
-  names.every((name) => getProp(input.node.value, name) === undefined)
-
 /** Reports a schema that has none of `names`: `<Type> schema has no "a", "b" or "c"`. */
-const reportNone = (input: CheckInput, subject: string, names: readonly string[]): void => {
-  if (hasNone(input, names)) input.context.report({ message: `${subject} schema has no ${quoteList(names)}` })
-}
+const reportNone =
+  (subject: string, names: readonly string[]): Check =>
+  (node, ctx) => {
+    if (names.every((name) => getProp(node.value, name) === undefined))
+      ctx.report({ message: `${subject} schema has no ${quoteList(names)}` })
+  }
 
-export const arrayLimit = typedRule({
-  id: "array-limit",
-  type: "array",
-  pins: { vacuum: { direction: "request" } },
-  check: (input) => reportNone(input, "Array", ["maxItems"]),
-})
+const arrayLimitTree = typedRule("array-limit", "array", reportNone("Array", ["maxItems"]))
 
-export const stringLimit = typedRule({
-  id: "string-limit",
-  type: "string",
-  pins: { vacuum: { direction: "request" } },
-  check: (input) => reportNone(input, "String", ["maxLength", "enum", "const"]),
-})
+const stringLimitTree = typedRule("string-limit", "string", reportNone("String", ["maxLength", "enum", "const"]))
 
-export const stringRestricted = typedRule({
-  id: "string-restricted",
-  type: "string",
-  check: (input) => reportNone(input, "String", ["format", "pattern", "enum", "const"]),
-})
+const stringRestrictedTree = typedRule(
+  "string-restricted",
+  "string",
+  reportNone("String", ["format", "pattern", "enum", "const"]),
+)
 
 /** A bound of an integer schema: the keyword, or (OpenAPI 3.1+) the exclusive keyword as a number. */
-const bounded = (input: CheckInput, keyword: string, exclusive: string): boolean => {
-  const { value } = input.node
+const bounded = (node: NodeView, keyword: string, exclusive: string): boolean => {
+  const { value } = node
   if (getProp(value, keyword) !== undefined) return true
-  const version = versionOf(input.node)
-  return version !== "oas2" && version !== "oas3_0" && typeof getProp(value, exclusive) === "number"
+  if (typeof getProp(value, exclusive) !== "number") return false
+  const version = versionOf(node)
+  return version !== "oas2" && version !== "oas3_0"
 }
 
-export const integerLimit = typedRule({
-  id: "integer-limit",
-  type: "integer",
-  check: (input) => {
-    const missing = [
-      bounded(input, "minimum", "exclusiveMinimum") ? undefined : "minimum",
-      bounded(input, "maximum", "exclusiveMaximum") ? undefined : "maximum",
-    ].filter((name) => name !== undefined)
-    if (missing.length === 0) return
-    const message =
-      missing.length === 2
-        ? `Integer schema has neither "minimum" nor "maximum"`
-        : `Integer schema has no ${quoteList(missing)}`
-    input.context.report({ message })
-  },
+const integerLimitTree = typedRule("integer-limit", "integer", (node, ctx) => {
+  const missing = [
+    bounded(node, "minimum", "exclusiveMinimum") ? undefined : "minimum",
+    bounded(node, "maximum", "exclusiveMaximum") ? undefined : "maximum",
+  ].filter((name) => name !== undefined)
+  if (missing.length === 0) return
+  const message =
+    missing.length === 2
+      ? `Integer schema has neither "minimum" nor "maximum"`
+      : `Integer schema has no ${quoteList(missing)}`
+  ctx.report({ message })
 })
 
-export const integerFormat = typedRule({
-  id: "integer-format",
-  type: "integer",
-  defaults: { formats: [] },
-  checks: { formats: STRINGS },
-  pins: { vacuum: { formats: ["int32", "int64"] } },
-  check: (input) => {
-    const format = getProp(input.node.value, "format")
-    const allowed = strings(input.options["formats"])
-    if (format === undefined) input.context.report({ message: `Integer schema has no "format"` })
-    else if (allowed.length > 0 && !allowed.some((name) => name === format))
-      input.context.report({ message: `Integer schema format ${quote(format)} is not ${quoteList(allowed)}` })
-  },
+const integerFormatTree = typedRule("integer-format", "integer", (node, ctx) => {
+  const format = getProp(node.value, "format")
+  const allowed = strings(ctx.options["formats"])
+  if (format === undefined) ctx.report({ message: `Integer schema has no "format"` })
+  else if (allowed.length > 0 && !allowed.some((name) => name === format))
+    ctx.report({ message: `Integer schema format ${quote(format)} is not ${quoteList(allowed)}` })
 })
 
 const OBJECT_MEMBERS = ["properties", "additionalProperties", "unevaluatedProperties"]
@@ -117,81 +92,87 @@ const isObjectSchema = (value: unknown): boolean =>
   hasType(value, "object") ||
   (getProp(value, "type") === undefined && OBJECT_MEMBERS.some((name) => getProp(value, name) !== undefined))
 
-const LATER = ["oas3_1", "oas3_2"]
+const LATER: readonly unknown[] = ["oas3_1", "oas3_2"]
 const COMPOSITION = new Set(["allOf", "anyOf", "oneOf", "if", "then", "else", "not", "dependentSchemas"])
 
 /** What an object rule finds wrong in a schema, if anything. */
-type ObjectCheck = (input: CheckInput) => string | undefined
+type ObjectCheck = (node: NodeView, ctx: RuleContext) => string | undefined
 
 /** A rule on object schemas (OpenAPI 3.1+ only with `later`), reported at the schema as both vendors do. */
-const objectRule = (id: string, check: ObjectCheck, extra: Partial<PackRule> = {}, later = false) =>
-  packRule({
+const objectRule = (id: string, check: ObjectCheck, later = false): RuleDefinition =>
+  port({
     id,
-    on: ["oas:Schema"],
-    ...extra,
-    defaults: { direction: "all", ...extra.defaults },
-    checks: { ...DIRECTION, ...extra.checks },
-    pins: { vacuum: { direction: "request", ...extra.pins?.["vacuum"] } },
-    check: (input) => {
-      const version = versionOf(input.node)
-      if (!isObjectSchema(input.node.value) || !inDirection(input) || (later && !LATER.includes(String(version))))
-        return
-      const message = check(input)
-      if (message !== undefined) input.context.report({ message })
+    kinds: ["oas:Schema"],
+    visit: (node, ctx) => {
+      if (!isObjectSchema(node.value) || !inDirection(node, ctx) || (later && !LATER.includes(versionOf(node)))) return
+      const message = check(node, ctx)
+      if (message !== undefined) ctx.report({ message })
     },
   })
 
-/** The schema closes its object through `<keyword>: false`. */
-const closedBy = (input: CheckInput, keyword: string): boolean => getProp(input.node.value, keyword) === false
+const POLY = ["allOf", "anyOf", "oneOf"]
+const POLY_KEYS = new Set(POLY)
 
-const POLY = new Set(["allOf", "anyOf", "oneOf"])
+/** The `$ref` strings of a document, by whether they are written in `allOf`, `anyOf` or `oneOf` (one walk). */
+const refsOf = (root: unknown, poly: Set<string>, plain: Set<string>): void => {
+  const values: unknown[] = [root]
+  const inPoly: boolean[] = [false]
+  for (let top = values.length - 1; top >= 0; top = values.length - 1) {
+    const value = values.pop()
+    const composed = inPoly.pop() === true
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        values.push(item)
+        inPoly.push(composed)
+      }
+      continue
+    }
+    if (!isObject(value)) continue
+    const ref = value["$ref"]
+    if (typeof ref === "string") (composed ? poly : plain).add(ref)
+    for (const key of Object.keys(value)) {
+      values.push(value[key])
+      inPoly.push(POLY_KEYS.has(key))
+    }
+  }
+}
 
 /** The local `$ref` targets of a document referenced only from `allOf`, `anyOf` or `oneOf` (vacuum's "composed only"). */
 const composedOnly = (root: unknown): ReadonlySet<string> => {
   const poly = new Set<string>()
   const plain = new Set<string>()
-  const walk = (value: unknown, inPoly: boolean): void => {
-    if (Array.isArray(value)) {
-      for (const item of value) walk(item, inPoly)
-      return
-    }
-    if (!isObject(value)) return
-    const ref = getProp(value, "$ref")
-    if (typeof ref === "string") (inPoly ? poly : plain).add(ref)
-    for (const [key, item] of Object.entries(value)) walk(item, POLY.has(key))
-  }
-  walk(root, false)
+  refsOf(root, poly, plain)
   return new Set([...poly].filter((ref) => !plain.has(ref)))
 }
 
 const composedCache = new WeakMap<object, ReadonlySet<string>>()
 
-/** Whether the node's schema is referenced only from compositions. */
-const isComposedOnly = (input: CheckInput): boolean => {
-  const root = rootOf(input.context)
+/** Whether the schema at `path` is referenced only from compositions. */
+const isComposedOnly = (node: NodeView, path: readonly (string | number)[]): boolean => {
+  const root = documentOf(node)
   /* v8 ignore next -- the bundle of an OpenAPI document is an object */
   if (!isObject(root)) return false
   let refs = composedCache.get(root)
   if (refs === undefined) composedCache.set(root, (refs = composedOnly(root)))
-  return refs.has(`#${input.node.pointer()}`)
+  return refs.has(`#${toPointer(path)}`)
 }
 
 /**
  * A schema `requireFalse` exempts from stating `additionalProperties: false` (vacuum's exceptions): finite values
  * (`enum`, 3.1+ `const`), compositions and their parts, and 3.1+ `unevaluatedProperties: false`.
  */
-const exempt = (input: CheckInput): boolean => {
-  const { value } = input.node
-  const later = LATER.includes(String(versionOf(input.node)))
-  if (getProp(value, "enum") !== undefined || (later && getProp(value, "const") !== undefined)) return true
-  if ([...POLY].some((name) => getProp(value, name) !== undefined) || isComposedOnly(input)) return true
-  const parentKey = input.node.path.at(-2)
-  return (
-    COMPOSITION.has(String(input.node.key)) ||
-    COMPOSITION.has(String(parentKey)) ||
-    (later && closedBy(input, "unevaluatedProperties"))
-  )
+const exempt = (node: NodeView): boolean => {
+  const { value } = node
+  // the checks that read neither the version nor the path first
+  if (getProp(value, "enum") !== undefined || POLY.some((name) => getProp(value, name) !== undefined)) return true
+  if (COMPOSITION.has(String(node.key))) return true
+  if (LATER.includes(versionOf(node)) && (getProp(value, "const") !== undefined || closed(value))) return true
+  const path = node.path
+  return COMPOSITION.has(String(path.at(-2))) || isComposedOnly(node, path)
 }
+
+/** 3.1+ `unevaluatedProperties: false` closes the object. */
+const closed = (value: unknown): boolean => getProp(value, "unevaluatedProperties") === false
 
 const allowsMessage = (keyword: string): string =>
   `Object schema allows ${keyword === "additionalProperties" ? "additional" : "unevaluated"} properties`
@@ -199,39 +180,83 @@ const allowsMessage = (keyword: string): string =>
 /** `<keyword>` present and not false (with `requireFalse`, absent too): the object allows further properties. */
 const allows =
   (keyword: string): ObjectCheck =>
-  (input) => {
-    const value = getProp(input.node.value, keyword)
+  (node, ctx) => {
+    const value = getProp(node.value, keyword)
     if (value === false) return undefined
-    if (value === undefined && (input.options["requireFalse"] !== true || exempt(input))) return undefined
+    if (value === undefined && (ctx.options["requireFalse"] !== true || exempt(node))) return undefined
     return value === undefined ? `Object schema has no ${JSON.stringify(keyword)} set to false` : allowsMessage(keyword)
   }
 
 /** `<keyword>` true or a schema without `maxProperties`: the number of further properties is unbounded. */
 const unbounded =
   (keyword: string): ObjectCheck =>
-  (input) => {
-    const value = getProp(input.node.value, keyword)
-    return (value !== true && !isObject(value)) || getProp(input.node.value, "maxProperties") !== undefined
+  (node) => {
+    const value = getProp(node.value, keyword)
+    return (value !== true && !isObject(value)) || getProp(node.value, "maxProperties") !== undefined
       ? undefined
       : `Object schema with ${JSON.stringify(keyword)} has no "maxProperties"`
   }
 
-export const noAdditionalProperties = objectRule("no-additionalProperties", allows("additionalProperties"), {
+const noAdditionalPropertiesTree = objectRule("no-additionalProperties", allows("additionalProperties"))
+
+const constrainedAdditionalPropertiesTree = objectRule(
+  "constrained-additionalProperties",
+  unbounded("additionalProperties"),
+)
+
+const noUnevaluatedPropertiesTree = objectRule("no-unevaluatedProperties", allows("unevaluatedProperties"), true)
+
+const constrainedUnevaluatedPropertiesTree = objectRule(
+  "constrained-unevaluatedProperties",
+  unbounded("unevaluatedProperties"),
+  true,
+)
+
+// ---------------------------------------------------------------------------------------------------------------
+// The rules: each tree rule with its options
+// ---------------------------------------------------------------------------------------------------------------
+
+const DIRECTION = { direction: oneOf("all", "request") }
+
+/** A rule over the typed nodes of one `type`, with the `direction` option. */
+const typed = (tree: RuleDefinition, options: PackOptions = {}) =>
+  packRule(tree, {
+    ...options,
+    defaults: { direction: "all", ...options.defaults },
+    checks: { ...DIRECTION, ...options.checks },
+  })
+
+export const arrayLimit = typed(arrayLimitTree, { pins: { vacuum: { direction: "request" } } })
+
+export const stringLimit = typed(stringLimitTree, { pins: { vacuum: { direction: "request" } } })
+
+export const stringRestricted = typed(stringRestrictedTree)
+
+export const integerLimit = typed(integerLimitTree)
+
+export const integerFormat = typed(integerFormatTree, {
+  defaults: { formats: [] },
+  checks: { formats: STRINGS },
+  pins: { vacuum: { formats: ["int32", "int64"] } },
+})
+
+/** A rule on object schemas, with the `direction` option (vacuum: requests only). */
+const objectSchemas = (tree: RuleDefinition, options: PackOptions = {}) =>
+  packRule(tree, {
+    ...options,
+    defaults: { direction: "all", ...options.defaults },
+    checks: { ...DIRECTION, ...options.checks },
+    pins: { vacuum: { direction: "request", ...options.pins?.["vacuum"] } },
+  })
+
+export const noAdditionalProperties = objectSchemas(noAdditionalPropertiesTree, {
   defaults: { requireFalse: false },
   checks: { requireFalse: BOOLEAN },
   pins: { vacuum: { requireFalse: true } },
 })
 
-export const constrainedAdditionalProperties = objectRule(
-  "constrained-additionalProperties",
-  unbounded("additionalProperties"),
-)
+export const constrainedAdditionalProperties = objectSchemas(constrainedAdditionalPropertiesTree)
 
-export const noUnevaluatedProperties = objectRule("no-unevaluatedProperties", allows("unevaluatedProperties"), {}, true)
+export const noUnevaluatedProperties = objectSchemas(noUnevaluatedPropertiesTree)
 
-export const constrainedUnevaluatedProperties = objectRule(
-  "constrained-unevaluatedProperties",
-  unbounded("unevaluatedProperties"),
-  {},
-  true,
-)
+export const constrainedUnevaluatedProperties = objectSchemas(constrainedUnevaluatedPropertiesTree)

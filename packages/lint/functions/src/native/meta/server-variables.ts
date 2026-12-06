@@ -1,20 +1,22 @@
 // `server-variables`: the variables of a server URL are defined and used, a default is one of its enum, an enum is not
 // empty. Chapter 15: merged, four facets (`undefined`, `unused`, `default-not-in-enum`, `empty-enum`) on every Server
 // object (root, paths, operations, links, AsyncAPI components). Redocly's profile: `no-undefined-server-variable`
-// (undefined and unused, every Server) and `no-server-variables-empty-enum` (the root servers, reported at `servers`).
+// (undefined and unused, every Server, `x-webhooks` under its vendor facet) and `no-server-variables-empty-enum` (the
+// root servers, at the document, reported at `servers`), as the alias the setting was written as names. A class L
+// tree rule.
 
-import { getProp, isObject, type NativeRule } from "@aspec/lint-core"
-import { objectRule, xWebhookServers, type ObjectCheck, type Problem } from "./operations.ts"
+import { getProp, isObject, type NativeRule, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { objectPort, xWebhookServers, type ObjectCheck, type Problem } from "./operations.ts"
 import {
   API,
   implementation,
   isRedocly,
   nativeRule,
   OPENAPI,
+  port,
   REDOCLY_DOCS,
   resolveOptions,
   selects,
-  type CheckedRule,
 } from "./support.ts"
 import type { NativeRuleRequest } from "./types.ts"
 import { empty, quote, unused } from "../messages.ts"
@@ -85,15 +87,15 @@ export const facetsOf = (request: NativeRuleRequest): Facets => ({
 
 const nativeVariables = (request: NativeRuleRequest): NativeRule => {
   const facets = facetsOf(request)
-  return nativeRule("server-variables", {
-    on: SERVER,
-    families: API,
-    check: (node, context) => {
-      const report = (problem: Problem): void => context.report(problem)
+  const tree = port({
+    kinds: SERVER,
+    visit: (node, ctx) => {
+      const report = (problem: Problem): void => ctx.report(problem)
       checkUsage(node.value, facets, report)
       checkEnums(node.value, facets, report)
     },
   })
+  return nativeRule("server-variables", { families: API }, tree)
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -144,7 +146,6 @@ const ENUM_MESSAGES: Readonly<Record<EnumError, string>> = {
   invalidDefaultValue: "Server variable define `enum` and `default`. `enum` must include default value",
 }
 
-/** Redocly's `no-server-variables-empty-enum`: the root servers, every problem at `servers`. */
 /** Redocly's `no-server-variables-empty-enum` of a document's root servers, every problem at `servers`. */
 export const checkRootEnums = (root: unknown, report: (problem: Problem) => void): void => {
   const servers = getProp(root, "servers")
@@ -153,40 +154,28 @@ export const checkRootEnums = (root: unknown, report: (problem: Problem) => void
   for (const error of errors) report({ message: ENUM_MESSAGES[error], path: ["servers"], onKey: true })
 }
 
-const emptyEnum = (): CheckedRule =>
-  nativeRule("server-variables", {
-    on: ["oas:Document"],
-    families: OPENAPI,
-    documentationUrl: `${REDOCLY_DOCS}/oas/no-server-variables-empty-enum`,
-    check: (node, context) => checkRootEnums(node.value, (problem) => context.report(problem)),
-  })
-
-/** Both Redocly rules as one IR rule (a canonical id under `--compat redocly`). */
-const combined = (first: CheckedRule, second: CheckedRule): NativeRule => {
-  const document = (first.on ?? []).includes("oas:Document")
-  return {
-    ...first,
-    on: [...new Set([...(first.on ?? []), ...(second.on ?? [])])],
-    check: (node, context) => {
-      const isDocument = node.kind === "oas:Document"
-      if (!isDocument || document) first.check(node, context, undefined)
-      if (isDocument) second.check(node, context, undefined)
-    },
-  }
-}
+const rootEnums = (node: NodeView, ctx: RuleContext): void =>
+  checkRootEnums(node.value, (problem: Problem) => ctx.report(problem))
 
 const redoclyVariables = (request: NativeRuleRequest): NativeRule => {
   const alias = request.alias ?? null
-  if (alias === "no-server-variables-empty-enum") return emptyEnum()
-  const undefinedRule = objectRule(request, {
-    name: "server-variables",
-    on: ["oas:Server"],
-    families: OPENAPI,
-    documentationUrl: `${REDOCLY_DOCS}/oas/no-undefined-server-variable`,
+  if (alias === "no-server-variables-empty-enum") {
+    const documentationUrl = `${REDOCLY_DOCS}/oas/no-server-variables-empty-enum`
+    return nativeRule(
+      "server-variables",
+      { families: OPENAPI, documentationUrl },
+      port({ kinds: ["oas:Document"], visit: rootEnums }),
+    )
+  }
+  const tree = objectPort(request, {
+    kinds: ["oas:Server"],
     check: undefinedServerVariable,
     xWebhooks: xWebhookServers,
+    // both Redocly rules as one rule (a canonical id under `--compat redocly`)
+    ...(alias === "no-undefined-server-variable" ? {} : { document: rootEnums }),
   })
-  return alias === "no-undefined-server-variable" ? undefinedRule : combined(undefinedRule, emptyEnum())
+  const documentationUrl = `${REDOCLY_DOCS}/oas/no-undefined-server-variable`
+  return nativeRule("server-variables", { families: OPENAPI, documentationUrl }, tree)
 }
 
 export const serverVariables = implementation({

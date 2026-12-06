@@ -1,13 +1,7 @@
-// Tag lists: where a Tag object is written, the document's root tag list and a tag's name.
+// Tag lists: the document's root tag list and a tag's name.
 
-import { getProp, getString, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
-import { followLocal, versionOf, type SpecVersion } from "./support.ts"
-
-/** The node holding a node's list (the reference site's holder for a node reached through a `$ref`). */
-export const ownerOf = (node: ModelNode): ModelNode | undefined => {
-  const parent = node.parent()
-  return parent?.kind.endsWith(":Reference") === true ? parent.parent() : parent
-}
+import { getProp, getString } from "@aspec/lint-core"
+import { followLocal, type SpecVersion } from "./support.ts"
 
 /** A tag's name for comparison (lower-cased with `ignoreCase`); undefined without a string name. */
 export const tagName = (tag: unknown, ignoreCase: boolean): string | undefined => {
@@ -31,7 +25,3 @@ export const rootTagsOf = (
   const tags = holds ? getProp(value, "tags") : undefined
   return Array.isArray(tags) ? { tags: tags.map((tag: unknown) => followLocal(root, tag).value) } : undefined
 }
-
-/** The root tag list held by a node (`rootTagsOf` of the node in its document). */
-export const rootTags = (node: ModelNode, context: NativeRuleContext): { tags: unknown[] } | undefined =>
-  rootTagsOf(node.kind, versionOf(node), node.value, context.root)

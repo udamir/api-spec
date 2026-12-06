@@ -2,9 +2,9 @@
 // must point into `components.securitySchemes`; an OAuth2 scheme's scopes must be among its flows' available scopes.
 // Redocly's `security-defined` and `security-scopes-defined` (async3) and the native checks share this.
 
-import { getProp, type JsonPath, type ModelNode, type NativeReport, type NativeRuleContext } from "@aspec/lint-core"
-import { declaredScopes, schemeUses, type SchemeUse } from "./security-schemes.ts"
-import { documentNode, REDOCLY_DOCS } from "./support.ts"
+import { getProp, type JsonPath, type NativeReport } from "@aspec/lint-core"
+import { declaredScopes, type SchemeUse } from "./security-schemes.ts"
+import { REDOCLY_DOCS } from "./support.ts"
 import { notDefined, quote } from "../messages.ts"
 import { suggestionsFor } from "../suggest.ts"
 
@@ -73,17 +73,4 @@ export const checkSchemeScopes = (use: SchemeUse, root: unknown, checks: Async3C
       ...(checks.redocly ? SCOPES_REFERENCE : {}),
     })
   })
-}
-
-/** The checks of a node's AsyncAPI 3 security list. */
-export const checkSchemeList = (node: ModelNode, context: NativeRuleContext, checks: Async3Checks): void => {
-  const root = context.root
-  const at = documentNode(node)
-  const report: SchemeReport = (message, path, onKey, extra) =>
-    context.report({ message, at, path, ...(onKey ? { onKey } : {}), ...extra })
-  for (const use of schemeUses(node, root)) {
-    if (checks.scheme && use.ref !== undefined)
-      checkReference(use, context.writtenRef?.(use.path)?.ref ?? use.ref, checks, report)
-    if (checks.scopes) checkSchemeScopes(use, root, checks, report)
-  }
 }

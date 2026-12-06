@@ -1,6 +1,6 @@
-// Test support of the security pack's tree rules (design chapter 16, stage T1; imported by the tests only): a pack rule
-// run on the model crawl (its v1 `check`, `native-meta-support.ts`) and on the tree engine (its port, `NativeRule.tree`),
-// which must give the same reports; the reports are listed as `pointer message` (`^` marks a report on the key), sorted.
+// Test support of the security pack's rules (imported by the tests only): a pack rule's tree rule (`NativeRule.tree`) run
+// on the tree engine, alone or with others in one walk; the reports are listed as `pointer message` (`^` marks a report
+// on the key), sorted.
 
 import { toPointer } from "@aspec/lint-core"
 import { adaptNative, runTree, Sink } from "@aspec/lint-engine/tree"
@@ -19,7 +19,7 @@ const request = (options: RunOptions) => ({
   alias: options.alias ?? null,
 })
 
-/** The reports of implementations' ports run together (one walk) on the tree engine. */
+/** The reports of implementations' tree rules run together (one walk) on the tree engine. */
 export const runPorts = (
   implementations: readonly NativeRuleImplementation[],
   data: unknown,
@@ -37,15 +37,15 @@ export const runPorts = (
   return [...new Set(reports)].sort()
 }
 
-/** The reports of an implementation's port on the tree engine. */
+/** The reports of an implementation's tree rule on the tree engine. */
 export const runPort = (implementation: NativeRuleImplementation, data: unknown, options: RunOptions = {}): string[] =>
   runPorts([implementation], data, options).map((line) => line.slice(line.indexOf(" ") + 1))
 
-/** The reports of an implementation's port on the tree engine. */
+/** The reports of an implementation's tree rule on the tree engine. */
 export const run = (implementation: NativeRuleImplementation, data: unknown, options: RunOptions = {}): string[] =>
   runPort(implementation, data, options)
 
-/** A pack rule as the registry has it (the v1 implementation carrying its port). */
+/** A pack rule as the registry has it. */
 const pack = (id: string): NativeRuleImplementation => {
   const implementation = securityRules[id]
   if (implementation === undefined) throw new Error(`no pack rule ${id}`)

@@ -1,10 +1,10 @@
 // `no-empty-servers`, `no-server-example.com` and `no-server-trailing-slash`. Chapter 15: no-empty-servers common;
 // no-server-example.com Spectral's scope (the API's own servers, OpenAPI 2.0's `host`) with a `hosts` option
 // (Redocly's alias pins localhost); no-server-trailing-slash Redocly's scope (every Server object, `scope: all`).
+// Class C tree rules: the document's version, the server's list owner.
 
-import { getProp, hasOwn, isObject, type ModelNode, type NativeRule, type NativeRuleContext } from "@aspec/lint-core"
-import { objectRule, xWebhookServers, type ObjectCheck, type Problem } from "./operations.ts"
-import { ownerOf } from "./tag-lists.ts"
+import { getProp, hasOwn, isObject, type NativeRule, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { objectPort, xWebhookServers, type ObjectCheck, type Problem } from "./operations.ts"
 import {
   API,
   implementation,
@@ -12,6 +12,8 @@ import {
   nativeRule,
   oneOf,
   OPENAPI,
+  ownerOf,
+  port,
   REDOCLY_DOCS,
   resolveOptions,
   STRINGS,
@@ -59,24 +61,20 @@ export const nativeEmpty = (node: ServerNode, report: Report): void => {
     report({ message: empty("API", "servers"), path: ["servers"], onKey: true })
 }
 
-/** A v1 node as a server check sees it. */
-const serverNode = (node: ModelNode): ServerNode => ({ kind: node.kind, version: versionOf(node), value: node.value })
-
-const emptyCheck =
-  (check: (node: ServerNode, report: Report) => void) =>
-  (node: ModelNode, context: NativeRuleContext): void =>
-    check(serverNode(node), (problem) => context.report(problem))
+/** A visited node as a server check sees it. */
+const serverNode = (node: NodeView): ServerNode => ({ kind: node.kind, version: versionOf(node), value: node.value })
 
 export const noEmptyServers = implementation({
   create: (request: NativeRuleRequest): NativeRule => {
     resolveOptions(request, {}, {})
     const redocly = isRedocly(request)
-    return nativeRule("no-empty-servers", {
-      on: redocly ? ["oas:Document"] : DOCUMENT,
-      families: redocly ? OPENAPI : API,
-      documentationUrl: redocly ? `${REDOCLY_DOCS}/oas/no-empty-servers` : null,
-      check: emptyCheck(redocly ? redoclyEmpty : nativeEmpty),
+    const check = redocly ? redoclyEmpty : nativeEmpty
+    const tree = port({
+      kinds: redocly ? ["oas:Document"] : DOCUMENT,
+      visit: (node, ctx) => check(serverNode(node), (problem) => ctx.report(problem)),
     })
+    const documentationUrl = redocly ? `${REDOCLY_DOCS}/oas/no-empty-servers` : null
+    return nativeRule("no-empty-servers", { families: redocly ? OPENAPI : API, documentationUrl }, tree)
   },
 })
 
@@ -116,17 +114,29 @@ export const URL_KINDS = [...SERVER, "oas:Document"]
 
 /** A check of each URL member of a server and of OpenAPI 2.0's `host`. */
 const urlRule = (name: string, scope: "root" | "all", check: UrlCheck): NativeRule =>
-  nativeRule(name, {
-    on: URL_KINDS,
-    families: API,
-    check: (node, context) =>
-      checkUrls(
-        serverNode(node),
-        { scope, check },
-        () => ownerOf(node)?.kind.endsWith(":Document") === true,
-        (problem) => context.report(problem),
-      ),
-  })
+  nativeRule(
+    name,
+    { families: API },
+    port({
+      kinds: URL_KINDS,
+      once: scope === "all",
+      visit: (node: NodeView, ctx: RuleContext) =>
+        checkUrls(
+          serverNode(node),
+          { scope, check },
+          () => ownerOf(node)?.kind.endsWith(":Document") === true,
+          (problem) => ctx.report(problem),
+        ),
+    }),
+  )
+
+/** Redocly's check of every Server object (and the `x-webhooks` servers under its vendor facet). */
+const redoclyServers = (request: NativeRuleRequest, name: string, docs: string, check: ObjectCheck): NativeRule =>
+  nativeRule(
+    name,
+    { families: OPENAPI, documentationUrl: `${REDOCLY_DOCS}/oas/${docs}` },
+    objectPort(request, { kinds: ["oas:Server"], check, xWebhooks: xWebhookServers }),
+  )
 
 /** A server URL member as a message names it: `Server URL`, `Server "host"`. */
 const urlSubject = (member: string): string => `Server ${member === "url" ? "URL" : member}`
@@ -164,14 +174,7 @@ export const noServerExampleCom = implementation({
   create: (request: NativeRuleRequest): NativeRule => {
     const options = exampleOptions(request)
     if (isRedocly(request))
-      return objectRule(request, {
-        name: "no-server-example.com",
-        on: ["oas:Server"],
-        families: OPENAPI,
-        documentationUrl: `${REDOCLY_DOCS}/oas/no-server-example-com`,
-        check: redoclyExample,
-        xWebhooks: xWebhookServers,
-      })
+      return redoclyServers(request, "no-server-example.com", "no-server-example-com", redoclyExample)
     return urlRule("no-server-example.com", "root", exampleCheck(options))
   },
 })
@@ -196,14 +199,7 @@ export const noServerTrailingSlash = implementation({
   create: (request: NativeRuleRequest): NativeRule => {
     const scope = trailingScope(request)
     if (isRedocly(request))
-      return objectRule(request, {
-        name: "no-server-trailing-slash",
-        on: ["oas:Server"],
-        families: OPENAPI,
-        documentationUrl: `${REDOCLY_DOCS}/oas/no-server-trailing-slash`,
-        check: redoclyTrailing,
-        xWebhooks: xWebhookServers,
-      })
+      return redoclyServers(request, "no-server-trailing-slash", "no-server-trailing-slash", redoclyTrailing)
     return urlRule("no-server-trailing-slash", scope, trailingCheck)
   },
 })

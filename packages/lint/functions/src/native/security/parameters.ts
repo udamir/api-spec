@@ -3,69 +3,77 @@
 // behaviour: the Spectral OWASP ruleset's name patterns over every parameter of OpenAPI 2.0 and 3.x (Spectral: those
 // below `paths`; vacuum: 3.x parameters, `id` suffixes without case).
 
-import { getProp, getString, type JsonPath } from "@aspec/lint-core"
+import { getProp, getString, type JsonPath, type NodeView } from "@aspec/lint-core"
 import { quote } from "../messages.ts"
-import { BOOLEAN, deref, hasType, isOas3, packRule, PATTERN, regex, rootOf, type CheckInput } from "./support.ts"
+import { BOOLEAN, deref, documentOf, hasType, isOas3, packRule, PATTERN, port, regex } from "./support.ts"
 
 const PARAMETER = ["oas:Parameter"]
 
-const nameOf = (input: CheckInput): string | undefined => getString(input.node.value, "name")
-
-const ID = "^id$|(?:_id|Id|-id)$"
+const nameOf = (node: NodeView): string | undefined => getString(node.value, "name")
 
 /** Where the parameter's type is written: its schema (3.x, or a 2.0 body) or the parameter itself (2.0). */
-const typed = (input: CheckInput): { readonly value: unknown; readonly path: JsonPath } => {
-  const { node } = input
+const typed = (node: NodeView): { readonly value: unknown; readonly path: JsonPath } => {
   const schema = getProp(node.value, "schema")
   if (schema === undefined && !isOas3(node)) return { value: node.value, path: ["type"] }
-  const placed = deref(rootOf(input.context), { value: schema, path: [...node.path, "schema"] })
+  const placed = deref(documentOf(node), { value: schema, path: [] })
   return { value: placed.value, path: getString(schema, "$ref") === undefined ? ["schema", "type"] : ["schema"] }
 }
 
-export const noNumericIds = packRule({
+const noNumericIdsTree = port({
   id: "no-numeric-ids",
-  on: PARAMETER,
-  defaults: { pattern: ID, ignoreCase: false },
+  kinds: PARAMETER,
+  visit: (node, ctx) => {
+    const name = nameOf(node)
+    const flags = ctx.options["ignoreCase"] === true ? "i" : ""
+    if (name === undefined || !regex(ctx.options["pattern"], flags).test(name)) return
+    const { value, path } = typed(node)
+    if (!hasType(value, "integer")) return
+    ctx.report({ message: `Parameter ${quote(name)} is an integer; use a random id such as a UUID`, path })
+  },
+})
+
+const IN_URL: Readonly<Record<string, string>> = { query: "Query", path: "Path" }
+
+const noCredentialsInUrlTree = port({
+  id: "no-credentials-in-url",
+  kinds: PARAMETER,
+  visit: (node, ctx) => {
+    const name = nameOf(node)
+    const where = IN_URL[getString(node.value, "in") ?? ""]
+    if (name === undefined || where === undefined || !regex(ctx.options["pattern"], "i").test(name)) return
+    ctx.report({ message: `${where} parameter ${quote(name)} looks like a credential`, path: ["name"] })
+  },
+})
+
+const concerningUrlParameterTree = port({
+  id: "concerning-url-parameter",
+  kinds: PARAMETER,
+  visit: (node, ctx) => {
+    const name = nameOf(node)
+    if (name === undefined || !regex(ctx.options["pattern"]).test(name)) return
+    const message = `Parameter ${quote(name)} takes a URL; check it against server-side request forgery`
+    ctx.report({ message, path: ["name"] })
+  },
+})
+
+// ---------------------------------------------------------------------------------------------------------------
+// The rules: each tree rule with its options
+// ---------------------------------------------------------------------------------------------------------------
+
+export const noNumericIds = packRule(noNumericIdsTree, {
+  defaults: { pattern: "^id$|(?:_id|Id|-id)$", ignoreCase: false },
   checks: { pattern: PATTERN, ignoreCase: BOOLEAN },
   pins: { vacuum: { pattern: "id$", ignoreCase: true } },
-  check: (input) => {
-    const name = nameOf(input)
-    const flags = input.options["ignoreCase"] === true ? "i" : ""
-    if (name === undefined || !regex(input.options["pattern"], flags).test(name)) return
-    const { value, path } = typed(input)
-    if (!hasType(value, "integer")) return
-    const message = `Parameter ${quote(name)} is an integer; use a random id such as a UUID`
-    input.context.report({ message, path })
-  },
 })
 
 const CREDENTIAL = "client_?secret|token|access_?token|refresh_?token|id_?token|password|secret|api-?key"
-const IN_URL: Readonly<Record<string, string>> = { query: "Query", path: "Path" }
 
-export const noCredentialsInUrl = packRule({
-  id: "no-credentials-in-url",
-  on: PARAMETER,
+export const noCredentialsInUrl = packRule(noCredentialsInUrlTree, {
   defaults: { pattern: CREDENTIAL },
   checks: { pattern: PATTERN },
-  check: (input) => {
-    const name = nameOf(input)
-    const where = IN_URL[getString(input.node.value, "in") ?? ""]
-    if (name === undefined || where === undefined || !regex(input.options["pattern"], "i").test(name)) return
-    input.context.report({ message: `${where} parameter ${quote(name)} looks like a credential`, path: ["name"] })
-  },
 })
 
-const URL_NAME = "(?:^(?:callback|redirect)|(?:_url|Url|-url))$"
-
-export const concerningUrlParameter = packRule({
-  id: "concerning-url-parameter",
-  on: PARAMETER,
-  defaults: { pattern: URL_NAME },
+export const concerningUrlParameter = packRule(concerningUrlParameterTree, {
+  defaults: { pattern: "(?:^(?:callback|redirect)|(?:_url|Url|-url))$" },
   checks: { pattern: PATTERN },
-  check: (input) => {
-    const name = nameOf(input)
-    if (name === undefined || !regex(input.options["pattern"]).test(name)) return
-    const message = `Parameter ${quote(name)} takes a URL; check it against server-side request forgery`
-    input.context.report({ message, path: ["name"] })
-  },
 })

@@ -1,28 +1,20 @@
-// Test support of the tree ports of the info, docs, tags, servers and security rules (design chapter 16, stage T1;
-// imported by the tests only): a rule run on the model crawl (its v1 `check`, `native-meta-support.ts`) and, when it
-// carries one, its port on the tree engine (`NativeRule.tree`), which must give the same reports. The implementations
-// are the registry's (each v1 implementation carrying its port).
+// Test support of the info, docs, tags, servers and security rules (imported by the tests only): a rule's tree rule
+// (`NativeRule.tree`) run on the tree engine, its reports listed as `pointer message` (`^` marks a report on the key),
+// sorted. The implementations are the registry's.
 
 import { toPointer, type JsonPath } from "@aspec/lint-core"
 import { adaptNative, runTree, Sink } from "@aspec/lint-engine/tree"
 import { builtinTree } from "@aspec/lint-kinds"
 import { detectFormats, treeKey } from "@aspec/lint-model"
 import { metaRules } from "../src/native/meta/registry.ts"
-import { serverSecurityDefined as serverSecurityV1 } from "../src/native/meta/security.ts"
-import * as tree from "../src/native/meta/tree/index.ts"
-import { ported } from "../src/native/meta/tree/support.ts"
 import type { NativeRuleImplementation } from "../src/native/types.ts"
 import { assertNativeStyle } from "./message-style.ts"
-import { run as runModel, type RunOptions } from "./native-meta-support.ts"
+import type { RunOptions } from "./native-meta-support.ts"
 
 export { async2, async3, oas2, oas3 } from "./native-meta-support.ts"
 
-/** The reports of an implementation's port on the tree engine; undefined when its rule carries none. */
-export const runPort = (
-  implementation: NativeRuleImplementation,
-  data: unknown,
-  options: RunOptions = {},
-): string[] | undefined => {
+/** The reports of an implementation's tree rule on the tree engine. */
+export const run = (implementation: NativeRuleImplementation, data: unknown, options: RunOptions = {}): string[] => {
   const profile = options.profile ?? "native"
   const rule = implementation.create({
     profile,
@@ -30,7 +22,7 @@ export const runPort = (
     facets: options.facets ?? [null],
     alias: options.alias ?? null,
   })
-  if (rule.tree === undefined) return undefined
+  if (rule.tree === undefined) throw new Error(`${rule.name} has no tree rule`)
   const sink = new Sink()
   const written = options.writtenRef
   runTree({
@@ -47,10 +39,6 @@ export const runPort = (
   })
   return [...new Set(reports)].sort()
 }
-
-/** The reports of an implementation's port on the tree engine, else (no port) of its v1 rule on the model crawl. */
-export const run = (implementation: NativeRuleImplementation, data: unknown, options: RunOptions = {}): string[] =>
-  runPort(implementation, data, options) ?? runModel(implementation, data, options)
 
 /** Under Redocly's profile (with its `x-webhooks` vendor facet unless facets are given). */
 export const redocly = (implementation: NativeRuleImplementation, data: unknown, options: RunOptions = {}): string[] =>
@@ -82,4 +70,4 @@ export const serverVariables = meta("server-variables")
 export const operationSecurityDefined = meta("operation-security-defined")
 export const operationSecurityRequired = meta("operation-security-required")
 /** Not in the registry (the `asyncapi` group's rule); its checks are `operation-security-defined`'s. */
-export const serverSecurityDefined = ported(serverSecurityV1, tree.serverSecurityDefined)
+export { serverSecurityDefined } from "../src/native/meta/security.ts"

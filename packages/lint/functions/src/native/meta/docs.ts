@@ -1,16 +1,18 @@
 // `operation-description`, `operation-summary` and `parameter-description`: operations and parameters are documented.
 // Chapter 15: operation-description and parameter-description Spectral's predicate (a truthy member) on every
 // operation and parameter of OpenAPI and AsyncAPI; operation-summary Redocly's rule (OpenAPI). Redocly's profile:
-// OpenAPI only, its messages and locations, OpenAPI 3.0 `x-webhooks` under its vendor facet.
+// OpenAPI only, its messages and locations, OpenAPI 3.0 `x-webhooks` under its vendor facet. Class L tree rules: the
+// check of the visited object.
 
 import { getProp, getString, type NativeRule } from "@aspec/lint-core"
-import { objectRule, xWebhookOperationObjects, xWebhookParameters, type ObjectCheck } from "./operations.ts"
+import { objectPort, xWebhookOperationObjects, xWebhookParameters, type ObjectCheck } from "./operations.ts"
 import {
   API,
   emptyField,
   implementation,
   isRedocly,
   missingField,
+  nativeRule,
   OPENAPI,
   REDOCLY_DOCS,
   resolveOptions,
@@ -42,14 +44,14 @@ const operationDocs = (name: string, field: string, families: typeKind) =>
     create: (request: NativeRuleRequest): NativeRule => {
       resolveOptions(request, {}, {})
       const redocly = isRedocly(request)
-      return objectRule(request, {
-        name,
-        on: redocly || families === "oas" ? ["oas:Operation"] : ["oas:Operation", "asyncapi:Operation"],
-        families: redocly || families === "oas" ? OPENAPI : API,
-        documentationUrl: redocly ? `${REDOCLY_DOCS}/oas/${name}` : null,
+      const openapi = redocly || families === "oas"
+      const tree = objectPort(request, {
+        kinds: openapi ? ["oas:Operation"] : ["oas:Operation", "asyncapi:Operation"],
         check: redocly ? redoclyMember("Operation", field) : nativeMember(() => "Operation", field),
         xWebhooks: xWebhookOperationObjects,
       })
+      const documentationUrl = redocly ? `${REDOCLY_DOCS}/oas/${name}` : null
+      return nativeRule(name, { families: openapi ? OPENAPI : API, documentationUrl }, tree)
     },
   })
 
@@ -79,13 +81,12 @@ export const parameterDescription = implementation({
   create: (request: NativeRuleRequest): NativeRule => {
     resolveOptions(request, {}, {})
     const redocly = isRedocly(request)
-    return objectRule(request, {
-      name: "parameter-description",
-      on: redocly ? ["oas:Parameter"] : ["oas:Parameter", "asyncapi:Parameter"],
-      families: redocly ? OPENAPI : API,
-      documentationUrl: redocly ? `${REDOCLY_DOCS}/oas/parameter-description` : null,
+    const tree = objectPort(request, {
+      kinds: redocly ? ["oas:Parameter"] : ["oas:Parameter", "asyncapi:Parameter"],
       check: redocly ? redoclyParameter : nativeMember(parameterName, "description"),
       xWebhooks: xWebhookParameters,
     })
+    const documentationUrl = redocly ? `${REDOCLY_DOCS}/oas/parameter-description` : null
+    return nativeRule("parameter-description", { families: redocly ? OPENAPI : API, documentationUrl }, tree)
   },
 })

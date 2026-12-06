@@ -3,69 +3,81 @@
 // Spectral: the root servers) and OpenAPI 2.0's `schemes` do; the inventory rules check the API's own servers (the
 // root `servers`), as the Spectral OWASP ruleset does.
 
-import { getProp, getString } from "@aspec/lint-core"
+import { getProp, getString, type NodeView } from "@aspec/lint-core"
 import { quote, quoteList } from "../messages.ts"
-import { packRule, STRINGS, strings, type CheckInput } from "./support.ts"
-
-const SECURE = ["https", "wss"]
+import { packRule, port, STRINGS, strings } from "./support.ts"
 
 /** The scheme of a URL, lower-cased; undefined for a URL without one (relative, or a variable). */
 const schemeOf = (url: string): string | undefined => /^([a-z][a-z0-9+.-]*):/i.exec(url)?.[1]?.toLowerCase()
 
-export const noServerHttp = packRule({
+const noServerHttpTree = port({
   id: "no-server-http",
-  on: ["oas:Server", "oas:Document"],
-  defaults: { schemes: SECURE },
-  checks: { schemes: STRINGS },
-  check: (input) => {
-    const allowed = strings(input.options["schemes"])
-    if (input.node.kind === "oas:Document") {
-      const schemes = getProp(input.node.value, "schemes")
-      for (const [index, scheme] of (Array.isArray(schemes) ? schemes : []).entries())
+  kinds: {
+    "oas:Server": (node, ctx) => {
+      const allowed = strings(ctx.options["schemes"])
+      const url = getString(node.value, "url")
+      const scheme = url === undefined ? undefined : schemeOf(url)
+      if (url === undefined || scheme === undefined || allowed.includes(scheme)) return
+      ctx.report({ message: `Server URL ${quote(url)} does not use ${quoteList(allowed)}`, path: ["url"] })
+    },
+    "oas:Document": (node, ctx) => {
+      const schemes = getProp(node.value, "schemes")
+      if (!Array.isArray(schemes)) return
+      const allowed = strings(ctx.options["schemes"])
+      for (const [index, scheme] of schemes.entries())
         if (typeof scheme === "string" && !allowed.includes(scheme.toLowerCase()))
-          input.context.report({
-            message: `Scheme ${quote(scheme)} is not ${quoteList(allowed)}`,
-            path: ["schemes", index],
-          })
-      return
-    }
-    const url = getString(input.node.value, "url")
-    const scheme = url === undefined ? undefined : schemeOf(url)
-    if (url === undefined || scheme === undefined || allowed.includes(scheme)) return
-    input.context.report({ message: `Server URL ${quote(url)} does not use ${quoteList(allowed)}`, path: ["url"] })
+          ctx.report({ message: `Scheme ${quote(scheme)} is not ${quoteList(allowed)}`, path: ["schemes", index] })
+    },
   },
 })
 
 /** The API's own servers: the members of the root `servers`. */
-const isRootServer = (input: CheckInput): boolean => input.node.path.length === 2 && input.node.path[0] === "servers"
+const isRootServer = (node: NodeView): boolean => {
+  const path = node.path
+  return path.length === 2 && path[0] === "servers"
+}
 
-const serverName = (input: CheckInput): string => `Server ${quote(getString(input.node.value, "url") ?? "")}`
+const serverName = (node: NodeView): string => `Server ${quote(getString(node.value, "url") ?? "")}`
 
-export const inventoryAccess = packRule({
+const inventoryAccessTree = port({
   id: "inventory-access",
-  on: ["oas:Server"],
-  check: (input) => {
-    if (isRootServer(input) && getProp(input.node.value, "x-internal") === undefined)
-      input.context.report({ message: `${serverName(input)} has no "x-internal"`, path: ["x-internal"] })
+  kinds: ["oas:Server"],
+  visit: (node, ctx) => {
+    if (isRootServer(node) && getProp(node.value, "x-internal") === undefined)
+      ctx.report({ message: `${serverName(node)} has no "x-internal"`, path: ["x-internal"] })
   },
 })
 
-const ENVIRONMENTS = "local|sandbox|alpha|beta|test|testing|stag|staging|prod|production|next|preprod|preproduction"
-
-export const inventoryEnvironment = packRule({
+const inventoryEnvironmentTree = port({
   id: "inventory-environment",
-  on: ["oas:Server"],
-  defaults: { environments: ENVIRONMENTS.split("|") },
-  checks: { environments: STRINGS },
-  check: (input) => {
-    if (!isRootServer(input)) return
-    const description = getString(input.node.value, "description")
-    const words = strings(input.options["environments"]).map((word) => word.toLowerCase())
+  kinds: ["oas:Server"],
+  visit: (node, ctx) => {
+    if (!isRootServer(node)) return
+    const description = getString(node.value, "description")
+    const words = strings(ctx.options["environments"]).map((word) => word.toLowerCase())
     if (description !== undefined && words.some((word) => description.toLowerCase().includes(word))) return
     const message =
       description === undefined
-        ? `${serverName(input)} has no "description" that names its environment`
-        : `${serverName(input)} has a "description" that names no environment`
-    input.context.report({ message, path: ["description"] })
+        ? `${serverName(node)} has no "description" that names its environment`
+        : `${serverName(node)} has a "description" that names no environment`
+    ctx.report({ message, path: ["description"] })
   },
+})
+
+// ---------------------------------------------------------------------------------------------------------------
+// The rules: each tree rule with its options
+// ---------------------------------------------------------------------------------------------------------------
+
+export const noServerHttp = packRule(noServerHttpTree, {
+  defaults: { schemes: ["https", "wss"] },
+  checks: { schemes: STRINGS },
+})
+
+export const inventoryAccess = packRule(inventoryAccessTree)
+
+const ENVIRONMENTS = "local|sandbox|alpha|beta|test|testing|stag|staging|prod|production|next|preprod|preproduction"
+
+export const inventoryEnvironment = packRule(inventoryEnvironmentTree, {
+  defaults: { environments: ENVIRONMENTS.split("|") },
+  checks: { environments: STRINGS },
 })

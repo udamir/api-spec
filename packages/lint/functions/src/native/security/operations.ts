@@ -4,96 +4,108 @@
 // the API's paths; `allowEmptyRequirement: false` also reports an empty requirement `{}` (anonymous access), as
 // vacuum's `owasp-protection-global-unsafe-strict` does.
 
-import { getProp, isObject, type ModelNode } from "@aspec/lint-core"
+import { getProp, isObject, type JsonPath, type NodeView, type RuleContext } from "@aspec/lint-core"
 import {
   BOOLEAN,
+  documentOf,
   isPathOperation,
   operationName,
   packRule,
+  port,
   reportAt,
   STRINGS,
   strings,
-  type CheckInput,
 } from "./support.ts"
-import { documentNode } from "../meta/support.ts"
 
 const OPERATION = ["oas:Operation"]
 
 /** An empty requirement object: anonymous access. */
 const isEmptyRequirement = (entry: unknown): boolean => isObject(entry) && Object.keys(entry).length === 0
 
-const checkSecurity = (input: CheckInput): void => {
-  const { node, options } = input
-  if (!isPathOperation(node) || !strings(options["methods"]).includes(String(node.key))) return
-  const name = operationName(node)
-  const own = getProp(node.value, "security")
-  const security = own ?? getProp(documentNode(node).value, "security")
-  if (!Array.isArray(security)) {
-    input.context.report({ message: `Operation ${name} has no security requirement` })
-    return
-  }
-  if (security.length === 0) {
-    input.context.report({ message: `Operation ${name} has an empty "security"` })
-    return
-  }
-  if (options["allowEmptyRequirement"] === true) return
+/** The anonymous-access requirements of an operation's effective security, reported where they are written. */
+const anonymous = (node: NodeView, ctx: RuleContext, security: readonly unknown[], own: boolean): void => {
   security.forEach((entry: unknown, index) => {
     if (!isEmptyRequirement(entry)) return
-    const message = `Operation ${name} allows anonymous access`
-    if (own === undefined) reportAt(input, ["security", index], message)
-    else input.context.report({ message, path: ["security", index] })
+    const message = `Operation ${operationName(node)} allows anonymous access`
+    if (own) ctx.report({ message, path: ["security", index] })
+    else reportAt(ctx, ["security", index], message)
   })
 }
 
-const CHECKS = { methods: STRINGS, allowEmptyRequirement: BOOLEAN }
+const checkSecurity = (node: NodeView, ctx: RuleContext): void => {
+  if (!isPathOperation(node) || !strings(ctx.options["methods"]).includes(String(node.key))) return
+  const own = getProp(node.value, "security")
+  const security = own ?? getProp(documentOf(node), "security")
+  if (!Array.isArray(security)) {
+    ctx.report({ message: `Operation ${operationName(node)} has no security requirement` })
+    return
+  }
+  if (security.length === 0) {
+    ctx.report({ message: `Operation ${operationName(node)} has an empty "security"` })
+    return
+  }
+  if (ctx.options["allowEmptyRequirement"] !== true) anonymous(node, ctx, security, own !== undefined)
+}
 
-export const writeRestricted = packRule({
-  id: "write-restricted",
-  on: OPERATION,
-  defaults: { methods: ["post", "put", "patch", "delete"], allowEmptyRequirement: true },
-  checks: CHECKS,
-  aliasPins: { "owasp-protection-global-unsafe-strict": { allowEmptyRequirement: false } },
-  check: checkSecurity,
-})
+const writeRestrictedTree = port({ id: "write-restricted", kinds: OPERATION, visit: checkSecurity })
 
-export const readRestricted = packRule({
-  id: "read-restricted",
-  on: OPERATION,
-  defaults: { methods: ["get", "head"], allowEmptyRequirement: true },
-  checks: CHECKS,
-  check: checkSecurity,
-})
+const readRestrictedTree = port({ id: "read-restricted", kinds: OPERATION, visit: checkSecurity })
+
+/** A requirement of an admin operation: where it is written and what the message names. */
+interface AdminRequirement {
+  readonly at: JsonPath
+  readonly name: string
+  readonly hash: string
+}
 
 interface AdminState {
-  readonly admin: { readonly node: ModelNode; readonly index: number; readonly hash: string }[]
+  readonly admin: AdminRequirement[]
   readonly others: Set<string>
 }
 
-/** The security requirements an operation writes itself, with their positions. */
-const ownRequirements = (node: ModelNode): { readonly index: number; readonly hash: string }[] => {
-  const security = getProp(node.value, "security")
-  if (!Array.isArray(security)) return []
-  return security.flatMap((entry: unknown, index) => (isObject(entry) ? [{ index, hash: JSON.stringify(entry) }] : []))
-}
-
-export const adminSecurityUnique = packRule<AdminState>({
+const adminSecurityUniqueTree = port<AdminState>({
   id: "admin-security-unique",
-  on: OPERATION,
-  defaults: { adminUrl: "/admin" },
-  checks: { adminUrl: { expected: "a string", test: (value) => typeof value === "string" } },
-  state: () => ({ admin: [], others: new Set() }),
-  check: ({ node, options }, state) => {
-    if (!isPathOperation(node)) return
-    const admin = String(node.parent("oas:PathItem")?.key).includes(String(options["adminUrl"]))
-    for (const { index, hash } of ownRequirements(node))
-      if (admin) state.admin.push({ node, index, hash })
-      else state.others.add(hash)
+  kinds: OPERATION,
+  create: () => ({ admin: [], others: new Set() }),
+  visit: (node, ctx) => {
+    const security = getProp(node.value, "security")
+    if (!Array.isArray(security) || !isPathOperation(node)) return
+    const admin = String(node.parent("oas:PathItem")?.key).includes(String(ctx.options["adminUrl"]))
+    const path = admin ? node.path : undefined
+    security.forEach((entry: unknown, index) => {
+      if (!isObject(entry)) return
+      const hash = JSON.stringify(entry)
+      if (path === undefined) ctx.state.others.add(hash)
+      else ctx.state.admin.push({ at: [...path, "security", index], name: operationName(node), hash })
+    })
   },
-  finalize: (state, context) => {
-    for (const { node, index, hash } of state.admin) {
-      if (!state.others.has(hash)) continue
-      const message = `Admin operation ${operationName(node)} has the same security requirement as a non-admin operation`
-      context.report({ message, at: node, path: ["security", index] })
+  finalize: (ctx) => {
+    for (const { at, name, hash } of ctx.state.admin) {
+      if (!ctx.state.others.has(hash)) continue
+      const message = `Admin operation ${name} has the same security requirement as a non-admin operation`
+      ctx.report({ message, at })
     }
   },
+})
+
+// ---------------------------------------------------------------------------------------------------------------
+// The rules: each tree rule with its options
+// ---------------------------------------------------------------------------------------------------------------
+
+const CHECKS = { methods: STRINGS, allowEmptyRequirement: BOOLEAN }
+
+export const writeRestricted = packRule(writeRestrictedTree, {
+  defaults: { methods: ["post", "put", "patch", "delete"], allowEmptyRequirement: true },
+  checks: CHECKS,
+  aliasPins: { "owasp-protection-global-unsafe-strict": { allowEmptyRequirement: false } },
+})
+
+export const readRestricted = packRule(readRestrictedTree, {
+  defaults: { methods: ["get", "head"], allowEmptyRequirement: true },
+  checks: CHECKS,
+})
+
+export const adminSecurityUnique = packRule(adminSecurityUniqueTree, {
+  defaults: { adminUrl: "/admin" },
+  checks: { adminUrl: { expected: "a string", test: (value) => typeof value === "string" } },
 })

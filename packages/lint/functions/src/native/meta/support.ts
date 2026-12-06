@@ -1,8 +1,11 @@
-// Shared parts of the info, docs, tags, servers and security ports: the IR rule shell, option checks, the document's
-// version, Redocly's message helpers and the OpenAPI 3.0 `x-webhooks` walk of Redocly's vendor facet.
+// Shared parts of the info, docs, tags, servers and security rules: the IR rule shell and its tree rule (a port is a
+// `defineRule` definition built per request: profile, options, facets, alias), option checks, the document and its
+// version as a visit reads them, Redocly's message helpers and the OpenAPI 3.0 `x-webhooks` walk of Redocly's vendor
+// facet. The class X rules (Redocly's `no-duplicated-tag-names`, `operation-security-required`) are collectors.
 
 import {
   AspecLintError,
+  defineRule,
   fromPointer,
   getPath,
   getProp,
@@ -10,9 +13,12 @@ import {
   isObject,
   type FormatFamily,
   type JsonPath,
-  type ModelNode,
   type NativeRule,
-  type NativeRuleContext,
+  type NodeView,
+  type ParentView,
+  type Report,
+  type RuleContext,
+  type RuleDefinition,
 } from "@aspec/lint-core"
 import { hasVendorFacet } from "../types.ts"
 import type { NativeProfile, NativeRuleImplementation, NativeRuleRequest } from "./types.ts"
@@ -24,42 +30,39 @@ export const OPENAPI: readonly FormatFamily[] = ["openapi"]
 export const ASYNCAPI: readonly FormatFamily[] = ["asyncapi"]
 export const API: readonly FormatFamily[] = ["openapi", "asyncapi"]
 
-/** The parts of a native rule a port writes; the rest are the compiler's. */
-export interface RuleParts<S> {
-  readonly on: readonly string[]
+/** A port as built: its id is the IR rule's name. */
+export type PortRule<S = unknown> = Omit<RuleDefinition<S>, "id">
+
+/** A request's port. */
+export type Port = (request: NativeRuleRequest) => PortRule
+
+/** A port with the fields every port of the group shares (`warn`: the catalog sets the severity). */
+export const port = <S = undefined>(parts: Omit<RuleDefinition<S>, "id" | "severity">): PortRule<S> => ({
+  severity: "warn",
+  ...parts,
+})
+
+/** The parts of the IR rule an implementation writes besides its port; the rest are the compiler's. */
+export interface RuleShell {
   readonly families: readonly FormatFamily[]
-  readonly options?: Readonly<Record<string, unknown>>
   readonly documentationUrl?: string | null
-  check?(node: ModelNode, context: NativeRuleContext, state: S): void
-  create?(): S
-  finalize?(state: S, context: NativeRuleContext): void
 }
 
-/** A native rule with its `check`. */
-export type CheckedRule<S = undefined> = NativeRule<S> & { check: NonNullable<NativeRule<S>["check"]> }
-
-/** A native rule over the bundle (the compiler names it and sets its severity and formats). */
-export const nativeRule = <S = undefined>(
-  name: string,
-  parts: RuleParts<S> & { check: NonNullable<RuleParts<S>["check"]> },
-): CheckedRule<S> => {
-  const { on, families, options, documentationUrl, ...stages } = parts
-  return {
-    type: "native",
-    name,
-    description: null,
-    message: null,
-    severity: 1,
-    recommended: true,
-    formats: null,
-    documentationUrl: documentationUrl ?? null,
-    on,
-    needs: "raw",
-    options: options ?? {},
-    families,
-    ...stages,
-  }
-}
+/** A native rule over the bundle run as its port (the compiler names it and sets its severity and formats). */
+export const nativeRule = (name: string, shell: RuleShell, tree: PortRule): NativeRule => ({
+  type: "native",
+  name,
+  description: null,
+  message: null,
+  severity: 1,
+  recommended: true,
+  formats: null,
+  documentationUrl: shell.documentationUrl ?? null,
+  needs: "raw",
+  options: {},
+  families: shell.families,
+  tree: defineRule({ ...tree, id: name }),
+})
 
 // ---------------------------------------------------------------------------------------------------------------
 // Options
@@ -138,13 +141,6 @@ export const lintsXWebhooks = (request: NativeRuleRequest): boolean =>
 // Documents
 // ---------------------------------------------------------------------------------------------------------------
 
-/** The document node above a node (the node itself at the top). */
-export const documentNode = (node: ModelNode): ModelNode => {
-  let current = node
-  for (let parent = current.parent(); parent !== undefined; parent = current.parent()) current = parent
-  return current
-}
-
 /** Redocly's spec versions (`detectSpec`), from the document's version member. */
 export type SpecVersion = "oas2" | "oas3_0" | "oas3_1" | "oas3_2" | "async2" | "async3" | undefined
 
@@ -165,8 +161,42 @@ export const specVersion = (root: unknown): SpecVersion => {
   return undefined
 }
 
-/** The version of the document a node belongs to. */
-export const versionOf = (node: ModelNode): SpecVersion => specVersion(documentNode(node).value)
+/** The per-document state of a port that reads its document: the root, found once. */
+export interface Root {
+  root: unknown
+}
+
+/** A node a port reads: the visited node or a kind node above it. */
+type Node = NodeView | ParentView
+
+/** The document: the value of the topmost kind node above (the data the walk crawls). */
+export const documentOf = (node: Node): unknown => {
+  let top: Node = node
+  for (let parent = top.parent(); parent !== undefined; parent = top.parent()) top = parent
+  return top.value
+}
+
+/** The document of a visit, found on the first visit of the run. */
+export const rootOf = (node: NodeView, ctx: RuleContext<Root>): unknown => {
+  const state = ctx.state
+  if (state.root === undefined) state.root = documentOf(node)
+  return state.root
+}
+
+/** A fresh `Root` state (the `create` of a port that reads its document). */
+export const rootState = (): Root => ({ root: undefined })
+
+/** The spec version of a node's document, from its version member (Redocly's `detectSpec`). */
+export const versionOf = (node: Node): SpecVersion => specVersion(documentOf(node))
+
+/** The node holding a node's list (the reference site's holder for a node reached through a `$ref`). */
+export const ownerOf = (node: Node): ParentView | undefined => {
+  const parent = node.parent()
+  return parent?.kind.endsWith(":Reference") === true ? parent.parent() : parent
+}
+
+/** A report at a place of the bundle (an absolute path); the report's other members as given. */
+export const at = (path: JsonPath, report: Omit<Report, "at">): Report => ({ ...report, at: path })
 
 // ---------------------------------------------------------------------------------------------------------------
 // Redocly
@@ -180,13 +210,9 @@ export const emptyField = (type: string, field: string): string =>
   `${type} object \`${field}\` must be non-empty string.`
 
 /**
- * Redocly's `validateDefinedAndNonEmpty`: a missing or falsy member of a plain object, reported at the member's key
- * with the message of the node's Redocly type.
+ * Redocly's `validateDefinedAndNonEmpty` of an object's value: a missing or falsy member, reported at the member's key
+ * with the message of the object's Redocly type.
  */
-export const definedAndNonEmpty = (context: NativeRuleContext, node: ModelNode, type: string, field: string): void =>
-  definedAndNonEmptyIn(node.value, type, field, (report) => context.report(report))
-
-/** `definedAndNonEmpty` of an object's value, reporting through `report`. */
 export const definedAndNonEmptyIn = (
   object: unknown,
   type: string,

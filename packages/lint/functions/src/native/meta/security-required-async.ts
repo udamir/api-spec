@@ -2,7 +2,7 @@
 // is secured by its own or a trait's non-empty `security`, or by every server it runs on (its channel's servers, else
 // all of the document's servers) having one.
 
-import { getProp, isObject, type JsonPath, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
+import { getProp, isObject, type JsonPath } from "@aspec/lint-core"
 import { followLocal, type SpecVersion } from "./support.ts"
 
 const hasSecurity = (node: unknown): boolean => {
@@ -23,11 +23,6 @@ const securedByServers = (root: unknown, servers: readonly unknown[]): boolean =
 const rootServers = (root: unknown): unknown[] => {
   const servers = followLocal(root, getProp(root, "servers")).value
   return isObject(servers) ? Object.values(servers) : []
-}
-
-interface Unsecured {
-  readonly at: ModelNode
-  readonly path: JsonPath
 }
 
 /** The servers an AsyncAPI 2 channel runs on: those it names, else all of the document's. */
@@ -75,7 +70,3 @@ const async3 = (root: unknown): JsonPath[] => {
 /** Where the operations of an AsyncAPI document are that no security covers. */
 export const unsecuredPaths = (root: unknown, version: SpecVersion): JsonPath[] =>
   version === "async3" ? async3(root) : async2(root)
-
-/** The operations of an AsyncAPI document that no security covers. */
-export const asyncUnsecured = (document: ModelNode, context: NativeRuleContext, version: SpecVersion): Unsecured[] =>
-  unsecuredPaths(context.root, version).map((path) => ({ at: document, path }))

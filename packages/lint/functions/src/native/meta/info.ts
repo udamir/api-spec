@@ -1,22 +1,27 @@
 // `info-contact`, `info-license` and `license-url` (Redocly `info-license-strict`): the Info object names a contact
 // and a license, and the license a URL (or, from OpenAPI 3.1, an SPDX identifier). Chapter 15: info-contact and
 // info-license common to every vendor, on OpenAPI and AsyncAPI; license-url Redocly's predicate (no report without a
-// license, `identifier` accepted in 3.1+).
+// license, `identifier` accepted in 3.1+). info-contact and info-license are class L tree rules, license-url class C
+// (the document's version).
 
-import { getProp, isObject } from "@aspec/lint-core"
+import { getProp, isObject, type NodeView, type RuleContext } from "@aspec/lint-core"
 import type { Problem } from "./operations.ts"
 import {
   API,
   BOOLEAN,
   definedAndNonEmptyIn,
-  documentNode,
   emptyField,
   implementation,
+  nativeRule,
   OPENAPI,
+  port,
   REDOCLY_DOCS,
   resolveOptions,
+  rootOf,
+  rootState,
   versionOf,
-  nativeRule,
+  type PortRule,
+  type Root,
   type SpecVersion,
 } from "./support.ts"
 import type { NativeRuleImplementation, NativeRuleRequest } from "./types.ts"
@@ -44,14 +49,14 @@ const infoMember = (name: string, member: string, redoclyKey: boolean): NativeRu
       resolveOptions(request, {}, {})
       const redocly = request.profile === "redocly"
       const { message, path } = infoMemberReport(request, member, redoclyKey)
-      return nativeRule(name, {
-        on: INFO,
-        families: redocly && member === "license" ? OPENAPI : API,
-        documentationUrl: redocly ? `${REDOCLY_DOCS}/oas/${name}` : null,
-        check: (node, context) => {
-          if (isObject(node.value) && !getProp(node.value, member)) context.report({ message, path, onKey: true })
+      const tree = port({
+        kinds: INFO,
+        visit: (node, ctx) => {
+          if (isObject(node.value) && !getProp(node.value, member)) ctx.report({ message, path, onKey: true })
         },
       })
+      const families = redocly && member === "license" ? OPENAPI : API
+      return nativeRule(name, { families, documentationUrl: redocly ? `${REDOCLY_DOCS}/oas/${name}` : null }, tree)
     },
   })
 
@@ -131,25 +136,26 @@ export const licenseOptions = (request: NativeRuleRequest): LicenseOptions => {
   }
 }
 
-const createLicenseUrl = (request: NativeRuleRequest) => {
+const reporter =
+  (ctx: RuleContext<Root>) =>
+  (problem: Problem): void =>
+    ctx.report(problem)
+
+/** The port of `license-url` (options checked). */
+const licensePort = (request: NativeRuleRequest): PortRule => {
   const options = licenseOptions(request)
   if (request.profile === "redocly")
-    return nativeRule("license-url", {
-      on: LICENSE,
-      families: API,
-      documentationUrl: `${REDOCLY_DOCS}/oas/info-license-strict`,
-      check: (node, context) => redoclyLicense(node.value, versionOf(node), (problem) => context.report(problem)),
+    return port({
+      kinds: LICENSE,
+      visit: (node, ctx) => redoclyLicense(node.value, versionOf(node), (problem) => ctx.report(problem)),
     })
   const license = nativeLicense(options)
-  return nativeRule("license-url", {
-    on: options.reportMissingLicense ? [...LICENSE, "oas:Document", "asyncapi:Document"] : LICENSE,
-    families: API,
-    check: (node, context) => {
-      const report = (problem: Problem): void => context.report(problem)
-      if (node.kind.endsWith(":Document")) missingLicense(documentNode(node).value, report)
-      else license(node.value, versionOf(node), report)
-    },
-  })
+  const kinds: Record<string, (node: NodeView, ctx: RuleContext<Root>) => void> = {}
+  for (const kind of LICENSE) kinds[kind] = (node, ctx) => license(node.value, versionOf(node), reporter(ctx))
+  if (options.reportMissingLicense)
+    for (const kind of ["oas:Document", "asyncapi:Document"])
+      kinds[kind] = (node, ctx) => missingLicense(rootOf(node, ctx), reporter(ctx))
+  return port<Root>({ kinds, create: rootState })
 }
 
 export const licenseUrl = implementation({
@@ -159,5 +165,9 @@ export const licenseUrl = implementation({
     redocly: { acceptIdentifier: true, reportMissingLicense: false },
     vacuum: { acceptIdentifier: true, reportMissingLicense: false },
   },
-  create: createLicenseUrl,
+  create: (request) => {
+    const tree = licensePort(request)
+    const documentationUrl = request.profile === "redocly" ? `${REDOCLY_DOCS}/oas/info-license-strict` : null
+    return nativeRule("license-url", { families: API, documentationUrl }, tree)
+  },
 })

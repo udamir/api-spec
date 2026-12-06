@@ -1,21 +1,26 @@
-// Checks of an object that run on model nodes of some kinds and, under Redocly's `x-webhooks` vendor facet, on the
-// same objects written under an OpenAPI 3.0 document's `x-webhooks` (which the model does not know).
+// Checks of an object's value on the nodes of some kinds and, under Redocly's `x-webhooks` vendor facet, on the same
+// objects written under an OpenAPI 3.0 document's `x-webhooks` (which the kind trees do not know), visited at the
+// document.
 
 import {
   getProp,
   isObject,
-  type FormatFamily,
   type JsonPath,
   type NativeReport,
-  type NativeRule,
+  type NodeView,
+  type RuleContext,
+  type Visitor,
 } from "@aspec/lint-core"
 import {
   lintsXWebhooks,
   METHODS,
-  nativeRule,
+  port,
+  rootOf,
+  rootState,
   xWebhookOperations,
   xWebhookPathItems,
-  type CheckedRule,
+  type PortRule,
+  type Root,
   type XWebhookObject,
 } from "./support.ts"
 import type { NativeRuleRequest } from "./types.ts"
@@ -31,44 +36,11 @@ export type ObjectCheck = (value: unknown, report: (problem: Problem) => void, r
 /** Objects of `x-webhooks` a rule checks. */
 export type XWebhookObjects = (document: { readonly value: unknown }) => XWebhookObject[]
 
-export interface ObjectRule {
-  readonly name: string
-  readonly on: readonly string[]
-  readonly families: readonly FormatFamily[]
-  readonly documentationUrl: string | null
-  readonly check: ObjectCheck
-  /** The `x-webhooks` objects the rule checks under Redocly's vendor facet. */
-  readonly xWebhooks?: XWebhookObjects
-}
-
 export const below = (path: JsonPath, problem: Problem): Problem => ({
   ...problem,
   path: [...path, ...(problem.path ?? [])],
   ...(problem.from === undefined ? {} : { from: { path: [...path, ...problem.from.path] } }),
 })
-
-/** A rule checking every node of its kinds (and the `x-webhooks` objects when the request selects them). */
-export const objectRule = (request: NativeRuleRequest, spec: ObjectRule): CheckedRule => {
-  const objects = lintsXWebhooks(request) ? spec.xWebhooks : undefined
-  if (objects === undefined)
-    return nativeRule(spec.name, {
-      on: spec.on,
-      families: spec.families,
-      documentationUrl: spec.documentationUrl,
-      check: (node, context) => spec.check(node.value, (problem) => context.report(problem), context.root),
-    })
-  return nativeRule(spec.name, {
-    on: [...spec.on, "oas:Document"],
-    families: spec.families,
-    documentationUrl: spec.documentationUrl,
-    check: (node, context) => {
-      if (node.kind !== "oas:Document") spec.check(node.value, (problem) => context.report(problem), context.root)
-      else
-        for (const object of objects(node))
-          spec.check(object.value, (problem) => context.report(below(object.path, problem)), context.root)
-    },
-  })
-}
 
 /** The parameters written inline in a list (a `$ref`'d one is linted where it is written). */
 const inlineParameters = (list: unknown, path: JsonPath): XWebhookObject[] =>
@@ -117,12 +89,50 @@ export const xWebhookSecurity: XWebhookObjects = (document) =>
 export const nullMethods = (pathItem: unknown): string[] =>
   METHODS.filter((method) => getProp(pathItem, method) === null)
 
-/** A rule that also reports `null` operations of path items (Redocly's walk visits them). */
-export const withNullOperations = (rule: CheckedRule, problem: Problem): NativeRule => ({
-  ...rule,
-  on: [...(rule.on ?? []), "oas:PathItem"],
-  check: (node, context) => {
-    if (node.kind !== "oas:PathItem") rule.check(node, context, undefined)
-    else for (const method of nullMethods(node.value)) context.report(below([method], problem))
-  },
-})
+export interface ObjectPort {
+  readonly kinds: readonly string[]
+  readonly check: ObjectCheck
+  /** The `x-webhooks` objects the rule checks under Redocly's vendor facet. */
+  readonly xWebhooks?: XWebhookObjects
+  /** Redocly: the path items' methods written without a value are operations with this problem. */
+  readonly nullOperations?: Problem
+  /** A further check of the OpenAPI document (after its `x-webhooks` objects). */
+  readonly document?: Visitor<Root>
+}
+
+type ObjectVisitor = Visitor<Root>
+
+const checkNode =
+  (check: ObjectCheck): ObjectVisitor =>
+  (node: NodeView, ctx: RuleContext<Root>) =>
+    check(node.value, (problem) => ctx.report(problem), rootOf(node, ctx))
+
+const checkXWebhooks =
+  (check: ObjectCheck, objects: XWebhookObjects): ObjectVisitor =>
+  (node, ctx) => {
+    for (const object of objects(node))
+      check(object.value, (problem) => ctx.report(below(object.path, problem)), node.value)
+  }
+
+const reportNullOperations =
+  (problem: Problem): ObjectVisitor =>
+  (node, ctx) => {
+    for (const method of nullMethods(node.value)) ctx.report(below([method], problem))
+  }
+
+/** A port checking every node of its kinds (and the `x-webhooks` objects when the request selects them). */
+export const objectPort = (request: NativeRuleRequest, spec: ObjectPort): PortRule<Root> => {
+  const visit = checkNode(spec.check)
+  const kinds: Record<string, ObjectVisitor> = {}
+  for (const kind of spec.kinds) kinds[kind] = visit
+  const objects = lintsXWebhooks(request) ? spec.xWebhooks : undefined
+  const documents: ObjectVisitor[] = []
+  if (objects !== undefined) documents.push(checkXWebhooks(spec.check, objects))
+  if (spec.document !== undefined) documents.push(spec.document)
+  if (documents.length > 0)
+    kinds["oas:Document"] = (node, ctx) => {
+      for (const document of documents) document(node, ctx)
+    }
+  if (spec.nullOperations !== undefined) kinds["oas:PathItem"] = reportNullOperations(spec.nullOperations)
+  return port<Root>({ kinds, create: rootState })
+}

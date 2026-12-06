@@ -1,18 +1,23 @@
 // `no-unsafe-markdown`: descriptions (and titles) carry no script tags, `eval(`, HTML event handlers or `javascript:`
 // URLs. Chapter 15: merged, every facet on (Spectral's `<script` and `eval(` on `description` and `title`, Redocly's
 // event handlers and `javascript:` URLs), on every object of the API the model knows. Redocly's profile: its three
-// checks on `description` of every object of its type trees, `x-webhooks` of OpenAPI 3.0 under its vendor facet.
+// checks on `description` of every object of its type trees, `x-webhooks` of OpenAPI 3.0 under its vendor facet
+// (visited at the document). A class L tree rule, the hottest of the group (every kind node): one visitor without
+// allocation per visit, each object once over its kinds and scopes (`once`). The Arazzo rules retarget it to their
+// kinds (`../arazzo/cross.ts`).
 
-import { getProp, isObject, type JsonPath, type NativeRule } from "@aspec/lint-core"
+import { getProp, isObject, type JsonPath, type NativeRule, type NodeView, type RuleContext } from "@aspec/lint-core"
 import {
   API,
   implementation,
   isRedocly,
   lintsXWebhooks,
   nativeRule,
+  port,
   REDOCLY_DOCS,
   resolveOptions,
   selects,
+  type PortRule,
 } from "./support.ts"
 import { quote } from "../messages.ts"
 import type { NativeRuleRequest } from "./types.ts"
@@ -153,20 +158,37 @@ export const markdownOf = (request: NativeRuleRequest): Markdown => {
   return { members: redocly ? ["description"] : ["description", "title"], checks }
 }
 
+type Visit = (node: NodeView, ctx: RuleContext) => void
+
+const visitor =
+  ({ members, checks }: Markdown): Visit =>
+  (node, ctx) => {
+    const value = node.value
+    for (const member of members) {
+      const text = getProp(value, member)
+      if (typeof text !== "string") continue
+      for (const check of checks)
+        if (check.pattern.test(text)) ctx.report({ message: check.message(member), path: [member] })
+    }
+  }
+
+const markdownPort = (request: NativeRuleRequest): PortRule => {
+  const markdown = markdownOf(request)
+  const visit = visitor(markdown)
+  if (!lintsXWebhooks(request)) return port({ kinds: MARKDOWN_KINDS, visit })
+  const kinds: Record<string, Visit> = {}
+  for (const kind of MARKDOWN_KINDS) kinds[kind] = visit
+  kinds["oas:Document"] = (node, ctx) => {
+    visit(node, ctx)
+    checkXWebhooks(node.value, markdown, (message, path) => ctx.report({ message, path }))
+  }
+  return port({ kinds })
+}
+
 export const noUnsafeMarkdown = implementation({
   create: (request: NativeRuleRequest): NativeRule => {
     resolveOptions(request, {}, {})
-    const markdown = markdownOf(request)
-    const xWebhooks = lintsXWebhooks(request)
-    return nativeRule("no-unsafe-markdown", {
-      on: MARKDOWN_KINDS,
-      families: API,
-      documentationUrl: isRedocly(request) ? `${REDOCLY_DOCS}/common/no-unsafe-markdown` : null,
-      check: (node, context) => {
-        const report: Report = (message, path) => context.report({ message, path })
-        checkObject(node.value, markdown, report)
-        if (xWebhooks && node.kind === "oas:Document") checkXWebhooks(node.value, markdown, report)
-      },
-    })
+    const documentationUrl = isRedocly(request) ? `${REDOCLY_DOCS}/common/no-unsafe-markdown` : null
+    return nativeRule("no-unsafe-markdown", { families: API, documentationUrl }, markdownPort(request))
   },
 })

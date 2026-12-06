@@ -1,11 +1,12 @@
 // `operation-tags`, `operation-tag-defined` and `operation-singular-tag`: an OpenAPI operation has tags, each declared
 // in the root tag list, and at most one. Chapter 15: operation-tags Spectral's predicate (a non-empty array) on every
 // operation the specification defines (paths, callbacks, 3.1+ webhooks); the other two common to every vendor. Under
-// the Redocly profile both halves are Redocly's `operation-tag-defined` (`missing`: no tags, `undeclared`).
+// the Redocly profile both halves are Redocly's `operation-tag-defined` (`missing`: no tags, `undeclared`). Class L
+// tree rules: the check of the visited operation; Redocly's `null` operations of path items at the path item.
 
 import { getProp, isObject, type NativeRule } from "@aspec/lint-core"
-import { objectRule, withNullOperations, xWebhookOperationObjects, type ObjectCheck } from "./operations.ts"
-import { implementation, isRedocly, OPENAPI, REDOCLY_DOCS, resolveOptions } from "./support.ts"
+import { objectPort, xWebhookOperationObjects, type ObjectCheck } from "./operations.ts"
+import { implementation, isRedocly, nativeRule, OPENAPI, REDOCLY_DOCS, resolveOptions } from "./support.ts"
 import type { NativeRuleRequest } from "./types.ts"
 import { notDefined } from "../messages.ts"
 
@@ -31,15 +32,17 @@ export const operationTags = implementation({
   create: (request: NativeRuleRequest): NativeRule => {
     resolveOptions(request, {}, {})
     const redocly = isRedocly(request)
-    const rule = objectRule(request, {
-      name: "operation-tags",
-      on: OPERATION,
-      families: OPENAPI,
-      documentationUrl: redocly ? TAG_DEFINED_DOCS : null,
+    const tree = objectPort(request, {
+      kinds: OPERATION,
       check: redocly ? redoclyTags : nativeTags,
       xWebhooks: xWebhookOperationObjects,
+      ...(redocly ? { nullOperations: { message: "Operation tags should be defined", onKey: true } } : {}),
     })
-    return redocly ? withNullOperations(rule, { message: "Operation tags should be defined", onKey: true }) : rule
+    return nativeRule(
+      "operation-tags",
+      { families: OPENAPI, documentationUrl: redocly ? TAG_DEFINED_DOCS : null },
+      tree,
+    )
   },
 })
 
@@ -75,14 +78,13 @@ export const operationTagDefined = implementation({
   create: (request: NativeRuleRequest): NativeRule => {
     resolveOptions(request, {}, {})
     const redocly = isRedocly(request)
-    return objectRule(request, {
-      name: "operation-tag-defined",
-      on: OPERATION,
-      families: OPENAPI,
-      documentationUrl: redocly ? TAG_DEFINED_DOCS : null,
+    const tree = objectPort(request, {
+      kinds: OPERATION,
       check: undeclared(redocly),
       xWebhooks: xWebhookOperationObjects,
     })
+    const documentationUrl = redocly ? TAG_DEFINED_DOCS : null
+    return nativeRule("operation-tag-defined", { families: OPENAPI, documentationUrl }, tree)
   },
 })
 
@@ -101,13 +103,12 @@ export const operationSingularTag = implementation({
   create: (request: NativeRuleRequest): NativeRule => {
     resolveOptions(request, {}, {})
     const redocly = isRedocly(request)
-    return objectRule(request, {
-      name: "operation-singular-tag",
-      on: OPERATION,
-      families: OPENAPI,
-      documentationUrl: redocly ? `${REDOCLY_DOCS}/oas/operation-singular-tag` : null,
+    const tree = objectPort(request, {
+      kinds: OPERATION,
       check: singular(redocly),
       xWebhooks: xWebhookOperationObjects,
     })
+    const documentationUrl = redocly ? `${REDOCLY_DOCS}/oas/operation-singular-tag` : null
+    return nativeRule("operation-singular-tag", { families: OPENAPI, documentationUrl }, tree)
   },
 })

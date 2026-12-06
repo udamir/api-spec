@@ -1,4 +1,3 @@
-import type { ModelNode } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import {
   async2,
@@ -12,13 +11,15 @@ import {
   run,
   serverVariables,
 } from "../../../test/native-meta-tree.ts"
-import { pathItemKey } from "./security-required.ts"
+import { pathItemKey, type ItemPlace } from "./security-required.ts"
 import { declaredTags } from "./operation-tags.ts"
-import { isServerSecurity } from "./security-schemes.ts"
 import { specVersion } from "./support.ts"
 
-const node = (kind: string, key: string | undefined, parent?: ModelNode): ModelNode =>
-  ({ kind, key, parent: () => parent }) as unknown as ModelNode
+const node = (kind: string, key: string | undefined, parent?: ItemPlace): ItemPlace => ({
+  kind,
+  key,
+  parent: () => parent,
+})
 
 describe("helpers", () => {
   it("specVersion: Redocly's versions, undefined for other documents", () => {
@@ -40,8 +41,7 @@ describe("helpers", () => {
     expect(pathItemKey(undefined)).toBe("")
   })
 
-  it("isServerSecurity and declaredTags of odd inputs", () => {
-    expect(isServerSecurity(node("asyncapi:SecurityRequirement", undefined))).toBe(false)
+  it("declaredTags of odd inputs", () => {
     expect([...declaredTags("x")]).toEqual([])
     const root = { tags: [{ name: "a" }] }
     expect(declaredTags(root)).toBe(declaredTags(root))

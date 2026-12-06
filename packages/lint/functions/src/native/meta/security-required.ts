@@ -2,25 +2,22 @@
 // security requirement. OpenAPI: its own `security` or the document's; AsyncAPI: its own (or a trait's) non-empty
 // `security`, or every server it runs on has one. `exceptions` lists paths (and methods) that need none. The native
 // rule is Redocly's (no other vendor has it) with native messages; Redocly's profile also lints 3.0 `x-webhooks`.
+//
+// A class X tree rule: a collector of the operations (and Redocly's operations written without a value) no own
+// `security` covers, reported after the walk unless the document has a root `security`; its AsyncAPI half reads the
+// document at its root.
 
-import {
-  getProp,
-  isObject,
-  type JsonPath,
-  type ModelNode,
-  type NativeRule,
-  type NativeRuleContext,
-} from "@aspec/lint-core"
+import { getProp, isObject, type JsonPath, type NativeRule, type NodeView } from "@aspec/lint-core"
 import { nullMethods } from "./operations.ts"
-import { asyncUnsecured } from "./security-required-async.ts"
+import { unsecuredPaths } from "./security-required-async.ts"
 import {
   API,
-  documentNode,
   implementation,
   isRedocly,
   lintsXWebhooks,
   METHODS,
   nativeRule,
+  port,
   REDOCLY_DOCS,
   resolveOptions,
   versionOf,
@@ -52,16 +49,7 @@ export const excepted = (exceptions: readonly Exception[], path: string, method:
       item.path === path && (item.methods === undefined || item.methods.some((m) => m.toLowerCase() === method)),
   )
 
-interface Unsecured {
-  readonly at: ModelNode
-  readonly path: JsonPath
-}
-
-interface State {
-  readonly unsecured: Unsecured[]
-}
-
-/** A path item as the rule reads it: its key, kind and the node above (a model node or a tree node's view). */
+/** A path item as the rule reads it: its key, kind and the node above (a tree node's view). */
 export interface ItemPlace {
   readonly key: string | number | undefined
   readonly kind: string
@@ -72,34 +60,6 @@ export interface ItemPlace {
 export const pathItemKey = (item: ItemPlace | undefined): string => {
   const parent = item?.parent()
   return String((parent?.kind === "oas:Reference" ? parent : item)?.key ?? "")
-}
-
-/** The key of the path item an operation belongs to, and the operation's method. */
-const placeOf = (node: ModelNode): { path: string; method: string } => ({
-  path: pathItemKey(node.parent()),
-  method: String(node.key),
-})
-
-const collectOpenApi = (node: ModelNode, exceptions: readonly Exception[], state: State): void => {
-  if (!isObject(node.value) || getProp(node.value, "security")) return
-  const { path, method } = placeOf(node)
-  if (!excepted(exceptions, path, method)) state.unsecured.push({ at: node, path: [] })
-}
-
-/** Redocly visits a path item's operations written without a value (`get:`) as unsecured operations. */
-const collectNull = (node: ModelNode, exceptions: readonly Exception[], state: State): void => {
-  for (const method of nullMethods(node.value))
-    if (!excepted(exceptions, pathItemKey(node), method)) state.unsecured.push({ at: node, path: [method] })
-}
-
-const collectXWebhooks = (node: ModelNode, exceptions: readonly Exception[], state: State): void => {
-  for (const item of xWebhookPathItems(node))
-    for (const method of METHODS) {
-      const operation = getProp(item.value, method)
-      if (!isObject(operation) || getProp(operation, "security")) continue
-      if (!excepted(exceptions, String(item.path.at(-1)), method))
-        state.unsecured.push({ at: node, path: [...item.path, method] })
-    }
 }
 
 export const MESSAGES = {
@@ -116,13 +76,31 @@ export const MESSAGES = {
 /** Redocly's AsyncAPI `security-defined` links its own page. */
 export const ASYNC_REFERENCE = { documentationUrl: `${REDOCLY_DOCS}/async/security-defined` }
 
-const report = (
-  context: NativeRuleContext,
-  unsecured: readonly Unsecured[],
-  message: string,
-  reference: { readonly documentationUrl?: string } = {},
-): void => {
-  for (const { at, path } of unsecured) context.report({ message, at, path, onKey: true, ...reference })
+interface Unsecured {
+  root: unknown
+  readonly paths: JsonPath[]
+}
+
+const operation = (node: NodeView, exceptions: readonly Exception[], state: Unsecured): void => {
+  if (!isObject(node.value) || getProp(node.value, "security")) return
+  if (!excepted(exceptions, pathItemKey(node.parent()), String(node.key))) state.paths.push(node.path)
+}
+
+/** Redocly visits a path item's operations written without a value (`get:`) as unsecured operations. */
+const pathItem = (node: NodeView, exceptions: readonly Exception[], state: Unsecured): void => {
+  const methods = nullMethods(node.value)
+  if (methods.length === 0) return
+  const key = pathItemKey(node)
+  for (const method of methods) if (!excepted(exceptions, key, method)) state.paths.push([...node.path, method])
+}
+
+const xWebhooks = (node: NodeView, exceptions: readonly Exception[], state: Unsecured): void => {
+  for (const item of xWebhookPathItems(node))
+    for (const method of METHODS) {
+      const value = getProp(item.value, method)
+      if (!isObject(value) || getProp(value, "security")) continue
+      if (!excepted(exceptions, String(item.path.at(-1)), method)) state.paths.push([...item.path, method])
+    }
 }
 
 export const operationSecurityRequired = implementation({
@@ -132,29 +110,30 @@ export const operationSecurityRequired = implementation({
     // checked by EXCEPTIONS: the list's items
     const exceptions = [options["exceptions"]].flat().filter(isException)
     const messages = isRedocly(request) ? MESSAGES.redocly : MESSAGES.native
-    const xWebhooks = lintsXWebhooks(request)
-    return nativeRule<State>("operation-security-required", {
-      on: ["oas:Operation", "oas:PathItem", "oas:Document", "asyncapi:Document"],
-      families: API,
-      documentationUrl: isRedocly(request) ? `${REDOCLY_DOCS}/oas/security-defined` : null,
-      create: () => ({ unsecured: [] }),
-      check: (node, context, state) => {
-        if (node.kind === "oas:Operation") collectOpenApi(node, exceptions, state)
-        else if (node.kind === "oas:PathItem") collectNull(node, exceptions, state)
-        else if (node.kind === "oas:Document" && xWebhooks) collectXWebhooks(node, exceptions, state)
-        else if (node.kind === "asyncapi:Document")
-          report(
-            context,
-            asyncUnsecured(node, context, versionOf(node)),
-            messages.asyncapi,
-            isRedocly(request) ? ASYNC_REFERENCE : {},
-          )
+    const reference = isRedocly(request) ? ASYNC_REFERENCE : {}
+    const webhooks = lintsXWebhooks(request)
+    const tree = port<Unsecured>({
+      once: false,
+      kinds: {
+        "oas:Operation": (node, ctx) => operation(node, exceptions, ctx.state),
+        "oas:PathItem": (node, ctx) => pathItem(node, exceptions, ctx.state),
+        "oas:Document": (node, ctx) => {
+          ctx.state.root = node.value
+          if (webhooks) xWebhooks(node, exceptions, ctx.state)
+        },
+        "asyncapi:Document": (node, ctx) => {
+          for (const path of unsecuredPaths(node.value, versionOf(node)))
+            ctx.report({ message: messages.asyncapi, path, onKey: true, ...reference })
+        },
       },
-      finalize: (state, context) => {
-        const first = state.unsecured[0]
-        if (first === undefined || getProp(documentNode(first.at).value, "security")) return
-        report(context, state.unsecured, messages.openapi)
+      create: () => ({ root: undefined, paths: [] }),
+      finalize: (ctx) => {
+        const state = ctx.state
+        if (state.paths.length === 0 || getProp(state.root, "security")) return
+        for (const at of state.paths) ctx.report({ message: messages.openapi, at, onKey: true })
       },
     })
+    const documentationUrl = isRedocly(request) ? `${REDOCLY_DOCS}/oas/security-defined` : null
+    return nativeRule("operation-security-required", { families: API, documentationUrl }, tree)
   },
 })

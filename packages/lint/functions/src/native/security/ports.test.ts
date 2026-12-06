@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vite-plus/test"
-import { oas3 } from "../../../../test/native-meta-support.ts"
+import { oas3 } from "../../../test/native-meta-support.ts"
 import {
   defineErrorResponses500,
   noAdditionalProperties,
   rateLimitResponses429,
   run,
   runPorts,
-} from "../../../../test/security-tree.ts"
+} from "../../../test/security-tree.ts"
 
 const responses = () => ({ responses: { "200": { description: "x" } } })
 

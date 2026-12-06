@@ -3,22 +3,40 @@
 // `scopes` facets, `requireScopes`), server-security-defined Spectral's check of AsyncAPI server requirements (with
 // scopes). Redocly's profile: `security-defined` (its `scheme` and `server` facets) and `security-scopes-defined`
 // (every requirement list, servers included).
+//
+// A class C tree rule (the list's owner, the document's schemes, the `$ref` as written): each security requirement of
+// OpenAPI and AsyncAPI 2, and each item of an AsyncAPI 3 security list (inline at the item; a `$ref` at its site with
+// `node.ref()`, resolved or not). `server-security-defined` is the `asyncapi` group's rule; `serverSecurityDefined`
+// here is the scheme part of server lists that `operation-security-defined`'s checks share, kept for its unit tests.
 
-import { getProp, isObject, type ModelNode, type NativeRule, type NativeRuleContext } from "@aspec/lint-core"
+import { getProp, isObject, type NativeRule, type NodeView, type RuleContext, type Visitor } from "@aspec/lint-core"
 import { below, xWebhookSecurity, type Problem } from "./operations.ts"
-import { ASYNC3_HOLDERS, checkSchemeList, SCOPES_REFERENCE, type Async3Checks } from "./security-async3.ts"
-import { declaredScopes, isServerSecurity, isUndefinedScheme, schemeNamed } from "./security-schemes.ts"
+import {
+  ASYNC3_HOLDERS,
+  checkReference,
+  checkSchemeScopes,
+  SCOPES_REFERENCE,
+  type Async3Checks,
+  type SchemeReport,
+} from "./security-async3.ts"
+import { declaredScopes, isUndefinedScheme, schemeNamed, schemeUse } from "./security-schemes.ts"
 import {
   API,
+  at,
   BOOLEAN,
   implementation,
   isRedocly,
   lintsXWebhooks,
   nativeRule,
+  port,
   REDOCLY_DOCS,
   resolveOptions,
+  rootOf,
+  rootState,
   selects,
   versionOf,
+  type PortRule,
+  type Root,
 } from "./support.ts"
 import type { NativeRuleRequest } from "./types.ts"
 import { notDefined, quote } from "../messages.ts"
@@ -96,14 +114,6 @@ export const checksFor = (checks: Checks, own: boolean, scopesEverywhere: boolea
   return scopesEverywhere ? { ...checks, scheme: false } : undefined
 }
 
-const ownsList = (node: ModelNode, lists: Lists): boolean =>
-  (node.kind === "asyncapi:Server" || isServerSecurity(node)) === (lists === "servers")
-
-const checkXWebhooks = (node: ModelNode, context: NativeRuleContext, checks: Checks): void => {
-  for (const { value, path } of xWebhookSecurity(node))
-    checkRequirement(value, context.root, checks, (problem) => context.report(below(path, problem)))
-}
-
 export interface RuleSpec {
   readonly name: string
   readonly lists: Lists
@@ -112,26 +122,6 @@ export interface RuleSpec {
   readonly scopesEverywhere: boolean
   readonly xWebhooks: boolean
 }
-
-const securityRule = (spec: RuleSpec): NativeRule =>
-  nativeRule(spec.name, {
-    on: [...REQUIREMENT, ...ASYNC3_HOLDERS, ...(spec.xWebhooks ? ["oas:Document"] : [])],
-    families: API,
-    documentationUrl: spec.checks.redocly ? `${REDOCLY_DOCS}/oas/security-defined` : null,
-    check: (node, context) => {
-      if (node.kind === "oas:Document") {
-        checkXWebhooks(node, context, spec.checks)
-        return
-      }
-      const checks = checksFor(spec.checks, ownsList(node, spec.lists), spec.scopesEverywhere)
-      if (checks === undefined) return
-      if (!REQUIREMENT.includes(node.kind)) {
-        if (versionOf(node) === "async3") checkSchemeList(node, context, checks)
-        return
-      }
-      checkRequirement(node.value, context.root, checks, (problem) => context.report(problem))
-    },
-  })
 
 export const checksOf = (request: NativeRuleRequest, scheme: string): Checks => {
   const options = resolveOptions(request, { requireScopes: false }, { requireScopes: BOOLEAN })
@@ -170,6 +160,88 @@ export const serverSpec = (request: NativeRuleRequest): RuleSpec => {
     xWebhooks: false,
   }
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// The tree rule
+// ---------------------------------------------------------------------------------------------------------------
+
+type Visit = Visitor<Root>
+
+/** The checks of the lists a node's owner holds: the servers' lists or every other one. */
+const checksAt = (spec: RuleSpec, server: boolean): Checks | undefined =>
+  checksFor(spec.checks, server === (spec.lists === "servers"), spec.scopesEverywhere)
+
+const requirement =
+  (spec: RuleSpec): Visit =>
+  (node, ctx) => {
+    const checks = checksAt(spec, node.parent()?.kind === "asyncapi:Server")
+    if (checks !== undefined)
+      checkRequirement(node.value, rootOf(node, ctx), checks, (problem: Problem) => ctx.report(problem))
+  }
+
+/**
+ * The checks of an AsyncAPI 3 security list item: by the holder above it (an Operation, an OperationTrait or a Server:
+ * the only kind nodes whose lists hold Security Scheme positions). The document's version also tells an item from an
+ * AsyncAPI 2 requirement written as a `$ref` below an Operation or a Server (the `ref` visitor sees both).
+ */
+const itemChecks = (spec: RuleSpec, node: NodeView): Checks | undefined => {
+  const holder = node.parent()
+  if (holder === undefined || !ASYNC3_HOLDERS.includes(holder.kind) || versionOf(node) !== "async3") return undefined
+  return checksAt(spec, holder.kind === "asyncapi:Server" || holder.parent()?.kind === "asyncapi:Server")
+}
+
+const schemeReport =
+  (ctx: RuleContext<Root>): SchemeReport =>
+  (message, path, onKey, extra) =>
+    ctx.report(at(path, { message, ...(onKey === true ? { onKey } : {}), ...extra }))
+
+/** An AsyncAPI 3 security list item; `written` is the `$ref` as written at a site (absent for an inline item). */
+const checkItem = (node: NodeView, ctx: RuleContext<Root>, checks: Checks, written: string | undefined): void => {
+  const root = rootOf(node, ctx)
+  const use = schemeUse(node.value, node.path, root)
+  const report = schemeReport(ctx)
+  if (checks.scheme && written !== undefined) checkReference(use, written, checks, report)
+  if (checks.scopes) checkSchemeScopes(use, root, checks, report)
+}
+
+/** An item written inline (a target reached through a `$ref` is checked at its site: its parent is the site). */
+const inlineItem =
+  (spec: RuleSpec): Visit =>
+  (node, ctx) => {
+    const checks = itemChecks(spec, node)
+    if (checks !== undefined) checkItem(node, ctx, checks, undefined)
+  }
+
+/** An item written as a `$ref` (resolved or not), at its site: the `$ref` as written in its file. */
+const siteItem =
+  (spec: RuleSpec): Visit =>
+  (node, ctx) => {
+    const checks = itemChecks(spec, node)
+    if (checks !== undefined) checkItem(node, ctx, checks, node.ref()?.written)
+  }
+
+const xWebhooks =
+  (checks: Checks): Visit =>
+  (node, ctx) => {
+    for (const { value, path } of xWebhookSecurity(node))
+      checkRequirement(value, node.value, checks, (problem) => ctx.report(below(path, problem)))
+  }
+
+const securityPort = (spec: RuleSpec): PortRule => {
+  const visit = requirement(spec)
+  const kinds: Record<string, Visit> = {}
+  for (const kind of REQUIREMENT) kinds[kind] = visit
+  kinds["asyncapi:SecurityScheme"] = inlineItem(spec)
+  if (spec.xWebhooks) kinds["oas:Document"] = xWebhooks(spec.checks)
+  return port<Root>({ kinds, ref: siteItem(spec), once: false, create: rootState })
+}
+
+const securityRule = (spec: RuleSpec): NativeRule =>
+  nativeRule(
+    spec.name,
+    { families: API, documentationUrl: spec.checks.redocly ? `${REDOCLY_DOCS}/oas/security-defined` : null },
+    securityPort(spec),
+  )
 
 export const operationSecurityDefined = implementation({
   defaults: { requireScopes: false },
