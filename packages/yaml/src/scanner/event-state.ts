@@ -33,6 +33,8 @@ export const INDENTLESS_SEQUENCE_ENTRY = 12
 export const BLOCK_MAPPING_FIRST_KEY = 13
 export const BLOCK_MAPPING_KEY = 14
 export const BLOCK_MAPPING_VALUE = 15
+/** A block mapping's value after a `:` the fast path took (`fastKey`); `valueIndicatorEnd` is where the `:` ends. */
+export const BLOCK_MAPPING_TAKEN_VALUE = 16
 export const FLOW_SEQUENCE_FIRST_ENTRY = 20
 export const FLOW_SEQUENCE_ENTRY = 21
 export const FLOW_SEQUENCE_PAIR_KEY = 22
@@ -65,6 +67,11 @@ export class EventState {
   valueStart = 0
   valueEnd = 0
   valueText: string | undefined = undefined
+  /** The end of the `:` that `fastKey` took (state `BLOCK_MAPPING_TAKEN_VALUE`). */
+  valueIndicatorEnd = 0
+  /** A key `fastMapping` found for `fastKey`: its offset and its `:`'s. */
+  knownKey = -1
+  knownColon = -1
   /** Whether a document start or end is explicit (`---`, `...`). */
   explicit = false
   /** The document's `%YAML` version, if any. */

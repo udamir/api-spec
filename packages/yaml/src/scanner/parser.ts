@@ -5,6 +5,7 @@
 import {
   blockMappingFirstKey,
   blockMappingKey,
+  blockMappingTakenValue,
   blockMappingValue,
   blockSequenceEntry,
   blockSequenceFirstEntry,
@@ -14,6 +15,7 @@ import { documentContent, documentEnd, documentStart, streamStart } from "./docu
 import {
   BLOCK_MAPPING_FIRST_KEY,
   BLOCK_MAPPING_KEY,
+  BLOCK_MAPPING_TAKEN_VALUE,
   BLOCK_MAPPING_VALUE,
   BLOCK_SEQUENCE_ENTRY,
   BLOCK_SEQUENCE_FIRST_ENTRY,
@@ -100,6 +102,8 @@ const blockState = (p: EventState, state: number): void => {
       return blockMappingKey(p)
     case BLOCK_MAPPING_VALUE:
       return blockMappingValue(p)
+    case BLOCK_MAPPING_TAKEN_VALUE:
+      return blockMappingTakenValue(p)
   }
 }
 

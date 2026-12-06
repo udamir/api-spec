@@ -9,6 +9,7 @@ import {
   SEQUENCE_END_EVENT,
 } from "./event-state.ts"
 import type { EventState } from "./event-state.ts"
+import { fastKey, fastMapping, fastValue } from "./fast.ts"
 import { parseNode } from "./nodes.ts"
 import { take } from "./scanner.ts"
 import { BLOCK_END, BLOCK_ENTRY, KEY, VALUE } from "./tokens.ts"
@@ -33,6 +34,7 @@ export const blockSequenceFirstEntry = (p: EventState): void => {
 export const blockSequenceEntry = (p: EventState): void => {
   if (p.token() !== BLOCK_ENTRY) return blockEnd(p, SEQUENCE_END_EVENT, "block sequence")
   const end = p.takeEnd()
+  if (fastMapping(p, BLOCK_SEQUENCE_ENTRY)) return
   if (endsEntry(p.token())) {
     p.state = BLOCK_SEQUENCE_ENTRY
     p.empty(end)
@@ -51,6 +53,7 @@ export const indentlessSequenceEntry = (p: EventState): void => {
     return
   }
   const end = p.takeEnd()
+  if (fastMapping(p, INDENTLESS_SEQUENCE_ENTRY)) return
   const kind = p.token()
   if (endsEntry(kind) || kind === KEY || kind === VALUE) {
     p.state = INDENTLESS_SEQUENCE_ENTRY
@@ -69,6 +72,7 @@ export const blockMappingFirstKey = (p: EventState): void => {
 
 /** A key (explicit, implicit or empty) or the mapping's end. */
 export const blockMappingKey = (p: EventState): void => {
+  if (fastKey(p)) return
   const kind = p.token()
   if (kind === VALUE) {
     p.state = BLOCK_MAPPING_VALUE
@@ -92,6 +96,12 @@ export const blockMappingValue = (p: EventState): void => {
 /** The KEY or VALUE token at the head and its node (empty when none follows); `next` comes after. */
 const mappingPart = (p: EventState, next: number): void => {
   const end = p.takeEnd()
+  if (next === BLOCK_MAPPING_KEY && (fastValue(p, next) || fastMapping(p, next))) return
+  partNode(p, end, next)
+}
+
+/** The node after a KEY or VALUE token that ends at `end`. */
+const partNode = (p: EventState, end: number, next: number): void => {
   const kind = p.token()
   if (kind === KEY || kind === VALUE || kind === BLOCK_END) {
     p.state = next
@@ -100,4 +110,10 @@ const mappingPart = (p: EventState, next: number): void => {
   }
   p.push(next)
   parseNode(p, true, true)
+}
+
+/** The value after a `:` that `fastKey` took. */
+export const blockMappingTakenValue = (p: EventState): void => {
+  if (fastValue(p, BLOCK_MAPPING_KEY) || fastMapping(p, BLOCK_MAPPING_KEY)) return
+  partNode(p, p.valueIndicatorEnd, BLOCK_MAPPING_KEY)
 }
