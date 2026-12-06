@@ -42,5 +42,5 @@ Module ownership and public APIs are documented in `ARCHITECTURE.md` in this pac
 - **One serializer, one ordering planner, one assembler.** All YAML writing goes through `src/yaml` serialize with the canonical planner from `src/normalize`.
 - **Findings** are fixed templates (`src/report/messages.ts`); values go in typed fields (`actual`, `expected`, `location`), API content marked untrusted (AD §16.6). Exit codes and their precedence follow AD §16.7 (`src/report/exit.ts`).
 - **Every writing command is transactional** through `src/txn` (overlay, gate, journaled write, rollback).
-- **Pinned library versions** (`yaml`, `allof-merge`, `api-ref-bundler`, `@redocly/openapi-core`, `node-diff3`) are exact on purpose; do not bump them.
+- **Pinned library versions** (`allof-merge`, `api-ref-bundler`, `@redocly/openapi-core`, `node-diff3`) are exact on purpose; do not bump them. YAML is `@aspec/yaml` (the workspace's exact version; `SERIALIZER_ID` names it): a change to its writer is a tree-format change. eemeli `yaml` is a devDependency for the frozen test oracles only; no source module imports it.
 - Markdown is never hard-wrapped.

@@ -423,7 +423,7 @@ An inlined response from a former shared response carries `x-aspec-response: <Na
 
 ### 5.7 Canonical form
 
-Every file is written by one serializer (eemeli/yaml, pinned version and options): UTF-8, LF, 2-space indentation, one final newline, no forced wrapping, block style. Generated files start with the generated-file header (§4.4). Keys follow the fixed-field priority tables of each OpenAPI object; named maps use code-point order; `properties` keeps its authored order (it is visible to consumers as field order and constructor order). Version keys come before `migrations`; `x-aspec-endpoint` and `x-aspec-versions` come first in endpoints; markers come first in their node. Migration files are written in the same canonical form, without the header. Upgrading the serializer is a format change with its own formatting-only migration. One planner orders for `init`, `apply`, `fix`, `bundle` and `merge`.
+Every file is written by one serializer (`@aspec/yaml`'s writer, pinned version and options; eemeli/yaml before stage S7b of the `@aspec/yaml` plan, see decision 18): UTF-8, LF, 2-space indentation, one final newline, no forced wrapping, block style. Generated files start with the generated-file header (§4.4). Keys follow the fixed-field priority tables of each OpenAPI object; named maps use code-point order; `properties` keeps its authored order (it is visible to consumers as field order and constructor order). Version keys come before `migrations`; `x-aspec-endpoint` and `x-aspec-versions` come first in endpoints; markers come first in their node. Migration files are written in the same canonical form, without the header. Upgrading the serializer is a format change with its own formatting-only migration. One planner orders for `init`, `apply`, `fix`, `bundle` and `merge`.
 
 ### 5.8 OpenAPI profile
 
@@ -1439,11 +1439,11 @@ The `compare` module builds the **normalized effective model** of an API: operat
 
 ### 16.5 Reuse of open-source tools
 
-Versions of `yaml`, `allof-merge`, `api-ref-bundler`, `@redocly/openapi-core`, `openapi-format` and `node-diff3` are pinned exactly, because serializer and adapter behaviour is qualified against them.
+Versions of `@aspec/yaml`, `allof-merge`, `api-ref-bundler`, `@redocly/openapi-core`, `openapi-format` and `node-diff3` are pinned exactly, because serializer and adapter behaviour is qualified against them.
 
 | Tool | Use | Gap aspec fills |
 | --- | --- | --- |
-| eemeli/yaml (ISC) | AST, ranges, comments, canonical serialization | Strict JSON-value checks, comment ownership during moves |
+| `@aspec/yaml` (MIT, this repository; replaced eemeli/yaml in stage S7b) | Strict JSON-model parse with ranges and findings, comments, canonical serialization (`stringify`), comment-preserving edits (`patch`), no depth limit | The IN finding templates, conflict-marker policy, the canonical key order (passed as the writer's `keys`) and the merge driver's comment slots by identity path |
 | api-ref-bundler (MIT, 1.0.0) | Multi-file input bundling at `init` (`createBundler`: source map for provenance, reference graph and typed errors for RF-002/RF-007), example inlining in `bundle` | Hooks no longer expose the reference chain (aspec rebuilds it from the graph); custom rules must mark string references (`refs: 'string'`, for `discriminator.mapping`); `init` still promotes `$defs` because the tree forbids them, and cross-checks against a direct dereference |
 | allof-merge (MIT, 1.1.0) | `allOf` and `$ref`-sibling merging for the render bundle and `check` | 1.1 merges exactly (contradictions become `false`, `integer` ⊂ `number`, `allOf` inside `not`) and reports typed issues (`onIssue`); the adapter still uses the legacy callbacks plus its own pre-analysis, so `if/then/else`, `dependentSchemas`, `unevaluated*`, `prefixItems` and differing `format` remain BD-003 until it moves to `onIssue` (§18) |
 | api-smart-diff (MIT, 2.0.2), Qubership `api-diff` | The classifier's rules and its five classes (breaking, risky, non-breaking, deprecated, annotation) are ported from 2.0.2 rule by rule; a devDependency of the CLI for the oracle test that classifies a corpus of change pairs with both; code source for the merge matchers | It is two-way and describes differences, not edits, over raw documents: aspec walks its effective model (render-contract view of projections, exclusions, `readOnly`/`writeOnly`, reference cycles compared member by member), keeps equality gates, the three-way merge and version assignment its own, and has no `unclassified` class |
@@ -1656,6 +1656,7 @@ The POC code proves the mechanisms but does not yet implement this design end to
 15. Lint engine: Redocly by default, Spectral selectable.
 16. Merge trains are required; CI never pushes merge commits; the merged result is verified with RV-016 before it lands.
 17. AI agents author migrations; people review; decisions an agent cannot make are escalated with `needs-decision`.
+18. The tree-file format is `@aspec/yaml`'s writer (owner, 2026-12-06, stage S7b): one-row strings instead of eemeli/yaml's folding, `e123`-like strings quoted, JSON escapes; aspec was unpublished, so the golden fixtures were regenerated once; the format is byte-stable from then on (examples in `packages/cli/ARCHITECTURE.md`, module `yaml`).
 
 **Open**
 
