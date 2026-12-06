@@ -28,3 +28,27 @@ The built-in rules are documented one page per rule in [docs/rules](docs/rules/R
 ## Migrating
 
 Spectral, Redocly and vacuum configurations run unchanged: `aspec lint` reads `.spectral.*` (custom functions and `@stoplight/*` imports included), `redocly.yaml` with `.redocly.lint-ignore.yaml`, and vacuum rulesets given with `--ruleset` (their ignore files with `--ignore-file`), with the vendor's results. `aspec lint migrate` writes a `aspec-lint.yaml` that imports them unchanged; `aspec lint migrate --native` moves the built-in rules to aspec lint's own and prints what changes per rule. Guides with the option mapping, known differences and a CI example: [from Spectral](docs/migration/from-spectral.md), [from Redocly](docs/migration/from-redocly.md), [from vacuum](docs/migration/from-vacuum.md) ([overview](docs/migration/README.md)).
+
+## API
+
+`@aspec/lint` is also a library. Its public entries, and what each promises under semver (the rule API is frozen from 1.0):
+
+| Entry | What | Class | Reference |
+|---|---|---|---|
+| `@aspec/lint` | `lint`, `createLinter`, `loadRuleset`, `explain`, `AspecLintError`, the result types | product | [library](docs/reference/library.md) |
+| `@aspec/lint/embed` | lint documents a host has parsed, without Node APIs (browsers, workers) | product | [library](docs/reference/library.md#aspeclintembed) |
+| `@aspec/lint/rule` | `defineRule`: rules in TypeScript or JavaScript, the node view, the rule context, the report contract | frozen | [rule](docs/reference/rule.md) |
+| `@aspec/lint/kinds` | `defineKinds`, `registerKinds`: kind-tree providers for third-party formats | frozen | [kinds](docs/reference/kinds.md) |
+| `@aspec/lint/convert` | `convert`, `verify`: the converter of `aspec lint convert` | product | [convert](docs/reference/convert.md) |
+| `@aspec/lint/reporters`, `@aspec/lint/reporters/redocly` | Spectral's and Redocly CLI's output formats | product | [formats](docs/reference/formats.md) |
+| `@aspec/lint/compat` | Spectral's API for JavaScript rulesets and custom functions; the converter helpers `hosted`, `spectralKernel` | follows Spectral; helpers frozen | [compat](docs/reference/compat.md) |
+| `@aspec/lint/cli` | the `aspec` package's command module | internal | – |
+
+```ts
+import { lint } from "@aspec/lint"
+
+const results = await lint("openapi.yaml", { ruleset: "aspec:recommended" })
+for (const { code, severity, source, pointer, message } of results) console.log(code, severity, source, pointer, message)
+```
+
+Classes, the semver rules (what needs a major version), extension points, deprecation and the compatibility suite that enforces them: [stability](docs/reference/stability.md). The review that decided every export: [docs/api-review.md](docs/api-review.md).
