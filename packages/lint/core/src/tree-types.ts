@@ -25,9 +25,11 @@ export type Options = Readonly<Record<string, unknown>>
 
 /**
  * The profile whose messages and locations a run uses: native wording, or a vendor's (`redocly`, `spectral`), as the
- * configuration chose (the `compat` option, or the configuration file's dialect).
+ * configuration chose (the `compat` option, or the configuration file's dialect). An open string set (extension point,
+ * design §16.4.8): new vendor profiles are minor; a rule meets an unknown profile with its native wording (as
+ * `ctx.message` does), so exhaustive switches over it are not promised.
  */
-export type Profile = "native" | "redocly" | "spectral"
+export type Profile = "native" | "redocly" | "spectral" | (string & {})
 
 /**
  * `$ref` handling of path targets: `"written"` (default) sees the `$ref` object and its member and does not enter the

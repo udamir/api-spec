@@ -63,7 +63,7 @@ Every place the API is meant to grow is marked in the reference pages and the ty
 |---|---|---|
 | **Extension point** (sealed engine interface: new members are minor) | `NodeView`, `ParentView`, `RefView`, `RuleContext`, `Linter`, `Explanation`, `RuleExplanation` | implemented by the engine only; users never implement them, so a new member breaks no one |
 | **Extension point** (options object: new optional fields are minor) | `RuleDefinition`, `Report`, `RuleLocations`, `ExamplesOptions`, `LintOptions`, `LoadOptions`, `HostDocument`, `EmbedOptions`, `FormatOptions`, `RedoclyFormatOptions`, `ConvertOptions`, `VerifyOptions`, `SpectralThen`, `SpectralRuleInfo` | one object per call; a new field's default reproduces the previous behaviour |
-| **Extension point** (open string set: new values are minor) | `Family`, kind and label names, `RuleExplanation`'s `category`, `versions`, `writtenAs` | typed as known literals widened by `string & {}` (or `string`); exhaustive switches over them are not promised |
+| **Extension point** (open string set: new values are minor) | `Family`, `Profile`, kind and label names, `RuleExplanation`'s `category`, `versions`, `writtenAs` | typed as known literals widened by `string & {}` (or `string`); exhaustive switches over them are not promised |
 | **Extension point** (user-implemented input: new optional members and new accepted values are minor) | `KindsProvider`, `KindTree`, `KindMeta`, `KindProps`, `NameSource`, `TypeSource`, `RequiredSource`, `ScopeOp` | implemented by users: the engine may accept more, never require more |
 | **Extension point** (result type: new optional members are minor) | `Result`, `LintResult`, `RelatedLocation` | made by the linter (hosts may also build them for the reporters) |
 
@@ -76,7 +76,7 @@ These unions are closed in 1.0. Where a caller reads them, a new value widens a 
 | Set | Read or passed | A new value |
 |---|---|---|
 | `Severity` (`error`, `warn`, `info`, `hint`), `SeverityNumber` (`0`–`3`), `Scope` (`request`, `response`, `null`), `Follow` | both | major |
-| `Profile` (`native`, `redocly`, `spectral`), `Messages`' profile keys | read (`ctx.profile`) | major |
+| `Messages`' profile keys (`native`, `redocly`, `spectral`) | passed | minor (more keys accepted) |
 | `ErrorCode` | read (`AspecLintError.code`) | major |
 | `Fidelity`, `Route`, `ConvertDialect`, `VerificationCorpus`, `RuleConfigurationSource.kind` | read | major |
 | `CompatMode`, `FormatName`, `RedoclyFormatName`, `SpectralCoreFunction`, `ConvertOptions.from` | passed | minor (`FORMAT_NAMES` and `REDOCLY_FORMAT_NAMES` list the new value) |

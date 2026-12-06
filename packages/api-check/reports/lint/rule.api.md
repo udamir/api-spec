@@ -96,7 +96,7 @@ export interface Position {
 }
 
 // @public
-export type Profile = "native" | "redocly" | "spectral";
+export type Profile = "native" | "redocly" | "spectral" | (string & {});
 
 // @public
 export interface Range {

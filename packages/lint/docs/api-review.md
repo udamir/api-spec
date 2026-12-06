@@ -127,7 +127,7 @@ Found while documenting the frozen surface; none changes code in TF. Each is rec
 
 | Finding | State |
 |---|---|
-| `Profile` (`native`, `redocly`, `spectral`) and the profile keys of `Messages` are a closed set, while §16.4.8 rule 3 lists profile names among the open string sets | **recorded**: a new profile (a vacuum message profile) needs a major version, or widening `Profile` with `string & {}` before 1.0.0 is final (`1.0.0-rc.1` may still change it). Owner's choice |
+| `Profile` (`native`, `redocly`, `spectral`) and the profile keys of `Messages` were a closed set, while §16.4.8 rule 3 lists profile names among the open string sets | **resolved**: `Profile` is the open set `"native" \| "redocly" \| "spectral" \| (string & {})`; `ctx.message` gives the native wording for a profile without its own (an unknown one included). `Messages` keeps its three keys (accepting more keys later is a widened input: minor) |
 | `ErrorCode`, `Fidelity`, `Route`, `ConvertDialect`, `VerificationCorpus`, `RuleConfigurationSource.kind` are closed sets callers read | **decided** for `ErrorCode` (5ffd288: closed, a new code is major); the others are documented as closed ([stability: closed sets](reference/stability.md#closed-sets)) |
 | `/compat` still names fast-lint in the `Spectral` class comment and its `run` error | **open**: rename with the next change of `compat/src/core.ts` |
 

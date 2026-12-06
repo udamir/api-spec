@@ -155,7 +155,10 @@ export class RuleCtx implements RuleContext {
   message(id: string, args?: Readonly<Record<string, unknown>>): string {
     const entry = this.rule.def.messages?.[id]
     if (entry === undefined) return id
-    return fill(entry[this.env.profile] ?? entry.native, args)
+    // a profile without its own wording (or an unknown one: profiles are an open set) gets the native message
+    const byProfile: Readonly<Record<string, string | undefined>> = entry
+    const own = Object.hasOwn(entry, this.env.profile) ? byProfile[this.env.profile] : undefined
+    return fill(own ?? entry.native, args)
   }
 
   sourceDocument(url: string): unknown {

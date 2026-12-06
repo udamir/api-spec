@@ -323,7 +323,7 @@ How a report becomes a result (the result pipeline every rule format shares):
 
 `messages` maps a message id to templates per profile: `{ native: string, redocly?: string, spectral?: string }`, with `{name}` placeholders. `ctx.message(id, args)` picks the run's profile's template, else the native one, and fills the placeholders from `args`. Native messages follow [the message style](../rule-messages.md): a fact in the present tense, quoted values, no vendor names. A rule without `messages` passes its message text to `report` directly.
 
-`Profile` is `"native" | "redocly" | "spectral"`. In 1.0 it is a closed set (a new profile needs a major version: [stability](stability.md#closed-sets)).
+`Profile` is `"native" | "redocly" | "spectral" | (string & {})`. **Extension point** (open string set): a new vendor profile is minor; `ctx.message` gives the native wording for a profile the rule's `messages` do not name, so a rule never needs an exhaustive switch over it.
 
 ## Failures
 

@@ -534,7 +534,7 @@ Decision D-173: `NativeRule` stays the internal IR container; every ported built
 
 - Rule API: typed message ids (a defaulted third type parameter), `ctx.validate`, `options.schema` (checked at load), strict views (`ASPEC_STRICT_VIEWS=1`), `ctx.adapterFacts` publication after its own review (freezes the GraphQL syntax tree).
 - Kind providers: an `aspec-lint.yaml` key that loads provider modules (the command line knows only the built-in formats), and providers in the worker processes of `lintFiles` (registration is per process today).
-- Decide before `1.0.0` is final (owner): `Profile` is a closed set while §16.4.8 rule 3 lists profile names as open (a vacuum message profile would need a major); `/compat` still names fast-lint in the `Spectral` class comment and its `run` error (api-review §8).
+- Resolved in TF: `Profile` is an open string set (§16.4.8 rule 3); `/compat`'s `Spectral` class comment and `run` error name `@aspec/lint` (api-review §8).
 - Redocly plugin rules (owner decision: after 1.0).
 - Design chapter 16 text to follow the implementation: `scoped(kind, create)` is the `scope` field; `/structure`, `defineStructure`, `registerStructure` are `/kinds`, `defineKinds`, `registerKinds`; a report's `at` is a written path (the space of `node.writtenPath`).
 - Engine: Redocly's 3.0 `x-webhooks` facet still crawls a model of the webhooks; `document-schema`/`payload-schema` (AsyncAPI, Arazzo; native profile) could become tree rules once `RuleContext` gives resolved values; the Arazzo rules and the buf document route keep their v1 form (D-173); the results pipeline is about 30% of googleapis' lint.
