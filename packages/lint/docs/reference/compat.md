@@ -5,7 +5,11 @@ Two things in one entry ([stability](stability.md)):
 1. **Spectral's API, reproduced**: the `@stoplight/spectral-*` and `@stoplight/types` facades that JavaScript and TypeScript rulesets and custom functions import. Their shape **follows Spectral 6's API** (the packages Spectral CLI 6.17.1 ships): aspec lint promises what Spectral promises for these members and adds no guarantee of its own beyond it; a member Spectral changes in a way rulesets notice is followed in a major version of aspec lint.
 2. **The converter helpers** `hosted` and `spectralKernel` with their types `HostedFunction`, `SpectralThen`, `SpectralRuleInfo`, `SpectralCoreFunction`: **frozen** from 1.0, like `@aspec/lint/rule`, because `aspec lint convert --emit ts` writes calls to them into users' repositories.
 
-Exports (26 symbols): `Spectral`, `Document`, `Ruleset`, `RulesetValidationError`, `Formats`, `createRulesetFunction`, `spectralCore`, `spectralFunctions`, `spectralFormats`, `spectralRulesets`, `spectralParsers`, `spectralRuntime`, `stoplightTypes`, `Json`, `Yaml`, `spectralModules`, `installSpectralHooks`, `hosted`, `spectralKernel`; types `RulesetFunctionSpec`, `RulesetFunctionImplementation`, `InstallOptions`, `HostedFunction`, `SpectralThen`, `SpectralRuleInfo`, `SpectralCoreFunction`.
+Exports (46 symbols):
+
+- the Spectral facades (21): `Spectral`, `Document`, `Ruleset`, `RulesetValidationError`, `Formats`, `createRulesetFunction`, `spectralCore`, `spectralFunctions`, `spectralFormats`, `spectralRulesets`, `spectralParsers`, `spectralRuntime`, `stoplightTypes`, `Json`, `Yaml`, `spectralModules`, `installSpectralHooks`; types `RulesetFunctionSpec`, `RulesetFunctionImplementation`, `InstallOptions`, `Format` (Spectral's name);
+- the converter helpers (6, frozen): `hosted`, `spectralKernel`; types `HostedFunction`, `SpectralThen`, `SpectralRuleInfo`, `SpectralCoreFunction`;
+- the rule types the helpers' `Visitor` names (19): `Visitor`, `NodeView`, `ParentView`, `RefView`, `RuleContext`, `Report`, `ReportPlace`, `ExamplesOptions`, `FileLocation`, `Options`, `Profile`, `Family`, `Scope`, `Severity`, `JsonPath`, `Segment`, `Range`, `Position`, `Suggestion`: the same declarations `@aspec/lint/rule` exports (frozen there), re-exported so the helpers' signatures name only exported types.
 
 ## You rarely import this entry
 
@@ -37,7 +41,7 @@ The specifiers served are `@stoplight/spectral-core`, `-functions`, `-formats`, 
 | `spectralModules` | – | the facades by specifier (what the hook serves) |
 | `installSpectralHooks(facades, options?)` | – | installs the module hook (`module.registerHooks` on Node ≥ 22.15, else `module.register`; `options.api: "register"` forces the latter). aspec lint installs it itself when a ruleset needs JavaScript |
 
-The API report of this entry lists 27 types its signatures use but it does not export (`RuleFunction`, `FunctionContext`, `Parser`, `Format`, the runtime helpers' types, `Visitor`): they are Spectral's facade internals (and `Visitor` is `@aspec/lint/rule`'s), deliberately not part of aspec lint's API. Import `Visitor` from `@aspec/lint/rule`.
+The API report of this entry lists 24 names its signatures use but it does not export: the facade's own shapes of Spectral types that Spectral names differently (`Parser`, `ParserResult` for `IParser`, `IParserResult`; `RuleFunction`, `FunctionContext`, `FunctionOutput` for `RulesetFunction`, `RulesetFunctionContext`, `IFunctionResult`), whose names would be a promise of aspec lint's own, and the functions reached as members of the facade objects (`spectralParsers.parseYaml`, `spectralRuntime.printPath`, `spectralFormats.detectDialect`, …), which is how the module hook serves them. They are deliberately not part of aspec lint's API.
 
 ## The converter helpers
 

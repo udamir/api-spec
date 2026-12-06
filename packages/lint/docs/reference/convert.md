@@ -2,7 +2,7 @@
 
 `aspec lint convert` from JavaScript: turn the custom rules of a Spectral, Redocly, vacuum or ESLint (graphql-eslint) configuration into native rules of `aspec-lint.yaml` (declarative rules, or tree rules of a TypeScript module), and verify that the converted configuration gives the same results. **Product surface** under semver from 1.0 ([stability](stability.md)). What converts to what, the fidelity levels and the report are described in the guide [`aspec lint convert`](../migration/convert.md); this page is the API.
 
-Exports `convert`, `verify`; types `ConvertOptions`, `VerifyOptions`, `ConvertResult`, `ConvertRun`, `ConvertDialect`, `RuleConversion`, `Fidelity`, `Route`, `MutationTarget`, `Verification`, `VerificationCorpus`, `RuleVerification`, `Difference`, `Side`, `Result` (17 symbols).
+Exports `convert`, `verify`; types `ConvertOptions`, `VerifyOptions`, `ConvertResult`, `ConvertRun`, `ConvertDialect`, `RuleConversion`, `Fidelity`, `Route`, `MutationTarget`, `Verification`, `VerificationCorpus`, `RuleVerification`, `Difference`, `Side`, and the library types their signatures use: `Result`, `LintResult`, `RelatedLocation`, `Range`, `Position`, `JsonPath`, `Segment`, `SeverityNumber`, `Suggestion`, `RulesetInput`, `LoadedRuleset` (27 symbols; the same declarations as [the library's](library.md)).
 
 ```ts
 import { convert, verify } from "@aspec/lint/convert"

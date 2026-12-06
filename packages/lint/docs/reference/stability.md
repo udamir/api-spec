@@ -16,10 +16,11 @@ What `@aspec/lint` and `@aspec/jv` promise from 1.0, entry by entry; which chang
 | `@aspec/lint` | `@aspec/lint/rule` | frozen | 27 (`defineRule` and 26 types) | [rule](rule.md) |
 | | `@aspec/lint/kinds` | frozen | 12 (`defineKinds`, `registerKinds` and 10 types) | [kinds](kinds.md) |
 | | `@aspec/lint/compat`: `hosted`, `spectralKernel`, `HostedFunction`, `SpectralThen`, `SpectralRuleInfo`, `SpectralCoreFunction` | frozen (the converter helpers) | 6 | [compat](compat.md#the-converter-helpers) |
-| | `@aspec/lint/compat`: the other 20 exports | follows Spectral | 20 | [compat](compat.md) |
+| | `@aspec/lint/compat`: `Visitor` and the rule types it names | frozen (the same declarations as `/rule`'s) | 19 | [rule](rule.md) |
+| | `@aspec/lint/compat`: the Spectral facades | follows Spectral | 21 | [compat](compat.md) |
 | | `@aspec/lint` (`.`) | product | 36 | [library](library.md) |
 | | `@aspec/lint/embed` | product | 31 | [library](library.md#aspeclintembed) |
-| | `@aspec/lint/convert` | product | 17 | [convert](convert.md) |
+| | `@aspec/lint/convert` | product | 27 | [convert](convert.md) |
 | | `@aspec/lint/reporters` | product | 14 | [formats](formats.md) |
 | | `@aspec/lint/reporters/redocly` | product | 17 | [formats](formats.md#aspeclintreportersredocly-redocly-clis-formats) |
 | | `@aspec/lint/cli` | internal (the `aspec` package's command module: `run`, `processIO`, `CliIO`, `RunHooks`) | 12 | – |
