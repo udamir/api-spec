@@ -11,8 +11,10 @@ import {
   type Report,
   type RuleContext,
   type RuleDefinition,
+  type ExamplesOptions,
+  type FileLocation,
+  type RuleLocations,
   type Severity,
-  type SeverityLabel,
 } from "@aspec/lint/rule"
 
 // options are inferred from `options.defaults`, the state from `create`
@@ -85,8 +87,26 @@ defineRule({
 const families: readonly Family[] = ["openapi", "overlay"]
 expectTypeOf(families).toEqualTypeOf<readonly Family[]>()
 expectTypeOf<Follow>().toEqualTypeOf<"written" | "resolved">()
-expectTypeOf<SeverityLabel>().toEqualTypeOf<"error" | "warn" | "info" | "hint">()
-expectTypeOf<Severity>().toEqualTypeOf<0 | 1 | 2 | 3>()
+expectTypeOf<Severity>().toEqualTypeOf<"error" | "warn" | "info" | "hint">()
+
+// the context members a rule may call: `examples` is always provided (no optional call needed)
+defineRule({
+  id: "examples",
+  severity: "warn",
+  kinds: ["Schema"],
+  locations: { keys: true, related: true, missingMember: "member" } satisfies RuleLocations,
+  visit(node, ctx) {
+    const options: ExamplesOptions = { semantics: "native", closed: true }
+    const validator = ctx.examples(options)
+    expectTypeOf(validator.validateSite).toBeFunction()
+    const location: FileLocation = { source: null, path: node.path }
+    ctx.report({ message: "m", onKey: true, from: "site", related: [{ location }] })
+    // @ts-expect-error adapter facts are internal in 1.0 (built-in rules only)
+    void ctx.adapterFacts
+    // @ts-expect-error the bundle's facts are internal
+    void ctx.bundle
+  },
+})
 
 // what must stay rejected
 defineRule({
@@ -127,3 +147,8 @@ defineRule({
 })
 // @ts-expect-error a rule needs an id
 defineRule({ severity: "warn" })
+// @ts-expect-error result types are not part of the rule API (they are `@aspec/lint`'s)
+import type { LintResult } from "@aspec/lint/rule"
+// @ts-expect-error the IR is internal
+import type { TreeRule } from "@aspec/lint/rule"
+export type Unused = [LintResult, TreeRule]

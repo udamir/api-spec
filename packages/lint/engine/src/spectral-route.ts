@@ -7,7 +7,7 @@
 // default) and `fallback` keep every Spectral rule on the query automaton, which measured faster for Spectral rulesets
 // (decision D-T4-8). Routes are decided per plan (ruleset and formats) and cached with it.
 
-import type { PathNode, PathTree, SeverityLabel, SpectralRule, TreeRule } from "@aspec/lint-core"
+import type { PathNode, PathTree, Severity, SpectralRule, TreeRule } from "@aspec/lint-core"
 import { itemAt, type NodeView } from "@aspec/lint-core"
 import { certify, pathTreeOf, type Certified, type Uncertified } from "@aspec/lint-query"
 import type { CompatEnv } from "./compat.ts"
@@ -45,7 +45,7 @@ interface RuleGiven {
   reason: string | undefined
 }
 
-const SEVERITY_LABELS: readonly SeverityLabel[] = ["error", "warn", "info", "hint"]
+const SEVERITY_LABELS: readonly Severity[] = ["error", "warn", "info", "hint"]
 
 /** The per-run host of the converted rules (`TreeRunInput.spectral`). */
 export class SpectralHost {

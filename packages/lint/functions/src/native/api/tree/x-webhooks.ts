@@ -180,6 +180,7 @@ const replayContext = (ctx: RuleContext<Facet>, view: ModelView): RuleContext<Fa
   report: (report) => ctx.report(remap(report, view)),
   message: (id, args) => ctx.message(id, args),
   sourceDocument: (url) => ctx.sourceDocument(url),
+  examples: ctx.examples.bind(ctx),
 })
 
 type Kinds = NonNullable<RuleDefinition["kinds"]>

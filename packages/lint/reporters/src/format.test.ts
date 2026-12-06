@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import type { Severity } from "@aspec/lint-core"
+import type { SeverityNumber } from "@aspec/lint-core"
 
 import { result } from "../test/cases.ts"
 import { FORMAT_NAMES, formatResults, isFormatName } from "./index.ts"
@@ -36,7 +36,7 @@ describe("failSeverity", () => {
   const results = ([0, 1, 2, 3] as const).map((severity) =>
     result({ severity, code: `rule-${severity}`, source: "/r/a.yaml" }),
   )
-  const testcases = (failSeverity?: Severity): number =>
+  const testcases = (failSeverity?: SeverityNumber): number =>
     formatResults(results, "junit", failSeverity === undefined ? {} : { failSeverity }).split("<testcase ").length - 1
 
   it("lists the results of that severity or more severe in junit, errors by default", () => {

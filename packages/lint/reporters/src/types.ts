@@ -1,6 +1,6 @@
 // Public types of the reporters. Types only.
 
-import type { Severity } from "@aspec/lint-core"
+import type { SeverityNumber } from "@aspec/lint-core"
 
 /** The output formats, with Spectral CLI's names (`--format`). `gitlab` is an alias of `code-climate`. */
 export type FormatName =
@@ -31,7 +31,7 @@ export interface RuleMeta {
 
 export interface FormatOptions {
   /** `junit` lists the results of this severity or more severe (Spectral's `--fail-severity`). Default 0 (error). */
-  readonly failSeverity?: Severity | undefined
+  readonly failSeverity?: SeverityNumber | undefined
   /** Base directory of the relative paths that `github-actions`, `sarif`, `code-climate` and `gitlab` print. Absent: absolute sources stay absolute. */
   readonly cwd?: string | undefined
   /** ANSI colours in `stylish` and `pretty` (chalk's output). Default false. */

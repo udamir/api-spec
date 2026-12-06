@@ -3,7 +3,7 @@
 // only where it differs from `Object.keys`. An alias is walked once per anchor and its value shared (see README).
 
 import { hasOwn } from "@aspec/lint-core"
-import type { JsonPath, Segment, Severity } from "@aspec/lint-core"
+import type { JsonPath, Segment, SeverityNumber } from "@aspec/lint-core"
 import { OrderedObject } from "./ordered.ts"
 import { isNode, isSelfReference, KIND, nodeOf, scalarData, scalarValue } from "./yaml-ast.ts"
 import type { YNode } from "./yaml-ast.ts"
@@ -12,7 +12,7 @@ import type { YNode } from "./yaml-ast.ts"
 export interface WalkDiagnostic {
   readonly code: "YAMLException" | "YAMLIncompatibleValue"
   readonly message: string
-  readonly severity: Severity
+  readonly severity: SeverityNumber
   readonly path: JsonPath
   readonly start: number
   readonly end: number

@@ -3,7 +3,7 @@
 // Redocly dialect (D-54) as `redocly lint` writes them instead (`redocly.ts`); the exit status is D-41's in both.
 
 import { resolve } from "node:path"
-import type { LintResult, Severity } from "@aspec/lint-core"
+import type { LintResult, SeverityNumber } from "@aspec/lint-core"
 import { formatResults, isFormatName, type FormatOptions, type RuleMeta } from "@aspec/lint-reporters"
 import type { RuleInfo } from "@aspec/lint-library"
 import type { LintSettings } from "./command.ts"
@@ -23,7 +23,7 @@ import {
   type RedoclyRun,
 } from "./redocly.ts"
 
-const SEVERITY: Readonly<Record<FailSeverity, Severity>> = { error: 0, warn: 1, info: 2, hint: 3 }
+const SEVERITY: Readonly<Record<FailSeverity, SeverityNumber>> = { error: 0, warn: 1, info: 2, hint: 3 }
 
 export const STDOUT = "<stdout>"
 

@@ -4,7 +4,7 @@
 // tree keeps their quirks (a property left without a value stays the current node, so later ranges can be lost).
 
 import { itemAt } from "@aspec/lint-core"
-import type { Range, Severity } from "@aspec/lint-core"
+import type { Range, SeverityNumber } from "@aspec/lint-core"
 import type { RawDiagnostic } from "./diagnostics.ts"
 import { SCAN_ERROR, TOKEN, JsoncScanner } from "./jsonc-scanner.ts"
 import { JsoncTree } from "./jsonc-tree.ts"
@@ -79,7 +79,7 @@ class JsoncParser {
   }
 
   #error(code: number): void {
-    const severity: Severity = 0
+    const severity: SeverityNumber = 0
     this.diagnostics.push({ code, message: itemAt(ERROR_NAMES, code), severity, range: this.#range() })
   }
 

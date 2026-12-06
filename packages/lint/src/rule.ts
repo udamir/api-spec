@@ -1,13 +1,14 @@
-// `@aspec/lint/rule`: the tree-rule API (design chapter 16 §16.4.8): `defineRule`, the node view, the rule context and
-// the report contract, plus the result types reports become.
+// `@aspec/lint/rule`: the tree-rule API (design chapter 16 §16.4.8), frozen from 1.0 (semver: removing or changing a
+// member needs a major version): `defineRule`, the rule definition, the node view, the rule context and the report
+// contract. The result types reports become are those of `@aspec/lint`.
 
 export { defineRule } from "@aspec/lint-core"
 export type {
+  ExamplesOptions,
   Family,
+  FileLocation,
   Follow,
   JsonPath,
-  LintResult,
-  Location,
   Messages,
   NodeFilter,
   NodeView,
@@ -19,16 +20,14 @@ export type {
   Profile,
   Range,
   RefView,
-  RelatedLocation,
   Report,
   ReportPlace,
   RuleContext,
   RuleDefinition,
+  RuleLocations,
   Scope,
   Segment,
   Severity,
-  SeverityLabel,
-  SeverityName,
   Suggestion,
   Visitor,
 } from "@aspec/lint-core"

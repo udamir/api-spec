@@ -9,7 +9,7 @@ import type {
   Location,
   ParsedDocument,
   Range,
-  Severity,
+  SeverityNumber,
   SuppressionDirective,
 } from "@aspec/lint-core"
 import type { BuildIssue, BuildIssueCode, Location as ProtoLocation, SourceMap } from "protoapi"
@@ -38,7 +38,7 @@ export interface ProtoDocument extends ParsedDocument {
  * Severity of each build issue: an error for what protoc or buf reject, a warning for annotation problems and for what
  * this build cannot check (Spectral reports parser warnings as severity 1 and errors as 0).
  */
-const SEVERITY: Readonly<Record<BuildIssueCode, Severity>> = {
+const SEVERITY: Readonly<Record<BuildIssueCode, SeverityNumber>> = {
   syntax: 0,
   "missing-import": 0,
   "unresolved-type": 0,

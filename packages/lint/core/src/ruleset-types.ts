@@ -2,7 +2,16 @@
 
 import type { Scope } from "@aspec/lint-kinds"
 import type { FileLocation, RuleLocations, UnresolvedReference, WrittenReference } from "./location-types.ts"
-import type { Format, FormatFamily, JsonPath, LintResult, Range, Severity, SeverityOrOff, Suggestion } from "./types.ts"
+import type {
+  Format,
+  FormatFamily,
+  JsonPath,
+  LintResult,
+  Range,
+  SeverityNumber,
+  SeverityOrOff,
+  Suggestion,
+} from "./types.ts"
 
 // ---------------------------------------------------------------------------------------------------------------
 // Rule functions (Spectral's function contract)
@@ -69,7 +78,7 @@ export interface RuleView {
   readonly name: string
   readonly description: string | null
   readonly message: string | null
-  readonly severity: Severity
+  readonly severity: SeverityNumber
   readonly resolved: boolean
   readonly formats: readonly Format[] | null
 }
@@ -229,7 +238,7 @@ export interface NativeReport {
   /** Values the problem's value may have been meant as (Redocly's `suggest`); kept when non-empty. */
   readonly suggest?: readonly Suggestion[]
   /** The result's severity instead of the rule's (Redocly's `forceSeverity`); an override that turns the rule off wins. */
-  readonly severity?: Severity
+  readonly severity?: SeverityNumber
   /** The result's documentation URL instead of the rule's (Redocly's per-report `reference`). */
   readonly documentationUrl?: string
 }

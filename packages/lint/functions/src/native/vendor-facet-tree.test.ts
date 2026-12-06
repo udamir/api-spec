@@ -1,3 +1,4 @@
+import type { ExampleValidator } from "@aspec/jv/examples"
 import type { NodeView, Report, RuleContext } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { portBelow } from "./vendor-facet-tree.ts"
@@ -9,12 +10,16 @@ const context = (reports: Report[]): RuleContext => ({
   report: (report) => reports.push(report),
   message: (id) => `message ${id}`,
   sourceDocument: (url) => `document ${url}`,
+  examples: (options) => ({ semantics: options.semantics }) as unknown as ExampleValidator,
 })
 
 const view = (path: string[]): NodeView => ({ path }) as unknown as NodeView
 
 const report = (node: NodeView, c: RuleContext): void => {
-  c.report({ message: `${String(c.options["a"])} ${c.profile} ${c.message("m")} ${String(c.sourceDocument("u"))}` })
+  const examples = (c.examples({ semantics: "native" }) as unknown as { semantics: string }).semantics
+  c.report({
+    message: `${String(c.options["a"])} ${c.profile} ${c.message("m")} ${String(c.sourceDocument("u"))} ${examples}`,
+  })
   c.state = Number(c.state) + 1
   expect(node).toBeDefined()
 }
@@ -50,7 +55,7 @@ describe("portBelow", () => {
     }
     port.finalize?.(ctx)
     expect(reports.map((item) => item.message)).toEqual([
-      ...Array.from({ length: 5 }, () => "1 redocly message m document u"),
+      ...Array.from({ length: 5 }, () => "1 redocly message m document u native"),
       "facet",
       "at",
     ])

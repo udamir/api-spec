@@ -13,12 +13,7 @@ import {
   type RuleContext,
   type RuleDefinition,
 } from "@aspec/lint-core"
-import {
-  exampleValidator,
-  holdsExamples,
-  type ExampleValidator,
-  type ExampleValidatorOptions,
-} from "@aspec/jv/examples"
+import { holdsExamples, type ExampleValidator, type ExampleValidatorOptions } from "@aspec/jv/examples"
 import { portRule } from "../implementation.ts"
 import { specVersionIn, xWebhookNodes, type SpecVersion, type XWebhookNode } from "../sites.ts"
 import { documentOf } from "../tree-sites.ts"
@@ -42,7 +37,7 @@ const start = (run: ExampleRun, node: NodeView): void => {
   run.version = specVersionIn(run.root)
 }
 
-/** The run's validator: the engine's (`ctx.examples`), else one of the document for hosts without it. */
+/** The run's validator: the engine's (`ctx.examples`), one per document and options. */
 const validatorOf = (spec: ExampleRuleSpec, ctx: RuleContext<ExampleRun>): ExampleValidator => {
   const run = ctx.state
   if (run.validator !== undefined) return run.validator
@@ -51,7 +46,7 @@ const validatorOf = (spec: ExampleRuleSpec, ctx: RuleContext<ExampleRun>): Examp
     version: run.version,
     closed: spec.closed,
   }
-  run.validator = ctx.examples?.(options) ?? exampleValidator(run.root, options)
+  run.validator = ctx.examples(options)
   return run.validator
 }
 

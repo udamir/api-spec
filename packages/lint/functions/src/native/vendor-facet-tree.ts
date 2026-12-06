@@ -1,7 +1,9 @@
 // The vendor-facet restriction (`vendor-facet.ts`) for the tree ports of native rules (design chapter 16 §16.8.3, stage
 // T1): every visitor and `finalize` of a port gets a context whose reports outside `x-webhooks` are dropped.
 
+import type { ExampleValidator } from "@aspec/jv/examples"
 import type {
+  ExamplesOptions,
   JsonPath,
   Options,
   PathTree,
@@ -52,6 +54,10 @@ class Below implements RuleContext {
 
   sourceDocument(url: string): unknown {
     return this.#context.sourceDocument(url)
+  }
+
+  examples(options: ExamplesOptions): ExampleValidator {
+    return this.#context.examples(options)
   }
 }
 

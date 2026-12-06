@@ -1,14 +1,14 @@
 // Parser diagnostics as Spectral reports them: `formatParserDiagnostics` and `getDiagnosticErrorMessage` of
 // spectral-core (code `parser`, prettified message, `source` only when the document has one).
 
-import type { JsonPath, LintResult, Range, Segment, Severity } from "@aspec/lint-core"
+import type { JsonPath, LintResult, Range, Segment, SeverityNumber } from "@aspec/lint-core"
 
 /** A diagnostic of a parser before Spectral's formatting. */
 export interface RawDiagnostic {
   /** The parser's code: `YAMLException`, `YAMLIncompatibleValue` or a jsonc-parser error number. */
   readonly code: string | number
   readonly message: string
-  readonly severity: Severity
+  readonly severity: SeverityNumber
   readonly path?: JsonPath
   readonly range: Range
 }

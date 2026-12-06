@@ -12,7 +12,7 @@ import type { RuleBase, Scope } from "./ruleset-types.ts"
 import type { JsonPath, Range, Segment, Suggestion } from "./types.ts"
 
 /** Severity of a rule as authored. */
-export type SeverityLabel = "error" | "warn" | "info" | "hint"
+export type Severity = "error" | "warn" | "info" | "hint"
 
 // `Family` is declared once, with the kind trees (`@aspec/lint/rule` and `@aspec/lint/kinds` publish the same type).
 export type { Family } from "@aspec/lint-kinds"
@@ -26,9 +26,9 @@ export type Profile = "native" | "redocly" | "spectral"
 /**
  * `$ref` handling of path targets: `"written"` (default) sees the `$ref` object and its member and does not enter the
  * target; `"resolved"` sees Spectral's resolved tree (`resolved: true`): at a local `$ref` the path continues into the
- * target (its siblings ignored, the `$ref` object itself not visited), `node.path` is the resolved path (the site's path
- * and the members below it) and `node.writtenPath` where the value is written; a `$ref` on a cycle is kept as written,
- * as the dereference keeps it, and members the bundle hoisted from other files are not part of the tree.
+ * target (its siblings ignored, the `$ref` object itself not visited), `node.path` is the resolved path (the site's
+ * path and the members below it) and `node.writtenPath` where the value is written; a `$ref` on a cycle is kept as
+ * written, as the dereference keeps it, and members the bundle hoisted from other files are not part of the tree.
  */
 export type Follow = "written" | "resolved"
 
@@ -110,14 +110,18 @@ export interface ReportPlace {
   readonly at?: JsonPath
   /** A place in a file of the bundle. */
   readonly location?: FileLocation
+  /** The key of the place instead of its value (Redocly's `reportOnKey`); needs the rule's `locations.keys`. */
   readonly onKey?: boolean
+  /** The place's own message (a related location's). */
   readonly message?: string
 }
 
 /**
  * A problem. `path` is below the visited node (the root in `finalize`), `at` absolute. `onKey`, `from` and `related`
- * reach the result only when the rule's `locations` keep them (`keys`, `related`). One options object (extension
- * point, design §16.4.8): new optional fields are minor, their default keeps the previous behaviour.
+ * are opt-in per rule: they reach the result only when the rule's `locations` keep them (`keys: true` for `onKey`,
+ * `related: true` for `from` and `related`); without them the result has the value's range and no related locations,
+ * as a Spectral rule's. One options object (extension point, design §16.4.8): new optional fields are minor, their
+ * default keeps the previous behaviour.
  */
 export interface Report extends ReportPlace {
   readonly message: string
@@ -131,7 +135,7 @@ export interface Report extends ReportPlace {
   readonly related?: readonly ReportPlace[]
   readonly suggest?: readonly Suggestion[]
   /** The result's severity instead of the rule's. */
-  readonly severity?: SeverityLabel
+  readonly severity?: Severity
   readonly documentationUrl?: string
 }
 
@@ -196,13 +200,13 @@ export interface RuleContext<S = unknown, O extends Options = Options> {
   /**
    * The document's example validator (`@aspec/jv/examples`) for these options: one per (document, options), shared by
    * every rule of the run and memoized per source location (a value reached from several sites is validated once).
-   * The tree engine provides it on every run; optional so that contexts which wrap another need not forward it.
    */
-  examples?(options: ExamplesOptions): ExampleValidator
+  examples(options: ExamplesOptions): ExampleValidator
   /**
-   * What the document's adapter knows beyond the document's data, by API family (extension point, design §16.4.8):
-   * `adapterFacts("graphapi")` gives a GraphQL schema's syntax tree (`GraphqlFacts`); undefined for a document of another
-   * family or without facts. Optional so that contexts which wrap another need not forward it.
+   * @internal What the document's adapter knows beyond the document's data, by API family (design §16.4.8, namespaced
+   * additions): `adapterFacts("graphapi")` gives a GraphQL schema's syntax tree (`GraphqlFacts`); undefined for a
+   * document of another family or without facts. Built-in rules only in 1.0: publishing it freezes the syntax tree, so
+   * it is published after its own review (a new member of this sealed interface is a minor change).
    */
   adapterFacts?<F extends keyof AdapterFacts>(family: F): AdapterFacts[F] | undefined
   /** @internal The bundle's facts of the document (built-in rules only; absent on the resolved tree). */
@@ -245,7 +249,7 @@ export interface PathTree<S = unknown, O extends Options = Options> extends Path
 export interface RuleDefinition<S = unknown, O extends Options = Options> {
   /** Canonical id: the result code. */
   readonly id: string
-  readonly severity: SeverityLabel
+  readonly severity: Severity
   readonly description?: string
   readonly documentationUrl?: string
   /** API types the rule runs on (absent: every type that has one of its targets). */
@@ -280,7 +284,12 @@ export interface RuleDefinition<S = unknown, O extends Options = Options> {
   create?(options: O): S
   /** Collector: reports after the walk. */
   finalize?(ctx: RuleContext<S, O>): void
+  /** Message templates per profile (`ctx.message(id, args)`). */
   readonly messages?: Messages
+  /**
+   * How results are located (default: Spectral's conventions). `keys: true` is needed for `onKey`, `related: true` for
+   * `from` and `related` of `ctx.report`; `missingMember: "member"` keeps a missing member in the result's path.
+   */
   readonly locations?: RuleLocations
 }
 

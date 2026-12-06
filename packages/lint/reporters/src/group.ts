@@ -1,6 +1,6 @@
 // Grouping, severity names and summaries, as spectral-formatters' `utils` compute them.
 
-import type { LintResult, Severity } from "@aspec/lint-core"
+import type { LintResult, SeverityNumber } from "@aspec/lint-core"
 
 /** Results of one source, in input order. */
 export interface SourceGroup {
@@ -37,17 +37,20 @@ export const groupBySource = (results: readonly LintResult[]): SourceGroup[] => 
 }
 
 /** Spectral's `getHighestSeverity`: the most severe (lowest) severity, hint for no results. */
-export const highestSeverity = (results: readonly LintResult[]): Severity => {
-  let highest: Severity = 3
+export const highestSeverity = (results: readonly LintResult[]): SeverityNumber => {
+  let highest: SeverityNumber = 3
   for (const result of results) if (result.severity < highest) highest = result.severity
   return highest
 }
 
 /** Spectral's `getSeverityName`. */
-export const SEVERITY_NAMES = ["error", "warning", "information", "hint"] as const satisfies Record<Severity, string>
+export const SEVERITY_NAMES = ["error", "warning", "information", "hint"] as const satisfies Record<
+  SeverityNumber,
+  string
+>
 
 /** Spectral's `getColorForSeverity` (chalk colour names). */
-export const SEVERITY_COLORS = ["red", "yellow", "blue", "white"] as const satisfies Record<Severity, string>
+export const SEVERITY_COLORS = ["red", "yellow", "blue", "white"] as const satisfies Record<SeverityNumber, string>
 
 const pluralize = (word: string, count: number): string => (count === 1 ? word : `${word}s`)
 

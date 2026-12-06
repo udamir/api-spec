@@ -1,4 +1,4 @@
-// Shared contracts of every fast-lint package. Types only: no runtime code lives in this file.
+// Shared contracts of every `@aspec/lint` package. Types only: no runtime code lives in this file.
 
 import type { AdapterFacts } from "./graphql-types.ts"
 
@@ -9,10 +9,35 @@ export type Segment = string | number
 export type JsonPath = readonly Segment[]
 
 /** Severity as Spectral numbers it: 0 error, 1 warn, 2 info, 3 hint. */
-export type Severity = 0 | 1 | 2 | 3
+export type SeverityNumber = 0 | 1 | 2 | 3
 
 /** A severity, or -1 for a rule that is switched off. */
-export type SeverityOrOff = Severity | -1
+export type SeverityOrOff = SeverityNumber | -1
+
+/**
+ * What a run reads of an `AbortSignal` (the platform's `AbortSignal` is one): declared here so that the published
+ * declarations need neither Node's nor the DOM's types.
+ */
+export interface AbortSignalLike {
+  readonly aborted: boolean
+  readonly reason?: unknown
+  addEventListener(type: "abort", listener: () => void, options?: { readonly once?: boolean }): void
+}
+
+/** A text encoding of documents read from files (Node's `BufferEncoding`). */
+export type TextEncoding =
+  | "ascii"
+  | "utf8"
+  | "utf-8"
+  | "utf16le"
+  | "utf-16le"
+  | "ucs2"
+  | "ucs-2"
+  | "base64"
+  | "base64url"
+  | "latin1"
+  | "binary"
+  | "hex"
 
 /** A position in a text: 0-based line and character (UTF-16 code units). */
 export interface Position {
@@ -37,13 +62,13 @@ export type Suggestion = string | number | boolean | null
 
 /**
  * One lint result. The members up to `range` are Spectral's `IRuleResult`, so Spectral's formatters and consumers
- * read fast-lint results unchanged; the optional members after it carry fast-lint metadata.
+ * read these results unchanged; the optional members after it carry `@aspec/lint` metadata.
  */
 export interface LintResult {
   readonly code: string
   readonly message: string
   readonly path: JsonPath
-  readonly severity: Severity
+  readonly severity: SeverityNumber
   readonly source?: string
   readonly range: Range
   readonly documentationUrl?: string

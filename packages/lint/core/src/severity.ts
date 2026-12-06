@@ -1,8 +1,8 @@
 // Severity names and numbers, as Spectral reads them in rulesets.
 
-import type { Severity, SeverityOrOff } from "./types.ts"
+import type { SeverityNumber, SeverityOrOff } from "./types.ts"
 
-export const SEVERITY = { error: 0, warn: 1, info: 2, hint: 3 } as const satisfies Record<string, Severity>
+export const SEVERITY = { error: 0, warn: 1, info: 2, hint: 3 } as const satisfies Record<string, SeverityNumber>
 
 export type SeverityName = keyof typeof SEVERITY
 
@@ -26,4 +26,5 @@ export const isSeverityValue = (value: unknown): boolean =>
   (typeof value === "number" && isSeverityNumber(value)) ||
   (typeof value === "string" && value in NAMES)
 
-export const severityName = (severity: Severity): SeverityName => (["error", "warn", "info", "hint"] as const)[severity]
+export const severityName = (severity: SeverityNumber): SeverityName =>
+  (["error", "warn", "info", "hint"] as const)[severity]

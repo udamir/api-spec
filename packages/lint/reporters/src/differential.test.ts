@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import type { Severity } from "@aspec/lint-core"
+import type { SeverityNumber } from "@aspec/lint-core"
 
 import { CASES, RULES } from "../test/cases.ts"
 import { spectralFormat, TOOL_URI, TOOL_VERSION } from "../test/oracle.ts"
@@ -16,7 +16,7 @@ const base: FormatOptions = {
 
 const variants = (format: FormatName): FormatOptions[] => {
   const out: FormatOptions[] = [base, { ...base, rules: RULES }]
-  if (format === "junit") for (const failSeverity of [1, 2, 3] as Severity[]) out.push({ ...base, failSeverity })
+  if (format === "junit") for (const failSeverity of [1, 2, 3] as SeverityNumber[]) out.push({ ...base, failSeverity })
   if (format === "stylish") out.push({ ...base, color: true })
   if (format === "pretty")
     for (const width of [undefined, 0, 40, 80, 89, 100, 120, 200])

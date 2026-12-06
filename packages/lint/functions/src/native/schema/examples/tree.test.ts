@@ -1,10 +1,8 @@
-import type { NodeView, Report, RuleContext } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { oas30, oas31, REDOCLY, run, runTreeRule } from "../../../../test/native-c4c-support.ts"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../implementation.ts"
 import { validMediaExample } from "./media-examples.ts"
 import { validSchemaExample } from "./schema-examples.ts"
-import type { ExampleRun } from "./tree.ts"
 
 const NATIVE: NativeRuleRequest = { profile: "native", options: {}, facets: [null] }
 
@@ -96,25 +94,5 @@ describe("example rules on the tree engine alone", () => {
     expect(alone(validSchemaExample, document, { facets: ["default"] })).toEqual([])
     expect(alone(validSchemaExample, document, REDOCLY)).toHaveLength(2)
     expect(alone(validSchemaExample, oas31({ S: { type: "string", examples: [1] } }), REDOCLY)).toHaveLength(1)
-  })
-})
-
-describe("a host without `ctx.examples`", () => {
-  it("validates with the document's own example validator", () => {
-    const media = { schema: { type: "integer" }, example: "x" }
-    const data = oas30({}, { "/a": { post: { requestBody: { content: { "application/json": media } } } } })
-    const path = ["paths", "/a", "post", "requestBody", "content", "application/json"]
-    const rule = validMediaExample.create(NATIVE).tree
-    const reports: Report[] = []
-    const ctx = { state: rule?.create?.({}), report: (report: Report) => reports.push(report) }
-    const top = { value: data, kind: "oas:Document", parent: () => undefined }
-    const node = { value: media, kind: "oas:MediaType", path, scope: "request", parent: () => top }
-    rule?.visit?.(node as unknown as NodeView, ctx as unknown as RuleContext<ExampleRun>)
-    expect(reports).toEqual([
-      {
-        message: 'Example does not match the schema: "example" property type must be integer',
-        at: [...path, "example"],
-      },
-    ])
   })
 })

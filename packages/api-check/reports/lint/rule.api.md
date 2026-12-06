@@ -12,44 +12,28 @@ import { Semantics } from '@aspec/jv/examples';
 export const defineRule: <S = undefined, O extends Options = Options>(rule: RuleDefinition<S, O>) => RuleDefinition<S, O>;
 
 // @public
+export interface ExamplesOptions {
+    readonly closed?: boolean;
+    readonly semantics: Semantics;
+    readonly version?: ExampleVersion;
+}
+
+// @public
 export type Family = "openapi" | "asyncapi" | "arazzo" | "graphapi" | "protoapi" | (string & {});
+
+// @public
+export interface FileLocation {
+    // (undocumented)
+    readonly path: JsonPath;
+    // (undocumented)
+    readonly source: string | null;
+}
 
 // @public
 export type Follow = "written" | "resolved";
 
 // @public
 export type JsonPath = readonly Segment[];
-
-// @public
-export interface LintResult {
-    readonly canonical?: string;
-    // (undocumented)
-    readonly code: string;
-    // (undocumented)
-    readonly documentationUrl?: string;
-    readonly from?: RelatedLocation;
-    // (undocumented)
-    readonly message: string;
-    readonly onKey?: boolean;
-    // (undocumented)
-    readonly path: JsonPath;
-    // (undocumented)
-    readonly range: Range;
-    readonly related?: readonly RelatedLocation[];
-    // (undocumented)
-    readonly severity: Severity;
-    // (undocumented)
-    readonly source?: string;
-    readonly suggest?: readonly Suggestion[];
-}
-
-// @public
-export interface Location {
-    // (undocumented)
-    readonly range: Range;
-    // (undocumented)
-    readonly source: string | null;
-}
 
 // @public
 export type Messages = Readonly<Record<string, {
@@ -147,19 +131,6 @@ export interface RefView {
 }
 
 // @public
-export interface RelatedLocation {
-    // (undocumented)
-    readonly message?: string;
-    readonly onKey?: boolean;
-    // (undocumented)
-    readonly path: JsonPath;
-    // (undocumented)
-    readonly range: Range;
-    // (undocumented)
-    readonly source?: string;
-}
-
-// @public
 export interface Report extends ReportPlace {
     // (undocumented)
     readonly documentationUrl?: string;
@@ -169,7 +140,7 @@ export interface Report extends ReportPlace {
     readonly range?: Range;
     // (undocumented)
     readonly related?: readonly ReportPlace[];
-    readonly severity?: SeverityLabel;
+    readonly severity?: Severity;
     // (undocumented)
     readonly suggest?: readonly Suggestion[];
 }
@@ -177,21 +148,15 @@ export interface Report extends ReportPlace {
 // @public
 export interface ReportPlace {
     readonly at?: JsonPath;
-    // Warning: (ae-forgotten-export) The symbol "FileLocation" needs to be exported by the entry point rule.d.mts
     readonly location?: FileLocation;
-    // (undocumented)
     readonly message?: string;
-    // (undocumented)
     readonly onKey?: boolean;
     readonly path?: JsonPath;
 }
 
 // @public
 export interface RuleContext<S = unknown, O extends Options = Options> {
-    // Warning: (ae-forgotten-export) The symbol "AdapterFacts" needs to be exported by the entry point rule.d.mts
-    adapterFacts?<F extends keyof AdapterFacts>(family: F): AdapterFacts[F] | undefined;
-    // Warning: (ae-forgotten-export) The symbol "ExamplesOptions" needs to be exported by the entry point rule.d.mts
-    examples?(options: ExamplesOptions): ExampleValidator;
+    examples(options: ExamplesOptions): ExampleValidator;
     message(id: string, args?: Readonly<Record<string, unknown>>): string;
     // (undocumented)
     readonly options: O;
@@ -217,11 +182,7 @@ export interface RuleDefinition<S = unknown, O extends Options = Options> {
     readonly id: string;
     readonly kinds?: readonly string[] | Readonly<Record<string, Visitor<S, O>>>;
     readonly leave?: Visitor<S, O>;
-    // Warning: (ae-forgotten-export) The symbol "RuleLocations" needs to be exported by the entry point rule.d.mts
-    //
-    // (undocumented)
     readonly locations?: RuleLocations;
-    // (undocumented)
     readonly messages?: Messages;
     readonly once?: boolean;
     // (undocumented)
@@ -232,11 +193,18 @@ export interface RuleDefinition<S = unknown, O extends Options = Options> {
     readonly ref?: Visitor<S, O>;
     readonly scope?: string;
     // (undocumented)
-    readonly severity: SeverityLabel;
+    readonly severity: Severity;
     readonly versions?: readonly string[];
     // (undocumented)
     readonly visit?: Visitor<S, O>;
     readonly when?: NodeFilter<S, O>;
+}
+
+// @public
+export interface RuleLocations {
+    readonly keys?: boolean;
+    readonly missingMember?: "closest" | "member";
+    readonly related?: boolean;
 }
 
 // @public
@@ -246,15 +214,7 @@ export type Scope = "request" | "response" | null;
 export type Segment = string | number;
 
 // @public
-export type Severity = 0 | 1 | 2 | 3;
-
-// @public
-export type SeverityLabel = "error" | "warn" | "info" | "hint";
-
-// Warning: (ae-forgotten-export) The symbol "SEVERITY" needs to be exported by the entry point rule.d.mts
-//
-// @public (undocumented)
-export type SeverityName = keyof typeof SEVERITY;
+export type Severity = "error" | "warn" | "info" | "hint";
 
 // @public
 export type Suggestion = string | number | boolean | null;

@@ -5,14 +5,7 @@
 // type out, a severity name gives the type's results that severity: Redocly's `forceSeverity`), `strategy: title`.
 // Redocly 2.87.0 `rules/oas3/component-name-unique.ts` (MIT, see NOTICE).
 
-import {
-  getProp,
-  getString,
-  SEVERITY,
-  type JsonPath,
-  type SeverityLabel,
-  type WrittenReference,
-} from "@aspec/lint-core"
+import { getProp, getString, SEVERITY, type JsonPath, type Severity, type WrittenReference } from "@aspec/lint-core"
 import { quote } from "../messages.ts"
 import { isRedocly, keysOf, option, placePath, refPlace as target, resolveRef, type Place } from "./support.ts"
 import type { NativeRuleRequest } from "./types.ts"
@@ -157,14 +150,14 @@ export const define = (request: NativeRuleRequest, facts: Facts, state: State, d
   else add(state, kind, place)
 }
 
-const isSeverityName = (value: unknown): value is SeverityLabel =>
+const isSeverityName = (value: unknown): value is Severity =>
   typeof value === "string" && Object.hasOwn(SEVERITY, value)
 
 /**
  * Redocly's per-type `forceSeverity`: a type's option set to a severity name (`error`, `warn`, `info`, `hint`) gives
  * the type's results that severity instead of the rule's.
  */
-const forced = (request: NativeRuleRequest, map: string): { readonly severity?: SeverityLabel } => {
+const forced = (request: NativeRuleRequest, map: string): { readonly severity?: Severity } => {
   const value = option(request, map)
   return isSeverityName(value) ? { severity: value } : {}
 }
@@ -173,7 +166,7 @@ const forced = (request: NativeRuleRequest, map: string): { readonly severity?: 
 export interface PlacedReport {
   readonly message: string
   readonly location: { readonly source: string; readonly path: JsonPath }
-  readonly severity?: SeverityLabel
+  readonly severity?: Severity
 }
 
 /** The names defined at several places, and the untitled schemas, after the walk. */

@@ -12,7 +12,7 @@ import {
   type RuleBase,
   type Segment,
   type Suggestion,
-  type Severity,
+  type SeverityNumber,
 } from "@aspec/lint-core"
 
 /** The tree a raw path belongs to: the compat trees, or a model crawled over the raw or the resolved tree. */
@@ -35,7 +35,7 @@ export interface RawExtras {
   /** Redocly's `suggest`; empty when the report has none. */
   readonly suggest: readonly Suggestion[]
   /** The severity the report forces (Redocly's `forceSeverity`); undefined: the rule's. */
-  readonly severity: Severity | undefined
+  readonly severity: SeverityNumber | undefined
   /** The report's documentation URL (Redocly's per-report `reference`); undefined: the rule's. */
   readonly documentationUrl: string | undefined
   /** The range in the document's text the report names (`Report.range`); absent: where the path is written. */
