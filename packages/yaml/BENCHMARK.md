@@ -56,54 +56,92 @@ faster — but the strict parser is a different grammar with its own findings, s
 
 ## YAML 1.2 scanner and events (stage S2, internal)
 
-Measured on 2026-12-06 with the internal YAML 1.2 event parser (`src/scanner/`, `docs/universal-design.md` S2). It
-produces events only (no data, no tree); the data parse of stage S3 builds on it. Method: `test/scanner/bench.ts`,
-each cell in a fresh process, interleaved, the order reversed every round, median of 3 rounds of 7 timed passes (3
-warm-up); load average 6–10 (the A/A noise floor of the scanner A/B runs was ±6 %, so treat differences under 10 % as
-noise).
+Measured on 2026-12-06 with the internal YAML 1.2 event parser (`src/scanner/`, `docs/universal-design.md` S2), after
+the follow-up that added the fast paths (commits `8426bc5` … `4affa33`). It produces events only (no data, no tree);
+the data parse of stage S3 builds on it. Method: `test/scanner/bench.ts`, each cell in a fresh process, interleaved,
+the order reversed every round, median of 3 rounds of 7 timed passes (3 warm-up); load average 3.9–5.6.
 
 | Input | Events | Events + every value and anchor read | js-yaml `load` (data) | yaml `parse` (data) | yaml `Parser` (CST) |
 |---|---|---|---|---|---|
-| Corpus, 49 YAML documents (17.2 MB) | 73 ms, 3 MB | 77 ms, 18 MB | 155 ms, 229 MB | 1,383 ms, 4.7 GB | 1,400 ms, 4.0 GB (load 13) |
-| Stripe (3.6 MB) | 16 ms, 1 MB | 17 ms, 4 MB | 32 ms, 50 MB | 289 ms, 1.1 GB | 310 ms, 940 MB (load 13) |
+| Corpus, 49 YAML documents (17.2 MB) | 56 ms, 3 MB | 58 ms, 18 MB | 163 ms, 227 MB | 1,456 ms, 4.7 GB | 1,021 ms, 4.0 GB |
+| Stripe (3.6 MB) | 12.8 ms, 1 MB | 13.8 ms, 4 MB | 34.5 ms, 50 MB | 304 ms, 1.1 GB | 225 ms, 940 MB |
 
-Producing every event is 2.0–2.1× faster than js-yaml's whole `load` and allocates 1–2 % of it: one-line scalars are
+Producing every event is 2.5–2.9× faster than js-yaml's whole `load` and allocates 1–2 % of it: one-line scalars are
 source spans, tokens are typed-array slots and an event is a set of fields, so the 3 MB are the multi-line scalars'
-strings and the queue. Against yaml's own syntax layer (its CST `Parser`) the events are 14–15× faster (both measured in the same run at
-load 13: events 95 ms corpus, 23 ms Stripe).
+strings and the queue. Against yaml's own syntax layer (its CST `Parser`) the events are 17–18× faster. Before the
+follow-up the events took 73 and 16 ms (load 6–10).
+
+What the follow-up changed (each step measured against the previous one in fresh processes, `parse` from its build,
+minimums; A/A noise ±3 %):
+
+- A key's `:` found while the key is scanned is queued with it instead of by another fetch: −4 to −7 %.
+- Fast paths (`src/scanner/fast.ts`) for the common lines of block mappings: a plain key at the mapping's indentation
+  with its `:`, a plain or quoted value on the same line, and a nested mapping's first key after a key or a `-`. Their
+  events are produced straight from the text, without queuing and taking tokens (a key alone was a fetch of KEY,
+  SCALAR and VALUE, a possible-key slot, three queue round trips and a state push and pop): −5 to −9 % for the keys,
+  −2 to −5 % more with the values.
+- Block ends are a fetch of their own, so the key after a nested mapping is fetched by the fast path: the fast path took
+  118,000 of the corpus's 320,000 keys before, 194,000 after (−1 to −6 %); the nested mapping's first key: −4 to −7 %.
+- Did not pay: finding a plain scalar's end with `indexOf` from cached next occurrences of a line break, `: ` and ` #`
+  (no gain: the corpus's 523,637 plain scalars are 13 characters on average, and every key's `:` is one more `indexOf`
+  call); a sticky regular expression for the same (+30 % in a microbenchmark); checking a line's indentation with
+  `startsWith` of the previous line's (+110 %); a `-` entry's plain scalar as a fast path (gained about 4 %, but it
+  produced the scalar's event before an error that the regular path reports first, because the scalar may still be a
+  key: dropped). What is left is close to the cost of reading the characters: the loop over a plain scalar's
+  characters runs at about 1.5 ns per character, an empty loop over the same spans at 1.2 ns.
+
+The fast paths give the same events (kind, span, style, value, anchor, tag) and the same errors (code and span) as the
+regular path: `test/scanner/fast.test.ts` compares both on edge cases, the YAML test suite, the reference corpus,
+30,000 generated and mutated inputs (300,000 and the vendors' 8,472 files with `FAST_LINT_FULL=1`). Against the event
+parser before the follow-up, on the same 308,472 inputs: valid input gives identical events; on 1,818 invalid inputs
+the events before the error now include the block ends (and nodes they release) that the old fetch had queued behind
+a later error, and in 12 of them the error reported is an earlier one in the text.
 
 YAML test suite (data-2022-01-17, 402 cases; `test/scanner/suite.ts`): **308 / 308 valid** cases give events equal to
 `test.event` line for line, **94 / 94 invalid** cases throw a `YamlSyntaxError`; for comparison yaml 2.9.1 passes 285 /
 308 and 93 / 94 of the same cases (data rather than events), js-yaml 258 / 308 and 81 / 94.
 
-Depth and size (`test/scanner/deep.ts`, one process, every event produced), 1,000,000 levels or entries: flow
-sequences 159 ms, flow maps 276 ms, compact block sequences 131 ms, explicit keys 140 ms, single-pair flow mappings
-281 ms, an anchor chain 426 ms, a wide map 320 ms; a 1,000,000-alias chain 353 ms; a 5 MB plain scalar 9 ms, double-
-quoted 57 ms, literal 78 ms, folded 84 ms. Eight times the size takes at most 32 times as long on every shape
+Leniency for real files: a line that starts with a flow collection's closing `]` or `}` may stand at any indentation,
+also at or below its block's (an error in YAML 1.2 that js-yaml and libyaml accept, and yaml 2 at the block's
+indentation; JSON-like examples in API descriptions are written so). The other lines of a flow collection must still
+be indented past their block, which is what the suite's invalid cases test (9C9N, Y79Y/003), so 94 / 94 stay
+rejected. The scanner records the offsets of such ends (`looseFlowEnds`) for a warning.
+
+Depth and size (`test/scanner/deep.ts`, one process, every event produced, load 5.6), 1,000,000 levels or entries:
+flow sequences 132 ms, flow maps 181 ms, compact block sequences 128 ms, explicit keys 140 ms, single-pair flow
+mappings 198 ms, an anchor chain 239 ms, a wide map 75 ms; a 1,000,000-alias chain 250 ms; a 5 MB plain scalar 10 ms,
+double-quoted 70 ms, literal 54 ms, folded 64 ms. Eight times the size takes at most 32 times as long on every shape
 (`deep.test.ts`; linear in practice). Fuzz (`fuzz.test.ts`, 300,000 generated, mutated and random inputs with
 `FAST_LINT_FULL=1`): no throw other than `YamlSyntaxError`, every event stream well formed, about 7 µs per input.
 
 ## Data parse
 
 Measured on 2026-12-06 with `parse` (stage S3: YAML text to plain data on the YAML 1.2 event parser, no tree;
-`src/parse/`), from its build (`dist/index.mjs`). Method: `test/parse/bench.ts`, each cell in a fresh process,
-interleaved, the order reversed every round, median of 3 rounds of 7 timed passes (3 warm-up); load average 6–7.
-`events` is the event parser alone with every value read (the floor under `parse`); yaml with `maxAliasCount: -1`.
+`src/parse/`), from its build (`dist/index.mjs`), after the scanner follow-up (commit `4affa33`). Method:
+`test/parse/bench.ts`, each cell in a fresh process, interleaved, the order reversed every round, median of 3 rounds of
+7 timed passes (3 warm-up); load average 3.9–4.5. `events` is the event parser alone with every value read (the floor
+under `parse`); yaml with `maxAliasCount: -1`.
 
 | Input | `parse` | events + values | js-yaml `load` | yaml `parse` |
 |---|---|---|---|---|
-| Corpus, 49 YAML documents (17.2 MB) | 118 ms, 52 MB, GC 1 % | 90 ms, 18 MB | 184 ms, 227 MB, GC 3 % | 1,494 ms, 4.7 GB, GC 12 % |
-| Stripe (3.6 MB) | 22.2 ms, 9 MB, GC 1 % | 17.7 ms, 4 MB | 33.2 ms, 50 MB, GC 3 % | 304 ms, 1.1 GB, GC 8 % |
+| Corpus, 49 YAML documents (17.2 MB) | 79.6 ms, 48 MB, GC 1 % | 58.5 ms, 18 MB | 163.7 ms, 229 MB, GC 3 % | 1,390 ms, 4.7 GB, GC 12 % |
+| Stripe (3.6 MB) | 18.4 ms, 9 MB, GC 1 % | 13.4 ms, 4 MB | 33.1 ms, 50 MB, GC 4 % | 300 ms, 1.1 GB, GC 9 % |
 
-`parse` takes 0.64–0.67× js-yaml's time (1.5–1.6× faster) and allocates 4.4–5.6× less; it is 12.6–13.7× faster than
-yaml. The target of about half of js-yaml's time is not reached: the events are 76–80 % of `parse`, and of the
-composer's share most is storing the members (a CPU profile: the property stores and the duplicate-key check 18 % of
-`parse`, scalar typing 4 %), where V8 internalizes each key and adds it to a fresh object as js-yaml does. A variant
-that skipped the duplicate-key check (wrong on purpose) was not measurably faster (104–106 against 103–110 ms, noise
-±5 %), nor was a `map[key] !== undefined` test in front of `Object.hasOwn`. Further gains are in the scanner.
+`parse` takes 0.49× js-yaml's time on the corpus and 0.56× on Stripe (minimums 0.51× and 0.54×; 1.8–2.1× faster) and
+allocates 4.8–5.6× less; it is 16–17× faster than yaml. Before the follow-up it took 118 and 22.2 ms (0.64–0.67×, load
+6–7); in one interleaved A/B of the builds (load 3.4–3.9, minimums) the corpus went from 89.2 to 71.1 ms (−20 %) and
+Stripe from 18.8 to 15.1 ms (−20 %), with js-yaml at 147 and 31.5 ms in the same run (0.48×). All of it came from the
+scanner (above); the events are now 73 % of `parse`.
 
-Bundle (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `parse` alone from the root 10.5 KB (no writer
-module in it), `parse` and `stringify` 13.8 KB; no Node built-in in either.
+The composer's share (about 21 ms on the corpus) is mostly building the objects: a variant that skipped storing the
+members (wrong on purpose) was 15–18 % faster, one that skipped only the duplicate-key check (`Object.hasOwn`) 2–3 %.
+Replaying the corpus's 320,038 keys into 122,298 fresh objects costs 18 ms with sliced keys and 13 ms with keys V8 has
+already internalized, so interning could save at most 5 ms, and it did not: a `Map` from key to the first such string
+and a hash table on the key's characters cost what they save (no measurable gain), as did comparing the core schema's
+words by length instead of a `Map` lookup (the hash a lookup computes is reused when the key is stored).
+
+Bundle (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `parse` alone from the root 11.1 KB (no writer
+module in it), `parse` and `stringify` 14.5 KB; no Node built-in in either.
 
 Correctness (`test/parse/`):
 
@@ -118,16 +156,18 @@ Correctness (`test/parse/`):
   size at most 32 times the time); 1,000,000 nested flow sequences give a value 1,000,000 levels deep.
 - Fuzz: 300,000 generated and mutated inputs under four option sets: data or a `YamlSyntaxError` with a valid span,
   `Object.prototype` untouched.
-- Differential on the corpora's 8,472 YAML files: against yaml 2.9.1 (YAML 1.2), 207 files differ, every one for a
+- Differential on the corpora's 8,472 YAML files: against yaml 2.9.1 (YAML 1.2), 206 files differ, every one for a
   listed cause: a collection as a key (170, all in the YAML test suite and its `name/` and `tags/` copies), `!!set`,
   `!!omap`, `!!binary` (28: yaml builds a `Set`, a `Map`, a `Uint8Array`; `parse` reads them as untagged), two `%YAML`
-  directives (4: an error in YAML 1.2; yaml accepts them), a flow collection closed on a line at its block's
-  indentation (2: an error in YAML 1.2 that yaml accepts; `}` of a block-indented `{` in Docker's API description and
-  an openapi-net sample), a byte order mark before an indented mapping (3: yaml miscounts the column and throws).
-  Against js-yaml 4.3.2 (merge keys on in both), 545 files differ: outside the YAML test suite 45, from timestamps
-  (32: js-yaml makes `2013-11-01` a `Date`, YAML 1.2 a string), empty documents (7: js-yaml gives `undefined`,
-  `parse` `null`), the same flow-indentation case (3) and dates as keys; inside the suite, js-yaml's own gaps (it
-  throws on unknown tags and some valid flow and explicit-key forms, and accepts some invalid cases).
+  directives (4: an error in YAML 1.2; yaml accepts them), a byte order mark before an indented mapping (3: yaml
+  miscounts the column and throws), and a flow collection's `}` on a line below its block's indentation (1, an OAI
+  example in mermade's set: `parse` reads it as js-yaml does, yaml throws). The two files with such a `}` at the
+  block's indentation (Docker's API description, an openapi-net sample) are now read alike. Against js-yaml 4.3.2
+  (merge keys on in both), 542 files differ: outside the YAML test suite 42, from timestamps (js-yaml makes
+  `2013-11-01` a `Date`, YAML 1.2 a string), empty documents (7: js-yaml gives `undefined`, `parse` `null`) and a date
+  as a key; inside the suite, js-yaml's own gaps (it throws on unknown tags and some valid flow and explicit-key forms,
+  and accepts invalid cases: every file `parse` rejects and js-yaml reads is a collection as a key or one of the
+  suite's invalid cases). No real-world file that yaml or js-yaml reads is rejected.
 
 ## Document parse
 
