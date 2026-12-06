@@ -145,9 +145,9 @@ describe("server-security-defined", () => {
 
   it("3.x natively: references that do not resolve, inline scopes", () => {
     expect(run(serverSecurityDefined, async3)).toEqual([
+      '/servers/s/security/4/scopes/1 Scope "write" is not defined in the security scheme; declared: "read"',
       '/servers/s/security/1 Reference "#/components/securitySchemes/missing" does not resolve',
       '/servers/s/security/3 Reference "other.yaml#/x" does not resolve',
-      '/servers/s/security/4/scopes/1 Scope "write" is not defined in the security scheme; declared: "read"',
     ])
   })
 

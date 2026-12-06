@@ -6,6 +6,7 @@ import type { JsonPath, NativeRule, UnresolvedReference, WrittenReference } from
 import { Sink, adaptNative, runTree } from "@aspec/lint-engine/tree"
 import { builtinTree } from "@aspec/lint-kinds"
 import { detectFormats, treeKey } from "@aspec/lint-model"
+import { assertNativeStyle } from "./message-style.ts"
 
 const pointer = (path: JsonPath): string => path.map((segment) => `/${String(segment)}`).join("")
 
@@ -16,6 +17,8 @@ export interface PortBundle {
   readonly source?: string | undefined
   readonly entry?: unknown
   readonly unresolved?: readonly UnresolvedReference[] | undefined
+  /** Check each message against the style guide (the native profile). */
+  readonly native?: boolean
 }
 
 export const runPort = (rule: NativeRule, data: unknown, bundle: PortBundle = {}): string[] => {
@@ -37,6 +40,7 @@ export const runPort = (rule: NativeRule, data: unknown, bundle: PortBundle = {}
       unresolved: () => bundle.unresolved ?? [],
     },
   })
+  if (bundle.native === true) for (const result of sink.results) if (!result.error) assertNativeStyle(result.message)
   return sink.results.map(({ path, message, extras }) => {
     const location = extras?.location
     const at = location === undefined ? pointer(path) : `${String(location.source)}#${pointer(location.path)}`

@@ -10,7 +10,7 @@ import { expect } from "vite-plus/test"
 import { securityRules } from "../src/native/security/registry.ts"
 import type { NativeRuleImplementation } from "../src/native/types.ts"
 import { assertNativeStyle } from "./message-style.ts"
-import { run as runModel, type RunOptions } from "./native-meta-support.ts"
+import type { RunOptions } from "./native-meta-support.ts"
 
 const request = (options: RunOptions) => ({
   profile: options.profile ?? "native",
@@ -41,12 +41,9 @@ export const runPorts = (
 export const runPort = (implementation: NativeRuleImplementation, data: unknown, options: RunOptions = {}): string[] =>
   runPorts([implementation], data, options).map((line) => line.slice(line.indexOf(" ") + 1))
 
-/** The reports of an implementation on the model crawl, checked equal to its port's on the tree engine. */
-export const run = (implementation: NativeRuleImplementation, data: unknown, options: RunOptions = {}): string[] => {
-  const model = runModel(implementation, data, options)
-  expect(runPort(implementation, data, options)).toEqual(model)
-  return model
-}
+/** The reports of an implementation's port on the tree engine. */
+export const run = (implementation: NativeRuleImplementation, data: unknown, options: RunOptions = {}): string[] =>
+  runPort(implementation, data, options)
 
 /** A pack rule as the registry has it (the v1 implementation carrying its port). */
 const pack = (id: string): NativeRuleImplementation => {

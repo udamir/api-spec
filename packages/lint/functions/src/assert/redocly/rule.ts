@@ -234,7 +234,8 @@ const usesPlugins = (definition: Readonly<Record<string, unknown>>): boolean => 
 const sources = new WeakMap<object, RedoclySource>()
 
 /** The source of a native rule `redoclyRule` compiled, else undefined. */
-export const redoclySource = (rule: NativeRule): RedoclySource | undefined => sources.get(rule.on)
+export const redoclySource = (rule: NativeRule): RedoclySource | undefined =>
+  rule.on === undefined ? undefined : sources.get(rule.on)
 
 /** Compiles a configurable rule; throws `RedoclyAssertionError` with Redocly's message for a definition it rejects. */
 export const redoclyRule = (input: RedoclyRuleInput): RedoclyRuleCompilation => {

@@ -3,7 +3,6 @@
 // `finalize` after the crawl), listing the reports as `[file#]pointer[@key] message[ from pointer][ !forced severity]` lines.
 
 import {
-  errorMessage,
   type JsonPath,
   type ModelNode,
   type NativePlace,
@@ -43,9 +42,8 @@ export interface RunOptions extends Partial<NativeRuleRequest> {
 }
 
 /**
- * The reports of an implementation's rule on `data` (default request: the native profile, no options). A rule with a
- * tree port (stage T1) runs on the tree engine too and must report the same (as a multiset); a `check` that throws must
- * give the port's rule error.
+ * The reports of an implementation's rule on `data` (default request: the native profile, no options): its tree-rule
+ * port on the tree engine (stage T7: the v1 duplicates are gone), else its v1 rule on the model crawl.
  */
 export const runNative = (
   implementation: NativeRuleImplementation,
@@ -55,20 +53,7 @@ export const runNative = (
   const request = requestOf(options)
   const rule = implementation.create(request)
   if (rule.tree === undefined) return runModel(rule, data, options)
-  const port = runPort(rule, data, options)
-  let model: string[]
-  try {
-    model = runModel(rule, data, options)
-  } catch (error) {
-    const thrown = `threw an exception: ${errorMessage(error)}`
-    if (!port.some((item) => item.includes(thrown))) throw new Error(`port: ${port.join("\n")}`, { cause: error })
-    throw error
-  }
-  if (JSON.stringify(port.toSorted()) !== JSON.stringify(model.toSorted()))
-    throw new Error(
-      `port and v1 rule differ:\n  v1:   ${model.toSorted().join("\n        ")}\n  port: ${port.toSorted().join("\n        ")}`,
-    )
-  return model
+  return runPort(rule, data, { ...options, native: request.profile !== "redocly" })
 }
 
 const requestOf = (options: RunOptions): NativeRuleRequest => ({
@@ -107,7 +92,10 @@ const runModel = (rule: NativeRule, data: unknown, options: RunOptions): string[
   const state = rule.create?.()
   const seen = new Set<ModelNode>()
   model.visit((node) => {
-    if (seen.has(node) || (!rule.on.includes(node.kind) && !node.canonical.some((kind) => rule.on.includes(kind))))
+    if (
+      seen.has(node) ||
+      (!(rule.on ?? []).includes(node.kind) && !node.canonical.some((kind) => (rule.on ?? []).includes(kind)))
+    )
       return
     seen.add(node)
     current = node

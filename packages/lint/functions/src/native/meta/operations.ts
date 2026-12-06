@@ -120,7 +120,7 @@ export const nullMethods = (pathItem: unknown): string[] =>
 /** A rule that also reports `null` operations of path items (Redocly's walk visits them). */
 export const withNullOperations = (rule: CheckedRule, problem: Problem): NativeRule => ({
   ...rule,
-  on: [...rule.on, "oas:PathItem"],
+  on: [...(rule.on ?? []), "oas:PathItem"],
   check: (node, context) => {
     if (node.kind !== "oas:PathItem") rule.check(node, context, undefined)
     else for (const method of nullMethods(node.value)) context.report(below([method], problem))

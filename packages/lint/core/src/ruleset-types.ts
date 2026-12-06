@@ -287,9 +287,15 @@ export interface ResolvedValues {
   bundlePath(path: JsonPath): JsonPath
 }
 
+/**
+ * A native rule: its tree-rule port (`tree`, the built-in rules since stage T7) or its v1 form (`on`, `when`, `check`,
+ * `create`, `finalize`: Arazzo's rules, Redocly's configurable rules, declarative kind rules, the buf rules' document
+ * route and third-party rules), which the tree engine runs through the v1 adapter. A rule with a port runs it.
+ */
 export interface NativeRule<S = unknown> extends RuleBase {
   readonly type: "native"
-  readonly on: readonly string[]
+  /** The kinds the v1 form subscribes to (none for a rule that is only its port). */
+  readonly on?: readonly string[]
   readonly needs: "raw" | "resolved"
   readonly options: Readonly<Record<string, unknown>>
   /** Formats families the rule applies to (`null`: all). */

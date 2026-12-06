@@ -153,7 +153,7 @@ const checkRule = (rule: NativeRule): TreeRule => ({
   rule: {
     id: rule.name,
     severity: "warn",
-    kinds: rule.on,
+    kinds: rule.on ?? [],
     once: false,
     create: () => new V1Run(rule),
     visit: check,

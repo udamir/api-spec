@@ -7,7 +7,12 @@ describe("the C4a registry", () => {
     for (const [id, implementation] of Object.entries(metaRules))
       for (const profile of implementation.profiles) {
         const rule = implementation.create({ profile, options: {}, facets: [null], alias: null })
-        expect([id, rule.type, rule.needs, rule.on.length > 0]).toEqual([id, "native", "raw", true])
+        expect([id, rule.type, rule.needs, (rule.on ?? []).length > 0 || rule.tree !== undefined]).toEqual([
+          id,
+          "native",
+          "raw",
+          true,
+        ])
       }
   })
 })

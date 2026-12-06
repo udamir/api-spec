@@ -41,7 +41,10 @@ export const runRule = (rule: NativeRule, data: unknown, options: RunOptions = {
   const state = rule.create?.()
   const seen = new Set<ModelNode>()
   buildModel(data, formats).visit((node) => {
-    if (seen.has(node) || (!rule.on.includes(node.kind) && !node.canonical.some((kind) => rule.on.includes(kind))))
+    if (
+      seen.has(node) ||
+      (!(rule.on ?? []).includes(node.kind) && !node.canonical.some((kind) => (rule.on ?? []).includes(kind)))
+    )
       return
     if (rule.families !== null && !rule.families.includes(node.family)) return
     seen.add(node)

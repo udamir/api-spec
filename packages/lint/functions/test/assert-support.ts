@@ -30,7 +30,7 @@ export const run = (
     ...(writtenRef === undefined ? {} : { writtenRef }),
   }
   buildModel(data, formats).visit((node) => {
-    if (!rule.on.includes(node.kind) && !node.canonical.some((kind) => rule.on.includes(kind))) return
+    if (!(rule.on ?? []).includes(node.kind) && !node.canonical.some((kind) => (rule.on ?? []).includes(kind))) return
     current = node
     rule.check?.(node, context, state ?? { root: undefined, referenced: undefined, unique: new Map() })
   })

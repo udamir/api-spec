@@ -163,10 +163,10 @@ const emptyEnum = (): CheckedRule =>
 
 /** Both Redocly rules as one IR rule (a canonical id under `--compat redocly`). */
 const combined = (first: CheckedRule, second: CheckedRule): NativeRule => {
-  const document = first.on.includes("oas:Document")
+  const document = (first.on ?? []).includes("oas:Document")
   return {
     ...first,
-    on: [...new Set([...first.on, ...second.on])],
+    on: [...new Set([...(first.on ?? []), ...(second.on ?? [])])],
     check: (node, context) => {
       const isDocument = node.kind === "oas:Document"
       if (!isDocument || document) first.check(node, context, undefined)

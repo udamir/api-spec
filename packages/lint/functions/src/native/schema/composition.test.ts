@@ -35,8 +35,8 @@ describe("no-illogical-composition-keywords (Redocly's wording): member counts, 
     expect(run(rule, doc, REDOCLY)).toEqual([
       `${at("A")}/anyOf \`anyOf\` should have at least two schemas. Use the schema directly instead. (key)`,
       `${at("B")}/anyOf/1 Schema in \`anyOf\` is inline, so the \`discriminator\` cannot select it. Use a \`$ref\` to a named schema.`,
-      `${at("C")}/oneOf Schemas in \`oneOf\` must be mutually exclusive. Found overlapping schemas: \`#/components/schemas/X\` and schema at position 2. Declare \`k\` in every schema and add it to \`required\`; the \`discriminator\` cannot read a property a value may omit. (key)`,
       `${at("D")}/oneOf \`oneOf\` should have at least two schemas. (key)`,
+      `${at("C")}/oneOf Schemas in \`oneOf\` must be mutually exclusive. Found overlapping schemas: \`#/components/schemas/X\` and schema at position 2. Declare \`k\` in every schema and add it to \`required\`; the \`discriminator\` cannot read a property a value may omit. (key)`,
     ])
   })
 })
@@ -206,9 +206,9 @@ describe("no-illogical-composition-keywords: aspec lint's wording", () => {
       `${at("A")}/allOf "allOf" has no schemas (key)`,
       `${at("B")}/anyOf "anyOf" has only one schema; use the schema directly (key)`,
       `${at("C")}/oneOf/1 Inline schema in "oneOf" cannot be selected by the "discriminator"; use a "$ref"`,
-      `${at("C")}/oneOf Schema "#/components/schemas/X" and schema at position 2 in "oneOf" overlap: the discriminator property "k" is not declared and required in both (key)`,
       `${at("D")}/allOf/0 Schema in "allOf" is empty and matches any value`,
       `${at("D")}/allOf/2 Schema in "allOf" duplicates the schema at position 2`,
+      `${at("C")}/oneOf Schema "#/components/schemas/X" and schema at position 2 in "oneOf" overlap: the discriminator property "k" is not declared and required in both (key)`,
     ])
   })
 

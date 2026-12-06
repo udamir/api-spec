@@ -68,25 +68,13 @@ export const runTreeRule = (rule: NativeRule, data: unknown, options: RunOptions
     const more = options.extras === true ? suggest + docs : ""
     return `${pointer(result.path)} ${result.message}${key}${from}${more}`
   })
-  return [...new Set(lines)]
+  if (options.native === true) for (const result of sink.results) if (!result.error) assertNativeStyle(result.message)
+  return options.repeats === true ? lines : [...new Set(lines)]
 }
 
-/** Throws when the port's reports are not the v1 rule's (as sets). */
-const sameOnTree = (rule: NativeRule, data: unknown, options: RunOptions, model: readonly string[]): void => {
-  const expected = [...new Set(model)].sort()
-  const got = runTreeRule(rule, data, options).sort()
-  if (expected.length !== got.length || expected.some((line, index) => line !== got[index]))
-    throw new Error(
-      `tree port of ${rule.name} differs:\nmodel ${JSON.stringify(expected)}\ntree  ${JSON.stringify(got)}`,
-    )
-}
-
-/** The reports of a rule on a document. */
-export const runRule = (rule: NativeRule, data: unknown, options: RunOptions = {}): string[] => {
-  const reports = runModelRule(rule, data, options)
-  if (rule.tree !== undefined) sameOnTree(rule, data, options, reports)
-  return reports
-}
+/** The reports of a rule on a document: its tree-rule port on the tree engine, else its v1 rule on the model crawl. */
+export const runRule = (rule: NativeRule, data: unknown, options: RunOptions = {}): string[] =>
+  rule.tree === undefined ? runModelRule(rule, data, options) : runTreeRule(rule, data, options)
 
 const runModelRule = (rule: NativeRule, data: unknown, options: RunOptions = {}): string[] => {
   const formats = options.formats === undefined ? detectFormats(data) : detectFormats(data, options.formats)
@@ -110,7 +98,7 @@ const runModelRule = (rule: NativeRule, data: unknown, options: RunOptions = {})
   }
   const state: unknown = rule.create?.()
   model.visit((node) => {
-    if (!rule.on.includes(node.kind) && !node.canonical.some((kind) => rule.on.includes(kind))) return
+    if (!(rule.on ?? []).includes(node.kind) && !node.canonical.some((kind) => (rule.on ?? []).includes(kind))) return
     current = node
     if (rule.when === undefined || rule.when(node)) rule.check?.(node, context, state)
   })

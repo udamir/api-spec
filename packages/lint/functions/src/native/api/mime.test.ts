@@ -106,12 +106,12 @@ describe("request-mime-type and response-mime-type", () => {
     ])
   })
 
-  it("throw without allowedValues, as Redocly's rule does", () => {
-    expect(() => runNative(rule("request-mime-type"), doc)).toThrow(
-      'Parameter "allowedValues" is not provided for "request-mime-type" rule',
-    )
-    expect(() => runNative(rule("response-mime-type"), openapi("2.0", { produces: ["a/b"] }))).toThrow(
-      'Parameter "allowedValues" is not provided for "response-mime-type" rule',
-    )
+  it("throw without allowedValues, as Redocly's rule does (a rule error)", () => {
+    expect(runNative(rule("request-mime-type"), doc)).toEqual([
+      '/paths//a/post/requestBody Rule "request-mime-type": Function "visit" threw an exception: Parameter "allowedValues" is not provided for "request-mime-type" rule',
+    ])
+    expect(runNative(rule("response-mime-type"), openapi("2.0", { produces: ["a/b"] }))).toEqual([
+      ' Rule "response-mime-type": Function "visit" threw an exception: Parameter "allowedValues" is not provided for "response-mime-type" rule',
+    ])
   })
 })

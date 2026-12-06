@@ -7,7 +7,6 @@ import { toPointer, type JsonPath } from "@aspec/lint-core"
 import { adaptNative, runTree, Sink } from "@aspec/lint-engine/tree"
 import { builtinTree } from "@aspec/lint-kinds"
 import { detectFormats, treeKey } from "@aspec/lint-model"
-import { expect } from "vite-plus/test"
 import { metaRules } from "../src/native/meta/registry.ts"
 import { serverSecurityDefined as serverSecurityV1 } from "../src/native/meta/security.ts"
 import * as tree from "../src/native/meta/tree/index.ts"
@@ -49,13 +48,9 @@ export const runPort = (
   return [...new Set(reports)].sort()
 }
 
-/** The reports of an implementation on the model crawl, checked equal to its port's on the tree engine. */
-export const run = (implementation: NativeRuleImplementation, data: unknown, options: RunOptions = {}): string[] => {
-  const model = runModel(implementation, data, options)
-  const port = runPort(implementation, data, options)
-  if (port !== undefined) expect(port).toEqual(model)
-  return model
-}
+/** The reports of an implementation's port on the tree engine, else (no port) of its v1 rule on the model crawl. */
+export const run = (implementation: NativeRuleImplementation, data: unknown, options: RunOptions = {}): string[] =>
+  runPort(implementation, data, options) ?? runModel(implementation, data, options)
 
 /** Under Redocly's profile (with its `x-webhooks` vendor facet unless facets are given). */
 export const redocly = (implementation: NativeRuleImplementation, data: unknown, options: RunOptions = {}): string[] =>
