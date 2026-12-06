@@ -18,6 +18,7 @@ import { createInventory, documentView, type Bundle, type Inventory } from "@asp
 import { Memo, runGroup, type CompatEnv } from "./compat.ts"
 import { bundleDiagnostics, unrecognizedFormat } from "./diagnostics.ts"
 import { exactFilter, type ExactFilter } from "./exact.ts"
+import { documentTree, providedFor } from "./kind-tree.ts"
 import { sourceIndex } from "./places.ts"
 import { runSpectralTree, spectralRoutes } from "./spectral-route.ts"
 import type { FollowOptions } from "./tree/follow-walk.ts"
@@ -48,6 +49,8 @@ interface Run {
   readonly stats: LintStats
   readonly document: DocumentView
   readonly resolvedTree: () => unknown
+  /** The data the formats were detected on (the entry as written, or the resolved tree): the document's own format. */
+  readonly detectedOn: unknown
 }
 
 const newStats = (): LintStats => ({ visited: 0, replayed: 0, calls: 0, memoHits: 0, resolved: false })
@@ -72,17 +75,20 @@ const start = (bundle: Bundle, ruleset: Ruleset, options: LintOptions): Run => {
   const entry = bundle.entry
   const inventory = createInventory(bundle)
   const base = { ruleset, entry, options }
-  let formats = detect(entry.data, base)
+  let detectedOn = entry.data
+  let formats = detect(detectedOn, base)
   let plan = planFor(ruleset, formats)
   const dereferenced = !COLLECTED_REFERENCES.has(plan.family)
   if (dereferenced && onResolvedTree(entry.data, plan, ruleset)) {
-    formats = detect(inventory.resolved, base)
+    detectedOn = inventory.resolved
+    formats = detect(detectedOn, base)
     plan = planFor(ruleset, formats)
   }
   const resolvedTree = (): unknown => (dereferenced ? inventory.resolved : entry.data)
   const document = documentView(entry, { formats })
   const stats = options.stats ?? newStats()
-  return { ...base, bundle, inventory, formats, plan, dereferenced, sink: new Sink(), stats, document, resolvedTree }
+  const sink = new Sink()
+  return { ...base, bundle, inventory, formats, plan, dereferenced, sink, stats, document, resolvedTree, detectedOn }
 }
 
 /** Between stages: stop an aborted run, and give the host's event loop a turn. */
@@ -193,7 +199,7 @@ const runNatives = (run: Run, route: TreeRoute): void => {
     document: run.document,
     sink: run.sink,
     bundle: run.bundle,
-    formats: run.formats ?? new Set(),
+    kindTree: documentTree(run.detectedOn),
     modelOptions: run.options.model ?? {},
     ...(sourceDocuments === undefined ? {} : { sourceDocuments }),
     // values by need read the reference graph's sites instead of scanning the bundle (a bundle of one file)
@@ -277,6 +283,13 @@ const finish = (run: Run, exact: ExactFilter, results: LintResult[]): LintResult
 }
 
 /**
+ * No format of the ruleset matches the document (Spectral's `unrecognized-format`), unless a registered provider's
+ * tree covers it and a rule of the run is written for the provider's family.
+ */
+const unrecognized = (run: Run): boolean =>
+  run.formats === null && run.ruleset.formats.length > 0 && !providedFor(run.detectedOn, run.plan.native)
+
+/**
  * Lints one bundled document with a compiled ruleset and returns Spectral's results: diagnostics, rule results mapped
  * to the files and nodes where they are written, suppressions applied, de-duplicated and sorted.
  */
@@ -285,7 +298,7 @@ export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOption
   if (run === undefined) return [tooDeep(bundle.entry, "formats")]
   const exact = exactFilter(options.suppressions)
   const results = diagnostics(run, exact)
-  if (run.formats === null && ruleset.formats.length > 0) results.push(unrecognizedFormat(run.entry, ruleset.formats))
+  if (unrecognized(run)) results.push(unrecognizedFormat(run.entry, ruleset.formats))
   await ruleStages(run, results)
   return finish(run, exact, results)
 }

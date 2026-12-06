@@ -173,7 +173,13 @@ const checkBrowserSafe = (entry: string, packages: Pkg[]): void => {
 const allImports = (text: string): string[] => [...staticImports(text), ...dynamicImports(text)]
 
 /** What the engine may import from the model: format detection and the kind tree key. */
-const ENGINE_MODEL_NAMES: ReadonlySet<string> = new Set(["detectableAsWritten", "detectFormats", "familyOf", "treeKey"])
+const ENGINE_MODEL_NAMES: ReadonlySet<string> = new Set([
+  "detectableAsWritten",
+  "detectFormats",
+  "documentTreeKey",
+  "familyOf",
+  "treeKey",
+])
 
 const MODEL_IMPORT = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"@aspec\/lint-model"/g
 

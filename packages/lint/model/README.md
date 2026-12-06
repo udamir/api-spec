@@ -15,6 +15,7 @@ Format detection (Spectral's formats plus ProtoAPI and Arazzo 1.1), the model of
 | `familyOf(formats): FormatFamily` | `protoapi`, `openapi`, `asyncapi`, `arazzo`, `json-schema` in that priority, else `unknown` (custom formats) |
 | `versionOf(formats): string \| null` | the most specific version of the family's formats: `"2.0"`, `"3.1"`, `"2.6"`, `"3.0"`; the major (`"3"`, `"2"`, `"0"`) when only the major format matched; the draft for JSON Schema; null otherwise |
 | `treeKey(formats)` | the tree key of formats (`openapi 3.1`, `asyncapi 2.6`, `protoapi 0`): the kind tree `@aspec/lint-kinds` gives for it (`kindRuleFor`, `builtinTree`) |
+| `documentTreeKey(data)` | the tree key of a document from its own detected format and version (every format with a family and version, Arazzo 1.1 and 1.x included), whatever formats a ruleset declares: the engine picks the document's kind tree with it, so `node.version` is the document's |
 | `buildModel(data, formats = detectFormats(data), options = {}): Model` | the model of a raw, bundled document (all references local); the kind tree is chosen by `familyOf`/`versionOf` of `formats` |
 | `ModelOptions` | `tagServices`: OpenAPI tags are `Service`s (off); `summaryFallback`: `description` falls back to `summary` (off) |
 | `Model` | `family`, `version`, `data`; `visit(visitor)`, `nodes(kind)`, `references()`, `root()` (below) |

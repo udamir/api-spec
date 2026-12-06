@@ -1,12 +1,15 @@
-// Contract tests of the frozen rule API (design chapter 16 §16.4.8, stage TF): the semantics `@aspec/lint/rule`
-// promises, pinned through the library's `lint` (the result pipeline included). A failing test here is a breaking
-// change: it needs a major version, or the change is wrong. Rules are written with `defineRule` only.
+// Contract tests of the frozen rule API (design chapter 16 §16.4.8, stage TF): the semantics `@aspec/lint/rule` and
+// `@aspec/lint/kinds` promise, pinned through the library's `lint` (the result pipeline included). A failing test here
+// is a breaking change: it needs a major version, or the change is wrong. Rules are written with `defineRule` only.
 
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import { defineRule, type NativeRule, type NodeView, type RuleDefinition, type Ruleset } from "@aspec/lint-core"
 import { lint, type Result } from "@aspec/lint-library"
-import { clearKinds, defineKinds, registerKinds } from "@aspec/lint-kinds"
-import { oas3, oas3_1 } from "@aspec/lint-model"
+import { clearKinds, defineKinds, registerKinds, type KindTree } from "@aspec/lint-kinds"
+import { oas3 } from "@aspec/lint-model"
 
 const DOCUMENT = {
   openapi: "3.1.0",
@@ -57,14 +60,17 @@ const asNative = (tree: RuleDefinition): NativeRule => ({
   tree,
 })
 
-const run = async (...definitions: RuleDefinition[]): Promise<Result[]> => {
+// The ruleset declares only the major format `oas3`: the kind tree and `node.version` come from the document.
+const run = async (...definitions: (RuleDefinition | { readonly document: object })[]): Promise<Result[]> => {
+  const rules = definitions.filter((definition): definition is RuleDefinition => "id" in definition)
+  const document = definitions.find((definition) => "document" in definition)?.document ?? DOCUMENT
   const ruleset: Ruleset = {
-    rules: Object.fromEntries(definitions.map((definition) => [definition.id, asNative(definition)])),
-    formats: [oas3, oas3_1],
+    rules: Object.fromEntries(rules.map((definition) => [definition.id, asNative(definition)])),
+    formats: [oas3],
     parserOptions: { duplicateKeys: 0, incompatibleValues: 1 },
     locationOverrides: [],
   }
-  return lint({ text: JSON.stringify(DOCUMENT, null, 2), source: "/api/pets.json" }, { ruleset, discover: false })
+  return lint({ text: JSON.stringify(document, null, 2), source: "/api/pets.json" }, { ruleset, discover: false })
 }
 
 const where = (node: NodeView): string => `${node.path.join("/")} @ ${node.writtenPath.join("/")}`
@@ -293,28 +299,141 @@ describe("the report contract", () => {
   })
 })
 
-describe("the kind-tree provider contract", () => {
-  const provider = defineKinds({
-    family: "overlay",
-    prefix: "ovl",
-    detect: (root) => typeof root === "object" && root !== null && "overlay" in root,
-    versionOf: () => "overlay1",
-    tree: () => undefined,
-  })
+const overlayTree: KindTree = {
+  version: "overlay1",
+  revision: 1,
+  root: {
+    kind: "ovl:Document",
+    labels: ["Api"],
+    props: { name: "infoTitle" },
+    "/actions": { kind: "", "/*": { kind: "ovl:Action", labels: ["Operation"], props: { name: "member" } } },
+  },
+}
 
+const isOverlay = (root: unknown): root is { readonly overlay: string } =>
+  typeof root === "object" && root !== null && typeof (root as { overlay?: unknown }).overlay === "string"
+
+const overlay = defineKinds({
+  family: "overlay",
+  prefix: "ovl",
+  detect: isOverlay,
+  versionOf: (root) => (isOverlay(root) && root.overlay.startsWith("1.") ? "overlay1" : undefined),
+  tree: (version) => (version === "overlay1" ? overlayTree : undefined),
+})
+
+// A third party's rule module: a kind rule on the provider's kinds and a path rule for its family, each reporting what
+// the node view gives (written without imports: `defineRule` returns the definition as given).
+const RULE_MODULE = `export default [
+  {
+    id: "overlay-actions",
+    severity: "warn",
+    kinds: ["ovl:Action"],
+    visit(node, ctx) {
+      ctx.report({ message: [node.family, node.version, node.kind, node.labels.join(","), node.prop("name"), node.parent()?.kind].join(" ") })
+    },
+  },
+  {
+    id: "overlay-targets",
+    severity: "error",
+    families: ["overlay"],
+    versions: ["overlay1"],
+    paths: { overlay: { "/actions": { "/*": { "/target": { visit: (node, ctx) => ctx.report({ message: "target " + node.value }) } } } } },
+  },
+  { id: "openapi-only", severity: "warn", families: ["openapi"], kinds: ["Operation"], visit: (node, ctx) => ctx.report({ message: "openapi" }) },
+]
+`
+
+const OVERLAY = {
+  overlay: "1.0.0",
+  info: { title: "Pets overlay", version: "1" },
+  actions: [
+    { target: "$.info", name: "retitle", update: { title: "Pets" } },
+    { target: "$.paths", name: "drop", remove: true },
+  ],
+}
+
+const lintOverlay = async (config: string): Promise<string[]> => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-kinds-")))
+  try {
+    writeFileSync(join(dir, "rules.mjs"), RULE_MODULE)
+    writeFileSync(join(dir, "aspec-lint.yaml"), config)
+    const results = await lint(
+      { text: JSON.stringify(OVERLAY, null, 2), source: join(dir, "overlay.json") },
+      { ruleset: join(dir, "aspec-lint.yaml"), discover: false },
+    )
+    return results.map((result) => `${result.code} ${result.severity} ${result.pointer} ${result.message}`)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+const MODULE_RULES = `rules:
+  overlay-actions: { module: ./rules.mjs }
+  overlay-targets: { module: ./rules.mjs }
+  openapi-only: { module: ./rules.mjs }
+`
+
+describe("the kind-tree provider contract", () => {
   it("accepts names only and returns the provider as given", () => {
-    expect(defineKinds(provider)).toBe(provider)
-    expect(() => defineKinds({ ...provider, prefix: "o:l" })).toThrow(TypeError)
+    expect(defineKinds(overlay)).toBe(overlay)
+    expect(() => defineKinds({ ...overlay, prefix: "o:l" })).toThrow(TypeError)
   })
 
   it("rejects a built-in or taken family or prefix", () => {
     try {
-      registerKinds(provider)
-      expect(() => registerKinds(provider)).toThrow(/is taken/)
-      expect(() => registerKinds({ ...provider, family: "other", prefix: "oas" })).toThrow(/is taken/)
-      expect(() => registerKinds({ ...provider, family: "openapi", prefix: "other" })).toThrow(/is taken/)
+      registerKinds(overlay)
+      expect(() => registerKinds(overlay)).toThrow(/is taken/)
+      expect(() => registerKinds({ ...overlay, family: "other", prefix: "oas" })).toThrow(/is taken/)
+      expect(() => registerKinds({ ...overlay, family: "openapi", prefix: "other" })).toThrow(/is taken/)
     } finally {
       clearKinds()
     }
+  })
+
+  it("walks a document a registered provider detects with its tree: kind, path, family and version rules run", async () => {
+    try {
+      registerKinds(overlay)
+      expect(await lintOverlay(MODULE_RULES)).toEqual([
+        "overlay-actions 1 /actions/0 overlay overlay1 ovl:Action Operation retitle ovl:Document",
+        "overlay-targets 0 /actions/0/target target $.info",
+        "overlay-actions 1 /actions/1 overlay overlay1 ovl:Action Operation drop ovl:Document",
+        "overlay-targets 0 /actions/1/target target $.paths",
+      ])
+    } finally {
+      clearKinds()
+    }
+  })
+
+  it("keeps `unrecognized-format` for a ruleset with no rule for the family, and without the provider", async () => {
+    const declarative = "rules:\n  ids: { on: Operation, formats: [openapi], then: { property: name, truthy: true } }\n"
+    try {
+      registerKinds(overlay)
+      expect(await lintOverlay(declarative)).toEqual([expect.stringMatching(/^unrecognized-format 1 {2}The provided/)])
+    } finally {
+      clearKinds()
+    }
+    expect(await lintOverlay(MODULE_RULES)).toEqual([expect.stringMatching(/^unrecognized-format 1 {2}The provided/)])
+  })
+})
+
+const versionsOf = async (openapi: string): Promise<unknown[]> => {
+  const versions: unknown[] = []
+  await run(
+    defineRule({
+      id: "version",
+      severity: "warn",
+      kinds: ["oas:Document"],
+      visit: (node) => void versions.push(node.version),
+    }),
+    { document: { ...DOCUMENT, openapi } },
+  )
+  return versions
+}
+
+describe("node.version", () => {
+  it("is the document's version for a ruleset that declares only the major format (`oas3`)", async () => {
+    expect(await versionsOf("3.0.3")).toEqual(["oas3_0"])
+    expect(await versionsOf("3.1.0")).toEqual(["oas3_1"])
+    expect(await versionsOf("3.2.0")).toEqual(["oas3_2"])
   })
 })

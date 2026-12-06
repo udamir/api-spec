@@ -40,7 +40,7 @@ export {
   versionOf,
 } from "./formats.ts"
 export { buildModel, type Model, type ModelOptions } from "./model.ts"
-export { treeKey } from "./trees.ts"
+export { documentTreeKey, treeKey } from "./trees.ts"
 export { firstOfKinds, nodesOfKinds } from "./order.ts"
 export type { ModelReference, References } from "./references.ts"
 export type { CanonicalKind, CanonicalType } from "@aspec/lint-kinds"

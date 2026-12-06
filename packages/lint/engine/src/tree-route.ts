@@ -4,9 +4,8 @@
 // "document"`) as their v1 form in a walk pruned to their kinds. A v1 rule that reads the kind index
 // (`NativeRuleContext.nodes`) gets it from one more walk of the tree (`tree/nodes.ts`).
 
-import type { AdapterFacts, BundleFacts, DocumentView, Format, JsonPath, NativeRule } from "@aspec/lint-core"
-import { builtinTree, type EngineTree } from "@aspec/lint-kinds"
-import { treeKey } from "@aspec/lint-model"
+import type { AdapterFacts, BundleFacts, DocumentView, JsonPath, NativeRule } from "@aspec/lint-core"
+import type { EngineTree } from "@aspec/lint-kinds"
 import type { Bundle } from "@aspec/lint-resolver"
 import type { HostSites } from "./resolved-values.ts"
 import type { Sink, Tree } from "./sink.ts"
@@ -26,7 +25,8 @@ export interface TreeRouteEnv {
   readonly sourceDocuments?: ReadonlyMap<string, unknown>
   /** The reference graph's `$ref` sites of the bundle, for values by need. */
   readonly sites?: HostSites
-  readonly formats: ReadonlySet<Format>
+  /** The document's kind tree (`kind-tree.ts`: its own format and version, or a registered provider's); none: no walk. */
+  readonly kindTree: EngineTree | undefined
   readonly modelOptions: NonNullable<LintOptions["model"]>
   /** `follow: "resolved"` path rules follow references in this walk (the bundle of a dereferenced document). */
   readonly follow?: FollowOptions
@@ -82,8 +82,7 @@ const inputOf = (rules: TreeRunInput["rules"], tree: EngineTree | undefined, env
 
 /** Runs native rules on the tree engine (one walk of `env.root`). */
 export const runNativeOnTree = (rules: readonly NativeRule[], env: TreeRouteEnv): void => {
-  const tree = builtinTree(treeKey(env.formats))
-  runTree(inputOf(adaptNatives(rules), tree, env))
+  runTree(inputOf(adaptNatives(rules), env.kindTree, env))
 }
 
 /**
@@ -91,6 +90,5 @@ export const runNativeOnTree = (rules: readonly NativeRule[], env: TreeRouteEnv)
  * rules subscribe to the document kind alone, so the walk visits the document node and nothing below it.
  */
 export const runNativeOnDocument = (rules: readonly NativeRule[], env: TreeRouteEnv): void => {
-  const tree = builtinTree(treeKey(env.formats))
-  runTree(inputOf(adaptNatives(rules, true), tree, env), true)
+  runTree(inputOf(adaptNatives(rules, true), env.kindTree, env), true)
 }
