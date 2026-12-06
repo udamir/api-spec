@@ -95,12 +95,29 @@ export const fetch = (url: string): Promise<never> =>
 
 export const DEFAULT_REQUEST_OPTIONS = Object.freeze({})
 
+/**
+ * The text encodings Node reads files with (Node's `BufferEncoding`, written out so that the published types need no
+ * `@types/node`: rule modules that import `@aspec/lint/compat` compile without it).
+ */
+export type TextEncoding =
+  | "ascii"
+  | "utf8"
+  | "utf-8"
+  | "utf16le"
+  | "utf-16le"
+  | "ucs2"
+  | "ucs-2"
+  | "base64"
+  | "base64url"
+  | "latin1"
+  | "binary"
+  | "hex"
+
 /** spectral-runtime `readFile` for local files. */
-export const readFile = (name: string, encoding: BufferEncoding = "utf8"): Promise<string> =>
-  readText(name, { encoding })
+export const readFile = (name: string, encoding: TextEncoding = "utf8"): Promise<string> => readText(name, { encoding })
 
 /** spectral-runtime `readParsable`: the text of a local file. */
-export const readParsable = (name: string, options: { readonly encoding?: BufferEncoding } = {}): Promise<string> =>
+export const readParsable = (name: string, options: { readonly encoding?: TextEncoding } = {}): Promise<string> =>
   readFile(name, options.encoding ?? "utf8")
 
 /** The members of `@stoplight/spectral-runtime` the facade provides. */

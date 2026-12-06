@@ -426,12 +426,18 @@ importers:
       '@aspec/lint-core':
         specifier: workspace:*
         version: link:../core
+      '@aspec/lint-engine':
+        specifier: workspace:*
+        version: link:../engine
       '@aspec/lint-functions':
         specifier: workspace:*
         version: link:../functions
       '@aspec/lint-model':
         specifier: workspace:*
         version: link:../model
+      '@aspec/lint-query':
+        specifier: workspace:*
+        version: link:../query
       '@aspec/lint-rulesets':
         specifier: workspace:*
         version: link:../rulesets

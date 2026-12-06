@@ -173,8 +173,10 @@ export const transformSource = (source: string, file: string): Transformed => {
   }
 }
 
-/** The specifiers the facades serve. */
+/** The specifiers the facades serve: Spectral's packages, and the entries of `@aspec/lint` rule modules import. */
 export const FACADE_SPECIFIERS: ReadonlySet<string> = new Set([
+  "@aspec/lint/compat",
+  "@aspec/lint/rule",
   "@stoplight/spectral-core",
   "@stoplight/spectral-functions",
   "@stoplight/spectral-formats",

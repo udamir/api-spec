@@ -20,6 +20,8 @@
   },
   "dependencies": {
     "@aspec/lint-core": "workspace:*",
+    "@aspec/lint-engine": "workspace:*",
+    "@aspec/lint-query": "workspace:*",
     "@aspec/lint-functions": "workspace:*",
     "@aspec/lint-rulesets": "workspace:*",
     "@aspec/lint-model": "workspace:*",

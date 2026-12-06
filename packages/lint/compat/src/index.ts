@@ -20,7 +20,16 @@ export {
 export { FACADE_SCHEME, facadeSource } from "./hook/facades.ts"
 export { addHookScope, installSpectralHooks, type InstallOptions } from "./hook/install.ts"
 export { transformSource, type Transformed } from "./hook/transform.ts"
+export {
+  hosted,
+  spectralKernel,
+  type HostedFunction,
+  type SpectralCoreFunction,
+  type SpectralRuleInfo,
+  type SpectralThen,
+} from "./hosted.ts"
 export { defaultExport, importModule, packageRoot } from "./importer.ts"
+export { lintModules } from "./lint-modules.ts"
 export { spectralFormats, spectralFunctions, spectralModules } from "./modules.ts"
 export { Json, parseJson, parseYaml, spectralParsers, Yaml, type Parser, type ParserResult } from "./parsers.ts"
 export { spectralRulesets, toDefinition } from "./rulesets.ts"

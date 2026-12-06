@@ -4,6 +4,10 @@
 
 ```ts
 
+import { ExampleValidator } from '@aspec/jv/examples';
+import { ExampleVersion } from '@aspec/jv/examples';
+import { Semantics } from '@aspec/jv/examples';
+
 // Warning: (ae-forgotten-export) The symbol "RuleFunction" needs to be exported by the entry point compat.d.mts
 //
 // @public
@@ -41,6 +45,14 @@ export class Formats<T extends {
     // (undocumented)
     toJSON(): string[];
 }
+
+// Warning: (ae-forgotten-export) The symbol "Visitor" needs to be exported by the entry point compat.d.mts
+//
+// @public
+export const hosted: (fn: HostedFunction, then: SpectralThen, rule: SpectralRuleInfo) => Visitor;
+
+// @public
+export type HostedFunction = (input: never, options: never, context: never) => unknown;
 
 // @public (undocumented)
 export interface InstallOptions {
@@ -116,6 +128,9 @@ export const spectralCore: {
 };
 
 // @public
+export type SpectralCoreFunction = "alphabetical" | "casing" | "defined" | "enumeration" | "falsy" | "length" | "or" | "pattern" | "schema" | "truthy" | "typedEnum" | "undefined" | "unreferencedReusableObject" | "xor";
+
+// @public
 export const spectralFormats: {
     oas2: Format;
     oas3: Format;
@@ -151,6 +166,9 @@ export const spectralFormats: {
 export const spectralFunctions: Readonly<Record<string, unknown>>;
 
 // @public
+export const spectralKernel: (name: SpectralCoreFunction, then: SpectralThen, rule: SpectralRuleInfo) => Visitor;
+
+// @public
 export const spectralModules: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 
 // @public
@@ -160,6 +178,16 @@ export const spectralParsers: {
     parseYaml: typeof parseYaml;
     parseJson: typeof parseJson;
 };
+
+// @public
+export interface SpectralRuleInfo {
+    readonly description?: string;
+    readonly formats?: readonly string[];
+    readonly message?: string;
+    readonly name: string;
+    readonly resolved?: boolean;
+    readonly severity?: "error" | "warn" | "info" | "hint";
+}
 
 // @public
 export const spectralRulesets: Readonly<Record<string, unknown>>;
@@ -186,6 +214,13 @@ export const spectralRuntime: {
     readFile: typeof readFile;
     readParsable: typeof readParsable;
 };
+
+// @public
+export interface SpectralThen {
+    readonly field?: string;
+    readonly functionOptions?: unknown;
+    readonly key?: boolean;
+}
 
 // @public
 export const stoplightTypes: {
@@ -257,22 +292,22 @@ export const Yaml: Parser;
 // dist/compat.d.mts:36:3 - (ae-forgotten-export) The symbol "parseYaml" needs to be exported by the entry point compat.d.mts
 // dist/compat.d.mts:37:3 - (ae-forgotten-export) The symbol "parseJson" needs to be exported by the entry point compat.d.mts
 // dist/compat.d.mts:90:3 - (ae-forgotten-export) The symbol "getDiagnosticSeverity" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:113:3 - (ae-forgotten-export) The symbol "Format" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:138:3 - (ae-forgotten-export) The symbol "extractDraftVersion" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:139:3 - (ae-forgotten-export) The symbol "detectDialect" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:183:3 - (ae-forgotten-export) The symbol "printError" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:184:3 - (ae-forgotten-export) The symbol "printPath" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:185:3 - (ae-forgotten-export) The symbol "printValue" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:186:3 - (ae-forgotten-export) The symbol "decodeSegmentFragment" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:187:3 - (ae-forgotten-export) The symbol "startsWithProtocol" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:188:3 - (ae-forgotten-export) The symbol "isAbsoluteRef" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:189:3 - (ae-forgotten-export) The symbol "traverseObjUntilRef" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:190:3 - (ae-forgotten-export) The symbol "getEndRef" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:191:3 - (ae-forgotten-export) The symbol "safePointerToPath" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:192:3 - (ae-forgotten-export) The symbol "getClosestJsonPath" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:193:3 - (ae-forgotten-export) The symbol "fetch_2" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:195:3 - (ae-forgotten-export) The symbol "readFile" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:196:3 - (ae-forgotten-export) The symbol "readParsable" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:148:3 - (ae-forgotten-export) The symbol "Format" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:173:3 - (ae-forgotten-export) The symbol "extractDraftVersion" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:174:3 - (ae-forgotten-export) The symbol "detectDialect" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:223:3 - (ae-forgotten-export) The symbol "printError" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:224:3 - (ae-forgotten-export) The symbol "printPath" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:225:3 - (ae-forgotten-export) The symbol "printValue" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:226:3 - (ae-forgotten-export) The symbol "decodeSegmentFragment" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:227:3 - (ae-forgotten-export) The symbol "startsWithProtocol" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:228:3 - (ae-forgotten-export) The symbol "isAbsoluteRef" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:229:3 - (ae-forgotten-export) The symbol "traverseObjUntilRef" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:230:3 - (ae-forgotten-export) The symbol "getEndRef" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:231:3 - (ae-forgotten-export) The symbol "safePointerToPath" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:232:3 - (ae-forgotten-export) The symbol "getClosestJsonPath" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:233:3 - (ae-forgotten-export) The symbol "fetch_2" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:235:3 - (ae-forgotten-export) The symbol "readFile" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:236:3 - (ae-forgotten-export) The symbol "readParsable" needs to be exported by the entry point compat.d.mts
 
 // (No @packageDocumentation comment for this package)
 

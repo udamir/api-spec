@@ -76,6 +76,19 @@ export const resolveHook = (
 
 const TRANSFORMED = /\.(?:[cm]?ts|m?js)$/
 
+/**
+ * The URLs of the scopes' own modules the hook loaded, in a registry on `globalThis` (in this thread; the loader thread
+ * of `module.register` keeps its own): `aspec lint convert --emit ts` looks for a ruleset's functions among their
+ * exports, to import each from its module.
+ */
+export const SCOPE_MODULES = Symbol.for("@aspec/lint-compat.scope-modules")
+
+const recordScopeModule = (url: string): void => {
+  const urls: unknown = Reflect.get(globalThis, SCOPE_MODULES)
+  if (urls instanceof Set) urls.add(url)
+  else Reflect.set(globalThis, SCOPE_MODULES, new Set([url]))
+}
+
 export const loadHook = <C>(url: string, context: C, next: NextLoad<C>, state: HookState): Loaded => {
   if (url.startsWith(FACADE_SCHEME)) {
     const specifier = url.slice(FACADE_SCHEME.length)
@@ -83,6 +96,7 @@ export const loadHook = <C>(url: string, context: C, next: NextLoad<C>, state: H
   }
   const file = fileOf(url)
   if (file === undefined || !TRANSFORMED.test(file) || !inScope(file, state)) return next(url, context)
+  recordScopeModule(url)
   const transformed = transformSource(readFileSync(file, "utf8"), file)
   if (transformed.format === "commonjs" && !/\.[cm]?ts$/.test(file)) return next(url, context)
   return { format: transformed.format, source: transformed.source, shortCircuit: true }

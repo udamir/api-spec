@@ -7,6 +7,7 @@ import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { addHookScope, installSpectralHooks } from "./hook/install.ts"
+import { lintModules } from "./lint-modules.ts"
 import { spectralModules } from "./modules.ts"
 
 /** The nearest directory with a `package.json` above `file`, else the file's directory. */
@@ -48,9 +49,12 @@ const load = async (file: string): Promise<unknown> => {
   }
 }
 
-/** Imports a ruleset or function module with `@stoplight/spectral-*` mapped to the facades; its default export. */
+/**
+ * Imports a ruleset, function or rule module with `@stoplight/spectral-*`, `@aspec/lint/rule` and `@aspec/lint/compat`
+ * mapped to the facades; its default export.
+ */
 export const importModule = async (file: string): Promise<unknown> => {
-  installSpectralHooks(spectralModules)
+  installSpectralHooks({ ...spectralModules, ...lintModules })
   // module URLs name real paths (`/private/var/…` for `/var/…` on macOS)
   addHookScope(packageRoot(realpathSync(file)))
   return defaultExport(await load(file))
