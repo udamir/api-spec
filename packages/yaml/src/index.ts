@@ -1,9 +1,9 @@
-// @aspec/yaml: YAML (and JSON) as Spectral and Redocly read it, without a depth limit. `parse` gives the data, its
-// diagnostics, key order and locations; `load` gives the syntax tree alone (what Redocly's positions are read from).
+// @aspec/yaml: a YAML library without a depth limit. This entry is the public, frozen API (D-184): the writer
+// (`stringify`, `yamlScalar`, `yamlKey`, also at `@aspec/yaml/emit`) and what reading YAML throws (`YamlSyntaxError`);
+// the YAML 1.2 reader (`parse`, `parseDocument`) and `patch` are added here by later stages. The Spectral-flavoured
+// reader of 1.0.0-rc.1 is the internal entry `@aspec/yaml/spectral`.
 
-export { parse, type Path, type YamlDocument } from "./document.ts"
-export { load, type Loaded } from "./load.ts"
-export type { Span } from "./locate.ts"
-export { KIND, type YamlNode } from "./node.ts"
-export type { YamlError } from "./state.ts"
-export { AliasCycleError, type YamlDiagnostic } from "./walk.ts"
+export { stringify, yamlKey, yamlScalar } from "./emit/index.ts"
+export type { FlowStyle, ScalarOptions, StringifyOptions } from "./emit/index.ts"
+export { YamlSyntaxError } from "./scanner/error.ts"
+export type { Span } from "./scanner/error.ts"

@@ -4,11 +4,17 @@
 /* oxlint-disable typescript/no-unsafe-type-assertion -- line starts are searched within their length */
 /** A source range: offsets and the line and column of both ends. */
 export interface Span {
+  /** The offset of the first character (UTF-16 code units). */
   readonly start: number
+  /** The offset after the last character (exclusive). */
   readonly end: number
+  /** The 1-based line of `start`. */
   readonly line: number
+  /** The 1-based column of `start`. */
   readonly column: number
+  /** The 1-based line of `end`. */
   readonly endLine: number
+  /** The 1-based column of `end`. */
   readonly endColumn: number
 }
 
@@ -58,9 +64,12 @@ const lineStarts = (text: string): Int32Array => {
 
 /** What reading YAML throws: a stable `code`, the `span` of the offending text, a message ending with its position. */
 export class YamlSyntaxError extends SyntaxError {
+  /** A stable code for the kind of error. */
   readonly code: string
+  /** Where the offending text is. */
   readonly span: Span
 
+  /** An error of the kind `code`; the message gets the line and column of `span` appended. */
   constructor(code: string, message: string, span: Span) {
     super(`${message} at line ${span.line}, column ${span.column}`)
     this.name = "YamlSyntaxError"

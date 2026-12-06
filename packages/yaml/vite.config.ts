@@ -75,7 +75,7 @@ export default defineConfig({
     },
   },
   pack: {
-    entry: { index: "src/index.ts" },
+    entry: { index: "src/index.ts", emit: "src/emit/index.ts", spectral: "src/spectral.ts" },
     format: ["esm"],
     platform: "neutral",
     target: "node22",

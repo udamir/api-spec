@@ -12,7 +12,8 @@
 //    engine imports more of the model than format detection and tree keys: the model crawl (`buildModel`, `Model`) is
 //    an on-demand library for helpers and the embed API since stage T7, never the engine's dispatch.
 // 6. Monorepo rules: `@aspec/jv` imports no package of the linter (it has no dependencies at all), `@aspec/yaml`
-//    imports no package at all (no dependencies, no Node built-ins: it runs on the `/embed` path), the facade
+//    imports no package at all (no dependencies, no Node built-ins: it runs on the `/embed` path), its Spectral and
+//    universal modules import nothing of each other and its writer (`src/emit/`, the `/emit` entry) nothing else, the facade
 //    (`packages/lint/src`) only re-exports workspace packages, and the `aspec` command line imports `@aspec/lint` only
 //    from its `lint` command module, so no other command loads the linter.
 //
@@ -161,6 +162,7 @@ const checkBrowserSafe = (entry: string, packages: Pkg[]): void => {
   indexOf.set("@aspec/lint-engine/tree", join(ROOT, "engine", "src", "tree", "index.ts"))
   indexOf.set("@aspec/jv/examples", join(PACKAGES, "jv", "src", "examples.ts"))
   indexOf.set("@aspec/jv/internal", join(PACKAGES, "jv", "src", "internal.ts"))
+  indexOf.set("@aspec/yaml/spectral", join(PACKAGES, "yaml", "src", "spectral.ts"))
   const seen = new Set<string>()
   const stack = [entry]
   for (let file = stack.pop(); file !== undefined; file = stack.pop()) {
@@ -228,6 +230,33 @@ const checkTreeEngine = (): void => {
 }
 
 /**
+ * `@aspec/yaml` (D-184): it imports no package (its own modules only). Its two grammars share nothing: the Spectral
+ * modules (the files directly in `src/` but the root entry `index.ts`) import no module of a subdirectory, and the
+ * universal modules (in subdirectories, and the root entry) import no Spectral module. The writer (`src/emit/`)
+ * imports nothing outside `src/emit/`, so the `/emit` entry never loads a parser.
+ */
+const checkYaml = (): void => {
+  const src = join(PACKAGES, "yaml", "src")
+  const spectral = (path: string): boolean => dirname(path) === src && !path.endsWith("/index.ts")
+  for (const file of listFiles(src)) {
+    const text = readFileSync(file, "utf8")
+    const where = relative(PACKAGES, file)
+    for (const spec of [...staticImports(text), ...dynamicImports(text)]) {
+      if (!spec.startsWith("./") && !spec.startsWith("../")) {
+        errors.push(`${where}: @aspec/yaml imports ${spec}`)
+        continue
+      }
+      const target = resolve(dirname(file), spec)
+      if (!target.startsWith(`${src}/`)) errors.push(`${where}: imports ${spec} outside src`)
+      else if (spectral(file) !== spectral(target))
+        errors.push(`${where}: imports ${spec} across the Spectral and the universal grammar`)
+      else if (file.startsWith(join(src, "emit")) && !target.startsWith(`${join(src, "emit")}/`))
+        errors.push(`${where}: the writer imports ${spec}, outside src/emit`)
+    }
+  }
+}
+
+/**
  * `@aspec/jv` imports no linter package, `@aspec/yaml` no package at all (its own modules only); the `aspec` CLI
  * imports `@aspec/lint` only from its `lint` command.
  */
@@ -235,11 +264,7 @@ const checkMonorepo = (): void => {
   for (const file of listFiles(join(PACKAGES, "jv", "src")))
     for (const spec of runtimeImports(readFileSync(file, "utf8")))
       if (spec.startsWith(`${SCOPE}/lint`)) errors.push(`${relative(PACKAGES, file)}: @aspec/jv imports ${spec}`)
-  for (const file of listFiles(join(PACKAGES, "yaml", "src"))) {
-    const text = readFileSync(file, "utf8")
-    for (const spec of [...staticImports(text), ...dynamicImports(text)])
-      if (!spec.startsWith("./")) errors.push(`${relative(PACKAGES, file)}: @aspec/yaml imports ${spec}`)
-  }
+  checkYaml()
   const cli = join(PACKAGES, "cli", "src")
   for (const file of listFiles(cli)) {
     if (/[\\/]cli[\\/]commands[\\/]lint\.ts$|[\\/]lint-command[\\/]/.test(file)) continue
@@ -272,7 +297,7 @@ const main = (): void => {
     process.exit(1)
   }
   console.log(
-    `architecture: ${packages.length} packages, no cycles, imports declared, startup path clean, @aspec/lint/embed free of Node built-ins, kind trees independent, tree engine without the model, engine without the model crawl, @aspec/jv and @aspec/yaml independent, aspec loads the linter only in its lint command`,
+    `architecture: ${packages.length} packages, no cycles, imports declared, startup path clean, @aspec/lint/embed free of Node built-ins, kind trees independent, tree engine without the model, engine without the model crawl, @aspec/jv and @aspec/yaml independent, @aspec/yaml grammars and writer separate, aspec loads the linter only in its lint command`,
   )
 }
 

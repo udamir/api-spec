@@ -5,7 +5,7 @@ import { itemAt } from "@aspec/lint-core"
 import type { Range } from "@aspec/lint-core"
 import type { RawDiagnostic } from "./diagnostics.ts"
 import type { LineIndex } from "./lines.ts"
-import type { YamlError } from "@aspec/yaml"
+import type { YamlError } from "@aspec/yaml/spectral"
 
 interface Draft {
   code: string

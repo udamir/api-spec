@@ -5,87 +5,45 @@
 ```ts
 
 // @public
-export class AliasCycleError extends RangeError {
-    constructor(anchor: string);
+export type FlowStyle = "plain" | "single" | "double";
+
+// @public
+export interface ScalarOptions {
+    readonly indent?: number | undefined;
+    readonly key?: FlowStyle | undefined;
+    readonly lineWidth?: number | undefined;
+    readonly multiline?: "literal" | "folded" | FlowStyle | undefined;
+    readonly quote?: "single" | "double" | undefined;
+    readonly string?: FlowStyle | undefined;
 }
-
-// @public
-export const KIND: {
-    readonly SCALAR: 0;
-    readonly MAPPING: 1;
-    readonly MAP: 2;
-    readonly SEQ: 3;
-    readonly ANCHOR_REF: 4;
-    readonly INCLUDE_REF: 5;
-};
-
-// @public
-export const load: (text: string) => Loaded;
-
-// @public
-export interface Loaded {
-    readonly errors: readonly YamlError[];
-    readonly root: unknown;
-}
-
-// @public
-export const parse: (text: string) => YamlDocument;
-
-// @public
-export type Path = readonly (string | number)[];
 
 // @public
 export interface Span {
-    readonly end: number;
-    readonly start: number;
-}
-
-// @public
-export interface YamlDiagnostic {
-    readonly code: "YAMLException" | "YAMLIncompatibleValue";
-    readonly end: number;
-    readonly message: string;
-    readonly path: (string | number)[];
-    readonly severity: 0 | 1;
-    readonly start: number;
-}
-
-// @public
-export interface YamlDocument {
-    readonly data: unknown;
-    readonly depth: number;
-    readonly diagnostics: readonly YamlDiagnostic[];
-    readonly errors: readonly YamlError[];
-    readonly hasRefs: boolean;
-    keys(value: unknown): readonly string[] | undefined;
-    locate(path: Path, closest: boolean): Span | undefined;
-    locateKey(path: Path, closest: boolean): Span | undefined;
-    readonly root: YamlNode | undefined;
-    readonly size: number;
-}
-
-// @public
-export interface YamlError {
     readonly column: number;
-    readonly isWarning: boolean;
+    readonly end: number;
+    readonly endColumn: number;
+    readonly endLine: number;
     readonly line: number;
-    readonly position: number;
-    readonly reason: string;
-    readonly toLineEnd: boolean;
+    readonly start: number;
 }
 
 // @public
-export interface YamlNode {
-    readonly anchor?: string | undefined;
-    readonly children?: unknown[] | null;
-    readonly end?: number;
-    readonly key?: unknown;
-    readonly kind?: number;
-    readonly parent?: YamlNode | null;
-    readonly ref?: string | undefined;
-    readonly start?: number;
-    readonly style?: number;
-    readonly value?: unknown;
+export function stringify(value: unknown, options?: StringifyOptions): string;
+
+// @public
+export interface StringifyOptions extends ScalarOptions {}
+
+// @public
+export function yamlKey(key: string, options?: ScalarOptions): string;
+
+// @public
+export function yamlScalar(value: string | number | boolean | null, options?: ScalarOptions): string;
+
+// @public
+export class YamlSyntaxError extends SyntaxError {
+    constructor(code: string, message: string, span: Span);
+    readonly code: string;
+    readonly span: Span;
 }
 
 // (No @packageDocumentation comment for this package)

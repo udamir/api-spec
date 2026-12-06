@@ -3,7 +3,7 @@
 
 import { getPath } from "@aspec/lint-core"
 import type { JsonPath, Location } from "@aspec/lint-core"
-import { parse } from "@aspec/yaml"
+import { parse } from "@aspec/yaml/spectral"
 import { toParserResult } from "./diagnostics.ts"
 import type { RawDiagnostic } from "./diagnostics.ts"
 import { treeDocument, tryJsonParse } from "./json.ts"

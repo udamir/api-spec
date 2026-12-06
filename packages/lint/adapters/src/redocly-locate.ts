@@ -4,7 +4,7 @@
 // and end offsets as 1-based lines and columns.
 
 import { itemAt, type JsonPath } from "@aspec/lint-core"
-import { KIND, load, type YamlNode } from "@aspec/yaml"
+import { KIND, load, type YamlNode } from "@aspec/yaml/spectral"
 
 const nodeOf = (value: unknown): YamlNode | undefined =>
   typeof value === "object" && value !== null ? value : undefined

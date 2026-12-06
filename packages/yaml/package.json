@@ -1,13 +1,15 @@
 {
   "name": "@aspec/yaml",
   "version": "1.0.0-rc.1",
-  "description": "A YAML parser without a depth limit that reads YAML (and JSON) as Spectral and Redocly read it: @stoplight/yaml-ast-parser's syntax tree, positions and error messages and @stoplight/yaml's data, key order, locations and diagnostics, in a non-recursive implementation",
+  "description": "A YAML library without a depth limit: a writer (stringify, and the text of single scalars and keys) whose output every YAML 1.1 and 1.2 reader reads back unchanged, in every scalar style, with no dependencies and no Node built-ins",
   "keywords": [
     "ast",
+    "dump",
     "openapi",
     "parser",
     "redocly",
     "spectral",
+    "stringify",
     "yaml",
     "yaml-ast-parser"
   ],
@@ -23,6 +25,7 @@
     "directory": "packages/yaml"
   },
   "type": "module",
+  "sideEffects": false,
   "files": [
     "dist",
     "README.md",
@@ -37,6 +40,16 @@
       "types": "./dist/index.d.mts",
       "default": "./dist/index.mjs"
     },
+    "./emit": {
+      "source": "./src/emit/index.ts",
+      "types": "./dist/emit.d.mts",
+      "default": "./dist/emit.mjs"
+    },
+    "./spectral": {
+      "source": "./src/spectral.ts",
+      "types": "./dist/spectral.d.mts",
+      "default": "./dist/spectral.mjs"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -46,6 +59,14 @@
       ".": {
         "types": "./dist/index.d.mts",
         "default": "./dist/index.mjs"
+      },
+      "./emit": {
+        "types": "./dist/emit.d.mts",
+        "default": "./dist/emit.mjs"
+      },
+      "./spectral": {
+        "types": "./dist/spectral.d.mts",
+        "default": "./dist/spectral.mjs"
       },
       "./package.json": "./package.json"
     }

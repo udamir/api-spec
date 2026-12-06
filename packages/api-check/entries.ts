@@ -7,7 +7,10 @@ export type Mode = "enforce" | "report"
 export interface Entry {
   /** The subpath as in the `exports` map (`.`, `./rule`). */
   readonly subpath: string
-  /** The declaration file of the entry in the package (`dist/rule.d.mts`); absent for an entry without types. */
+  /**
+   * The declaration file of the entry in the package (`dist/rule.d.mts`); absent for an entry without an API report
+   * (an internal entry without a compatibility guarantee, still exported and checked as a package entry).
+   */
   readonly types?: string
   /** The API report's file name (`rule` → `reports/<package>/rule.api.md`). */
   readonly report: string
@@ -24,6 +27,9 @@ export interface PublishedPackage {
   readonly mode: Mode
   readonly entries: readonly Entry[]
 }
+
+/** An internal entry: exported and checked by publint and attw, without an API report (not frozen). */
+const internal = (subpath: string, file: string): Entry => ({ subpath, report: file, mode: "enforce" })
 
 const entry = (subpath: string, file: string, mode: Mode): Entry => ({
   subpath,
@@ -51,7 +57,13 @@ export const PACKAGES: readonly PublishedPackage[] = [
     dir: "yaml",
     short: "yaml",
     mode: "enforce",
-    entries: [entry(".", "index", "enforce")],
+    entries: [
+      entry(".", "index", "enforce"),
+      entry("./emit", "emit", "enforce"),
+      // internal (D-184): the Spectral-flavoured reader of 1.0.0-rc.1 for @aspec/lint's adapters only, which pin the
+      // exact version; not frozen, so no API report
+      internal("./spectral", "spectral"),
+    ],
   },
   {
     name: "@aspec/lint",
