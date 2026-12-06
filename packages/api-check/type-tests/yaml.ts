@@ -1,10 +1,11 @@
-// Type tests of `@aspec/yaml` (the writer, `parse` and `parseDocument`) and `@aspec/yaml/emit` (the writer alone;
+// Type tests of `@aspec/yaml` (the writer, `parse`, `parseDocument` and `patch`) and `@aspec/yaml/emit` (the writer alone;
 // the internal `/spectral` entry is not tested here).
 
 import { expectTypeOf } from "expect-type"
 import {
   parse,
   parseDocument,
+  patch,
   stringify,
   yamlKey,
   yamlScalar,
@@ -13,11 +14,13 @@ import {
   type FlowStyle,
   type ParseOptions,
   type Path,
+  type PatchResult,
   type ScalarOptions,
   type Span,
   type StringifyOptions,
   type YamlComment,
   type YamlDocument,
+  type YamlEdit,
   type YamlIssue,
 } from "@aspec/yaml"
 import * as emit from "@aspec/yaml/emit"
@@ -94,3 +97,34 @@ expectTypeOf<YamlComment["placement"]>().toEqualTypeOf<"before" | "key" | "after
 type NoDocument = typeof import("@aspec/yaml/emit").parseDocument
 // @ts-expect-error a path holds keys and indexes
 document.locate([true])
+
+// the writer's key order and comments, also in the writer's entry
+expectTypeOf<emit.StringifyOptions>().toEqualTypeOf<StringifyOptions>()
+expectTypeOf<emit.Path>().toEqualTypeOf<Path>()
+expectTypeOf<emit.YamlComment>().toEqualTypeOf<YamlComment>()
+expectTypeOf<NonNullable<StringifyOptions["keys"]>>().toEqualTypeOf<(value: object, path: Path) => readonly string[]>()
+expectTypeOf<NonNullable<StringifyOptions["comments"]>>().toEqualTypeOf<readonly YamlComment[]>()
+expectTypeOf(stringify({ a: 1 }, { keys: () => ["a"], comments: document.comments })).toBeString()
+
+// comment-preserving edits
+const edits: YamlEdit[] = [
+  { op: "set", path: ["a"], value: 1 },
+  { op: "insert", path: ["b"], value: [], before: "a" },
+  { op: "insert", path: ["l", "-"], value: "x" },
+  { op: "delete", path: ["l", 0] },
+]
+const result = patch("a: 1", edits, { quote: "single", keys: (value) => Object.keys(value).sort() })
+expectTypeOf(result).toEqualTypeOf<PatchResult>()
+expectTypeOf(patch).parameter(2).toEqualTypeOf<StringifyOptions | undefined>()
+if (result.ok) expectTypeOf(result.text).toBeString()
+else {
+  expectTypeOf(result.index).toBeNumber()
+  expectTypeOf(result.reason).toEqualTypeOf<"parse" | "missing" | "exists" | "not-container">()
+  expectTypeOf(result.issues).toEqualTypeOf<readonly YamlIssue[]>()
+}
+// @ts-expect-error no move operation: a key order moves members, delete and insert move nodes
+patch("a: 1", [{ op: "move", path: ["a"], to: ["b"] }])
+// @ts-expect-error an insert names the member it goes before by key
+patch("a: 1", [{ op: "insert", path: ["b"], value: 1, before: 0 }])
+// @ts-expect-error not in the writer's entry
+type NoPatch = typeof import("@aspec/yaml/emit").patch

@@ -8,8 +8,8 @@ import { DUPLICATE_ERROR, DUPLICATE_FIRST, DUPLICATE_LAST } from "../parse/membe
 import type { ParseOptions } from "../parse/index.ts"
 import { LineIndex, type Span } from "../scanner/error.ts"
 import { comments as commentSpans, createParser } from "../scanner/parser.ts"
-import { placeComments, type Path, type YamlComment } from "./comments.ts"
-import type { ComposeSettings } from "./base.ts"
+import { commentTargets, placeComments, type Path, type Placed, type Rows, type YamlComment } from "./comments.ts"
+import { MAX_DEPTH, type ComposeSettings } from "./base.ts"
 import { DocumentComposer } from "./composer.ts"
 import { finish, MESSAGES, type YamlIssue } from "./issues.ts"
 import type { NodeTable } from "./table.ts"
@@ -101,6 +101,7 @@ const settings = (options: DocumentOptions | undefined): ComposeSettings => {
     v11: schema === undefined ? undefined : schema === "yaml-1.1",
     merge: options?.merge,
     duplicates: DUPLICATES[options?.duplicateKeys ?? "error"],
+    maxDepth: MAX_DEPTH,
   }
 }
 
@@ -108,19 +109,56 @@ const settings = (options: DocumentOptions | undefined): ComposeSettings => {
 export function parseDocument(text: string, options?: DocumentOptions): YamlDocument {
   const lines = new LineIndex(text)
   const comments = options?.comments === true
+  const c = composed(text, settings(options), comments, lines)
+  if (c.markers !== undefined) return new Document(null, c.markers, [], new Locator(c.table, -1, lines))
+  const notes = comments ? placeComments(c.rows, c.spans) : []
+  return new Document(c.data, c.issues, notes, new Locator(c.table, c.rows.root, lines))
+}
+
+/** A composed first document: its data, issues, table rows and comment spans (`markers`: conflict markers only). */
+interface Composed {
+  readonly data: unknown
+  readonly issues: ReturnType<typeof finish>
+  readonly markers: ReturnType<typeof finish> | undefined
+  readonly table: NodeTable
+  readonly rows: Rows
+  readonly spans: readonly number[]
+}
+
+const composed = (text: string, how: ComposeSettings, comments: boolean, lines: LineIndex): Composed => {
   const parser = createParser(text, { comments })
-  const c = new DocumentComposer(parser, settings(options))
-  const markers = c.settings.strict ? conflictMarkers(text) : []
+  const c = new DocumentComposer(parser, how)
+  const markers = how.strict ? conflictMarkers(text) : []
+  const table = c.table
   if (markers.length > 0) {
     const errors = markers.map((at): YamlIssue => conflict(at, lines))
-    return new Document(null, { errors, warnings: [] }, [], new Locator(c.table, -1, lines))
+    const issues = { errors, warnings: [] }
+    const rows = { text, table, root: -1, size: 0, marker: -1, until: 0 }
+    return { data: null, issues, markers: issues, table, rows, spans: [] }
   }
   c.run()
-  const table = c.table
   const size = c.extraRow === -1 ? table.size : c.extraRow
   const rows = { text, table, root: c.rootRow, size, marker: c.marker, until: c.until }
-  const notes = comments ? placeComments(rows, commentSpans(parser)) : []
-  return new Document(c.data, finish(c.issues, table, lines), notes, new Locator(table, c.rootRow, lines))
+  const spans = comments ? commentSpans(parser) : []
+  return { data: c.data, issues: finish(c.issues, table, lines), markers: undefined, table, rows, spans }
+}
+
+/** What `patch` edits: a strict read (the JSON model, duplicate keys refused) at any depth, with its comments. */
+export interface Edited {
+  readonly data: unknown
+  /** Every error and warning: `patch` edits only a text that is JSON data as it is written. */
+  readonly issues: readonly YamlIssue[]
+  readonly rows: Rows
+  readonly comments: readonly Placed[]
+}
+
+/** Reads a text for `patch`. */
+export const readForPatch = (text: string): Edited => {
+  const strict = { strict: true, v11: undefined, merge: undefined, duplicates: DUPLICATE_ERROR, maxDepth: Infinity }
+  const c = composed(text, strict, true, new LineIndex(text))
+  const issues = [...c.issues.errors, ...c.issues.warnings]
+  const comments = issues.length === 0 ? commentTargets(c.rows, c.spans) : []
+  return { data: c.data, issues, rows: c.rows, comments }
 }
 
 const MARKER = /^(?:<{7}|={7}|>{7}|\|{7})(?: |$)/

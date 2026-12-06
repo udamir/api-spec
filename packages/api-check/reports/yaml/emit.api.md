@@ -8,6 +8,9 @@
 export type FlowStyle = "plain" | "single" | "double";
 
 // @public
+export type Path = readonly (string | number)[];
+
+// @public
 export interface ScalarOptions {
     readonly indent?: number | undefined;
     readonly key?: FlowStyle | undefined;
@@ -21,7 +24,17 @@ export interface ScalarOptions {
 export function stringify(value: unknown, options?: StringifyOptions): string;
 
 // @public
-export interface StringifyOptions extends ScalarOptions {}
+export interface StringifyOptions extends ScalarOptions {
+    readonly comments?: readonly YamlComment[] | undefined;
+    readonly keys?: ((value: object, path: Path) => readonly string[]) | undefined;
+}
+
+// @public
+export interface YamlComment {
+    readonly path: Path;
+    readonly placement: "before" | "key" | "after";
+    readonly text: string;
+}
 
 // @public
 export function yamlKey(key: string, options?: ScalarOptions): string;

@@ -5,7 +5,7 @@ import type { Scalar } from "../parse/schema.ts"
 import { scalarValue } from "../parse/tags.ts"
 import { YamlSyntaxError } from "../scanner/error.ts"
 import { PLAIN } from "../scanner/tokens.ts"
-import { MAX_DEPTH, type ComposerBase } from "./base.ts"
+import type { ComposerBase } from "./base.ts"
 import { CORE_TAGS, inexactInteger, strictValue } from "./strict.ts"
 
 /** A scalar's value as `parse` reads it; an unknown tag is an `unknown-tag` warning (on `start`, `end`). */
@@ -33,7 +33,7 @@ export const bare = (error: YamlSyntaxError): string => error.message.replace(/ 
  */
 export const strictScalar = (c: ComposerBase, row: number, depth: number): unknown => {
   c.props(row)
-  if (depth > MAX_DEPTH) {
+  if (depth > c.settings.maxDepth) {
     c.issue("too-deep", true, row)
     return null
   }

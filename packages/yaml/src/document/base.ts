@@ -24,6 +24,8 @@ export interface ComposeSettings {
   readonly v11: boolean | undefined
   readonly merge: boolean | undefined
   readonly duplicates: number
+  /** Nesting deeper than this is `too-deep` in the JSON model (MAX_DEPTH; `patch` reads at any depth). */
+  readonly maxDepth: number
 }
 
 export class ComposerBase {

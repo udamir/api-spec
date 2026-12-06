@@ -39,6 +39,20 @@ export interface ParseOptions {
 }
 
 // @public
+export function patch(text: string, edits: readonly YamlEdit[], options?: StringifyOptions): PatchResult;
+
+// @public
+export type PatchResult = {
+    readonly ok: true;
+    readonly text: string;
+} | {
+    readonly ok: false;
+    readonly index: number;
+    readonly reason: "parse" | "missing" | "exists" | "not-container";
+    readonly issues: readonly YamlIssue[];
+};
+
+// @public
 export type Path = readonly (string | number)[];
 
 // @public
@@ -65,7 +79,10 @@ export interface Span {
 export function stringify(value: unknown, options?: StringifyOptions): string;
 
 // @public
-export interface StringifyOptions extends ScalarOptions {}
+export interface StringifyOptions extends ScalarOptions {
+    readonly comments?: readonly YamlComment[] | undefined;
+    readonly keys?: ((value: object, path: Path) => readonly string[]) | undefined;
+}
 
 // @public
 export interface YamlComment {
@@ -84,6 +101,30 @@ export interface YamlDocument {
     }): Span | undefined;
     readonly warnings: readonly YamlIssue[];
 }
+
+// @public
+export type YamlEdit =
+/** Replaces the node at `path`, or adds a mapping member that does not exist (at the end of the mapping). */
+    {
+    readonly op: "set";
+    readonly path: Path;
+    readonly value: unknown;
+} |
+/**
+* Adds a node that must not exist: a mapping member (before the member `before`, else last) or a sequence item at
+* an index up to the length (`"-"`: at the end).
+*/
+    {
+    readonly op: "insert";
+    readonly path: Path;
+    readonly value: unknown;
+    readonly before?: string | undefined;
+} |
+/** Removes a node that must exist, with its comments. */
+    {
+    readonly op: "delete";
+    readonly path: Path;
+};
 
 // @public
 export interface YamlIssue {

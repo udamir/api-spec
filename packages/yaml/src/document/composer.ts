@@ -19,7 +19,7 @@ import { YamlSyntaxError } from "../scanner/error.ts"
 import { nextEvent } from "../scanner/parser.ts"
 import { LITERAL } from "../scanner/tokens.ts"
 import { resolve11, resolveCore } from "../parse/schema.ts"
-import { ComposerBase, isEmpty, MAX_DEPTH } from "./base.ts"
+import { ComposerBase, isEmpty } from "./base.ts"
 import { attachedEnd, blockScalarEnd, hasComment, keepsComments, lineEnd, loneDocumentEnd, skipBlanks } from "./ends.ts"
 import { ROLE_KEY, ROLE_MERGE, TAIL_AT, TAIL_EMPTY, TAIL_KEY, TAIL_LINE, type Frame } from "./frame.ts"
 import { aliasKey, complexKey, contentStart, keyScalar } from "./keys.ts"
@@ -269,7 +269,7 @@ export class DocumentComposer extends ComposerBase {
     if (this.settings.strict) {
       if (!child.map && PAIRS.has(this.p.tag as string)) child.nulls = true
       this.props(row)
-      if (child.depth > MAX_DEPTH) {
+      if (child.depth > this.settings.maxDepth) {
         this.issue("too-deep", true, row)
         child.quiet = true
         return this.place(f, null)
