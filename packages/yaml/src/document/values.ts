@@ -11,7 +11,8 @@ import { inexactInteger, strictValue } from "./strict.ts"
 /**
  * A scalar's value as `parse` reads it; a tag the schema does not know is an `unknown-tag` warning (on `start`,
  * `end`), and an error `parse` throws (a value that does not fit its tag, a plain scalar the JSON schema does not
- * resolve) is recorded, the value then being the text.
+ * resolve) is recorded, the value then being the text. An integer a number cannot hold exactly is read rounded, with
+ * an `inexact-integer` warning (10.2.1.3: truncated with a warning).
  */
 export const looseValue = (c: ComposerBase, start: number, end: number): Scalar => {
   const p = c.p
@@ -19,6 +20,7 @@ export const looseValue = (c: ComposerBase, start: number, end: number): Scalar 
   if (tag === undefined && p.style !== PLAIN) return p.value()
   if (tag === undefined) {
     const value = c.resolve(p.value())
+    if (typeof value === "number" && !Number.isSafeInteger(value)) rounded(c, value, start, end)
     if (value !== undefined) return value
   } else if (!isKnownTag(tag, c.schema)) c.issueAt("unknown-tag", true, start, end)
   try {
@@ -30,6 +32,15 @@ export const looseValue = (c: ComposerBase, start: number, end: number): Scalar 
     return p.value()
   }
 }
+
+/** An `inexact-integer` warning for an integer of the core or JSON schema that a number holds rounded. */
+const rounded = (c: ComposerBase, value: number, start: number, end: number): void => {
+  const text = c.p.value()
+  if (!Number.isInteger(value) || !INTEGER.test(text)) return
+  if (BigInt(text.replace(/^\+/, "")) !== BigInt(value)) c.issueAt("inexact-integer", true, start, end)
+}
+
+const INTEGER = /^(?:[-+]?[0-9]+|0x[0-9a-fA-F]+|0o[0-7]+)$/
 
 /** A syntax error's message without the position the scanner appends. */
 export const bare = (error: YamlSyntaxError): string => error.message.replace(/ at line \d+, column \d+$/, "")

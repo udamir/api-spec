@@ -84,10 +84,9 @@ export class KeyEquality {
     return id
   }
 
-  /** A child's id: a scalar's, a collection's known one (or its own, when it is not known: a cycle). */
+  /** A child's id: a scalar's, a collection's (known: children get theirs before their parent). */
   #child(value: unknown): string {
-    if (!isCollection(value)) return scalarId(value)
-    return this.#ids.get(value) ?? `@${this.#unique++}`
+    return isCollection(value) ? (this.#ids.get(value) as string) : scalarId(value)
   }
 }
 

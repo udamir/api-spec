@@ -59,7 +59,8 @@ const resolveTag = (p: EventState, i: number): string => {
     const handle = p.text.slice(q.a[i], q.b[i])
     const prefix = p.handles?.get(handle) ?? DEFAULT_HANDLES[handle]
     if (prefix === undefined) return p.s.fail("undefined-tag-handle", `the tag handle '${handle}' is not declared`, at)
-    if (written === "") return prefix === "!" ? "!" : p.s.fail("invalid-tag", "a tag needs a suffix", at)
+    // `!` alone is the non-specific tag, whatever %TAG gives its handle (the scanner fails on others with no suffix)
+    if (written === "") return "!"
     tag = prefix + decode(p, written, at)
   }
   if ((tag.charCodeAt(0) === 0x21 && tag.length > 1) || URI.test(tag)) return tag

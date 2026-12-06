@@ -94,9 +94,14 @@ const plainFlowLine = (s: ScanState, pos: number): number => {
 
 const isFlowEnd = (code: number): boolean => code === 0x5d || code === 0x7d
 
-/** Whether a continuation line at `pos` (after `indent` spaces, its text at `content`) ends the scalar. */
-const ends = (s: ScanState, pos: number, indent: number, content: number): boolean =>
-  content >= s.length || s.text.charCodeAt(content) === 0x23 || (indent === 0 && isDocumentMarker(s.text, pos))
+/**
+ * Whether a continuation line at `pos` (after `indent` spaces, its text at `content`) ends the scalar: a comment, a
+ * document marker, the end, or a byte order mark (no plain character: what it starts is for the fetcher).
+ */
+const ends = (s: ScanState, pos: number, indent: number, content: number): boolean => {
+  const code = s.text.charCodeAt(content)
+  return content >= s.length || code === 0x23 || code === 0xfeff || (indent === 0 && isDocumentMarker(s.text, pos))
+}
 
 /**
  * The line breaks after a scalar's line at `pos` (a break) and the indentation of the next line with content:
