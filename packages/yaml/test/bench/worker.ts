@@ -26,11 +26,15 @@ const once = (): number => {
   return performance.now() - started
 }
 
+/** GC entries reach the observer in a later task: let them arrive. */
+const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 50))
+
 const median = (values: number[]): number => [...values].sort((a, b) => a - b)[values.length >> 1] ?? 0
 
 try {
   const warmup = Number(warmupText)
   for (let i = 0; i < warmup; i++) once()
+  await settle()
   const samples: number[] = []
   const allocated: number[] = []
   gcMs = 0
@@ -39,6 +43,7 @@ try {
     samples.push(once())
     allocated.push(getHeapStatistics().total_allocated_bytes - before)
   }
+  await settle()
   const total = samples.reduce((a, b) => a + b, 0)
   console.log(
     JSON.stringify({

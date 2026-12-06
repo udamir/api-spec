@@ -102,6 +102,6 @@ const summary = cells.map((cell) => ({
 console.log(JSON.stringify({ node: process.version, rounds, loads, summary }, null, 2))
 for (const row of summary) {
   process.stderr.write(
-    `| ${row.input} | ${row.parser} | ${row.capability} | ${row.error ?? `${row.median.toFixed(1)} (${row.min.toFixed(1)}–${row.max.toFixed(1)})`} | ${row.allocatedMB.toFixed(0)} | ${(100 * row.gcShare).toFixed(0)}% | ${row.rssMB.toFixed(0)} |\n`,
+    `| ${row.input} | ${row.parser} | ${row.capability} | ${row.error?.split("\n")[0] ?? `${row.median.toFixed(1)} (${row.min.toFixed(1)}–${row.max.toFixed(1)})`} | ${row.error === undefined ? `${row.allocatedMB.toFixed(0)} | ${(100 * row.gcShare).toFixed(0)}% | ${row.rssMB.toFixed(0)}` : "- | - | -"} |\n`,
   )
 }
