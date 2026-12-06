@@ -6,44 +6,20 @@
 // container of the walk); a pointer through a `$ref` object's own members gives that raw value (not dereferenced);
 // any other `$ref` (external, malformed, missing) stays as written.
 
-import { isObjectLike, type JsonPath, type Segment } from "@aspec/lint-core"
-import { pointerLocation, referenceLoops } from "./locate.ts"
+import { isObjectLike, type Segment } from "@aspec/lint-core"
+import { isPrefix, keptAt, Links, type Followed, type Link, type RefObject } from "./links.ts"
 import { isRefNode, localTokens, step } from "./pointer.ts"
 import { StemGraph } from "./stem.ts"
 
 export { isRefNode, localTokens } from "./pointer.ts"
 export { pointerLocation, referenceLoops } from "./locate.ts"
+export type { Chain, Followed } from "./links.ts"
 
 /** A `$ref` site of the walked data: where it is written and its `$ref`. */
 export interface RefSite {
   readonly location: readonly string[]
   readonly ref: string
 }
-
-/** Where a followed position continues at a `$ref` object. */
-export interface Followed {
-  readonly value: unknown
-  /** Where the value is written. */
-  readonly written: JsonPath
-  /** The value is raw data of the resolved tree (a pointer through a `$ref` object, a `$ref` kept on a cycle): nothing below it is followed. */
-  readonly raw: boolean
-  /**
-   * The `$ref` objects resolved to reach the value (the site first): while the target's subtree is walked they are being
-   * resolved, and a `$ref` below that leads back to one of them stays as written.
-   */
-  readonly chain: readonly object[]
-}
-
-const NO_CHAIN: readonly object[] = []
-
-type RefObject = { readonly $ref: string }
-
-/** Where a `$ref` object leads: its value, another `$ref` object to resolve (where it is written), or nowhere. */
-type Resolution = Followed | { readonly ref: RefObject; readonly location: readonly string[] } | undefined
-
-/** True when `prefix` is a non-empty prefix of `tokens` (or equal). */
-const isPrefix = (prefix: readonly string[], tokens: readonly Segment[]): boolean =>
-  prefix.length > 0 && prefix.length <= tokens.length && prefix.every((token, i) => token === String(tokens[i]))
 
 /** Every `$ref` site of a document, as api-ref-bundler's graph crawl finds them (each object once, first path). */
 export const scanSites = (root: unknown): RefSite[] => {
@@ -107,19 +83,27 @@ export interface ReferenceHost {
   active(value: object): boolean
   /** True when the `$ref` object is on the chain of a followed target the walk is in (its resolution is in progress). */
   resolving?(node: object): boolean
+  /** Told of every object a `$ref`'s pointer reaches (the only objects `active` is asked about). */
+  probe?(value: object): void
+  /** True when no such object is an open container and no followed target's chain is open: no decision depends on the walk. */
+  calm?(): boolean
 }
 
 /** The references of one walked document: each site's decision, computed on first need. */
 export class References {
   readonly #host: ReferenceHost
+  readonly #links: Links
   #stem: StemGraph | undefined = undefined
-  /** `$ref` objects being resolved (a chain of references): a repeat is a pure reference loop. */
-  readonly #resolving = new Set<object>()
   readonly #decided = new WeakMap<object, Followed | null>()
   #targets: ReadonlySet<object> | undefined = undefined
 
   constructor(host: ReferenceHost) {
     this.#host = host
+    this.#links = new Links(
+      host.root,
+      () => this.#stemGraph(),
+      (value) => host.probe?.(value),
+    )
   }
 
   /**
@@ -136,7 +120,7 @@ export class References {
     for (const site of documentSites(this.#host.root, this.#host.sites)) {
       const tokens = localTokens(site.ref)
       if (tokens === undefined || tokens.length === 0 || isPrefix(tokens, site.location)) continue
-      const raw = this.#rawAt(tokens)
+      const raw = this.#links.rawAt(tokens)
       if (raw !== undefined && !raw.crossed && isObjectLike(raw.value) && !isRefNode(raw.value)) targets.add(raw.value)
     }
     return targets
@@ -146,7 +130,7 @@ export class References {
    * Where a followed position goes at a `$ref` object written at `location`: the target (with where it is written),
    * or null when the dereference keeps the `$ref` object as written there. Decided once per `$ref` object.
    */
-  follow(node: { readonly $ref: string }, location: readonly Segment[]): Followed | null {
+  follow(node: RefObject, location: readonly Segment[]): Followed | null {
     let decided = this.#decided.get(node)
     if (decided === undefined) {
       const tokens = location.map(String)
@@ -171,91 +155,29 @@ export class References {
 
   /**
    * `resolveRef`: the value the dereference puts in place of the `$ref` object at `location`. A target that is itself a
-   * `$ref` object is resolved in turn, in a loop (no recursion: a chain of any length cannot overflow the stack).
+   * `$ref` object is resolved in turn, in a loop (no recursion: a chain of any length cannot overflow the stack): the
+   * chain's links are followed to the first one kept as written, which is the first one the walk's state keeps (a
+   * `$ref` met again, on the chain of a target in progress, or whose pointer reaches an open container) or the first
+   * one kept whatever the state. While nothing of the walk can keep a link, that is the chain's clean outcome.
    */
-  #resolve(first: RefObject, firstLocation: readonly string[]): Followed {
-    const added: object[] = []
-    try {
-      let node = first
-      let location = firstLocation
-      for (;;) {
-        const kept: Followed = { value: node, written: location, raw: true, chain: NO_CHAIN }
-        // a chain of references back into itself (the graph's `cycle-without-content`): the site stays as written
-        if (this.#inResolution(node) || this.#loops(node)) return kept
-        this.#resolving.add(node)
-        added.push(node)
-        const next = this.#resolveLocal(node, location)
-        if (next === undefined) return kept
-        if (!("ref" in next)) return next
-        node = next.ref
-        location = next.location
-      }
-    } finally {
-      for (const node of added) this.#resolving.delete(node)
+  #resolve(first: RefObject, location: readonly string[]): Followed {
+    const links = this.#links
+    const clean = links.clean(first, location)
+    if (this.#host.calm?.() === true) return clean
+    const seen = new Set<object>()
+    for (let link = links.link(first, location); ;) {
+      const next = link.next
+      if (next === undefined || this.#keeps(link, seen)) return keptAt(link)
+      if (!("ref" in next)) return clean
+      seen.add(link.node)
+      link = links.link(next.ref, next.location)
     }
   }
 
-  readonly #loopCache = new WeakMap<object, boolean>()
-
-  /** `referenceLoops`, once per `$ref` object (a chain's every member asks again). */
-  #loops(node: { readonly $ref: string }): boolean {
-    let loops = this.#loopCache.get(node)
-    if (loops === undefined) this.#loopCache.set(node, (loops = referenceLoops(this.#host.root, node)))
-    return loops
-  }
-
-  #inResolution(node: object): boolean {
-    return this.#resolving.has(node) || this.#host.resolving?.(node) === true
-  }
-
-  #resolveLocal(node: RefObject, location: readonly string[]): Resolution {
-    const tokens = localTokens(node.$ref)
-    if (tokens === undefined || tokens.length === 0 || isPrefix(tokens, location)) return undefined
-    if (this.#stemGraph().isCircular(location, tokens) || this.#isActive(tokens)) return undefined
-    const raw = this.#rawAt(tokens)
-    if (raw === undefined) return this.#throughReferences(tokens)
-    return this.#atPointer(tokens, raw)
-  }
-
-  /** `atPointer`: the raw value at a pointer, dereferenced unless the pointer crossed a `$ref` object. */
-  #atPointer(tokens: readonly string[], raw: { readonly value: unknown; readonly crossed: boolean }): Resolution {
-    if (raw.crossed || !isRefNode(raw.value))
-      return {
-        value: raw.value,
-        written: tokens,
-        raw: raw.crossed,
-        chain: raw.crossed ? NO_CHAIN : [...this.#resolving],
-      }
-    return { ref: raw.value, location: tokens }
-  }
-
-  #isActive(tokens: readonly string[]): boolean {
-    const raw = this.#rawAt(tokens)
-    return raw !== undefined && isObjectLike(raw.value) && this.#host.active(raw.value)
-  }
-
-  /** `rawAt`: the value at a pointer of the raw document, and whether the walk passed a `$ref` object. */
-  #rawAt(tokens: readonly string[]): { readonly value: unknown; readonly crossed: boolean } | undefined {
-    let value = this.#host.root
-    let crossed = false
-    for (const token of tokens) {
-      if (isRefNode(value)) crossed = true
-      const next = step(value, token)
-      if (!next.found) return undefined
-      value = next.value
-    }
-    return { value, crossed }
-  }
-
-  /**
-   * A pointer that leaves the raw document through a `$ref` object (the graph's resolution, `resolveRef` with
-   * intermediate references followed): the target where the graph finds it, dereferenced at that location.
-   */
-  #throughReferences(tokens: readonly string[]): Resolution {
-    const location = pointerLocation(this.#host.root, tokens)
-    if (location === undefined) return undefined
-    const raw = this.#rawAt(location)
-    /* v8 ignore next -- the location was reached from the root by the same steps */
-    return raw === undefined ? undefined : this.#atPointer(location, raw)
+  /** The walk's state keeps a link: met again, on the chain of a target in progress, or reaching an open container. */
+  #keeps(link: Link, seen: ReadonlySet<object>): boolean {
+    const host = this.#host
+    if (seen.has(link.node) || host.resolving?.(link.node) === true) return true
+    return link.probe !== undefined && host.active(link.probe)
   }
 }

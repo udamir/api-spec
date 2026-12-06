@@ -6,7 +6,7 @@
 import type { JsonPath, Segment } from "@aspec/lint-core"
 import type { Frame } from "./frame.ts"
 import { isObjectLike } from "@aspec/lint-core"
-import { isRefNode, References, type ReferenceHost, type RefSite } from "./followed.ts"
+import { isRefNode, References, type Chain, type ReferenceHost, type RefSite } from "./followed.ts"
 import { Recorder, Recordings, writtenOf, type Call, type Entry, type RecordAt } from "./record.ts"
 import type { Bound } from "./rules.ts"
 import type { State } from "./state.ts"
@@ -30,13 +30,17 @@ export interface Driver {
   isOpen(value: object): boolean
   /** The `$ref` object is on the chain of an open followed target (its resolution is in progress). */
   isResolving(node: object): boolean
+  /** Some `$ref`'s pointer reaches the object (`isOpen` is asked about it). */
+  probe(value: object): void
+  /** No object a `$ref` reaches is open and no followed target's chain is open. */
+  isCalm(): boolean
 }
 
 /** A followed target to visit at its site's path, with the site's cursor. */
 export interface ResolvedFollow {
   readonly value: unknown
   /** The `$ref` objects resolved to reach it (`Followed.chain`). */
-  readonly chain: readonly object[]
+  readonly chain: Chain | null
   /** Where the target is written. */
   readonly written: JsonPath
   readonly rules: State
@@ -110,6 +114,10 @@ export class FollowWalk {
       active: (value) => this.#kernel?.isOpen(value) ?? false,
       /* v8 ignore next */
       resolving: (node) => this.#kernel?.isResolving(node) ?? false,
+      /* v8 ignore next */
+      probe: (value) => this.#kernel?.probe(value),
+      /* v8 ignore next */
+      calm: () => this.#kernel?.isCalm() ?? false,
       ...(sites === undefined ? {} : { sites }),
     }
     this.refs = new References(host)

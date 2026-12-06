@@ -6,8 +6,9 @@
 
 import { itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
 import type { Compiler } from "./compile.ts"
-import { Counts } from "./counts.ts"
+import { Counts, OpenObjects } from "./counts.ts"
 import { isResolvedFollow, type ResolvedFollow, type WrittenRecording } from "./follow-walk.ts"
+import type { Chain } from "./links.ts"
 import type { Frame } from "./frame.ts"
 import type { State } from "./state.ts"
 import type { FollowTarget, PendingLeave, Walker } from "./walker.ts"
@@ -43,6 +44,8 @@ class Level {
   closing: ResolvedFollow | PendingLeave | WrittenRecording | null = null
   /** It recorded the target's calls. */
   recording = false
+  /** The chain of the followed target it walks (not of one it replays). */
+  chain: Chain | null = null
   restoreBase: JsonPath | null = null
   restoreBaseDepth = 0
 }
@@ -62,13 +65,13 @@ export class Kernel {
    * open followed targets (the followed walk asks about them at every `$ref` it decides: a set, not a scan of the
    * levels, keeps that O(1) at any depth).
    */
-  readonly #containers: Counts | null
+  readonly #containers: OpenObjects | null
   readonly #chains = new Counts()
 
   constructor(walker: Walker, compiler: Compiler) {
     this.#walker = walker
     this.#compiler = compiler
-    this.#containers = walker.followWalk === null ? null : new Counts()
+    this.#containers = walker.followWalk === null ? null : new OpenObjects()
     walker.followWalk?.drivenBy(this)
   }
 
@@ -81,6 +84,17 @@ export class Kernel {
   /** True when the `$ref` object is on the chain of an open followed target: its resolution is in progress. */
   isResolving(node: object): boolean {
     return this.#chains.has(node)
+  }
+
+  /** Some `$ref`'s pointer reaches the object: `isCalm` counts the open levels that hold it. */
+  probe(value: object): void {
+    this.#containers?.probe(value)
+  }
+
+  /** No object a `$ref`'s pointer reaches is an open container, and no followed target's chain is open. */
+  isCalm(): boolean {
+    /* v8 ignore next -- only a walk that follows references asks */
+    return this.#chains.empty && (this.#containers?.probesOpen ?? 0) === 0
   }
 
   /** Walks `root` from the program's root state. */
@@ -209,7 +223,7 @@ export class Kernel {
     /* v8 ignore next -- a walker answers a target only when it follows references */
     if (walk === null) return
     level.closing = target
-    for (const node of target.chain) this.#chains.add(node)
+    level.chain = null
     level.recording = false
     level.restoreBase = walk.base
     level.restoreBaseDepth = walk.baseDepth
@@ -221,6 +235,8 @@ export class Kernel {
       walk.nest(recorded, walker.segs, target)
       return
     }
+    level.chain = target.chain
+    for (let link = target.chain; link !== null; link = link.rest) this.#chains.add(link.node)
     level.recording = walk.start(target.value, target.rules, { depth: target.depth, written: target.written })
     walker.depth = target.depth
     walker.value = target.value
@@ -236,7 +252,7 @@ export class Kernel {
     const walk = this.#walker.followWalk
     /* v8 ignore next -- only a walk that follows references opens such a level */
     if (walk === null) return
-    for (const node of target.chain) this.#chains.delete(node)
+    for (let link = level.chain; link !== null; link = link.rest) this.#chains.delete(link.node)
     if (level.recording) walk.end(this.#walker.segs, target)
     walk.base = level.restoreBase
     walk.baseDepth = level.restoreBaseDepth

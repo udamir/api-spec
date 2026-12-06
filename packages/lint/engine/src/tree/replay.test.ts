@@ -1,12 +1,16 @@
-// Record and replay at a target's written place (`record.ts`): a replay gives the calls a walk gives, in the same
-// order, at the same places, with each filter evaluated once per node.
+// Record and replay at a target's written place (`record.ts`), and the links of reference chains (`links.ts`): a
+// replay gives the calls a walk gives, in the same order, at the same places, with each filter evaluated once per node;
+// chain decisions stay those of the walk's state.
 
 import { defineRule, toPointer, type NodeView, type PathTree } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { Sink } from "../sink.ts"
+import { OpenObjects } from "./counts.ts"
 import type { FollowOptions } from "./follow-walk.ts"
+import { References } from "./followed.ts"
 import { stableFilter, treeRule } from "./rules.ts"
 import { runTree } from "./run.ts"
+import { StemGraph } from "./stem.ts"
 
 interface Probe {
   /** Each call: the path, where the node is written, its key. */
@@ -98,5 +102,63 @@ describe("record and replay at a target's written place", () => {
   it("walks a bundle's entry objects, whose followed positions see fewer members", () => {
     const root = { defs: { t: target() }, p: { x: { $ref: "#/defs/t" } } }
     expect(compare(root, ["resolved"], { entry: root }).replayed).toBe(compare(root, ["resolved"]).walked)
+  })
+})
+
+describe("the links of reference chains", () => {
+  it("keep a chain of $ref objects with members besides $ref that leads back to itself", () => {
+    const root = { a: { $ref: "#/b", x: 1 }, b: { $ref: "#/a", y: 1 }, c: { $ref: "#/a" } }
+    const refs = new References({ root, active: () => false })
+    expect(refs.follow(root.a, ["a"])).toBeNull()
+    expect(refs.follow(root.c, ["c"])).toEqual({ value: root.a, written: ["a"], raw: true, chain: null })
+    // and alike while nothing of a walk is in progress
+    const calm = new References({ root, active: () => false, calm: () => true })
+    expect(calm.follow(root.c, ["c"])).toEqual({ value: root.a, written: ["a"], raw: true, chain: null })
+  })
+
+  it("share the chains of targets reached alike, and decide a $ref object met at another place afresh", () => {
+    const shared = { $ref: "#/t" }
+    const root = { x: shared, y: shared, t: { v: 1 }, c: { $ref: "#/y" }, d: { $ref: "#/c" } }
+    const refs = new References({ root, active: () => false, calm: () => true })
+    expect(refs.follow(shared, ["x"])?.chain).toEqual({ node: shared, rest: null })
+    expect(refs.follow(root.d, ["d"])).toEqual({
+      value: root.t,
+      written: ["t"],
+      raw: false,
+      chain: { node: root.d, rest: { node: root.c, rest: { node: shared, rest: null } } },
+    })
+    expect(refs.follow(root.c, ["c"])?.chain).toBe(refs.follow(root.d, ["d"])?.chain?.rest)
+  })
+
+  it("keep a link whose pointer reaches an open container, or that is on an open chain", () => {
+    const root = { a: { $ref: "#/b" }, b: { $ref: "#/t" }, t: { v: 1 } }
+    const open = new References({ root, active: (value) => value === root.t })
+    expect(open.follow(root.a, ["a"])).toEqual({ value: root.b, written: ["b"], raw: true, chain: null })
+    const resolving = new References({ root, active: () => false, resolving: (node) => node === root.b })
+    expect(resolving.follow(root.a, ["a"])?.value).toBe(root.b)
+  })
+
+  it("list what a target reaches once", () => {
+    const stem = new StemGraph()
+    stem.addSite(["m", "n", "o"], ["z"])
+    stem.addSite(["z", "t", "u"], ["m"])
+    // `m` is reached from `z` (listed on the first question, kept for the second)
+    expect(stem.isCircular(["m"], ["z"])).toBe(true)
+    expect(stem.isCircular(["m"], ["z"])).toBe(true)
+  })
+
+  it("count the open levels whose container a pointer reaches", () => {
+    const open = new OpenObjects()
+    const probe = {}
+    open.add(probe)
+    open.add(probe)
+    open.probe(probe)
+    open.probe(probe)
+    expect(open.probesOpen).toBe(2)
+    open.delete(probe)
+    open.delete(probe)
+    open.delete(probe)
+    open.add({})
+    expect(open.probesOpen).toBe(0)
   })
 })

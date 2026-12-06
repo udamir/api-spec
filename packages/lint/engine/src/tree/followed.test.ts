@@ -322,7 +322,7 @@ describe("References", () => {
       value: 3,
       written: ["loop", "own", "w"],
       raw: true,
-      chain: [],
+      chain: null,
     })
     expect(refs.follow({ $ref: "#/deep/x/y" }, ["x"])).toBeNull()
     // a `$ref` that loops back through itself: its sibling member is the content
@@ -340,7 +340,7 @@ describe("References", () => {
     const refs = new References({ root, active: () => false })
     expect(refs.follow(root.a.z, ["a", "z"])).toBeNull()
     // a chain to a kept `$ref` object: that object, raw
-    expect(refs.follow(root.b.w, ["b", "w"])).toEqual({ value: root.a.z, written: ["a", "z"], raw: true, chain: [] })
+    expect(refs.follow(root.b.w, ["b", "w"])).toEqual({ value: root.a.z, written: ["a", "z"], raw: true, chain: null })
   })
 
   it("walk the stem graph from a target through shared successors once", () => {

@@ -37,6 +37,12 @@ describe("the followed walk on documents deeper than the stack", () => {
       expect(visits).toBeGreaterThan(shape === "nesting" || shape === "allOf" ? 40_000 : 10)
     })
 
+  for (const shape of ["chain", "composed"] as const)
+    it(`decides a ${shape} of 20,000 references over the whole document in linear time`, () => {
+      // every schema's `$ref` is decided once, from its written place: each link and its chain's outcome once
+      expect(visitsOf(chainDocument(shape, 20_000), true)).toBe(60_019)
+    })
+
   it("replays the targets of a chain visited again", () => {
     // the components are walked after the paths: every schema's subtree was recorded below the first one
     expect(visitsOf(chainDocument("nesting", 300), true)).toBe(visitsOf(chainDocument("nesting", 300), true))
