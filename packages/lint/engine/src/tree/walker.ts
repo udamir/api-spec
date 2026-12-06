@@ -6,10 +6,10 @@
 import { getProp, isObject, isObjectLike, itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
 import type { Compiler } from "./compile.ts"
 import type { RuleCtx } from "./context.ts"
-import type { FollowWalk, ResolvedFollow } from "./follow-walk.ts"
+import type { FollowWalk, ResolvedFollow, TargetSite, WrittenRecording } from "./follow-walk.ts"
 import { isRefNode } from "./followed.ts"
 import { Frame, type FrameHost } from "./frame.ts"
-import { isNested, type Entry } from "./record.ts"
+import { isNested, keptBound, type Entry, type Recorder } from "./record.ts"
 import type { Bound } from "./rules.ts"
 import { refOf, resolveChain, type Resolved } from "./chain.ts"
 import { followsReferences } from "./reach.ts"
@@ -32,7 +32,7 @@ const ACTIONS: Readonly<Record<string, number>> = { receive: 1, send: 2 }
 interface Replaying {
   readonly entries: readonly Entry[]
   index: number
-  readonly site: Pick<ResolvedFollow, "depth" | "key" | "container">
+  readonly site: TargetSite
 }
 
 /** The state after a position's scope operation; AsyncAPI 3 operations take it from their `action`. */
@@ -44,15 +44,6 @@ export const applyScope = (op: number, state: number, value: unknown): number =>
 
 /** AsyncAPI 3 operation: `action: receive` is input, `send` is output, anything else no scope. */
 const actionRow = (action: unknown): number => ACTIONS[typeof action === "string" ? action : ""] ?? 3
-
-const UNFILTERED = new WeakMap<Bound, Bound>()
-
-/** A bound visitor without its (stable) filter: what a replay calls where the filter held when recorded. */
-const unfiltered = (b: Bound): Bound => {
-  let copy = UNFILTERED.get(b)
-  if (copy === undefined) UNFILTERED.set(b, (copy = { ...b, when: undefined }))
-  return copy
-}
 
 /** A node to visit next, where it is written: a `$ref` target with the site's kind and scope. */
 export interface FollowTarget {
@@ -109,8 +100,11 @@ export class Walker {
   follow: FollowTarget | null = null
   /** The frame the node is (or was memoized as): a followed target's frame for its site. */
   entered: Frame | null = null
-  /** The `leave` visitors of the node, for its children's level (set when it descends). */
-  childLeave: PendingLeave | null = null
+  /**
+   * What runs when the node's children's level closes (set when it descends): its `leave` visitors, or the end of the
+   * recording of a target at its written place.
+   */
+  childLeave: PendingLeave | WrittenRecording | null = null
   /** The target `follow` positions continue into at the node (a `$ref` object), visited next at the node's path. */
   resolved: ResolvedFollow | null = null
   /** How the walk follows references; null: `follow` positions see every `$ref` object as written. */
@@ -193,8 +187,8 @@ export class Walker {
     return this.followWalk?.inTarget === true
   }
 
-  /** Replays the calls recorded below a followed target at its site (the site's path, key and container). */
-  replay(entries: readonly Entry[], site: ResolvedFollow): void {
+  /** Replays the calls recorded below a target at its site (the site's path, key and container). */
+  replay(entries: readonly Entry[], site: TargetSite): void {
     const walk = this.followWalk
     /* v8 ignore next -- replay happens only in a walk that follows references */
     if (walk === null) return
@@ -212,11 +206,7 @@ export class Walker {
    * The calls of a recording at a site: the target's own calls take the site's key and container. Nested recordings
    * are replayed from an explicit stack (no recursion: targets nested to any depth cannot overflow the stack).
    */
-  #replayAll(
-    walk: FollowWalk,
-    entries: readonly Entry[],
-    site: Pick<ResolvedFollow, "depth" | "key" | "container">,
-  ): void {
+  #replayAll(walk: FollowWalk, entries: readonly Entry[], site: TargetSite): void {
     const stack: Replaying[] = [{ entries, index: 0, site }]
     for (let top = stack.at(-1); top !== undefined; top = stack.at(-1)) {
       const entry = top.entries[top.index++]
@@ -269,8 +259,32 @@ export class Walker {
 
   #structural(state: State): boolean {
     const scope = this.#stateFor(state)
+    const walk = this.followWalk
+    const value = this.value
+    if (walk !== null && walk.recordsWritten(value, state)) return this.#writtenTarget(state, walk, scope, value)
     if (state.pathVisitors.length > 0) this.#dispatch(state.pathVisitors, null)
     return state.leaf ? false : this.#descend(state, this.parent, scope)
+  }
+
+  /**
+   * A `$ref` target at its written place, in a state whose follow part a followed site can have: what a followed site
+   * recorded is replayed here when the state is that part; else the calls of its `follow: "resolved"` rules below it
+   * are recorded for the followed sites, unless they were (a recording ends when the target's children close).
+   */
+  #writtenTarget(state: State, walk: FollowWalk, scope: number, value: object): boolean {
+    const site: TargetSite = { depth: this.depth, key: this.key, container: this.container }
+    const followed = this.env.compiler.followPart(state)
+    const recorded = walk.recorded(value, followed)
+    if (recorded !== undefined && followed === state) {
+      this.replay(recorded, site)
+      walk.nest(recorded, this.segs, site)
+      return false
+    }
+    // a state of path positions only is never a leaf: the walk descends, and the recording ends with the children
+    if (recorded === undefined && walk.startWritten(value, followed, this, followed !== state))
+      this.childLeave = { site }
+    if (state.pathVisitors.length > 0) this.#dispatch(state.pathVisitors, null)
+    return this.#descend(state, this.parent, scope)
   }
 
   /** The path positions of a node whose kind work is done or absent: no kind node below it. */
@@ -317,8 +331,9 @@ export class Walker {
     this.childLeave = { frame, key: this.key, container: this.container, depth: this.depth, list }
   }
 
-  /** Runs `leave` visitors at their node, after its children. */
-  leave(pending: PendingLeave): void {
+  /** Runs `leave` visitors at their node after its children, or ends the recording of a target at its written place. */
+  leave(pending: PendingLeave | WrittenRecording): void {
+    if (!("frame" in pending)) return this.followWalk?.end(this.segs, pending.site)
     const frame = pending.frame
     this.depth = pending.depth
     this.value = frame.value
@@ -399,8 +414,8 @@ export class Walker {
   }
 
   #dispatch(list: readonly Bound[], frame: Frame | null): void {
-    const walk = this.followWalk
-    if (walk !== null && walk.recorder !== null && walk.replaying === 0) return this.#dispatchRecorded(list, walk)
+    const recorder = this.followWalk?.recording ?? null
+    if (recorder !== null) return this.#dispatchRecorded(list, recorder)
     const view = this.env.view
     view.value = this.value
     view.key = this.key
@@ -435,10 +450,7 @@ export class Walker {
    * A stable filter's outcome is kept (a replay calls the visitor without it, or not at all), except at the target
    * itself, whose key changes with the site.
    */
-  #dispatchRecorded(list: readonly Bound[], walk: FollowWalk): void {
-    const recorder = walk.recorder
-    /* v8 ignore next -- the dispatch comes here while a recording is in progress */
-    if (recorder === null) return
+  #dispatchRecorded(list: readonly Bound[], recorder: Recorder): void {
     const view = this.env.view
     view.value = this.value
     view.key = this.key
@@ -452,11 +464,10 @@ export class Walker {
       const ctx = this.env.contexts[b.rule.index]
       /* v8 ignore next -- every rule of the program has a context */
       if (ctx === undefined) continue
-      const called = this.#callOne(b, view, ctx)
-      if (!b.stable || atTarget) kept.push(b)
-      else if (called) kept.push(unfiltered(b))
+      const keep = keptBound(b, this.#callOne(b, view, ctx), recorder, atTarget)
+      if (keep !== undefined) kept.push(keep)
     }
-    if (kept.length > 0) walk.record(recorder, kept, this)
+    if (kept.length > 0) this.followWalk?.record(recorder, kept, this)
   }
 
   #skips(b: Bound, frame: Frame | null): boolean {

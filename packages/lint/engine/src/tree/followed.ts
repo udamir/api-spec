@@ -116,9 +116,30 @@ export class References {
   /** `$ref` objects being resolved (a chain of references): a repeat is a pure reference loop. */
   readonly #resolving = new Set<object>()
   readonly #decided = new WeakMap<object, Followed | null>()
+  #targets: ReadonlySet<object> | undefined = undefined
 
   constructor(host: ReferenceHost) {
     this.#host = host
+  }
+
+  /**
+   * True for an object a local `$ref` of the document points at directly (not through a `$ref` object's members, not
+   * at an ancestor of the site): an object the followed walk may visit as a target. Listed once, on the first question.
+   */
+  isTarget(value: object): boolean {
+    this.#targets ??= this.#targetSet()
+    return this.#targets.has(value)
+  }
+
+  #targetSet(): ReadonlySet<object> {
+    const targets = new Set<object>()
+    for (const site of documentSites(this.#host.root, this.#host.sites)) {
+      const tokens = localTokens(site.ref)
+      if (tokens === undefined || tokens.length === 0 || isPrefix(tokens, site.location)) continue
+      const raw = this.#rawAt(tokens)
+      if (raw !== undefined && !raw.crossed && isObjectLike(raw.value) && !isRefNode(raw.value)) targets.add(raw.value)
+    }
+    return targets
   }
 
   /**

@@ -28,6 +28,14 @@ const treeId = (tree: PathTree): number => {
   return id
 }
 
+/**
+ * The order of a state's path visitors: by rule, then by path-tree node (first compiled first). Every state of a set
+ * of positions calls them in the same order, whatever order its positions came in, so the calls of a part of a state
+ * (its `follow` part) are in the order a state of that part has.
+ */
+export const positionOrder = (a: Position, b: Position): number =>
+  a.rule.index - b.rule.index || treeId(a.tree) - treeId(b.tree)
+
 /** An identity of a position set (the order of positions does not matter). */
 export const positionsKey = (positions: readonly Position[]): string =>
   positions

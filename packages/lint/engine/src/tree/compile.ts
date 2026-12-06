@@ -10,6 +10,7 @@ import {
   namedKeys,
   namedPathKeys,
   NO_POSITIONS,
+  positionOrder,
   positionsKey,
   writtenPosition,
   type Position,
@@ -311,7 +312,7 @@ export class Compiler implements StateHost {
 
 const pathVisitors = (positions: readonly Position[]): readonly Bound[] => {
   const list: Bound[] = []
-  for (const p of positions) {
+  for (const p of positions.toSorted(positionOrder)) {
     const visit = p.tree.visit
     if (visit !== undefined && !list.some((b) => b.rule === p.rule && b.visit === visit))
       list.push({

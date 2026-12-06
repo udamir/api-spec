@@ -7,9 +7,7 @@ import type { JsonPath, Segment } from "@aspec/lint-core"
 import type { Frame } from "./frame.ts"
 import { isObjectLike } from "@aspec/lint-core"
 import { isRefNode, References, type ReferenceHost, type RefSite } from "./followed.ts"
-import { Recorder, Recordings, writtenOf, type Call, type Entry } from "./record.ts"
-
-const NO_PATH: JsonPath = []
+import { Recorder, Recordings, writtenOf, type Call, type Entry, type RecordAt } from "./record.ts"
 import type { Bound } from "./rules.ts"
 import type { State } from "./state.ts"
 
@@ -50,6 +48,20 @@ export interface ResolvedFollow {
   readonly depth: number
 }
 
+/** Where a target is visited: its path length, and the key and container its own node takes there. */
+export type TargetSite = Pick<ResolvedFollow, "depth" | "key" | "container">
+
+/** A target recorded at its written place: the recording ends when the level of its children closes. */
+export interface WrittenRecording {
+  readonly site: TargetSite
+}
+
+/** Where the walk is at a target's written place: its path (the first `depth` segments). */
+export interface WrittenAt {
+  readonly segs: readonly Segment[]
+  readonly depth: number
+}
+
 /** True for the target of `follow` positions (a kind's `$ref` target has no written path of its own). */
 export const isResolvedFollow = (target: object): target is ResolvedFollow => "written" in target
 
@@ -67,6 +79,11 @@ export interface ReplayTarget {
 export class FollowWalk {
   readonly refs: References
   readonly replays: boolean
+  /**
+   * Targets are recorded (and replayed) at their written place too: not in a bundle with content of other files, whose
+   * entry objects show followed and written positions different members (`hoisted`).
+   */
+  readonly #atWritten: boolean
   readonly #recordings = new Recordings()
   readonly #recorders: Recorder[] = []
   /** The recording in progress (the innermost followed target's). */
@@ -98,6 +115,28 @@ export class FollowWalk {
     this.refs = new References(host)
     this.replays = options.replay !== false
     this.#entry = "entry" in options ? counterparts(root, options.entry) : undefined
+    this.#atWritten = this.replays && this.#entry === undefined
+  }
+
+  /**
+   * True when the walk records (or replays) an object of the written walk in a state of its own: a target of some
+   * `$ref`, in a state a followed site can have, not below a followed target or in a replay.
+   */
+  recordsWritten(value: unknown, state: State): value is object {
+    return (
+      this.#atWritten &&
+      state.followShared &&
+      this.base === null &&
+      this.replaying === 0 &&
+      typeof value === "object" &&
+      value !== null &&
+      this.refs.isTarget(value)
+    )
+  }
+
+  /** The recording the walk's calls go to: the one in progress, except during a replay (its calls are recorded). */
+  get recording(): Recorder | null {
+    return this.replaying === 0 ? this.recorder : null
   }
 
   /** True below a followed target (or while a call below one is replayed). */
@@ -138,10 +177,9 @@ export class FollowWalk {
       key: at.key,
       container: at.container,
       scope: at.scope,
-      // recorded only below a followed target: its written path is set
-      /* v8 ignore next */
-      base: this.base ?? NO_PATH,
-      from: this.baseDepth - recorder.depth,
+      // at a target's written place, the node is written where the walk is
+      base: this.base ?? recorder.written,
+      from: this.base === null ? 0 : this.baseDepth - recorder.depth,
     }
     recorder.entries.push(call)
   }
@@ -152,17 +190,22 @@ export class FollowWalk {
     return this.#recordings.get(target, state)
   }
 
-  /** Starts recording the calls below a followed target (an object). */
-  start(target: unknown, state: State, depth: number): boolean {
+  /** Starts recording a target at its written place (`recordsWritten`) for the state a followed site has there. */
+  startWritten(value: object, followed: State, at: WrittenAt, followedOnly: boolean): boolean {
+    return this.start(value, followed, { depth: at.depth, written: at.segs.slice(0, at.depth), followedOnly })
+  }
+
+  /** Starts recording the calls below a target (an object). */
+  start(target: unknown, state: State, at: RecordAt): boolean {
     if (!this.replays || typeof target !== "object" || target === null) return false
-    const recorder = new Recorder(depth, target, state)
+    const recorder = new Recorder(target, state, at)
     if (this.recorder !== null) this.#recorders.push(this.recorder)
     this.recorder = recorder
     return true
   }
 
   /** Ends the recording of the innermost target: stored, and linked from the recording around it. */
-  end(segs: readonly Segment[], site: ResolvedFollow): void {
+  end(segs: readonly Segment[], site: TargetSite): void {
     const done = this.recorder
     /* v8 ignore next -- the kernel ends only recordings it started */
     if (done === null) return
@@ -173,7 +216,7 @@ export class FollowWalk {
   }
 
   /** Links a target's recording from the recording in progress, at its site (its path length, key and container). */
-  nest(entries: readonly Entry[], segs: readonly Segment[], site: ResolvedFollow): void {
+  nest(entries: readonly Entry[], segs: readonly Segment[], site: TargetSite): void {
     const outer = this.recorder
     if (outer === null || this.replaying > 0 || entries.length === 0) return
     outer.entries.push({

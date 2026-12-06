@@ -7,7 +7,7 @@
 import { itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
 import type { Compiler } from "./compile.ts"
 import { Counts } from "./counts.ts"
-import { isResolvedFollow, type ResolvedFollow } from "./follow-walk.ts"
+import { isResolvedFollow, type ResolvedFollow, type WrittenRecording } from "./follow-walk.ts"
 import type { Frame } from "./frame.ts"
 import type { State } from "./state.ts"
 import type { FollowTarget, PendingLeave, Walker } from "./walker.ts"
@@ -37,9 +37,10 @@ class Level {
   restoreDepth = 0
   /**
    * What runs when the level closes: the target of `follow` positions whose subtree it holds (its walk state is
-   * restored), or the `leave` visitors of the kind node whose children it holds.
+   * restored), the `leave` visitors of the kind node whose children it holds, or the end of the recording of the
+   * target at its written place whose children it holds.
    */
-  closing: ResolvedFollow | PendingLeave | null = null
+  closing: ResolvedFollow | PendingLeave | WrittenRecording | null = null
   /** It recorded the target's calls. */
   recording = false
   restoreBase: JsonPath | null = null
@@ -195,7 +196,7 @@ export class Kernel {
     if (level.closing !== null) this.#closing(level, level.closing)
   }
 
-  #closing(level: Level, closing: ResolvedFollow | PendingLeave): void {
+  #closing(level: Level, closing: ResolvedFollow | PendingLeave | WrittenRecording): void {
     level.closing = null
     if (isResolvedFollow(closing)) this.#closeResolved(level, closing)
     else this.#walker.leave(closing)
@@ -220,7 +221,7 @@ export class Kernel {
       walk.nest(recorded, walker.segs, target)
       return
     }
-    level.recording = walk.start(target.value, target.rules, target.depth)
+    level.recording = walk.start(target.value, target.rules, { depth: target.depth, written: target.written })
     walker.depth = target.depth
     walker.value = target.value
     walker.key = target.key

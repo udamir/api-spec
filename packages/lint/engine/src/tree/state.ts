@@ -70,6 +70,12 @@ export class State {
   readonly leaf: boolean
   /** Some position follows `$ref`s (`follow: "resolved"`): the walk splits at a `$ref` object. */
   readonly follows: boolean
+  /**
+   * Path positions only, and every position of a `follow: "resolved"` rule follows: below an object, those rules make
+   * the calls a followed site in the state's follow part (`Compiler.followPart`) makes, so its written place and every
+   * followed site can share one recording (the other rules' calls are left out of it).
+   */
+  readonly followShared: boolean
   /** The path visitors at this position (one per rule and visitor). */
   readonly pathVisitors: readonly Bound[]
   readonly host: StateHost
@@ -125,6 +131,7 @@ export class State {
     this.refLabels = meta.refLabels ?? NO_LABELS
     this.props = propertyRule(struct)
     this.follows = init.positions.some((p) => p.follow)
+    this.followShared = struct === undefined && this.follows && followsAll(init.positions)
     this.dynamic = meta.select !== undefined || meta.onArray !== undefined || this.follows
     this.leaf = isLeaf(struct, init.positions, this.dynamic)
     this.pathVisitors = init.pathVisitors
@@ -178,6 +185,10 @@ export interface StateInit {
  */
 const isLeaf = (struct: KindNode | undefined, positions: readonly Position[], dynamic: boolean): boolean =>
   positions.length === 0 && struct !== undefined && !dynamic && memberPositions(struct).every(inert)
+
+/** Every position of a `follow: "resolved"` rule follows (none is raw data below a `$ref` kept as written). */
+const followsAll = (positions: readonly Position[]): boolean =>
+  positions.every((p) => p.follow || p.rule.def.follow !== "resolved")
 
 const NO_META: KindMeta = {}
 const NO_DYNAMIC: DynamicLabels = {}
