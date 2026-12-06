@@ -144,7 +144,10 @@ const keeps = (text: string, start: number): boolean => {
   }
 }
 
-/** After the `,`, `[` or `{` before `at` (white space between), where yaml puts an empty key in a flow collection. */
+/**
+ * Where yaml puts an empty key in a flow collection: after the `,`, `[` or `{` before `at` (white space between), or
+ * after the blanks at `at` (an explicit key `?`).
+ */
 export const flowEmptyKey = (text: string, at: number): number => {
   let i = at - 1
   for (
@@ -153,7 +156,7 @@ export const flowEmptyKey = (text: string, at: number): number => {
     code = text.charCodeAt(--i)
   );
   const code = text.charCodeAt(i)
-  return code === 0x2c || code === 0x5b || code === 0x7b ? i + 1 : at
+  return code === 0x2c || code === 0x5b || code === 0x7b ? i + 1 : skipBlanks(text, at)
 }
 
 /**
