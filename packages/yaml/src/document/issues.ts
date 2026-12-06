@@ -8,8 +8,11 @@ import type { NodeTable } from "./table.ts"
 
 /** A problem of a document: a stable code, a message, where it is, and for a repeated key the earlier definitions. */
 export interface YamlIssue {
+  /** A stable code for the kind of problem (`duplicate-key`, `alias`, a syntax error's code …). */
   readonly code: string
+  /** What is wrong, without the position. */
   readonly message: string
+  /** Where it is. */
   readonly span: Span
   /** The spans of the earlier definitions of a repeated key (`duplicate-key`), in text order. */
   readonly related?: readonly Span[]

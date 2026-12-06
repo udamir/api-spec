@@ -5,6 +5,12 @@
 ```ts
 
 // @public
+export interface DocumentOptions extends ParseOptions {
+    readonly comments?: boolean | undefined;
+    readonly jsonModel?: boolean | undefined;
+}
+
+// @public
 export type FlowStyle = "plain" | "single" | "double";
 
 // @public
@@ -23,11 +29,17 @@ export function parse(text: string, options?: ParseOptions & {
 }): unknown;
 
 // @public
+export function parseDocument(text: string, options?: DocumentOptions): YamlDocument;
+
+// @public
 export interface ParseOptions {
     readonly duplicateKeys?: "error" | "first" | "last" | undefined;
     readonly merge?: boolean | undefined;
     readonly schema?: "core" | "yaml-1.1" | undefined;
 }
+
+// @public
+export type Path = readonly (string | number)[];
 
 // @public
 export interface ScalarOptions {
@@ -54,6 +66,32 @@ export function stringify(value: unknown, options?: StringifyOptions): string;
 
 // @public
 export interface StringifyOptions extends ScalarOptions {}
+
+// @public
+export interface YamlComment {
+    readonly path: Path;
+    readonly placement: "before" | "key" | "after";
+    readonly text: string;
+}
+
+// @public
+export interface YamlDocument {
+    readonly comments: readonly YamlComment[];
+    readonly data: unknown;
+    readonly errors: readonly YamlIssue[];
+    locate(path: Path, options?: {
+        readonly key?: boolean | undefined;
+    }): Span | undefined;
+    readonly warnings: readonly YamlIssue[];
+}
+
+// @public
+export interface YamlIssue {
+    readonly code: string;
+    readonly message: string;
+    readonly related?: readonly Span[];
+    readonly span: Span;
+}
 
 // @public
 export function yamlKey(key: string, options?: ScalarOptions): string;

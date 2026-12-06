@@ -1,18 +1,24 @@
-// Type tests of `@aspec/yaml` (the writer and `parse`) and `@aspec/yaml/emit` (the writer alone; the internal
-// `/spectral` entry is not tested here).
+// Type tests of `@aspec/yaml` (the writer, `parse` and `parseDocument`) and `@aspec/yaml/emit` (the writer alone;
+// the internal `/spectral` entry is not tested here).
 
 import { expectTypeOf } from "expect-type"
 import {
   parse,
+  parseDocument,
   stringify,
   yamlKey,
   yamlScalar,
   YamlSyntaxError,
+  type DocumentOptions,
   type FlowStyle,
   type ParseOptions,
+  type Path,
   type ScalarOptions,
   type Span,
   type StringifyOptions,
+  type YamlComment,
+  type YamlDocument,
+  type YamlIssue,
 } from "@aspec/yaml"
 import * as emit from "@aspec/yaml/emit"
 
@@ -69,3 +75,22 @@ yamlScalar({ a: 1 })
 yamlKey(1)
 // @ts-expect-error not a style
 stringify(1, { quote: "plain" })
+
+const document = parseDocument("a: 1", { jsonModel: true, comments: true, duplicateKeys: "first", schema: "core" })
+expectTypeOf(document).toEqualTypeOf<YamlDocument>()
+expectTypeOf(parseDocument).parameter(1).toEqualTypeOf<DocumentOptions | undefined>()
+expectTypeOf<DocumentOptions>().toMatchTypeOf<ParseOptions>()
+expectTypeOf(document.data).toBeUnknown()
+expectTypeOf(document.errors).toEqualTypeOf<readonly YamlIssue[]>()
+expectTypeOf(document.warnings).toEqualTypeOf<readonly YamlIssue[]>()
+expectTypeOf(document.comments).toEqualTypeOf<readonly YamlComment[]>()
+expectTypeOf(document.locate(["a", 0])).toEqualTypeOf<Span | undefined>()
+expectTypeOf(document.locate(["a"], { key: true })).toEqualTypeOf<Span | undefined>()
+expectTypeOf<Path>().toEqualTypeOf<readonly (string | number)[]>()
+expectTypeOf<YamlIssue["span"]>().toEqualTypeOf<Span>()
+expectTypeOf<YamlIssue["related"]>().toEqualTypeOf<readonly Span[] | undefined>()
+expectTypeOf<YamlComment["placement"]>().toEqualTypeOf<"before" | "key" | "after">()
+// @ts-expect-error not in the writer's entry
+type NoDocument = typeof import("@aspec/yaml/emit").parseDocument
+// @ts-expect-error a path holds keys and indexes
+document.locate([true])
