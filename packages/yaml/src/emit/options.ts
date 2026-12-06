@@ -43,8 +43,36 @@ export interface ScalarOptions {
   readonly indent?: number | undefined
 }
 
-/** The options of `stringify`. */
-export interface StringifyOptions extends ScalarOptions {}
+/** A node's path: mapping keys and sequence indexes from the root. */
+export type Path = readonly (string | number)[]
+
+/** A comment and where it belongs. */
+export interface YamlComment {
+  /** The node it belongs to (`[]`: the document). */
+  readonly path: Path
+  /** Above the node, on its key's line (a scalar value follows on a later line), or after it. */
+  readonly placement: "before" | "key" | "after"
+  /** The comment's text without `#` (an empty comment is a space); lines of one place joined by line breaks. */
+  readonly text: string
+}
+
+/** The options of `stringify`: the scalar styles, the order of keys and the comments to write. */
+export interface StringifyOptions extends ScalarOptions {
+  /**
+   * The order of a mapping's keys: called for every mapping (parents before children) with the mapping and its path;
+   * the keys it lists that the mapping has come first, in its order, and the others after them in theirs. The path
+   * array is reused between calls: copy it to keep it. Default: the value's own order.
+   */
+  readonly keys?: ((value: object, path: Path) => readonly string[]) | undefined
+  /**
+   * Comments to write at their nodes, as `parseDocument` reads them: `before` a member or item on the rows above it
+   * (at the root: above the document, followed by an empty row), `key` between a member's key and its value (written
+   * on the rows below the key), `after` a node on its row (a scalar, `{}`, `[]`; in a block scalar's header) or on the
+   * rows below a collection (at the end of the document: after an empty row). A comment whose path is not in the value
+   * is not written.
+   */
+  readonly comments?: readonly YamlComment[] | undefined
+}
 
 export const PLAIN_STYLE = 0
 export const SINGLE_STYLE = 1
