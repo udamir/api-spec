@@ -1,13 +1,16 @@
 # @aspec/yaml
 
-A YAML library without a depth limit, no runtime dependencies and no Node built-ins (it runs in browsers and workers). Its public API is the writer: `stringify` writes a value as a YAML document, `yamlScalar` and `yamlKey` give the text of one scalar or key exactly as `stringify` writes it, in every YAML scalar style, and whatever the style the text reads back as the same value in every YAML 1.1 and 1.2 reader. A YAML 1.2 reader (`parse`, `parseDocument`) and comment-preserving edits (`patch`) are planned additions to the same entry ([design](docs/universal-design.md)). The package also carries the YAML parser of [aspec lint](https://github.com/udamir/api-spec/tree/HEAD/packages/lint), which reads YAML exactly as Spectral and Redocly CLI read it, as the internal entry `@aspec/yaml/spectral` ([below](#the-spectral-reader-internal)).
+A YAML library without a depth limit, no runtime dependencies and no Node built-ins (it runs in browsers and workers). Its public API: `parse` reads YAML 1.2 as plain data, 1.5× faster than js-yaml, with aliases as shared objects (no alias limit); `stringify` writes a value as a YAML document, `yamlScalar` and `yamlKey` give the text of one scalar or key exactly as `stringify` writes it, in every YAML scalar style, and whatever the style the text reads back as the same value in every YAML 1.1 and 1.2 reader. A reader with positions and comments (`parseDocument`) and comment-preserving edits (`patch`) are planned additions to the same entry ([design](docs/universal-design.md)). The package also carries the YAML parser of [aspec lint](https://github.com/udamir/api-spec/tree/HEAD/packages/lint), which reads YAML exactly as Spectral and Redocly CLI read it, as the internal entry `@aspec/yaml/spectral` ([below](#the-spectral-reader-internal)).
 
 ```sh
 npm install @aspec/yaml
 ```
 
 ```ts
-import { stringify, yamlKey, yamlScalar } from "@aspec/yaml" // or "@aspec/yaml/emit": the writer alone
+import { parse, stringify, yamlKey, yamlScalar } from "@aspec/yaml" // or "@aspec/yaml/emit": the writer alone
+
+parse("a: &x [1, 0x1F, yes]\nb: *x") // { a: [1, 31, "yes"], b: <the same array> }; options: schema ("core",
+// "yaml-1.1"), merge (`<<`), duplicateKeys ("error", "first", "last"), all (every document); throws YamlSyntaxError
 
 stringify({ openapi: "3.1.0", paths: { "/pets/{id}": { get: { responses: { "200": { description: "A pet\nor none\n" } } } } } })
 // openapi: 3.1.0
@@ -38,7 +41,7 @@ yamlKey("200", { quote: "single" }) // "'200'"
 | `yamlScalar(value, options?): string` | the text of a string, number, boolean or null as `stringify` writes it as a member value or a sequence item (rows after the first of a multi-row scalar start with `indent` spaces) |
 | `yamlKey(key, options?): string` | the text of a mapping key, without the colon, as `stringify` writes it |
 | `ScalarOptions`, `StringifyOptions`, `FlowStyle` | the options (below) |
-| `YamlSyntaxError`, `Span` | what reading YAML throws: a `SyntaxError` with a stable `code` and the `span` (offsets, 1-based lines and columns) of the offending text; the message ends with the line and column (for the reader of a later stage) |
+| `YamlSyntaxError`, `Span` | what `parse` throws: a `SyntaxError` with a stable `code` and the `span` (offsets, 1-based lines and columns) of the offending text; the message ends with the line and column |
 
 `@aspec/yaml/emit` exports the same three functions and types with no parser module in its graph, so a page that only writes YAML never loads a parser whatever its bundler does: 3.8 KB minified and gzipped for all three (2.8 KB for `yamlScalar` and `yamlKey`).
 

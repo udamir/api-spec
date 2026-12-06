@@ -83,6 +83,52 @@ quoted 57 ms, literal 78 ms, folded 84 ms. Eight times the size takes at most 32
 (`deep.test.ts`; linear in practice). Fuzz (`fuzz.test.ts`, 300,000 generated, mutated and random inputs with
 `FAST_LINT_FULL=1`): no throw other than `YamlSyntaxError`, every event stream well formed, about 7 µs per input.
 
+## Data parse
+
+Measured on 2026-12-06 with `parse` (stage S3: YAML text to plain data on the YAML 1.2 event parser, no tree;
+`src/parse/`), from its build (`dist/index.mjs`). Method: `test/parse/bench.ts`, each cell in a fresh process,
+interleaved, the order reversed every round, median of 3 rounds of 7 timed passes (3 warm-up); load average 6–7.
+`events` is the event parser alone with every value read (the floor under `parse`); yaml with `maxAliasCount: -1`.
+
+| Input | `parse` | events + values | js-yaml `load` | yaml `parse` |
+|---|---|---|---|---|
+| Corpus, 49 YAML documents (17.2 MB) | 118 ms, 52 MB, GC 1 % | 90 ms, 18 MB | 184 ms, 227 MB, GC 3 % | 1,494 ms, 4.7 GB, GC 12 % |
+| Stripe (3.6 MB) | 22.2 ms, 9 MB, GC 1 % | 17.7 ms, 4 MB | 33.2 ms, 50 MB, GC 3 % | 304 ms, 1.1 GB, GC 8 % |
+
+`parse` takes 0.64–0.67× js-yaml's time (1.5–1.6× faster) and allocates 4.4–5.6× less; it is 12.6–13.7× faster than
+yaml. The target of about half of js-yaml's time is not reached: the events are 76–80 % of `parse`, and of the
+composer's share most is storing the members (a CPU profile: the property stores and the duplicate-key check 18 % of
+`parse`, scalar typing 4 %), where V8 internalizes each key and adds it to a fresh object as js-yaml does. A variant
+that skipped the duplicate-key check (wrong on purpose) was not measurably faster (104–106 against 103–110 ms, noise
+±5 %), nor was a `map[key] !== undefined` test in front of `Object.hasOwn`. Further gains are in the scanner.
+
+Bundle (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `parse` alone from the root 10.5 KB (no writer
+module in it), `parse` and `stringify` 13.8 KB; no Node built-in in either.
+
+Correctness (`test/parse/`):
+
+- YAML test suite (data-2022-01-17): the data of all **279 / 279** valid cases with `in.json` equals it (every
+  document, `all: true`), **94 / 94** invalid cases throw a `YamlSyntaxError`; of the other 29 valid cases, 15 hold a
+  collection as a mapping key and throw `complex-key` (a JS object cannot hold such a key; js-yaml writes
+  `[object Object]`, yaml a YAML text) and 2JQS has the empty key twice (`duplicate-key`).
+- Round trip with the writer: generated JSON values under the writer's ten option sets (every scalar style) read back
+  equal with `parse` under the core schema and YAML 1.1, and every scalar and key through `yamlScalar` and `yamlKey`:
+  0 mismatches in 100,000 values per option set (`FAST_LINT_FULL=1`).
+- Depth and size: every shape of the scanner's deep inputs at 1,000,000 levels or entries, linear (eight times the
+  size at most 32 times the time); 1,000,000 nested flow sequences give a value 1,000,000 levels deep.
+- Fuzz: 300,000 generated and mutated inputs under four option sets: data or a `YamlSyntaxError` with a valid span,
+  `Object.prototype` untouched.
+- Differential on the corpora's 8,472 YAML files: against yaml 2.9.1 (YAML 1.2), 207 files differ, every one for a
+  listed cause: a collection as a key (170, all in the YAML test suite and its `name/` and `tags/` copies), `!!set`,
+  `!!omap`, `!!binary` (28: yaml builds a `Set`, a `Map`, a `Uint8Array`; `parse` reads them as untagged), two `%YAML`
+  directives (4: an error in YAML 1.2; yaml accepts them), a flow collection closed on a line at its block's
+  indentation (2: an error in YAML 1.2 that yaml accepts; `}` of a block-indented `{` in Docker's API description and
+  an openapi-net sample), a byte order mark before an indented mapping (3: yaml miscounts the column and throws).
+  Against js-yaml 4.3.2 (merge keys on in both), 545 files differ: outside the YAML test suite 45, from timestamps
+  (32: js-yaml makes `2013-11-01` a `Date`, YAML 1.2 a string), empty documents (7: js-yaml gives `undefined`,
+  `parse` `null`), the same flow-indentation case (3) and dates as keys; inside the suite, js-yaml's own gaps (it
+  throws on unknown tags and some valid flow and explicit-key forms, and accepts some invalid cases).
+
 ## Writer
 
 Measured on 2026-12-06 with the writer of stage S1 (`stringify`, `yamlScalar`, `yamlKey`; `test/bench/emit.ts`): every

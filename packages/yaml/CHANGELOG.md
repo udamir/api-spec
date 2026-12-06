@@ -4,7 +4,7 @@
 
 ### Breaking changes
 
-- **The package root is the new YAML writer; the Spectral-flavoured parser of 1.0.0-rc.1 moved to `@aspec/yaml/spectral`, an internal entry.** `parse`, `load`, `AliasCycleError`, `KIND` and their types are no longer exported from `@aspec/yaml`. They are unchanged at `@aspec/yaml/spectral`, which is made for aspec lint and carries no compatibility guarantee. To keep using them, import from `@aspec/yaml/spectral` and pin the exact version.
+- **The package root is the new YAML writer; the Spectral-flavoured parser of 1.0.0-rc.1 moved to `@aspec/yaml/spectral`, an internal entry.** `load`, `AliasCycleError`, `KIND` and their types are no longer exported from `@aspec/yaml`, and its `parse` is now the YAML 1.2 data reader (it returns the data, not a `YamlDocument`). They are unchanged at `@aspec/yaml/spectral`, which is made for aspec lint and carries no compatibility guarantee. To keep using them, import from `@aspec/yaml/spectral` and pin the exact version.
 
 ### New
 
@@ -12,13 +12,14 @@
 - **`yamlScalar(value, options?)` and `yamlKey(key, options?)`**: the text of one scalar or key exactly as `stringify` writes it.
 - **Every scalar style**, chosen per kind of string: `string` and `key` (`plain` where safe, `single`, `double`), `quote` for strings that cannot be plain (`double`, `single`), `multiline` for strings with line breaks (`literal`, `folded` with `lineWidth`, one-row `double`, multi-row `single` or `plain`), `indent` 1 to 9. Chomping and indentation indicators as the value needs; a style that cannot write a value exactly falls back to `quote`, then double.
 - **Safe for every reader.** Whatever the style, the text reads back as the same value in YAML 1.2 and YAML 1.1 readers: `yes`, `on`, `null`, `~`, `1.0`, `e5`, `0x1F`, `017`, `12:30`, `2026-12-06`, `<<` and strings with indicators, `: `, ` #` or leading and trailing blanks are quoted, and U+0085, U+2028, U+2029, U+FEFF, C1 controls and lone surrogates are escaped. Checked by a round-trip fuzz through yaml 2.9.1 (1.2 and 1.1) and js-yaml 4.3.2 with 0 mismatches.
-- **`YamlSyntaxError`** (with `Span`): what reading YAML throws, with a stable `code` and the span of the offending text; the YAML 1.2 reader that throws it follows.
+- **`parse(text, options?)`**: YAML 1.2 text as plain data, without a depth limit. Aliases are the anchored object itself (shared identity, a cycle for a recursive alias), so there is no alias limit; `__proto__` keys are own properties. Options: `schema` (`core`, or `yaml-1.1` with `yes`/`on`, octal `010`, `1_000`, `1:30`; chosen by `%YAML 1.1`), `merge` (`<<` merge keys; on for YAML 1.1), `duplicateKeys` (`error`, `first`, `last`), `all: true` for every document of a stream. A collection as a mapping key is an error (`complex-key`). Passes every YAML test suite case with JSON data and rejects every invalid one.
+- **`YamlSyntaxError`** (with `Span`): what `parse` throws, with a stable `code` and the span of the offending text; the message ends with the line and column.
 - **`@aspec/yaml/emit`**: the writer alone, with no parser in its module graph: 3.8 KB minified and gzipped.
 - `"sideEffects": false`.
 
 ### Performance
 
-Measured in fresh processes (load average about 10): `yamlScalar` 100 ns per scalar of Stripe's description (js-yaml `dump` 365 ns, yaml `stringify` 1,173 ns); `stringify` of Stripe (3.6 MB) 12.5 ms (js-yaml 62.7 ms, yaml 162 ms), of 49 API descriptions 104 ms (js-yaml 293 ms, yaml 753 ms), with 7–8× less allocation than js-yaml.
+Measured in fresh processes (load average about 6–10): `parse` of 49 API descriptions 118 ms (js-yaml `load` 184 ms, yaml `parse` 1,494 ms), of Stripe 22 ms (js-yaml 33 ms, yaml 304 ms), with 4–6× less allocation than js-yaml; `yamlScalar` 100 ns per scalar of Stripe's description (js-yaml `dump` 365 ns, yaml `stringify` 1,173 ns); `stringify` of Stripe (3.6 MB) 12.5 ms (js-yaml 62.7 ms, yaml 162 ms), of 49 API descriptions 104 ms (js-yaml 293 ms, yaml 753 ms), with 7–8× less allocation than js-yaml.
 
 ## 1.0.0-rc.1
 
