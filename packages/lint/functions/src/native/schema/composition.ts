@@ -8,8 +8,8 @@ import { equal } from "@aspec/jv"
 import { allowsNull, overlapReason, type Overlap } from "./composition-overlap.ts"
 import { hasVendorFacet, noOptions, PLAIN, type NativeRuleImplementation } from "./implementation.ts"
 import { isRef, resolveRef } from "./resolve.ts"
-import type { Checked, SiteState, WrittenRefs } from "./sites.ts"
-import { portedSiteRule } from "./tree-sites.ts"
+import type { Checked, WrittenRefs } from "./sites.ts"
+import { siteRule } from "./tree-sites.ts"
 import { REDOCLY_DOCS } from "./values.ts"
 import { quote } from "../messages.ts"
 
@@ -171,9 +171,9 @@ const check = (site: Checked, redocly: boolean): void => {
 export const noIllogicalCompositionKeywords: NativeRuleImplementation = {
   ...PLAIN,
   families: ["openapi"],
-  create: (request): NativeRule<SiteState> => {
+  create: (request): NativeRule => {
     noOptions("no-illogical-composition-keywords", request.options)
-    return portedSiteRule({
+    return siteRule({
       name: "no-illogical-composition-keywords",
       kinds: ["oas:Schema"],
       families: ["openapi"],

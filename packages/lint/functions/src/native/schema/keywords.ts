@@ -11,8 +11,8 @@ import {
   type NativeRuleRequest,
 } from "./implementation.ts"
 import { quote } from "../messages.ts"
-import type { Checked, SiteState } from "./sites.ts"
-import { portedSiteRule } from "./tree-sites.ts"
+import type { Checked } from "./sites.ts"
+import { siteRule } from "./tree-sites.ts"
 import { REDOCLY_DOCS, truthy } from "./values.ts"
 
 const SCHEMAS = ["oas:Schema", "asyncapi:Schema"] as const
@@ -70,9 +70,9 @@ interface KeywordRule {
 const schemaRule = ({ name, docs, check, xWebhooks, families }: KeywordRule): NativeRuleImplementation => ({
   ...PLAIN,
   families,
-  create: (request: NativeRuleRequest): NativeRule<SiteState> => {
+  create: (request: NativeRuleRequest): NativeRule => {
     noOptions(name, request.options)
-    return portedSiteRule({
+    return siteRule({
       name,
       kinds: SCHEMAS,
       families,

@@ -3,18 +3,14 @@
 // The Redocly profile reproduces `struct` (Redocly's types, messages and places, `x-webhooks` typed in OpenAPI 3.0);
 // the native profile runs the type tree with `validator: type-tree` (fast-lint's messages, no `x-webhooks`, D-57)
 // and checks that every schema `pattern` is a regular expression (chapter 15's pattern-syntax facet, option
-// `patternSyntax`) and reports each `$ref` that loops without reaching a value (`document-schema-loops.ts`); the
+// `patternSyntax`) and reports each `$ref` that loops without reaching a value (`document-schema-tree.ts`); the
 // official JSON Schemas (`validator: json-schema`, the native default) are Spectral's implementation, which the
 // catalog runs beside this rule (`SPECTRAL_VARIANTS`).
 
-import { FastLintError, type ModelNode, type NativeRuleContext } from "@aspec/lint-core"
-import { nativeRule, type NativeRuleImplementation, type NativeRuleRequest } from "./implementation.ts"
-import { structReport, walkStruct, type Settings } from "./document-schema-check.ts"
-import { versionOf, type TreeVersion } from "./document-schema-trees.ts"
-import { checkPatterns } from "./document-schema-patterns.ts"
-import { loopMessage, refLoops } from "./document-schema-loops.ts"
-import { documentSchemaPort } from "./document-schema-tree.ts"
-import { dataOf } from "./sites.ts"
+import { FastLintError } from "@aspec/lint-core"
+import { portRule, type NativeRuleImplementation, type NativeRuleRequest } from "./implementation.ts"
+import type { Settings } from "./document-schema-check.ts"
+import { documentSchemaTree } from "./document-schema-tree.ts"
 import { REDOCLY_DOCS } from "./values.ts"
 
 const NAME = "document-schema"
@@ -37,38 +33,14 @@ export const settingsOf = (request: NativeRuleRequest): Settings => {
   return { redocly: false, typeTree: options["validator"] === "type-tree", patternSyntax: options["patternSyntax"] }
 }
 
-/** The structure of the document by its version's type tree. */
-const checkTree = (document: ModelNode, version: TreeVersion, settings: Settings, context: NativeRuleContext): void => {
-  walkStruct(dataOf(context), version, settings.redocly, (visit, problem) => {
-    const { from, ...report } = structReport(visit, problem)
-    context.report({ ...report, at: document, ...(from === undefined ? {} : { from: { ...from, at: document } }) })
-  })
-}
-
-const create = (request: NativeRuleRequest) => {
-  const settings = settingsOf(request)
-  const rule = nativeRule<null>({
+const create = (request: NativeRuleRequest) =>
+  portRule({
     name: NAME,
-    on: ["Api"],
     families: FAMILIES,
     documentationUrl: `${REDOCLY_DOCS}/common/struct`,
     options: request.profile === "redocly" ? {} : { ...DEFAULTS, ...request.options },
-    create: () => null,
-    check: (node, context) => {
-      const version = versionOf(dataOf(context))
-      if (version === undefined) return
-      if (settings.typeTree) checkTree(node, version, settings, context)
-      if (!settings.redocly)
-        for (const loop of refLoops(dataOf(context)))
-          context.report({ message: loopMessage(loop.ref), at: node, path: loop.path })
-    },
-    // every node of the model is known once the crawl is done
-    finalize: (_state, context) => {
-      if (settings.patternSyntax && versionOf(dataOf(context)) !== undefined) checkPatterns(context)
-    },
+    tree: documentSchemaTree(settingsOf(request), FAMILIES),
   })
-  return { ...rule, tree: documentSchemaPort(settings, FAMILIES) }
-}
 
 export const documentSchema: NativeRuleImplementation = {
   profiles: ["native", "redocly"],

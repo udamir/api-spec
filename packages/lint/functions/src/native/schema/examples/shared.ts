@@ -1,7 +1,6 @@
-// What the example rules share on both engines: the kinds they visit as the example engine (`@aspec/jv/examples`)
-// names its sites, the site a rule selects its items at, and the rule's specification. The v1 rule (`rule.ts`, the
-// model engine's oracle of the engine differential until T7) and the tree-rule port (`tree.ts`, the validation visitor
-// of design chapter 16 §16.2.5) both run a spec.
+// What the example rules share: the kinds they visit as the example engine (`@aspec/jv/examples`) names its sites, the
+// site a rule selects its items at, and the rule's specification, which the tree rule (`tree.ts`, the validation
+// visitor of design chapter 16 §16.2.5) runs.
 
 import type { FormatFamily, JsonObject, JsonPath, Scope as ApiScope } from "@aspec/lint-core"
 import type { ExampleItem, ExampleValidator, SiteKind } from "@aspec/jv/examples"
@@ -22,7 +21,7 @@ export const SITE_KINDS: ReadonlyMap<string, SiteKind> = new Map(
   ).map((kind) => [kind, kind]),
 )
 
-/** A site that holds examples, as a rule selects its items there (on either engine). */
+/** A site that holds examples, as a rule selects its items there. */
 export interface ExampleSite {
   readonly kind: SiteKind
   readonly value: JsonObject

@@ -14,9 +14,8 @@ import {
   type NativeRuleImplementation,
   type NativeRuleRequest,
 } from "../implementation.ts"
-import type { SiteState } from "../sites.ts"
 import { REDOCLY_DOCS } from "../values.ts"
-import { exampleRule } from "./rule.ts"
+import { exampleRule } from "./tree.ts"
 import type { ExampleSite } from "./shared.ts"
 
 const NAME = "valid-media-example"
@@ -63,7 +62,7 @@ export const validMediaExample: NativeRuleImplementation = {
   families: FAMILIES,
   defaults: { allowAdditionalProperties: true },
   pins: { redocly: { allowAdditionalProperties: false } },
-  create: (request): NativeRule<SiteState> => {
+  create: (request): NativeRule => {
     const vendor = request.profile === "redocly"
     const { allowAdditionalProperties } = booleanOptions(NAME, request.options, {
       allowAdditionalProperties: !vendor,

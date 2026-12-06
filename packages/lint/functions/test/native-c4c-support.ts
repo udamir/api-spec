@@ -1,8 +1,8 @@
-// Test support for the native rule ports (`src/native/schema`, `src/native/asyncapi`): runs an IR native rule over
-// the model of a document as the engine does (each node once per rule in crawl order, `create`, `check`,
-// `finalize`, the context's `root`, `nodes` and `writtenRef`) and lists the reports as `pointer message`, with
-// ` (key)` for a report on the key and ` <from pointer>` for a related `from` place. A rule that carries its tree-rule
-// port (`NativeRule.tree`, stage T1) is also run on the tree engine, whose reports must be the same (in any order).
+// Test support for the native rules of `src/native/schema`, `src/native/asyncapi` and `src/native/arazzo`: runs an IR
+// native rule on a document and lists the reports as `pointer message`, with ` (key)` for a report on the key and
+// ` <from pointer>` for a related `from` place. A rule with a tree rule (`NativeRule.tree`) runs on the tree engine; a
+// rule without one (the Arazzo rules) runs its v1 form over the model as the engine's v1 adapter does (each node once
+// per rule in crawl order, `create`, `check`, `finalize`, the context's `root`, `nodes` and `writtenRef`).
 
 import type {
   Format,
@@ -46,7 +46,7 @@ const extrasOf = (report: NativeReport): string => {
   return suggest + (report.documentationUrl === undefined ? "" : ` docs=${report.documentationUrl}`)
 }
 
-/** The reports of a rule's tree-rule port on a document, run by the tree engine, in the lines of `runRule`. */
+/** The reports of a rule's tree rule on a document, run by the tree engine, in the lines of `runRule`. */
 export const runTreeRule = (rule: NativeRule, data: unknown, options: RunOptions = {}): string[] => {
   const formats = options.formats === undefined ? detectFormats(data) : detectFormats(data, options.formats)
   const sink = new Sink()
@@ -72,7 +72,7 @@ export const runTreeRule = (rule: NativeRule, data: unknown, options: RunOptions
   return options.repeats === true ? lines : [...new Set(lines)]
 }
 
-/** The reports of a rule on a document: its tree-rule port on the tree engine, else its v1 rule on the model crawl. */
+/** The reports of a rule on a document: its tree rule on the tree engine, else its v1 form on the model crawl. */
 export const runRule = (rule: NativeRule, data: unknown, options: RunOptions = {}): string[] =>
   rule.tree === undefined ? runModelRule(rule, data, options) : runTreeRule(rule, data, options)
 

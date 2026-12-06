@@ -1,23 +1,30 @@
-// The example rules as tree rules (design chapter 16 §16.2.5, stage TX): validation visitors over the document's
-// example validator of the run (`ctx.examples`, one per document and options, memoized per source location and shared
-// by every rule). A port targets the rule's site kinds with `once` (each object checked at its first visit in walk
-// order, the site's scope that visit's), visits OpenAPI 3.0 `x-webhooks` from the document root (Redocly's vendor
-// facet: the walk does not reach them) and reports each result at its written path, as the v1 rule does. The closed
-// views read every schema position of the document: the engine finds them with a walk of its own on the first
-// request, so a port validates at the visit instead of deferring to the end of the walk as the v1 rule must.
+// The example rules as tree rules (design chapter 16 §16.2.5): validation visitors over the document's example
+// validator of the run (`ctx.examples`, one per document and options, memoized per source location and shared by every
+// rule). A rule targets its site kinds with `once` (each object checked at its first visit in walk order, the site's
+// scope that visit's), visits OpenAPI 3.0 `x-webhooks` from the document root (Redocly's vendor facet: the walk does
+// not reach them) and reports each result at its written path. The closed views read every schema position of the
+// document: the engine finds them with a walk of its own on the first request, so a rule validates at the visit.
 
-import { defineRule, isPlainObject, type NodeView, type RuleContext, type RuleDefinition } from "@aspec/lint-core"
+import {
+  defineRule,
+  isPlainObject,
+  type NativeRule,
+  type NodeView,
+  type RuleContext,
+  type RuleDefinition,
+} from "@aspec/lint-core"
 import {
   exampleValidator,
   holdsExamples,
   type ExampleValidator,
   type ExampleValidatorOptions,
 } from "@aspec/jv/examples"
+import { portRule } from "../implementation.ts"
 import { specVersionIn, xWebhookNodes, type SpecVersion, type XWebhookNode } from "../sites.ts"
 import { documentOf } from "../tree-sites.ts"
 import { SITE_KINDS, type ExampleRuleSpec, type ExampleSite } from "./shared.ts"
 
-/** The run of a port on one document. */
+/** The run of a rule on one document. */
 export class ExampleRun {
   started = false
   root: unknown = undefined
@@ -66,7 +73,7 @@ const check = (spec: ExampleRuleSpec, site: ExampleSite, ctx: RuleContext<Exampl
 const visitSite = (spec: ExampleRuleSpec, node: NodeView, ctx: RuleContext<ExampleRun>): void => {
   const value = node.value
   const kind = SITE_KINDS.get(node.kind)
-  /* v8 ignore next -- the port visits its site kinds only, and their nodes are objects */
+  /* v8 ignore next -- the rule visits its site kinds only, and their nodes are objects */
   if (kind === undefined || !isPlainObject(value)) return
   if (!holdsExamples(kind, value)) return
   const run = ctx.state
@@ -78,7 +85,7 @@ const visitSite = (spec: ExampleRuleSpec, node: NodeView, ctx: RuleContext<Examp
 
 const webhookSite = (item: XWebhookNode, run: ExampleRun): ExampleSite | undefined => {
   const kind = SITE_KINDS.get(item.node.kind)
-  /* v8 ignore next -- the nodes are of the port's site kinds */
+  /* v8 ignore next -- the nodes are of the rule's site kinds */
   if (kind === undefined) return undefined
   if (!holdsExamples(kind, item.value)) return undefined
   const { value, path, node } = item
@@ -103,8 +110,8 @@ const visitXWebhooks = (
   }
 }
 
-/** The tree-rule port of an example rule. */
-export const exampleTree = (spec: ExampleRuleSpec): RuleDefinition<ExampleRun> => {
+/** The tree rule of an example rule. */
+const exampleTree = (spec: ExampleRuleSpec): RuleDefinition<ExampleRun> => {
   const kinds = new Set(spec.kinds)
   return defineRule<ExampleRun>({
     id: spec.name,
@@ -116,3 +123,13 @@ export const exampleTree = (spec: ExampleRuleSpec): RuleDefinition<ExampleRun> =
     ...(spec.xWebhooks ? { paths: { openapi: { visit: (node, ctx) => visitXWebhooks(spec, kinds, node, ctx) } } } : {}),
   })
 }
+
+/** The IR rule of an example rule. */
+export const exampleRule = (spec: ExampleRuleSpec): NativeRule =>
+  portRule({
+    name: spec.name,
+    families: spec.families,
+    documentationUrl: spec.documentationUrl,
+    options: spec.options,
+    tree: exampleTree(spec),
+  })

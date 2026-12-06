@@ -182,7 +182,11 @@ describe("registry", () => {
       "no-channel-trailing-slash",
       "server-security-defined",
     ])
-    for (const implementation of Object.values(asyncApiRules))
+    for (const implementation of Object.values(asyncApiRules)) {
       expect(() => implementation.create({ profile: "native", options: { x: 1 }, facets: [null] })).toThrow()
+      const rule = implementation.create({ profile: "native", options: {}, facets: [null] })
+      expect(rule.tree).toBeDefined()
+      expect(rule.on).toBeUndefined()
+    }
   })
 })

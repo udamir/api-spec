@@ -2,24 +2,22 @@
 // `asyncapi-3-channel-no-trailing-slash`; Redocly's `no-channel-trailing-slash`) and `channels-kebab-case` (Redocly's,
 // Redocly CLI 2.87.0, MIT). An address is a 2.x key of the root `channels` or a 3.x channel's `address`. The Redocly
 // profile visits every Channel as Redocly's walk does: 2.x component channel keys too, at the place a `$ref` resolves
-// to, reported on the key. The tree-rule port reads 2.x addresses at the document root (a path position) and checks
-// each 3.x Channel object once (`once`).
+// to, reported on the key. The tree rule reads 2.x addresses at the document root (a path position) and checks each
+// 3.x Channel object once (`once`).
 
 import {
   defineRule,
   getProp,
   isPlainObject,
   type JsonPath,
-  type ModelNode,
   type NativeRule,
-  type NativeRuleContext,
   type NodeView,
   type RuleContext,
   type RuleDefinition,
 } from "@aspec/lint-core"
-import { nativeRule, noOptions, type NativeRuleImplementation, PLAIN } from "../schema/implementation.ts"
+import { noOptions, portRule, type NativeRuleImplementation, PLAIN } from "../schema/implementation.ts"
 import { resolveRef } from "../schema/resolve.ts"
-import { dataOf, specVersionIn, specVersionOf } from "../schema/sites.ts"
+import { specVersionIn } from "../schema/sites.ts"
 import { documentOf } from "../schema/tree-sites.ts"
 import { REDOCLY_DOCS } from "../schema/values.ts"
 import { notCase, quote } from "../messages.ts"
@@ -69,22 +67,7 @@ interface ChannelRule {
   readonly check: AddressCheck
 }
 
-/** Reports below the checked node, or at a document path when `at` (the document node) is given. */
-const reportAll = (
-  context: NativeRuleContext,
-  list: readonly Address[],
-  say: (address: string) => string | undefined,
-  at: ModelNode | undefined,
-): void => {
-  for (const item of list) {
-    const message = say(item.address)
-    if (message === undefined) continue
-    if (item.member !== undefined) context.report({ message, path: [item.member] })
-    else context.report({ message, path: item.path, onKey: true, ...(at === undefined ? {} : { at }) })
-  }
-}
-
-/** The port's reports: below the visited node (the document root or a 3.x Channel), as `reportAll`'s. */
+/** Reports below the visited node (the document root or a 3.x Channel): on the address member, else on the key. */
 const reportTree = (ctx: RuleContext, list: readonly Address[], say: (address: string) => string | undefined): void => {
   for (const item of list) {
     const message = say(item.address)
@@ -94,7 +77,7 @@ const reportTree = (ctx: RuleContext, list: readonly Address[], say: (address: s
   }
 }
 
-/** The tree-rule port: 2.x addresses at the root, each 3.x Channel object once. */
+/** The tree rule: 2.x addresses at the root, each 3.x Channel object once. */
 const channelTree = (name: string, vendor: boolean, say: (address: string) => string | undefined): RuleDefinition =>
   defineRule({
     id: name,
@@ -117,26 +100,16 @@ const channelTree = (name: string, vendor: boolean, say: (address: string) => st
 const channelRule = ({ name, docs, check }: ChannelRule): NativeRuleImplementation => ({
   ...PLAIN,
   families: FAMILIES,
-  create: (request): NativeRule<WeakSet<object>> => {
+  create: (request): NativeRule => {
     noOptions(name, request.options)
     const vendor = request.profile === "redocly"
     const say = (address: string): string | undefined => check(address, vendor)
-    const tree = channelTree(name, vendor, say)
-    const rule = nativeRule<WeakSet<object>>({
+    return portRule({
       name,
-      on: ["asyncapi:Document", "asyncapi:Channel"],
       families: FAMILIES,
       documentationUrl: `${REDOCLY_DOCS}/async/${docs}`,
-      create: () => new WeakSet(),
-      check(node, context, seen) {
-        const v3 = specVersionOf(context) === "async3"
-        if (node.kind === "asyncapi:Document" && !v3) reportAll(context, addresses2(dataOf(context), vendor), say, node)
-        if (node.kind !== "asyncapi:Channel" || !v3 || !isPlainObject(node.value) || seen.has(node.value)) return
-        seen.add(node.value)
-        reportAll(context, address3(node.value, [], vendor), say, undefined)
-      },
+      tree: channelTree(name, vendor, say),
     })
-    return { ...rule, tree }
   },
 })
 

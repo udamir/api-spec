@@ -5,8 +5,8 @@
 import { isPlainObject, type JsonObject, type NativeRule } from "@aspec/lint-core"
 import { hasVendorFacet, noOptions, type NativeRuleImplementation, PLAIN } from "./implementation.ts"
 import { isComposedRef, isRef, resolveRef } from "./resolve.ts"
-import type { Above, Checked, SiteState } from "./sites.ts"
-import { portedSiteRule } from "./tree-sites.ts"
+import type { Above, Checked } from "./sites.ts"
+import { siteRule } from "./tree-sites.ts"
 import { REDOCLY_DOCS } from "./values.ts"
 import { notDefined } from "../messages.ts"
 
@@ -98,9 +98,9 @@ const checkRequired = (site: Checked, redocly: boolean): void => {
 export const noRequiredSchemaPropertiesUndefined: NativeRuleImplementation = {
   ...PLAIN,
   families: FAMILIES,
-  create: (request): NativeRule<SiteState> => {
+  create: (request): NativeRule => {
     noOptions("no-required-schema-properties-undefined", request.options)
-    return portedSiteRule({
+    return siteRule({
       name: "no-required-schema-properties-undefined",
       kinds: ["oas:Schema", "asyncapi:Schema"],
       families: FAMILIES,

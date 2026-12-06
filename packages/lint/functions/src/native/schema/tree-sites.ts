@@ -1,9 +1,6 @@
-// The schema rules as tree rules (design chapter 16 §16.4, stage T1 of §16.8.3): a ported site rule is the v1 rule of
-// `siteRule` (the model engine's, the oracle of the engine differential until T7 removes the v1 API) carrying its port
-// (`NativeRule.tree`), which the tree engine runs instead. The port targets the same kinds with `once` (each object
-// checked at its first visit in walk order, as `firstOfKinds` admitted), visits OpenAPI 3.0 `x-webhooks` from the
-// document root (Redocly's vendor facet: the walk does not reach them) and hands the check one reused site per run, so
-// a visit allocates nothing.
+// The schema rules as tree rules (design chapter 16 §16.4): a site rule targets its kinds with `once` (each object
+// checked at its first visit in walk order), visits OpenAPI 3.0 `x-webhooks` from the document root (Redocly's vendor
+// facet: the walk does not reach them) and hands the check one reused site per run, so a visit allocates nothing.
 
 import {
   defineRule,
@@ -17,21 +14,20 @@ import {
   type RuleContext,
   type RuleDefinition,
 } from "@aspec/lint-core"
+import { portRule } from "./implementation.ts"
 import {
-  siteRule,
   specVersionIn,
   xWebhookNodes,
   type Above,
   type Checked,
   type SiteReport,
-  type SiteState,
   type SpecVersion,
   type WrittenRefs,
   type XWebhookNode,
 } from "./sites.ts"
 
-/** A rule that checks each object of its kinds once, on either engine. */
-export interface PortedSiteSpec {
+/** A rule that checks each object of its kinds once. */
+export interface SiteRuleSpec {
   readonly name: string
   /** The kinds checked (format kinds). */
   readonly kinds: readonly string[]
@@ -40,14 +36,14 @@ export interface PortedSiteSpec {
   readonly options?: Readonly<Record<string, unknown>>
   /** Also check the nodes under OpenAPI 3.0 `x-webhooks` (Redocly's vendor facet). */
   readonly xWebhooks: boolean
-  /** The check uses `withRefs` (the port then records the `$ref`s written at the arrays it asks for). */
+  /** The check uses `withRefs` (the rule then records the `$ref`s written at the arrays it asks for). */
   readonly refs?: boolean
   readonly check: (site: Checked) => void
 }
 
 type Work = (site: Checked, written: WrittenRefs) => void
 
-/** The run of a port on one document. */
+/** The run of a site rule on one document. */
 export class TreeSiteRun {
   started = false
   root: unknown = undefined
@@ -122,7 +118,7 @@ class PlacedSite implements Checked {
   }
 }
 
-/** The site of the node a port visits: one per run, updated in place before each check. */
+/** The site of the node the rule visits: one per run, updated in place before each check. */
 class ViewSite implements Checked {
   node: NodeView
   /** The context of the current visit (the run's, or a vendor facet's wrapper of it). */
@@ -169,7 +165,7 @@ class ViewSite implements Checked {
   }
 }
 
-const checkAt = (spec: PortedSiteSpec, node: NodeView, ctx: RuleContext<TreeSiteRun>): void => {
+const checkAt = (spec: SiteRuleSpec, node: NodeView, ctx: RuleContext<TreeSiteRun>): void => {
   const run = ctx.state
   const value = node.value
   /* v8 ignore next -- the walk visits kind nodes of objects only (a boolean schema is no node) */
@@ -188,7 +184,7 @@ const checkAt = (spec: PortedSiteSpec, node: NodeView, ctx: RuleContext<TreeSite
 
 /** The `x-webhooks` nodes of the document, checked once each before the walk reaches the rest. */
 const checkXWebhooks = (
-  spec: PortedSiteSpec,
+  spec: SiteRuleSpec,
   kinds: ReadonlySet<string>,
   node: NodeView,
   ctx: RuleContext<TreeSiteRun>,
@@ -214,8 +210,8 @@ const recordRef = (node: NodeView, ctx: RuleContext<TreeSiteRun>): void => {
   if (written !== undefined && typeof node.key === "number" && ref !== undefined) written.set(node.key, ref.written)
 }
 
-/** The tree-rule port of a site rule. */
-export const siteTree = (spec: PortedSiteSpec): RuleDefinition<TreeSiteRun> => {
+/** The tree rule of a site rule. */
+const siteTree = (spec: SiteRuleSpec): RuleDefinition<TreeSiteRun> => {
   const kinds = new Set(spec.kinds)
   return defineRule<TreeSiteRun>({
     id: spec.name,
@@ -232,8 +228,12 @@ export const siteTree = (spec: PortedSiteSpec): RuleDefinition<TreeSiteRun> => {
   })
 }
 
-/** A site rule (the v1 rule of the model engine) carrying its tree-rule port. */
-export const portedSiteRule = (spec: PortedSiteSpec): NativeRule<SiteState> => ({
-  ...siteRule({ ...spec, check: (site) => spec.check(site) }),
-  tree: siteTree(spec),
-})
+/** The IR rule of a site rule. */
+export const siteRule = (spec: SiteRuleSpec): NativeRule =>
+  portRule({
+    name: spec.name,
+    families: spec.families,
+    documentationUrl: spec.documentationUrl,
+    ...(spec.options === undefined ? {} : { options: spec.options }),
+    tree: siteTree(spec),
+  })

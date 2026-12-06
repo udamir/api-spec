@@ -1,11 +1,12 @@
-// `document-schema` as a tree rule (design chapter 16 §16.8.1 class V and X, stage T2): the type-tree check (Redocly's
-// `struct`, the native `validator: type-tree`) at the document's root, as the v1 rule runs it; the reference loops as a
-// `"/**"` path rule on `$ref` members, as written (each `$ref` object once, at its first place in walk order, which is
-// the v1 rule's private walk's order), instead of a walk of its own; the pattern-syntax facet as a collector on the
-// pattern kinds, which replaces the v1 rule's read of the model's index (`nodes(kind)` after the crawl): every node of
-// the pattern kinds is visited, a `pattern` that is a string is compiled once per object, and a pattern that is no
-// regular expression is reported in `finalize` at the place the v1 rule reports it (the first node of the object in
-// kind order, then crawl order).
+// `document-schema` as a tree rule (design chapter 16 §16.8.1 class V and X): the type-tree check (Redocly's `struct`,
+// the native `validator: type-tree`) at the document's root; the reference loops as a `"/**"` path rule on `$ref`
+// members, as written (each `$ref` object once, at its first place in walk order); the pattern-syntax facet as a
+// collector on the pattern kinds: every node of the pattern kinds is visited, a `pattern` that is a string is compiled
+// once per object, and a pattern that is no regular expression is reported in `finalize`, at the object's first node
+// in kind order (`PATTERN_KINDS`), then walk order. Native profile only, both facets: the pattern syntax (chapter 15
+// §15.5: what vacuum finds and the specifications' JSON Schemas let through) and the reference loops (owner decision
+// 2026-12-04, fail-safe: a local `$ref` whose chain comes back to a reference it follows without reaching a value is
+// skipped by the structure checks and reported once, at the reference; Redocly's `struct` reports nothing for it).
 import {
   defineRule,
   getProp,
@@ -16,11 +17,15 @@ import {
   type RuleDefinition,
 } from "@aspec/lint-core"
 import { quote } from "../messages.ts"
-import { loopMessage } from "./document-schema-loops.ts"
 import { isRefLoop } from "./document-schema-refs.ts"
-import { PATTERN_KINDS } from "./document-schema-patterns.ts"
 import { versionOf, type TreeVersion } from "./document-schema-trees.ts"
 import { structReport, walkStruct, type Settings } from "./document-schema-check.ts"
+
+/** The kinds whose `pattern` member is a regular expression (a schema; an OpenAPI 2.0 parameter, header or items). */
+const PATTERN_KINDS = ["oas:Schema", "asyncapi:Schema", "arazzo:Schema", "oas:Parameter", "oas:Header", "oas:Items"]
+
+/** The message of a looping reference. */
+const loopMessage = (ref: string): string => `Reference ${quote(ref)} loops without reaching a value`
 
 /** A pattern that is no regular expression: the rank of the kind it was first met as, and where. */
 interface Bad {
@@ -29,7 +34,7 @@ interface Bad {
   path: JsonPath
 }
 
-/** The run of the port on one document. */
+/** The run of the rule on one document. */
 interface DocumentState {
   /** The document's type-tree version (set at the root; undefined: no check). */
   version: TreeVersion | undefined
@@ -100,8 +105,8 @@ const loopVisit = (node: NodeView, ctx: RuleContext<DocumentState>): void => {
 const LOOP_KEYS: PathTree<DocumentState> = { "/$ref": { visit: loopVisit } }
 const LOOPS: PathTree<DocumentState> = { ...LOOP_KEYS, "/**": LOOP_KEYS }
 
-/** The port of a request's settings (`families` as the v1 rule's). */
-export const documentSchemaPort = (
+/** The tree rule of a request's settings (`families`: the IR rule's). */
+export const documentSchemaTree = (
   settings: Settings,
   families: NonNullable<RuleDefinition["families"]>,
 ): RuleDefinition =>

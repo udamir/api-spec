@@ -9,13 +9,13 @@ import type { ExampleRun } from "./tree.ts"
 const NATIVE: NativeRuleRequest = { profile: "native", options: {}, facets: [null] }
 
 /**
- * The port on its own copy of the document (its own example validator, the engine's schema positions and memo) gives
- * the v1 rule's reports on another copy.
+ * The rule on its own copy of the document (its own example validator, the engine's schema positions and memo) gives
+ * the reports of a run on another copy.
  */
 const alone = (implementation: NativeRuleImplementation, data: unknown, request: Partial<NativeRuleRequest> = {}) => {
-  const model = run(implementation, structuredClone(data), request)
+  const other = run(implementation, structuredClone(data), request)
   const tree = runTreeRule(implementation.create({ ...NATIVE, ...request }), structuredClone(data))
-  expect(tree.toSorted()).toEqual(model.toSorted())
+  expect(tree.toSorted()).toEqual(other.toSorted())
   return tree
 }
 

@@ -1,15 +1,15 @@
-// The contract between a native rule port and the catalog (design 14 §14.2–14.3, chapter 13 F3): a catalog rule's
-// native implementation builds the IR rule for one request (a profile, the setting's options and the facets of its
-// cells). The catalog compiler then sets the IR rule's name, code, canonical id, severity, formats and locations.
+// The contract between a native rule implementation and the catalog (design 14 §14.2–14.3, chapter 13 F3): a catalog
+// rule's native implementation builds the IR rule for one request (a profile, the setting's options and the facets of
+// its cells). The catalog compiler then sets the IR rule's name, code, canonical id, severity, formats and locations.
 
-import { FastLintError, isPlainObject, type FormatFamily, type NativeRule } from "@aspec/lint-core"
+import { FastLintError, isPlainObject, type FormatFamily, type NativeRule, type RuleDefinition } from "@aspec/lint-core"
 
 import type { NativeRuleImplementation as Shared, NativeRuleRequest } from "../types.ts"
 
 export { hasVendorFacet } from "../types.ts"
 export type { NativeProfile, NativeRuleRequest } from "../types.ts"
 
-/** A native port of a catalog rule of this group: the shared contract with the families it has checks for. */
+/** A native implementation of a catalog rule of this group: the shared contract with the families it checks. */
 export interface NativeRuleImplementation extends Shared {
   readonly families: readonly FormatFamily[]
 }
@@ -17,35 +17,50 @@ export interface NativeRuleImplementation extends Shared {
 /** The members of an implementation besides `create` for a rule without options, served under both profiles. */
 export const PLAIN = { profiles: ["native", "redocly"], defaults: {}, pins: {} } as const
 
-/** The parts of an IR native rule a port writes; the rest has fixed values the catalog compiler overrides. */
-export interface NativeRuleSpec<S> {
+/** The parts of an IR native rule an implementation writes; the catalog compiler overrides the fixed rest. */
+interface RuleParts {
   readonly name: string
-  readonly on: readonly string[]
   readonly families: readonly FormatFamily[]
   readonly documentationUrl: string
   readonly options?: Readonly<Record<string, unknown>>
-  readonly check: NonNullable<NativeRule<S>["check"]>
-  readonly create: () => S
-  readonly finalize?: NativeRule<S>["finalize"]
 }
 
-/** An IR native rule over the raw (bundled) model. */
+const irRule = (parts: RuleParts) =>
+  ({
+    type: "native",
+    name: parts.name,
+    description: null,
+    message: null,
+    severity: 1,
+    recommended: true,
+    formats: null,
+    documentationUrl: parts.documentationUrl,
+    needs: "raw",
+    options: parts.options ?? {},
+    families: parts.families,
+  }) as const
+
+/** A rule's tree rule with the IR rule's other parts. */
+export interface PortRuleSpec extends RuleParts {
+  readonly tree: RuleDefinition
+}
+
+/** The IR native rule of a tree rule (`NativeRule.tree`) over the raw (bundled) document. */
+export const portRule = (spec: PortRuleSpec): NativeRule => ({ ...irRule(spec), tree: spec.tree })
+
+/** The v1 form of a rule without a port (the Arazzo rules), which the tree engine runs through the v1 adapter. */
+export interface NativeRuleSpec<S> extends RuleParts {
+  readonly on: readonly string[]
+  readonly check: NonNullable<NativeRule<S>["check"]>
+  readonly create: () => S
+}
+
+/** An IR native rule in its v1 form over the raw (bundled) model. */
 export const nativeRule = <S>(spec: NativeRuleSpec<S>): NativeRule<S> => ({
-  type: "native",
-  name: spec.name,
-  description: null,
-  message: null,
-  severity: 1,
-  recommended: true,
-  formats: null,
-  documentationUrl: spec.documentationUrl,
+  ...irRule(spec),
   on: spec.on,
-  needs: "raw",
-  options: spec.options ?? {},
-  families: spec.families,
   check: spec.check,
   create: spec.create,
-  ...(spec.finalize === undefined ? {} : { finalize: spec.finalize }),
 })
 
 const invalid = (rule: string, message: string): FastLintError =>

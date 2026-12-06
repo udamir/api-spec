@@ -404,6 +404,8 @@ describe("registry", () => {
       const rule = implementation.create({ profile: "native", options: {}, facets: [null] })
       expect(rule.type).toBe("native")
       expect(rule.needs).toBe("raw")
+      expect(rule.tree).toBeDefined()
+      expect(rule.on).toBeUndefined()
     }
   })
 })

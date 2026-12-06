@@ -5,8 +5,8 @@
 import { isPlainObject, type NativeRule } from "@aspec/lint-core"
 import { equal } from "@aspec/jv"
 import { booleanOptions, hasVendorFacet, noOptions, type NativeRuleImplementation, PLAIN } from "./implementation.ts"
-import type { Checked, SiteState } from "./sites.ts"
-import { portedSiteRule } from "./tree-sites.ts"
+import type { Checked } from "./sites.ts"
+import { siteRule } from "./tree-sites.ts"
 import { matchesType, oasTypeOf, REDOCLY_DOCS, templateText, truthy } from "./values.ts"
 import { notUnique, quote, quoteList } from "../messages.ts"
 
@@ -57,9 +57,9 @@ export const typedEnum: NativeRuleImplementation = {
   defaults: { checkConst: true },
   pins: { spectral: { checkConst: false }, redocly: { checkConst: true } },
   families: FAMILIES,
-  create: (request): NativeRule<SiteState> => {
+  create: (request): NativeRule => {
     const { checkConst } = booleanOptions("typed-enum", request.options, { checkConst: true })
-    return portedSiteRule({
+    return siteRule({
       name: "typed-enum",
       kinds: SCHEMAS,
       families: FAMILIES,
@@ -97,9 +97,9 @@ const checkDuplicates = (site: Checked, redocly: boolean): void => {
 export const duplicatedEntryInEnum: NativeRuleImplementation = {
   ...PLAIN,
   families: FAMILIES,
-  create: (request): NativeRule<SiteState> => {
+  create: (request): NativeRule => {
     noOptions("duplicated-entry-in-enum", request.options)
-    return portedSiteRule({
+    return siteRule({
       name: "duplicated-entry-in-enum",
       kinds: SCHEMAS,
       families: FAMILIES,

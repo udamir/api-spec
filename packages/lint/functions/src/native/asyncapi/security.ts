@@ -9,15 +9,13 @@ import {
   isPlainObject,
   type JsonObject,
   type JsonPath,
-  type ModelNode,
   type NativeRule,
-  type NativeRuleContext,
   type NodeView,
   type RuleDefinition,
 } from "@aspec/lint-core"
-import { nativeRule, noOptions, type NativeRuleImplementation, PLAIN } from "../schema/implementation.ts"
+import { noOptions, portRule, type NativeRuleImplementation, PLAIN } from "../schema/implementation.ts"
 import { isRef, resolveRef } from "../schema/resolve.ts"
-import { dataOf, specVersionIn, specVersionOf } from "../schema/sites.ts"
+import { specVersionIn } from "../schema/sites.ts"
 import { documentOf } from "../schema/tree-sites.ts"
 import { REDOCLY_DOCS } from "../schema/values.ts"
 import { notDefined, quoteList, unresolved } from "../messages.ts"
@@ -53,7 +51,7 @@ interface ScopeUse {
   readonly member: "scopes" | "availableScopes"
 }
 
-/** Reports below the checked node (a v1 context's or a tree rule context's `report`). */
+/** Reports below the visited node. */
 type Report = (report: { readonly message: string; readonly path: JsonPath; readonly onKey?: boolean }) => void
 
 const checkScopes = (report: Report, { scheme, scopes, at, member }: ScopeUse): void => {
@@ -101,18 +99,8 @@ const native3Inline = (server: unknown, report: Report): void =>
   })
 
 /** 3.x: a scheme `$ref` that does not resolve (its text as written). */
-const native3Ref = (item: unknown, written: string | undefined, root: unknown): string | undefined =>
-  resolveRef(root, item).value === undefined ? unresolved(written ?? String(getProp(item, "$ref"))) : undefined
-
-/** 3.x: security scheme objects or references. */
-const native3 = (node: ModelNode, context: NativeRuleContext, root: unknown): void => {
-  const report: Report = (r) => context.report(r)
-  securityOf(node.value).forEach((item: unknown, index) => {
-    if (!isRef(item)) return inlineScopes(item, index, report)
-    const message = native3Ref(item, context.writtenRef?.([...node.path, "security", index])?.ref, root)
-    if (message !== undefined) report({ message, path: ["security", index] })
-  })
-}
+const native3Ref = (item: unknown, written: string, root: unknown): string | undefined =>
+  resolveRef(root, item).value === undefined ? unresolved(written) : undefined
 
 const SCHEMES_POINTER = "#/components/securitySchemes/"
 
@@ -137,17 +125,9 @@ const redocly2 = (server: unknown, report: Report, root: unknown): void => {
   })
 }
 
-/** Redocly 3.x: each `$ref` of the server's security list points to a defined scheme under `#/components`. */
-const redocly3 = (node: ModelNode, context: NativeRuleContext, root: unknown): void =>
-  securityOf(node.value).forEach((item: unknown, index) => {
-    if (!isRef(item)) return
-    const message = redocly3Ref(item, context.writtenRef?.([...node.path, "security", index])?.ref, root)
-    if (message !== undefined) context.report({ message, path: ["security", index], onKey: true })
-  })
-
 /** Redocly 3.x: the message for one scheme `$ref` (its text as written). */
-const redocly3Ref = (item: unknown, written: string | undefined, root: unknown): string | undefined =>
-  redocly3Message(written ?? String(getProp(item, "$ref")), resolveRef(root, item).value !== undefined)
+const redocly3Ref = (item: unknown, written: string, root: unknown): string | undefined =>
+  redocly3Message(written, resolveRef(root, item).value !== undefined)
 
 /** Redocly's message for a server's scheme `$ref` as written: outside `securitySchemes`, or not resolving. */
 const redocly3Message = (ref: string, resolves: boolean): string | undefined => {
@@ -163,18 +143,17 @@ const redocly3Message = (ref: string, resolves: boolean): string | undefined => 
 /** The checks of one profile: the 2.x server, the 3.x server's inline schemes, a 3.x scheme `$ref` (message, onKey). */
 interface Profile {
   readonly v2: (server: unknown, report: Report, root: unknown) => void
-  readonly v3: (node: ModelNode, context: NativeRuleContext, root: unknown) => void
   readonly inline: (server: unknown, report: Report) => void
-  readonly ref: (item: unknown, written: string | undefined, root: unknown) => string | undefined
+  readonly ref: (item: unknown, written: string, root: unknown) => string | undefined
   readonly onKey: boolean
 }
 
 const PROFILES: Readonly<Record<"native" | "redocly", Profile>> = {
-  native: { v2: native2, v3: native3, inline: native3Inline, ref: native3Ref, onKey: false },
-  redocly: { v2: redocly2, v3: redocly3, inline: () => undefined, ref: redocly3Ref, onKey: true },
+  native: { v2: native2, inline: native3Inline, ref: native3Ref, onKey: false },
+  redocly: { v2: redocly2, inline: () => undefined, ref: redocly3Ref, onKey: true },
 }
 
-/** The port's run: the document, read at the first visit. */
+/** The rule's run: the document, read at the first visit. */
 interface PortRun {
   root?: unknown
   v3?: boolean
@@ -189,7 +168,7 @@ const started = (node: NodeView, run: PortRun): PortRun => {
 }
 
 /**
- * The tree-rule port: each Server object (servers have no request or response side, so each is visited once), and
+ * The tree rule: each Server object (servers have no request or response side, so each is visited once), and
  * each scheme `$ref` of a 3.x server's `security` list at its site, where the walk knows the `$ref` as written.
  */
 const securityTree = (profile: Profile): RuleDefinition<PortRun> =>
@@ -210,8 +189,11 @@ const securityTree = (profile: Profile): RuleDefinition<PortRun> =>
     ref: (node, ctx) => {
       const server = node.parent()
       if (server?.kind !== "asyncapi:Server" || getProp(server.value, "security") !== node.container) return
+      const ref = node.ref()
+      /* v8 ignore next -- the walk knows the `$ref` as written at every `$ref` site */
+      if (ref === undefined) return
       // only 3.x servers list schemes (2.x lists requirement objects)
-      const message = profile.ref(node.value, node.ref()?.written, started(node, ctx.state).root)
+      const message = profile.ref(node.value, ref.written, started(node, ctx.state).root)
       if (message !== undefined) ctx.report({ message, ...(profile.onKey ? { onKey: true } : {}) })
     },
   })
@@ -221,24 +203,14 @@ const TREES = { native: securityTree(PROFILES.native), redocly: securityTree(PRO
 export const serverSecurityDefined: NativeRuleImplementation = {
   ...PLAIN,
   families: FAMILIES,
-  create: (request): NativeRule<undefined> => {
+  create: (request): NativeRule => {
     // Redocly's composite `security-defined` passes its options (`exceptions`) to every part
     if (request.profile !== "redocly") noOptions("server-security-defined", request.options)
-    const key = request.profile === "redocly" ? "redocly" : "native"
-    const profile = PROFILES[key]
-    // the model visits each server object once (servers have no request or response side)
-    const rule = nativeRule<undefined>({
+    return portRule({
       name: "server-security-defined",
-      on: ["asyncapi:Server"],
       families: FAMILIES,
       documentationUrl: `${REDOCLY_DOCS}/async/security-defined`,
-      create: () => undefined,
-      check(node, context) {
-        const root = dataOf(context)
-        if (specVersionOf(context) === "async3") profile.v3(node, context, root)
-        else profile.v2(node.value, (r) => context.report(r), root)
-      },
+      tree: TREES[request.profile === "redocly" ? "redocly" : "native"],
     })
-    return { ...rule, tree: TREES[key] }
   },
 }

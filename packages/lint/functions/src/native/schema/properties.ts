@@ -12,8 +12,8 @@ import {
 } from "./implementation.ts"
 import { resolveRef } from "./resolve.ts"
 import { redoclyMinLength } from "./min-length-redocly.ts"
-import type { Checked, SiteState } from "./sites.ts"
-import { portedSiteRule } from "./tree-sites.ts"
+import type { Checked } from "./sites.ts"
+import { siteRule } from "./tree-sites.ts"
 import { REDOCLY_DOCS, truthy } from "./values.ts"
 import { quote } from "../messages.ts"
 
@@ -79,9 +79,9 @@ interface PropertyRule {
 const propertyRule = ({ name, docs, check }: PropertyRule): NativeRuleImplementation => ({
   ...PLAIN,
   families: FAMILIES,
-  create: (request): NativeRule<SiteState> => {
+  create: (request): NativeRule => {
     noOptions(name, request.options)
-    return portedSiteRule({
+    return siteRule({
       name,
       kinds: ["oas:Schema"],
       families: FAMILIES,
