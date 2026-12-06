@@ -14,7 +14,8 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@aspec/jv": "workspace:*"
+    "@aspec/jv": "workspace:*",
+    "@aspec/lint-kinds": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

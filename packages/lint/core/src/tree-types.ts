@@ -4,6 +4,7 @@
 // Visitors and predicates are declared with method syntax, so their parameters are bivariant: a rule with its own state
 // and options type is still a `RuleDefinition` (the engine holds rules of many state types in one list).
 
+import type { Family } from "@aspec/lint-kinds"
 import type { ExampleValidator, ExampleVersion, Semantics } from "@aspec/jv/examples"
 import type { AdapterFacts } from "./graphql-types.ts"
 import type { FileLocation, RuleLocations, UnresolvedReference, WrittenReference } from "./location-types.ts"
@@ -13,11 +14,8 @@ import type { JsonPath, Range, Segment, Suggestion } from "./types.ts"
 /** Severity of a rule as authored. */
 export type SeverityLabel = "error" | "warn" | "info" | "hint"
 
-/**
- * API types: the built-in ones, and the families of registered kind providers. An open string set (extension point,
- * design §16.4.8): new families are minor; exhaustive switches over it are not promised.
- */
-export type Family = "openapi" | "asyncapi" | "arazzo" | "graphapi" | "protoapi" | (string & {})
+// `Family` is declared once, with the kind trees (`@aspec/lint/rule` and `@aspec/lint/kinds` publish the same type).
+export type { Family } from "@aspec/lint-kinds"
 
 /** Options of a rule, as configured (or the rule's defaults). */
 export type Options = Readonly<Record<string, unknown>>

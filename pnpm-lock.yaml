@@ -447,6 +447,9 @@ importers:
       '@aspec/jv':
         specifier: workspace:*
         version: link:../../jv
+      '@aspec/lint-kinds':
+        specifier: workspace:*
+        version: link:../kinds
 
   packages/lint/engine:
     dependencies:

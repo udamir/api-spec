@@ -3,7 +3,7 @@ import { BUILTIN_TREES, kindRuleFor } from "./builders.ts"
 import { BUILTIN_REVISION, builtinTree, graphapiKinds, kindsOf } from "./catalog.ts"
 import { emitKinds, picksOf } from "./emit.ts"
 import { rule } from "./rules.ts"
-import type { KindNode } from "./types.ts"
+import type { TreeNode } from "./internal-types.ts"
 
 const tree = (key: string) => {
   const found = builtinTree(key)
@@ -93,7 +93,7 @@ describe("emitKinds", () => {
 
 describe("kindsOf and graphapiKinds", () => {
   it("lists the kinds of a hand-written tree", () => {
-    const node: KindNode = {
+    const node: TreeNode = {
       kind: "x:A",
       labels: ["Api"],
       "/b": { kind: "x:B", deref: false },

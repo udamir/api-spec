@@ -3,7 +3,7 @@
 // kind, scope and reference handling of the position, the labels and visitor lists per label slot (value- and
 // scope-dependent labels), the visitors at a `$ref` site, and its children's states (filled in by the compiler).
 
-import type { DynamicLabels, KindMeta, KindNode, PropertyRule } from "@aspec/lint-kinds"
+import type { DynamicLabels, TreeMeta, TreeNode, PropertyRule } from "@aspec/lint-kinds"
 import type { Position } from "./paths.ts"
 import { inert, memberPositions } from "./reach.ts"
 import type { Bound } from "./rules.ts"
@@ -24,7 +24,7 @@ export const NO_BOUND: readonly Bound[] = []
 const NO_LABELS: readonly string[] = []
 
 /** The property sources of a position, every member set. */
-export const propertyRule = (node: KindNode | undefined): PropertyRule => {
+export const propertyRule = (node: TreeNode | undefined): PropertyRule => {
   if (node === undefined) return NO_PROPS
   const props = node.props
   return {
@@ -47,7 +47,7 @@ export interface StateHost {
 }
 
 export class State {
-  readonly struct: KindNode | undefined
+  readonly struct: TreeNode | undefined
   readonly positions: readonly Position[]
   readonly kind: string
   readonly kindId: number
@@ -101,7 +101,7 @@ export class State {
     | undefined = undefined
   anyChild: State | null | undefined = undefined
   itemChild: State | null | undefined = undefined
-  readonly selects = new Map<KindNode | undefined, State | null>()
+  readonly selects = new Map<TreeNode | undefined, State | null>()
   arrayState: State | undefined = undefined
   pathState: State | null | undefined = undefined
   baseState: State | undefined = undefined
@@ -111,7 +111,7 @@ export class State {
 
   constructor(init: StateInit) {
     const struct = init.struct
-    const meta: KindMeta = struct ?? NO_META
+    const meta: TreeMeta = struct ?? NO_META
     const dynamic = meta.dynamicLabels ?? NO_DYNAMIC
     this.struct = struct
     this.positions = init.positions
@@ -170,7 +170,7 @@ export class State {
 }
 
 export interface StateInit {
-  readonly struct: KindNode | undefined
+  readonly struct: TreeNode | undefined
   readonly positions: readonly Position[]
   readonly kindId: number
   readonly refKind: string
@@ -183,14 +183,14 @@ export interface StateInit {
  * No child of a node can be a kind node or carry a visitor: no path positions, a fixed position, and no kind node below
  * (no path key, or only structural positions without kind nodes below them).
  */
-const isLeaf = (struct: KindNode | undefined, positions: readonly Position[], dynamic: boolean): boolean =>
+const isLeaf = (struct: TreeNode | undefined, positions: readonly Position[], dynamic: boolean): boolean =>
   positions.length === 0 && struct !== undefined && !dynamic && memberPositions(struct).every(inert)
 
 /** Every position of a `follow: "resolved"` rule follows (none is raw data below a `$ref` kept as written). */
 const followsAll = (positions: readonly Position[]): boolean =>
   positions.every((p) => p.follow || p.rule.def.follow !== "resolved")
 
-const NO_META: KindMeta = {}
+const NO_META: TreeMeta = {}
 const NO_DYNAMIC: DynamicLabels = {}
 
 /** The code of a scope operation (`inherit` for none or an unknown one). */

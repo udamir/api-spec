@@ -4,10 +4,11 @@
 // `@aspec/lint` except the provider contract, which `@aspec/lint/kinds` re-exports. Depends on no other lint package.
 
 export type * from "./types.ts"
+export type * from "./internal-types.ts"
 export { BUILTIN_REVISION, builtinTree, graphapiKinds, kindsOf } from "./catalog.ts"
 export { BUILTIN_TREES, kindRuleFor, type BuiltinTree } from "./builders.ts"
 export { emitKinds } from "./emit.ts"
-export { clearKinds, defineKinds, graphapi, kindsFor, registerKinds } from "./registry.ts"
+export { clearKinds, defineKinds, registerKinds, registeredTree } from "./registry.ts"
 export { childPosition, positionAt, settlePosition } from "./position.ts"
 export { toCrawlRules, type CrawlChild, type CrawlRules, type CrawlRulesContext } from "./crawl-rules.ts"
 export { canonicalProperty } from "./canonical.ts"

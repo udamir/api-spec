@@ -2,7 +2,7 @@
 // a format or kind does not have is `undefined`.
 
 import { getProp, getString, hasOwn, isObject } from "./json.ts"
-import type { PropertyContext, PropertyNode as Node } from "./types.ts"
+import type { PropertyContext, PropertyNode as Node } from "./internal-types.ts"
 
 /** Normalized types of the canonical `type` property. */
 export type CanonicalType =

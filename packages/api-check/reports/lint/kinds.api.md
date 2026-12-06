@@ -8,31 +8,20 @@
 export const defineKinds: (provider: KindsProvider) => KindsProvider;
 
 // @public
-export interface DynamicLabels {
-    readonly enumLike?: boolean;
-    readonly ioByScope?: boolean;
-    readonly tagService?: boolean;
-}
-
-// @public
-export type FormatFamily = "openapi" | "asyncapi" | "protoapi" | "graphapi" | "json-schema" | "arazzo" | "unknown";
+export type Family = "openapi" | "asyncapi" | "arazzo" | "graphapi" | "protoapi" | (string & {});
 
 // @public
 export interface KindMeta {
     readonly base?: KindNode;
     readonly deref?: boolean;
-    // (undocumented)
-    readonly dynamicLabels?: DynamicLabels;
     readonly kind?: string;
     readonly labels?: readonly string[];
     readonly onArray?: KindNode;
     readonly pathKey?: boolean;
     readonly primitive?: boolean;
-    // (undocumented)
     readonly props?: KindProps;
     readonly refLabels?: readonly string[];
     readonly refSiblings?: boolean;
-    // (undocumented)
     readonly scope?: ScopeOp;
     readonly scopeFree?: boolean;
     readonly select?: (value: unknown, container: unknown) => KindNode | undefined;
@@ -46,56 +35,41 @@ export type KindNode = KindMeta & {
 // @public
 export interface KindProps {
     readonly deprecated?: boolean;
-    // (undocumented)
     readonly name?: NameSource;
-    // (undocumented)
     readonly required?: RequiredSource;
-    // (undocumented)
     readonly type?: TypeSource;
 }
 
 // @public
 export interface KindsProvider {
     detect(root: unknown): boolean;
-    // (undocumented)
-    readonly family: string;
-    // (undocumented)
+    readonly family: Family;
     readonly prefix: string;
     tree(version: string): KindTree | undefined;
-    // (undocumented)
     versionOf(root: unknown): string | undefined;
 }
 
 // @public
 export interface KindTree {
-    // (undocumented)
-    readonly family: string;
-    readonly id: string;
-    readonly kinds: ReadonlyMap<string, readonly string[]>;
-    readonly prefix: string;
     readonly revision: number;
-    // (undocumented)
     readonly root: KindNode;
     readonly version: string;
 }
 
 // @public
-export type NameSource = "none" | "key" | "member" | "operationId" | "workflowId" | "stepId" | "infoTitle" | "message" | "protoTitle" | "value";
+export type NameSource = "none" | "key" | "member" | "infoTitle" | "value";
 
 // @public
 export const registerKinds: (provider: KindsProvider) => void;
 
 // @public
-export type RequiredSource = "none" | "parentList" | "member" | "proto";
-
-// @public
-export type Scope = "request" | "response" | null;
+export type RequiredSource = "none" | "parentList" | "member";
 
 // @public
 export type ScopeOp = "inherit" | "input" | "output" | "none" | "invert" | "flip" | "action";
 
 // @public
-export type TypeSource = "none" | "schema" | "parameter" | "message" | "enum" | "protoField" | "protoMethodMessage" | "literal";
+export type TypeSource = "none" | "schema" | "enum" | "literal";
 
 // (No @packageDocumentation comment for this package)
 

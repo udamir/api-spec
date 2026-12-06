@@ -2,13 +2,13 @@
 // mutations, subscriptions and the components (objects, interfaces, input objects, enums, unions, scalars, directives).
 // References are collected, never followed (as ProtoAPI): a field's `$ref` names its type.
 
-import type { KindNode, KindProps } from "./types.ts"
+import type { TreeNode, TreeProps } from "./internal-types.ts"
 
-const MEMBER: KindProps = { name: "key", deprecated: true }
-const TYPE: KindProps = { name: "protoTitle", deprecated: true }
+const MEMBER: TreeProps = { name: "key", deprecated: true }
+const TYPE: TreeProps = { name: "protoTitle", deprecated: true }
 
-const gql = (kind: string, labels: readonly string[], rest: Partial<KindNode> = {}): KindNode => {
-  const node: KindNode = {
+const gql = (kind: string, labels: readonly string[], rest: Partial<TreeNode> = {}): TreeNode => {
+  const node: TreeNode = {
     kind: `gql:${kind}`,
     labels,
     refLabels: [],
@@ -19,15 +19,15 @@ const gql = (kind: string, labels: readonly string[], rest: Partial<KindNode> = 
   return node
 }
 
-const mapOf = (child: KindNode): KindNode => ({ kind: "", deref: false, "/*": child })
+const mapOf = (child: TreeNode): TreeNode => ({ kind: "", deref: false, "/*": child })
 
 /** The GraphAPI tree (built once per process by the catalog). */
-export const graphapiTree = (): KindNode => {
+export const graphapiTree = (): TreeNode => {
   const args = mapOf(gql("Argument", ["Field", "Input"]))
   const field = gql("Field", ["Field"], { "/args": args })
   const methods = mapOf(field)
   const operation = gql("Operation", ["Operation"], { "/args": args })
-  const type = (kind: string, labels: readonly string[], members: Partial<KindNode> = {}): KindNode =>
+  const type = (kind: string, labels: readonly string[], members: Partial<TreeNode> = {}): TreeNode =>
     gql(kind, ["Type", ...labels], { props: TYPE, ...members })
   return {
     kind: "gql:Document",

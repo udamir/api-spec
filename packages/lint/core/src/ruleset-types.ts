@@ -1,5 +1,6 @@
 // The compiled ruleset every loader produces and the engine runs. Types only.
 
+import type { Scope } from "@aspec/lint-kinds"
 import type { FileLocation, RuleLocations, UnresolvedReference, WrittenReference } from "./location-types.ts"
 import type { Format, FormatFamily, JsonPath, LintResult, Range, Severity, SeverityOrOff, Suggestion } from "./types.ts"
 
@@ -190,8 +191,8 @@ export interface SpectralRule extends RuleBase {
 // Native rules: kind subscriptions over the model (declarative rules, TypeScript rules, built-in protoapi rules)
 // ---------------------------------------------------------------------------------------------------------------
 
-/** Request or response side of the API a node belongs to (inverted inside callbacks and webhooks). */
-export type Scope = "request" | "response" | null
+// `Scope` is declared once, with the kind trees (`@aspec/lint/rule` and `@aspec/lint/kinds` publish the same type).
+export type { Scope } from "@aspec/lint-kinds"
 
 /** A node of the model: a document node seen as an instance of a kind. */
 export interface ModelNode {

@@ -15,7 +15,7 @@ import {
   type TreeRule,
   type WrittenReference,
 } from "@aspec/lint-core"
-import type { KindTree } from "@aspec/lint-kinds"
+import type { EngineTree } from "@aspec/lint-kinds"
 import { FunctionFailure, Sink, type Tree } from "../sink.ts"
 import { Compiler, STATE_LIMIT } from "./compile.ts"
 import { RuleCtx, type ReportEnv } from "./context.ts"
@@ -32,7 +32,7 @@ import { resolveChain, Walker, type WalkerEnv } from "./walker.ts"
 export interface TreeRunInput {
   readonly rules: readonly TreeRule[]
   /** The document's kind tree; undefined: no walk (only `create` and `finalize` run). */
-  readonly tree: KindTree | undefined
+  readonly tree: EngineTree | undefined
   /** The data walked: the bundle, or the resolved tree. */
   readonly root: unknown
   readonly sink: Sink
@@ -68,7 +68,7 @@ const familyOf = (family: string): FormatFamily => (isKnown(family) ? family : "
 const isKnown = (family: string): family is FormatFamily => KNOWN.has(family)
 
 /** The tree of a document of no known API type: no position, so only `create` and `finalize` run. */
-const NO_TREE: KindTree = {
+const NO_TREE: EngineTree = {
   id: "none",
   family: "unknown",
   version: "",
@@ -78,15 +78,15 @@ const NO_TREE: KindTree = {
   revision: 0,
 }
 
-const programs = new WeakMap<readonly TreeRule[], Map<KindTree, Compiler>>()
+const programs = new WeakMap<readonly TreeRule[], Map<EngineTree, Compiler>>()
 
 /**
  * The program of a rule list for a kind tree (compiled once per process; states grow on first use). `prune`: the walk
  * skips the positions below which no target of the rules can be (a list is always compiled with the same choice).
  */
-export const programFor = (rules: readonly TreeRule[], tree: KindTree, prune = false): Compiler => {
+export const programFor = (rules: readonly TreeRule[], tree: EngineTree, prune = false): Compiler => {
   let byTree = programs.get(rules)
-  if (byTree === undefined) programs.set(rules, (byTree = new Map<KindTree, Compiler>()))
+  if (byTree === undefined) programs.set(rules, (byTree = new Map<EngineTree, Compiler>()))
   let compiler = byTree.get(tree)
   if (compiler === undefined) byTree.set(tree, (compiler = new Compiler(rules, tree, { prune })))
   return compiler
@@ -241,7 +241,7 @@ export const hasDeep = (tree: PathTree | undefined): boolean => {
  * The state of the first rule after a run of `rules` on a document (a probe's collection), into a sink of its own. The
  * walk skips the positions below which the probe's kinds cannot be.
  */
-const probeState = (rules: readonly TreeRule[], input: IndexInput & { readonly tree: KindTree }): unknown => {
+const probeState = (rules: readonly TreeRule[], input: IndexInput & { readonly tree: EngineTree }): unknown => {
   const run = new TreeRun(
     {
       rules,
@@ -261,7 +261,7 @@ const probeState = (rules: readonly TreeRule[], input: IndexInput & { readonly t
 const POSITION_RULES: readonly TreeRule[] = [treeRule(SCHEMA_POSITIONS)]
 
 /** The schema nodes of a document: a walk of its kind tree with the collector of `SCHEMA_POSITIONS`. */
-export const schemaPositions = (root: unknown, tree: KindTree): readonly SchemaPosition[] => {
+export const schemaPositions = (root: unknown, tree: EngineTree): readonly SchemaPosition[] => {
   const state = probeState(POSITION_RULES, { root, tree, tagServices: false, summaryFallback: false })
   /* v8 ignore next -- the collector applies to every tree; its `create` makes the list */
   return isPositions(state) ? state : []

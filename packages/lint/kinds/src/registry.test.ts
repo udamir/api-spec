@@ -1,18 +1,35 @@
 import { afterEach, describe, expect, it } from "vite-plus/test"
-import { builtinTree, graphapiKinds, kindsOf } from "./catalog.ts"
+import { builtinTree, kindsOf } from "./catalog.ts"
 import { toCrawlRules, type CrawlChild, type CrawlRules } from "./crawl-rules.ts"
+import type { EngineTree, TreeNode } from "./internal-types.ts"
 import { asciiLower, getString, isPlainObject } from "./json.ts"
 import { childPosition, positionAt, settlePosition } from "./position.ts"
-import { clearKinds, defineKinds, graphapi, kindsFor, registerKinds } from "./registry.ts"
+import { clearKinds, defineKinds, registeredTree, registerKinds } from "./registry.ts"
 import type { KindNode, KindsProvider, KindTree } from "./types.ts"
 
 const overlayRoot: KindNode = {
   kind: "ovl:Document",
   labels: ["Api"],
-  "/actions": { kind: "", "/*": { kind: "ovl:Action" } },
+  props: { name: "infoTitle" },
+  "/actions": { kind: "", "/*": { kind: "ovl:Action", labels: ["Operation"], props: { name: "member" } } },
 }
-const overlayTree: KindTree = {
-  id: "overlay@1.0",
+const overlayTree: KindTree = { version: "overlay1", revision: 1, root: overlayRoot }
+
+const trees: string[] = []
+const overlay: KindsProvider = {
+  family: "overlay",
+  prefix: "ovl",
+  detect: (root) => getString(root, "overlay") !== undefined,
+  versionOf: (root) => (getString(root, "overlay")?.startsWith("1.") === true ? "overlay1" : undefined),
+  tree: (version) => {
+    trees.push(version)
+    return version === "overlay1" ? overlayTree : undefined
+  },
+}
+
+/** The overlay tree as the engine walks it (for the position and crawl-rule tests). */
+const overlayEngineTree: EngineTree = {
+  id: "overlay@overlay1",
   family: "overlay",
   version: "overlay1",
   prefix: "ovl",
@@ -20,46 +37,75 @@ const overlayTree: KindTree = {
   kinds: kindsOf(overlayRoot, "ovl"),
   revision: 1,
 }
-const overlay: KindsProvider = {
-  family: "overlay",
-  prefix: "ovl",
-  detect: (root) => getString(root, "overlay") !== undefined,
-  versionOf: (root) => (getString(root, "overlay")?.startsWith("1.") === true ? "overlay1" : undefined),
-  tree: (version) => (version === "overlay1" ? overlayTree : undefined),
-}
 
-const known = (key: string): KindTree => {
+const known = (key: string): EngineTree => {
   const tree = builtinTree(key)
   if (tree === undefined) throw new Error(key)
   return tree
 }
 
-afterEach(() => clearKinds())
+afterEach(() => {
+  clearKinds()
+  trees.length = 0
+})
 
 describe("kind-tree providers", () => {
-  it("defineKinds checks the names and returns the provider", () => {
+  it("defineKinds checks the names and the methods and returns the provider", () => {
     expect(defineKinds(overlay)).toBe(overlay)
     expect(() => defineKinds({ ...overlay, prefix: "" })).toThrow(TypeError)
     expect(() => defineKinds({ ...overlay, family: "a b" })).toThrow(/family and prefix/)
+    const missing = { family: "x", prefix: "x", detect: () => true, versionOf: () => "1" }
+    expect(() => defineKinds(missing as unknown as KindsProvider)).toThrow(/tree must be a function/)
   })
 
   it("registerKinds rejects built-in and taken families and prefixes", () => {
     expect(() => registerKinds({ ...overlay, prefix: "oas" })).toThrow(/is taken/)
     expect(() => registerKinds({ ...overlay, family: "graphapi" })).toThrow(/is taken/)
+    expect(() => registerKinds({ ...overlay, family: "json-schema" })).toThrow(/is taken/)
     registerKinds(overlay)
     expect(() => registerKinds({ ...overlay, family: "other" })).toThrow(/is taken/)
     expect(() => registerKinds({ ...overlay, prefix: "other" })).toThrow(/is taken/)
   })
 
-  it("kindsFor picks a registered provider, then GraphAPI", () => {
-    expect(kindsFor({ overlay: "1.0.0" })).toBeUndefined()
+  it("registeredTree derives the id, family, prefix and kind index, once per provider and version", () => {
+    expect(registeredTree({ overlay: "1.0.0" })).toBeUndefined()
     registerKinds(overlay)
-    expect(kindsFor({ overlay: "1.0.0" })).toBe(overlayTree)
-    expect(kindsFor({ overlay: "2.0.0" })).toBeUndefined()
-    expect(kindsFor({ graphapi: "1.0" })).toBe(graphapiKinds())
-    expect(kindsFor({ openapi: "3.1.0" })).toBeUndefined()
-    expect(graphapi.versionOf({})).toBeUndefined()
-    expect(graphapi.tree("other")).toBeUndefined()
+    const tree = registeredTree({ overlay: "1.0.0" })
+    expect(tree).toEqual(overlayEngineTree)
+    expect(tree?.kinds).toEqual(
+      new Map([
+        ["ovl:Document", ["Api"]],
+        ["ovl:Reference", []],
+        ["ovl:Action", ["Operation"]],
+      ]),
+    )
+    expect(registeredTree({ overlay: "1.1.0" })).toBe(tree)
+    expect(registeredTree({ overlay: "2.0.0" })).toBeUndefined()
+    expect(registeredTree({ openapi: "3.1.0" })).toBeUndefined()
+    expect(trees).toEqual(["overlay1"])
+  })
+
+  it("asks the first provider that detects a document, in registration order", () => {
+    const other: KindsProvider = {
+      ...overlay,
+      family: "other",
+      prefix: "oth",
+      versionOf: () => "x",
+      tree: () => undefined,
+    }
+    registerKinds(other)
+    registerKinds(overlay)
+    expect(registeredTree({ overlay: "1.0.0" })).toBeUndefined()
+    clearKinds()
+    registerKinds(overlay)
+    registerKinds(other)
+    expect(registeredTree({ overlay: "1.0.0" })?.family).toBe("overlay")
+  })
+
+  it("rejects a tree with a kind outside the provider's prefix when the engine first asks for it", () => {
+    const root: KindNode = { kind: "ovl:Document", "/a": { kind: "Action" } }
+    registerKinds({ ...overlay, tree: () => ({ ...overlayTree, root }) })
+    expect(() => registeredTree({ overlay: "1.0.0" })).toThrow(/the kind "Action" of the "overlay" tree "overlay1"/)
   })
 })
 
@@ -72,17 +118,17 @@ describe("positions", () => {
     expect(childPosition(paths, "x-internal")).toBeUndefined()
     expect(childPosition(oas.root, "paths")?.kind).toBe("oas:Paths")
     expect(childPosition(oas.root, "nothing")).toBeUndefined()
-    const node: KindNode = { "/a*": { kind: "short" }, "/ab*": { kind: "long" }, "/*": { kind: "any" } }
+    const node: TreeNode = { "/a*": { kind: "short" }, "/ab*": { kind: "long" }, "/*": { kind: "any" } }
     expect(childPosition(node, "abc")?.kind).toBe("long")
     expect(childPosition(node, "acd")?.kind).toBe("short")
     expect(childPosition(node, 0)?.kind).toBe("any")
   })
 
   it("settle on `select` and `onArray`", () => {
-    const items: KindNode = { kind: "s", onArray: { kind: "" } }
+    const items: TreeNode = { kind: "s", onArray: { kind: "" } }
     expect(settlePosition(items, [], undefined)?.kind).toBe("")
     expect(settlePosition(items, {}, undefined)).toBe(items)
-    const picking: KindNode = { select: (value) => (isPlainObject(value) ? items : undefined) }
+    const picking: TreeNode = { select: (value) => (isPlainObject(value) ? items : undefined) }
     expect(settlePosition(picking, [], undefined)).toBeUndefined()
     expect(settlePosition(picking, {}, undefined)).toBe(items)
   })
@@ -119,15 +165,15 @@ describe("toCrawlRules", () => {
   })
 
   it("makes value-dependent positions function rules and skips keys with an exact position", () => {
-    const leaf: KindNode = { kind: "leaf" }
-    const root: KindNode = {
+    const leaf: TreeNode = { kind: "leaf" }
+    const root: TreeNode = {
       kind: "root",
       "/fixed": leaf,
       "/*": { kind: "pick", select: (value) => (isPlainObject(value) ? leaf : undefined) },
       "/**": leaf,
       "/p*": leaf,
     }
-    const tree: KindTree = { ...overlayTree, root }
+    const tree: EngineTree = { ...overlayEngineTree, root }
     const rules = toCrawlRules(tree, (position) => ({ k: position.kind ?? "" }))
     expect(resolveChild(rules["/*"], "fixed", {})).toBeUndefined()
     expect(resolveChild(rules["/*"], "pre", {})).toBeUndefined()
@@ -135,7 +181,7 @@ describe("toCrawlRules", () => {
     expect(resolveChild(rules["/*"], "other", 1)).toBeUndefined()
     expect(resolveChild(rules["/fixed"], "fixed", {})?.k).toBe("leaf")
     expect(rules["/**"]).toBeUndefined()
-    const none = toCrawlRules({ ...overlayTree, root: { kind: "r", "/*": undefined } }, () => ({}))
+    const none = toCrawlRules({ ...overlayEngineTree, root: { kind: "r", "/*": undefined } }, () => ({}))
     expect(none["/*"]).toBeUndefined()
   })
 })

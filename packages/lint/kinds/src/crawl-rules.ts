@@ -5,7 +5,7 @@
 // that reads the container (AsyncAPI 2 payloads by `schemaFormat`) sees `undefined` there.
 
 import { childPosition, prefixesOf, settlePosition } from "./position.ts"
-import type { KindNode, KindTree } from "./types.ts"
+import type { TreeNode, EngineTree } from "./internal-types.ts"
 
 /** json-crawl's rule context of a function rule. */
 export interface CrawlRulesContext {
@@ -15,28 +15,28 @@ export interface CrawlRulesContext {
 }
 
 /** A json-crawl rule tree whose rule sets carry `R` and the position they stand for. */
-export type CrawlRules<R extends object> = R & { readonly position: KindNode } & {
+export type CrawlRules<R extends object> = R & { readonly position: TreeNode } & {
   readonly [key: `/${string}`]: CrawlChild<R> | undefined
 }
 
 export type CrawlChild<R extends object> = CrawlRules<R> | ((ctx: CrawlRulesContext) => CrawlRules<R> | undefined)
 
-type Fields<R extends object> = (position: KindNode) => R
+type Fields<R extends object> = (position: TreeNode) => R
 
 /** The path members of a rule set under construction. */
 type Paths<R extends object> = { [key: `/${string}`]: CrawlChild<R> | undefined }
 
-const isDynamic = (node: KindNode): boolean => node.select !== undefined || node.onArray !== undefined
+const isDynamic = (node: TreeNode): boolean => node.select !== undefined || node.onArray !== undefined
 
 class Converter<R extends object> {
   readonly #fields: Fields<R>
-  readonly #done = new Map<KindNode, CrawlRules<R>>()
+  readonly #done = new Map<TreeNode, CrawlRules<R>>()
 
   constructor(fields: Fields<R>) {
     this.#fields = fields
   }
 
-  rules(node: KindNode): CrawlRules<R> {
+  rules(node: TreeNode): CrawlRules<R> {
     const done = this.#done.get(node)
     if (done !== undefined) return done
     const paths: Paths<R> = {}
@@ -47,7 +47,7 @@ class Converter<R extends object> {
   }
 
   /** The rule of a child position: static, or a function rule for a value-dependent one. */
-  child(node: KindNode | undefined): CrawlChild<R> | undefined {
+  child(node: TreeNode | undefined): CrawlChild<R> | undefined {
     if (node === undefined) return undefined
     if (!isDynamic(node)) return this.rules(node)
     return ({ value }) => {
@@ -56,7 +56,7 @@ class Converter<R extends object> {
     }
   }
 
-  #member(out: Paths<R>, node: KindNode, key: string): void {
+  #member(out: Paths<R>, node: TreeNode, key: string): void {
     if (!key.startsWith("/") || key === "/**") return
     const name = key.slice(1)
     if (name === "*") out["/*"] = this.#any(node)
@@ -64,7 +64,7 @@ class Converter<R extends object> {
   }
 
   /** `"/*"` without the keys an exact or prefix position takes. */
-  #any(node: KindNode): CrawlChild<R> | undefined {
+  #any(node: TreeNode): CrawlChild<R> | undefined {
     const any = this.child(node["/*"])
     if (any === undefined) return undefined
     const prefixes = prefixesOf(node)
@@ -78,5 +78,5 @@ class Converter<R extends object> {
 }
 
 /** The kind tree as a json-crawl rule tree with `fields(position)` attached to every position. */
-export const toCrawlRules = <R extends object>(tree: KindTree, fields: Fields<R>): CrawlRules<R> =>
+export const toCrawlRules = <R extends object>(tree: EngineTree, fields: Fields<R>): CrawlRules<R> =>
   new Converter(fields).rules(tree.root)

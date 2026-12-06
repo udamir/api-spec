@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs"
 import { parse } from "@stoplight/yaml"
 import { defineRule, toPointer, type Format, type NodeView, type RuleDefinition, type TreeRule } from "@aspec/lint-core"
-import { builtinTree, type KindTree } from "@aspec/lint-kinds"
+import { builtinTree, type EngineTree } from "@aspec/lint-kinds"
 import { buildModel, detectFormats, treeKey, type ModelOptions } from "@aspec/lint-model"
 import { Sink } from "../src/sink.ts"
 import { runTree, type TreeRunInput } from "../src/tree/run.ts"
@@ -19,7 +19,7 @@ export const protoFixture = (): unknown =>
   JSON.parse(readFileSync(new URL("../../model/test/fixtures/protoapi/shop.protoapi.json", import.meta.url), "utf8"))
 
 /** The kind tree of a document, by its detected formats. */
-export const treeOf = (data: unknown, formats: Iterable<Format> = detectFormats(data)): KindTree | undefined =>
+export const treeOf = (data: unknown, formats: Iterable<Format> = detectFormats(data)): EngineTree | undefined =>
   builtinTree(treeKey(formats))
 
 const line = (kind: string, labels: readonly string[], path: readonly (string | number)[], scope: string | null) =>

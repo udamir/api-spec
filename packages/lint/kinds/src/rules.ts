@@ -1,14 +1,14 @@
 // Kind-tree builders: a node's kind comes from its position (api-smart-diff style rule trees). A `KindRule` describes
 // one position: the kind it gives, canonical labels, how it changes the crawl scope, and the rules of its children.
-// The builders are the one source of the kind trees: the model crawls `KindRule`s, the tree engine the `KindNode`s
+// The builders are the one source of the kind trees: the model crawls `KindRule`s, the tree engine the `TreeNode`s
 // emitted from them (`emit.ts`).
 
-import type { NameSource, RequiredSource, TypeSource } from "./types.ts"
+import type { TreeNameSource, TreeRequiredSource, TreeTypeSource } from "./internal-types.ts"
 
 /** The API families of the built-in kind trees (the literals of `@aspec/lint-core`'s `FormatFamily`). */
 export type FormatFamily = "openapi" | "asyncapi" | "protoapi" | "json-schema" | "arazzo" | "unknown"
 
-export type { NameSource, RequiredSource, TypeSource } from "./types.ts"
+export type { TreeNameSource, TreeRequiredSource, TreeTypeSource } from "./internal-types.ts"
 
 /** Canonical kinds shared by OpenAPI, AsyncAPI and ProtoAPI (design 04 §4.1). */
 export type CanonicalKind =
@@ -78,9 +78,9 @@ export class KindRule {
   deprecatable = false
   /** The key of the position is the URL path of its operations (`paths/*`). */
   pathKey = false
-  name: NameSource = "none"
-  type: TypeSource = "none"
-  required: RequiredSource = "none"
+  name: TreeNameSource = "none"
+  type: TreeTypeSource = "none"
+  required: TreeRequiredSource = "none"
   /** The rule without position-specific labels, used for a reference target outside any known position. */
   base: KindRule = this
   /** Labels of a reference written at this position: the role labels of the position (Field, Output). */
@@ -113,9 +113,9 @@ export interface RuleSpec {
   readonly tagService?: boolean
   readonly deprecatable?: boolean
   readonly pathKey?: boolean
-  readonly name?: NameSource
-  readonly type?: TypeSource
-  readonly required?: RequiredSource
+  readonly name?: TreeNameSource
+  readonly type?: TreeTypeSource
+  readonly required?: TreeRequiredSource
 }
 
 const assignPositionFlags = (target: KindRule, spec: RuleSpec): void => {

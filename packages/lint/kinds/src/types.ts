@@ -1,74 +1,83 @@
-// Kind trees (design chapter 16 §16.3, "structure trees" there): what each position of an API document is. Types only.
+// The kind-tree provider contract (design chapter 16 §16.3.6, §16.4.8): what `@aspec/lint/kinds` publishes, frozen from
+// 1.0. Types only. The built-in trees use a superset of these types (`internal-types.ts`), which stays internal.
 //
 // A kind tree is a json-crawl rule set whose path keys are positions (`"/paths"`, `"/*"`, `"/x-*"`) and whose other
 // members are meta. Resolution of a child is exact-wins, not merged: the exact key, else the longest prefix key (string
 // keys only), else `"/*"`; `"/x-*": undefined` maps extension keys to nothing below a `"/*"` map.
+//
+// Extension points (§16.4.8): a provider and its tree are implemented by users (input contract), so the engine may
+// accept more without breaking them. Minor: a new optional member, a new accepted literal (a property source, a scope
+// operation). Major: a new required member, removing a member or literal, or changing what one means.
 
-/** How a position changes the request/response scope of the walk. */
-export type ScopeOp = "inherit" | "input" | "output" | "none" | "invert" | "flip" | "action"
+/**
+ * API types: the built-in ones, and the families of registered kind providers. An open string set (extension point,
+ * design §16.4.8): new families are minor; exhaustive switches over it are not promised.
+ */
+export type Family = "openapi" | "asyncapi" | "arazzo" | "graphapi" | "protoapi" | (string & {})
 
-/** Request or response side of the API (inverted inside callbacks and webhooks); null outside both. */
+/** Request or response side of the API a node belongs to (inverted inside callbacks and webhooks); null outside both. */
 export type Scope = "request" | "response" | null
 
-/** Where the canonical `name` of a kind comes from. */
-export type NameSource =
-  | "none"
-  | "key"
-  | "member"
-  | "operationId"
-  | "workflowId"
-  | "stepId"
-  | "infoTitle"
-  | "message"
-  | "protoTitle"
-  | "value"
+/**
+ * How a position changes the request/response scope of the walk: `inherit` keeps it, `input` and `output` enter the
+ * request or response side (swapped inside callbacks and webhooks), `none` leaves both, `invert` leaves both and
+ * toggles the swap (callbacks, webhooks), `flip` swaps request and response (AsyncAPI replies), `action` enters the
+ * side the value's `action` names (`receive`: request, `send`: response; AsyncAPI 3 operations). Extension point: a
+ * new operation is minor.
+ */
+export type ScopeOp = "inherit" | "input" | "output" | "none" | "invert" | "flip" | "action"
 
-/** What the canonical `type` of a kind reads. */
-export type TypeSource =
-  | "none"
-  | "schema"
-  | "parameter"
-  | "message"
-  | "enum"
-  | "protoField"
-  | "protoMethodMessage"
-  | "literal"
+/**
+ * Where the canonical `name` of a kind comes from: `key` (its key in the parent), `member` (its `name` member),
+ * `infoTitle` (`info.title`; `description` and `version` then read `info` too), `value` (the value itself, a string),
+ * `none` (no name). Extension point: a new source is minor.
+ */
+export type NameSource = "none" | "key" | "member" | "infoTitle" | "value"
 
-/** What the canonical `required` of a kind reads. */
-export type RequiredSource = "none" | "parentList" | "member" | "proto"
+/**
+ * What the canonical `type` of a kind reads: `schema` (the JSON Schema `type`, `enum`, `properties`, `items` of the
+ * value), `enum` (always `enum`), `literal` (the JSON type of a primitive value), `none` (no type). Extension point: a
+ * new source is minor.
+ */
+export type TypeSource = "none" | "schema" | "enum" | "literal"
 
-/** Canonical property sources of a position (absent members: the kind has no such property). */
+/**
+ * What the canonical `required` of a kind reads: `member` (a `required: true` member), `parentList` (the key is in the
+ * parent's `required` list), `none` (no such property). Extension point: a new source is minor.
+ */
+export type RequiredSource = "none" | "parentList" | "member"
+
+/**
+ * Canonical property sources of a position (absent members: the kind has no such property). Implemented by providers;
+ * extension point: a new optional member is minor.
+ */
 export interface KindProps {
+  /** Where `node.prop("name")` reads (default `none`). */
   readonly name?: NameSource
+  /** Where `node.prop("type")` reads (default `none`). */
   readonly type?: TypeSource
+  /** Where `node.prop("required")` reads (default `none`). */
   readonly required?: RequiredSource
-  /** The kind has a `deprecated` flag (`deprecated: true`; ProtoAPI: a `deprecation` or `options.deprecated`). */
+  /** The kind has a `deprecated` flag (`deprecated: true`). */
   readonly deprecated?: boolean
 }
 
-/** Labels decided per value or scope. */
-export interface DynamicLabels {
-  /** `Enum` when the value has an `enum` array. */
-  readonly enumLike?: boolean
-  /** `Input` in the request scope, `Output` in the response scope. */
-  readonly ioByScope?: boolean
-  /** `Service` when the run treats OpenAPI tags as services. */
-  readonly tagService?: boolean
-}
-
-/** Meta members of a position (every member that is not a path key). */
+/**
+ * Meta members of a position (every member that is not a path key). Implemented by providers; extension point: a new
+ * optional member is minor.
+ */
 export interface KindMeta {
-  /** Format kind (`oas:Operation`); `""` or absent for a structural map or list that is no node. */
+  /** Format kind, prefixed by the provider's prefix (`ovl:Action`); `""` or absent for a structural map or list. */
   readonly kind?: string
-  /** Canonical labels (`Operation`, `Type`, `Field`, …) and vendor labels in a namespace (`redocly:MediaTypesMap`). */
+  /** Canonical labels (`Api`, `Operation`, `Type`, `Field`, …) and vendor labels in a namespace (`redocly:…`). */
   readonly labels?: readonly string[]
-  readonly dynamicLabels?: DynamicLabels
   /** Labels of a `$ref` written at this position: the role of the position (`Field`, `Output`). */
   readonly refLabels?: readonly string[]
+  /** How the position changes the request/response scope (default `inherit`). */
   readonly scope?: ScopeOp
   /** No position below changes the scope (schemas): the callback inversion is dropped. */
   readonly scopeFree?: boolean
-  /** `$ref` objects here are references the walk follows (default true; ProtoAPI and GraphAPI: false). */
+  /** `$ref` objects here are references the walk follows (default true). */
   readonly deref?: boolean
   /** A `$ref` next to other members is an applicator (JSON Schema 2019-09+): followed before the children. */
   readonly refSiblings?: boolean
@@ -80,72 +89,42 @@ export interface KindMeta {
   readonly onArray?: KindNode
   /** The position of a reference target outside every known position (this one without its position labels). */
   readonly base?: KindNode
+  /** Where the canonical properties of the kind read. */
   readonly props?: KindProps
-  /** The key of the position is the URL path of its operations (`paths/*`). */
+  /** The key of the position is the URL path of its operations. */
   readonly pathKey?: boolean
 }
 
-/** A position: meta plus json-crawl path keys. */
+/** A position: meta plus json-crawl path keys (`"/name"`, `"/prefix*"`, `"/*"`). */
 export type KindNode = KindMeta & { readonly [path: `/${string}`]: KindNode | undefined }
 
-/** The kind tree of one API type and version. */
+/**
+ * The kind tree of one version of a provider's format. The engine derives the rest (the tree's id, the family and
+ * prefix from the provider, every kind and the labels it can carry). Implemented by providers; extension point: a new
+ * optional member is minor.
+ */
 export interface KindTree {
-  /** `openapi@3.1`, `asyncapi@2.6`, `arazzo@1.1`, `graphapi@1.0`, `protoapi@0`. */
-  readonly id: string
-  readonly family: string
-  /** The version as the catalog names it (`oas3_1`, `async2`, `arazzo1`, `graphapi`, `protoapi`). */
+  /** The version as rules name it in `versions` and `node.version` (`overlay1`). */
   readonly version: string
-  /** Kind prefix of the family (`oas`, `asyncapi`, `arazzo`, `gql`, `proto`). */
-  readonly prefix: string
-  readonly root: KindNode
-  /** Every kind of the tree and the labels it can carry (static and dynamic), reference kinds included. */
-  readonly kinds: ReadonlyMap<string, readonly string[]>
   /** Version of the tree's content: bumped when a position, kind, label, scope or property source changes. */
   readonly revision: number
+  /** The document's position. */
+  readonly root: KindNode
 }
 
-/** A format: detection, version and the kind tree per version (built once per process, on first use). */
+/**
+ * A third-party format (`defineKinds`, `registerKinds`): detection, version and the kind tree per version. Implemented
+ * by users; extension point: a new optional member is minor. The engine calls `tree` once per version and process.
+ */
 export interface KindsProvider {
-  readonly family: string
+  /** The family rules select it by (`families`, `paths`); not a built-in one or another provider's. */
+  readonly family: Family
+  /** The prefix of its kinds (`ovl` for `ovl:Action`); not a built-in one or another provider's. */
   readonly prefix: string
-  /** Cheap detection on the parsed root. */
+  /** Cheap detection on the parsed root (a document of a built-in family never reaches it). */
   detect(root: unknown): boolean
+  /** The version of a detected document; undefined for a version the provider does not know (no walk). */
   versionOf(root: unknown): string | undefined
   /** The tree of a version; undefined for a version the provider does not know. */
   tree(version: string): KindTree | undefined
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Canonical properties (internal): what the property getters read from a node
-// ---------------------------------------------------------------------------------------------------------------
-
-/** The property sources of a node's position, every member set. */
-export interface PropertyRule {
-  readonly name: NameSource
-  readonly type: TypeSource
-  readonly required: RequiredSource
-  readonly deprecatable: boolean
-  readonly pathKey: boolean
-}
-
-/** A node as the canonical property getters read it (the model's nodes and the tree walk's frames). */
-export interface PropertyNode {
-  readonly rule: PropertyRule
-  readonly kind: string
-  readonly family: string
-  readonly value: unknown
-  readonly key: string | number | undefined
-  readonly scope: Scope
-  readonly parentNode: PropertyNode | null
-  /** The node a reference (or a schema `$ref` with siblings) points at. */
-  readonly target: PropertyNode | null
-  get(property: string): unknown
-}
-
-/** What property getters need from the run. */
-export interface PropertyContext {
-  /** Read `summary` when `description` is absent (an option; off by default). */
-  readonly summaryFallback: boolean
-  /** The value of a local reference (`#/...`), undefined when it does not resolve. */
-  resolveRef(ref: string): unknown
 }

@@ -1,5 +1,5 @@
 import { defineRule, getObject, isObject } from "@aspec/lint-core"
-import { graphapiKinds, kindsOf, type KindNode, type KindTree } from "@aspec/lint-kinds"
+import { graphapiKinds, kindsOf, type TreeNode, type EngineTree } from "@aspec/lint-kinds"
 import { describe, expect, it } from "vite-plus/test"
 import { modelFixture, protoFixture, runRules, treeOf, walkLines } from "../../test/tree.ts"
 import { SCHEMA_POSITIONS } from "./examples.ts"
@@ -8,7 +8,7 @@ import { treeRule } from "./rules.ts"
 import { programFor, schemaPositions, TreeRun } from "./run.ts"
 import { Sink } from "../sink.ts"
 
-const treeWith = (root: KindNode): KindTree => ({
+const treeWith = (root: TreeNode): EngineTree => ({
   id: "test@1",
   family: "unknown",
   version: "1",
@@ -30,17 +30,17 @@ describe("followsReferences", () => {
     const openapi = treeOf({ openapi: "3.1.0", info: { title: "t", version: "1" }, paths: {} })
     expect(openapi?.family).toBe("openapi")
     if (openapi !== undefined) expect(followsReferences(openapi)).toBe(true)
-    const leaf: KindNode = { kind: "test:Leaf", deref: false }
+    const leaf: TreeNode = { kind: "test:Leaf", deref: false }
     expect(followsReferences(treeWith({ kind: "", "/a": { kind: "test:A" } }))).toBe(true)
     expect(followsReferences(treeWith({ kind: "", "/a": { ...leaf, refSiblings: true } }))).toBe(true)
     expect(followsReferences(treeWith({ "/a": { select: () => leaf } }))).toBe(true)
     // structural positions never follow; the array variant and the base are positions too
     const recursive: {
       kind: string
-      onArray: KindNode
-      base: KindNode
-      "/x"?: KindNode | undefined
-      "/self"?: KindNode
+      onArray: TreeNode
+      base: TreeNode
+      "/x"?: TreeNode | undefined
+      "/self"?: TreeNode
     } = {
       kind: "",
       "/x": undefined,
@@ -66,7 +66,7 @@ describe("the walk memo", () => {
 
 describe("inert positions", () => {
   it("are structural positions without a kind node at or below them", () => {
-    const leaf: KindNode = { kind: "test:Leaf", deref: false }
+    const leaf: TreeNode = { kind: "test:Leaf", deref: false }
     expect(inert({ kind: "", "/a": { kind: "" } })).toBe(true)
     expect(inert({ kind: "", "/a": { kind: "", "/b": leaf } })).toBe(false)
     expect(inert({ kind: "", "/a": { select: () => undefined } })).toBe(false)
@@ -95,14 +95,14 @@ describe("inert positions", () => {
   })
 })
 
-const fixtures: readonly (readonly [string, unknown, KindTree | undefined])[] = [
+const fixtures: readonly (readonly [string, unknown, EngineTree | undefined])[] = [
   "oas2.yaml",
   "oas30.yaml",
   "oas31.yaml",
   "oas32.yaml",
   "asyncapi2.yaml",
   "asyncapi3.yaml",
-].map((name): readonly [string, unknown, KindTree | undefined] => {
+].map((name): readonly [string, unknown, EngineTree | undefined] => {
   const data = modelFixture(name)
   return [name, data, treeOf(data)]
 })
@@ -130,9 +130,9 @@ describe("probe walks", () => {
   })
 
   it("never skip a value-picked position, and skip the rest of a tree no visited kind can be in", () => {
-    const leaf: KindNode = { kind: "test:Leaf", deref: false }
-    const site: KindNode = { kind: "test:Site", "/x": leaf }
-    const picked: KindNode = { kind: "", "/p": { select: () => leaf }, "/q": { "/r": leaf }, "/s": site }
+    const leaf: TreeNode = { kind: "test:Leaf", deref: false }
+    const site: TreeNode = { kind: "test:Site", "/x": leaf }
+    const picked: TreeNode = { kind: "", "/p": { select: () => leaf }, "/q": { "/r": leaf }, "/s": site }
     const tree = { ...treeWith(picked), kinds: kindsOf(picked, "test") }
     const dead = deadPositions(tree, new Set(["test:Other"]))
     expect(dead.has(picked)).toBe(false)

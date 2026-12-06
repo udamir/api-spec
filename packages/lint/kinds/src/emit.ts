@@ -1,13 +1,14 @@
-// Kind-tree builder output (`KindRule`) → kind tree in json-crawl syntax (`KindNode`): `children` become `"/key"`,
+// Kind-tree builder output (`KindRule`) → kind tree in json-crawl syntax (`TreeNode`): `children` become `"/key"`,
 // `any` becomes `"/*"`, `anySkipsExtensions` becomes `"/x-*": undefined` (a prefix key that maps extension keys to
 // nothing; exact-wins resolution keeps an exact `x-` child), `select`, `onArray` and `base` are carried, the sources of
 // canonical properties become `props`. Emitted once per rule object, so shared and recursive positions stay shared.
 
 import { SCOPE_OP, type KindRule, type ScopeCode } from "./rules.ts"
-import type { DynamicLabels, KindMeta, KindNode, ScopeOp } from "./types.ts"
+import type { DynamicLabels, TreeMeta, TreeNode } from "./internal-types.ts"
+import type { ScopeOp } from "./types.ts"
 
 /** A kind node under construction. */
-type Draft = { -readonly [K in keyof KindMeta]: KindMeta[K] } & { [path: `/${string}`]: KindNode | undefined }
+type Draft = { -readonly [K in keyof TreeMeta]: TreeMeta[K] } & { [path: `/${string}`]: TreeNode | undefined }
 
 const SCOPE_NAMES: Readonly<Record<ScopeCode, ScopeOp>> = {
   [SCOPE_OP.inherit]: "inherit",
@@ -22,11 +23,11 @@ const SCOPE_NAMES: Readonly<Record<ScopeCode, ScopeOp>> = {
 /** Labels of a role at a position, which a reference written there keeps: a property is a Field, a header Output. */
 const ROLE_LABELS: ReadonlySet<string> = new Set(["Field", "Output"])
 
-const emitted = new WeakMap<KindRule, KindNode>()
-const pickedBy = new WeakMap<KindNode, readonly KindNode[]>()
+const emitted = new WeakMap<KindRule, TreeNode>()
+const pickedBy = new WeakMap<TreeNode, readonly TreeNode[]>()
 
 /** The positions an emitted position's `select` can pick (none for a position without `select`). */
-export const picksOf = (node: KindNode): readonly KindNode[] => pickedBy.get(node) ?? []
+export const picksOf = (node: TreeNode): readonly TreeNode[] => pickedBy.get(node) ?? []
 
 const dynamicLabels = (rule: KindRule): DynamicLabels | undefined =>
   rule.enumLike || rule.ioByScope || rule.tagService
@@ -54,7 +55,7 @@ const meta = (rule: KindRule): Draft => {
 /** `select` of the emitted position: the emitted position of the rule the builder's selector picks. */
 const selectOf =
   (select: NonNullable<KindRule["select"]>) =>
-  (value: unknown, container: unknown): KindNode | undefined => {
+  (value: unknown, container: unknown): TreeNode | undefined => {
     const picked = select(value, container)
     return picked === undefined ? undefined : emitKinds(picked)
   }
@@ -75,7 +76,7 @@ const link = (node: Draft, rule: KindRule): void => {
 }
 
 /** The kind node of a builder rule (emitted once per rule object). */
-export const emitKinds = (rule: KindRule): KindNode => {
+export const emitKinds = (rule: KindRule): TreeNode => {
   const done = emitted.get(rule)
   if (done !== undefined) return done
   const node = meta(rule)

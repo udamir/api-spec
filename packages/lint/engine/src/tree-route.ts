@@ -5,7 +5,7 @@
 // (`NativeRuleContext.nodes`) gets it from one more walk of the tree (`tree/nodes.ts`).
 
 import type { AdapterFacts, BundleFacts, DocumentView, Format, JsonPath, NativeRule } from "@aspec/lint-core"
-import { builtinTree, type KindTree } from "@aspec/lint-kinds"
+import { builtinTree, type EngineTree } from "@aspec/lint-kinds"
 import { treeKey } from "@aspec/lint-model"
 import type { Bundle } from "@aspec/lint-resolver"
 import type { HostSites } from "./resolved-values.ts"
@@ -49,7 +49,7 @@ const adapterFactsOf = (facts: Partial<AdapterFacts> | undefined): Pick<BundleFa
   facts === undefined ? {} : { adapterFacts: facts }
 
 /** The input of a run of native rules (as tree rules) on the document's kind tree. */
-const inputOf = (rules: TreeRunInput["rules"], tree: KindTree | undefined, env: TreeRouteEnv): TreeRunInput => {
+const inputOf = (rules: TreeRunInput["rules"], tree: EngineTree | undefined, env: TreeRouteEnv): TreeRunInput => {
   const { root, modelOptions, bundle } = env
   const tagServices = modelOptions.tagServices === true
   const summaryFallback = modelOptions.summaryFallback === true

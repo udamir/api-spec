@@ -12,7 +12,7 @@ import { join, resolve } from "node:path"
 import { parseDocument } from "@aspec/lint-adapters"
 import type { TreeRule } from "@aspec/lint-core"
 import { runTree, Sink } from "@aspec/lint-engine/tree"
-import { builtinTree, type KindTree } from "@aspec/lint-kinds"
+import { builtinTree, type EngineTree } from "@aspec/lint-kinds"
 import { detectFormats, treeKey } from "@aspec/lint-model"
 import { bundle } from "@aspec/lint-resolver"
 
@@ -22,7 +22,7 @@ const ROUNDS = Number(roundsArg)
 
 interface Unit {
   readonly data: unknown
-  readonly tree: KindTree | undefined
+  readonly tree: EngineTree | undefined
 }
 
 const load = async (file: string): Promise<Unit> => {

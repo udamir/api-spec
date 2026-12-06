@@ -4,7 +4,7 @@
 
 import { asciiLower, getProp, getString } from "./json.ts"
 import { GETTERS } from "./properties.ts"
-import type { PropertyContext, PropertyNode as Node } from "./types.ts"
+import type { PropertyContext, PropertyNode as Node } from "./internal-types.ts"
 
 type Getter = (node: Node) => unknown
 

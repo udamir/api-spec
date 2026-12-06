@@ -4,7 +4,7 @@
 // finite. Kind trees resolve exact-wins; path trees merge (json-crawl precedence per tree).
 
 import type { TreeRule } from "@aspec/lint-core"
-import { childPosition, type KindNode, type KindTree } from "@aspec/lint-kinds"
+import { childPosition, type TreeNode, type EngineTree } from "@aspec/lint-kinds"
 import {
   childPositions,
   namedKeys,
@@ -19,10 +19,10 @@ import { applies, isStable, kindTargets, targetNames, type Bound, type RuleRt } 
 import { deadPositions } from "./reach.ts"
 import { NO_BOUND, State, type StateHost } from "./state.ts"
 
-const NO_DEAD: ReadonlySet<KindNode> = new Set()
+const NO_DEAD: ReadonlySet<TreeNode> = new Set()
 
 /** The positions a program's walk skips: none unless it is pruned. */
-const deadOf = (tree: KindTree, prune: boolean, targets: ReadonlySet<string>): ReadonlySet<KindNode> =>
+const deadOf = (tree: EngineTree, prune: boolean, targets: ReadonlySet<string>): ReadonlySet<TreeNode> =>
   prune ? deadPositions(tree, targets) : NO_DEAD
 
 /** Kind ids per program are below this bound (a `once` set is a byte per kind id). */
@@ -64,7 +64,7 @@ const addOnce = (list: Bound[], bound: readonly Bound[]): void => {
 }
 
 export class Compiler implements StateHost {
-  readonly tree: KindTree
+  readonly tree: EngineTree
   readonly rules: readonly RuleRt[]
   readonly root: State
   /** States created so far (a measure of the program's size). */
@@ -75,12 +75,12 @@ export class Compiler implements StateHost {
   readonly #refs = new Map<string, Bound[]>()
   readonly #leaves = new Map<string, Bound[]>()
   readonly #kindIds = new Map<string, number>()
-  readonly #states = new Map<KindNode | undefined, Map<string, State>>()
+  readonly #states = new Map<TreeNode | undefined, Map<string, State>>()
 
   /** Positions the walk skips (`prune`): none of the program's targets can be at or below them. */
-  readonly #dead: ReadonlySet<KindNode>
+  readonly #dead: ReadonlySet<TreeNode>
 
-  constructor(rules: readonly TreeRule[], tree: KindTree, options: { readonly prune?: boolean } = {}) {
+  constructor(rules: readonly TreeRule[], tree: EngineTree, options: { readonly prune?: boolean } = {}) {
     this.tree = tree
     const runs: RuleRt[] = []
     const roots: Position[] = []
@@ -106,7 +106,7 @@ export class Compiler implements StateHost {
   }
 
   /** A pruned program's walk skips a dead position without path positions. */
-  #skips(struct: KindNode | undefined, positions: readonly Position[]): boolean {
+  #skips(struct: TreeNode | undefined, positions: readonly Position[]): boolean {
     return positions.length === 0 && struct !== undefined && this.#dead.has(struct)
   }
 
@@ -139,7 +139,7 @@ export class Compiler implements StateHost {
   }
 
   /** The state of a kind-tree position and path positions (created on first use). */
-  state(struct: KindNode | undefined, positions: readonly Position[]): State {
+  state(struct: TreeNode | undefined, positions: readonly Position[]): State {
     let byPositions = this.#states.get(struct)
     if (byPositions === undefined) this.#states.set(struct, (byPositions = new Map<string, State>()))
     const key = positionsKey(positions)
@@ -151,7 +151,7 @@ export class Compiler implements StateHost {
     return state
   }
 
-  #create(struct: KindNode | undefined, positions: readonly Position[]): State {
+  #create(struct: TreeNode | undefined, positions: readonly Position[]): State {
     const kind = struct?.kind ?? ""
     const refKind = kind === "" ? "" : `${this.tree.prefix}:Reference`
     const state = new State({
@@ -263,7 +263,7 @@ export class Compiler implements StateHost {
     return (settled.arrayState ??= this.state(onArray, settled.positions))
   }
 
-  #picked(picked: KindNode | undefined, positions: readonly Position[]): State | null {
+  #picked(picked: TreeNode | undefined, positions: readonly Position[]): State | null {
     if (picked === undefined) return positions.length === 0 ? null : this.state(undefined, positions)
     return this.state(picked, positions)
   }
@@ -300,7 +300,7 @@ export class Compiler implements StateHost {
     return state.rawState
   }
 
-  #part(struct: KindNode | undefined, positions: readonly Position[]): State | null {
+  #part(struct: TreeNode | undefined, positions: readonly Position[]): State | null {
     return struct === undefined && positions.length === 0 ? null : this.state(struct, positions)
   }
 

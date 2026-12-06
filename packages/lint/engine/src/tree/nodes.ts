@@ -5,7 +5,7 @@
 // any time of the run, and far cheaper than building the model (no node store, no second crawl).
 
 import { defineRule, type ModelNode, type TreeRule } from "@aspec/lint-core"
-import type { KindTree } from "@aspec/lint-kinds"
+import type { EngineTree } from "@aspec/lint-kinds"
 import type { Frame } from "./frame.ts"
 import { treeRule } from "./rules.ts"
 import { View } from "./view.ts"
@@ -13,18 +13,18 @@ import { View } from "./view.ts"
 /** What the walk runs on: the run's data, tree and label options. */
 export interface IndexInput {
   readonly root: unknown
-  readonly tree: KindTree | undefined
+  readonly tree: EngineTree | undefined
   readonly tagServices: boolean
   readonly summaryFallback: boolean
 }
 
 /** Runs a list of tree rules on the input's tree and returns the first rule's state (`run.ts`). */
-export type ProbeRun = (rules: readonly TreeRule[], input: IndexInput & { readonly tree: KindTree }) => unknown
+export type ProbeRun = (rules: readonly TreeRule[], input: IndexInput & { readonly tree: EngineTree }) => unknown
 
-const probes = new WeakMap<KindTree, readonly TreeRule[]>()
+const probes = new WeakMap<EngineTree, readonly TreeRule[]>()
 
 /** The probe of every kind of a tree: it collects the frame of each visit (once per tree object). */
-const probeOf = (tree: KindTree): readonly TreeRule[] => {
+const probeOf = (tree: EngineTree): readonly TreeRule[] => {
   let rules = probes.get(tree)
   if (rules === undefined) {
     const probe = defineRule<Frame[]>({
