@@ -55,4 +55,10 @@ describe("redoclyLocator", () => {
     expect(redoclyLocator("")([], false)).toEqual(at(1, 1, 1, 1))
     expect(redoclyLocator("a: 1\n\rb: 2\n")(["b"], false)).toEqual(at(2, 4, 2, 5))
   })
+
+  it("throws as Redocly does on the key of a root an explicit tag constructed", () => {
+    // `!!js/regexp` makes a RegExp the root, which has no parent member: Redocly reads `kind` of undefined
+    expect(() => redoclyLocator("!!js/regexp /a/\n")([], true)).toThrow(TypeError)
+    expect(redoclyLocator("!!js/regexp /a/\n")([], false)).toEqual(at(1, 2, 1, 17))
+  })
 })

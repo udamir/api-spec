@@ -31,10 +31,10 @@ const scanned = (text: string): ReturnType<typeof scanJson> | undefined => {
   try {
     return scanJson(text)
   } catch (error) {
-    if (error instanceof RangeError) return undefined
-    // the scan reads text JSON.parse accepted: nothing else throws
+    // the scan reads text JSON.parse accepted: only its recursion throws (a RangeError)
     /* v8 ignore next */
-    throw error
+    if (!(error instanceof RangeError)) throw error
+    return undefined
   }
 }
 

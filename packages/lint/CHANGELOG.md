@@ -11,6 +11,7 @@ First release of `@aspec/lint`, the linter behind the `aspec lint` command of th
 - **One rule catalog.** Every built-in rule has one id; Spectral's, Redocly's, vacuum's, buf's and graphql-eslint's ids are aliases of it. `aspec:recommended` is the default when there is no configuration, `aspec:all` enables every core rule, `aspec:protoapi` the protobuf rules. `explain` describes any rule by any of its ids.
 - **`aspec-lint.yaml`.** Declarative rules over document kinds and paths, `import:` of vendor configuration files, catalog rules by id with `{ severity, options }`, overrides, `apis` scoping and named ignore files; the same configuration can be the `lint:` section of `aspec.yaml`.
 - **Fast.** With Spectral's own rules it lints the 11.6 MB GitHub description 24 times faster than Spectral, with Redocly's rules 1.6 times faster than Redocly CLI, and a large protobuf tree 1.4 times faster than buf (numbers under "Performance").
+- **YAML read as Spectral and Redocly read it, without a depth limit.** YAML and JSON documents give Spectral's data, parser diagnostics and ranges and Redocly's positions, from `@aspec/yaml`, which does not recurse: documents nested far deeper than Spectral can read (it stops at about 1,500 levels) are read and linted, and only a rule stage that cannot follow such nesting reports `document-too-deep` for itself.
 - **A stable rule API.** Rules written against `@aspec/lint/rule` and kind providers written against `@aspec/lint/kinds` keep working across every 1.x release.
 
 ### Entries
@@ -74,4 +75,4 @@ Rule ids, messages, locations and the output formats are the same; only names an
 
 ### Requirements
 
-Node.js 22.18 or newer. ES modules only (no CommonJS build). The type declarations are tested with TypeScript 5.4 and 7.0, with `node16` and `bundler` module resolution. `@aspec/lint` depends on exactly the same version of `@aspec/jv`.
+Node.js 22.18 or newer. ES modules only (no CommonJS build). The type declarations are tested with TypeScript 5.4 and 7.0, with `node16` and `bundler` module resolution. `@aspec/lint` depends on exactly the same versions of `@aspec/jv` and `@aspec/yaml`.
