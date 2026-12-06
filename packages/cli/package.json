@@ -61,6 +61,7 @@
   },
   "dependencies": {
     "@aspec/lint": "workspace:*",
+    "@aspec/yaml": "workspace:*",
     "@redocly/openapi-core": "2.54.3",
     "ajv": "8.20.0",
     "allof-merge": "1.1.0",

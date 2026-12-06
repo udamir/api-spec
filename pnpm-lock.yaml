@@ -122,6 +122,9 @@ importers:
       '@aspec/lint':
         specifier: workspace:*
         version: link:../lint
+      '@aspec/yaml':
+        specifier: workspace:*
+        version: link:../yaml
       '@redocly/openapi-core':
         specifier: 2.54.3
         version: 2.54.3

@@ -18,6 +18,31 @@ describe('parseYaml', () => {
     expect(parsed.hasHeader).toBe(false);
   });
 
+  it('looks ranges up by pointer and lists them all in document order', () => {
+    const parsed = parseYaml('a:\n  b: [1, x]\n  e:\n"~/": 2\n', { file: 'f.yaml' });
+    const ranges = parsed.ranges;
+    expect(ranges.get('/~0~1')).toEqual({ startLine: 4, startColumn: 7, endLine: 4, endColumn: 8 });
+    expect(ranges.has('/a/b/0')).toBe(true);
+    for (const missing of ['/a/b/01', '/a/b/2', '/a/b/-', '/a/x', '/a/b/0/c', 'a', '/~2'])
+      expect(ranges.has(missing), missing).toBe(false);
+    const pointers = ['', '/a', '/a/b', '/a/b/0', '/a/b/1', '/a/e', '/~0~1'];
+    expect([...ranges.keys()]).toEqual(pointers);
+    expect(ranges.size).toBe(7);
+    expect([...ranges].map(([pointer]) => pointer)).toEqual(pointers);
+    expect([...ranges.entries()].map(([pointer, range]) => [pointer, range.startLine])).toEqual(
+      pointers.map((pointer, index) => [pointer, [1, 2, 2, 2, 2, 3, 4][index]]),
+    );
+    expect([...ranges.values()]).toEqual(pointers.map((pointer) => ranges.get(pointer)));
+    const seen: string[] = [];
+    ranges.forEach((range, pointer, map) => {
+      expect(map.get(pointer)).toEqual(range);
+      seen.push(pointer);
+    });
+    expect(seen).toEqual(pointers);
+    expect([...parseYaml('').ranges]).toEqual([]);
+    expect(parseYaml('a: [1\n').ranges.size).toBe(0);
+  });
+
   it('accepts the header, empty files and comment-only files', () => {
     expect(parseYaml(`${GENERATED_HEADER}\na: 1\n`)).toMatchObject({ ok: true, value: { a: 1 }, hasHeader: true });
     expect(parseYaml('')).toMatchObject({ ok: true, value: null });
