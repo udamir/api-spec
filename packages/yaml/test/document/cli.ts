@@ -43,13 +43,14 @@ interface CliParsed {
   readonly ranges: ReadonlyMap<string, Range>
 }
 
-const CLI_PARSE = fileURLToPath(new URL("../../../cli/src/yaml/parse.ts", import.meta.url))
+/** The CLI's YAML layer on yaml 2.9.1, frozen by the CLI as the oracle of its switch to `@aspec/yaml`. */
+export const CLI_ORACLE = fileURLToPath(new URL("../../../cli/test/support/yamlOracle.ts", import.meta.url))
 
-/** The CLI's `parseYaml`, loaded from its source (not type-checked here: it is another package's code). */
+/** The CLI's `parseYaml` on yaml 2.9.1, loaded from its source (not type-checked here: it is another package's code). */
 export const loadCli = async (): Promise<(text: string) => Parsed> => {
-  const cli = (await import(CLI_PARSE)) as { readonly parseYaml: (text: string) => CliParsed }
+  const cli = (await import(CLI_ORACLE)) as { readonly oracleParseYaml: (text: string) => CliParsed }
   return (text) => {
-    const parsed = cli.parseYaml(text)
+    const parsed = cli.oracleParseYaml(text)
     return {
       value: parsed.value,
       findings: parsed.findings.map((finding) => ({
@@ -152,12 +153,10 @@ export interface Noted {
   readonly text: string
 }
 
-const CLI_COMMENTS = fileURLToPath(new URL("../../../cli/src/yaml/comments.ts", import.meta.url))
-
-/** The CLI's `yamlComments`, loaded from its source. */
+/** The CLI's `yamlComments` on yaml 2.9.1, loaded from its source. */
 export const loadCliComments = async (): Promise<(text: string) => Noted[]> => {
-  const cli = (await import(CLI_COMMENTS)) as { readonly yamlComments: (text: string) => Noted[] }
-  return (text) => cli.yamlComments(text).map((note) => ({ pointer: note.pointer, text: note.text }))
+  const cli = (await import(CLI_ORACLE)) as { readonly oracleYamlComments: (text: string) => Noted[] }
+  return (text) => cli.oracleYamlComments(text).map((note) => ({ pointer: note.pointer, text: note.text }))
 }
 
 /** The CLI's comment list from `parseDocument(text, { comments: true })`, blank comments left out as the CLI does. */
