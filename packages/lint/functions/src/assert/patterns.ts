@@ -86,25 +86,26 @@ interface Found {
   readonly limit: number
 }
 
+/** Records a place (each once); false once `limit` places are found. */
+const place = (value: unknown, path: JsonPath, found: Found): boolean => {
+  const key = JSON.stringify(path)
+  if (!found.seen.has(key)) {
+    found.seen.add(key)
+    found.out.push({ path, value })
+  }
+  return found.out.length < found.limit
+}
+
 /** Collects the places below `value`; false once `limit` places are found (the walk stops). */
 const collect = (value: unknown, pattern: Pattern, path: JsonPath, found: Found): boolean => {
   const [segment, ...rest] = pattern
-  if (segment === undefined) {
-    const key = JSON.stringify(path)
-    if (!found.seen.has(key)) {
-      found.seen.add(key)
-      found.out.push({ path, value })
-    }
-    return found.out.length < found.limit
+  if (segment === undefined) return place(value, path, found)
+  if (segment.kind === "deep" && !collect(value, rest, path, found)) return false
+  for (const [key, child] of entriesOf(value)) {
+    const below = segment.kind === "deep" ? pattern : rest
+    const matches = segment.kind !== "names" || matchesName(segment.names, key)
+    if (matches && !collect(child, below, [...path, key], found)) return false
   }
-  if (segment.kind === "deep") {
-    if (!collect(value, rest, path, found)) return false
-    for (const [key, child] of entriesOf(value)) if (!collect(child, pattern, [...path, key], found)) return false
-    return true
-  }
-  for (const [key, child] of entriesOf(value))
-    if ((segment.kind === "any" || matchesName(segment.names, key)) && !collect(child, rest, [...path, key], found))
-      return false
   return true
 }
 

@@ -104,6 +104,16 @@ const FUNCTIONS = {
   "functions/member.js": "module.exports = (input) => (input.title === 'Pet' ? [{ message: 'pet' }] : [])\n",
 }
 
+/** A verification that found the converted configuration's rule errors. */
+const verificationOf = (messages: readonly string[]) => ({
+  documents: 1,
+  mutations: 0,
+  original: 0,
+  converted: 1,
+  differences: messages.map(ruleError),
+  rules: new Map(),
+})
+
 /** A rule error the converted configuration gave. */
 const ruleError = (message: string) => ({
   side: "converted" as const,
@@ -230,18 +240,10 @@ module.exports = {
       fidelity: "exact",
       output: RULES_MODULE,
     }))
-    const verification = (messages: readonly string[]) => ({
-      documents: 1,
-      mutations: 0,
-      original: 0,
-      converted: 1,
-      differences: messages.map(ruleError),
-      rules: new Map(),
-    })
     expect([
-      ...unproven({ ...result, rules }, verification(['Rule "a": Function "visit" threw an exception'])),
+      ...unproven({ ...result, rules }, verificationOf(['Rule "a": Function "visit" threw an exception'])),
     ]).toEqual([["a", "exact, and the verification found differences"]])
-    expect(unproven({ ...result, rules }, verification(["something else"])).size).toBe(2)
+    expect(unproven({ ...result, rules }, verificationOf(["something else"])).size).toBe(2)
   })
 
   it("writes the module the API check compiles against the public entries (packages/api-check type-tests)", async () => {
