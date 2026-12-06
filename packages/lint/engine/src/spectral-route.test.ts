@@ -136,4 +136,17 @@ describe("the Spectral route", () => {
     const again = stubProgram("@.a === 1", "nimma")
     expect(canonicalFilter(again)).toBe(again)
   })
+
+  it("matches names with `~`, `/` and `*` as written (escaped path-tree keys)", async () => {
+    // unescaped, `a~1b` would read as `a/b` and `~2` as `*`
+    const data = { paths: { "a~1b": { get: {} }, "a/b": { get: {} }, x: { "~2": {}, y: {} } } }
+    const rules = [
+      spectralRule("tilde", "$.paths['a~1b'].get", [thenClause(always)]),
+      spectralRule("star", "$.paths[*]['~2']", [thenClause(always)]),
+      spectralRule("deep", "$..['a~1b']", [thenClause(always)], { resolved: false }),
+    ]
+    const { tree, fallback } = await both(data, rules)
+    expect(brief(tree)).toEqual(brief(fallback))
+    expect(tree).toHaveLength(3)
+  })
 })

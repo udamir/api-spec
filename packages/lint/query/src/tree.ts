@@ -7,7 +7,7 @@
 // evidence, not reasoning: the query corpus and randomized expressions compare the compiled trees with the automaton
 // (`scripts/certify.ts`), and an expression class enters the subset only with zero differences there.
 
-import type { PathNode, PathTree, Segment } from "@aspec/lint-core"
+import { escapePathKey, type PathNode, type PathTree, type Segment } from "@aspec/lint-core"
 import type { FilterProgram, PathExpression, Step } from "./types.ts"
 
 /** Why an expression is not certified (it stays on the fallback route). */
@@ -89,7 +89,8 @@ export const certify = (expression: PathExpression, covered: boolean): Certified
 /** The path-tree keys of a step (its node is reached under each). */
 const keysOf = (step: Step): readonly `/${string}`[] => {
   if (step.kind === "wildcard" || step.kind === "filter") return ["/*"]
-  return names(step).map((name): `/${string}` => `/${name}`)
+  // a name is an escaped key segment: `~`, `/` and `*` in names read as themselves, never as patterns
+  return names(step).map((name): `/${string}` => `/${escapePathKey(String(name))}`)
 }
 
 /** One level of a path tree: the step's keys to `below`, and `"/**"` to the same for a deep step. */

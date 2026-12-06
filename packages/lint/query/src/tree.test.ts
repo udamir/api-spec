@@ -69,6 +69,13 @@ describe("pathTreeOf", () => {
     expect(filtered.filter?.source).toBe("@.y")
     expect(pathTreeOf(filtered, leaf)).toEqual({ "/*": { kinds: ["k"] }, "/**": { "/*": { kinds: ["k"] } } })
   })
+
+  it("writes names as escaped key segments: `~`, `/` and `*` in a name read as themselves", () => {
+    const leaf = { kinds: ["k"] }
+    expect(pathTreeOf(certified("$.paths['/a~b'][get,'x*y']"), leaf)).toEqual({
+      "/paths": { "/~1a~0b": { "/get": { kinds: ["k"] }, "/x~2y": { kinds: ["k"] } } },
+    })
+  })
 })
 
 describe("zones", () => {
