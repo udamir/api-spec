@@ -9,14 +9,10 @@ export {
   type ParsedYaml,
 } from './parse.ts';
 export {
-  NODE_OPTIONS,
   SERIALIZER_ID,
   SERIALIZER_OPTIONS,
-  YAML11_CACHE_LIMIT,
-  canonicalStyles,
-  forcedQuote,
   serializeYaml,
-  stringifyDocument,
+  type PlacedComment,
   type SerializeOptions,
 } from './serialize.ts';
 export {

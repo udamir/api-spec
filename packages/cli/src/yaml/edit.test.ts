@@ -16,6 +16,11 @@ function order(): Map<string, readonly string[]> {
   return new Map([['', ['a', 'b']]]);
 }
 
+/** A plan for a root sequence: its first map's keys reversed once the edit made it two items long. */
+function rootListPlan(value: unknown): Map<string, readonly string[]> {
+  return new Map([['/0', Array.isArray(value) && value.length === 2 ? ['b', 'a'] : []]]);
+}
+
 function text(result: EditResult): string {
   if (!result.ok) throw new Error(`edit failed: ${result.reason} at ${result.index}`);
   return result.text;
@@ -70,6 +75,16 @@ changes:
     expect(text(editYaml('a: 1\n', [{ op: 'set', pointer: '/a', value: { p: shared, q: shared } }]))).toBe(
       'a:\n  p:\n    c: 1\n  q:\n    c: 1\n',
     );
+  });
+
+  it('orders the maps of a root that is no mapping by the plan of the edited value', () => {
+    expect(
+      text(
+        editYaml('- a: 1 # one\n  b: { d: 1, c: 2 }\n', [{ op: 'insert', pointer: '/-', value: 'x' }], {
+          order: rootListPlan,
+        }),
+      ),
+    ).toBe('- b:\n    d: 1\n    c: 2\n  a: 1 # one\n- x\n');
   });
 
   it('inserts at an array index and replaces an element or the root', () => {

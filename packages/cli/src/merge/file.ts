@@ -7,12 +7,12 @@
  */
 import { order } from '../normalize/index.ts';
 import { optional, zip, type Json } from '../util/index.ts';
-import { parseYaml, serializeYaml, stringifyDocument, stripHeader } from '../yaml/index.ts';
+import { parseYaml, serializeYaml, stripHeader } from '../yaml/index.ts';
 import {
   NO_COMMENTS,
-  commentedDocument,
   mayHaveComments,
   mergeComments,
+  placedComments,
   readComments,
   type CommentMap,
 } from './comments.ts';
@@ -153,7 +153,7 @@ function mergedComments(run: Run, prepared: Prepared, value: Json | undefined): 
 function serialize(value: Json | undefined, kind: FileKindInfo, comments: CommentMap): string {
   if (value === undefined) return '';
   if (comments.size === 0) return serializeYaml(value, { header: kind.generated });
-  return stringifyDocument(commentedDocument(value, kind.root, comments), kind.generated);
+  return serializeYaml(value, { header: kind.generated, comments: placedComments(value, kind.root, comments) });
 }
 
 function variant(prepared: Prepared, policy: Policy): Variant {

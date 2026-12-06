@@ -62,23 +62,24 @@ describe('kinds', () => {
 });
 
 describe('comments', () => {
-  it('keeps comments of a scalar document', () => {
-    expect(run('# a\nhello\n', '# a\nhello\n', '# a\nhello\n').text).toBe('# a\nhello\n');
-    expect(run('# a\nhello\n', '# b\nhello\n', '# a\nhello # c\n').text).toBe('# b\nhello # c\n');
+  it('keeps comments of a scalar document (the writer sets the document comments apart by an empty line)', () => {
+    expect(run('# a\nhello\n', '# a\nhello\n', '# a\nhello\n').text).toBe('# a\n\nhello\n');
+    expect(run('# a\nhello\n', '# b\nhello\n', '# a\nhello # c\n').text).toBe('# b\n\nhello\n\n# c\n');
+    expect(run('# a\n\nhello\n', '# a\n\nhello\n', '# a\n\nhello\n').text).toBe('# a\n\nhello\n');
   });
 
   it('keeps a document holding only a comment', () => {
-    expect(run('# a\n', '# b\n', '# a\n').text).toBe('# b\nnull\n');
+    expect(run('# a\n', '# b\n', '# a\n').text).toBe('# b\n\nnull\n');
   });
 
   it('drops every comment when the result is empty', () => {
     expect(run('a: 1 # c\n', '', 'a: 1 # c\n').text).toBe('');
   });
 
-  it('keeps key comments', () => {
+  it('keeps key comments (the writer puts them on the rows below the key)', () => {
     const text = 'a: # key\n  b: 1\nc: # scalar\n  2\n';
     const result = run(text, text.replace('b: 1', 'b: 2'), text);
-    expect(result.text).toBe('a:\n  # key\n  b: 2\nc: # scalar\n  2\n');
+    expect(result.text).toBe('a:\n  # key\n  b: 2\nc:\n  # scalar\n  2\n');
   });
 });
 

@@ -1,6 +1,5 @@
-import { Scalar } from 'yaml';
 import { describe, expect, it } from 'vite-plus/test';
-import { blockMap, lineAt, rangeStart, type BlockMap } from './ranges.ts';
+import { blockMap, lineAt, type BlockMap } from './ranges.ts';
 
 function blocksOf(map: BlockMap, paths: readonly string[]): Record<string, unknown> {
   return Object.fromEntries(paths.map((path) => [path, map.blocks.get(path)]));
@@ -48,10 +47,8 @@ describe('blockMap', () => {
 });
 
 describe('helpers', () => {
-  it('lineAt is empty outside the text; rangeStart is 0 without a range', () => {
+  it('lineAt is empty outside the text', () => {
     expect(lineAt(['a'], 0)).toBe('a');
     expect(lineAt(['a'], 1)).toBe('');
-    expect(rangeStart(null)).toBe(0);
-    expect(rangeStart(new Scalar(1))).toBe(0);
   });
 });

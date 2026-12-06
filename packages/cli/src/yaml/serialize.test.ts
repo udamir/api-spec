@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vite-plus/test';
 import { jsonArbitrary } from '../../test/support/json.ts';
 import { deepEqual } from '../util/index.ts';
-import { GENERATED_HEADER, SERIALIZER_ID, YAML11_CACHE_LIMIT, forcedQuote, parseYaml, serializeYaml } from './index.ts';
+import { GENERATED_HEADER, SERIALIZER_ID, parseYaml, serializeYaml } from './index.ts';
 
 describe('serializeYaml', () => {
   it('writes block style, 2-space indentation and indented sequences', () => {
@@ -30,19 +31,44 @@ describe('serializeYaml', () => {
   it('writes multi-line strings as literals unless lines end in blanks', () => {
     expect(serializeYaml({ m: 'a\nb\n' })).toBe('m: |\n  a\n  b\n');
     expect(serializeYaml({ m: 'a\nb' })).toBe('m: |-\n  a\n  b\n');
-    expect(serializeYaml({ t: 'a \nb' })).toBe('t: "a\\ \\nb"\n');
+    expect(serializeYaml({ t: 'a \nb' })).toBe('t: "a \\nb"\n');
+    expect(serializeYaml({ m: ' a\nb\n\n' })).toBe('m: |2+\n   a\n  b\n\n');
   });
 
-  it('never wraps long lines', () => {
+  it('never wraps long lines, also of double-quoted strings with line breaks', () => {
     const long = 'word '.repeat(60).trim();
     expect(serializeYaml({ long })).toBe(`long: ${long}\n`);
+    expect(serializeYaml({ long: `${long} \n${long}` })).toBe(`long: "${long} \\n${long}"\n`);
+  });
+
+  it('quotes what a YAML 1.1 or 1.2 reader types otherwise, and escapes what single quotes cannot carry', () => {
+    const value = { a: 'e123', b: 'on', c: '0b101', d: '12:30:00', e: '1_000', f: '+1', g: '.5', h: '<<', i: '~' };
+    expect(serializeYaml(value)).toBe(
+      "a: 'e123'\nb: 'on'\nc: '0b101'\nd: '12:30:00'\ne: '1_000'\nf: '+1'\ng: '.5'\nh: '<<'\ni: '~'\n",
+    );
+    expect(serializeYaml(['\u00a0x', 'a\u2028b', 'x\r', '1.0.0-rc', '-x'])).toBe(
+      '- " x"\n- "a\\u2028b"\n- "x\\r"\n- 1.0.0-rc\n- -x\n',
+    );
+  });
+
+  it('writes comments at their nodes', () => {
+    const comments = [
+      { path: [], placement: 'before', text: ' file' },
+      { path: ['a'], placement: 'after', text: ' on a' },
+      { path: ['b', 0], placement: 'before', text: ' first' },
+    ] as const;
+    expect(serializeYaml({ a: 1, b: ['x'] }, { header: true, comments })).toBe(
+      `${GENERATED_HEADER}\n# file\n\na: 1 # on a\nb:\n  # first\n  - x\n`,
+    );
   });
 
   it('prepends the header when asked', () => {
     expect(serializeYaml({ a: 1 }, { header: true })).toBe(`${GENERATED_HEADER}\na: 1\n`);
     expect(serializeYaml(null)).toBe('null\n');
     expect(serializeYaml({})).toBe('{}\n');
-    expect(SERIALIZER_ID).toBe('yaml@2.9.1');
+    const manifest = readFileSync(new URL(import.meta.resolve('@aspec/yaml/package.json')), 'utf8');
+    const version = /"version": "([^"]+)"/.exec(manifest)?.[1];
+    expect(SERIALIZER_ID).toBe(`@aspec/yaml@${version ?? '?'}`);
   });
 
   it('round-trips and is byte-stable for any JSON value', () => {
@@ -71,20 +97,5 @@ describe('serializeYaml', () => {
       }),
       { numRuns: 500 },
     );
-  });
-});
-
-describe('forcedQuote', () => {
-  it('flags YAML 1.1 types, controls and fragile multi-line strings', () => {
-    for (const s of ['on', 'NO', '~', '0b101', '12:30:00', '1_000', '+1', '.5']) expect(forcedQuote(s)).toBe('single');
-    for (const s of ['\u00a0x', 'a\u2028b', 'x\r', 'a \nb']) expect(forcedQuote(s)).toBe('double');
-    for (const s of ['hello', '1.0.0-rc', '-x', 'a\nb', '1' + 'x'.repeat(70)]) expect(forcedQuote(s)).toBeUndefined();
-    expect(forcedQuote('1.2.3')).toBe(forcedQuote('1.2.3'));
-    expect(forcedQuote('1: a: b')).toBe('single');
-  });
-
-  it('bounds its cache', () => {
-    for (let n = 0; n <= YAML11_CACHE_LIMIT; n++) forcedQuote(`9-${n}`);
-    expect(forcedQuote('9-0')).toBeUndefined();
   });
 });

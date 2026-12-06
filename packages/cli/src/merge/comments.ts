@@ -5,11 +5,20 @@
  * changed it → taken; both → line diff3 (MG-011), overlapping → MG-007. A comment of a removed node goes with the
  * node. The generated-file header is not a comment here: it is a fixed line (AD §4.4).
  */
-import { Document, isMap, isNode, isScalar, isSeq, parseDocument } from 'yaml';
+import { parseDocument, type Path } from '@aspec/yaml';
 import { ROOT_CONTEXTS, type RootKind } from '../oas/index.ts';
-import { optional, zip, type Json } from '../util/index.ts';
-import { NODE_OPTIONS, stripHeader } from '../yaml/index.ts';
-import { childVisits, rootPlace, type Visit } from './places.ts';
+import { getProp, isJsonArray, isJsonObject, optional, zip, type Json } from '../util/index.ts';
+import { stripHeader, type PlacedComment } from '../yaml/index.ts';
+import {
+  ancestorPaths,
+  childKeys,
+  childPlace,
+  childVisits,
+  contextOf,
+  memberSegment,
+  rootPlace,
+  type Visit,
+} from './places.ts';
 import { mergeText } from './text.ts';
 
 export type CommentSlot = 'before' | 'key' | 'after';
@@ -27,117 +36,118 @@ export function mayHaveComments(text: string): boolean {
   return COMMENT.test(stripHeader(text));
 }
 
-interface Commented {
-  commentBefore?: string | null;
-  comment?: string | null;
-}
-
-function join(...texts: readonly (string | null | undefined)[]): string | undefined {
-  const present = texts.filter((text) => typeof text === 'string' && text !== '');
+function join(...texts: readonly (string | undefined)[]): string | undefined {
+  const present = texts.filter((text) => text !== undefined && text !== '');
   return present.length === 0 ? undefined : present.join('\n');
 }
 
 type Collected = Map<string, Partial<Record<CommentSlot, string>>>;
 
-function add(out: Collected, path: string, slot: CommentSlot, text: string | null | undefined): void {
+function add(out: Collected, path: string, slot: CommentSlot, text: string | undefined): void {
   const slots = out.get(path) ?? {};
   const merged = join(slots[slot], text);
   if (merged !== undefined) out.set(path, { ...slots, [slot]: merged });
 }
 
-function commented(node: unknown): Commented {
-  return isNode(node) ? node : {};
+/** The root visit of a value of a file kind. */
+function rootVisit(value: Json, root: RootKind): Visit {
+  return { place: rootPlace(root), context: ROOT_CONTEXTS[root], value };
 }
 
-type Lead = string | null | undefined;
+/** Finds the visit (identity path) of a node by its data path; an array's children are computed once. */
+class Visits {
+  readonly #root: Visit;
+  readonly #elements = new Map<string, readonly Visit[]>();
 
-function collectMap(out: Collected, node: unknown, visit: Visit, lead: Lead): void {
-  if (!isMap(node)) return;
-  for (const [index, [pair, child]] of zip(node.items, childVisits(visit)).entries()) {
-    const path = child.place.path;
-    const key = commented(pair.key);
-    add(out, path, 'before', join(index === 0 ? lead : undefined, key.commentBefore));
-    add(out, path, 'key', key.comment);
-    if (isScalar(pair.value)) add(out, path, 'key', pair.value.commentBefore);
-    add(out, path, 'after', commented(pair.value).comment);
-    collect(out, pair.value, child, true);
+  constructor(root: Visit) {
+    this.#root = root;
   }
-}
 
-function collectSeq(out: Collected, node: unknown, visit: Visit, lead: Lead): void {
-  if (!isSeq(node)) return;
-  for (const [index, [item, child]] of zip(node.items, childVisits(visit)).entries()) {
-    const path = child.place.path;
-    const own = commented(item);
-    add(out, path, 'before', join(index === 0 ? lead : undefined, own.commentBefore));
-    add(out, path, 'after', own.comment);
-    collect(out, item, child, false);
+  at(path: Path): Visit | undefined {
+    let visit: Visit | undefined = this.#root;
+    for (const segment of path) {
+      /* v8 ignore next -- every comment's path is a node of the value the strict parse of the same text gave */
+      if (visit === undefined) return undefined;
+      visit = this.#child(visit, segment);
+    }
+    return visit;
+  }
+
+  #child(visit: Visit, segment: string | number): Visit | undefined {
+    const { place, context, value } = visit;
+    if (isJsonArray(value)) return this.#elementsOf(visit)[Number(segment)];
+    const key = String(segment);
+    /* v8 ignore next -- as above: a member's path names an own key of an object */
+    const item = isJsonObject(value) ? (getProp(value, key) ?? null) : null;
+    const child = childPlace(place, context, memberSegment(place, key));
+    return { place: child, context: contextOf(child, item), value: item };
+  }
+
+  #elementsOf(visit: Visit): readonly Visit[] {
+    const known = this.#elements.get(visit.place.path) ?? childVisits(visit);
+    this.#elements.set(visit.place.path, known);
+    return known;
   }
 }
 
 /**
- * Comments inside a collection. A collection's own leading comment precedes its first child, except for a sequence
- * item, whose leading comment precedes the item itself.
+ * The comments of a file text whose strict parse gave `value`, by identity path: `@aspec/yaml`'s `parseDocument`
+ * places each comment before a node, on its key's line or after it (by data path), as the merge's slots are.
  */
-function collect(out: Collected, node: unknown, visit: Visit, ownLead: boolean): void {
-  const lead = ownLead ? commented(node).commentBefore : undefined;
-  collectMap(out, node, visit, lead);
-  collectSeq(out, node, visit, lead);
-}
-
-/** The comments of a file text whose strict parse gave `value` (members in the text's order). */
 export function readComments(text: string, value: Json, root: RootKind): CommentMap {
-  // the strict parse already refused repeated keys; the library's own check is quadratic in the size of a map
-  const document = parseDocument(stripHeader(text), { version: '1.2', uniqueKeys: false });
+  // the strict parse already refused repeated keys
+  const notes = parseDocument(stripHeader(text), { comments: true, duplicateKeys: 'last' }).comments;
+  const visits = new Visits(rootVisit(value, root));
   const out: Collected = new Map();
-  const contents: unknown = document.contents;
-  const collection = isMap(contents) || isSeq(contents);
-  add(out, '', 'before', join(document.commentBefore, collection ? undefined : commented(contents).commentBefore));
-  add(out, '', 'after', join(commented(contents).comment, document.comment));
-  collect(out, contents, { place: rootPlace(root), context: ROOT_CONTEXTS[root], value }, true);
+  for (const note of notes) {
+    const visit = visits.at(note.path);
+    /* v8 ignore next -- as above */
+    if (visit !== undefined) add(out, visit.place.path, note.placement, note.text);
+  }
   return out;
 }
 
-function attachMap(node: unknown, visit: Visit, comments: CommentMap): void {
-  if (!isMap(node)) return;
-  for (const [pair, child] of zip(node.items, childVisits(visit))) {
-    const slots = comments.get(child.place.path) ?? {};
-    const key = commented(pair.key);
-    key.commentBefore = slots.before ?? null;
-    key.comment = slots.key ?? null;
-    commented(pair.value).comment = slots.after ?? null;
-    attach(pair.value, child, comments);
+/** Identity paths of the commented nodes and of their ancestors: the only nodes the writer's walk enters. */
+function commentedPaths(comments: CommentMap): Set<string> {
+  const paths = new Set<string>();
+  for (const path of comments.keys()) {
+    paths.add(path);
+    for (const ancestor of ancestorPaths(path)) paths.add(ancestor);
   }
+  return paths;
 }
 
-function attachSeq(node: unknown, visit: Visit, comments: CommentMap): void {
-  if (!isSeq(node)) return;
-  for (const [item, child] of zip(node.items, childVisits(visit))) {
-    const slots = comments.get(child.place.path) ?? {};
-    const own = commented(item);
-    own.commentBefore = slots.before ?? null;
-    own.comment = slots.after ?? null;
-    attach(item, child, comments);
-  }
+/** One node on the way to commented nodes: its visit and its data path. */
+interface Located {
+  readonly visit: Visit;
+  readonly path: readonly (string | number)[];
 }
 
-function attach(node: unknown, visit: Visit, comments: CommentMap): void {
-  attachMap(node, visit, comments);
-  attachSeq(node, visit, comments);
+/** The children of a node with their data paths (members by key, elements by index). */
+function locatedChildren(at: Located): Located[] {
+  return zip(childVisits(at.visit), childKeys(at.visit.value)).map(([visit, key]) => ({
+    visit,
+    path: [...at.path, key],
+  }));
 }
 
 /**
- * A document of `value` with the comments placed on their nodes (members in the value's order). Built with the
- * serializer's node options: a node the value holds twice is written twice, never as an anchor and alias.
+ * The comments of a merged value for the writer (by data path, slot as placement). Only the commented nodes and their
+ * ancestors are visited.
  */
-export function commentedDocument(value: Json, root: RootKind, comments: CommentMap): Document {
-  const document = new Document(value, { version: '1.2', ...NODE_OPTIONS });
-  const contents = commented(document.contents);
-  const slots = comments.get('') ?? {};
-  contents.commentBefore = slots.before ?? null;
-  contents.comment = slots.after ?? null;
-  attach(document.contents, { place: rootPlace(root), context: ROOT_CONTEXTS[root], value }, comments);
-  return document;
+export function placedComments(value: Json, root: RootKind, comments: CommentMap): PlacedComment[] {
+  const wanted = commentedPaths(comments);
+  const out: PlacedComment[] = [];
+  const stack: Located[] = [{ visit: rootVisit(value, root), path: [] }];
+  for (let at = stack.pop(); at !== undefined; at = stack.pop()) {
+    const slots = comments.get(at.visit.place.path) ?? {};
+    for (const slot of COMMENT_SLOTS) {
+      const text = slots[slot];
+      if (text !== undefined) out.push({ path: at.path, placement: slot, text });
+    }
+    stack.push(...locatedChildren(at).filter((child) => wanted.has(child.visit.place.path)));
+  }
+  return out;
 }
 
 /** A comment slot both sides changed with overlapping lines. */

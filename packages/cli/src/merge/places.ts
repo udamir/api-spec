@@ -262,6 +262,12 @@ export function ancestorPaths(path: string): string[] {
   return segments.map((_segment, index) => formatPointer(segments.slice(0, index)));
 }
 
+/** The data path segments of a node's children (member keys, element indexes), in `childVisits`' order. */
+export function childKeys(value: Json): readonly (string | number)[] {
+  if (isJsonArray(value)) return value.map((_item, index) => index);
+  return isJsonObject(value) ? Object.keys(value) : [];
+}
+
 /** The children of a node with their places. */
 export function childVisits(visit: Visit): Visit[] {
   const { place, context, value } = visit;

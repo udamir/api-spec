@@ -3,11 +3,11 @@
  * dash), with the comment lines right above it at the same indentation, up to the line before its next sibling (or
  * the end of its parent). These are the "smallest canonical YAML blocks" conflict markers surround (AD §12.2 step 6).
  */
-import { isMap, isNode, isSeq, LineCounter, parseDocument } from 'yaml';
+import { parseDocument, type YamlDocument } from '@aspec/yaml';
 import { ROOT_CONTEXTS, type RootKind } from '../oas/index.ts';
-import { zip, type Json } from '../util/index.ts';
+import { isJsonArray, zip, type Json } from '../util/index.ts';
 import { readCanonical, type LineNode } from './canonical.ts';
-import { childVisits, rootPlace, type Visit } from './places.ts';
+import { childKeys, childVisits, rootPlace, type Visit } from './places.ts';
 
 /** 0-based, inclusive line indexes. */
 export interface Block {
@@ -36,7 +36,7 @@ interface Start {
 interface Builder {
   readonly lines: readonly string[];
   readonly offset: number;
-  readonly counter: LineCounter;
+  readonly document: YamlDocument;
   /** Children of each path in document order */
   readonly children: Map<string, Start[]>;
 }
@@ -46,18 +46,21 @@ export function lineAt(lines: readonly string[], index: number): string {
   return lines.slice(index, index + 1).join('');
 }
 
-/** The source offset of a parsed node, `0` for anything without a range. */
-export function rangeStart(node: unknown): number {
-  return isNode(node) ? (node.range?.[0] ?? 0) : 0;
-}
-
 function indentation(line: string): number {
   return line.length - line.trimStart().length;
 }
 
-/** The first line of an entry, moved up over the comment lines directly above it at the same indentation. */
-function entryStart(builder: Builder, node: unknown): number {
-  let start = builder.counter.linePos(rangeStart(node)).line - 1 + builder.offset;
+/** A node's data path: map members by key, array elements by index. */
+type DataPath = readonly (string | number)[];
+
+/**
+ * The first line of an entry (a member's key, an element's content), moved up over the comment lines directly above
+ * it at the same indentation.
+ */
+function entryStart(builder: Builder, path: DataPath, member: boolean): number {
+  const span = builder.document.locate(path, { key: member });
+  /* v8 ignore next -- the text was written from the value: every entry of the value is in it */
+  let start = (span?.line ?? 1) - 1 + builder.offset;
   const indent = indentation(lineAt(builder.lines, start));
   while (start > builder.offset && isCommentLine(lineAt(builder.lines, start - 1), indent)) start -= 1;
   return start;
@@ -67,24 +70,17 @@ function isCommentLine(line: string, indent: number): boolean {
   return line.trimStart().startsWith('#') && indentation(line) === indent;
 }
 
-function note(builder: Builder, visit: Visit, node: unknown, parent: string): void {
-  const siblings = builder.children.get(parent) ?? [];
-  siblings.push({ path: visit.place.path, start: entryStart(builder, node) });
-  builder.children.set(parent, siblings);
-}
-
-function walk(builder: Builder, node: unknown, visit: Visit): void {
-  if (isMap(node)) {
-    for (const [pair, child] of zip(node.items, childVisits(visit))) {
-      note(builder, child, pair.key, visit.place.path);
-      walk(builder, pair.value, child);
-    }
-  } else if (isSeq(node)) {
-    for (const [item, child] of zip(node.items, childVisits(visit))) {
-      note(builder, child, item, visit.place.path);
-      walk(builder, item, child);
-    }
+/** Every entry and element below a node: its start line, recorded under its parent's identity path. */
+function walk(builder: Builder, visit: Visit, path: DataPath): void {
+  const member = !isJsonArray(visit.value);
+  const keys = childKeys(visit.value);
+  const siblings: Start[] = [];
+  for (const [child, key] of zip(childVisits(visit), keys)) {
+    const at = [...path, key];
+    siblings.push({ path: child.place.path, start: entryStart(builder, at, member) });
+    walk(builder, child, at);
   }
+  if (siblings.length > 0) builder.children.set(visit.place.path, siblings);
 }
 
 function assignEnds(builder: Builder, parent: string, end: number, out: Map<string, Block>): void {
@@ -155,7 +151,8 @@ function canonicalBlocks(top: Level, offset: number): BlockLookup {
 /**
  * The blocks of a canonical text of `value` (`header`: the text starts with the generated-file header line). A text
  * without comments is read by the linear canonical reader and its blocks found on demand; one with comments is parsed
- * by the library, for the comment lines above entries.
+ * by `@aspec/yaml`'s `parseDocument`, whose spans give every entry's first line (the comment lines above it are
+ * found on the text).
  */
 export function blockMap(text: string, value: Json, root: RootKind, header: boolean): BlockMap {
   const lines = text.split('\n');
@@ -167,11 +164,10 @@ export function blockMap(text: string, value: Json, root: RootKind, header: bool
   const canonical = readCanonical(source);
   if (canonical !== undefined)
     return { lines, body, blocks: canonicalBlocks({ node: canonical.root, visit, end: body.end }, offset) };
-  const counter = new LineCounter();
-  const builder: Builder = { lines, offset, counter, children: new Map() };
-  // the text was parsed strictly before: the library's repeated-key check (quadratic per map) adds nothing
-  const document = parseDocument(source, { version: '1.2', lineCounter: counter, uniqueKeys: false });
-  walk(builder, document.contents, visit);
+  // the text was parsed strictly before: repeated keys were refused there
+  const document = parseDocument(source, { duplicateKeys: 'last' });
+  const builder: Builder = { lines, offset, document, children: new Map() };
+  walk(builder, visit, []);
   const blocks = new Map<string, Block>();
   assignEnds(builder, '', body.end, blocks);
   return { lines, body, blocks };
