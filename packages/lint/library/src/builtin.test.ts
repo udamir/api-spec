@@ -8,7 +8,6 @@ import {
   DEFAULT_RULESET,
   defaultRuleset,
   isBuiltinName,
-  isLoaded,
   ownImportPaths,
   protoapiFor,
   ruleInfos,
@@ -97,7 +96,7 @@ const rule = (name: string, extra: Partial<Rule>): Rule =>
     ...extra,
   }) as Rule
 
-describe("asLoaded, isLoaded, ruleInfos", () => {
+describe("asLoaded, ruleInfos", () => {
   const ruleset: Ruleset = {
     rules: {
       a: rule("a", { description: "A", documentationUrl: "https://x/a" }),
@@ -112,8 +111,6 @@ describe("asLoaded, isLoaded, ruleInfos", () => {
 
   it("wraps a compiled ruleset", () => {
     const loaded = asLoaded(ruleset)
-    expect(isLoaded(loaded)).toBe(true)
-    expect(isLoaded(ruleset)).toBe(false)
     expect(loaded.forSource("/a.yaml")).toBe(ruleset)
     expect(loaded.files).toEqual([])
   })

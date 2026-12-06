@@ -12,7 +12,7 @@ import { mkdtempSync, readdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import type { Rule } from "@aspec/lint-core"
-import { createLinter } from "@aspec/lint-library"
+import { asLoaded, createLinter } from "@aspec/lint-library"
 
 const [profile = "native", variant = "port", roundsArg = "5", scope = "examples"] = process.argv.slice(2)
 const CORPUS = process.env["FAST_LINT_CORPUS"] ?? resolve(import.meta.dirname, "../../../../speclint-poc/corpus/cache")
@@ -41,7 +41,7 @@ const kept = Object.entries(all).filter(([name]) =>
 const rules = Object.fromEntries(
   kept.map(([name, rule]) => [name, variant === "adapter" && EXAMPLES.test(name) ? adapted(rule) : rule]),
 )
-const linter = createLinter({ ruleset: { ...loaded.ruleset, rules }, discover: false })
+const linter = createLinter({ ruleset: asLoaded({ ...loaded.ruleset, rules }), discover: false })
 
 const files = readdirSync(CORPUS)
   .filter((name) => /^(oas|aas)-.*\.(ya?ml|json)$/.test(name))

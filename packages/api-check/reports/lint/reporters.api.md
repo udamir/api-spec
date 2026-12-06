@@ -14,8 +14,7 @@ export type FormatName = "json" | "stylish" | "junit" | "html" | "text" | "teamc
 export interface FormatOptions {
     readonly color?: boolean | undefined;
     readonly cwd?: string | undefined;
-    // Warning: (ae-forgotten-export) The symbol "Severity" needs to be exported by the entry point reporters.d.mts
-    readonly failSeverity?: Severity | undefined;
+    readonly failSeverity?: SeverityNumber | undefined;
     readonly rules?: readonly RuleMeta[] | undefined;
     readonly spectralCompat?: boolean | undefined;
     readonly toolInformationUri?: string | undefined;
@@ -23,13 +22,66 @@ export interface FormatOptions {
     readonly width?: number | undefined;
 }
 
-// Warning: (ae-forgotten-export) The symbol "LintResult" needs to be exported by the entry point reporters.d.mts
-//
 // @public
 export const formatResults: (results: readonly LintResult[], format: FormatName, options?: FormatOptions) => string;
 
 // @public
 export function isFormatName(name: string): name is FormatName;
+
+// @public
+export type JsonPath = readonly Segment[];
+
+// @public
+export interface LintResult {
+    readonly canonical?: string;
+    // (undocumented)
+    readonly code: string;
+    // (undocumented)
+    readonly documentationUrl?: string;
+    readonly from?: RelatedLocation;
+    // (undocumented)
+    readonly message: string;
+    readonly onKey?: boolean;
+    // (undocumented)
+    readonly path: JsonPath;
+    // (undocumented)
+    readonly range: Range;
+    readonly related?: readonly RelatedLocation[];
+    // (undocumented)
+    readonly severity: SeverityNumber;
+    // (undocumented)
+    readonly source?: string;
+    readonly suggest?: readonly Suggestion[];
+}
+
+// @public
+export interface Position {
+    // (undocumented)
+    readonly character: number;
+    // (undocumented)
+    readonly line: number;
+}
+
+// @public
+export interface Range {
+    // (undocumented)
+    readonly end: Position;
+    // (undocumented)
+    readonly start: Position;
+}
+
+// @public
+export interface RelatedLocation {
+    // (undocumented)
+    readonly message?: string;
+    readonly onKey?: boolean;
+    // (undocumented)
+    readonly path: JsonPath;
+    // (undocumented)
+    readonly range: Range;
+    // (undocumented)
+    readonly source?: string;
+}
 
 // @public
 export interface RuleMeta {
@@ -38,6 +90,15 @@ export interface RuleMeta {
     readonly name: string;
     readonly rulesetDocumentationUrl?: string | undefined;
 }
+
+// @public
+export type Segment = string | number;
+
+// @public
+export type SeverityNumber = 0 | 1 | 2 | 3;
+
+// @public
+export type Suggestion = string | number | boolean | null;
 
 // (No @packageDocumentation comment for this package)
 

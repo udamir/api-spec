@@ -4,6 +4,7 @@
 import {
   AspecLintError,
   getProp,
+  type AbortSignalLike,
   isObject,
   type DocumentView,
   type JsonPath,
@@ -92,7 +93,7 @@ const start = (bundle: Bundle, ruleset: Ruleset, options: LintOptions): Run => {
 }
 
 /** Between stages: stop an aborted run, and give the host's event loop a turn. */
-const checkpoint = async (signal: AbortSignal | undefined): Promise<void> => {
+const checkpoint = async (signal: AbortSignalLike | undefined): Promise<void> => {
   if (signal === undefined) return
   await new Promise((resolve) => setTimeout(resolve, 0))
   if (signal.aborted) throw new AspecLintError("aborted", "The lint was aborted", { cause: signal.reason })

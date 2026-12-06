@@ -1,5 +1,5 @@
-// The entries of `@aspec/lint` re-export the linter's private workspace packages: each entry's members are those of
-// the package it stands for (or the curated subset of `/compat`), so the build bundles one copy of each.
+// The entries of `@aspec/lint` re-export a curated part of the linter's private workspace packages (design chapter 16
+// §16.4.8): each value is the package's own (the build bundles one copy), and each entry exports exactly its list.
 
 import * as compat from "@aspec/lint-compat"
 import * as core from "@aspec/lint-core"
@@ -11,14 +11,41 @@ import * as redocly from "@aspec/lint-reporters/redocly"
 import * as cli from "@aspec/lint-cli"
 import { describe, expect, it } from "vite-plus/test"
 
+const pick = (module: object, names: readonly string[]): Record<string, unknown> =>
+  Object.fromEntries(names.map((name) => [name, Reflect.get(module, name)]))
+
 describe("@aspec/lint entries", () => {
-  it("re-export the library, the embedding API, the reporters and the command group", async () => {
-    expect(await import("./index.ts")).toEqual(expect.objectContaining({ ...library }))
-    expect(Object.keys(await import("./index.ts")).sort()).toEqual(Object.keys(library).sort())
-    expect(Object.keys(await import("./embed.ts")).sort()).toEqual(Object.keys(embedding).sort())
-    expect(Object.keys(await import("./reporters.ts")).sort()).toEqual(Object.keys(reporters).sort())
-    expect(Object.keys(await import("./reporters-redocly.ts")).sort()).toEqual(Object.keys(redocly).sort())
-    expect(Object.keys(await import("./cli.ts")).sort()).toEqual(Object.keys(cli).sort())
+  it("re-export the curated library, embedding API, reporters and command group", async () => {
+    const index = await import("./index.ts")
+    expect(Object.keys(index).sort()).toEqual([
+      "AspecLintError",
+      "DEFAULT_RULESET",
+      "VERSION",
+      "createLinter",
+      "explain",
+      "lint",
+      "loadRuleset",
+    ])
+    expect(index).toEqual(
+      expect.objectContaining({ ...pick(library, Object.keys(index)), AspecLintError: core.AspecLintError }),
+    )
+    const embed = await import("./embed.ts")
+    expect(Object.keys(embed).sort()).toEqual(Object.keys(embedding).sort())
+    expect(embed).toEqual(expect.objectContaining({ ...embedding }))
+    const formats = await import("./reporters.ts")
+    expect(Object.keys(formats).sort()).toEqual(["FORMAT_NAMES", "formatResults", "isFormatName"])
+    expect(formats).toEqual(expect.objectContaining(pick(reporters, Object.keys(formats))))
+    const redoclyFormats = await import("./reporters-redocly.ts")
+    expect(Object.keys(redoclyFormats).sort()).toEqual([
+      "REDOCLY_FORMAT_NAMES",
+      "formatRedocly",
+      "isRedoclyFormatName",
+      "redoclyTotals",
+    ])
+    expect(redoclyFormats).toEqual(expect.objectContaining(pick(redocly, Object.keys(redoclyFormats))))
+    const command = await import("./cli.ts")
+    expect(Object.keys(command).sort()).toEqual(["processIO", "run"])
+    expect(command).toEqual(expect.objectContaining(pick(cli, Object.keys(command))))
   })
 
   it("expose the Spectral facades and the hook from /compat", async () => {

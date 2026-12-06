@@ -8,6 +8,7 @@ import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
+import { asLoaded } from "./builtin.ts"
 import { sha256 } from "./fingerprint.ts"
 import { createLinter, lint } from "./lint.ts"
 import { resultsDirectory } from "./result-cache.ts"
@@ -191,7 +192,7 @@ describe("result cache", () => {
     await cached().lint("proto")
     await cached().lint("proto/shop/v1/shop.proto")
     const ruleset = await createLinter({ cwd: base, ruleset: "rules.yaml" }).ruleset()
-    await cached(ruleset === undefined ? {} : { ruleset: ruleset.ruleset }).lint("api/openapi.yaml")
+    await cached(ruleset === undefined ? {} : { ruleset: asLoaded(ruleset.ruleset) }).lint("api/openapi.yaml")
     expect(entries()).toEqual([])
     write({
       "remote.yaml": `openapi: 3.0.3\ninfo:\n  title: t\n  version: "1"\ncomponents:\n  schemas:\n    Pet:\n      $ref: "http://${origin}/pet.yaml"\n`,

@@ -67,7 +67,7 @@ describe("rulesetFingerprint", () => {
 
   it("does not fingerprint code it cannot see", async () => {
     const ruleset = (await loadRuleset(write("plain.yaml", RULES))).ruleset
-    expect(await rulesetFingerprint({ ruleset }, undefined)).toBeUndefined()
+    expect(await rulesetFingerprint({ ruleset: asLoaded(ruleset) }, undefined)).toBeUndefined()
     expect(await rulesetFingerprint({ ruleset: "buf.yaml" }, { kind: "buf", modules: [] })).toBeUndefined()
     const choice = loaded(await loadRuleset(join(base, "plain.yaml")))
     expect(await rulesetFingerprint({ loader: { io: {} } }, choice)).toBeUndefined()

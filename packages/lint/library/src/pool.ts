@@ -6,13 +6,13 @@
 // 1,164 ms next to thirteen); processes do not. Starting one is `spawn.ts`, loaded only when a pool starts.
 
 import type { CacheKeys, Run } from "./result-cache.ts"
-import type { LintInput, LintOptions } from "./types.ts"
+import type { AnyInput, LintOptions } from "./types.ts"
 import { toRun } from "./wire.ts"
 
 /** One input to lint; `index` is its place in the caller's order. */
 export interface Task {
   readonly index: number
-  readonly input: LintInput
+  readonly input: AnyInput
 }
 
 /** What every worker starts with: the serializable options and the main thread's cache keys. */

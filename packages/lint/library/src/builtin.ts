@@ -64,9 +64,6 @@ export const ownImportPaths = (document: ProtoDocument): string[] =>
 export const protoapiFor = async (document: ProtoDocument): Promise<Ruleset> =>
   (await rulesetsModule()).protoapiRulesetFor(document.lint, { files: ownImportPaths(document) })
 
-/** True for a `LoadedRuleset` (a compiled `Ruleset` has no `forSource`). */
-export const isLoaded = (ruleset: Ruleset | LoadedRuleset): ruleset is LoadedRuleset => "forSource" in ruleset
-
 /** The notes of a built-in preset compiled under a compat mode (the rules the mode could not change). */
 const notesOf = (ruleset: Ruleset): string[] => {
   const notes = getProp(ruleset, "notes")

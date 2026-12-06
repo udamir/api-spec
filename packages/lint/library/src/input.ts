@@ -8,7 +8,7 @@ import { basename, dirname, extname, resolve } from "node:path"
 import { errorMessage, AspecLintError, type ParsedDocument } from "@aspec/lint-core"
 import { isGraphqlSource, loadProtoModules, looksLikeSdl, parseGraphql, type ProtoDocument } from "@aspec/lint-adapters"
 import { parseText } from "./inline-ignore.ts"
-import type { LintInput, LintOptions } from "./types.ts"
+import type { AnyInput, LintOptions } from "./types.ts"
 
 /** One API unit: an entry document, or the document of one protobuf module. */
 export interface Unit {
@@ -88,19 +88,19 @@ const textUnits = async (text: string, source: string | null): Promise<Unit[]> =
     : [unitOf(parseText(text, source))]
 
 /** The absolute path of an input named by its path (`"file"`, `{ file }`); undefined for any other input. */
-export const inputPath = (input: LintInput, options: LintOptions): string | undefined => {
+export const inputPath = (input: AnyInput, options: LintOptions): string | undefined => {
   const path = typeof input === "string" ? input : "file" in input ? input.file : undefined
   return path === undefined ? undefined : resolve(options.cwd ?? process.cwd(), path)
 }
 
 /** The absolute path of an input whose results can be cached: a JSON or YAML document named by its path. */
-export const cachedPath = (input: LintInput, options: LintOptions): string | undefined => {
+export const cachedPath = (input: AnyInput, options: LintOptions): string | undefined => {
   const file = inputPath(input, options)
   return file === undefined || isProtoPath(file) || isGraphqlSource(file) ? undefined : file
 }
 
 /** The units of an input, in order. */
-export const readInput = (input: LintInput, options: LintOptions): Promise<Unit[]> => {
+export const readInput = (input: AnyInput, options: LintOptions): Promise<Unit[]> => {
   if (typeof input === "string") return readPath(input, options)
   if ("file" in input) return readPath(input.file, options)
   if ("proto" in input)

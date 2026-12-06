@@ -1,6 +1,14 @@
-// Public types of the `fast-lint` library. Types only.
+// Public types of the `@aspec/lint` library (entries `.` and `/embed`). Types only.
 
-import type { JsonPath, LintResult, Location, ParsedDocument, Ruleset, SuppressionDirective } from "@aspec/lint-core"
+import type {
+  AbortSignalLike,
+  JsonPath,
+  LintResult,
+  Location,
+  ParsedDocument,
+  SuppressionDirective,
+  TextEncoding,
+} from "@aspec/lint-core"
 import type { LoadedRuleset, LoadOptions } from "@aspec/lint-loader"
 import type { CompatMode } from "@aspec/lint-rulesets"
 import type { EngineChoice } from "./engine-choice.ts"
@@ -12,29 +20,42 @@ export interface Result extends LintResult {
 }
 
 /**
- * A ruleset: a ruleset file (Spectral YAML, JSON, JavaScript or TypeScript, or a `buf.yaml`), a built-in name
- * (`spectral:oas`, `spectral:asyncapi`, `aspec:protoapi`), a compiled `Ruleset` or a `LoadedRuleset`.
+ * A ruleset: a configuration file (`aspec-lint.yaml`, a Spectral ruleset in YAML, JSON, JavaScript or TypeScript,
+ * `redocly.yaml`, a vacuum ruleset, a `buf.yaml`), a built-in name (`aspec:recommended`, `spectral:oas`, …), or a
+ * ruleset `loadRuleset` or `Linter.ruleset` returned.
  */
-export type RulesetInput = string | Ruleset | LoadedRuleset
+export type RulesetInput = string | LoadedRuleset
 
 /**
- * What `lint` reads: a path (JSON or YAML document, `.proto` file, `buf.yaml`, or a directory of `.proto` modules),
- * `.proto` files, directories and `buf.yaml` files grouped into their modules, text with an optional source name, or a
- * document parsed by `@aspec/lint-adapters`.
+ * What `lint` reads: a path (JSON or YAML document, GraphQL schema, `.proto` file, `buf.yaml`, or a directory of
+ * `.proto` modules), `.proto` files, directories and `buf.yaml` files grouped into their modules, or text with an
+ * optional source name (its file name for relative `$ref`s and for the results' `source`).
  */
 export type LintInput =
   | string
   | { readonly file: string }
   | { readonly proto: readonly string[] }
   | { readonly text: string; readonly source?: string | null }
-  | { readonly document: ParsedDocument }
+
+/**
+ * A document parsed by `@aspec/lint-adapters`: an input of the library's own tools and tests (not exported by the
+ * public entries).
+ */
+export interface ParsedInput {
+  readonly document: ParsedDocument
+}
+
+/** Every input the library reads: the public ones and a parsed document (not exported by the public entries). */
+export type AnyInput = LintInput | ParsedInput
 
 export interface LintOptions {
   /** The ruleset for every document. Absent: the discovered ruleset file, else the built-in ruleset per format. */
   readonly ruleset?: RulesetInput
   /** Directory of ruleset discovery and of relative paths (default `process.cwd()`). */
   readonly cwd?: string
-  /** Look for Spectral's default ruleset file (`.spectral.yaml`, …) in `cwd` when no ruleset is given (default true). */
+  /**
+   * Look for Spectral's default ruleset file (`.spectral.yaml`, …) in `cwd` when no ruleset is given (default true).
+   */
   readonly discover?: boolean
   /**
    * Use the built-in ruleset of the document's format (`spectral:oas`, `spectral:asyncapi`, `aspec:protoapi`)
@@ -44,18 +65,18 @@ export interface LintOptions {
   /** Spectral's `ignoreUnknownFormat`. */
   readonly ignoreUnknownFormat?: boolean
   /** Text encoding of documents read from files (default `utf8`). */
-  readonly encoding?: BufferEncoding
+  readonly encoding?: TextEncoding
   /** Directory file references are confined to (default: each entry document's directory; DECISIONS D-06). */
   readonly root?: string
   /** Hosts remote `$ref`s may be fetched from (default: none). */
   readonly allowRemote?: readonly string[]
   /**
-   * `"follow"` (default): `$ref`s are read and dereferenced. `"ignore"`: `$ref` members are plain data and no other file
-   * is read, as with Spectral's no-op resolver (a json-ref-resolver that finds no reference).
+   * `"follow"` (default): `$ref`s are read and dereferenced. `"ignore"`: `$ref` members are plain data and no other
+   * file is read, as with Spectral's no-op resolver (a json-ref-resolver that finds no reference).
    */
   readonly references?: "follow" | "ignore"
   /** An aborted run rejects with `AspecLintError("aborted")`. */
-  readonly signal?: AbortSignal
+  readonly signal?: AbortSignalLike
   /** Options of `@aspec/lint-loader` for ruleset files (remote rulesets, ignored rule properties, IO). */
   readonly loader?: LoadOptions
   /**
@@ -67,36 +88,37 @@ export interface LintOptions {
   /**
    * Worker processes of `lintFiles` (default 1: every document in this thread). `"auto"`: one per mebibyte of entry
    * documents to lint, at most half the available parallelism; fewer than two means this thread. Also the threads that
-   * may build one large protobuf module (several MiB, `@aspec/lint-adapters` "Large modules"); `"auto"` there: every core,
-   * at most 8.
+   * may build one large protobuf module (several MiB, `@aspec/lint-adapters` "Large modules"); `"auto"` there: every
+   * core, at most 8.
    */
   readonly workers?: number | "auto"
   /**
-   * The vendor profile of catalog rules (D-54): `auto` (default) keeps each rule's profile as the configuration that set
-   * it chose (`.spectral.*`: Spectral's, `redocly.yaml`: Redocly's, `fast-lint.yaml`: native); `spectral`, `redocly`
-   * and `native` give every rule with that implementation that profile and (`spectral`, `redocly`) that vendor's rule
-   * id as its result code; `vacuum` only vacuum's ids as result codes (no vacuum profile). Rulesets built from the
-   * unified catalog read it: the built-in `spectral:*` presets (by name, as the default, and as extended by ruleset
-   * files, whose own `rules` keep overriding them by Spectral's names) under `vacuum`, `redocly` and `native`; a rule
-   * without such an implementation keeps Spectral's (D-66). `spectral` changes no result. Part of the result
+   * The vendor profile of catalog rules (D-54): `auto` (default) keeps each rule's profile as the configuration that
+   * set it chose (`.spectral.*`: Spectral's, `redocly.yaml`: Redocly's, `aspec-lint.yaml`: native); `spectral`,
+   * `redocly` and `native` give every rule with that implementation that profile and (`spectral`, `redocly`) that
+   * vendor's rule id as its result code; `vacuum` only vacuum's ids as result codes (no vacuum profile). Rulesets built
+   * from the unified catalog read it: the built-in `spectral:*` presets (by name, as the default, and as extended by
+   * ruleset files, whose own `rules` keep overriding them by Spectral's names) under `vacuum`, `redocly` and `native`;
+   * a rule without such an implementation keeps Spectral's (D-66). `spectral` changes no result. Part of the result
    * cache key. An unknown mode throws `AspecLintError("unsupported-input")`.
    */
   readonly compat?: CompatMode
   /**
-   * The engine choice (design chapter 16 §16.6.1): `auto` (default) runs native rules on the tree engine's walk, each
-   * as its tree-rule port or through the v1 adapter, and the buf rules at the document node; `tree` runs every native
-   * rule's port and the certified Spectral rules on the tree route; `fallback` routes as `auto`. Part of the result
-   * cache key (unless `auto`). An unknown engine throws `AspecLintError("unsupported-input")` (`model` too: the model
-   * crawl is gone since stage T7).
+   * @internal The engine choice (design chapter 16 §16.6.1; `aspec lint --engine`, an escape hatch, not API): `auto`
+   * (default) runs native rules on the tree engine's walk, each as its tree-rule port or through the v1 adapter, and
+   * the buf rules at the document node; `tree` runs every native rule's port and the certified Spectral rules on the
+   * tree route; `fallback` routes as `auto`. Part of the result cache key (unless `auto`). An unknown engine throws
+   * `AspecLintError("unsupported-input")` (`model` too: the model crawl is gone since stage T7).
    */
   readonly engine?: EngineChoice
   /**
    * Ignore files: exact-pointer suppressions by file, rule and pointer in Redocly's `.redocly.lint-ignore.yaml` format
    * (design 13 F8). A result is suppressed when an entry names its file, its exact pointer (a missing member kept, as
    * the Redocly and native profiles report it) and its rule: the id as written or, for a Redocly id, the catalog rule
-   * it is an alias of, whatever display id or profile the rule runs under. Default: the file next to every `redocly.yaml`
-   * the configuration is built from, else (unless `discover` is false) `.redocly.lint-ignore.yaml` in `cwd`, as
-   * Redocly CLI finds it. A list replaces that (relative to `cwd`); `[]` reads none. Part of the result cache key.
+   * it is an alias of, whatever display id or profile the rule runs under. Default: the file next to every
+   * `redocly.yaml` the configuration is built from, else (unless `discover` is false) `.redocly.lint-ignore.yaml` in
+   * `cwd`, as Redocly CLI finds it. A list replaces that (relative to `cwd`); `[]` reads none. Part of the result cache
+   * key.
    */
   readonly ignoreFiles?: readonly string[]
   /**
@@ -164,13 +186,19 @@ export interface RuleInfo {
 export interface Linter {
   /** Lints every document of the input; results in document order, each document's in Spectral's order. */
   lint(input: LintInput): Promise<Result[]>
+  /** @internal A document parsed by `@aspec/lint-adapters`. */
+  lint(input: ParsedInput): Promise<Result[]>
   /**
    * Lints several inputs, in worker processes when `workers` allows: yields each input's results (as `lint` gives them)
    * in input order, whatever order the workers finish in; rejects at the first input, in order, whose lint fails.
    * `Array.fromAsync(linter.lintFiles(inputs))` collects them.
    */
   lintFiles(inputs: readonly LintInput[]): AsyncGenerator<Result[], void, undefined>
-  /** The ruleset given or discovered (loaded on first call); undefined when there is none. Rejects as the loader does. */
+  /** @internal Inputs that include documents parsed by `@aspec/lint-adapters` (linted in this thread). */
+  lintFiles(inputs: readonly AnyInput[]): AsyncGenerator<Result[], void, undefined>
+  /**
+   * The ruleset given or discovered (loaded on first call); undefined when there is none. Rejects as the loader does.
+   */
   ruleset(): Promise<LoadedRuleset | undefined>
   /** The rules of every ruleset used so far: the given or discovered one first, then built-in ones in order of use. */
   rules(): readonly RuleInfo[]
@@ -239,12 +267,12 @@ export interface OperationEntry {
 
 export interface EmbedOptions {
   /** The ruleset (default: the built-in ruleset of the document's format). Files are not read in embed mode. */
-  readonly ruleset?: Ruleset | LoadedRuleset | string
+  readonly ruleset?: LoadedRuleset | string
   /** The entries of the summary (default: the document's operations, by pointer). */
   readonly entries?: EntryMap
   readonly ignoreUnknownFormat?: boolean
   /** Checked between stages; the run yields to the host's event loop there and rejects once aborted. */
-  readonly signal?: AbortSignal
+  readonly signal?: AbortSignalLike
 }
 
 /** Results of a host document, by pointer, with the summary. */

@@ -19,7 +19,6 @@ import {
   builtinRuleset,
   defaultRuleset,
   isBuiltinName,
-  isLoaded,
   ownImportPaths,
   protoapiFor,
   rulesetsModule,
@@ -62,7 +61,7 @@ const loadNamed = async (written: string, options: LintOptions): Promise<Choice>
 /** Loads the given ruleset. */
 export const loadChoice = (input: RulesetInput, options: LintOptions): Promise<Choice> => {
   if (typeof input === "string") return loadNamed(input, options)
-  return Promise.resolve({ kind: "loaded", loaded: isLoaded(input) ? input : asLoaded(input) })
+  return Promise.resolve({ kind: "loaded", loaded: input })
 }
 
 /** The configuration files of `cwd`, loaded (vendor files found together merged); undefined when there is none. */

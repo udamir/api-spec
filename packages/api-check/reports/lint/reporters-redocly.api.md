@@ -4,16 +4,6 @@
 
 ```ts
 
-// @public (undocumented)
-export interface ApiLine {
-    readonly alias?: string | undefined;
-    // (undocumented)
-    readonly color: boolean;
-    readonly path: string;
-}
-
-// Warning: (ae-forgotten-export) The symbol "LintResult" needs to be exported by the entry point reporters-redocly.d.mts
-//
 // @public
 export const formatRedocly: (results: readonly LintResult[], format: RedoclyFormatName, options?: RedoclyFormatOptions) => RedoclyOutput;
 
@@ -21,7 +11,46 @@ export const formatRedocly: (results: readonly LintResult[], format: RedoclyForm
 export const isRedoclyFormatName: (name: string) => name is RedoclyFormatName;
 
 // @public
-export const lintSummary: (totals: RedoclyTotals, apis: number, color: boolean) => string;
+export type JsonPath = readonly Segment[];
+
+// @public
+export interface LintResult {
+    readonly canonical?: string;
+    // (undocumented)
+    readonly code: string;
+    // (undocumented)
+    readonly documentationUrl?: string;
+    readonly from?: RelatedLocation;
+    // (undocumented)
+    readonly message: string;
+    readonly onKey?: boolean;
+    // (undocumented)
+    readonly path: JsonPath;
+    // (undocumented)
+    readonly range: Range;
+    readonly related?: readonly RelatedLocation[];
+    // (undocumented)
+    readonly severity: SeverityNumber;
+    // (undocumented)
+    readonly source?: string;
+    readonly suggest?: readonly Suggestion[];
+}
+
+// @public
+export interface Position {
+    // (undocumented)
+    readonly character: number;
+    // (undocumented)
+    readonly line: number;
+}
+
+// @public
+export interface Range {
+    // (undocumented)
+    readonly end: Position;
+    // (undocumented)
+    readonly start: Position;
+}
 
 // @public
 export const REDOCLY_FORMAT_NAMES: readonly RedoclyFormatName[];
@@ -33,7 +62,6 @@ export type RedoclyFormatName = "codeframe" | "stylish" | "json" | "checkstyle" 
 export interface RedoclyFormatOptions {
     readonly color?: boolean | undefined;
     readonly cwd?: string | undefined;
-    // Warning: (ae-forgotten-export) The symbol "JsonPath" needs to be exported by the entry point reporters-redocly.d.mts
     readonly locate?: ((source: string, path: JsonPath, onKey: boolean) => RedoclyPositions | undefined) | undefined;
     readonly maxProblems?: number | undefined;
     readonly readSource?: ((source: string) => string | undefined) | undefined;
@@ -77,10 +105,26 @@ export interface RedoclyTotals {
 export const redoclyTotals: (results: readonly LintResult[], ignored?: number) => RedoclyTotals;
 
 // @public
-export const validatedLine: (input: ApiLine, elapsed: string) => string;
+export interface RelatedLocation {
+    // (undocumented)
+    readonly message?: string;
+    readonly onKey?: boolean;
+    // (undocumented)
+    readonly path: JsonPath;
+    // (undocumented)
+    readonly range: Range;
+    // (undocumented)
+    readonly source?: string;
+}
 
 // @public
-export const validatingLine: (input: ApiLine) => string;
+export type Segment = string | number;
+
+// @public
+export type SeverityNumber = 0 | 1 | 2 | 3;
+
+// @public
+export type Suggestion = string | number | boolean | null;
 
 // (No @packageDocumentation comment for this package)
 

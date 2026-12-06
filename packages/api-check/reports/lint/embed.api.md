@@ -5,6 +5,18 @@
 ```ts
 
 // @public
+export interface AbortSignalLike {
+    // (undocumented)
+    readonly aborted: boolean;
+    // (undocumented)
+    addEventListener(type: "abort", listener: () => void, options?: {
+        readonly once?: boolean;
+    }): void;
+    // (undocumented)
+    readonly reason?: unknown;
+}
+
+// @public
 export const countResults: (results: readonly Result[]) => Counts;
 
 // @public
@@ -21,10 +33,8 @@ export interface EmbedOptions {
     readonly entries?: EntryMap;
     // (undocumented)
     readonly ignoreUnknownFormat?: boolean;
-    // Warning: (ae-forgotten-export) The symbol "Ruleset" needs to be exported by the entry point embed.d.mts
-    // Warning: (ae-forgotten-export) The symbol "LoadedRuleset" needs to be exported by the entry point embed.d.mts
-    readonly ruleset?: Ruleset | LoadedRuleset | string;
-    readonly signal?: AbortSignal;
+    readonly ruleset?: LoadedRuleset | string;
+    readonly signal?: AbortSignalLike;
 }
 
 // @public
@@ -40,88 +50,49 @@ export interface EmbedReport {
 export type EntryMap = Readonly<Record<string, readonly string[]>>;
 
 // @public
-export interface GeneratedIgnoreFile {
-    // (undocumented)
-    readonly file: string;
-    readonly problems: number;
-}
-
-// @public
 export interface HostDocument {
     // (undocumented)
     readonly data: unknown;
-    // Warning: (ae-forgotten-export) The symbol "LintResult" needs to be exported by the entry point embed.d.mts
     readonly diagnostics?: readonly LintResult[];
-    // Warning: (ae-forgotten-export) The symbol "SuppressionDirective" needs to be exported by the entry point embed.d.mts
-    //
     // (undocumented)
     readonly directives?: readonly SuppressionDirective[];
     // (undocumented)
     readonly keyOrder?: (path: JsonPath) => readonly string[] | undefined;
-    // Warning: (ae-forgotten-export) The symbol "JsonPath" needs to be exported by the entry point embed.d.mts
-    // Warning: (ae-forgotten-export) The symbol "Location" needs to be exported by the entry point embed.d.mts
     readonly locate?: (path: JsonPath, closest: boolean) => Location | undefined;
     // (undocumented)
     readonly source?: string | null;
 }
 
 // @public
+export type JsonPath = readonly Segment[];
+
+// @public
 export const lintDocument: (input: HostDocument, options?: EmbedOptions) => Promise<EmbedReport>;
-
-// @public
-export interface LintedResults {
-    readonly document: string;
-    // (undocumented)
-    readonly results: readonly Result[];
-}
-
-// @public
-export interface Linter {
-    generateIgnoreFile(linted: readonly LintedResults[]): Promise<GeneratedIgnoreFile>;
-    lint(input: LintInput): Promise<Result[]>;
-    lintFiles(inputs: readonly LintInput[]): AsyncGenerator<Result[], void, undefined>;
-    rules(): readonly RuleInfo[];
-    ruleset(): Promise<LoadedRuleset | undefined>;
-    suppressions(): Promise<SuppressionReport>;
-}
-
-// @public
-export type LintInput = string | {
-    readonly file: string;
-} | {
-    readonly proto: readonly string[];
-} | {
-    readonly text: string;
-    readonly source?: string | null;
-} | {
-    readonly document: ParsedDocument;
-};
 
 // @public
 export const lintOperation: (input: HostDocument, pointer: string, options?: OperationOptions) => Promise<OperationReport>;
 
-// @public (undocumented)
-export interface LintOptions {
-    readonly allowRemote?: readonly string[];
-    readonly applyIgnoreFiles?: boolean;
-    readonly cache?: string;
-    // Warning: (ae-forgotten-export) The symbol "CompatMode" needs to be exported by the entry point embed.d.mts
-    readonly compat?: CompatMode;
-    readonly cwd?: string;
-    readonly defaults?: boolean;
-    readonly discover?: boolean;
-    readonly encoding?: BufferEncoding;
-    // Warning: (ae-forgotten-export) The symbol "EngineChoice" needs to be exported by the entry point embed.d.mts
-    readonly engine?: EngineChoice;
-    readonly ignoreFiles?: readonly string[];
-    readonly ignoreUnknownFormat?: boolean;
-    // Warning: (ae-forgotten-export) The symbol "LoadOptions" needs to be exported by the entry point embed.d.mts
-    readonly loader?: LoadOptions;
-    readonly references?: "follow" | "ignore";
-    readonly root?: string;
-    readonly ruleset?: RulesetInput;
-    readonly signal?: AbortSignal;
-    readonly workers?: number | "auto";
+// @public
+export interface LintResult {
+    readonly canonical?: string;
+    // (undocumented)
+    readonly code: string;
+    // (undocumented)
+    readonly documentationUrl?: string;
+    readonly from?: RelatedLocation;
+    // (undocumented)
+    readonly message: string;
+    readonly onKey?: boolean;
+    // (undocumented)
+    readonly path: JsonPath;
+    // (undocumented)
+    readonly range: Range;
+    readonly related?: readonly RelatedLocation[];
+    // (undocumented)
+    readonly severity: SeverityNumber;
+    // (undocumented)
+    readonly source?: string;
+    readonly suggest?: readonly Suggestion[];
 }
 
 // @public
@@ -132,6 +103,21 @@ export interface LintSummary {
     // (undocumented)
     readonly outside: Counts;
     readonly outsideResults: readonly Result[];
+}
+
+// @public
+export interface LoadedRuleset {
+    readonly files: readonly string[];
+    readonly notes?: readonly string[];
+    readonly source: string | null;
+}
+
+// @public
+export interface Location {
+    // (undocumented)
+    readonly range: Range;
+    // (undocumented)
+    readonly source: string | null;
 }
 
 // @public
@@ -169,7 +155,36 @@ export interface OperationReport {
 }
 
 // @public
+export interface Position {
+    // (undocumented)
+    readonly character: number;
+    // (undocumented)
+    readonly line: number;
+}
+
+// @public
+export interface Range {
+    // (undocumented)
+    readonly end: Position;
+    // (undocumented)
+    readonly start: Position;
+}
+
+// @public
 export const referencedPointers: (data: unknown, pointer: string) => string[];
+
+// @public
+export interface RelatedLocation {
+    // (undocumented)
+    readonly message?: string;
+    readonly onKey?: boolean;
+    // (undocumented)
+    readonly path: JsonPath;
+    // (undocumented)
+    readonly range: Range;
+    // (undocumented)
+    readonly source?: string;
+}
 
 // @public
 export interface Result extends LintResult {
@@ -180,19 +195,7 @@ export interface Result extends LintResult {
 export const resultsUnder: (results: readonly Result[], pointers: Iterable<string>) => Result[];
 
 // @public
-export interface RuleInfo {
-    // (undocumented)
-    readonly description: string | undefined;
-    // (undocumented)
-    readonly documentationUrl: string | undefined;
-    readonly enabled: boolean;
-    // (undocumented)
-    readonly name: string;
-    readonly severity: number;
-}
-
-// @public
-export type RulesetInput = string | Ruleset | LoadedRuleset;
+export type Segment = string | number;
 
 // @public (undocumented)
 export interface SeverityCounts {
@@ -207,31 +210,23 @@ export interface SeverityCounts {
 }
 
 // @public
+export type SeverityNumber = 0 | 1 | 2 | 3;
+
+// @public
+export type Suggestion = string | number | boolean | null;
+
+// @public
 export const summarize: (results: readonly Result[], entries: EntryMap) => LintSummary;
 
 // @public
-export interface SuppressionReport {
-    readonly entries: number;
-    readonly files: readonly string[];
-    readonly notes: readonly string[];
-    readonly suppressed: number;
-    readonly unused: readonly UnusedSuppression[];
-}
-
-// @public
-export interface UnusedSuppression {
-    readonly file: string;
-    readonly ignoreFile: string;
+export interface SuppressionDirective {
     // (undocumented)
-    readonly pointer: string;
-    readonly rule: string;
+    readonly cascade: boolean;
     // (undocumented)
-    readonly source: string;
+    readonly path: JsonPath;
+    // (undocumented)
+    readonly rules: readonly string[];
 }
-
-// Warnings were encountered during analysis:
-//
-// dist/summary-<chunk>.d.mts - (ae-forgotten-export) The symbol "ParsedDocument" needs to be exported by the entry point embed.d.mts
 
 // (No @packageDocumentation comment for this package)
 

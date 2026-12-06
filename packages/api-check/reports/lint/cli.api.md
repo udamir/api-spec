@@ -25,33 +25,81 @@ export interface CliIO {
     writeFile(path: string, text: string): Promise<void>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "Env" needs to be exported by the entry point cli.d.mts
-//
 // @public
-export const compileCacheDirectory: (argv: readonly string[], env: Env, cwd: string, version: string) => string | undefined;
+export type JsonPath = readonly Segment[];
 
 // @public
-export const EXIT_ERROR = 2;
+export interface LintResult {
+    readonly canonical?: string;
+    // (undocumented)
+    readonly code: string;
+    // (undocumented)
+    readonly documentationUrl?: string;
+    readonly from?: RelatedLocation;
+    // (undocumented)
+    readonly message: string;
+    readonly onKey?: boolean;
+    // (undocumented)
+    readonly path: JsonPath;
+    // (undocumented)
+    readonly range: Range;
+    readonly related?: readonly RelatedLocation[];
+    // (undocumented)
+    readonly severity: SeverityNumber;
+    // (undocumented)
+    readonly source?: string;
+    readonly suggest?: readonly Suggestion[];
+}
 
 // @public
-export const EXIT_INTERNAL = 4;
-
-// @public
-export const EXIT_MISSING = 3;
+export interface Position {
+    // (undocumented)
+    readonly character: number;
+    // (undocumented)
+    readonly line: number;
+}
 
 // @public
 export const processIO: (proc: NodeJS.Process) => CliIO;
+
+// @public
+export interface Range {
+    // (undocumented)
+    readonly end: Position;
+    // (undocumented)
+    readonly start: Position;
+}
+
+// @public
+export interface RelatedLocation {
+    // (undocumented)
+    readonly message?: string;
+    readonly onKey?: boolean;
+    // (undocumented)
+    readonly path: JsonPath;
+    // (undocumented)
+    readonly range: Range;
+    // (undocumented)
+    readonly source?: string;
+}
 
 // @public
 export const run: (argv: readonly string[], io: CliIO, hooks?: RunHooks) => Promise<number>;
 
 // @public
 export interface RunHooks {
-    // Warning: (ae-forgotten-export) The symbol "LintResult" needs to be exported by the entry point cli.d.mts
-    //
     // (undocumented)
     readonly results?: (results: readonly LintResult[]) => void;
 }
+
+// @public
+export type Segment = string | number;
+
+// @public
+export type SeverityNumber = 0 | 1 | 2 | 3;
+
+// @public
+export type Suggestion = string | number | boolean | null;
 
 // (No @packageDocumentation comment for this package)
 

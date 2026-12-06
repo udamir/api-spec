@@ -8,18 +8,18 @@ import { availableParallelism } from "node:os"
 import { inputPath } from "./input.ts"
 import { Pool, type Spawn, type Task } from "./pool.ts"
 import type { CacheKeys, Probe, ResultStore, Run } from "./result-cache.ts"
-import type { LintInput, LintOptions, Result, RuleInfo } from "./types.ts"
+import type { AnyInput, LintOptions, Result, RuleInfo } from "./types.ts"
 
 /** What `lintFiles` needs of the linter (`FileLinter`). */
 export interface Session {
   readonly options: LintOptions
   selection(): Promise<unknown>
   store(): Promise<ResultStore | undefined>
-  probe(store: ResultStore, input: LintInput): Promise<Probe | undefined>
-  run(input: LintInput): Promise<Run>
+  probe(store: ResultStore, input: AnyInput): Promise<Probe | undefined>
+  run(input: AnyInput): Promise<Run>
   remember(infos: readonly RuleInfo[]): void
   /** Records a run not made by `run` (a cache hit, a worker's): what it used of the ignore files. */
-  account(input: LintInput, run: Run): void
+  account(input: AnyInput, run: Run): void
 }
 
 /** The inputs left for workers: how many, and the bytes of their entry documents. */
@@ -47,13 +47,13 @@ export const workerCount = (option: LintOptions["workers"], work: Work, parallel
 }
 
 interface Planned {
-  readonly input: LintInput
+  readonly input: AnyInput
   readonly hit: Run | undefined
   /** Size of the entry document, to start the largest first. */
   readonly weight: number
 }
 
-const sizeOf = async (input: LintInput, options: LintOptions): Promise<number> => {
+const sizeOf = async (input: AnyInput, options: LintOptions): Promise<number> => {
   if (typeof input === "object" && "text" in input) return input.text.length
   const path = inputPath(input, options)
   if (path === undefined) return 0
@@ -64,12 +64,12 @@ const sizeOf = async (input: LintInput, options: LintOptions): Promise<number> =
   }
 }
 
-const lookup = async (session: Session, store: ResultStore, input: LintInput): Promise<Planned | undefined> => {
+const lookup = async (session: Session, store: ResultStore, input: AnyInput): Promise<Planned | undefined> => {
   const probe = await session.probe(store, input)
   return probe === undefined ? undefined : { input, hit: await store.read(probe), weight: probe.text.length }
 }
 
-const planOne = async (session: Session, store: ResultStore | undefined, input: LintInput): Promise<Planned> =>
+const planOne = async (session: Session, store: ResultStore | undefined, input: AnyInput): Promise<Planned> =>
   (store === undefined ? undefined : await lookup(session, store, input)) ?? {
     input,
     hit: undefined,
@@ -77,7 +77,7 @@ const planOne = async (session: Session, store: ResultStore | undefined, input: 
   }
 
 /** Inputs a worker can receive: a parsed document cannot cross threads. */
-const isTransferable = (input: LintInput): boolean => typeof input === "string" || !("document" in input)
+const isTransferable = (input: AnyInput): boolean => typeof input === "string" || !("document" in input)
 
 /** Options a worker can be started with: a ruleset object, custom loader IO or built-ins cannot cross threads. */
 const transferableOptions = (options: LintOptions): boolean =>
@@ -120,7 +120,7 @@ const startPool = async (
 const plan = async (
   session: Session,
   store: ResultStore | undefined,
-  inputs: readonly LintInput[],
+  inputs: readonly AnyInput[],
 ): Promise<Planned[]> => {
   const planned: Planned[] = []
   for (const input of inputs) planned.push(await planOne(session, store, input))
@@ -140,7 +140,7 @@ interface Started {
  */
 const startEarly = async (
   session: Session,
-  inputs: readonly LintInput[],
+  inputs: readonly AnyInput[],
   spawn?: Spawn,
 ): Promise<Started | undefined> => {
   if (session.options.cache !== undefined) return undefined
@@ -149,7 +149,7 @@ const startEarly = async (
 }
 
 /** With a result cache: the hits, then a pool for the rest. */
-const startAfterLookup = async (session: Session, inputs: readonly LintInput[], spawn?: Spawn): Promise<Started> => {
+const startAfterLookup = async (session: Session, inputs: readonly AnyInput[], spawn?: Spawn): Promise<Started> => {
   const store = await session.store()
   const planned = await plan(session, store, inputs)
   return { planned, pool: await startPool(session, planned, store?.keys, spawn) }
@@ -166,7 +166,7 @@ const settle = async (session: Session, item: Planned, run: Run | undefined): Pr
 /** Lints the inputs; yields each input's results in input order. */
 export async function* lintMany(
   session: Session,
-  inputs: readonly LintInput[],
+  inputs: readonly AnyInput[],
   spawn?: Spawn,
 ): AsyncGenerator<Result[], void, undefined> {
   let started: Started | undefined = await startEarly(session, inputs, spawn)

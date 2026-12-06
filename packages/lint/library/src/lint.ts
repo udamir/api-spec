@@ -25,6 +25,7 @@ import type {
   GeneratedIgnoreFile,
   LintedResults,
   Linter,
+  AnyInput,
   LintInput,
   LintOptions,
   Result,
@@ -151,16 +152,16 @@ export class FileLinter implements Linter {
     return [...this.#rules.values()]
   }
 
-  async lint(input: LintInput): Promise<Result[]> {
+  async lint(input: AnyInput): Promise<Result[]> {
     return (await this.run(input)).results
   }
 
-  lintFiles(inputs: readonly LintInput[]): AsyncGenerator<Result[], void, undefined> {
+  lintFiles(inputs: readonly AnyInput[]): AsyncGenerator<Result[], void, undefined> {
     return lintMany(this, inputs)
   }
 
   /** Lints one input; returns its results with the rules of every ruleset that linted it. */
-  async run(input: LintInput): Promise<Run> {
+  async run(input: AnyInput): Promise<Run> {
     const run = await unlessTooDeep(this.#run(input), input, this.options)
     this.account(input, run)
     return run
@@ -176,11 +177,11 @@ export class FileLinter implements Linter {
   }
 
   /** Records what a run of `input` (its own, a cached one or a worker's) used of the ignore files. */
-  account(input: LintInput, run: Run): void {
+  account(input: AnyInput, run: Run): void {
     this.#ignores?.account(inputPath(input, this.options), run.results, run.suppression)
   }
 
-  async #run(input: LintInput): Promise<Run> {
+  async #run(input: AnyInput): Promise<Run> {
     const selection = await this.selection()
     const store = await this.store()
     const probe = store === undefined ? undefined : await this.probe(store, input)
@@ -194,7 +195,7 @@ export class FileLinter implements Linter {
   }
 
   /** Reads a JSON or YAML document named by its path for a cache lookup; undefined for any other input. */
-  probe(store: ResultStore, input: LintInput): Promise<Probe | undefined> {
+  probe(store: ResultStore, input: AnyInput): Promise<Probe | undefined> {
     const file = cachedPath(input, this.options)
     return file === undefined ? Promise.resolve(undefined) : store.probe(file)
   }

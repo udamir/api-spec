@@ -29,7 +29,7 @@ export interface TypeTestOutcome {
  * The suites: one per checked entry group, each a file of `type-tests/`; `converted` is a module `aspec lint convert
  * --emit ts` wrote (the TypeScript it writes into users' repositories must compile against the public entries).
  */
-export const SUITES = ["rule", "kinds", "jv", "converted"] as const
+export const SUITES = ["rule", "kinds", "jv", "converted", "lint"] as const
 
 const tsconfig = (resolution: keyof typeof RESOLUTIONS, suite: string): string =>
   JSON.stringify({

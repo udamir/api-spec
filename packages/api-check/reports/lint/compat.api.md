@@ -289,25 +289,25 @@ export const Yaml: Parser;
 
 // Warnings were encountered during analysis:
 //
-// dist/compat.d.mts:36:3 - (ae-forgotten-export) The symbol "parseYaml" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:37:3 - (ae-forgotten-export) The symbol "parseJson" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:90:3 - (ae-forgotten-export) The symbol "getDiagnosticSeverity" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:148:3 - (ae-forgotten-export) The symbol "Format" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:173:3 - (ae-forgotten-export) The symbol "extractDraftVersion" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:174:3 - (ae-forgotten-export) The symbol "detectDialect" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:223:3 - (ae-forgotten-export) The symbol "printError" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:224:3 - (ae-forgotten-export) The symbol "printPath" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:225:3 - (ae-forgotten-export) The symbol "printValue" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:226:3 - (ae-forgotten-export) The symbol "decodeSegmentFragment" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:227:3 - (ae-forgotten-export) The symbol "startsWithProtocol" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:228:3 - (ae-forgotten-export) The symbol "isAbsoluteRef" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:229:3 - (ae-forgotten-export) The symbol "traverseObjUntilRef" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:230:3 - (ae-forgotten-export) The symbol "getEndRef" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:231:3 - (ae-forgotten-export) The symbol "safePointerToPath" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:232:3 - (ae-forgotten-export) The symbol "getClosestJsonPath" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:233:3 - (ae-forgotten-export) The symbol "fetch_2" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:235:3 - (ae-forgotten-export) The symbol "readFile" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:236:3 - (ae-forgotten-export) The symbol "readParsable" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:117:3 - (ae-forgotten-export) The symbol "parseYaml" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:118:3 - (ae-forgotten-export) The symbol "parseJson" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:171:3 - (ae-forgotten-export) The symbol "getDiagnosticSeverity" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:229:3 - (ae-forgotten-export) The symbol "Format" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:254:3 - (ae-forgotten-export) The symbol "extractDraftVersion" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:255:3 - (ae-forgotten-export) The symbol "detectDialect" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:304:3 - (ae-forgotten-export) The symbol "printError" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:305:3 - (ae-forgotten-export) The symbol "printPath" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:306:3 - (ae-forgotten-export) The symbol "printValue" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:307:3 - (ae-forgotten-export) The symbol "decodeSegmentFragment" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:308:3 - (ae-forgotten-export) The symbol "startsWithProtocol" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:309:3 - (ae-forgotten-export) The symbol "isAbsoluteRef" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:310:3 - (ae-forgotten-export) The symbol "traverseObjUntilRef" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:311:3 - (ae-forgotten-export) The symbol "getEndRef" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:312:3 - (ae-forgotten-export) The symbol "safePointerToPath" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:313:3 - (ae-forgotten-export) The symbol "getClosestJsonPath" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:314:3 - (ae-forgotten-export) The symbol "fetch_2" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:316:3 - (ae-forgotten-export) The symbol "readFile" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:317:3 - (ae-forgotten-export) The symbol "readParsable" needs to be exported by the entry point compat.d.mts
 
 // (No @packageDocumentation comment for this package)
 

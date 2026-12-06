@@ -1,6 +1,7 @@
 // Public contracts of the engine. Types only.
 
 import type {
+  AbortSignalLike,
   ExactSuppression,
   JsonPath,
   LintResult,
@@ -20,7 +21,7 @@ export interface LintOptions {
   /** Replay `given` matches below subtrees shared in the resolved tree instead of walking them again (default true). */
   readonly replay?: boolean
   /** Checked between stages: an aborted run rejects with `AspecLintError("aborted")`. With a signal the run yields there. */
-  readonly signal?: AbortSignal
+  readonly signal?: AbortSignalLike
   /** Counters of the run, filled in when given. */
   readonly stats?: LintStats
   /**

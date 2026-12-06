@@ -7,7 +7,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import { defineRule, type NativeRule, type NodeView, type RuleDefinition, type Ruleset } from "@aspec/lint-core"
-import { lint, type Result } from "@aspec/lint-library"
+import { asLoaded, lint, type Result } from "@aspec/lint-library"
 import { clearKinds, defineKinds, registerKinds, type KindTree } from "@aspec/lint-kinds"
 import { oas3 } from "@aspec/lint-model"
 
@@ -70,7 +70,10 @@ const run = async (...definitions: (RuleDefinition | { readonly document: object
     parserOptions: { duplicateKeys: 0, incompatibleValues: 1 },
     locationOverrides: [],
   }
-  return lint({ text: JSON.stringify(document, null, 2), source: "/api/pets.json" }, { ruleset, discover: false })
+  return lint(
+    { text: JSON.stringify(document, null, 2), source: "/api/pets.json" },
+    { ruleset: asLoaded(ruleset), discover: false },
+  )
 }
 
 const where = (node: NodeView): string => `${node.path.join("/")} @ ${node.writtenPath.join("/")}`

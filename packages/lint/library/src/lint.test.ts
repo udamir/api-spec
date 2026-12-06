@@ -3,10 +3,10 @@ import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { parseYaml } from "@aspec/lint-adapters"
 import { compileRuleset } from "@aspec/lint-loader"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
 import * as api from "./index.ts"
+import { asLoaded } from "./builtin.ts"
 import { closedBundle, createLinter, lint } from "./lint.ts"
 
 const API = `openapi: 3.0.3
@@ -126,8 +126,8 @@ describe("lint", () => {
     ])
     const named = await lint({ text: "a: 1", source: join(base, "x.yaml") }, { ruleset: "spectral:oas" })
     expect(codes(named)).toEqual(["unrecognized-format"])
-    const document = parseYaml("asyncapi: 2.6.0\n", join(base, "y.yaml"))
-    expect(codes(await lint({ document }, { discover: false }))).toContain("document-schema")
+    const asyncapi = { text: "asyncapi: 2.6.0\n", source: join(base, "y.yaml") }
+    expect(codes(await lint(asyncapi, { discover: false }))).toContain("document-schema")
   })
 
   it("lints protobuf modules with their buf.yaml", async () => {
@@ -208,7 +208,7 @@ describe("createLinter", () => {
   it("takes compiled rulesets and built-in names", async () => {
     const compiled = compileRuleset({ rules: {} })
     expect(await createLinter({ ruleset: compiled }).ruleset()).toBe(compiled)
-    expect((await createLinter({ ruleset: compiled.ruleset }).ruleset())?.ruleset).toBe(compiled.ruleset)
+    expect((await createLinter({ ruleset: asLoaded(compiled.ruleset) }).ruleset())?.ruleset).toBe(compiled.ruleset)
     expect(await createLinter({ ruleset: "aspec:protoapi" }).ruleset()).toBeUndefined()
     expect(await createLinter({ cwd: join(base, "proto") }).ruleset()).toBeUndefined()
   })
@@ -220,14 +220,14 @@ describe("createLinter", () => {
 })
 
 describe("index", () => {
-  it("exports the public API", () => {
+  it("exports the library's API (the published entries curate it)", () => {
     expect(Object.keys(api).sort()).toEqual([
       "AspecLintError",
       "COMPAT_MODES",
       "DEFAULT_RULESET",
       "ENGINES",
-      "FastLintError",
       "VERSION",
+      "asLoaded",
       "clearRulesetCache",
       "configReport",
       "countResults",
@@ -249,6 +249,5 @@ describe("index", () => {
       "summarize",
     ])
     expect(api.VERSION).toMatch(/^\d+\.\d+\.\d+/)
-    expect(api.FastLintError).toBe(api.AspecLintError)
   })
 })

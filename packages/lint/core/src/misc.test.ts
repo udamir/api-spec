@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 import { itemAt } from "./array.ts"
-import { AspecLintError, errorMessage, FastLintError, isFunctionOptionsError } from "./errors.ts"
+import { AspecLintError, errorMessage, isFunctionOptionsError } from "./errors.ts"
 import { defineRule } from "./rule.ts"
 import { codePointCompare, compareRanges, numericCollator, sign, textCollator } from "./order.ts"
 import { EMPTY_RANGE, LineMap, lineStarts, range } from "./range.ts"
@@ -11,8 +11,6 @@ describe("errors", () => {
     const error = new AspecLintError("internal", "boom", { cause: 1 })
     expect(error.code).toBe("internal")
     expect(error.name).toBe("AspecLintError")
-    expect(FastLintError).toBe(AspecLintError)
-    expect(new FastLintError("internal", "old name")).toBeInstanceOf(AspecLintError)
     expect(errorMessage(error)).toBe("boom")
     expect(errorMessage(42)).toBe("42")
   })

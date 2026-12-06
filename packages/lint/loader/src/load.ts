@@ -18,19 +18,28 @@ import { isMigratable } from "./migrate/schema.ts"
 import type { NativeLoadOptions } from "./native/index.ts"
 import { isVacuumRuleset } from "./vacuum/detect.ts"
 
+/** Options of loading a configuration file (`loadRuleset`, `LintOptions.loader`). */
 export interface LoadOptions {
-  /** File, package and module access (default: Node's file system, `require.resolve`, `@aspec/lint-compat`). */
+  /**
+   * @internal File, package and module access (default: Node's file system, `require.resolve`, `@aspec/lint-compat`).
+   */
   readonly io?: Partial<LoaderIO>
   /** Hosts remote (`https:`) YAML/JSON rulesets may be read from, `true` for any host. Default: none (D-06). */
   readonly allowRemote?: boolean | readonly string[]
-  /** The rulesets `extends: spectral:oas` and the like name (default: `@aspec/lint-rulesets`, loaded on first use). */
+  /**
+   * @internal The rulesets `extends: spectral:oas` and the like name (default: `@aspec/lint-rulesets`, loaded on first
+   * use).
+   */
   readonly builtins?: Readonly<Record<string, Ruleset>>
   /** Rule members removed before validation, in every rule of every definition (Azure's `rpcGuidelineCode`, …). */
   readonly ignoreRuleProperties?: readonly string[]
-  /** The unified rule catalog (default: `@aspec/lint-rulesets`' `loadCatalog()`, loaded only when a configuration needs it). */
+  /**
+   * @internal The unified rule catalog (default: `@aspec/lint-rulesets`' `loadCatalog()`, loaded only when a
+   * configuration needs it).
+   */
   readonly catalog?: Catalog
   /**
-   * Implementations of catalog cells besides the Spectral rules (default: `@aspec/lint-rulesets`'
+   * @internal Implementations of catalog cells besides the Spectral rules (default: `@aspec/lint-rulesets`'
    * `loadNativeImplementations()`, the native rule ports and parser-js's rules, loaded only when a configuration needs
    * them).
    */

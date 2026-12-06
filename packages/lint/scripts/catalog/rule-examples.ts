@@ -8,7 +8,7 @@ import { join, resolve } from "node:path"
 import { gunzipSync } from "node:zlib"
 import { parse, safeStringify } from "@stoplight/yaml"
 import type { Ruleset } from "../../core/src/index.ts"
-import { lint } from "../../library/src/index.ts"
+import { asLoaded, lint } from "../../library/src/index.ts"
 import type { Catalog, Vendor } from "../../rulesets/src/index.ts"
 import { aliasTable } from "../../rulesets/src/index.ts"
 
@@ -160,7 +160,7 @@ const resultsOn = async (
   ruleset: Ruleset,
   rule: string,
 ): Promise<ExampleResult[] | undefined> => {
-  const results = await lint({ text: candidate.yaml, source: null }, { ruleset, discover: false })
+  const results = await lint({ text: candidate.yaml, source: null }, { ruleset: asLoaded(ruleset), discover: false })
   const unusable = new Set(["unrecognized-format", "parser", "rule-error"])
   if (results.some((result) => unusable.has(result.code))) return undefined
   const codes = new Set(Object.values(ruleset.rules).map((item) => item.code ?? item.name))

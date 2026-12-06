@@ -77,10 +77,6 @@
       "types": "./dist/cli.d.mts",
       "default": "./dist/cli.mjs"
     },
-    "./worker": {
-      "source": "./library/src/worker.ts",
-      "default": "./dist/worker.mjs"
-    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -121,9 +117,6 @@
       "./cli": {
         "types": "./dist/cli.d.mts",
         "default": "./dist/cli.mjs"
-      },
-      "./worker": {
-        "default": "./dist/worker.mjs"
       },
       "./package.json": "./package.json"
     }

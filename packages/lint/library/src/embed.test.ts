@@ -55,7 +55,10 @@ describe("lintDocument", () => {
   })
 
   it("takes a compiled ruleset, a loaded one, a built-in name, entries and options", async () => {
-    const compiled = await lintDocument(host, { ruleset: custom, entries: { responses: ["/components/responses"] } })
+    const compiled = await lintDocument(host, {
+      ruleset: asLoaded(custom),
+      entries: { responses: ["/components/responses"] },
+    })
     expect(compiled.results.map((r) => [r.code, r.pointer])).toEqual([
       ["no-empty-description", "/components/responses/Pets/description"],
     ])
@@ -90,7 +93,7 @@ describe("lintDocument", () => {
 
 describe("lintOperation", () => {
   it("lints the whole document and keeps the results under the operation and what it references", async () => {
-    const report = await lintOperation(host, "/paths/~1pets/get", { ruleset: custom })
+    const report = await lintOperation(host, "/paths/~1pets/get", { ruleset: asLoaded(custom) })
     expect(report.pointers).toEqual(["/paths/~1pets/get", "/components/responses/Pets"])
     expect(report.results.map((r) => r.pointer)).toEqual(["/components/responses/Pets/description"])
     expect(report.counts.total).toBe(1)

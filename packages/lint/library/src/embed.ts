@@ -5,7 +5,7 @@
 
 import { AspecLintError, type Ruleset } from "@aspec/lint-core"
 import { lintDocument as lintData, type DocumentOptions } from "@aspec/lint-engine"
-import { builtinRuleset, defaultRuleset, isBuiltinName, isLoaded } from "./builtin.ts"
+import { builtinRuleset, defaultRuleset, isBuiltinName } from "./builtin.ts"
 import { operationEntries, operationMap, referencedPointers } from "./entries.ts"
 import { groupByPointer, withPointers } from "./results.ts"
 import { countResults, resultsUnder, summarize } from "./summary.ts"
@@ -13,7 +13,7 @@ import type { EmbedOptions, EmbedReport, HostDocument, OperationOptions, Operati
 
 const embedRuleset = async (input: HostDocument, given: EmbedOptions["ruleset"]): Promise<Ruleset> => {
   if (given === undefined) return defaultRuleset(input.data)
-  if (typeof given !== "string") return isLoaded(given) ? given.forSource(input.source ?? null) : given
+  if (typeof given !== "string") return given.forSource(input.source ?? null)
   if (isBuiltinName(given)) return builtinRuleset(given)
   throw new AspecLintError(
     "ruleset-not-found",

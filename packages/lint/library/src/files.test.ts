@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
 import { BYTES_PER_WORKER, lintMany, workerCount, workerOptions } from "./files.ts"
 import { createLinter, FileLinter } from "./lint.ts"
 import { END, type Spawn, type Task, type ToWorker } from "./pool.ts"
-import type { LintInput, LintOptions } from "./types.ts"
+import type { AnyInput, LintInput, LintOptions } from "./types.ts"
 
 /** Every item of an async iterable, in order. */
 const collectAll = async <T>(items: AsyncIterable<T>): Promise<T[]> => {
@@ -205,14 +205,7 @@ describe("lintFiles with workers", () => {
   it("starts the largest documents first and lints in this thread what workers cannot take", async () => {
     const fake = fakeSpawn()
     const document = parseDocument(doc("parsed"), join(base, "parsed.yaml"))
-    const inputs: LintInput[] = [
-      "a.yaml",
-      "d.yaml",
-      { document },
-      "none.yaml",
-      { text: doc("t") },
-      { proto: ["proto"] },
-    ]
+    const inputs: AnyInput[] = ["a.yaml", "d.yaml", { document }, "none.yaml", { text: doc("t") }, { proto: ["proto"] }]
     const linter = new FileLinter({ cwd: base, ruleset: "rules.yaml", workers: 4 })
     const each = lintMany(linter, inputs, fake.spawn)
     expect((await each.next()).value).toHaveLength(2)

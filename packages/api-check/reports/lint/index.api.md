@@ -4,6 +4,18 @@
 
 ```ts
 
+// @public
+export interface AbortSignalLike {
+    // (undocumented)
+    readonly aborted: boolean;
+    // (undocumented)
+    addEventListener(type: "abort", listener: () => void, options?: {
+        readonly once?: boolean;
+    }): void;
+    // (undocumented)
+    readonly reason?: unknown;
+}
+
 // @public (undocumented)
 export class AspecLintError extends Error {
     constructor(code: ErrorCode, message: string, options?: ErrorOptions);
@@ -12,46 +24,7 @@ export class AspecLintError extends Error {
 }
 
 // @public
-export const clearRulesetCache: () => void;
-
-// @public
-export const COMPAT_MODES: readonly CompatMode[];
-
-// @public
 export type CompatMode = "auto" | "spectral" | "redocly" | "vacuum" | "native";
-
-// @public (undocumented)
-export interface ConfigReport {
-    readonly custom: readonly {
-        readonly name: string;
-        readonly layer: string;
-    }[];
-    readonly layers: readonly {
-        readonly file: string;
-        readonly dialect: Dialect;
-    }[];
-    // (undocumented)
-    readonly notes: readonly string[];
-    // (undocumented)
-    readonly ordered: boolean;
-    // (undocumented)
-    readonly rules: readonly ReportRule[];
-}
-
-// @public
-export const configReport: (options: LintOptions) => Promise<ConfigReport | undefined>;
-
-// @public
-export const countResults: (results: readonly Result[]) => Counts;
-
-// @public
-export interface Counts {
-    readonly byRule: Readonly<Record<string, number>>;
-    // (undocumented)
-    readonly bySeverity: SeverityCounts;
-    // (undocumented)
-    readonly total: number;
-}
 
 // @public
 export const createLinter: (options?: LintOptions) => Linter;
@@ -59,43 +32,13 @@ export const createLinter: (options?: LintOptions) => Linter;
 // @public
 export const DEFAULT_RULESET = "aspec:recommended";
 
-// @public
-export const defaultRulesetNotes: (compat: CompatMode, rules: readonly RuleInfo[]) => Promise<string[]>;
-
-// @public (undocumented)
-export interface EmbedOptions {
-    readonly entries?: EntryMap;
-    // (undocumented)
-    readonly ignoreUnknownFormat?: boolean;
-    readonly ruleset?: Ruleset | LoadedRuleset | string;
-    readonly signal?: AbortSignal;
-}
-
-// @public
-export interface EmbedReport {
-    readonly byPointer: ReadonlyMap<string, readonly Result[]>;
-    readonly operations: readonly OperationEntry[];
-    readonly results: readonly Result[];
-    // (undocumented)
-    readonly summary: LintSummary;
-}
-
-// @public (undocumented)
-export type EngineChoice = "tree" | "auto" | "fallback";
-
-// @public (undocumented)
-export const ENGINES: readonly EngineChoice[];
-
-// @public
-export type EntryMap = Readonly<Record<string, readonly string[]>>;
-
 // @public (undocumented)
 export type ErrorCode = "ruleset-invalid" | "ruleset-not-found" | "document-unreadable" | "unsupported-input" | "function-error" | "aborted" | "internal";
 
 // @public
 export const explain: (id: string, options?: LintOptions) => Promise<Explanation>;
 
-// @public (undocumented)
+// @public
 export interface Explanation {
     readonly custom: readonly {
         readonly name: string;
@@ -105,12 +48,6 @@ export interface Explanation {
     readonly rules: readonly RuleExplanation[];
 }
 
-// @public @deprecated (undocumented)
-export const FastLintError: typeof AspecLintError;
-
-// @public @deprecated (undocumented)
-export type FastLintError = AspecLintError;
-
 // @public
 export interface GeneratedIgnoreFile {
     // (undocumented)
@@ -119,42 +56,10 @@ export interface GeneratedIgnoreFile {
 }
 
 // @public
-export interface HostDocument {
-    // (undocumented)
-    readonly data: unknown;
-    readonly diagnostics?: readonly LintResult[];
-    // Warning: (ae-forgotten-export) The symbol "SuppressionDirective" needs to be exported by the entry point index.d.mts
-    //
-    // (undocumented)
-    readonly directives?: readonly SuppressionDirective[];
-    // (undocumented)
-    readonly keyOrder?: (path: JsonPath) => readonly string[] | undefined;
-    // Warning: (ae-forgotten-export) The symbol "JsonPath" needs to be exported by the entry point index.d.mts
-    // Warning: (ae-forgotten-export) The symbol "Location" needs to be exported by the entry point index.d.mts
-    readonly locate?: (path: JsonPath, closest: boolean) => Location | undefined;
-    // (undocumented)
-    readonly source?: string | null;
-}
-
-// @public (undocumented)
-export const isCompatMode: (value: unknown) => value is CompatMode;
-
-// @public (undocumented)
-export const isEngine: (value: unknown) => value is EngineChoice;
-
-// @public
-export interface LineCol {
-    // (undocumented)
-    readonly col: number;
-    // (undocumented)
-    readonly line: number;
-}
+export type JsonPath = readonly Segment[];
 
 // @public
 export const lint: (input: LintInput, options?: LintOptions) => Promise<Result[]>;
-
-// @public
-export const lintDocument: (input: HostDocument, options?: EmbedOptions) => Promise<EmbedReport>;
 
 // @public
 export interface LintedResults {
@@ -181,12 +86,7 @@ export type LintInput = string | {
 } | {
     readonly text: string;
     readonly source?: string | null;
-} | {
-    readonly document: ParsedDocument;
 };
-
-// @public
-export const lintOperation: (input: HostDocument, pointer: string, options?: OperationOptions) => Promise<OperationReport>;
 
 // @public (undocumented)
 export interface LintOptions {
@@ -197,15 +97,14 @@ export interface LintOptions {
     readonly cwd?: string;
     readonly defaults?: boolean;
     readonly discover?: boolean;
-    readonly encoding?: BufferEncoding;
-    readonly engine?: EngineChoice;
+    readonly encoding?: TextEncoding;
     readonly ignoreFiles?: readonly string[];
     readonly ignoreUnknownFormat?: boolean;
     readonly loader?: LoadOptions;
     readonly references?: "follow" | "ignore";
     readonly root?: string;
     readonly ruleset?: RulesetInput;
-    readonly signal?: AbortSignal;
+    readonly signal?: AbortSignalLike;
     readonly workers?: number | "auto";
 }
 
@@ -216,155 +115,74 @@ export interface LintResult {
     readonly code: string;
     // (undocumented)
     readonly documentationUrl?: string;
-    // Warning: (ae-forgotten-export) The symbol "RelatedLocation" needs to be exported by the entry point index.d.mts
     readonly from?: RelatedLocation;
     // (undocumented)
     readonly message: string;
     readonly onKey?: boolean;
     // (undocumented)
     readonly path: JsonPath;
-    // Warning: (ae-forgotten-export) The symbol "Range" needs to be exported by the entry point index.d.mts
-    //
     // (undocumented)
     readonly range: Range;
     readonly related?: readonly RelatedLocation[];
-    // Warning: (ae-forgotten-export) The symbol "Severity" needs to be exported by the entry point index.d.mts
-    //
     // (undocumented)
-    readonly severity: Severity;
+    readonly severity: SeverityNumber;
     // (undocumented)
     readonly source?: string;
-    // Warning: (ae-forgotten-export) The symbol "Suggestion" needs to be exported by the entry point index.d.mts
     readonly suggest?: readonly Suggestion[];
 }
 
 // @public
-export interface LintSummary {
-    // (undocumented)
-    readonly document: Counts;
-    readonly entries: Readonly<Record<string, Counts>>;
-    // (undocumented)
-    readonly outside: Counts;
-    readonly outsideResults: readonly Result[];
-}
-
-// @public
 export interface LoadedRuleset {
-    explicitRules?(source: string | null): ReadonlySet<string>;
     readonly files: readonly string[];
-    forProto?(base: Ruleset, source: string | null): Ruleset;
-    forSource(source: string | null, referenced?: readonly string[]): Ruleset;
-    readonly hasOverrides: boolean;
-    readonly ignoreFiles?: readonly string[];
     readonly notes?: readonly string[];
-    readonly ruleset: Ruleset;
     readonly source: string | null;
 }
 
-// @public (undocumented)
+// @public
 export interface LoadOptions {
     readonly allowRemote?: boolean | readonly string[];
-    readonly builtins?: Readonly<Record<string, Ruleset>>;
-    // Warning: (ae-forgotten-export) The symbol "Catalog" needs to be exported by the entry point index.d.mts
-    readonly catalog?: Catalog;
     readonly compat?: CompatMode;
     readonly ignoreRuleProperties?: readonly string[];
-    // Warning: (ae-forgotten-export) The symbol "ImplementationProvider" needs to be exported by the entry point index.d.mts
-    readonly implementations?: readonly ImplementationProvider[];
-    // Warning: (ae-forgotten-export) The symbol "LoaderIO" needs to be exported by the entry point index.d.mts
-    readonly io?: Partial<LoaderIO>;
 }
 
 // @public
 export const loadRuleset: (file: string, options?: LoadOptions, compat?: CompatMode) => Promise<LoadedRuleset>;
 
 // @public
-export const operationEntries: (data: unknown) => OperationEntry[];
-
-// @public
-export interface OperationEntry {
-    readonly id: string;
-    readonly method: string | undefined;
-    readonly name: string | undefined;
-    readonly path: string | undefined;
+export interface Location {
     // (undocumented)
-    readonly pointer: string;
+    readonly range: Range;
+    // (undocumented)
+    readonly source: string | null;
 }
 
 // @public
-export const operationMap: (operations: readonly OperationEntry[]) => EntryMap;
-
-// @public (undocumented)
-export interface OperationOptions extends EmbedOptions {
-    readonly results?: readonly Result[];
+export interface Position {
+    // (undocumented)
+    readonly character: number;
+    // (undocumented)
+    readonly line: number;
 }
 
 // @public
-export interface OperationReport {
+export interface Range {
     // (undocumented)
-    readonly byPointer: ReadonlyMap<string, readonly Result[]>;
+    readonly end: Position;
     // (undocumented)
-    readonly counts: Counts;
-    // (undocumented)
-    readonly pointer: string;
-    readonly pointers: readonly string[];
-    // (undocumented)
-    readonly results: readonly Result[];
+    readonly start: Position;
 }
 
 // @public
-export const redoclyApiAlias: (configFile: string, document: string) => Promise<string | undefined>;
-
-// @public
-export type RedoclyLocate = (path: JsonPath, onKey: boolean) => {
-    readonly start: LineCol;
-    readonly end: LineCol;
-};
-
-// @public
-export const redoclyLocator: (text: string) => RedoclyLocate;
-
-// @public
-export const referencedPointers: (data: unknown, pointer: string) => string[];
-
-// @public
-export interface ReportRule {
-    // Warning: (ae-forgotten-export) The symbol "Decision" needs to be exported by the entry point index.d.mts
-    //
+export interface RelatedLocation {
     // (undocumented)
-    readonly decision: Decision;
+    readonly message?: string;
+    readonly onKey?: boolean;
     // (undocumented)
-    readonly facet: string | null;
+    readonly path: JsonPath;
     // (undocumented)
-    readonly rule: string;
+    readonly range: Range;
     // (undocumented)
-    readonly settings: readonly ReportSetting[];
-    // Warning: (ae-forgotten-export) The symbol "Version" needs to be exported by the entry point index.d.mts
-    //
-    // (undocumented)
-    readonly versions: readonly Version[];
-    // (undocumented)
-    readonly winner: ReportSetting;
-}
-
-// @public
-export interface ReportSetting {
-    // (undocumented)
-    readonly enabled: boolean;
-    // (undocumented)
-    readonly id: string;
-    // (undocumented)
-    readonly layer: string;
-    // (undocumented)
-    readonly options: Readonly<Record<string, unknown>>;
-    // Warning: (ae-forgotten-export) The symbol "Setting" needs to be exported by the entry point index.d.mts
-    //
-    // (undocumented)
-    readonly profile: Setting["profile"];
-    // (undocumented)
-    readonly severity: "error" | "warn" | "info" | "hint" | "off";
-    // (undocumented)
-    readonly strength: Setting["strength"];
+    readonly source?: string;
 }
 
 // @public
@@ -373,26 +191,22 @@ export interface Result extends LintResult {
 }
 
 // @public
-export const resultsUnder: (results: readonly Result[], pointers: Iterable<string>) => Result[];
-
-// @public
-export interface RuleConfiguration {
+export interface RuleConfigurationSource {
     readonly kind: "default" | "builtin" | "files";
-    readonly settings: readonly ReportRule[];
     readonly sources: readonly string[];
 }
 
-// Warning: (ae-forgotten-export) The symbol "RuleDescription" needs to be exported by the entry point index.d.mts
-//
-// @public (undocumented)
-export interface RuleExplanation extends RuleDescription {
-    // (undocumented)
-    readonly configuration: RuleConfiguration;
+// @public
+export interface RuleExplanation {
+    readonly category: string;
+    readonly configuration: RuleConfigurationSource;
     readonly documentation: string;
-    // Warning: (ae-forgotten-export) The symbol "NativeOption" needs to be exported by the entry point index.d.mts
-    readonly nativeOptions: readonly NativeOption[];
-    // Warning: (ae-forgotten-export) The symbol "Vendor" needs to be exported by the entry point index.d.mts
-    readonly writtenAs: readonly Vendor[];
+    readonly id: string;
+    readonly nativeOptions: readonly RuleOption[];
+    readonly options: string | null;
+    readonly summary: string;
+    readonly versions: readonly string[];
+    readonly writtenAs: readonly string[];
 }
 
 // @public
@@ -408,41 +222,24 @@ export interface RuleInfo {
 }
 
 // @public
-export interface Ruleset {
-    readonly diagnostics?: "spectral" | "redocly";
-    // Warning: (ae-forgotten-export) The symbol "Format" needs to be exported by the entry point index.d.mts
-    readonly formats: readonly Format[];
-    // Warning: (ae-forgotten-export) The symbol "LocationOverride" needs to be exported by the entry point index.d.mts
-    //
+export interface RuleOption {
+    readonly default: unknown;
+    readonly expected: string;
     // (undocumented)
-    readonly locationOverrides: readonly LocationOverride[];
-    // Warning: (ae-forgotten-export) The symbol "ParserOptions" needs to be exported by the entry point index.d.mts
-    //
-    // (undocumented)
-    readonly parserOptions: ParserOptions;
-    // Warning: (ae-forgotten-export) The symbol "Rule" needs to be exported by the entry point index.d.mts
-    //
-    // (undocumented)
-    readonly rules: Readonly<Record<string, Rule>>;
+    readonly name: string;
 }
 
 // @public
-export type RulesetInput = string | Ruleset | LoadedRuleset;
-
-// @public (undocumented)
-export interface SeverityCounts {
-    // (undocumented)
-    readonly error: number;
-    // (undocumented)
-    readonly hint: number;
-    // (undocumented)
-    readonly info: number;
-    // (undocumented)
-    readonly warn: number;
-}
+export type RulesetInput = string | LoadedRuleset;
 
 // @public
-export const summarize: (results: readonly Result[], entries: EntryMap) => LintSummary;
+export type Segment = string | number;
+
+// @public
+export type SeverityNumber = 0 | 1 | 2 | 3;
+
+// @public
+export type Suggestion = string | number | boolean | null;
 
 // @public
 export interface SuppressionReport {
@@ -452,6 +249,9 @@ export interface SuppressionReport {
     readonly suppressed: number;
     readonly unused: readonly UnusedSuppression[];
 }
+
+// @public
+export type TextEncoding = "ascii" | "utf8" | "utf-8" | "utf16le" | "utf-16le" | "ucs2" | "ucs-2" | "base64" | "base64url" | "latin1" | "binary" | "hex";
 
 // @public
 export interface UnusedSuppression {
@@ -466,11 +266,6 @@ export interface UnusedSuppression {
 
 // @public (undocumented)
 export const VERSION: string;
-
-// Warnings were encountered during analysis:
-//
-// dist/summary-<chunk>.d.mts - (ae-forgotten-export) The symbol "Dialect" needs to be exported by the entry point index.d.mts
-// dist/summary-<chunk>.d.mts - (ae-forgotten-export) The symbol "ParsedDocument" needs to be exported by the entry point index.d.mts
 
 // (No @packageDocumentation comment for this package)
 

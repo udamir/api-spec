@@ -2,7 +2,13 @@
 // rule's native implementation builds the IR rule for one request (a profile, the setting's options and the facets of
 // its cells). The catalog compiler then sets the IR rule's name, code, canonical id, severity, formats and locations.
 
-import { FastLintError, isPlainObject, type FormatFamily, type NativeRule, type RuleDefinition } from "@aspec/lint-core"
+import {
+  AspecLintError,
+  isPlainObject,
+  type FormatFamily,
+  type NativeRule,
+  type RuleDefinition,
+} from "@aspec/lint-core"
 
 import type { NativeRuleImplementation as Shared, NativeRuleRequest } from "../types.ts"
 
@@ -63,8 +69,8 @@ export const nativeRule = <S>(spec: NativeRuleSpec<S>): NativeRule<S> => ({
   create: spec.create,
 })
 
-const invalid = (rule: string, message: string): FastLintError =>
-  new FastLintError("ruleset-invalid", `"${rule}" options: ${message}`)
+const invalid = (rule: string, message: string): AspecLintError =>
+  new AspecLintError("ruleset-invalid", `"${rule}" options: ${message}`)
 
 const isKey = <K extends string>(defaults: Readonly<Record<K, boolean>>, key: string): key is K =>
   Object.hasOwn(defaults, key)

@@ -6,10 +6,10 @@
 import { EMPTY_RANGE } from "@aspec/lint-core"
 import { inputPath } from "./input.ts"
 import type { Run } from "./result-cache.ts"
-import type { LintInput, LintOptions, Result } from "./types.ts"
+import type { AnyInput, LintOptions, Result } from "./types.ts"
 
 /** The run of an input that could not be read or bundled because it nests too deeply. */
-export const tooDeepRun = (input: LintInput, options: LintOptions): Run => {
+export const tooDeepRun = (input: AnyInput, options: LintOptions): Run => {
   const source = inputPath(input, options)
   const result: Result = {
     code: "document-too-deep",
@@ -24,7 +24,7 @@ export const tooDeepRun = (input: LintInput, options: LintOptions): Run => {
 }
 
 /** The run, or the `document-too-deep` run when it stopped at the stack limit. */
-export const unlessTooDeep = async (run: Promise<Run>, input: LintInput, options: LintOptions): Promise<Run> => {
+export const unlessTooDeep = async (run: Promise<Run>, input: AnyInput, options: LintOptions): Promise<Run> => {
   try {
     return await run
   } catch (error) {

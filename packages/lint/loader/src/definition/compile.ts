@@ -16,37 +16,42 @@ import { CompiledRuleset } from "./ruleset.ts"
 import { withoutRuleProperties } from "../strip.ts"
 import { items, members } from "../values.ts"
 
-/** A loaded ruleset: the IR for any document source. */
+/**
+ * A loaded ruleset (`loadRuleset`, `Linter.ruleset`): an opaque handle to pass back as `LintOptions.ruleset`, so that
+ * several linters share one load. Only `source`, `files` and `notes` are public; the compiled rules are internal.
+ */
 export interface LoadedRuleset {
   /** The ruleset file (`null` for a definition compiled from memory). */
   readonly source: string | null
   /** The files read to build the ruleset (ruleset files and function modules), for cache keys. */
   readonly files: readonly string[]
-  /** True when the definition has overrides, so `forSource` can give different rulesets. */
+  /** @internal True when the definition has overrides, so `forSource` can give different rulesets. */
   readonly hasOverrides: boolean
-  /** The ruleset with no override applied. */
+  /** @internal The ruleset with no override applied. */
   readonly ruleset: Ruleset
   /**
-   * The ruleset for a document: the overrides whose `files` match `source` applied, and location overrides for
-   * `source` and the documents it references (`referenced`), whose results the pointer patterns also match.
-   * Throws as Spectral does when the ruleset has overrides and `source` is null.
+   * @internal The ruleset for a document: the overrides whose `files` match `source` applied, and location overrides
+   * for `source` and the documents it references (`referenced`), whose results the pointer patterns also match. Throws
+   * as Spectral does when the ruleset has overrides and `source` is null.
    */
   forSource(source: string | null, referenced?: readonly string[]): Ruleset
   /**
-   * The rule names the configuration sets itself for a document (its own `rules` and those of the overrides that match
-   * `source`), as opposed to rules it takes from what it extends: the merge ranks these settings explicit (D-55).
+   * @internal The rule names the configuration sets itself for a document (its own `rules` and those of the overrides
+   * that match `source`), as opposed to rules it takes from what it extends: the merge ranks these settings explicit
+   * (D-55).
    */
   explicitRules?(source: string | null): ReadonlySet<string>
   /** Notes for the user about the configuration (conflicts between files, rules without an implementation yet). */
   readonly notes?: readonly string[]
   /**
-   * The ruleset of a protobuf module: `base` (the module's `buf.yaml` layer) with the configuration on top. Only a
-   * native configuration has it: Spectral and Redocly configurations lint JSON and YAML documents (design 14 §14.5).
+   * @internal The ruleset of a protobuf module: `base` (the module's `buf.yaml` layer) with the configuration on top.
+   * Only a native configuration has it: Spectral and Redocly configurations lint JSON and YAML documents (design 14
+   * §14.5).
    */
   forProto?(base: Ruleset, source: string | null): Ruleset
   /**
-   * The ignore files the configuration names (`fast-lint.yaml` `ignoreFiles`, absolute): they replace the ones found
-   * next to `redocly.yaml` or in the working directory. Absent: the configuration names none.
+   * @internal The ignore files the configuration names (`fast-lint.yaml` `ignoreFiles`, absolute): they replace the
+   * ones found next to `redocly.yaml` or in the working directory. Absent: the configuration names none.
    */
   readonly ignoreFiles?: readonly string[]
 }

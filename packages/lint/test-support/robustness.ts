@@ -416,7 +416,7 @@ const run = async (preset: string, args: readonly string[]): Promise<void> => {
     const start = performance.now()
     let outcome: Outcome
     try {
-      const results = await linter.lint(graphless ? await withoutGraph(file) : file)
+      const results = graphless ? await linter.lint(await withoutGraph(file)) : await linter.lint(file)
       outcome = {
         file,
         ms: Math.round(performance.now() - start),
