@@ -57,7 +57,17 @@ The parser, the data walk and the locations keep their state on explicit stacks 
 
 ## Performance
 
-See [BENCHMARK.md](BENCHMARK.md): against yaml-ast-parser plus `@stoplight/yaml`'s walk, and against js-yaml and yaml (eemeli).
+Node 26.13.1, every measurement in fresh processes, interleaved, three rounds (`test/bench/competitors.ts`); medians and allocation per pass. The machine was loaded (load average 18 to 40), so compare within a row.
+
+| Input | `parse` (data, diagnostics, a location) | `@stoplight/yaml` 4.3.0 `parse` (the same data) | js-yaml 4.3.2 `load` (data only) | yaml 2.9.1 `parse` (data only) |
+|---|---|---|---|---|
+| 49 YAML API descriptions, 17.2 MB | 0.29 s, 250 MB | 0.44 s, 715 MB | 0.27 s, 227 MB | 2.2 s, 4.7 GB |
+| Stripe, 3.6 MB | 64 ms, 53 MB | 105 ms, 162 MB | 46 ms, 50 MB | 425 ms, 1.1 GB |
+| 100,000 keys in one map | 62 ms | more than 3 minutes | 63 ms | more than 3 minutes |
+| 5,000 anchors, 100,000 aliases | 59 ms, 49 MB | 528 ms, 1.0 GB | 34 ms, 95 MB | more than 3 minutes |
+| `[[[...]]]` 1,000 levels deep | 0.4 ms | 0.3 ms | throws (`maxDepth` 100) | throws (stack overflow) |
+
+Against the YAML path aspec lint used before (yaml-ast-parser 0.0.50 with `@stoplight/yaml`'s walk and locator, the same results), in an A/B run of the two (`test/bench/parse.bench.ts`, noise ±9%): the 49 documents 24% faster (220 against 302 ms) with 30% less allocation (250 against 359 MB), Zoom (5.0 MB) and Stripe 26% faster, Atlassian (2.1 MB) 37%; the syntax tree alone 25% faster with 35% less allocation (209 against 321 MB). In aspec lint, linting the 49 documents with `spectral:oas` takes 10% less time, with `aspec:recommended` and Redocly's `recommended` 6 to 7% less.
 
 ## Differences from yaml-ast-parser
 
