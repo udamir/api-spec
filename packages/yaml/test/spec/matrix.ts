@@ -862,8 +862,24 @@ export const REQUIREMENTS: readonly Row[] = [
   {
     id: "7.4-flow-in-block",
     section: "7.4",
-    requirement: "a flow collection's lines are indented past its block",
-    cases: [bad("a: [b,\nc]", "bad-indentation"), ok("a: [b,\n c]", { a: ["b", "c"] })],
+    requirement:
+      "a flow collection's lines are indented past its block; a closing bracket below it is recovered from, with a warning",
+    cases: [
+      bad("a: [b,\nc]", "bad-indentation"),
+      ok("a: [b,\n c]", { a: ["b", "c"] }),
+      warns("a: [b,\n  c\n]", ["flow-indentation"], { a: ["b", "c"] }),
+    ],
+    checks: [
+      () => {
+        const document = parseDocument("a\n---\nb: {c: d\n}\n")
+        same(document.warnings, [])
+        same(
+          document.errors.map((issue) => issue.code),
+          ["extra-document"],
+        )
+        same(parseDocument("a: [b,\n]", { jsonModel: true }).warnings, [])
+      },
+    ],
   },
   {
     id: "8.1",

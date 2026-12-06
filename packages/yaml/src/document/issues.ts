@@ -47,6 +47,8 @@ export const MESSAGES: Readonly<Record<string, string>> = {
   "invalid-merge": "a merge key's value must be a mapping or a sequence of mappings",
   "unknown-tag": "a tag the schema does not know: the node's content is read as it is",
   "invalid-tagged-value": "a tag of a scalar on a collection, or of the other kind of collection",
+  "flow-indentation":
+    "a flow collection's end is not indented past its block (an error in YAML 1.2, read as js-yaml and libyaml read it)",
   "yaml-1.1-line-break":
     "a YAML 1.1 document holds a character that YAML 1.1 reads as a line break, YAML 1.2 as content",
 }

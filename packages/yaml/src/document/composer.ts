@@ -122,16 +122,23 @@ export class DocumentComposer extends ComposerBase {
   }
 
   /**
-   * The first document's warnings from the parser (a newer `%YAML` version, a reserved directive), and in a YAML 1.1
-   * document the characters YAML 1.1 reads as line breaks (NEL, LS, PS: content in YAML 1.2, which reads it).
+   * The first document's warnings from the parser (a newer `%YAML` version, a reserved directive, a flow
+   * collection's end read at its block's indentation), and in a YAML 1.1 document the characters YAML 1.1 reads as
+   * line breaks (NEL, LS, PS: content in YAML 1.2, which reads it). Not in the JSON model, which reports what aspec's
+   * CLI reports.
    */
   warnings(): void {
+    if (this.settings.strict) return
     const until = this.until
     for (const w of this.p.warnings) {
       if (w.start < until) this.issues.push({ ...w, warning: true, row: -1, related: undefined })
     }
-    if (this.version !== "1.1" && this.version !== "1.0") return
-    const end = Math.min(until, this.text.length)
+    for (const at of this.p.s.looseFlowEnds ?? []) if (at < until) this.issueAt("flow-indentation", true, at, at + 1)
+    if (this.version === "1.1" || this.version === "1.0") this.lineBreaks11(Math.min(until, this.text.length))
+  }
+
+  /** In a YAML 1.1 document (to `end`): a warning for each character YAML 1.1 reads as a line break. */
+  lineBreaks11(end: number): void {
     for (let at = this.docEnd; at < end; at++) {
       const code = this.text.charCodeAt(at)
       if (code === 0x85 || code === 0x2028 || code === 0x2029) this.issueAt("yaml-1.1-line-break", true, at, at + 1)
