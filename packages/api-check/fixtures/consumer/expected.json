@@ -70,6 +70,28 @@
         ],
         "message": "Example does not match the schema: \"example\" property must have required property \"name\""
       }
+    ],
+    "sites": [
+      {
+        "kind": "oas:Schema",
+        "at": [
+          "components",
+          "schemas",
+          "Pet"
+        ],
+        "scope": null
+      },
+      {
+        "kind": "oas:Schema",
+        "at": [
+          "components",
+          "schemas",
+          "Pet",
+          "properties",
+          "name"
+        ],
+        "scope": null
+      }
     ]
   },
   "@aspec/lint": [

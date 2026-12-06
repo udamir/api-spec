@@ -9,87 +9,53 @@ export interface ExampleItem {
     readonly allErrors?: boolean;
     readonly at: JsonPath;
     readonly erroredAt?: JsonPath;
-    // (undocumented)
     readonly member: ExampleMember;
     readonly schema: string;
     readonly scope: Scope;
     readonly shared?: boolean;
-    // (undocumented)
     readonly value: unknown;
 }
 
 // @public
 export type ExampleMember = "example" | "examples" | "default" | "value" | "payload" | "headers";
 
-// @public (undocumented)
-export interface ExampleOptions {
-    // (undocumented)
-    readonly oasVersion?: 2 | 3;
-    // (undocumented)
-    readonly schemaField?: string;
-    // (undocumented)
-    readonly type?: "media" | "schema";
-}
-
-// @public
-export interface ExampleProblem {
-    // (undocumented)
-    readonly message: string;
-    // (undocumented)
-    readonly onKey: boolean;
-    // (undocumented)
-    readonly path: JsonPath;
-    readonly suggest?: readonly Suggestion[];
-}
-
 // @public
 export interface ExampleResult {
     readonly kind: "invalid" | "errored";
-    // (undocumented)
     readonly message: string;
     readonly onKey: boolean;
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly suggest?: readonly Suggestion[];
 }
 
 // @public
 export interface ExampleSite {
-    // (undocumented)
     readonly at: JsonPath;
-    // (undocumented)
     readonly kind: SiteKind;
-    // (undocumented)
     readonly scope: Scope;
-    // (undocumented)
     readonly value: unknown;
 }
 
 // @public
 export const exampleSites: (root: unknown, version: ExampleVersion) => readonly ExampleSite[];
 
-// @public (undocumented)
+// @public
 export interface ExampleValidator {
     itemsAt(kind: SiteKind, value: unknown, at: JsonPath, scope: Scope): readonly ExampleItem[];
-    // (undocumented)
     readonly semantics: Semantics;
     validate(item: ExampleItem): readonly ExampleResult[];
     validateSite(kind: SiteKind, value: unknown, at: JsonPath, scope: Scope): readonly ExampleResult[];
-    // (undocumented)
     readonly version: ExampleVersion;
 }
 
 // @public
 export const exampleValidator: (root: unknown, options: ExampleValidatorOptions) => ExampleValidator;
 
-// @public (undocumented)
+// @public
 export interface ExampleValidatorOptions {
     readonly closed?: boolean;
     readonly schemas?: () => readonly SchemaPosition[];
-    // (undocumented)
     readonly semantics: Semantics;
-    // (undocumented)
     readonly version: ExampleVersion;
 }
 
@@ -99,71 +65,12 @@ export type ExampleVersion = "oas2" | "oas3_0" | "oas3_1" | "oas3_2" | "async2" 
 // @public
 export const holdsExamples: (kind: SiteKind, value: unknown) => boolean;
 
-// @public (undocumented)
+// @public
 export type JsonPath = readonly Segment[];
-
-// Warning: (ae-forgotten-export) The symbol "SchemaResult" needs to be exported by the entry point examples.d.mts
-//
-// @public
-export const messageExampleResults: (message: object, path: JsonPath, host: SpectralHost) => SchemaResult[] | undefined;
-
-// @public
-export interface OasExampleCall {
-    // (undocumented)
-    readonly host: SpectralHost;
-    readonly oas2: boolean;
-    // (undocumented)
-    readonly options: ExampleOptions;
-    readonly path: JsonPath;
-    // (undocumented)
-    readonly plan: SpectralPlan;
-    readonly raw: unknown;
-    readonly resolved: unknown;
-    readonly resolvedRule: boolean;
-    // (undocumented)
-    readonly target: object;
-}
-
-// @public
-export const oasExampleResults: (call: OasExampleCall) => SchemaResult[] | undefined;
-
-// @public
-export interface OasSchemaCall {
-    // (undocumented)
-    readonly host: SpectralHost;
-    // (undocumented)
-    readonly path: JsonPath;
-    // (undocumented)
-    readonly plan: SpectralPlan;
-}
-
-// @public
-export const oasSchemaResults: (value: unknown, schema: unknown, call: OasSchemaCall) => SchemaResult[];
-
-// @public
-export const payloadExampleResults: (examples: readonly unknown[], schema: unknown, path: JsonPath, host: SpectralHost) => SchemaResult[];
-
-// Warning: (ae-forgotten-export) The symbol "AjvError" needs to be exported by the entry point examples.d.mts
-//
-// @public
-export const redoclyProblem: (error: AjvError) => ExampleProblem;
-
-// @public
-export const schemaExampleResults: (schema: SchemaFragment, type: "default" | "examples", path: JsonPath, host: SpectralHost) => SchemaResult[];
-
-// @public
-export interface SchemaFragment {
-    // (undocumented)
-    readonly default?: unknown;
-    // (undocumented)
-    readonly examples?: readonly unknown[];
-}
 
 // @public
 export interface SchemaPosition {
-    // (undocumented)
     readonly path: JsonPath;
-    // (undocumented)
     readonly value: unknown;
 }
 
@@ -171,12 +78,9 @@ export interface SchemaPosition {
 export const schemaPositions: (root: unknown, version: ExampleVersion) => readonly SchemaPosition[];
 
 // @public
-export type Scope = "none" | "request" | "response";
+export type Scope = "request" | "response" | null;
 
 // @public
-export const scopeKey: (path: JsonPath) => string;
-
-// @public (undocumented)
 export type Segment = string | number;
 
 // @public
@@ -184,27 +88,6 @@ export type Semantics = "spectral" | "redocly" | "native";
 
 // @public
 export type SiteKind = "oas:MediaType" | "oas:Parameter" | "oas:Header" | "oas:Schema" | "oas:Response" | "asyncapi:Message" | "asyncapi:Schema" | "arazzo:Schema" | "gql:Argument" | "gql:InputField";
-
-// @public
-export interface SpectralHost {
-    readonly invalidOptions: (fn: string, options: Readonly<Record<string, unknown>>) => Error;
-    readonly resolved: boolean;
-    // Warning: (ae-forgotten-export) The symbol "SchemaValidator" needs to be exported by the entry point examples.d.mts
-    readonly validator: SchemaValidator;
-}
-
-// @public
-export interface SpectralPlan {
-    // Warning: (ae-forgotten-export) The symbol "DialectName" needs to be exported by the entry point examples.d.mts
-    //
-    // (undocumented)
-    readonly dialect: DialectName;
-    readonly nullable: boolean;
-    readonly oas2: boolean;
-}
-
-// @public
-export const standaloneHost: () => SpectralHost;
 
 // @public
 export type Suggestion = string | number | boolean | null;
@@ -215,10 +98,7 @@ export const validateExample: (root: unknown, schema: string | JsonPath, value: 
 // @public
 export interface ValidateExampleOptions extends ExampleValidatorOptions {
     readonly at?: JsonPath;
-    // (undocumented)
     readonly scope?: Scope;
 }
-
-// (No @packageDocumentation comment for this package)
 
 ```

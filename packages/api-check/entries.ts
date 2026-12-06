@@ -38,7 +38,13 @@ export const PACKAGES: readonly PublishedPackage[] = [
     dir: "jv",
     short: "jv",
     mode: "enforce",
-    entries: [entry(".", "index", "enforce"), entry("./examples", "examples", "enforce")],
+    entries: [
+      entry(".", "index", "enforce"),
+      entry("./examples", "examples", "enforce"),
+      // internal: no compatibility guarantee. The Spectral-kernel helpers `@aspec/lint` runs on (it pins the exact jv
+      // version); enforced so that every change to it is still reviewed in its report.
+      entry("./internal", "internal", "enforce"),
+    ],
   },
   {
     name: "@aspec/lint",

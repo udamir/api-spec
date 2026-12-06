@@ -7,32 +7,21 @@
 // @public
 export interface AjvError {
     emUsed?: boolean;
-    // (undocumented)
     instancePath: string;
-    // (undocumented)
     keyword: string;
-    // (undocumented)
     message: string;
-    // (undocumented)
     params: Record<string, unknown>;
-    // (undocumented)
     propertyName?: string;
-    // (undocumented)
     schemaPath: string;
 }
 
-// Warning: (ae-forgotten-export) The symbol "Segment" needs to be exported by the entry point index.d.mts
-//
 // @public
 export const betterAjvErrors: (errors: readonly AjvError[], propertyPath: readonly Segment[], targetValue: unknown) => BetterError[];
 
 // @public
 export interface BetterError {
-    // (undocumented)
     readonly error: string;
-    // (undocumented)
     readonly path: string;
-    // (undocumented)
     readonly suggestion?: string;
 }
 
@@ -47,31 +36,18 @@ export type CheckResult = AjvError[] | CompileIssue | "skip" | null;
 
 // @public
 export interface CompileIssue {
-    // (undocumented)
     readonly message: string;
-    // (undocumented)
     readonly missing: boolean;
 }
 
 // @public
-export const detectDialect: (schema: unknown) => string | null;
-
-// @public
 export type DialectName = "auto" | "draft4" | "draft6" | "draft7" | "draft2019-09" | "draft2020-12";
 
-// @public (undocumented)
+// @public
 export class DocumentValidator {
     constructor(document: unknown, options?: DocumentValidatorOptions);
     check(node: SchemaNode, value: unknown, options?: CheckOptions): CheckResult;
-    // Warning: (ae-forgotten-export) The symbol "Compiler" needs to be exported by the entry point index.d.mts
-    //
-    // (undocumented)
-    readonly compiler: Compiler;
     nodeAt(pointer: string): SchemaNode | undefined;
-    // Warning: (ae-forgotten-export) The symbol "Resources" needs to be exported by the entry point index.d.mts
-    //
-    // (undocumented)
-    readonly resources: Resources;
     results(node: SchemaNode, value: unknown, path: readonly Segment[], options?: CheckOptions): SchemaResult[];
 }
 
@@ -91,38 +67,11 @@ export interface DocumentValidatorOptions {
 export const equal: (a: unknown, b: unknown) => boolean;
 
 // @public
-export const extractDraftVersion: (uri: string) => string | null;
-
-// @public
-export const issueResults: (issue: CompileIssue, path: readonly Segment[], resolved: boolean) => SchemaResult[];
-
-// @public
-export const plainResults: (errors: readonly AjvError[], path: readonly Segment[], value: unknown) => SchemaResult[];
-
-// @public (undocumented)
 export class PreparedSchema {
-    // Warning: (ae-forgotten-export) The symbol "PreparationIssues" needs to be exported by the entry point index.d.mts
-    constructor(compiler: Compiler, root: SchemaNode, issues: PreparationIssues);
-    // (undocumented)
-    readonly compiler: Compiler;
-    errors(value: unknown, allErrors: boolean): AjvError[] | CompileIssue | null;
-    readonly issue: CompileIssue | null;
-    // Warning: (ae-forgotten-export) The symbol "Programs" needs to be exported by the entry point index.d.mts
-    replay(programs: Programs | null): void;
-    // (undocumented)
-    readonly root: SchemaNode;
-    takeFirstIssue(): CompileIssue | null;
 }
 
 // @public
-export const resolveDialect: (option: DialectName | undefined, schema: unknown) => string;
-
-// @public
-export const rewriteNullable: (schema: unknown, errors: readonly AjvError[]) => void;
-
-// @public
 export interface SchemaFunctionOptions extends CheckOptions {
-    // (undocumented)
     readonly dialect?: DialectName;
     readonly prepareResults?: (errors: AjvError[]) => void;
     readonly resolved?: boolean;
@@ -130,66 +79,13 @@ export interface SchemaFunctionOptions extends CheckOptions {
 
 // @public
 export class SchemaNode {
-    constructor(kind: number, raw: unknown);
-    // Warning: (ae-forgotten-export) The symbol "AnyKw" needs to be exported by the entry point index.d.mts
-    //
-    // (undocumented)
-    any: AnyKw | null;
-    // Warning: (ae-forgotten-export) The symbol "ArrKw" needs to be exported by the entry point index.d.mts
-    //
-    // (undocumented)
-    arr: ArrKw | null;
-    // (undocumented)
-    deferred: number;
-    // Warning: (ae-forgotten-export) The symbol "ErrorMessageKw" needs to be exported by the entry point index.d.mts
-    em: ErrorMessageKw | null;
-    errorMessage: boolean;
-    inline: boolean;
-    issue: CompileIssue | null | undefined;
-    issues: Map<string, CompileIssue> | null;
-    // (undocumented)
-    readonly kind: number;
-    // (undocumented)
-    nullable: boolean;
-    // Warning: (ae-forgotten-export) The symbol "NumKw" needs to be exported by the entry point index.d.mts
-    //
-    // (undocumented)
-    num: NumKw | null;
-    // Warning: (ae-forgotten-export) The symbol "ObjKw" needs to be exported by the entry point index.d.mts
-    //
-    // (undocumented)
-    obj: ObjKw | null;
-    // (undocumented)
-    readonly raw: unknown;
-    ref: string;
-    // Warning: (ae-forgotten-export) The symbol "Raw" needs to be exported by the entry point index.d.mts
-    //
-    // (undocumented)
-    refRaw: Raw;
-    // Warning: (ae-forgotten-export) The symbol "NodeSource" needs to be exported by the entry point index.d.mts
-    source: NodeSource | null;
-    // Warning: (ae-forgotten-export) The symbol "StrKw" needs to be exported by the entry point index.d.mts
-    //
-    // (undocumented)
-    str: StrKw | null;
-    // (undocumented)
-    target: SchemaNode | null;
-    typeCount: number;
-    typeRaw: unknown;
-    types: number;
-    upfront: boolean;
 }
 
 // @public
 export interface SchemaResult {
-    // (undocumented)
     message: string;
-    // (undocumented)
     path: Segment[];
 }
-
-// @public
-export const schemaResults: (errors: readonly AjvError[], path: readonly Segment[], value: unknown) => SchemaResult[];
 
 // @public
 export class SchemaValidator {
@@ -201,23 +97,22 @@ export class SchemaValidator {
     }): SchemaResult[];
 }
 
-// @public (undocumented)
+// @public
 export interface SchemaValidatorOptions {
     readonly schemas?: Readonly<Record<string, unknown>>;
     readonly unicodeRegExp?: boolean;
 }
 
 // @public
-export type Scope = "none" | "request" | "response";
+export type Scope = "request" | "response" | null;
+
+// @public
+export type Segment = string | number;
 
 // @public
 export interface StandaloneCheck {
-    // (undocumented)
     readonly allErrors?: boolean;
-    // (undocumented)
     readonly dialect?: DialectName;
 }
-
-// (No @packageDocumentation comment for this package)
 
 ```

@@ -2,7 +2,7 @@
 // with `expected.json`. Only public entries are imported.
 
 import { DocumentValidator, SchemaValidator } from "@aspec/jv"
-import { exampleValidator } from "@aspec/jv/examples"
+import { exampleSites, exampleValidator } from "@aspec/jv/examples"
 import { lint } from "@aspec/lint"
 import { registerKinds } from "@aspec/lint/kinds"
 import { overlay } from "./overlay.ts"
@@ -51,8 +51,10 @@ const jv = (): unknown => {
   const node = validatorOfDocument.nodeAt("/components/schemas/Pet")
   const checked = node === undefined ? "no node" : validatorOfDocument.check(node, {})
   const examples = exampleValidator(document, { semantics: "native", version: "oas3_1" })
-  const site = examples.validateSite("oas:Schema", document.components.schemas.Pet, ["components", "schemas", "Pet"], "none")
-  return { standalone, checked, examples: site.map((result) => ({ path: result.path, message: result.message })) }
+  const site = examples.validateSite("oas:Schema", document.components.schemas.Pet, ["components", "schemas", "Pet"], null)
+  const sites = exampleSites(document, "oas3_1").map(({ kind, at, scope }) => ({ kind, at, scope }))
+  const found = site.map((result) => ({ path: result.path, message: result.message }))
+  return { standalone, checked, examples: found, sites }
 }
 
 const library = async (): Promise<unknown> => {
