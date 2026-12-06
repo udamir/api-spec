@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vite-plus/test';
 import { jsonArbitrary } from '../../test/support/json.ts';
@@ -97,5 +97,17 @@ describe('serializeYaml', () => {
       }),
       { numRuns: 500 },
     );
+  });
+});
+
+describe('the YAML library', () => {
+  it('is @aspec/yaml only: no source module imports yaml (it is a devDependency of the test oracles)', () => {
+    const root = new URL('../', import.meta.url);
+    const sources = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.ts'));
+    const importers = sources.filter((file) =>
+      /from 'yaml(?:\/[^']*)?'/.test(readFileSync(new URL(file, root), 'utf8')),
+    );
+    expect(sources.length).toBeGreaterThan(100);
+    expect(importers).toEqual([]);
   });
 });

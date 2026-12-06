@@ -99,6 +99,30 @@ describe('readDocument', () => {
     await expect(readDocument(source(files), 'bad.yaml')).rejects.toMatchObject({ reason: 'parse' });
   });
 
+  it('shares an aliased node, and refuses an alias bomb or a recursive alias with its alias findings', async () => {
+    const shared = await readDocument(source({ 's.yaml': 'a: &a [1, {b: 2}]\nc: *a\nd: [*a, *a]\n' }), 's.yaml');
+    expect(shared.value).toEqual({
+      a: [1, { b: 2 }],
+      c: [1, { b: 2 }],
+      d: [
+        [1, { b: 2 }],
+        [1, { b: 2 }],
+      ],
+    });
+    const levels = Array.from({ length: 24 }, (_item, n) => `l${n + 1}: &l${n + 1} [*l${n}, *l${n}]`);
+    const bomb = `l0: &l0 [x]\n${levels.join('\n')}\n`;
+    const refused = readDocument(source({ 'b.yaml': bomb }), 'b.yaml');
+    await expect(refused).rejects.toMatchObject({ reason: 'parse' });
+    const findings = await refused.then(
+      () => [],
+      (error: unknown) => (error instanceof DocumentRefusal ? error.findings : []),
+    );
+    expect(findings).toHaveLength(48);
+    expect(findings.every((finding) => finding.message.template === 'alias' && finding.level === 'E')).toBe(true);
+    const cycle = readDocument(source({ 'r.yaml': 'a: &a\n  b: *a\n' }), 'r.yaml');
+    await expect(cycle).rejects.toMatchObject({ reason: 'parse' });
+  });
+
   it('refuses paths outside the boundary, missing files and remote documents without --allow-remote', async () => {
     await expect(readDocument(source({}), '../a.yaml')).rejects.toMatchObject({ reason: 'boundary' });
     await expect(readDocument(source({}), 'a.yaml')).rejects.toMatchObject({ reason: 'missing' });
