@@ -7,7 +7,7 @@ import { createRequire } from "node:module"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import { escapePointerToken, getProp, isObject, type Segment } from "../src/base.ts"
-import { oasExampleResults } from "../src/examples.ts"
+import { oasExampleResults } from "../src/internal.ts"
 import { DocumentValidator, SchemaValidator, type SchemaResult, type Scope } from "../src/index.ts"
 
 const require = createRequire(import.meta.url)
@@ -83,7 +83,7 @@ const scopeOf = (path: readonly Segment[], version: Version): Scope => {
           ["paths", "*", "*", "responses"],
         ]
       : [["responses"], ["paths", "*", "*", "responses"]]
-  return request ? "request" : matches(path, responses) ? "response" : "none"
+  return request ? "request" : matches(path, responses) ? "response" : null
 }
 
 interface Item {
@@ -206,7 +206,7 @@ describe.skipIf(documents().length === 0)("OpenAPI example checks on the corpus"
         spectralMs += performance.now() - started
         started = performance.now()
         const node = validator.nodeAt(pointer)
-        const scope = site.type === "media" ? scopeOf(site.path, version) : "none"
+        const scope = site.type === "media" ? scopeOf(site.path, version) : null
         const list = items(site.target, site.path, site.type, version)
         const actual =
           node === undefined ? [] : list.flatMap((item) => validator.results(node, item.value, item.path, { scope }))

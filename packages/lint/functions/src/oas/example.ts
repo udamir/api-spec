@@ -11,7 +11,7 @@ import {
   type OasExampleCall,
   type SpectralHost,
   type SpectralPlan,
-} from "@aspec/jv/examples"
+} from "@aspec/jv/internal"
 import { checked, defineFunction } from "../define/define.ts"
 import { planOf, spectralHost } from "./oas-schema.ts"
 

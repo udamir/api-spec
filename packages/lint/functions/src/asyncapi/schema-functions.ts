@@ -3,8 +3,14 @@
 // Object definition.
 
 import type { Format, FunctionResult, JsonPath, RuleFunction } from "@aspec/lint-core"
-import { issueResults, plainResults, SchemaValidator } from "@aspec/jv"
-import { messageExampleResults, schemaExampleResults, type SchemaFragment } from "@aspec/jv/examples"
+import { SchemaValidator } from "@aspec/jv"
+import {
+  issueResults,
+  messageExampleResults,
+  plainResults,
+  schemaExampleResults,
+  type SchemaFragment,
+} from "@aspec/jv/internal"
 import { ANY_INPUT, checked, defineFunction } from "../define/define.ts"
 import { spectralHost } from "../oas/oas-schema.ts"
 import { mergeTraits } from "./merge-traits.ts"

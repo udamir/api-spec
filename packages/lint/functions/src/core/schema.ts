@@ -2,7 +2,8 @@
 // instances per inventory), better-ajv-errors messages, compile errors as messages. Validation is synchronous.
 
 import type { FunctionContext, FunctionOutput, FunctionResult } from "@aspec/lint-core"
-import { issueResults, SchemaValidator, schemaResults as messages, type AjvError, type DialectName } from "@aspec/jv"
+import { SchemaValidator, type AjvError, type DialectName } from "@aspec/jv"
+import { issueResults, schemaResults as messages } from "@aspec/jv/internal"
 import { ANY_INPUT, checked, defineFunction, LAST_SEGMENT } from "../define/define.ts"
 import { OPTION_SCHEMAS } from "./option-schemas.ts"
 

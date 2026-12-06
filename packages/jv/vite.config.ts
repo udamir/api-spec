@@ -75,7 +75,7 @@ export default defineConfig({
     },
   },
   pack: {
-    entry: { index: "src/index.ts", examples: "src/examples.ts" },
+    entry: { index: "src/index.ts", examples: "src/examples.ts", internal: "src/internal.ts" },
     format: ["esm"],
     platform: "neutral",
     target: "node22",

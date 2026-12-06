@@ -1,4 +1,10 @@
-// Public API of @aspec/jv.
+/**
+ * `@aspec/jv`: an interpreting JSON Schema validator with Ajv-identical errors and Spectral's messages. The frozen
+ * public API (semver): standalone schemas (`SchemaValidator`), the schemas of one document (`DocumentValidator`),
+ * better-ajv-errors' wording (`betterAjvErrors`) and JSON equality (`equal`).
+ *
+ * @packageDocumentation
+ */
 
 export type {
   AjvError,
@@ -11,11 +17,10 @@ export type {
   SchemaResult,
   Scope,
 } from "./types.ts"
+export type { Segment } from "./base.ts"
 export { DocumentValidator } from "./document.ts"
-export { SchemaValidator, issueResults, type SchemaValidatorOptions, type StandaloneCheck } from "./standalone.ts"
+export { SchemaValidator, type SchemaValidatorOptions, type StandaloneCheck } from "./standalone.ts"
 export type { PreparedSchema } from "./prepared.ts"
-export { detectDialect, extractDraftVersion, resolveDialect } from "./dialect.ts"
 export { betterAjvErrors, type BetterError } from "./better-errors.ts"
-export { plainResults, rewriteNullable, schemaResults } from "./spectral-results.ts"
 export { equal } from "./equal.ts"
 export type { SNode as SchemaNode } from "./node.ts"

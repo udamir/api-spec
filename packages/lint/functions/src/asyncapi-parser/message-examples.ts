@@ -5,7 +5,7 @@
 // formats without a parser as written, as parser-js's registry gives them).
 
 import { getProp, type FunctionContext, type FunctionResult } from "@aspec/lint-core"
-import { payloadExampleResults } from "@aspec/jv/examples"
+import { payloadExampleResults } from "@aspec/jv/internal"
 import { checked, defineFunction } from "../define/define.ts"
 import { spectralHost } from "../oas/oas-schema.ts"
 import { AVRO_FORMATS, avroToJsonSchema, read, text } from "./avro.ts"

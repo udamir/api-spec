@@ -155,6 +155,7 @@ const checkBrowserSafe = (entry: string, packages: Pkg[]): void => {
   indexOf.set("@aspec/lint-library/embed", join(ROOT, "library", "src", "embedding.ts"))
   indexOf.set("@aspec/lint-engine/tree", join(ROOT, "engine", "src", "tree", "index.ts"))
   indexOf.set("@aspec/jv/examples", join(PACKAGES, "jv", "src", "examples.ts"))
+  indexOf.set("@aspec/jv/internal", join(PACKAGES, "jv", "src", "internal.ts"))
   const seen = new Set<string>()
   const stack = [entry]
   for (let file = stack.pop(); file !== undefined; file = stack.pop()) {

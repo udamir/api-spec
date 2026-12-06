@@ -3,8 +3,13 @@
 
 import { isPlainObject, type FunctionContext, type FunctionResult } from "@aspec/lint-core"
 import { oas2, oas3_0, oas3_1, oas3_2 } from "@aspec/lint-model"
-import { extractDraftVersion, type DialectName } from "@aspec/jv"
-import { oasSchemaResults as oasSchemaKernel, type SpectralHost, type SpectralPlan } from "@aspec/jv/examples"
+import type { DialectName } from "@aspec/jv"
+import {
+  extractDraftVersion,
+  oasSchemaResults as oasSchemaKernel,
+  type SpectralHost,
+  type SpectralPlan,
+} from "@aspec/jv/internal"
 import { OPTION_SCHEMAS } from "../core/option-schemas.ts"
 import { validatorOf } from "../core/schema.ts"
 import { ANY_INPUT, checked, defineFunction, invalidOptions, LAST_SEGMENT } from "../define/define.ts"

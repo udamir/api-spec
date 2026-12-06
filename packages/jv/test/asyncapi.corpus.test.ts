@@ -7,7 +7,7 @@ import { createRequire } from "node:module"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import { isObject, type Segment } from "../src/base.ts"
-import { messageExampleResults } from "../src/examples.ts"
+import { messageExampleResults } from "../src/internal.ts"
 import { SchemaValidator, type AjvError, type SchemaResult } from "../src/index.ts"
 
 const require = createRequire(import.meta.url)
