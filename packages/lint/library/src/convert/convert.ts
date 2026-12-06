@@ -12,8 +12,11 @@ import { isNativeConfigFile, migrateWithRules, type MigrateOptions, type Migrati
 import { certifyRules } from "./certify.ts"
 import { emitConfig } from "./emit.ts"
 import type { MutationTarget } from "./mutate.ts"
-import { convertSpectralRule, type SpectralConversion } from "./spectral.ts"
-import type { ConvertOptions, ConvertResult, RuleConversion } from "./types.ts"
+import { emitModule, type ModuleRule } from "./emit-ts.ts"
+import { indexScopeModules } from "./provenance.ts"
+import { convertSpectralRule, mutationTarget, type SpectralConversion } from "./spectral.ts"
+import { convertToTypeScript, FILTER_REASON, type TsConversion, type TsRule } from "./typescript.ts"
+import type { ConvertOptions, ConvertResult, Fidelity, RuleConversion } from "./types.ts"
 import { catalogConversions, eslintConversion, kept, redoclyConversion, shown, type Converted } from "./vendors.ts"
 
 const CORE: ReadonlySet<string> = new Set(Object.keys(coreFunctions))
@@ -39,29 +42,110 @@ interface CustomContext extends ConvertOptions {
   readonly vacuum: boolean
 }
 
-/** A converted Spectral rule and where it checks, unless it stays on the fallback route. */
-const spectralConversion = (rule: SpectralRule, context: CustomContext): Converted & { target?: MutationTarget } => {
+/** A custom rule's conversion: where it checks, and the module rule it is when written as TypeScript. */
+type CustomConverted = Converted & { readonly target?: MutationTarget; readonly moduleRule?: ModuleRule }
+
+/** The module `emit: "ts"` writes, beside `aspec-lint.yaml`, and how `aspec-lint.yaml` names it. */
+export const RULES_MODULE = "aspec-lint.rules.ts"
+
+/** A vacuum ruleset's custom rule converted to TypeScript is approximate at best, as in YAML. */
+const tsDialect = (converted: TsConversion, vacuum: boolean): TsConversion =>
+  vacuum && converted.fidelity === "exact"
+    ? {
+        ...converted,
+        fidelity: "approximate",
+        reason: "a vacuum custom rule: vacuum resolves fields and words messages its own way",
+      }
+    : converted
+
+/** A Spectral rule as TypeScript (`emit: "ts"`), at its fidelity level. */
+const typescriptOf = (rule: SpectralRule, context: CustomContext): TsConversion => {
+  const certification = context.certify(rule)
+  const target =
+    "reason" in certification
+      ? { code: rule.name, patterns: [], fields: [] }
+      : mutationTarget(
+          rule,
+          certification.certified.map(([, given]) => given),
+        )
+  return tsDialect(convertToTypeScript(rule, certification, target), context.vacuum)
+}
+
+/** A TypeScript conversion that is not written (it refuses, or is approximate and not accepted). */
+type Unwritten = Exclude<TsConversion, { fidelity: "exact" }>
+
+/** A rule of the TypeScript module. */
+const inModule = (
+  rule: SpectralRule,
+  converted: TsRule & { readonly fidelity: Fidelity; readonly reason?: string | undefined },
+  source: string,
+): CustomConverted => ({
+  conversion: {
+    rule: rule.name,
+    source,
+    route: "tree",
+    fidelity: converted.fidelity,
+    ...(converted.reason === undefined ? {} : { reason: converted.reason }),
+    output: RULES_MODULE,
+  },
+  definition: { module: `./${RULES_MODULE}` },
+  target: converted.target,
+  moduleRule: { name: rule.name, source: converted.source },
+})
+
+/**
+ * Why a rule is kept when neither output writes it: TypeScript's level and reason when it converts the rule (approximate,
+ * not accepted) or refuses it for its own reasons, YAML's when TypeScript leaves the rule to YAML (a filter) or YAML is
+ * the closer conversion.
+ */
+const keptBy = (
+  typescript: Unwritten | undefined,
+  yaml: Exclude<SpectralConversion, { fidelity: "exact" }>,
+): [Fidelity, string] => {
+  const yamlReason: [Fidelity, string] = [yaml.fidelity, yaml.reason]
+  if (typescript === undefined) return yamlReason
+  if (typescript.fidelity === "approximate") return [typescript.fidelity, typescript.reason]
+  return typescript.reason === FILTER_REASON || yaml.fidelity === "approximate"
+    ? yamlReason
+    : [typescript.fidelity, typescript.reason]
+}
+
+/** A Spectral rule as a declarative rule of `aspec-lint.yaml`, or kept (`typescript`: its TypeScript conversion). */
+const yamlConversion = (rule: SpectralRule, context: CustomContext, typescript?: Unwritten): CustomConverted => {
   const { source } = context
   const converted = withDialect(convertSpectralRule(rule, context.certify(rule), CORE), context.vacuum)
-  const keep = context.keep?.get(rule.name)
-  if (keep !== undefined) return kept(rule.name, source, "not convertible", keep)
-  if (converted.fidelity === "not convertible") return kept(rule.name, source, converted.fidelity, converted.reason)
-  if (converted.fidelity === "approximate" && context.acceptApproximate !== true)
-    return kept(rule.name, source, converted.fidelity, converted.reason)
-  const reason = converted.fidelity === "approximate" ? { reason: converted.reason } : {}
+  if (
+    converted.fidelity !== "exact" &&
+    (converted.fidelity === "not convertible" || context.acceptApproximate !== true)
+  ) {
+    const [fidelity, reason] = keptBy(typescript, converted)
+    return kept(rule.name, source, fidelity, reason)
+  }
   const conversion: RuleConversion = {
     rule: rule.name,
     source,
     route: "tree",
     fidelity: converted.fidelity,
-    ...reason,
+    ...(converted.fidelity === "approximate" ? { reason: converted.reason } : {}),
     output: "aspec-lint.yaml",
   }
   return { conversion, definition: converted.definition, target: converted.target }
 }
 
+/** A converted Spectral rule and where it checks, unless it stays on the fallback route. */
+const spectralConversion = (rule: SpectralRule, context: CustomContext): CustomConverted => {
+  const keep = context.keep?.get(rule.name)
+  if (keep !== undefined) return kept(rule.name, context.source, "not convertible", keep)
+  if (context.emit !== "ts") return yamlConversion(rule, context)
+  const typescript = typescriptOf(rule, context)
+  if (typescript.fidelity === "exact") return inModule(rule, typescript, context.source)
+  return typescript.fidelity === "approximate" && context.acceptApproximate === true
+    ? inModule(rule, typescript, context.source)
+    : yamlConversion(rule, context, typescript)
+}
+
 /** A custom rule of a vendor file, converted (or kept with the import). */
-const customConversion = (rule: Rule, context: CustomContext): Converted & { target?: MutationTarget } => {
+const customConversion = (rule: Rule, context: CustomContext): CustomConverted => {
   if (!isActive(rule)) return kept(rule.name, context.source, "not convertible", "the configuration disables it")
   if (context.scoped)
     return kept(
@@ -113,6 +197,7 @@ const customConversions = ({ options, cwd, result, rules, scoped }: Migrated) =>
   const conversions: RuleConversion[] = []
   const definitions: Record<string, Readonly<Record<string, unknown>>> = {}
   const targets: MutationTarget[] = []
+  const moduleRules: ModuleRule[] = []
   for (const [layer, layerRules] of rules) {
     const all = Object.values(layerRules)
     const spectral = all.filter((rule): rule is SpectralRule => rule.type === "spectral" && isActive(rule))
@@ -128,9 +213,10 @@ const customConversions = ({ options, cwd, result, rules, scoped }: Migrated) =>
       conversions.push(converted.conversion)
       if (converted.definition !== undefined) definitions[rule.name] = converted.definition
       if (converted.target !== undefined) targets.push(converted.target)
+      if (converted.moduleRule !== undefined) moduleRules.push(converted.moduleRule)
     }
   }
-  return { conversions, definitions, targets }
+  return { conversions, definitions, targets, moduleRules }
 }
 
 /** Converts a vendor configuration (without verification: `convertAndVerify`). */
@@ -141,7 +227,9 @@ export const convert = async (options: ConvertOptions = {}): Promise<ConvertResu
     return (await import("./native.ts")).convertNative(file, cwd)
   const { result, rules, catalog, scoped } = await migrateWithRules(migrateOptions(options, cwd, file))
   if (result.sources.some((source) => source.dialect === "eslint")) return eslintConversion(cwd, result)
-  const { conversions, definitions, targets } = customConversions({
+  // TypeScript imports a ruleset's functions from the modules they come from
+  if (options.emit === "ts") await indexScopeModules()
+  const { conversions, definitions, targets, moduleRules } = customConversions({
     options,
     cwd,
     result,
@@ -149,9 +237,13 @@ export const convert = async (options: ConvertOptions = {}): Promise<ConvertResu
     scoped,
   })
   const sources = result.sources.map((source) => shown(cwd, source.file)).join(", ")
+  const moduleFile = join(cwd, RULES_MODULE)
   return {
     file: join(cwd, "aspec-lint.yaml"),
     text: emitConfig(configOf(result, definitions), HEADER(sources)),
+    ...(moduleRules.length === 0
+      ? {}
+      : { module: { file: moduleFile, text: emitModule(moduleFile, sources, moduleRules) } }),
     sources: result.sources,
     rules: [...conversions, ...catalogConversions(catalog, result.rules, cwd)],
     definitions,

@@ -2,7 +2,14 @@
 // it runs).
 
 import { invalidChoices, list, parseArgs } from "./args.ts"
-import { CONVERT_FROM, CONVERT_OPTIONS, GLOBAL_OPTIONS, type ConvertFrom } from "./options.ts"
+import {
+  CONVERT_EMIT,
+  CONVERT_FROM,
+  CONVERT_OPTIONS,
+  GLOBAL_OPTIONS,
+  type ConvertEmit,
+  type ConvertFrom,
+} from "./options.ts"
 
 export interface ConvertCommand {
   readonly kind: "convert"
@@ -10,6 +17,8 @@ export interface ConvertCommand {
   readonly file: string | undefined
   readonly documents: readonly string[]
   readonly from: ConvertFrom
+  /** `--emit`: converted Spectral rules as YAML, or as a TypeScript module. */
+  readonly emit: ConvertEmit
   readonly acceptApproximate: boolean
   readonly ignoreFiles: readonly string[] | undefined
   readonly mutations: boolean
@@ -21,6 +30,8 @@ export interface ConvertCommand {
 
 const isFrom = (value: unknown): value is ConvertFrom => CONVERT_FROM.some((name) => name === value)
 
+const isEmit = (value: unknown): value is ConvertEmit => CONVERT_EMIT.some((name) => name === value)
+
 /** The parsed `convert` arguments, or the usage error. */
 export const convertArguments = (argv: readonly string[]): ConvertCommand | { readonly message: string } => {
   const args = parseArgs(argv, [...GLOBAL_OPTIONS, ...CONVERT_OPTIONS])
@@ -31,11 +42,13 @@ export const convertArguments = (argv: readonly string[]): ConvertCommand | { re
   const ruleset = args.values.get("ruleset")
   const [first, ...rest] = args.positionals.slice(1)
   const from = args.values.get("from")
+  const emit = args.values.get("emit")
   return {
     kind: "convert",
     file: typeof ruleset === "string" ? ruleset : first,
     documents: typeof ruleset === "string" ? args.positionals.slice(1) : rest,
     from: isFrom(from) ? from : "auto",
+    emit: isEmit(emit) ? emit : "yaml",
     acceptApproximate: (list(args.values, "accept") ?? []).includes("approximate"),
     ignoreFiles: list(args.values, "ignore-file"),
     mutations: args.values.get("mutations") !== false,

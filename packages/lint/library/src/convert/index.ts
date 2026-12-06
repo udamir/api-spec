@@ -2,14 +2,15 @@
 // verifier (design chapter 16 §16.7). Its own entry, loaded only by `aspec lint convert`, `aspec lint migrate` and
 // callers of `@aspec/lint/convert`.
 
-import { readFile } from "node:fs/promises"
-import { loadRuleset, loadVendorFiles, type LoadedRuleset } from "@aspec/lint-loader"
+import { readFile, rm, writeFile } from "node:fs/promises"
+import { dirname, join } from "node:path"
+import { compatImporter, loadRuleset, loadVendorFiles, type LoadedRuleset } from "@aspec/lint-loader"
 import { convert } from "./convert.ts"
 import { fallbackCorpus } from "./corpus.ts"
 import type { ConvertOptions, ConvertResult, RuleConversion, Verification, VerifyOptions } from "./types.ts"
 import { verify } from "./verify.ts"
 
-export { convert } from "./convert.ts"
+export { convert, RULES_MODULE } from "./convert.ts"
 export { emitConfig } from "./emit.ts"
 export { mutationsOf, type Mutation, type MutationTarget } from "./mutate.ts"
 export { resultKey, unmatched, verify, type Side } from "./verify.ts"
@@ -26,13 +27,34 @@ export const originalOf = async (result: ConvertResult): Promise<string | Loaded
   return files.length === 1 ? files.join("") : loadVendorFiles(files)
 }
 
-/** The converted configuration, read from its text (nothing needs to be written). */
-export const convertedOf = (result: { readonly file: string; readonly text: string }): Promise<LoadedRuleset> =>
-  loadRuleset(result.file, {
+let written = 0
+
+/**
+ * Imports a generated module from its text: written for the import beside where it goes (so its relative imports
+ * resolve as they will there), under a name of its own (a module is imported once per file), and removed again.
+ */
+const importText = async (module: { readonly file: string; readonly text: string }): Promise<unknown> => {
+  const file = join(dirname(module.file), `.aspec-lint-verify-${String(process.pid)}-${String(written++)}.rules.ts`)
+  await writeFile(file, module.text)
+  try {
+    return await compatImporter(file)
+  } finally {
+    await rm(file, { force: true })
+  }
+}
+
+/** The converted configuration, read from its text and its module's (nothing needs to be written). */
+export const convertedOf = (result: Pick<ConvertResult, "file" | "text" | "module">): Promise<LoadedRuleset> => {
+  const { module } = result
+  return loadRuleset(result.file, {
     io: {
       readFile: (file) => (file === result.file ? Promise.resolve(result.text) : readFile(file, "utf8")),
+      ...(module === undefined
+        ? {}
+        : { importModule: (file: string) => (file === module.file ? importText(module) : compatImporter(file)) }),
     },
   })
+}
 
 const verifyResult = async (result: ConvertResult, options: VerifyOptions): Promise<Verification> => {
   const { ignoreFiles, ...rest } = options
@@ -51,6 +73,10 @@ const verifyResult = async (result: ConvertResult, options: VerifyOptions): Prom
   )
 }
 
+/** The rule a result is of: its code, or for a `rule-error` the rule its message names (`Rule "x": …`). */
+const ruleOf = (result: { readonly code: string; readonly message: string }): string =>
+  result.code === "rule-error" ? (/^Rule "(.+?)": /.exec(result.message)?.[1] ?? result.code) : result.code
+
 /**
  * Converted rules that go back to the fallback route after a verification: those the verification found differences
  * for, or every one when differences remain that no converted rule's code names (merged with native rules, the
@@ -60,7 +86,7 @@ const verifyResult = async (result: ConvertResult, options: VerifyOptions): Prom
 export const unproven = (result: ConvertResult, verification: Verification, all = false): Map<string, string> => {
   const converted = result.rules.filter((rule) => rule.route === "tree")
   const names = new Set(converted.map((rule) => rule.rule))
-  const codes = new Set(verification.differences.map((difference) => difference.result.code))
+  const codes = new Set(verification.differences.map((difference) => ruleOf(difference.result)))
   const unattributed = [...codes].filter((code) => !names.has(code))
   if (all || unattributed.length > 0) {
     const reason = `merged with native rules, the import gives other results (${[...codes].join(", ")})`

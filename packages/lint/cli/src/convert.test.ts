@@ -108,6 +108,25 @@ describe("aspec lint convert", () => {
     )
   })
 
+  it("writes TypeScript with --emit ts: the module beside aspec-lint.yaml, printed after it, each refused when it exists", async () => {
+    const cwd = tree({ ".spectral.yaml": SPECTRAL, "api.yaml": API })
+    const printed = await execute(["convert", ".spectral.yaml", "--emit", "ts", "api.yaml"], cwd)
+    expect(printed.status).toBe(0)
+    expect(printed.out).toMatch(
+      /own-title: \{ module: \.\/aspec-lint\.rules\.ts \}\n[^]*\n\/\/ aspec-lint\.rules\.ts\n\/\/ aspec lint rules/,
+    )
+    expect(printed.err).toMatch(/own-title +\.spectral\.yaml +tree +exact +aspec-lint\.rules\.ts /)
+    const written = await execute(["convert", ".spectral.yaml", "--emit", "ts", "--write", "api.yaml"], cwd)
+    expect(written.out).toMatch(/^Wrote aspec-lint\.yaml, aspec-lint\.rules\.ts\n/)
+    expect(readFileSync(join(cwd, "aspec-lint.rules.ts"), "utf8")).toMatch(/export const ownTitle = defineRule\(/)
+    rmSync(join(cwd, "aspec-lint.yaml"))
+    const again = await execute(["convert", ".spectral.yaml", "--emit", "ts", "--write"], cwd)
+    expect(again.err).toMatch(/aspec-lint\.rules\.ts exists: use --force/)
+    expect((await execute(["convert", ".spectral.yaml", "--emit", "ts", "--write", "--force"], cwd)).status).toBe(0)
+    expect(convertArguments(["convert", "--emit", "ts"])).toMatchObject({ emit: "ts" })
+    expect(convertArguments(["convert"])).toMatchObject({ emit: "yaml" })
+  })
+
   it("does not verify ESLint configurations", async () => {
     const cwd = tree({ ".eslintrc.json": JSON.stringify({ extends: ["plugin:@graphql-eslint/schema-recommended"] }) })
     const json = await execute(["convert", ".eslintrc.json", "--json"], cwd)

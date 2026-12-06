@@ -79,32 +79,43 @@ export interface Match {
   readonly value: unknown
 }
 
-const collect = (value: unknown, pattern: Pattern, path: JsonPath, out: Match[]): void => {
-  const [segment, ...rest] = pattern
-  if (segment === undefined) {
-    out.push({ path, value })
-    return
-  }
-  if (segment.kind === "deep") {
-    collect(value, rest, path, out)
-    for (const [key, child] of entriesOf(value)) collect(child, pattern, [...path, key], out)
-    return
-  }
-  for (const [key, child] of entriesOf(value))
-    if (segment.kind === "any" || matchesName(segment.names, key)) collect(child, rest, [...path, key], out)
+/** The places found so far (each once), and how many are wanted. */
+interface Found {
+  readonly out: Match[]
+  readonly seen: Set<string>
+  readonly limit: number
 }
 
-/** Every place of `value` the pattern matches, in document order (`**` matches each place once). */
-export const matchPattern = (value: unknown, pattern: Pattern): readonly Match[] => {
-  const out: Match[] = []
-  const seen = new Set<string>()
-  collect(value, pattern, [], out)
-  return out.filter((match) => {
-    const key = JSON.stringify(match.path)
-    if (seen.has(key)) return false
-    seen.add(key)
+/** Collects the places below `value`; false once `limit` places are found (the walk stops). */
+const collect = (value: unknown, pattern: Pattern, path: JsonPath, found: Found): boolean => {
+  const [segment, ...rest] = pattern
+  if (segment === undefined) {
+    const key = JSON.stringify(path)
+    if (!found.seen.has(key)) {
+      found.seen.add(key)
+      found.out.push({ path, value })
+    }
+    return found.out.length < found.limit
+  }
+  if (segment.kind === "deep") {
+    if (!collect(value, rest, path, found)) return false
+    for (const [key, child] of entriesOf(value)) if (!collect(child, pattern, [...path, key], found)) return false
     return true
-  })
+  }
+  for (const [key, child] of entriesOf(value))
+    if ((segment.kind === "any" || matchesName(segment.names, key)) && !collect(child, rest, [...path, key], found))
+      return false
+  return true
+}
+
+/**
+ * Every place of `value` the pattern matches, in document order (`**` matches each place once); with `limit`, the
+ * first that many (the walk stops there).
+ */
+export const matchPattern = (value: unknown, pattern: Pattern, limit = Number.POSITIVE_INFINITY): readonly Match[] => {
+  const found: Found = { out: [], seen: new Set(), limit }
+  collect(value, pattern, [], found)
+  return found.out
 }
 
 type ChildKey = `/${string}`

@@ -101,12 +101,25 @@ const output = async (run: ConvertRun, command: ConvertCommand, io: CliIO): Prom
     return
   }
   const report = conversionReport(run)
+  const { module } = run
   if (!command.write) {
-    await io.stdout(run.text)
+    await io.stdout(
+      module === undefined ? run.text : `${run.text}\n// ${relative(io.cwd, module.file)}\n${module.text}`,
+    )
     await io.stderr(report)
     return
   }
-  await io.stdout(`Wrote ${relative(io.cwd, run.file)}\n${report}`)
+  const written = [run.file, ...(module === undefined ? [] : [module.file])].map((file) => relative(io.cwd, file))
+  await io.stdout(`Wrote ${written.join(", ")}\n${report}`)
+}
+
+/** Writes the configuration and its module; an existing file is replaced only with `--force`. */
+const write = async (run: ConvertRun, command: ConvertCommand, io: CliIO): Promise<void> => {
+  const files = [{ file: run.file, text: run.text }, ...(run.module === undefined ? [] : [run.module])]
+  if (!command.force)
+    for (const { file } of files)
+      if (await exists(file)) throw new CliError(`${relative(io.cwd, file)} exists: use --force to replace it\n`)
+  for (const { file, text } of files) await io.writeFile(file, text)
 }
 
 /** Runs `convert`. */
@@ -120,16 +133,13 @@ export const convertCommand = async (command: ConvertCommand, io: CliIO): Promis
       cwd: io.cwd,
       ...(command.file === undefined ? {} : { file: command.file }),
       from: command.from,
+      emit: command.emit,
       acceptApproximate: command.acceptApproximate,
       documents: files,
       mutations: command.mutations,
       ...(command.ignoreFiles === undefined ? {} : { ignoreFiles: command.ignoreFiles }),
     })
-    if (command.write) {
-      if (!command.force && (await exists(run.file)))
-        throw new CliError(`${relative(io.cwd, run.file)} exists: use --force to replace it\n`)
-      await io.writeFile(run.file, run.text)
-    }
+    if (command.write) await write(run, command, io)
     await output(run, command, io)
     return statusOf(run, command)
   } catch (error) {

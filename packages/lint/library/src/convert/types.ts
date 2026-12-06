@@ -31,6 +31,12 @@ export interface ConvertOptions {
    */
   readonly from?: "auto" | "spectral" | "redocly" | "vacuum" | "eslint"
   readonly cwd?: string
+  /**
+   * What converted Spectral rules are written as: `yaml` (default) declarative rules of `aspec-lint.yaml`, or `ts` tree
+   * rules of a TypeScript module (`aspec-lint.rules.ts`, `defineRule` with Spectral's functions hosted) that
+   * `aspec-lint.yaml` names; a rule TypeScript cannot express (a filter) is still written as YAML when it can be.
+   */
+  readonly emit?: "yaml" | "ts"
   /** Write approximate conversions too (each must verify identical, else it stays on the fallback route). */
   readonly acceptApproximate?: boolean
   /**
@@ -50,7 +56,10 @@ export interface RuleConversion {
   readonly fidelity: Fidelity
   /** Why the rule has this fidelity (the feature that keeps it on the fallback route, the approximation). */
   readonly reason?: string
-  /** Where the converted rule is (`aspec-lint.yaml`), or what keeps the original (`import: .spectral.yaml`). */
+  /**
+   * Where the converted rule is (`aspec-lint.yaml`, `aspec-lint.rules.ts`), or what keeps the original
+   * (`import: .spectral.yaml`).
+   */
   readonly output: string
   /** The verification of the rule, when it ran. */
   readonly verified?: RuleVerification
@@ -64,7 +73,9 @@ export interface ConvertResult {
   /** The vendor files it imports (what the fallback and catalog rules keep). */
   readonly sources: readonly { readonly file: string; readonly dialect: ConvertDialect }[]
   readonly rules: readonly RuleConversion[]
-  /** The declarative definitions written, by rule name. */
+  /** The TypeScript module of the converted rules (`emit: "ts"`), which `text` names; absent without one. */
+  readonly module?: { readonly file: string; readonly text: string }
+  /** The definitions written, by rule name (declarative rules, and `{ module }` for the module's rules). */
   readonly definitions: Readonly<Record<string, Readonly<Record<string, unknown>>>>
   /** Where the converted path rules check: the verifier's mutations go there. */
   readonly targets: readonly MutationTarget[]

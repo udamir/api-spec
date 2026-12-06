@@ -230,6 +230,11 @@ export const CONVERT_FROM = MIGRATE_FROM
 
 export type ConvertFrom = (typeof CONVERT_FROM)[number]
 
+/** What `convert --emit` writes converted Spectral rules as. */
+export const CONVERT_EMIT = ["yaml", "ts"] as const
+
+export type ConvertEmit = (typeof CONVERT_EMIT)[number]
+
 /** The options of `convert`. */
 export const CONVERT_OPTIONS: readonly OptionSpec[] = [
   {
@@ -238,6 +243,14 @@ export const CONVERT_OPTIONS: readonly OptionSpec[] = [
     description: "the dialect of a vendor configuration (auto: by its name and content)",
     choices: CONVERT_FROM,
     default: "auto",
+  },
+  {
+    name: "emit",
+    type: "string",
+    description:
+      "write converted Spectral rules as YAML declarative rules, or as TypeScript tree rules (aspec-lint.rules.ts) with Spectral's functions hosted",
+    choices: CONVERT_EMIT,
+    default: "yaml",
   },
   {
     name: "ruleset",

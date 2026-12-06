@@ -90,18 +90,31 @@ const countMutation = (tally: Tally, code: string, mutated: readonly Result[], d
   if (count(mutated, code) > count(document, code)) tally.fired++
 }
 
+/**
+ * Mutations per converted rule, at most: the first documents where its patterns match give them. Each mutation is a
+ * copy of a document linted twice, so mutations of every place of every document would grow with the corpus times the
+ * converted rules (thousands of copies held at once for a large ruleset); a few per rule make it fire.
+ */
+const MUTATIONS_PER_RULE = 24
+
 /** The mutations of the documents for the converted rules' targets. */
 const mutationInputs = async (
   files: readonly string[],
   targets: readonly MutationTarget[],
 ): Promise<{ readonly mutation: Mutation; readonly base: number }[]> => {
   const out: { mutation: Mutation; base: number }[] = []
+  const perRule = new Map<string, number>()
   for (const [index, file] of files.entries()) {
     // JSON and YAML documents only (a mutation is written as JSON)
     if (!/\.(?:json|ya?ml)$/i.test(file)) continue
+    const open = targets.filter((target) => (perRule.get(target.code) ?? 0) < MUTATIONS_PER_RULE)
+    if (open.length === 0) break
     const text = await readFile(file, "utf8")
     const data: unknown = parseDocument(text, file).data
-    for (const mutation of mutationsOf(data, file, targets)) out.push({ mutation, base: index })
+    for (const mutation of mutationsOf(data, file, open)) {
+      perRule.set(mutation.code, (perRule.get(mutation.code) ?? 0) + 1)
+      out.push({ mutation, base: index })
+    }
   }
   return out
 }

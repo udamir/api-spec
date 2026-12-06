@@ -63,7 +63,7 @@ const placeMutations = (data: unknown, source: string, code: string, path: JsonP
 
 /** The paths a target's subjects are at in a document: its first places, below each by each field. */
 const subjectPaths = (data: unknown, target: MutationTarget): JsonPath[] => {
-  const places = target.patterns.flatMap((pattern) => matchPattern(data, parsePattern(pattern)).slice(0, PLACES))
+  const places = target.patterns.flatMap((pattern) => matchPattern(data, parsePattern(pattern), PLACES))
   const fields = target.fields.flatMap((field) => fieldPath(field) ?? [])
   // the root is not mutated (that would replace the document)
   return places.flatMap((place) => fields.map((below) => [...place.path, ...below])).filter((path) => path.length > 0)

@@ -221,6 +221,25 @@ const converted = (
     : { fidelity: "exact", definition, target }
 }
 
+/**
+ * Where a rule with certified expressions checks, for the verifier's mutations (no patterns where an expression has no
+ * pattern form: the rule is then compared on the documents only).
+ */
+export const mutationTarget = (rule: SpectralRule, certified: readonly Certified[]): MutationTarget => {
+  try {
+    const givens = certified.map(givenOf)
+    return {
+      code: rule.name,
+      patterns: [...new Set(givens.map((given) => given.pattern))],
+      fields: givens.every((given) => given.key) ? [] : rule.then.map((clause) => clause.field),
+    }
+  } catch (error) {
+    /* v8 ignore next -- the patterns refuse with NotConvertible only */
+    if (!(error instanceof NotConvertible)) throw error
+    return { code: rule.name, patterns: [], fields: [] }
+  }
+}
+
 /** Converts a Spectral rule (`core`: the names of Spectral's core functions). */
 export const convertSpectralRule = (
   rule: SpectralRule,

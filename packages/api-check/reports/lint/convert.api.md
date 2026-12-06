@@ -15,6 +15,7 @@ export interface ConvertOptions {
     readonly acceptApproximate?: boolean;
     // (undocumented)
     readonly cwd?: string;
+    readonly emit?: "yaml" | "ts";
     readonly file?: string;
     readonly files?: readonly string[];
     readonly from?: "auto" | "spectral" | "redocly" | "vacuum" | "eslint";
@@ -25,6 +26,10 @@ export interface ConvertOptions {
 export interface ConvertResult {
     readonly definitions: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
     readonly file: string;
+    readonly module?: {
+        readonly file: string;
+        readonly text: string;
+    };
     // (undocumented)
     readonly notes: readonly string[];
     // (undocumented)
