@@ -7,13 +7,17 @@ import { itemAt, newScalar } from "./node.ts"
 
 /** A syntax error or warning, as yaml-ast-parser's `YAMLException` and its `Mark` describe it. */
 export interface YamlError {
+  /** yaml-ast-parser's message (`bad indentation of a mapping entry`). */
   readonly reason: string
+  /** A warning (tabs in separation space) rather than an error. */
   readonly isWarning: boolean
-  /** 0-based line and column as the parser counted them (a `\r` also ends a line there). */
+  /** 0-based line as the parser counted lines (a `\r` ends one too). */
   readonly line: number
+  /** 0-based column on that line. */
   readonly column: number
+  /** Offset in the text the parser read. */
   readonly position: number
-  /** The range runs to the end of the line (unknown tags). */
+  /** The error covers the rest of its line (unknown tags). */
   readonly toLineEnd: boolean
 }
 

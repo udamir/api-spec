@@ -6,25 +6,38 @@
 /** Node kinds (yaml-ast-parser's `Kind`). */
 export const KIND = { SCALAR: 0, MAPPING: 1, MAP: 2, SEQ: 3, ANCHOR_REF: 4, INCLUDE_REF: 5 } as const
 
-/** Scalar style bits. */
-export const STYLE = { PLAIN: 1, SINGLE: 2, DOUBLE: 4, NULL_VALUE: 8 } as const
+/**
+ * Scalar style bits: the style, and what implicit resolution found for a plain scalar's text (`RESOLVED`: it ran;
+ * `NULL_VALUE`: the null type, yaml-ast-parser's `valueObject === null`; `BOOL_VALUE`: the bool type). Bits 16 and
+ * 32 are an alias node's (self-reference.ts).
+ */
+export const STYLE = { PLAIN: 1, SINGLE: 2, DOUBLE: 4, NULL_VALUE: 8, RESOLVED: 64, BOOL_VALUE: 128 } as const
 
 /**
- * What a consumer reads from a slot: a `AstNode`, or a value an explicit tag constructed (no members set).
- * `kind`: one of `KIND`; `start`/`end`: offsets in the text the parser read (a BOM removed);
- * `value`: a scalar's text, a mapping's value, an alias's target; `key`: a mapping's key; `children`: a map's mappings
- * or a sequence's items; `anchor`: the anchor on the node; `ref`: an alias's anchor name; `style`: `STYLE` bits.
+ * A node of the syntax tree, as yaml-ast-parser's node of the same kind. A slot of the tree can also hold a value an
+ * explicit tag constructed in place of a node (`[]`, `{}`, `""`, a RegExp, `undefined`, as yaml-ast-parser stores
+ * it), which has none of these members.
  */
 export interface YamlNode {
+  /** One of `KIND`. */
   readonly kind?: number
+  /** Offset of the node's first character in the text (after a byte order mark, which the parser drops). */
   readonly start?: number
+  /** Offset after the node's last character (a block scalar: its last non-blank character). */
   readonly end?: number
+  /** The node this one is in (a map's mapping, a mapping's key or value, a sequence's item), null for the root. */
   readonly parent?: YamlNode | null
+  /** A scalar's text, a mapping's value node, an alias's target node (undefined for an unknown anchor). */
   readonly value?: unknown
+  /** A mapping's key node. */
   readonly key?: unknown
+  /** A map's mappings or a sequence's items (an empty item is null). */
   readonly children?: unknown[] | null
+  /** The anchor on the node (`&name`). */
   readonly anchor?: string | undefined
+  /** An alias's anchor name (`*name`). */
   readonly ref?: string | undefined
+  /** Scalar style bits: 1 plain, 2 single-quoted, 4 double-quoted, 8 a plain null (other bits are internal). */
   readonly style?: number
 }
 

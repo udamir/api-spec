@@ -1,0 +1,76 @@
+# @aspec/yaml
+
+A YAML parser that reads YAML (and JSON) exactly as [Spectral](https://github.com/stoplightio/spectral) and [Redocly CLI](https://github.com/Redocly/redocly-cli) read it, without a depth limit. It gives the syntax tree, positions and error messages of `@stoplight/yaml-ast-parser` 0.0.50 and the data, key order, locations and diagnostics of `@stoplight/yaml` 4.3.0 (as Spectral 6.17.1 calls it: merge keys applied, duplicate keys reported), byte for byte, from a non-recursive implementation: no input makes it overflow the stack. No runtime dependencies, no Node built-ins (runs in browsers and workers). It is the YAML parser of [aspec lint](https://github.com/udamir/api-spec/tree/HEAD/packages/lint).
+
+```sh
+npm install @aspec/yaml
+```
+
+```ts
+import { load, parse } from "@aspec/yaml"
+
+const doc = parse("openapi: 3.1.0\ninfo:\n  title: Pets\n  title: Pets 2\n")
+doc.data // { openapi: "3.1.0", info: { title: "Pets 2" } }
+doc.diagnostics // [{ code: "YAMLException", message: "duplicate key", severity: 0, path: ["info", "title"], start: 37, end: 42 }]
+doc.locate(["info", "title"], false) // { start: 44, end: 50 }: offsets of the value
+doc.locateKey(["info", "title"], false) // { start: 37, end: 42 }: offsets of the key
+doc.keys(doc.data) // ["openapi", "info"]: source order, integer-like keys included
+
+load("a: [1, 2]").root // yaml-ast-parser's tree: { kind: KIND.MAP, start, end, children: [...] }
+```
+
+## API
+
+| Export | What it is |
+|---|---|
+| `parse(text: string): YamlDocument` | the text read as Spectral's `Yaml` parser reads it (below) |
+| `load(text: string): { root, errors }` | the syntax tree of the first document (`undefined` for a text without one) and the syntax errors of every document: yaml-ast-parser's `load(text, { ignoreDuplicateKeys: true })` |
+| `YamlDocument` | `root` (the tree), `errors` (`YamlError[]`), `data`, `diagnostics` (`YamlDiagnostic[]`), `hasRefs` (a `$ref` key exists), `size` (nodes of the data read as a tree, an alias counted once per use), `keys(value)`, `locate(path, closest)`, `locateKey(path, closest)` |
+| `YamlNode` | a tree node: `kind` (`KIND.SCALAR`, `MAPPING`, `MAP`, `SEQ`, `ANCHOR_REF`, `INCLUDE_REF`), `start`, `end`, `parent`, `value` (a scalar's text, a mapping's value, an alias's target), `key` (a mapping's key), `children` (a map's mappings or a sequence's items), `anchor`, `ref` (an alias's anchor name) |
+| `YamlError` | `reason`, `isWarning`, `line`, `column` (0-based, as the parser counted lines: `\r` ends one too), `position`, `toLineEnd` |
+| `YamlDiagnostic` | `code` (`YAMLException` for a duplicate key, `YAMLIncompatibleValue` for a key that is not a string scalar), `message`, `severity` (0 or 1), `path`, `start`, `end` |
+| `Span` | `{ start, end }`: offsets |
+| `AliasCycleError` | thrown by `parse` for an alias that expands into itself (a RangeError: where `@stoplight/yaml` overflows the stack) |
+| `KIND` | the node kinds |
+
+Offsets are UTF-16 code units of the text, after a leading byte order mark (which the parser drops, as yaml-ast-parser does).
+
+### Data
+
+- **Types.** Plain scalars are typed as `@stoplight/yaml` types them (yaml-ast-parser's `scalarInference`): `null`, `Null`, `NULL`, `~` and the empty text are null; `true`/`True`/`TRUE`, `false`/... are booleans; integers (also `0o17`, `0x1F`; above 2^53 through `BigInt`, then `Number`) and floats (`.inf`, `-.Inf`, `.nan`, `1e3`) are numbers; everything else, dates included, is a string. Quoted and block scalars are strings.
+- **Merge keys.** `<<` merges as `@stoplight/yaml` applies it: the first source of a `<<` sequence wins, a `<<` after an explicit key overrides it, explicit keys win otherwise.
+- **Duplicate keys.** The last value wins and its key moves to the end of the key order; each repeat is a diagnostic (`duplicate key`).
+- **Aliases.** Each anchor is expanded once per alias name and every alias shares that value (where `@stoplight/yaml` copies it per use, so a "billion laughs" text stays small here): the data is a DAG, treat it as read-only. Inside an alias's expansion, aliases to the same anchor and aliases inside their own anchor are null, as in `@stoplight/yaml`'s `dereferenceAnchor`. `size` is the size of the tree a copying parser would build.
+- **Key order.** Plain objects; `keys(value)` gives the source order of an object where JavaScript's own order differs (integer-like keys, moved duplicates).
+
+### Locations
+
+`locate(path, closest)` is `@stoplight/yaml`'s `getLocationForJsonPath` with merge keys: a container value starts one character after its key, a non-empty container ends where its last child ends, a key without a value is the empty range at the end of its mapping, the root starts at 0 when it starts on the second line. Paths do not enter aliases, except through merge keys. `closest` gives the deepest existing ancestor of a missing path. `locateKey` gives the key of the member at the path (none for the root and sequence items; a member reached through an alias has the anchor's key), as Redocly's `getAstNodeByPointer` with `reportOnKey`.
+
+### Errors
+
+Syntax errors and warnings are yaml-ast-parser's, word for word and at its positions, including its error recovery: a broken document still gives a tree, data and locations, as Spectral reads them. Where yaml-ast-parser throws a TypeError (for example on `!!binary x`, `!!js/undefined x` as a document, `[? a]`, `%YAML x`), `load` and `parse` throw the same TypeError with the same message.
+
+## No depth limit
+
+The parser, the data walk and the locations keep their state on explicit stacks (one pooled frame per nesting level), so a document nested 1,000,000 levels deep (`[[[...]]]`, `{a: {a: ...}}`, `- - - x`, `? ? ? x`) parses, with every location, in time and memory linear in its size. yaml-ast-parser overflows the stack at about 1,500 levels, and Spectral with it.
+
+## Performance
+
+See [BENCHMARK.md](BENCHMARK.md): against yaml-ast-parser plus `@stoplight/yaml`'s walk, and against js-yaml and yaml (eemeli).
+
+## Differences from yaml-ast-parser
+
+- yaml-ast-parser loops forever on a `\x`, `\u` or `\U` escape whose digits run past the end of the text (`a: "\uZZZZ"` at the end of a line, `"\uZ` at the end of the text); here the scalar ends at the end of the text with the error `unexpected end of the stream within a double quoted scalar`.
+- `@stoplight/yaml` overflows the stack on an alias that expands into itself (an alias carrying an anchor that leads back into its own expansion); `parse` throws `AliasCycleError`, a RangeError.
+- An anchor named `__proto__` replaces the prototype of yaml-ast-parser's anchor table (a plain object, kept as such here), so an alias to an undefined name then reads a member of the anchored node; the members of the two trees differ (`startPosition` there, `start` here), so such an alias can give `null` where yaml-ast-parser gives `undefined` or the reverse (`- &__proto__ x` then `- *key`).
+
+Everything else is checked equal (`test/`): the tree and errors against yaml-ast-parser and the data, diagnostics and locations against the walk and locator aspec lint used over yaml-ast-parser, on 12,055 files (a corpus of 79 public API descriptions and their split files, the test fixtures of Spectral, Redocly CLI, vacuum and a dozen other API tools, and the 402 cases of the YAML test suite), on generated and mutated YAML (150,000 inputs in the full run) and on written edge cases, with 100 % coverage.
+
+## YAML test suite
+
+On the [YAML test suite](https://github.com/yaml/yaml-test-suite) (data-2022-01-17, 402 cases), counting a valid case as passed when the data equals its `in.json` and no error is reported, and an invalid case when an error is reported: valid 210 of 308, invalid 71 of 94; two cases throw. These are yaml-ast-parser's results (the same cases pass and fail): it is a YAML 1.2 parser with js-yaml's limits (no complex keys in data, flow mappings in block keys, some tab and indentation rules).
+
+## Licence
+
+MIT. The parser is an implementation of `@stoplight/yaml-ast-parser`'s loader and `@stoplight/yaml`'s walk and locations (Apache License 2.0): see [NOTICE](NOTICE).

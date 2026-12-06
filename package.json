@@ -16,8 +16,8 @@
     "test": "vitest run",
     "poc": "tsx poc/run.ts",
     "aspec": "tsx src/cli/main.ts",
-    "verify": "pnpm --filter @aspec/jv --filter @aspec/lint --filter aspec --filter @aspec/api-check run verify && pnpm --filter @aspec/lint run bench:check",
-    "verify:parity": "pnpm --filter @aspec/jv --filter @aspec/lint run test:parity",
+    "verify": "pnpm --filter @aspec/jv --filter @aspec/yaml --filter @aspec/lint --filter aspec --filter @aspec/api-check run verify && pnpm --filter @aspec/lint run bench:check",
+    "verify:parity": "pnpm --filter @aspec/jv --filter @aspec/yaml --filter @aspec/lint run test:parity",
     "test:load": "pnpm --filter aspec run test:load"
   },
   "dependencies": {

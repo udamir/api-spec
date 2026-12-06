@@ -47,6 +47,13 @@ export const PACKAGES: readonly PublishedPackage[] = [
     ],
   },
   {
+    name: "@aspec/yaml",
+    dir: "yaml",
+    short: "yaml",
+    mode: "enforce",
+    entries: [entry(".", "index", "enforce")],
+  },
+  {
     name: "@aspec/lint",
     dir: "lint",
     short: "lint",

@@ -16,7 +16,9 @@ export interface Located {
 
 /** Offsets of a node (or of a key): `start` and `end` as the original computes them, missing ones undefined. */
 export interface Span {
+  /** Offset of the first character. */
   readonly start: number
+  /** Offset after the last character. */
   readonly end: number
 }
 

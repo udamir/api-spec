@@ -51,8 +51,22 @@ for (const character of "nNtTfF~") FIRST[character.charCodeAt(0)] = WORD
 const textOf = (node: AstNode): string => String(node.value)
 
 /** yaml-ast-parser `determineScalarType`: plain scalars are typed, quoted and block scalars are strings. */
-const scalarType = (node: AstNode): ScalarType =>
-  (node.style & (STYLE.PLAIN | STYLE.SINGLE | STYLE.DOUBLE)) === STYLE.PLAIN ? plainType(textOf(node)) : TYPE.STRING
+const scalarType = (node: AstNode): ScalarType => {
+  if ((node.style & (STYLE.PLAIN | STYLE.SINGLE | STYLE.DOUBLE)) !== STYLE.PLAIN) return TYPE.STRING
+  const text = textOf(node)
+  return (node.style & STYLE.RESOLVED) !== 0 && FIRST[text.charCodeAt(0)] === WORD
+    ? resolvedWord(node)
+    : plainType(text)
+}
+
+/**
+ * A word's type from the parser's implicit resolution: for a text starting with a letter or `~`, yaml-ast-parser's
+ * null and bool types accept exactly the texts `scalarInference` types as null and bool.
+ */
+const resolvedWord = (node: AstNode): ScalarType => {
+  if ((node.style & STYLE.NULL_VALUE) !== 0) return TYPE.NULL
+  return (node.style & STYLE.BOOL_VALUE) !== 0 ? TYPE.BOOL : TYPE.STRING
+}
 
 /** yaml-ast-parser `parseYamlBigInteger`: a number, or a bigint above the safe range. */
 const parseInteger = (text: string): number | bigint => {

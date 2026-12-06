@@ -128,6 +128,7 @@ const applyType = (state: State, tag: string, type: TagType): void => {
 }
 
 const NULL_TAG = "tag:yaml.org,2002:null"
+const BOOL_TAG = "tag:yaml.org,2002:bool"
 
 /**
  * Tag `?`: the first implicit type that resolves the scalar's text becomes the tag; a null value is marked
@@ -139,10 +140,15 @@ const resolveImplicit = (state: State): void => {
   // the result is a node or null here
   if (!(node instanceof AstNode)) throw new TypeError("Cannot read properties of null (reading 'value')")
   if (node.value === undefined) throw new TypeError("Cannot read properties of undefined (reading 'length')")
-  const tag = typeof node.value === "string" ? implicitTag(node.value) : null
-  if (tag === null) return
-  state.tag = tag
-  if (tag === NULL_TAG) node.style |= STYLE.NULL_VALUE
+  if (typeof node.value !== "string") return
+  const tag = implicitTag(node.value)
+  node.style |=
+    tag === NULL_TAG
+      ? STYLE.RESOLVED | STYLE.NULL_VALUE
+      : tag === BOOL_TAG
+        ? STYLE.RESOLVED | STYLE.BOOL_VALUE
+        : STYLE.RESOLVED
+  if (tag !== null) state.tag = tag
 }
 
 /** `!include`: the node (an empty scalar when there is none) becomes an include reference. */

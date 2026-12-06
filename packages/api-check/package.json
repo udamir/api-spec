@@ -2,7 +2,7 @@
   "name": "@aspec/api-check",
   "version": "0.0.0",
   "private": true,
-  "description": "The compatibility suite of the published packages @aspec/lint and @aspec/jv: API reports, package checks, type tests and consumer fixtures on the packed tarballs",
+  "description": "The compatibility suite of the published packages @aspec/lint, @aspec/jv and @aspec/yaml: API reports, package checks, type tests and consumer fixtures on the packed tarballs",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -12,9 +12,10 @@
     "verify": "pnpm typecheck && pnpm check"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
     "@aspec/jv": "workspace:*",
     "@aspec/lint": "workspace:*",
-    "@arethetypeswrong/cli": "0.18.5",
+    "@aspec/yaml": "workspace:*",
     "@microsoft/api-extractor": "7.60.1",
     "@types/node": "26.6.11",
     "expect-type": "1.4.0",

@@ -14,20 +14,27 @@ import { SelfReferences } from "./self-reference.ts"
 
 /** A diagnostic of the walk, at the offsets of the node it is about. */
 export interface YamlDiagnostic {
+  /** `YAMLException` for a duplicate key, `YAMLIncompatibleValue` for a key that is not a string scalar. */
   readonly code: "YAMLException" | "YAMLIncompatibleValue"
+  /** `duplicate key`, `mapping key must be a string scalar[ rather than <type>]` (`@stoplight/yaml`'s wording). */
   readonly message: string
+  /** 0 for a duplicate key, 1 for an incompatible key (`@stoplight/yaml`'s severities). */
   readonly severity: 0 | 1
+  /** The key's path in the data (`@stoplight/yaml`'s `buildJsonPath`). */
   readonly path: (string | number)[]
+  /** Offset of the key. */
   readonly start: number
+  /** Offset after the key. */
   readonly end: number
 }
 
 /**
- * An alias expanded inside its own expansion: `@stoplight/yaml` (and so the e0d0fb4 walk) recurses until the stack
- * overflows, which callers know as a RangeError. Here the walk would never end, so it stops at the first repeat with
- * this RangeError (an anchored alias that leads back into the node it is in: `&a [&c *a, *c]`).
+ * Thrown by `parse` for an alias met again inside its own expansion (an alias that carries an anchor, `- &c *a`, then
+ * `*c` inside the node `&a` names): `@stoplight/yaml` recurses there until the stack overflows, so callers that know
+ * that overflow as a RangeError get one.
  */
 export class AliasCycleError extends RangeError {
+  /** `anchor`: the alias's anchor name. */
   constructor(anchor: string) {
     super(`Alias *${anchor} expands into itself`)
     this.name = "AliasCycleError"

@@ -184,7 +184,9 @@ const loadDocuments = (text: string): State => {
 
 /** What `load` gives: the first document's root (undefined for a text without one) and every syntax error. */
 export interface Loaded {
+  /** The first document's root node (a `YamlNode`, or a value an explicit tag constructed), undefined without one. */
   readonly root: unknown
+  /** The syntax errors and warnings of every document in the text. */
   readonly errors: readonly YamlError[]
 }
 

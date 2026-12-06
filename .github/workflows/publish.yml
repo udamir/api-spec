@@ -1,4 +1,4 @@
-# Publishes @aspec/jv, @aspec/lint and aspec to npm with provenance (see RELEASING.md).
+# Publishes @aspec/jv, @aspec/yaml, @aspec/lint and aspec to npm with provenance (see RELEASING.md).
 #
 # Trigger: a published GitHub release (tag `v<version>`, the version of all three packages). A release marked as a
 # pre-release publishes under the dist-tag `next`, any other under `latest`. Manual runs (`workflow_dispatch`) are dry
@@ -67,14 +67,14 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # All three packages carry the same version; a release's tag is `v<version>`, and a pre-release version
+      # All four packages carry the same version; a release's tag is `v<version>`, and a pre-release version
       # (`1.0.0-rc.1`) goes only to `next`.
       - name: Check versions
         run: |
           node -e '
             const { readFileSync } = require("node:fs")
             const version = (dir) => JSON.parse(readFileSync(`packages/${dir}/package.json`, "utf8")).version
-            const versions = ["jv", "lint", "cli"].map(version)
+            const versions = ["jv", "yaml", "lint", "cli"].map(version)
             if (new Set(versions).size !== 1) throw new Error(`versions differ: ${versions.join(", ")}`)
             const [v] = versions
             const tag = process.env.RELEASE_TAG
@@ -85,11 +85,16 @@ jobs:
 
       - run: pnpm verify
 
-      # Publish order: jv first (lint depends on its exact version), then lint, then aspec (depends on lint).
+      # Publish order: jv and yaml first (lint depends on their exact versions), then lint, then aspec (depends on lint).
       # `workspace:*` dependencies are written as the exact version on publish. Each package's `prepublishOnly`
       # runs its own verify again on the published tree.
       - name: Publish @aspec/jv
         run: pnpm --filter @aspec/jv publish --provenance --access public --no-git-checks --tag "$DIST_TAG" $DRY_RUN
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish @aspec/yaml
+        run: pnpm --filter @aspec/yaml publish --provenance --access public --no-git-checks --tag "$DIST_TAG" $DRY_RUN
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
