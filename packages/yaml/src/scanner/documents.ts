@@ -70,6 +70,7 @@ const directives = (p: EventState): void => {
     if (!p.ended) p.unexpected("directive-in-document", "a directive needs the previous document to end with '...'")
     if (kind === VERSION_DIRECTIVE) version(p, p.text.slice(q.a[i], q.b[i]))
     else if (kind === TAG_DIRECTIVE) tagHandle(p, p.text.slice(q.a[i], q.b[i]), p.text.slice(q.c[i], q.d[i]))
+    else p.warn("reserved-directive", "an unknown directive is ignored", q.start[i] as number, q.end[i] as number)
     take(p.s)
   }
 }
@@ -77,6 +78,15 @@ const directives = (p: EventState): void => {
 const version = (p: EventState, value: string): void => {
   if (p.version !== undefined) p.unexpected("duplicate-directive", "a second %YAML directive")
   if (!value.startsWith("1.")) p.unexpected("unsupported-version", `YAML ${value} is not supported`)
+  if (Number(value.slice(2)) > 2) {
+    const i = peek(p.s)
+    p.warn(
+      "newer-version",
+      `YAML ${value} is newer than 1.2: read as 1.2`,
+      p.s.queue.start[i] as number,
+      p.s.queue.end[i] as number,
+    )
+  }
   p.version = value
 }
 

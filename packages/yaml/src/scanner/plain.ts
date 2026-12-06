@@ -12,6 +12,8 @@ const BREAK = 2
 const HASH = 3
 const COLON = 4
 const FLOW = 5
+/** A C0 control other than tab and the line breaks (DEL and above are checked by code). */
+const CONTROL = 6
 
 /** What a character can do to a plain scalar (0: part of it). */
 const CLASS = new Uint8Array(0x80)
@@ -22,6 +24,7 @@ CLASS[0x0d] = BREAK
 CLASS[0x23] = HASH
 CLASS[0x3a] = COLON
 for (const code of [0x2c, 0x5b, 0x5d, 0x7b, 0x7d]) CLASS[code] = FLOW
+for (let code = 0; code < 0x20; code++) if (CLASS[code] === 0 && code !== 0x09) CLASS[code] = CONTROL
 
 /**
  * Whether a character of class `kind` at `pos` ends the scalar; `white`: white space precedes it (`#` then starts a
@@ -36,28 +39,52 @@ const stops = (text: string, kind: number, pos: number, white: boolean): boolean
 
 /**
  * The end of the scalar's text on this line from `pos` (trailing white space excluded). Characters above `#` other
- * than `:` are text in block context, the common case, tested first.
+ * than `:` are text in block context, the common case, tested first; a control character, a byte order mark or a
+ * lone surrogate is an error.
  */
-export const plainLine = (text: string, pos: number, length: number, flow: boolean): number => {
-  if (flow) return plainFlowLine(text, pos, length)
+export const plainLine = (s: ScanState, pos: number, flow: boolean): number => {
+  if (flow) return plainFlowLine(s, pos)
+  const text = s.text
+  const length = s.length
+  const start = pos
   let end = pos
+  // bit 7 of `seen`: a common character from DEL up came (checked once the line's end is known)
+  let seen = 0
   while (pos < length) {
     const code = text.charCodeAt(pos)
-    if (code > 0x23 && code !== 0x3a) end = ++pos
-    else if (code === 0x20 || code === 0x09) pos++
-    else if (!stops(text, CLASS[code] as number, pos, end !== pos)) end = ++pos
-    else break
+    if (code > 0x23 && code !== 0x3a) {
+      end = ++pos
+      seen |= code + 1
+    } else if (code === 0x20 || code === 0x09) pos++
+    else {
+      const step = blockStep(s, code, pos, end !== pos)
+      if (step === 0) break
+      end = pos += step
+    }
   }
+  if (seen >= 0x80) s.chars(start, end)
   return end
 }
 
+/**
+ * The length of the character `code` at `pos` (`#`, `:` or below) in a block plain scalar: 0 when it ends the scalar
+ * (`white`: white space precedes it); a control character is an error.
+ */
+const blockStep = (s: ScanState, code: number, pos: number, white: boolean): number => {
+  if (CLASS[code] === CONTROL) return s.char(pos, code)
+  return stops(s.text, CLASS[code] as number, pos, white) ? 0 : 1
+}
+
 /** `plainLine` in flow context, where `,[]{}` end a scalar too and `:` before them is an indicator. */
-const plainFlowLine = (text: string, pos: number, length: number): number => {
+const plainFlowLine = (s: ScanState, pos: number): number => {
+  const text = s.text
+  const length = s.length
   let end = pos
   while (pos < length) {
     const code = text.charCodeAt(pos)
-    const kind = code < 0x80 ? (CLASS[code] as number) : 0
+    const kind = code < 0x7f ? (CLASS[code] as number) : CONTROL
     if (kind === WHITE) pos++
+    else if (kind === CONTROL) end = pos += s.char(pos, code)
     else if (kind === FLOW || (kind === COLON && !isPlainSafe(text.charCodeAt(pos + 1), true))) break
     else if (kind !== COLON && stops(text, kind, pos, end !== pos)) break
     else end = ++pos
@@ -113,11 +140,10 @@ const keyColon = (s: ScanState, start: number, end: number, flow: boolean): void
 /** Scans a plain scalar at `s.pos`. */
 export const scanPlain = (s: ScanState): void => {
   const text = s.text
-  const length = s.length
   const flow = s.flowLevel > 0
   const start = s.pos
   const minIndent = s.indent + 1
-  let end = plainLine(text, start, length, flow)
+  let end = plainLine(s, start, flow)
   let value: string | undefined
   let segment = start
   s.pos = end
@@ -127,7 +153,7 @@ export const scanPlain = (s: ScanState): void => {
     if (!isBreak(text.charCodeAt(pos))) break
     const next = plainBreaks(s, pos, minIndent)
     if (next === -1) break
-    const lineEnd = plainLine(text, next, length, flow)
+    const lineEnd = plainLine(s, next, flow)
     if (lineEnd === next) {
       s.pos = next
       break

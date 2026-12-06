@@ -60,8 +60,7 @@ export const comment = (s: ScanState, pos: number): number => {
   if (pos > s.lineStart && !isSpace(text.charCodeAt(pos - 1))) {
     s.fail("comment-without-space", "a comment must be separated from other tokens by white space", pos)
   }
-  let end = pos + 1
-  while (end < s.length && !isBreak(text.charCodeAt(end))) end++
+  const end = s.lineEnd(pos + 1)
   s.comments?.push(pos, end)
   return end
 }

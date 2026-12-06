@@ -3,7 +3,7 @@
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- the per-level key arrays are sized past the flow level */
 import { scanBlockScalar } from "./block.ts"
-import { isDocumentMarker, isPlainSafe } from "./chars.ts"
+import { isBreak, isDocumentMarker, isPlainSafe, isSpace, skipBreak } from "./chars.ts"
 import { addIndent, removeKey, saveKey, staleKeys, unwindIndent } from "./keys.ts"
 import { scanPlain } from "./plain.ts"
 import { scanAnchor, scanDirective, scanTag } from "./props.ts"
@@ -37,7 +37,9 @@ export const fetchMoreTokens = (s: ScanState): void => {
   if (s.indent > column && s.flowLevel === 0) return unwindIndent(s, column)
   if (s.pos >= s.length) return fetchStreamEnd(s)
   const code = s.text.charCodeAt(s.pos)
+  if (column === 0 && code === 0xfeff && documentPrefix(s)) return fetchMoreTokens(s)
   if (column === 0 && fetchLineStart(s, code)) return
+  s.prefix = false
   checkLine(s)
   s.tokenLine = s.lineStart
   s.tokensFetched++
@@ -100,6 +102,31 @@ const fetchStreamEnd = (s: ScanState): void => {
   s.done = true
 }
 
+/**
+ * A byte order mark at a line start (YAML 1.2, 9.1.1, 9.2): skipped where a document may start, that is at the
+ * stream's start, after `...`, or before `---` (comment lines between); elsewhere it is inside a document, where it
+ * is an error (left to the token it starts).
+ */
+const documentPrefix = (s: ScanState): boolean => {
+  if (!s.prefix && !startFollows(s, s.pos + 1)) return false
+  s.pos = s.lineStart = s.pos + 1
+  return true
+}
+
+/** Whether only white space and comment lines come from `pos` (after a byte order mark) to a `---` line. */
+const startFollows = (s: ScanState, pos: number): boolean => {
+  const text = s.text
+  for (;;) {
+    if (isStart(text, pos)) return true
+    while (isSpace(text.charCodeAt(pos))) pos++
+    if (text.charCodeAt(pos) === 0x23) while (pos < s.length && !isBreak(text.charCodeAt(pos))) pos++
+    if (!isBreak(text.charCodeAt(pos))) return false
+    pos = skipBreak(text, pos)
+  }
+}
+
+const isStart = (text: string, pos: number): boolean => text.charCodeAt(pos) === 0x2d && isDocumentMarker(text, pos)
+
 /** Directives and document markers, which only start a line. */
 const fetchLineStart = (s: ScanState, code: number): boolean => {
   const isDirective = code === 0x25
@@ -110,10 +137,12 @@ const fetchLineStart = (s: ScanState, code: number): boolean => {
   s.allowSimpleKey = false
   s.compact = false
   if (isDirective) {
+    s.prefix = false
     scanDirective(s)
     return true
   }
   const kind = code === 0x2d ? DOCUMENT_START : DOCUMENT_END
+  s.prefix = kind === DOCUMENT_END
   s.queue.push(kind, s.pos, s.pos + 3)
   s.pos += 3
   if (kind === DOCUMENT_END) s.documentEndLine = s.lineStart

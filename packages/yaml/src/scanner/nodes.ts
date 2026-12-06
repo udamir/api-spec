@@ -41,16 +41,29 @@ const decode = (p: EventState, suffix: string, at: number): string => {
   }
 }
 
-/** The tag of the TAG token at queue index `i`, resolved. */
+/** A global tag: a URI, which starts with its scheme. */
+const URI = /^[A-Za-z][-+.0-9A-Za-z]*:/
+
+/**
+ * The tag of the TAG token at queue index `i`, resolved: a verbatim tag as it is written, a shorthand as its
+ * handle's prefix and its decoded suffix. Either must be a local tag (`!` and a name) or a URI; the non-specific
+ * tag `!` is only written as itself.
+ */
 const resolveTag = (p: EventState, i: number): string => {
   const q = p.s.queue
   const at = q.start[i] as number
-  const suffix = decode(p, p.text.slice(q.c[i], q.d[i]), at)
-  if (q.a[i] === -1) return suffix
-  const handle = p.text.slice(q.a[i], q.b[i])
-  const prefix = p.handles?.get(handle) ?? DEFAULT_HANDLES[handle]
-  if (prefix === undefined) return p.s.fail("undefined-tag-handle", `the tag handle '${handle}' is not declared`, at)
-  return prefix + suffix
+  const written = p.text.slice(q.c[i], q.d[i])
+  let tag: string
+  if (q.a[i] === -1) tag = written
+  else {
+    const handle = p.text.slice(q.a[i], q.b[i])
+    const prefix = p.handles?.get(handle) ?? DEFAULT_HANDLES[handle]
+    if (prefix === undefined) return p.s.fail("undefined-tag-handle", `the tag handle '${handle}' is not declared`, at)
+    if (written === "") return prefix === "!" ? "!" : p.s.fail("invalid-tag", "a tag needs a suffix", at)
+    tag = prefix + decode(p, written, at)
+  }
+  if ((tag.charCodeAt(0) === 0x21 && tag.length > 1) || URI.test(tag)) return tag
+  return p.s.fail("invalid-tag", `the tag '${tag}' is neither a local tag ('!name') nor a URI`, at, q.end[i])
 }
 
 /** Takes the node's properties; the offset of the first one, or -1. */

@@ -39,7 +39,7 @@ const keyColon = (s: ScanState): number => {
   const start = s.pos
   const code = text.charCodeAt(start)
   if (code >= 0x80 || START[code] !== 1) return -1
-  let colon = plainLine(text, start, s.length, false)
+  let colon = plainLine(s, start, false)
   while (isSpace(text.charCodeAt(colon))) colon++
   if (text.charCodeAt(colon) !== 0x3a || !isBlank(text.charCodeAt(colon + 1)) || colon - start > MAX_KEY) return -1
   return colon
@@ -89,6 +89,7 @@ export const fastMapping = (p: EventState, next: number): boolean => {
   if (colon === -1) return false
   p.knownKey = s.pos
   p.knownColon = colon
+  s.prefix = false
   s.pushIndent(column)
   s.tokensTaken++
   p.clear()

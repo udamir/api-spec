@@ -1,7 +1,7 @@
 // Single- and double-quoted scalars (YAML 1.2, 7.3.1-7.3.2). A scalar without escapes and line breaks is a span of
 // the source; otherwise its value is built from slices.
 
-import { isBlank, isBreak, isDocumentMarker, isFlowIndicator, isSpace, skipBreak } from "./chars.ts"
+import { invalidCharacter, isBlank, isBreak, isDocumentMarker, isFlowIndicator, isSpace, skipBreak } from "./chars.ts"
 import { earlyKey, keyValue } from "./keys.ts"
 import type { ScanState } from "./state.ts"
 import { DOUBLE_QUOTED, SCALAR, SINGLE_QUOTED } from "./tokens.ts"
@@ -101,9 +101,15 @@ const keyColon = (s: ScanState, start: number, end: number): void => {
   if (s.flowLevel > 0 || isBlank(text.charCodeAt(end + 1))) earlyKey(s, start, end)
 }
 
-/** The first character from `pos` that a quoted scalar cannot take as is: a quote, `\\`, a line break, the end. */
+/**
+ * The first character from `pos` that a quoted scalar cannot take as is: a quote, `\\`, a C0 control (a line break,
+ * or one that is not nb-json), the end.
+ */
 const special = (text: string, pos: number, quote: number, length: number): number => {
-  for (let code = text.charCodeAt(pos); code !== quote && code !== 0x5c && !isBreak(code) && pos < length;) {
+  for (
+    let code = text.charCodeAt(pos);
+    code !== quote && code !== 0x5c && (code >= 0x20 || code === 0x09) && pos < length;
+  ) {
     code = text.charCodeAt(++pos)
   }
   return pos
@@ -151,12 +157,20 @@ const built = (s: ScanState, start: number, pos: number, double: boolean): numbe
       s.built += trimmed(text, segment, pos)
       segment = pos = quotedBreaks(s, pos, start)
       s.built += fold(s.folds)
-    } else if (pos >= s.length) {
-      s.fail("unterminated-scalar", "a quoted scalar is not closed", start)
-    } else pos++
+    } else if (isJson(code)) pos++
+    else unexpected(s, pos, start)
   }
   s.built += text.slice(segment, pos)
   return pos
+}
+
+/** nb-json without the line breaks: tab and every character but the C0 controls (not the end of the text). */
+const isJson = (code: number): boolean => code >= 0x20 || code === 0x09
+
+/** The end of the text, or a C0 control (not nb-json), at `pos` in the quoted scalar at `start`. */
+const unexpected = (s: ScanState, pos: number, start: number): never => {
+  if (pos >= s.length) return s.fail("unterminated-scalar", "a quoted scalar is not closed", start)
+  return s.fail("invalid-character", invalidCharacter(s.text.charCodeAt(pos)), pos, pos + 1)
 }
 
 /** A `\` at `pos` in a double-quoted scalar: an escape, or an escaped line break. */

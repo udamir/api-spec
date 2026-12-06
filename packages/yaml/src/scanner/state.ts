@@ -3,6 +3,7 @@
 // the depth and never the call stack.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- the stacks are read below their tops */
+import { charLength, invalidCharacter } from "./chars.ts"
 import { LineIndex, YamlSyntaxError } from "./error.ts"
 import { TokenQueue } from "./tokens.ts"
 
@@ -38,6 +39,8 @@ export class ScanState {
   jsonNode = -1
   /** Whether a `?` came since the last `:`: only an explicit key's value may be a compact collection. */
   explicitKey = false
+  /** Whether no token but `...` came since the stream's start or the last `...`: a byte order mark may start a line. */
+  prefix = true
   /** The line that `...` ended: nothing but a comment may follow on it. */
   documentEndLine = -1
   /** The possible simple key per flow level: its token number (-1: none), offset, line start, required, compact. */
@@ -76,6 +79,35 @@ export class ScanState {
   fail(code: string, message: string, start: number, end = start): never {
     const last = this.length
     throw new YamlSyntaxError(code, message, new LineIndex(this.text).span(Math.min(start, last), Math.min(end, last)))
+  }
+
+  /**
+   * The length of the character at `pos` (`code`: a C0 control, or DEL and above) where an nb-char must be (plain
+   * and block scalars, comments, anchors, directives); fails when it is not one.
+   */
+  char(pos: number, code: number): number {
+    const length = charLength(this.text, pos, code)
+    return length !== 0 ? length : this.fail("invalid-character", invalidCharacter(code), pos, pos + 1)
+  }
+
+  /** The end of the line from `pos` (its line break, or the end of the text); its characters must be nb-chars. */
+  lineEnd(pos: number): number {
+    const text = this.text
+    for (;;) {
+      let code = text.charCodeAt(pos)
+      while (code >= 0x20 && code < 0x7f) code = text.charCodeAt(++pos)
+      if (code === 0x0a || code === 0x0d || code !== code) return pos
+      pos += code === 0x09 ? 1 : this.char(pos, code)
+    }
+  }
+
+  /** Checks `[from, to)` holds only nb-chars. */
+  chars(from: number, to: number): void {
+    const text = this.text
+    for (let pos = from; pos < to;) {
+      const code = text.charCodeAt(pos)
+      pos += (code >= 0x20 && code < 0x7f) || code === 0x09 ? 1 : this.char(pos, code)
+    }
   }
 
   /** Grows the per-level key arrays for `flowLevel`. */

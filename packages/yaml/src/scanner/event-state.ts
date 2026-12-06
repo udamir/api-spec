@@ -80,6 +80,8 @@ export class EventState {
   handles: Map<string, string> | undefined = undefined
   /** Whether the previous document ended with `...` (or none came before): a bare document may follow. */
   ended = true
+  /** Warnings (a newer `%YAML` version, a reserved directive): code, message, offsets. */
+  warnings: { readonly code: string; readonly message: string; readonly start: number; readonly end: number }[] = []
 
   constructor(s: ScanState) {
     this.s = s
@@ -153,6 +155,11 @@ export class EventState {
     const end = this.s.queue.end[peek(this.s)] as number
     take(this.s)
     return end
+  }
+
+  /** Records a warning on `[start, end)`. */
+  warn(code: string, message: string, start: number, end: number): void {
+    this.warnings.push({ code, message, start, end })
   }
 
   /** Fails at the head token. */

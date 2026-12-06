@@ -19,7 +19,9 @@ export const scanAnchor = (s: ScanState, kind: number): void => {
   const text = s.text
   const start = s.pos
   let pos = start + 1
-  while (isAnchorChar(text.charCodeAt(pos))) pos++
+  for (let code = text.charCodeAt(pos); isAnchorChar(code); code = text.charCodeAt(pos)) {
+    pos += code > 0x20 && code < 0x7f ? 1 : s.char(pos, code)
+  }
   if (pos === start + 1) s.fail("invalid-anchor", "an anchor or alias needs a name", start)
   const queue = s.queue
   const i = queue.push(kind, start, pos)
@@ -62,6 +64,10 @@ export const scanTag = (s: ScanState): void => {
   s.pos = pos
   separated(s, pos, "a tag")
 }
+
+/** A %TAG prefix: local (`!` and URI characters) or global (a tag character, then URI characters). */
+const TAG_PREFIX =
+  /^(?:!|[-0-9A-Za-z#;/?:@&=+$_.~*'()]|%[0-9A-Fa-f]{2})(?:[-0-9A-Za-z#;/?:@&=+$_.~*'()!,[\]]|%[0-9A-Fa-f]{2})*$/
 
 /** White space before a directive's parameter (at least one character). */
 const parameter = (s: ScanState, pos: number): number => {
@@ -117,6 +123,7 @@ export const scanDirective = (s: ScanState): void => {
     if (!/^!(?:[0-9A-Za-z-]*!)?$/.test(text.slice(handle, handleEnd))) {
       s.fail("invalid-directive", "an invalid %TAG handle", handle)
     }
+    if (!TAG_PREFIX.test(text.slice(prefix, pos))) s.fail("invalid-directive", "an invalid %TAG prefix", prefix)
     i = queue.push(TAG_DIRECTIVE, start, pos)
     queue.a[i] = handle
     queue.b[i] = handleEnd
@@ -126,5 +133,6 @@ export const scanDirective = (s: ScanState): void => {
     pos = reserved(text, nameEnd)
     queue.push(RESERVED_DIRECTIVE, start, pos)
   }
+  s.chars(start, pos)
   s.pos = lineEnd(s, pos)
 }

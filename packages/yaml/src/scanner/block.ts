@@ -116,8 +116,7 @@ const content = (s: ScanState, pos: number, indent: number, folded: boolean): st
   while (isContent(s, pos, indent)) {
     value += "\n".repeat(s.folds)
     const leadingText = !isSpace(text.charCodeAt(pos))
-    end = pos
-    while (end < s.length && !isBreak(text.charCodeAt(end))) end++
+    end = s.lineEnd(pos)
     value += text.slice(pos, end)
     broke = true
     pos = end < s.length ? emptyLines(s, skipBreak(text, end), indent) : end
