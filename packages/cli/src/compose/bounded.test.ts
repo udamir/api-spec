@@ -1,11 +1,22 @@
 /**
  * Composition bounds (performance-001, -002, -003): reference graphs whose conjunctions meet the same components along
  * many paths merge in bounded time and memory, deterministically, with each issue once per composition and place.
- * The contracts come from the performance verifier's cyclic generator (`test/support/cyclic.ts`).
+ * The contracts come from the performance verifier's cyclic generator (`test/support/cyclic.ts`). Time is bounded
+ * relative to a calibration workload measured in the same rounds, so a loaded machine or coverage slows both alike.
  */
 import { describe, expect, it } from 'vite-plus/test';
 import { cyclicContract } from '../../test/support/cyclic.ts';
-import { getAtPointer, isJsonArray, isJsonObject, type Json, type JsonObject } from '../util/index.ts';
+import { expectTimeRatio } from '../../test/support/timing.ts';
+import {
+  canonicalJson,
+  clone,
+  deepEqual,
+  getAtPointer,
+  isJsonArray,
+  isJsonObject,
+  type Json,
+  type JsonObject,
+} from '../util/index.ts';
 import { boundedMerge, INLINE_LIMIT, isConjunction, MAX_CONJUNCTIONS } from './bounded.ts';
 import { componentReference, composeFindings, mergeDocument, type MergedDocument } from './index.ts';
 import { collapsed, ISSUE_LIMIT, wholeMerge } from './merge.ts';
@@ -17,10 +28,38 @@ function api(schemas: JsonObject, extra: JsonObject = {}): JsonObject {
   return { openapi: '3.1.0', info: { title: 't', version: '1' }, paths: {}, components: { schemas }, ...extra };
 }
 
-function timed<T>(run: () => T): { readonly value: T; readonly ms: number } {
-  const started = performance.now();
-  const value = run();
-  return { value, ms: performance.now() - started };
+/** A fixed workload of the kind merging does (walking, copying, comparing and serializing a contract): the time unit. */
+const CALIBRATION_CONTRACT = cyclicContract(['dag', 'allof'], 60);
+function calibration(): void {
+  for (let run = 0; run < 20; run++) {
+    const copy = clone(CALIBRATION_CONTRACT);
+    expect(deepEqual(copy, CALIBRATION_CONTRACT) && canonicalJson(copy).length > 0).toBe(true);
+  }
+}
+
+/**
+ * The time bound of one merge, in calibrations: 20 s on the reference machine, where a calibration takes about 28 ms
+ * (the largest merges here take about 40 calibrations; before the bounded merge the 16-schema ring ran out of memory).
+ */
+const BOUND = 700;
+
+/**
+ * Runs `run` `runs` times, each within BOUND calibrations (the minimums of interleaved rounds, retried; see
+ * `expectTimeRatio`), with the same result every time (the merge is deterministic); that result.
+ */
+function bounded(label: string, run: () => MergedDocument, runs: number): MergedDocument {
+  const results: MergedDocument[] = [];
+  expectTimeRatio(label, {
+    baseline: calibration,
+    subject: () => results.push(run()),
+    factor: BOUND,
+    rounds: runs,
+    warmUp: false,
+  });
+  const [first, ...rest] = results;
+  if (first === undefined) throw new Error(`${label}: not run`);
+  for (const other of rest) expect(JSON.stringify(other)).toBe(JSON.stringify(first));
+  return first;
 }
 
 function schemaOf(merged: { readonly document: JsonObject }, name: string): Json | undefined {
@@ -58,10 +97,7 @@ function sameRun(run: () => MergedDocument): MergedDocument {
 describe('composition bounds (performance-001): reference cycles through allOf', () => {
   it('merges a ring with chords and allOf in bounded time, each issue once, deterministically', () => {
     for (const n of [8, 10, 16]) {
-      const { value: merged, ms } = timed(() =>
-        sameRun(() => mergeDocument(cyclicContract(['ring', 'chord', 'allof'], n))),
-      );
-      expect(ms).toBeLessThan(20_000);
+      const merged = bounded(`ring ${n}`, () => mergeDocument(cyclicContract(['ring', 'chord', 'allof'], n)), 2);
       expect(merged.issues.length).toBeLessThanOrEqual(2 * n + 1);
       expect(merged.issues.every((issue) => issue.rule === 'BD-001' || issue.code === 'expansion-budget')).toBe(true);
       expect(JSON.stringify(merged.document).length).toBeLessThan(2_000_000);
@@ -69,8 +105,7 @@ describe('composition bounds (performance-001): reference cycles through allOf',
   });
 
   it('stops at the conjunction cap with one BD-003 limit instead of exhausting memory', () => {
-    const { value: merged, ms } = timed(() => mergeDocument(cyclicContract(['ring', 'chord', 'self', 'allof'], 60)));
-    expect(ms).toBeLessThan(20_000);
+    const merged = bounded('ring 60', () => mergeDocument(cyclicContract(['ring', 'chord', 'self', 'allof'], 60)), 1);
     expect(merged.issues.filter((issue) => issue.rule === 'BD-003')).toEqual([
       expect.objectContaining({ template: 'limit', code: 'expansion-budget' }),
     ]);
@@ -93,8 +128,7 @@ describe('composition bounds (performance-002): deep acyclic graphs', () => {
 
   it('merges a DAG of allOf compositions deterministically with bounded output (nested conjunctions kept by name)', () => {
     for (const n of [30, 50, 60]) {
-      const { value: merged, ms } = timed(() => sameRun(() => mergeDocument(cyclicContract(['dag', 'allof'], n))));
-      expect(ms).toBeLessThan(20_000);
+      const merged = bounded(`dag ${n}`, () => mergeDocument(cyclicContract(['dag', 'allof'], n)), 2);
       expect(JSON.stringify(merged.document).length).toBeLessThan(2_000_000);
     }
     const kept = mergeDocument(cyclicContract(['dag', 'allof'], 60));

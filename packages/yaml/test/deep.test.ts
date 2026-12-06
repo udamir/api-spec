@@ -1,23 +1,23 @@
 // No depth limit and no super-linear cost: every deep, long or wide shape parses (data, diagnostics, the deepest
 // location) at 100,000 levels (1,000,000 with FAST_LINT_FULL=1), and eight times the size takes at most 32 times
-// as long (the best of three runs each: linear with room for garbage collection of the larger heap and for noise on a loaded machine; quadratic would be 64 times).
+// as long (`expectLinear`: the minimums of interleaved rounds after a warm-up, retried; linear with room for garbage
+// collection of the larger heap; quadratic would be 64 times).
 
 import { describe, expect, it } from "vite-plus/test"
 import { parse } from "../src/document.ts"
 import { AliasCycleError } from "../src/walk.ts"
 import { deepest, SHAPES } from "./deep.ts"
+import { expectLinear } from "./timing.ts"
 
 const LEVELS = process.env["FAST_LINT_FULL"] === "1" ? 1_000_000 : 100_000
 
-const timed = (text: string): number => {
-  let best = Infinity
-  for (let run = 0; run < 3; run++) {
-    const started = performance.now()
+/** Parses the shape at `levels` and locates its deepest value (the timed operation). */
+const parsing = (make: (levels: number) => string) => (levels: number) => {
+  const text = make(levels)
+  return () => {
     const doc = parse(text)
     expect(doc.locate(deepest(doc.data), false)).toBeDefined()
-    best = Math.min(best, performance.now() - started)
   }
-  return best
 }
 
 /** Found by the fuzz: `*c` names an alias node that carries an anchor and leads back into its own expansion. */
@@ -32,9 +32,7 @@ describe("deep and long documents", () => {
       expect(doc.locate(deepest(doc.data), true)).toBeDefined()
     })
     it(`${name}: linear time`, () => {
-      const n = 20_000
-      const small = Math.max(timed(make(n)), 5)
-      expect(timed(make(8 * n))).toBeLessThan(32 * small)
+      expectLinear(name, parsing(make), 20_000, { floor: 5 })
     })
   }
 

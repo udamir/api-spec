@@ -5,6 +5,7 @@ import { defineRule } from "./rule.ts"
 import { codePointCompare, compareRanges, numericCollator, sign, textCollator } from "./order.ts"
 import { EMPTY_RANGE, LineMap, lineStarts, range } from "./range.ts"
 import { isSeverityValue, SEVERITY, severityName, toSeverity } from "./severity.ts"
+import { expectLinear } from "../../test-support/timing.ts"
 
 describe("errors", () => {
   it("carries a code", () => {
@@ -48,13 +49,20 @@ describe("ranges", () => {
   })
 
   it("finds line starts in linear time", () => {
-    const lf = "{\n".repeat(2_000_000)
-    const crlf = "{\r\n".repeat(1_000_000)
-    const started = performance.now()
-    expect(lineStarts(lf)).toHaveLength(2_000_001)
-    expect(lineStarts(lf, "lf")).toHaveLength(2_000_001)
-    expect(lineStarts(crlf)).toHaveLength(1_000_001)
-    expect(performance.now() - started).toBeLessThan(2_000)
+    // 2,000,000 LF and 1,000,000 CRLF lines against an eighth of them
+    expectLinear(
+      "lineStarts",
+      (lines) => {
+        const lf = "{\n".repeat(lines)
+        const crlf = "{\r\n".repeat(lines / 2)
+        return () => {
+          expect(lineStarts(lf)).toHaveLength(lines + 1)
+          expect(lineStarts(lf, "lf")).toHaveLength(lines + 1)
+          expect(lineStarts(crlf)).toHaveLength(lines / 2 + 1)
+        }
+      },
+      250_000,
+    )
   })
 
   it("keeps the line ending convention of the map", () => {

@@ -1,5 +1,6 @@
 import fc from "fast-check"
 import { describe, expect, it } from "vite-plus/test"
+import { expectLinear } from "../test/timing.ts"
 import { equal } from "./equal.ts"
 import { canonicalKey, duplicatePair } from "./unique.ts"
 
@@ -52,9 +53,14 @@ describe("uniqueItems duplicate search", () => {
   })
 
   it("is linear on a long array", () => {
-    const data = Array.from({ length: 200_000 }, (_, i) => `v${i}`)
-    const start = performance.now()
-    expect(duplicatePair([...data, "v7"])).toEqual([200_000, 7])
-    expect(performance.now() - start).toBeLessThan(2000)
+    // 200,000 values against 25,000
+    expectLinear(
+      "duplicatePair",
+      (length) => {
+        const data = [...Array.from({ length }, (_, i) => `v${i}`), "v7"]
+        return () => expect(duplicatePair(data)).toEqual([length, 7])
+      },
+      25_000,
+    )
   })
 })

@@ -1,10 +1,11 @@
 // No depth limit and no super-linear cost in `parse`: every shape of the event parser's deep inputs (nesting, long
 // scalars, anchor and alias chains) is read at 100,000 levels or entries (1,000,000 with FAST_LINT_FULL=1), and
-// eight times the size takes at most 32 times as long (the best of three runs each; quadratic would be 64 times).
+// eight times the size takes at most 32 times as long (`expectLinear`; quadratic would be 64 times).
 
 import { describe, expect, it } from "vite-plus/test"
 import { parse } from "../../src/parse/index.ts"
 import { EVENT_SHAPES } from "../scanner/deep.ts"
+import { expectLinear } from "../timing.ts"
 
 const LEVELS = process.env["FAST_LINT_FULL"] === "1" ? 1_000_000 : 100_000
 
@@ -12,16 +13,6 @@ const SHAPES: Record<string, (n: number) => string> = {
   ...EVENT_SHAPES,
   mergeChain: (n) =>
     `- &m0 {k0: 0}\n${Array.from({ length: n - 1 }, (_, i) => `- &m${i + 1} {<<: *m${i}, k${i + 1}: ${i + 1}}`).join("\n")}\n`,
-}
-
-const timed = (text: string): number => {
-  let best = Infinity
-  for (let run = 0; run < 3; run++) {
-    const started = performance.now()
-    parse(text, { merge: true })
-    best = Math.min(best, performance.now() - started)
-  }
-  return best
 }
 
 /** The depth of the first item chain of `value`, without recursion. */
@@ -41,9 +32,14 @@ describe("parse: deep and long inputs", () => {
     })
 
     it(`${name}: linear`, () => {
-      const small = timed(make(LEVELS / 80))
-      const large = timed(make(LEVELS / 10))
-      expect(large).toBeLessThan(Math.max(small, 1) * 32)
+      expectLinear(
+        name,
+        (n) => {
+          const text = make(n)
+          return () => parse(text, { merge: true })
+        },
+        LEVELS / 80,
+      )
     })
   }
 

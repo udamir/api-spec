@@ -11,6 +11,7 @@ import { stringify } from "../../src/emit/stringify.ts"
 import { cliFixtures } from "../document/cli-differential-inputs.ts"
 import { pathOf, type CliEdit } from "./cli.ts"
 import { edits, random, randomValue } from "./edits.ts"
+import { expectLinear } from "../timing.ts"
 
 const text = (result: PatchResult): string => {
   if (!result.ok) throw new Error(`patch failed: ${result.reason} at ${result.index}`)
@@ -169,15 +170,16 @@ describe("patch", () => {
   })
 
   it(`edits at any depth (${LEVELS} levels) in linear time`, () => {
-    const make = nested
-    const path = zeros
-    const timed = (levels: number): number => {
-      const started = performance.now()
-      patch(make(levels), [{ op: "set", path: path(levels), value: "z" }])
-      return performance.now() - started
-    }
-    expect(text(patch(make(LEVELS), [{ op: "set", path: path(LEVELS), value: "z" }])).endsWith("- z\n")).toBe(true)
-    expect(timed(LEVELS / 10)).toBeLessThan(Math.max(timed(LEVELS / 80), 1) * 32)
+    expect(text(patch(nested(LEVELS), [{ op: "set", path: zeros(LEVELS), value: "z" }])).endsWith("- z\n")).toBe(true)
+    expectLinear(
+      "patch at depth",
+      (levels) => {
+        const source = nested(levels)
+        const edit: YamlEdit[] = [{ op: "set", path: zeros(levels), value: "z" }]
+        return () => patch(source, edit)
+      },
+      LEVELS / 80,
+    )
   })
 })
 
