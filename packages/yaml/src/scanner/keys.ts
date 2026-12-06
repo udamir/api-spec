@@ -52,6 +52,7 @@ export const staleKeys = (s: ScanState): void => {
 
 /** The token number of the earliest live possible key, or -1. */
 export const nextKey = (s: ScanState): number => {
+  if (s.keyFloor > s.flowLevel) return -1
   staleKeys(s)
   return s.keyFloor <= s.flowLevel ? (s.keyToken[s.keyFloor] as number) : -1
 }

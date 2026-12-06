@@ -53,3 +53,32 @@ yaml-ast-parser's. The planned YAML 1.2 scanner (`docs/universal-design.md`, sta
 
 On parsing with ranges, `@aspec/yaml` took 414 ms against 2,037 ms for aspec's strict parser (built on `yaml`), 4.9×
 faster — but the strict parser is a different grammar with its own findings, so the numbers are not results-identical.
+
+## YAML 1.2 scanner and events (stage S2, internal)
+
+Measured on 2026-12-06 with the internal YAML 1.2 event parser (`src/scanner/`, `docs/universal-design.md` S2). It
+produces events only (no data, no tree); the data parse of stage S3 builds on it. Method: `test/scanner/bench.ts`,
+each cell in a fresh process, interleaved, the order reversed every round, median of 3 rounds of 7 timed passes (3
+warm-up); load average 6–10 (the A/A noise floor of the scanner A/B runs was ±6 %, so treat differences under 10 % as
+noise).
+
+| Input | Events | Events + every value and anchor read | js-yaml `load` (data) | yaml `parse` (data) | yaml `Parser` (CST) |
+|---|---|---|---|---|---|
+| Corpus, 49 YAML documents (17.2 MB) | 73 ms, 3 MB | 77 ms, 18 MB | 155 ms, 229 MB | 1,383 ms, 4.7 GB | 1,400 ms, 4.0 GB (load 13) |
+| Stripe (3.6 MB) | 16 ms, 1 MB | 17 ms, 4 MB | 32 ms, 50 MB | 289 ms, 1.1 GB | 310 ms, 940 MB (load 13) |
+
+Producing every event is 2.0–2.1× faster than js-yaml's whole `load` and allocates 1–2 % of it: one-line scalars are
+source spans, tokens are typed-array slots and an event is a set of fields, so the 3 MB are the multi-line scalars'
+strings and the queue. Against yaml's own syntax layer (its CST `Parser`) the events are 14–15× faster (both measured in the same run at
+load 13: events 95 ms corpus, 23 ms Stripe).
+
+YAML test suite (data-2022-01-17, 402 cases; `test/scanner/suite.ts`): **308 / 308 valid** cases give events equal to
+`test.event` line for line, **94 / 94 invalid** cases throw a `YamlSyntaxError`; for comparison yaml 2.9.1 passes 285 /
+308 and 93 / 94 of the same cases (data rather than events), js-yaml 258 / 308 and 81 / 94.
+
+Depth and size (`test/scanner/deep.ts`, one process, every event produced), 1,000,000 levels or entries: flow
+sequences 159 ms, flow maps 276 ms, compact block sequences 131 ms, explicit keys 140 ms, single-pair flow mappings
+281 ms, an anchor chain 426 ms, a wide map 320 ms; a 1,000,000-alias chain 353 ms; a 5 MB plain scalar 9 ms, double-
+quoted 57 ms, literal 78 ms, folded 84 ms. Eight times the size takes at most 32 times as long on every shape
+(`deep.test.ts`; linear in practice). Fuzz (`fuzz.test.ts`, 300,000 generated, mutated and random inputs with
+`FAST_LINT_FULL=1`): no throw other than `YamlSyntaxError`, every event stream well formed, about 7 µs per input.

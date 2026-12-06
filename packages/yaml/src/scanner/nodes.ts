@@ -90,7 +90,12 @@ const collectionState = (kind: number, block: boolean): number => {
 export const parseNode = (p: EventState, block: boolean, indentless: boolean): void => {
   const q = p.s.queue
   let i = peek(p.s)
-  if (q.kind[i] === ALIAS) return alias(p, i)
+  const first = q.kind[i]
+  if (first === SCALAR) {
+    p.clear()
+    return scalar(p, i, q.start[i] as number)
+  }
+  if (first === ALIAS) return alias(p, i)
   const start = properties(p)
   i = peek(p.s)
   const kind = q.kind[i] as number
@@ -98,6 +103,11 @@ export const parseNode = (p: EventState, block: boolean, indentless: boolean): v
   if (kind === SCALAR) return scalar(p, i, from)
   const state = indentless && kind === BLOCK_ENTRY ? INDENTLESS_SEQUENCE_ENTRY : collectionState(kind, block)
   if (state !== -1) return collection(p, state, from, state === INDENTLESS_SEQUENCE_ENTRY ? q.start[i] : q.end[i])
+  propertiesOnly(p, start, kind)
+}
+
+/** A node of properties alone (an empty scalar carrying them); without properties, or before an alias, an error. */
+const propertiesOnly = (p: EventState, start: number, kind: number): void => {
   if (start === -1 || kind === ALIAS) p.unexpected("expected-node", "a node was expected")
   p.scalar(p.end)
   p.start = start

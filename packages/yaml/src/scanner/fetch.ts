@@ -31,9 +31,9 @@ import {
 /** Scans the next token (and the tokens it implies: block starts and ends, keys) into the queue. */
 export const fetchMoreTokens = (s: ScanState): void => {
   scanToNextToken(s)
-  staleKeys(s)
+  if (s.keyFloor <= s.flowLevel) staleKeys(s)
   const column = s.pos - s.lineStart
-  unwindIndent(s, column)
+  if (s.indent > column) unwindIndent(s, column)
   if (s.pos >= s.length) return fetchStreamEnd(s)
   const code = s.text.charCodeAt(s.pos)
   if (column === 0 && fetchLineStart(s, code)) return

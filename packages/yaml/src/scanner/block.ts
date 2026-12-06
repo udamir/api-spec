@@ -122,12 +122,21 @@ const content = (s: ScanState, pos: number, indent: number, folded: boolean): st
     broke = true
     pos = end < s.length ? emptyLines(s, skipBreak(text, end), indent) : end
     if (!isContent(s, pos, indent)) break
-    value += folded && leadingText && !isSpace(text.charCodeAt(pos)) ? (s.folds === 0 ? " " : "") : "\n"
+    value += separator(s, folded && leadingText, pos)
   }
   if (end >= s.length) s.folds = 0
   s.pos = pos
   s.contentEnd = end
   return chomp(s, value, broke)
+}
+
+/**
+ * What joins two content lines: in a folded scalar, between two lines that start with text, a space (or nothing when
+ * empty lines come between: they give the line breaks); else a line break.
+ */
+const separator = (s: ScanState, folding: boolean, pos: number): string => {
+  if (!folding || isSpace(s.text.charCodeAt(pos))) return "\n"
+  return s.folds === 0 ? " " : ""
 }
 
 /** The value with its final line break (clip, keep) and trailing empty lines (keep). */
