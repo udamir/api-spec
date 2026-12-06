@@ -1,19 +1,19 @@
-## startup (2026-12-04; n = measured runs, after one unmeasured warm-up run)
+## startup (2026-12-06; n = measured runs, after one unmeasured warm-up run)
 
 | case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
 |---|---|---|---|---|---|---|---|
-| fast-lint --no-cache | trivial.yaml | 92 ms (92 ms–94 ms, n=10) | 100 ms | 72 MB | 5 | 0 |  |
-| fast-lint no configuration --no-cache | trivial.yaml | 102 ms (101 ms–105 ms, n=10) | 110 ms | 82 MB | 1 | 0 |  |
-| fast-lint fast-lint:all --no-cache | trivial.yaml | 106 ms (104 ms–107 ms, n=10) | 120 ms | 86 MB | 5 | 0 |  |
-| fast-lint warm caches | trivial.yaml | 63 ms (62 ms–66 ms, n=10) | 60 ms | 64 MB | 5 | 0 |  |
-| spectral | trivial.yaml | 267 ms (264 ms–275 ms, n=10) | 310 ms | 129 MB | 5 | 0 |  |
-| speclint-poc | trivial.yaml | 209 ms (207 ms–214 ms, n=10) | 300 ms | 136 MB | 5 | 0 |  |
-| vacuum same rules | trivial.yaml | 68 ms (65 ms–71 ms, n=10) | 65 ms | 46 MB | 4 | 0 |  |
-| vacuum recommended | trivial.yaml | 67 ms (64 ms–70 ms, n=10) | 65 ms | 46 MB | 0 | 0 |  |
-| redocly recommended | trivial.yaml | 96 ms (94 ms–97 ms, n=10) | 100 ms | 77 MB | 2 | 0 |  |
-| fast-lint proto --no-cache | trivial proto module | 91 ms (90 ms–93 ms, n=10) | 90 ms | 76 MB | 0 | 0 |  |
-| buf | trivial proto module | 66 ms (62 ms–68 ms, n=10) | 60 ms | 51 MB | 0 | 0 |  |
-| protolint | trivial proto module | 6 ms (6 ms–7 ms, n=10) | 0 ms | 17 MB | 0 | 0 |  |
+| fast-lint --no-cache | trivial.yaml | 89 ms (86 ms–92 ms, n=10) | 110 ms | 81 MB | 5 | 0 |  |
+| fast-lint no configuration --no-cache | trivial.yaml | 99 ms (97 ms–101 ms, n=10) | 120 ms | 91 MB | 1 | 0 |  |
+| fast-lint aspec:all --no-cache | trivial.yaml | 98 ms (96 ms–107 ms, n=10) | 120 ms | 91 MB | 5 | 0 |  |
+| fast-lint warm caches | trivial.yaml | 68 ms (65 ms–95 ms, n=10) | 60 ms | 69 MB | 5 | 0 |  |
+| spectral | trivial.yaml | 268 ms (260 ms–289 ms, n=10) | 325 ms | 129 MB | 5 | 0 |  |
+| speclint-poc | trivial.yaml | 210 ms (207 ms–217 ms, n=10) | 300 ms | 136 MB | 5 | 0 |  |
+| vacuum same rules | trivial.yaml | 69 ms (66 ms–72 ms, n=10) | 70 ms | 46 MB | 4 | 0 |  |
+| vacuum recommended | trivial.yaml | 67 ms (64 ms–73 ms, n=10) | 65 ms | 46 MB | 0 | 0 |  |
+| redocly recommended | trivial.yaml | 96 ms (94 ms–100 ms, n=10) | 100 ms | 77 MB | 2 | 0 |  |
+| fast-lint proto --no-cache | trivial proto module | 80 ms (78 ms–83 ms, n=10) | 80 ms | 82 MB | 0 | 0 |  |
+| buf | trivial proto module | 64 ms (63 ms–70 ms, n=10) | 60 ms | 51 MB | 0 | 0 |  |
+| protolint | trivial proto module | 7 ms (6 ms–8 ms, n=10) | 0 ms | 17 MB | 0 | 0 |  |
 
 ## per-file (2026-12-04; n = measured runs, after one unmeasured warm-up run)
 
@@ -80,7 +80,7 @@
 | vacuum recommended | Stripe split (747 files) | 1.55 s (1.16 s–2.41 s, n=5) | 3.27 s | 613 MB | 10,505 / 10,506 / 10,507 / 10,508 | 1 |  |
 | redocly recommended | Stripe split (747 files) | 336 ms (320 ms–350 ms, n=5) | 580 ms | 241 MB | 1,534 | 1 |  |
 
-## proto (2026-12-04; n = measured runs, after one unmeasured warm-up run)
+## proto (2026-12-06; n = measured runs, after one unmeasured warm-up run)
 
 | case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
 |---|---|---|---|---|---|---|---|
@@ -88,8 +88,8 @@
 | fast-lint modules one process | buf lint testdata (63 modules), one process | 279 ms (275 ms–287 ms, n=5) | 420 ms | 131 MB | 718 | 1 |  |
 | buf modules | buf lint testdata (63 modules), one process per module | 4.11 s (4.06 s–4.33 s, n=5) | 3.94 s | 97 MB | 896 | 100, 0 |  |
 | protolint modules | buf lint testdata (63 modules), one process per module | 956 ms (950 ms–1.04 s, n=5) | 970 ms | 30 MB | 2,323 | 1, 0 |  |
-| fast-lint googleapis | googleapis (7,466 files) | 3.21 s (3.15 s–3.35 s, n=5) | 16.85 s | 2838 MB | 89,537 | 1 |  |
-| buf googleapis | googleapis (7,466 files) | 4.14 s (4.06 s–4.26 s, n=5) | 16.95 s | 5059 MB | 89,529 | 100 |  |
-| fast-lint googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 3.07 s (3.01 s–3.12 s, n=5) | 16.51 s | 2920 MB | 77,064 | 1 |  |
-| buf googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 3.79 s (3.69 s–3.84 s, n=5) | 15.77 s | 4255 MB | 77,060 | 100 |  |
+| fast-lint googleapis | googleapis (7,466 files) | 2.85 s (2.81 s–2.86 s, n=5) | 16.76 s | 2894 MB | 89,537 | 1 |  |
+| buf googleapis | googleapis (7,466 files) | 4.08 s (4.07 s–4.08 s, n=5) | 16.89 s | 4930 MB | 89,529 | 100 |  |
+| fast-lint googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 2.69 s (2.65 s–2.72 s, n=5) | 16.10 s | 2990 MB | 77,064 | 1 |  |
+| buf googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 3.67 s (3.63 s–3.73 s, n=5) | 15.32 s | 4568 MB | 77,060 | 100 |  |
 | protolint googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 34.12 s (34.00 s–34.24 s, n=5) | 99.93 s | 954 MB | 93,826 | 1 |  |
