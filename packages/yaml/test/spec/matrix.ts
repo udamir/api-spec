@@ -5,7 +5,8 @@
 // `matrix.test.ts`: a stream and the data of its documents, the error code `parse` throws, the warnings
 // `parseDocument` reports, or a value `stringify` writes and the text it writes.
 
-import { parse, type ParseOptions } from "../../src/index.ts"
+import { isDeepStrictEqual } from "node:util"
+import { parse, parseDocument, type ParseOptions } from "../../src/index.ts"
 
 /** A case of a row. */
 export interface Case {
@@ -49,6 +50,12 @@ const bad = (yaml: string | Uint8Array, error: string, options?: ParseOptions): 
 /** A stream whose first document `parseDocument` reads with `warnings`, and whose documents read as `docs`. */
 const warns = (yaml: string, warnings: readonly string[], ...docs: unknown[]): Case => ({ yaml, warnings, docs })
 const maps = { maps: true } as const
+
+/** Throws unless `actual` is `expected` (for the checks of a row). */
+const same = (actual: unknown, expected: unknown): void => {
+  if (!isDeepStrictEqual(actual, expected))
+    throw new Error(`${JSON.stringify(actual)} is not ${JSON.stringify(expected)}`)
+}
 
 /** The productions: number, name, section, the examples whose legends show it. */
 const PRODUCTION_LIST: readonly (readonly [number, string, string, (readonly string[])?])[] = [
@@ -802,6 +809,25 @@ export const REQUIREMENTS: readonly Row[] = [
       bad("!<$:?> a", "invalid-tag"),
       bad("!e! a", "invalid-tag"),
       bad("!!%zz a", "invalid-tag"),
+    ],
+  },
+  {
+    id: "6.9.1-delivery",
+    section: "6.9.1",
+    requirement:
+      "tags reach the application: parseDocument gives each node's tag as resolved, a verbatim tag as written",
+    checks: [
+      () => {
+        const document = parseDocument(
+          "%TAG !e! tag:example.com,2000:\n---\na: !e!x%21 1\nb: !<!y%21> [c]\nc: !!str d\nd: &k ! e\ne: *k\nf: g\n",
+        )
+        same(document.data, { a: "1", b: ["c"], c: "d", d: "e", e: "e", f: "g" })
+        same(
+          ["a", "b", "c", "d", "e", "f", "g"].map((key) => document.tag([key])),
+          ["tag:example.com,2000:x!", "!y%21", "tag:yaml.org,2002:str", "!", "!", undefined, undefined],
+        )
+        same(document.tag(["b", 0]), undefined)
+      },
     ],
   },
   {

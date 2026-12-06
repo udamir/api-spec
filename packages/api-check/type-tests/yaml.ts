@@ -21,6 +21,7 @@ import {
   type YamlComment,
   type YamlDocument,
   type YamlEdit,
+  type YamlInput,
   type YamlIssue,
 } from "@aspec/yaml"
 import * as emit from "@aspec/yaml/emit"
@@ -49,13 +50,17 @@ expectTypeOf(parse("a: 1", { all: false, schema: "core" })).toBeUnknown()
 expectTypeOf(parse("a: 1", { schema: "yaml-1.1", merge: true, duplicateKeys: "first" })).toBeUnknown()
 declare const all: boolean
 expectTypeOf(parse("a: 1", { all })).toBeUnknown()
-expectTypeOf<NonNullable<ParseOptions["schema"]>>().toEqualTypeOf<"core" | "yaml-1.1">()
+expectTypeOf(parse(new Uint8Array(), { schema: "json", maps: true })).toBeUnknown()
+expectTypeOf(parse).parameter(0).toEqualTypeOf<YamlInput>()
+expectTypeOf<YamlInput>().toEqualTypeOf<string | Uint8Array>()
+expectTypeOf<NonNullable<ParseOptions["schema"]>>().toEqualTypeOf<"core" | "json" | "failsafe" | "yaml-1.1">()
+expectTypeOf<NonNullable<ParseOptions["maps"]>>().toEqualTypeOf<boolean>()
 expectTypeOf<NonNullable<ParseOptions["duplicateKeys"]>>().toEqualTypeOf<"error" | "first" | "last">()
 expectTypeOf<NonNullable<ParseOptions["merge"]>>().toEqualTypeOf<boolean>()
 // @ts-expect-error not in the parser's entry: the writer's entry has no parser
 type NoParse = typeof import("@aspec/yaml/emit").parse
 // @ts-expect-error not a schema
-parse("a", { schema: "json" })
+parse("a", { schema: "yaml-1.2" })
 
 const error = {} as YamlSyntaxError
 expectTypeOf(error).toMatchTypeOf<SyntaxError>()
@@ -89,6 +94,8 @@ expectTypeOf(document.warnings).toEqualTypeOf<readonly YamlIssue[]>()
 expectTypeOf(document.comments).toEqualTypeOf<readonly YamlComment[]>()
 expectTypeOf(document.locate(["a", 0])).toEqualTypeOf<Span | undefined>()
 expectTypeOf(document.locate(["a"], { key: true })).toEqualTypeOf<Span | undefined>()
+expectTypeOf(document.tag(["a", 0])).toEqualTypeOf<string | undefined>()
+expectTypeOf(parseDocument).parameter(0).toEqualTypeOf<YamlInput>()
 expectTypeOf<Path>().toEqualTypeOf<readonly (string | number)[]>()
 expectTypeOf<YamlIssue["span"]>().toEqualTypeOf<Span>()
 expectTypeOf<YamlIssue["related"]>().toEqualTypeOf<readonly Span[] | undefined>()

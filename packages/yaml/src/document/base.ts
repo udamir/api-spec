@@ -104,6 +104,14 @@ export class ComposerBase {
 
   /** Starts a node in the value role: its row, or -1 when the data does not keep it. */
   begin(f: Frame | undefined, start: number, end: number): number {
+    const row = this.row(f, start, end)
+    const tag = this.p.tag
+    if (tag !== undefined && row !== -1) (this.table.tags ??= new Map()).set(row, tag)
+    return row
+  }
+
+  /** The row of a node in the value role (`begin`); -1 when the data does not keep it. */
+  row(f: Frame | undefined, start: number, end: number): number {
     const table = this.table
     if (f === undefined) {
       const row = table.add(start, end)

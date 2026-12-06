@@ -7,6 +7,8 @@ import { execFileSync } from "node:child_process"
 import { createRequire } from "node:module"
 import { fileURLToPath } from "node:url"
 import { parse } from "../../src/document.ts"
+import { parse as parseData } from "../../src/index.ts"
+import { YamlSyntaxError } from "../../src/scanner/error.ts"
 import { load } from "../../src/load.ts"
 import { legacyParse } from "../legacy/parse.ts"
 import { score, suiteCases } from "../yaml-suite.ts"
@@ -23,9 +25,27 @@ const mulesoft = require("yaml-ast-parser") as {
   load: (text: string) => { errors?: { isWarning: boolean }[] } | undefined
 }
 
+/** The root `parse`: plain objects, `Map`s where a key is a collection; a `YamlSyntaxError` is an error. */
+const rootParse = (text: string): Outcome => {
+  try {
+    let documents: unknown[]
+    try {
+      documents = parseData(text, { all: true })
+    } catch (error) {
+      if (!(error instanceof YamlSyntaxError) || error.code !== "complex-key") throw error
+      documents = parseData(text, { all: true, maps: true })
+    }
+    return { data: documents.length === 1 ? documents[0] : documents, error: false }
+  } catch (error) {
+    if (error instanceof YamlSyntaxError) return { error: true }
+    throw error
+  }
+}
+
 /** Each parser as the suite sees it: its data, and whether it reported an error (a throw counts as one). */
 const RUNS: Record<string, (text: string) => Outcome> = {
-  "@aspec/yaml": (text) => {
+  "@aspec/yaml parse": rootParse,
+  "@aspec/yaml/spectral (internal)": (text) => {
     const doc = parse(text)
     return {
       data: doc.data,

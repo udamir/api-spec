@@ -56,8 +56,10 @@ describe("YAML 1.2.2 coverage matrix", () => {
     expect(PRODUCTIONS.map((row) => row.id)).toEqual(Array.from({ length: 211 }, (_, i) => `[${i + 1}]`))
   })
 
-  it("covers every row by examples or cases, and every numbered example by a row", () => {
-    const uncovered = ROWS.filter((row) => (row.examples?.length ?? 0) + (row.cases?.length ?? 0) === 0)
+  it("covers every row by examples, cases or checks, and every numbered example by a row", () => {
+    const uncovered = ROWS.filter(
+      (row) => (row.examples?.length ?? 0) + (row.cases?.length ?? 0) + (row.checks?.length ?? 0) === 0,
+    )
     expect(uncovered.map((row) => row.id)).toEqual([])
     const listed = new Set(ROWS.flatMap((row) => row.examples ?? []))
     expect([...listed].filter((id) => !EXAMPLE_IDS.has(id))).toEqual([])

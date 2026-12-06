@@ -48,6 +48,13 @@ export interface YamlDocument {
    * an empty span where the value would be. With `key: true`, the span of a member's key.
    */
   locate(path: Path, options?: { readonly key?: boolean | undefined }): Span | undefined
+  /**
+   * The tag of the node at `path` as resolved (undefined when it has none, or there is no node): a URI such as
+   * `tag:yaml.org,2002:str`, a local tag such as `!ref`, `!` for the non-specific tag. A verbatim tag is as written;
+   * through an alias, the anchored node's. The data keeps a node with a tag the schema does not know as it is written,
+   * so with its tag the application has the whole node.
+   */
+  tag(path: Path): string | undefined
 }
 
 /** Where nodes are: the node table of the first document, its root row, the text's line index. */
@@ -62,10 +69,23 @@ class Locator {
     this.lines = lines
   }
 
-  locate(path: Path, key: boolean): Span | undefined {
+  /** The row at `path`, or -1. */
+  find(path: Path): number {
     const table = this.table
     let row = this.root
     for (let i = 0; i < path.length && row !== -1; i++) row = table.child(row, path[i] as string | number)
+    return row
+  }
+
+  tag(path: Path): string | undefined {
+    const row = this.find(path)
+    const table = this.table
+    return row === -1 ? undefined : table.tags?.get(table.targets?.get(row) ?? row)
+  }
+
+  locate(path: Path, key: boolean): Span | undefined {
+    const table = this.table
+    const row = this.find(path)
     if (row === -1) return undefined
     if (!key) return this.lines.span(table.start[row] as number, table.end[row] as number)
     const start = table.keyStart[row] as number
@@ -90,6 +110,10 @@ class Document implements YamlDocument {
 
   locate(path: Path, options?: { readonly key?: boolean | undefined }): Span | undefined {
     return this.#locator.locate(path, options?.key === true)
+  }
+
+  tag(path: Path): string | undefined {
+    return this.#locator.tag(path)
   }
 }
 

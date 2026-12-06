@@ -14,28 +14,29 @@ export interface DocumentOptions extends ParseOptions {
 export type FlowStyle = "plain" | "single" | "double";
 
 // @public
-export function parse(text: string, options?: ParseOptions & {
+export function parse(input: YamlInput, options?: ParseOptions & {
     readonly all?: false | undefined;
 }): unknown;
 
 // @public
-export function parse(text: string, options: ParseOptions & {
+export function parse(input: YamlInput, options: ParseOptions & {
     readonly all: true;
 }): unknown[];
 
 // @public
-export function parse(text: string, options?: ParseOptions & {
+export function parse(input: YamlInput, options?: ParseOptions & {
     readonly all?: boolean | undefined;
 }): unknown;
 
 // @public
-export function parseDocument(text: string, options?: DocumentOptions): YamlDocument;
+export function parseDocument(input: YamlInput, options?: DocumentOptions): YamlDocument;
 
 // @public
 export interface ParseOptions {
     readonly duplicateKeys?: "error" | "first" | "last" | undefined;
+    readonly maps?: boolean | undefined;
     readonly merge?: boolean | undefined;
-    readonly schema?: "core" | "yaml-1.1" | undefined;
+    readonly schema?: "core" | "json" | "failsafe" | "yaml-1.1" | undefined;
 }
 
 // @public
@@ -99,6 +100,7 @@ export interface YamlDocument {
     locate(path: Path, options?: {
         readonly key?: boolean | undefined;
     }): Span | undefined;
+    tag(path: Path): string | undefined;
     readonly warnings: readonly YamlIssue[];
 }
 
@@ -125,6 +127,9 @@ export type YamlEdit =
     readonly op: "delete";
     readonly path: Path;
 };
+
+// @public
+export type YamlInput = string | Uint8Array;
 
 // @public
 export interface YamlIssue {

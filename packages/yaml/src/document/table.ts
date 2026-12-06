@@ -40,6 +40,8 @@ export class NodeTable {
   /** With `maps`: the id of each member's key (rows of equal keys have equal ids). */
   readonly ids: (string | undefined)[] = []
   size = 0
+  /** The tag of each row whose node has one, as resolved. */
+  tags: Map<number, string> | undefined = undefined
   /** The anchored row of each alias row. */
   targets: Map<number, number> | undefined = undefined
   #indexes: Map<number, Map<string, number> | number[]> | undefined = undefined
