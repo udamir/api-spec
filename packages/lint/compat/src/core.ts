@@ -1,6 +1,6 @@
 // The `@stoplight/spectral-core` facade: what rulesets and custom functions use from spectral-core 1.24.1
 // (`createRulesetFunction`, `RulesetValidationError`, `getDiagnosticSeverity`, `DEFAULT_PARSER_OPTIONS`, `Formats`),
-// `Ruleset` and `Document` as thin holders, and a `Spectral` class whose `run` points to fast-lint's lint API.
+// `Ruleset` and `Document` as thin holders, and a `Spectral` class whose `run` points to `@aspec/lint`'s lint API.
 
 import { AspecLintError, toSeverity, type JsonPath, type SeverityOrOff } from "@aspec/lint-core"
 import { createRulesetFunction } from "./create-function.ts"
@@ -98,7 +98,7 @@ export class Document {
   }
 }
 
-/** spectral-core `Spectral`: rulesets can be set; linting goes through fast-lint's own API. */
+/** spectral-core `Spectral`: rulesets can be set; linting goes through `@aspec/lint`'s own API. */
 export class Spectral {
   /** The ruleset `setRuleset` set (`null` before). */
   ruleset: unknown = null
@@ -113,7 +113,7 @@ export class Spectral {
     return Promise.reject(
       new AspecLintError(
         "unsupported-input",
-        "Spectral#run is not provided by @aspec/lint-compat: lint with fast-lint's lint() or lintDocument()",
+        "Spectral#run is not provided by @aspec/lint/compat: lint with @aspec/lint's lint() or @aspec/lint/embed's lintDocument()",
       ),
     )
   }

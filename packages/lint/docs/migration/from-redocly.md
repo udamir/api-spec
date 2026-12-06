@@ -4,7 +4,7 @@ aspec lint reads `redocly.yaml` as Redocly CLI 2.87.0 resolves it for `redocly l
 
 ## Drop-in: keep `redocly.yaml`
 
-1. Install: `npm install --save-dev @aspec/lint-cli`.
+1. Install: `npm install --save-dev aspec`.
 2. Run aspec lint where you ran Redocly:
 
    ```bash
@@ -86,7 +86,7 @@ jobs:
         with:
           path: node_modules/.cache/aspec/lint
           key: aspec-lint-${{ github.head_ref || github.ref_name }}
-      - run: npm install --save-dev @aspec/lint-cli
+      - run: npm install --save-dev aspec
       # was: npx @redocly/cli lint --format=github-actions
       - run: npx aspec lint openapi.yaml --compat redocly --format github-actions
 ```

@@ -68,7 +68,7 @@ describe("@stoplight/spectral-core facade", () => {
     const spectral = new Spectral()
     spectral.setRuleset({ rules: {} })
     expect(spectral.ruleset).toEqual({ rules: {} })
-    await expect(spectral.run({})).rejects.toThrow("Spectral#run is not provided by @aspec/lint-compat")
+    await expect(spectral.run({})).rejects.toThrow("Spectral#run is not provided by @aspec/lint/compat")
   })
 })
 

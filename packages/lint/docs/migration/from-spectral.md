@@ -4,7 +4,7 @@ aspec lint's `lint` command is Spectral CLI 6.17.1's `lint` command: the same op
 
 ## Drop-in: keep your ruleset
 
-1. Install the command line: `npm install --save-dev @aspec/lint-cli` (or run it with `npx -p @aspec/lint-cli aspec lint`).
+1. Install the command line: `npm install --save-dev aspec` (or run it with `npx -p aspec aspec lint`).
 2. Replace `spectral` with `aspec lint` in your scripts:
 
    ```bash
@@ -40,7 +40,7 @@ aspec lint's `lint` command is Spectral CLI 6.17.1's `lint` command: the same op
 
 ### Exit status
 
-0 when no result is at or above `--fail-severity`, 1 when one is, 2 for a ruleset that does not load, an unreadable document, no file to lint and **usage errors** (Spectral exits 1 for those; D-41). A custom function that throws is a `rule-error` result of severity error (exit 1) instead of an aborted run (exit 2, D-07).
+0 when no result is at or above `--fail-severity`, 1 when one is, 2 for a ruleset that is invalid and for **usage errors** (Spectral exits 1 for those; D-41), 3 for a missing file (no file to lint, a ruleset or document that cannot be read), 4 for an internal failure. A custom function that throws is a `rule-error` result of severity error (exit 1) instead of an aborted run (exit 2, D-07).
 
 ### Known differences
 
@@ -88,7 +88,7 @@ jobs:
         with:
           path: node_modules/.cache/aspec/lint
           key: aspec-lint-${{ github.head_ref || github.ref_name }}
-      - run: npm install --save-dev @aspec/lint-cli
+      - run: npm install --save-dev aspec
       # was: npx spectral lint "specs/**/*.yaml" --format github-actions
       - run: npx aspec lint "specs/**/*.yaml" --format github-actions --format sarif --output.sarif aspec-lint.sarif
       - uses: github/codeql-action/upload-sarif@v3
