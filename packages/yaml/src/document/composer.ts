@@ -18,11 +18,13 @@ import {
 import { YamlSyntaxError } from "../scanner/error.ts"
 import { nextEvent } from "../scanner/parser.ts"
 import { LITERAL } from "../scanner/tokens.ts"
-import { resolve11, resolveCore } from "../parse/schema.ts"
+import { RESOLVE, schemaOf, YAML_11, type Resolve } from "../parse/schema.ts"
 import { ComposerBase, isEmpty } from "./base.ts"
 import { attachedEnd, blockScalarEnd, hasComment, keepsComments, lineEnd, loneDocumentEnd, skipBlanks } from "./ends.ts"
 import { ROLE_KEY, ROLE_MERGE, TAIL_AT, TAIL_EMPTY, TAIL_KEY, TAIL_LINE, type Frame } from "./frame.ts"
-import { aliasKey, complexKey, contentStart, keyScalar } from "./keys.ts"
+import { Composer } from "../parse/compose.ts"
+import { isKnownTag, MAP_TAG, SEQ_TAG } from "../parse/tags.ts"
+import { aliasKey, complexKey, contentStart, keyScalar, mapCollectionKey } from "./keys.ts"
 import { ALIAS, BLOCK, BLOCK_SCALAR, EMPTY, NO_VALUE, SEQUENCE } from "./table.ts"
 import { bare, looseValue, strictScalar } from "./values.ts"
 
@@ -47,6 +49,57 @@ const tailOf = (f: Frame): number => (f.tail === TAIL_EMPTY ? TAIL_EMPTY : TAIL_
 
 export class DocumentComposer extends ComposerBase {
   documents = 0
+  /**
+   * With `maps`, a collection key being read: its data is composed by `parse`'s composer (a key has no row: paths
+   * do not reach into it), with the depth of its open collections and the end of its last event.
+   */
+  key: Composer | undefined = undefined
+  /** The first document's `%YAML` version. */
+  version: string | undefined = undefined
+  keyDepth = 0
+  keyStart = 0
+  keyEnd = 0
+
+  /** A collection key starts (`maps`): its events go to a composer of its own until it ends. */
+  startKey(map: boolean): void {
+    const p = this.p
+    const settings = this.settings
+    const key = new Composer(p, {
+      schema: this.schema,
+      merge: this.merges,
+      duplicates: settings.duplicates,
+      all: true,
+      maps: true,
+    })
+    key.schema = this.schema
+    key.resolve = this.resolve
+    key.merges = this.merges
+    key.anchors = this.anchors ??= new Map()
+    this.key = key
+    this.keyDepth = 0
+    this.keyStart = this.keyEnd = p.start
+    this.keyEvent(key, map ? MAPPING_START_EVENT : SEQUENCE_START_EVENT)
+  }
+
+  /** An event of a collection key; at its end, the key's member begins. */
+  keyEvent(key: Composer, kind: number): void {
+    const p = this.p
+    this.keyEnd = Math.max(this.keyEnd, p.end)
+    if (kind === SCALAR_EVENT) key.scalar()
+    else if (kind === ALIAS_EVENT) key.alias()
+    else if (kind === MAPPING_START_EVENT || kind === SEQUENCE_START_EVENT) {
+      this.keyDepth++
+      key.open(kind === MAPPING_START_EVENT ? new Map() : [], kind === MAPPING_START_EVENT)
+    } else {
+      key.close()
+      if (--this.keyDepth > 0) return
+      this.key = undefined
+      const f = this.f as Frame
+      f.keyStart = this.keyStart
+      f.keyEnd = this.keyEnd
+      mapCollectionKey(this, f, key.root)
+    }
+  }
   /** The last offset `column` was asked for and the start of its line. */
   columnAt = 0
   lineAt = 0
@@ -58,18 +111,37 @@ export class DocumentComposer extends ComposerBase {
   run(): void {
     const p = this.p
     try {
-      for (let kind = nextEvent(p); kind !== 0; kind = nextEvent(p)) if (!this.event(kind)) return
+      for (let kind = nextEvent(p); kind !== 0; kind = nextEvent(p)) if (!this.event(kind)) break
       if (this.documents === 0) this.loneEnd(0)
     } catch (error) {
       /* v8 ignore next -- only syntax errors are thrown on input */
       if (!(error instanceof YamlSyntaxError)) throw error
       this.failed(error)
     }
+    this.warnings()
+  }
+
+  /**
+   * The first document's warnings from the parser (a newer `%YAML` version, a reserved directive), and in a YAML 1.1
+   * document the characters YAML 1.1 reads as line breaks (NEL, LS, PS: content in YAML 1.2, which reads it).
+   */
+  warnings(): void {
+    const until = this.until
+    for (const w of this.p.warnings) {
+      if (w.start < until) this.issues.push({ ...w, warning: true, row: -1, related: undefined })
+    }
+    if (this.version !== "1.1" && this.version !== "1.0") return
+    const end = Math.min(until, this.text.length)
+    for (let at = this.docEnd; at < end; at++) {
+      const code = this.text.charCodeAt(at)
+      if (code === 0x85 || code === 0x2028 || code === 0x2029) this.issueAt("yaml-1.1-line-break", true, at, at + 1)
+    }
   }
 
   /** Handles an event; false when composing is done. */
   event(kind: number): boolean {
-    if (kind === SCALAR_EVENT) this.scalar()
+    if (this.key !== undefined) this.keyEvent(this.key, kind)
+    else if (kind === SCALAR_EVENT) this.scalar()
     else if (kind === MAPPING_START_EVENT) this.open(true)
     else if (kind === MAPPING_END_EVENT || kind === SEQUENCE_END_EVENT) this.close()
     else if (kind === SEQUENCE_START_EVENT) this.open(false)
@@ -103,10 +175,10 @@ export class DocumentComposer extends ComposerBase {
     if (this.documents++ === 1) this.extra = true
     else this.marker = p.explicit ? p.end : -1
     this.docEnd = p.end
-    const v11 = this.settings.v11 ?? (p.version === "1.1" || p.version === "1.0")
-    this.v11 = v11
-    this.resolve = v11 ? resolve11 : resolveCore
-    this.merges = this.settings.merge ?? v11
+    if (!this.extra) this.version = p.version
+    this.schema = schemaOf(this.settings.schema, p.version)
+    this.resolve = RESOLVE[this.schema] as Resolve
+    this.merges = this.settings.merge ?? this.schema === YAML_11
     this.anchors = this.anchorRows = undefined
   }
 
@@ -208,13 +280,15 @@ export class DocumentComposer extends ComposerBase {
   /** An alias's value: the anchored value itself; an `undefined-alias` error (null) when there is none. */
   aliasValue(f: Frame | undefined, row: number): void {
     const name = this.p.anchor() as string
-    const target = this.anchorRows?.get(name)
-    if (target === undefined) {
+    const anchors = this.anchors
+    if (anchors === undefined || !anchors.has(name)) {
       this.issue("undefined-alias", false, row)
       return this.place(f, null)
     }
-    ;(this.table.targets ??= new Map()).set(row, target)
-    this.place(f, this.anchors?.get(name))
+    // An anchor inside a collection key (`maps`) has no row: paths do not continue through its aliases.
+    const target = this.anchorRows?.get(name)
+    if (target !== undefined) (this.table.targets ??= new Map()).set(row, target)
+    this.place(f, anchors.get(name))
   }
 
   /**
@@ -241,8 +315,8 @@ export class DocumentComposer extends ComposerBase {
 
   open(map: boolean): void {
     const f = this.f
+    if (f !== undefined && f.map && !f.keyed) return this.collectionKey(f, map)
     const child = this.frame(map)
-    if (f !== undefined && f.map && !f.keyed) return complexKey(this, f, child)
     const merging = f?.merging === true
     const row = this.begin(f, child.start, child.start)
     this.release(f)
@@ -251,6 +325,12 @@ export class DocumentComposer extends ComposerBase {
     if (row === -1) return
     this.table.mark(row, (map ? 0 : SEQUENCE) | (child.block ? BLOCK : 0))
     if (!this.extra) this.content(f, child, merging)
+  }
+
+  /** A collection as a key: composed with `maps`, else a `complex-key` issue and the member dropped. */
+  collectionKey(f: Frame, map: boolean): void {
+    if (this.maps && !f.quiet) this.startKey(map)
+    else complexKey(this, f, this.frame(map))
   }
 
   /** The frame of the collection that starts: its start, a block collection's indentation, a flow pair. */
@@ -263,19 +343,35 @@ export class DocumentComposer extends ComposerBase {
     return child
   }
 
+  /** The JSON model's warnings of a collection; whether it nests too deep (its data is then null). */
+  tooDeep(child: Frame, row: number): boolean {
+    if (!child.map && PAIRS.has(this.p.tag as string)) child.nulls = true
+    this.props(row)
+    if (child.depth <= this.settings.maxDepth) return false
+    this.issue("too-deep", true, row)
+    child.quiet = true
+    return true
+  }
+
+  /** A collection's tag as `parse` reads it: a scalar tag (or the other kind's) is an error, an unknown one a warning. */
+  collectionTag(map: boolean, row: number): void {
+    const tag = this.p.tag as string
+    if (!isKnownTag(tag, this.schema)) this.issue("unknown-tag", true, row)
+    else if (tag !== "!" && tag !== (map ? MAP_TAG : SEQ_TAG)) this.issue("invalid-tagged-value", false, row)
+  }
+
+  /** A new mapping's data. */
+  mapping(): Record<string, unknown> | Map<unknown, unknown> {
+    return this.maps ? new Map() : {}
+  }
+
   /** A kept collection's warnings (JSON model), data and anchor. */
   content(f: Frame | undefined, child: Frame, merging: boolean): void {
     const row = child.row
     if (this.settings.strict) {
-      if (!child.map && PAIRS.has(this.p.tag as string)) child.nulls = true
-      this.props(row)
-      if (child.depth > this.settings.maxDepth) {
-        this.issue("too-deep", true, row)
-        child.quiet = true
-        return this.place(f, null)
-      }
-    }
-    child.data = child.map ? {} : []
+      if (this.tooDeep(child, row)) return this.place(f, null)
+    } else if (this.p.tag !== undefined) this.collectionTag(child.map, row)
+    child.data = child.map ? this.mapping() : []
     if (merging && f !== undefined) {
       f.merging = false
       child.role = ROLE_MERGE

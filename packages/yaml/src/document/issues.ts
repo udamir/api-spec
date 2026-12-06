@@ -45,7 +45,10 @@ export const MESSAGES: Readonly<Record<string, string>> = {
   "conflict-marker": "a merge-conflict marker line",
   "undefined-alias": "an alias names an anchor that is not defined before it",
   "invalid-merge": "a merge key's value must be a mapping or a sequence of mappings",
-  "unknown-tag": "a tag outside the schema is read as if the node had none",
+  "unknown-tag": "a tag the schema does not know: the node's content is read as it is",
+  "invalid-tagged-value": "a tag of a scalar on a collection, or of the other kind of collection",
+  "yaml-1.1-line-break":
+    "a YAML 1.1 document holds a character that YAML 1.1 reads as a line break, YAML 1.2 as content",
 }
 
 /** The final issues, split into errors and warnings. */

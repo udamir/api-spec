@@ -51,8 +51,16 @@ describe("parse: deep and long inputs", () => {
     expect(depth(parse(`${"[".repeat(LEVELS)}x${"]".repeat(LEVELS)}`))).toBe(LEVELS)
   })
 
-  it("nested explicit keys are collections as keys: an error at the first one", () => {
-    expect(() => parse(SHAPES["explicitKey"]?.(LEVELS) ?? "")).toThrow("a collection cannot be a mapping key")
+  it("nested explicit keys are collections as keys: an error at the first one, `Map` keys with `maps`", () => {
+    const text = SHAPES["explicitKey"]?.(LEVELS) ?? ""
+    expect(() => parse(text)).toThrow("a collection as a mapping key needs `maps: true`")
+    let level = parse(text, { maps: true })
+    let levels = 0
+    while (level instanceof Map) {
+      level = level.keys().next().value
+      levels++
+    }
+    expect(levels).toBe(LEVELS)
   })
 
   it("merge chains are quadratic in their merged members only, as they must be (each mapping copies them)", () => {

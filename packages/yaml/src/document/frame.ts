@@ -19,7 +19,7 @@ export const ROLE_MERGE = 2
 export class Frame {
   /** Its table row; -1 when the collection is not kept (a quiet frame: no rows, data or warnings inside). */
   row = -1
-  data: Record<string, unknown> | unknown[] = []
+  data: Record<string, unknown> | unknown[] | Map<unknown, unknown> = []
   map = false
   block = false
   quiet = false
@@ -55,6 +55,14 @@ export class Frame {
   seen: Map<string, number[]> | undefined = undefined
   /** The keys a merge added (a key written later replaces them without being a duplicate). */
   merged: Set<string> | undefined = undefined
+  /**
+   * With `maps`: the pending member's key in the data and its id (equal keys have equal ids; `key` is then the
+   * key's text, which paths find), and the keys of the mapping by id.
+   */
+  mapKey: unknown = undefined
+  id = ""
+  label: string | undefined = undefined
+  ids: Map<string, unknown> | undefined = undefined
 
   /** Resets the frame for a new collection. */
   reset(map: boolean, block: boolean, start: number, depth: number): void {
@@ -77,5 +85,6 @@ export class Frame {
     this.merging = false
     this.seen = undefined
     this.merged = undefined
+    this.ids = undefined
   }
 }

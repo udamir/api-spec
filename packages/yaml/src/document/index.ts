@@ -4,15 +4,17 @@
 // markers first, and a warning for everything the JSON data model cannot hold.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- table rows are read below `size`, path segments by index */
-import { DUPLICATE_ERROR, DUPLICATE_FIRST, DUPLICATE_LAST } from "../parse/members.ts"
-import type { ParseOptions } from "../parse/index.ts"
-import { LineIndex, type Span } from "../scanner/error.ts"
+import { DUPLICATE_ERROR } from "../parse/members.ts"
+import { duplicatesOption, schemaOption, type ParseOptions, type YamlInput } from "../parse/index.ts"
+import { textOf } from "../scanner/decode.ts"
+import { LineIndex, YamlSyntaxError, type Span } from "../scanner/error.ts"
 import { comments as commentSpans, createParser } from "../scanner/parser.ts"
 import { commentTargets, placeComments, type Path, type Placed, type Rows, type YamlComment } from "./comments.ts"
 import { MAX_DEPTH, type ComposeSettings } from "./base.ts"
 import { DocumentComposer } from "./composer.ts"
 import { finish, MESSAGES, type YamlIssue } from "./issues.ts"
-import type { NodeTable } from "./table.ts"
+import { NodeTable } from "./table.ts"
+import { bare } from "./values.ts"
 
 export type { Path, YamlComment, YamlIssue }
 
@@ -47,8 +49,6 @@ export interface YamlDocument {
    */
   locate(path: Path, options?: { readonly key?: boolean | undefined }): Span | undefined
 }
-
-const DUPLICATES = { error: DUPLICATE_ERROR, first: DUPLICATE_FIRST, last: DUPLICATE_LAST } as const
 
 /** Where nodes are: the node table of the first document, its root row, the text's line index. */
 class Locator {
@@ -94,19 +94,31 @@ class Document implements YamlDocument {
 }
 
 /** The composer's settings from the options. */
-const settings = (options: DocumentOptions | undefined): ComposeSettings => {
-  const schema = options?.schema
-  return {
-    strict: options?.jsonModel === true,
-    v11: schema === undefined ? undefined : schema === "yaml-1.1",
-    merge: options?.merge,
-    duplicates: DUPLICATES[options?.duplicateKeys ?? "error"],
-    maxDepth: MAX_DEPTH,
-  }
-}
+const settings = (options: DocumentOptions | undefined): ComposeSettings => ({
+  strict: options?.jsonModel === true,
+  schema: schemaOption(options),
+  maps: options?.maps === true,
+  merge: options?.merge,
+  duplicates: duplicatesOption(options),
+  maxDepth: MAX_DEPTH,
+})
 
 /** Reads one YAML document with its problems and positions; never throws on its input. */
-export function parseDocument(text: string, options?: DocumentOptions): YamlDocument {
+export function parseDocument(input: YamlInput, options?: DocumentOptions): YamlDocument {
+  let text: string
+  try {
+    text = textOf(input)
+  } catch (error) {
+    /* v8 ignore next -- decoding throws only syntax errors */
+    if (!(error instanceof YamlSyntaxError)) throw error
+    const issue = { code: error.code, message: bare(error), span: error.span }
+    return new Document(
+      null,
+      { errors: [issue], warnings: [] },
+      [],
+      new Locator(new NodeTable(), -1, new LineIndex("")),
+    )
+  }
   const lines = new LineIndex(text)
   const comments = options?.comments === true
   const c = composed(text, settings(options), comments, lines)
@@ -140,7 +152,12 @@ const composed = (text: string, how: ComposeSettings, comments: boolean, lines: 
   const size = c.extraRow === -1 ? table.size : c.extraRow
   const rows = { text, table, root: c.rootRow, size, marker: c.marker, until: c.until }
   const spans = comments ? commentSpans(parser) : []
-  return { data: c.data, issues: finish(c.issues, table, lines), markers: undefined, table, rows, spans }
+  const issues = finish(c.issues, table, lines)
+  // the parser's warnings (directives, YAML 1.1 line breaks) are found apart from the others: in text order with them
+  if (c.p.warnings.length > 0 || c.version === "1.1" || c.version === "1.0") {
+    issues.warnings.sort((a, b) => a.span.start - b.span.start)
+  }
+  return { data: c.data, issues, markers: undefined, table, rows, spans }
 }
 
 /** What `patch` edits: a strict read (the JSON model, duplicate keys refused) at any depth, with its comments. */
@@ -154,7 +171,14 @@ export interface Edited {
 
 /** Reads a text for `patch`. */
 export const readForPatch = (text: string): Edited => {
-  const strict = { strict: true, v11: undefined, merge: undefined, duplicates: DUPLICATE_ERROR, maxDepth: Infinity }
+  const strict = {
+    strict: true,
+    schema: undefined,
+    maps: false,
+    merge: undefined,
+    duplicates: DUPLICATE_ERROR,
+    maxDepth: Infinity,
+  }
   const c = composed(text, strict, true, new LineIndex(text))
   const issues = [...c.issues.errors, ...c.issues.warnings]
   const comments = issues.length === 0 ? commentTargets(c.rows, c.spans) : []

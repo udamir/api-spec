@@ -4,7 +4,8 @@
 /* oxlint-disable typescript/no-unsafe-type-assertion -- a frame's data is an array or a mapping by `map` */
 import type { EventState } from "../scanner/event-state.ts"
 import { PLAIN } from "../scanner/tokens.ts"
-import { merge, store, type Mapping } from "../parse/members.ts"
+import { KeyEquality } from "../parse/equal.ts"
+import { merge, mergeSources, store, type Mapping } from "../parse/members.ts"
 import { resolveCore, type Resolve } from "../parse/schema.ts"
 import { Frame } from "./frame.ts"
 import { MESSAGES, type PendingIssue } from "./issues.ts"
@@ -18,10 +19,14 @@ export const isEmpty = (p: EventState): boolean =>
 /** Nesting deeper than this is `too-deep` in the JSON model (aspec's CLI's limit). */
 export const MAX_DEPTH = 256
 
-/** How the composer reads: the JSON model, the schema (undefined: by `%YAML`), merge keys, the duplicate policy. */
+/**
+ * How the composer reads: the JSON model, the schema (undefined: by `%YAML`), merge keys, the duplicate policy,
+ * mappings as `Map`s (outside the JSON model).
+ */
 export interface ComposeSettings {
   readonly strict: boolean
-  readonly v11: boolean | undefined
+  readonly schema: number | undefined
+  readonly maps: boolean
   readonly merge: boolean | undefined
   readonly duplicates: number
   /** Nesting deeper than this is `too-deep` in the JSON model (MAX_DEPTH; `patch` reads at any depth). */
@@ -39,8 +44,11 @@ export class ComposerBase {
   f: Frame | undefined = undefined
   level = -1
   resolve: Resolve = resolveCore
-  v11 = false
+  schema = 0
   merges = false
+  /** Mappings are `Map`s (`maps`, outside the JSON model), keys compared by `equality`. */
+  readonly maps: boolean
+  readonly equality: KeyEquality | undefined
   data: unknown = null
   /** The root's row; in the second document (`extra`), that document's root row. */
   rootRow = -1
@@ -55,6 +63,8 @@ export class ComposerBase {
     this.p = p
     this.text = p.text
     this.settings = settings
+    this.maps = settings.maps && !settings.strict
+    this.equality = this.maps ? new KeyEquality() : undefined
   }
 
   /** Records an issue on a row's span (read when the document is done); its index. */
@@ -111,7 +121,10 @@ export class ComposerBase {
     else table.next[f.last] = row
     f.last = row
     if (!f.map) return row
-    table.keys[row] = f.key
+    if (this.maps) {
+      table.keys[row] = f.label
+      table.ids[row] = f.id
+    } else table.keys[row] = f.key
     table.keyStart[row] = f.keyStart
     table.keyEnd[row] = f.keyEnd
     return row
@@ -135,7 +148,9 @@ export class ComposerBase {
       return
     }
     if (!f.merging) {
-      if (!f.drop) store(f.data as Mapping, f.key, value)
+      if (f.drop) return
+      if (this.maps) (f.data as Map<unknown, unknown>).set(f.mapKey, value)
+      else store(f.data as Mapping, f.key, value)
       return
     }
     f.merging = false
@@ -144,9 +159,28 @@ export class ComposerBase {
 
   /** Merges a `<<` value into the open mapping; an `invalid-merge` error when it is not mappings. */
   mergeIn(f: Frame, value: unknown): void {
-    if (!merge(f.data as Mapping, value, (f.merged ??= new Set()))) {
+    const merged = (f.merged ??= new Set())
+    if (!(this.maps ? this.mergeMap(f, value, merged) : merge(f.data as Mapping, value, merged))) {
       this.issueAt("invalid-merge", false, f.keyStart, f.keyEnd)
     }
+  }
+
+  /** Merges `Map` sources into a `Map` mapping: the members whose keys (by equality) it does not have yet. */
+  mergeMap(f: Frame, value: unknown, merged: Set<string>): boolean {
+    const sources = mergeSources(value)
+    if (sources === undefined) return false
+    const map = f.data as Map<unknown, unknown>
+    const ids = (f.ids ??= new Map())
+    for (const source of sources) {
+      for (const [key, member] of source) {
+        const id = (this.equality as KeyEquality).id(key)
+        if (ids.has(id)) continue
+        ids.set(id, key)
+        map.set(key, member)
+        merged.add(id)
+      }
+    }
+    return true
   }
 
   /** Records an anchor (outside the JSON model): its value and row. */

@@ -28,6 +28,17 @@ const mergeOne = (map: Mapping, source: Mapping, merged: Set<string>): void => {
   }
 }
 
+const isMap = (value: unknown): value is Map<unknown, unknown> => value instanceof Map
+
+/**
+ * The sources of a `<<` value in a `Map` mapping: the `Map`, or the `Map`s of a sequence; undefined when it is
+ * neither. The caller adds each member the mapping does not have yet, in order (the first source wins).
+ */
+export const mergeSources = (value: unknown): readonly Map<unknown, unknown>[] | undefined => {
+  if (isMap(value)) return [value]
+  return Array.isArray(value) && value.every(isMap) ? value : undefined
+}
+
 /**
  * Merges the value of a `<<` key (a mapping, or a sequence of mappings) into `map`; false when it is neither.
  * `merged` collects the keys it added.

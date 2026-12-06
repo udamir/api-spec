@@ -26,9 +26,9 @@ const OBJECT_TAGS: ReadonlySet<string> = new Set(["binary", "timestamp", "merge"
 const typed = (tag: string, text: string): unknown => {
   switch (tag) {
     case `${CORE}int`:
-      return INT.test(text) ? resolveCore(text) : text
+      return INT.test(text) ? negativeZero(text, resolveCore(text)) : text
     case `${CORE}float`:
-      return FLOAT.test(text) ? resolveCore(text) : text
+      return FLOAT.test(text) ? negativeZero(text, resolveCore(text)) : text
     case `${CORE}bool`:
       return BOOL.test(text) ? resolveCore(text) : text
     case `${CORE}null`:
@@ -38,12 +38,18 @@ const typed = (tag: string, text: string): unknown => {
   }
 }
 
-/** The value of the scalar event in `p` in the JSON model. */
+/** The value of the scalar event in `p` in the JSON model (yaml 2 reads the integer `-0` as negative zero). */
 export const strictValue = (p: EventState, resolve: Resolve): unknown => {
   const tag = p.tag
-  if (tag === undefined) return p.style === PLAIN ? resolve(p.value()) : p.value()
-  return typed(tag, p.value())
+  if (tag !== undefined) return typed(tag, p.value())
+  if (p.style !== PLAIN) return p.value()
+  const text = p.value()
+  return negativeZero(text, resolve(text))
 }
+
+/** yaml 2 reads a zero written with `-` as negative zero, the integer `-0` too. */
+const negativeZero = (text: string, value: unknown): unknown =>
+  value === 0 && text.charCodeAt(0) === 0x2d ? -0 : value
 
 const DECIMAL = /^[-+]?[0-9]+$/
 

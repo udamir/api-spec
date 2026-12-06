@@ -37,6 +37,8 @@ export class NodeTable {
   flags = new Int32Array(INITIAL)
   parent = new Int32Array(INITIAL)
   readonly keys: (string | undefined)[] = []
+  /** With `maps`: the id of each member's key (rows of equal keys have equal ids). */
+  readonly ids: (string | undefined)[] = []
   size = 0
   /** The anchored row of each alias row. */
   targets: Map<number, number> | undefined = undefined

@@ -143,10 +143,10 @@ describe("parseDocument: issues", () => {
 
   it("types tagged scalars and reports unknown tags and values that do not fit their tag", () => {
     const document = parseDocument("a: !!str 1\nb: !foo 2\nc: !!int x\nd: !!float 1\n! e: f\n!!int 3: g\n")
-    expect(document.data).toEqual({ a: "1", b: 2, c: "x", d: 1, e: "f", "3": "g" })
+    expect(document.data).toEqual({ a: "1", b: "2", c: "x", d: 1, e: "f", "3": "g" })
     expect(codes(document)).toEqual(["E:invalid-tagged-value", "W:unknown-tag"])
     expect(document.errors[0]?.message).toBe("'x' is not a valid int")
-    expect(parseDocument("a: !x &y 1\nb: *y\n").data).toEqual({ a: 1, b: 1 })
+    expect(parseDocument("a: !x &y 1\nb: *y\n").data).toEqual({ a: "1", b: "1" })
     expect(parseDocument("&k a: 1\n").data).toEqual({ a: 1 })
   })
 

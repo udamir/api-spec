@@ -66,8 +66,10 @@ describe("core schema", () => {
     expect(value(text)).toEqual(expected)
   })
 
-  it("keeps -0", () => {
-    expect(Object.is(value("-0"), -0)).toBe(true)
+  it("reads the integer -0 as 0 and keeps the sign of the float -0.0", () => {
+    expect(Object.is(value("-0"), 0)).toBe(true)
+    expect(Object.is(value("-0.0"), -0)).toBe(true)
+    expect(Object.is(value("-0e1"), -0)).toBe(true)
   })
 })
 
@@ -141,9 +143,9 @@ describe("tags", () => {
     ['!!bool "true"', true],
     ["!!null ''", null],
     ["!!binary aGVsbG8=", "aGVsbG8="],
-    ["!local 12", 12],
+    ["!local 12", "12"],
     ["!local '12'", "12"],
-    ["!<tag:example.com,2000:x> true", true],
+    ["!<tag:example.com,2000:x> true", "true"],
   ])("%j", (text, expected) => {
     expect(value(text)).toEqual(expected)
   })
@@ -224,7 +226,9 @@ describe("keys", () => {
     expect(error("{a: 1}: b").code).toBe("complex-key")
     const thrown = error("- &a [x]\n- {*a : b}")
     expect(thrown.code).toBe("complex-key")
-    expect(thrown.message).toBe("a collection cannot be a mapping key in data at line 2, column 4")
+    expect(thrown.message).toBe(
+      "a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 2, column 4",
+    )
   })
 })
 
