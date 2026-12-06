@@ -24,10 +24,23 @@ describe("document-too-deep for inputs that cannot be read", () => {
     expect(tooDeepRun({ text: "{}" }, {}).results[0]).not.toHaveProperty("source")
   })
 
-  it("lints a document nested deeper than the parser can follow without rejecting", async () => {
+  it("lints a document whose alias expands into itself without rejecting", async () => {
     const { lint } = await import("./lint.ts")
-    const text = `${"[".repeat(100_000)}${"]".repeat(100_000)}`
-    const results = await lint({ text: `{"openapi":"3.0.0","x":${text}}` }, { ruleset: "spectral:oas" })
-    expect(results.map((result) => result.code)).toContain("document-too-deep")
+    // `*c` names an alias node carrying an anchor, which leads back into its own expansion
+    const text = "&a \n!foo: \n  .nan: &a \n    - &c *a\n  Null: \n    - \n      - *a\n    - *c\n2001-12-14: -x\n"
+    const results = await lint({ text }, { ruleset: "spectral:oas" })
+    expect(results.map((result) => result.message)).toEqual([
+      "Document is nested too deeply: reading stopped at the stack limit",
+    ])
+  })
+
+  it("reads a deeply nested document through every stage (D-178)", async () => {
+    const { lint } = await import("./lint.ts")
+    const deep = `${"[".repeat(1_200)}${"]".repeat(1_200)}`
+    for (const text of [`openapi: 3.0.0\nx: ${deep}\n`, `{"openapi":"3.0.0","x":${deep}}`]) {
+      const results = await lint({ text }, { ruleset: "spectral:oas" })
+      expect(results.map((result) => result.code)).not.toContain("document-too-deep")
+      expect(results.map((result) => result.code)).toContain("oas3-api-servers")
+    }
   })
 })

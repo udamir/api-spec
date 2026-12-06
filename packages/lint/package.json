@@ -146,9 +146,9 @@
     "prepublishOnly": "pnpm verify"
   },
   "dependencies": {
-    "@asyncapi/specs": "6.11.1",
     "@aspec/jv": "workspace:*",
-    "@stoplight/yaml-ast-parser": "0.0.50",
+    "@aspec/yaml": "workspace:*",
+    "@asyncapi/specs": "6.11.1",
     "api-ref-bundler": "1.1.0",
     "gqlapi": "0.6.0",
     "graphql": "16.15.0",
@@ -188,6 +188,7 @@
     "@stoplight/spectral-rulesets": "1.23.1",
     "@stoplight/spectral-runtime": "1.1.6",
     "@stoplight/yaml": "4.3.0",
+    "@stoplight/yaml-ast-parser": "0.0.50",
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
     "ajv": "8.20.0",

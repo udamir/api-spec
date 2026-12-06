@@ -1,7 +1,12 @@
-// A document nested deeper than the JavaScript stack allows: reading or bundling it (the parsers and the reference
-// bundler recurse once per level) throws a RangeError, which would reject the run and stop a multi-file lint, as it
-// crashes Spectral. The input gets one `document-too-deep` error instead (the engine reports the same code when a
-// later stage stops at the stack limit).
+// An input that cannot be read or bundled within the engine's limits: a RangeError while reading or bundling it would
+// reject the run and stop a multi-file lint, as it crashes Spectral. The input gets one `document-too-deep` error
+// instead (the engine reports the same code when a later stage stops at the stack limit).
+//
+// Reading YAML, and JSON through Spectral's `Yaml` parser, has no depth limit (`@aspec/yaml` keeps its own stacks,
+// D-178): a deep document is read and the stages after it run. What still ends here: an alias that expands into
+// itself (`AliasCycleError`, where Spectral overflows the stack), JavaScript's size limits on a value being built
+// (`Invalid string length`, `Invalid array length`), and the recursion of the tolerant `Json` parser of referenced
+// `.json` files that `JSON.parse` rejects, on such files nested thousands of levels deep.
 
 import { EMPTY_RANGE } from "@aspec/lint-core"
 import { inputPath } from "./input.ts"

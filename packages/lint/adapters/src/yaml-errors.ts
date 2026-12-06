@@ -5,7 +5,7 @@ import { itemAt } from "@aspec/lint-core"
 import type { Range } from "@aspec/lint-core"
 import type { RawDiagnostic } from "./diagnostics.ts"
 import type { LineIndex } from "./lines.ts"
-import type { YamlError } from "./yaml-ast.ts"
+import type { YamlError } from "@aspec/yaml"
 
 interface Draft {
   code: string
@@ -23,9 +23,9 @@ const lineLength = (lines: LineIndex, line: number): number =>
     : Math.max(0, lines.lineMapEntry(line) - lines.lineMapEntry(line - 1) - 1)
 
 const draft = (error: YamlError, lines: LineIndex): Draft => {
-  const { line, column, toLineEnd } = error.mark
+  const { line, column, toLineEnd } = error
   return {
-    code: error.name,
+    code: "YAMLException",
     message: error.reason,
     severity: error.isWarning ? 1 : 0,
     range: {

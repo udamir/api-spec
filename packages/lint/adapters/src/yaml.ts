@@ -3,29 +3,39 @@
 
 import { getPath } from "@aspec/lint-core"
 import type { JsonPath, Location } from "@aspec/lint-core"
-import { load } from "@stoplight/yaml-ast-parser"
+import { parse } from "@aspec/yaml"
 import { toParserResult } from "./diagnostics.ts"
 import type { RawDiagnostic } from "./diagnostics.ts"
 import { treeDocument, tryJsonParse } from "./json.ts"
 import { scanJson } from "./json-scan.ts"
 import { LineIndex } from "./lines.ts"
-import { keysOf } from "./ordered.ts"
 import type { TextDocument } from "./types.ts"
-import type { YNode } from "./yaml-ast.ts"
 import { yamlErrors } from "./yaml-errors.ts"
-import { YamlLocator } from "./yaml-locate.ts"
-import { YamlWalker } from "./yaml-walk.ts"
 
 /**
  * JSON text gives the same data, diagnostics and ranges through `JSON.parse` and a scan as through the YAML parser,
- * except with tabs (the YAML parser warns about them) or a `<<` key (a YAML merge key); those take the YAML path.
+ * except with tabs (the YAML parser warns about them) or a `<<` key (a YAML merge key); those take the YAML path, and
+ * so does JSON nested deeper than the scan's recursion reaches (the YAML parser has no depth limit, D-178).
  */
 const parseJsonAsYaml = (text: string, source: string | null): TextDocument | undefined => {
   if (!/^[ \n\r]*[[{]/.test(text) || text.includes("\t")) return undefined
   const parsed = tryJsonParse(text)
   if (parsed === undefined) return undefined
-  const tree = scanJson(text)
-  return tree.hasMergeKey ? undefined : treeDocument({ text, source, data: parsed.value, tree, flavor: "yaml" })
+  const tree = scanned(text)
+  if (tree === undefined || tree.hasMergeKey) return undefined
+  return treeDocument({ text, source, data: parsed.value, tree, flavor: "yaml" })
+}
+
+/** The structural scan, or undefined when the text nests deeper than its recursion reaches. */
+const scanned = (text: string): ReturnType<typeof scanJson> | undefined => {
+  try {
+    return scanJson(text)
+  } catch (error) {
+    if (error instanceof RangeError) return undefined
+    // the scan reads text JSON.parse accepted: nothing else throws
+    /* v8 ignore next */
+    throw error
+  }
 }
 
 const sortByLine = (diagnostics: RawDiagnostic[]): RawDiagnostic[] =>
@@ -33,38 +43,38 @@ const sortByLine = (diagnostics: RawDiagnostic[]): RawDiagnostic[] =>
 
 /**
  * yaml-ast-parser loops forever on a `\x`, `\u` or `\U` escape whose hex digits would run past the end of the text
- * (Spectral hangs on `a: "\uZ"`); padding the text with line breaks lets it report the escape instead (review R-11).
+ * (Spectral hangs on `a: "\uZ"`); the text was padded with line breaks so that it reported the escape instead
+ * (review R-11). `@aspec/yaml` ends there without padding; the padding stays so that such texts keep their
+ * diagnostics (D-178).
  */
 const HEX_ESCAPE_AT_END = /\\[xuU]/
 const loadable = (text: string): string => (HEX_ESCAPE_AT_END.test(text.slice(-32)) ? `${text}${"\n".repeat(9)}` : text)
 
 const parseYamlText = (text: string, source: string | null): TextDocument => {
-  const root: YNode | undefined = load(loadable(text), { ignoreDuplicateKeys: true })
+  const parsed = parse(loadable(text))
   const lines = new LineIndex(text)
-  const walker = new YamlWalker()
-  const data = root === undefined ? undefined : walker.value(root, undefined)
-  const raw: RawDiagnostic[] = walker.diagnostics.map(({ start, end, ...rest }) => ({
+  const data = parsed.data
+  const raw: RawDiagnostic[] = parsed.diagnostics.map(({ start, end, ...rest }) => ({
     ...rest,
     range: lines.range(start, end),
   }))
-  for (const error of yamlErrors(root?.errors ?? [], lines)) raw.push(error)
-  const locator = new YamlLocator(root, lines)
+  for (const error of yamlErrors(parsed.errors, lines)) raw.push(error)
   return {
     source,
     data,
     diagnostics: sortByLine(raw).map((diagnostic) => toParserResult(diagnostic, source)),
-    index: { hasRefs: walker.hasRefs },
+    index: { hasRefs: parsed.hasRefs },
     parser: "yaml",
-    nodeCount: walker.size,
+    nodeCount: parsed.size,
     locate(path: JsonPath, closest: boolean): Location | undefined {
-      const range = locator.range(path, closest)
-      return range === undefined ? undefined : { source, range }
+      const span = parsed.locate(path, closest)
+      return span === undefined ? undefined : { source, range: lines.range(span.start, span.end) }
     },
     locateKey(path: JsonPath, closest: boolean): Location | undefined {
-      const range = locator.keyRange(path, closest)
-      return range === undefined ? undefined : { source, range }
+      const span = parsed.locateKey(path, closest)
+      return span === undefined ? undefined : { source, range: lines.range(span.start, span.end) }
     },
-    keyOrder: (path: JsonPath) => keysOf(getPath(data, path), walker.orders),
+    keyOrder: (path: JsonPath) => parsed.keys(getPath(data, path)),
   }
 }
 
