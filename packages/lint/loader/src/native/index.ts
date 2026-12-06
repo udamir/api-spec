@@ -15,6 +15,7 @@ import type { LoaderIO } from "../io.ts"
 import { allSettings, scopesOf, settingsFor, type Scopes } from "./apis.ts"
 import { applySettings, extendBuiltins, formatsOf, setsPresetOptions } from "./build.ts"
 import { collect, errorAt, type Collected, type Operation } from "./collect.ts"
+import { loadRuleModules } from "./modules.ts"
 import type { ConfigFile } from "./files.ts"
 import { withNativePresets } from "./presets.ts"
 import { protoRuleset } from "./proto.ts"
@@ -191,6 +192,9 @@ export const loadNativeConfig = async (file: string, options: NativeLoadOptions)
   const collected = await collect(file, options.io)
   if (isSoleImport(collected.root.data)) return (await import("./sole-import.ts")).loadSoleImport(collected, options)
   const errors: RulesetValidationError[] = [...collected.errors]
+  // rules defined in modules: each module imported once, before the rules compile
+  if (collected.operations.some((operation) => operation.kind === "define" && "module" in operation.definition))
+    collected.operations.splice(0, Infinity, ...(await loadRuleModules(collected.operations, options.io, errors)))
   const builtins = collected.builtins.some((use) => use.kind === "builtin")
     ? await withNativePresets(collected.builtins, await options.builtins(), options)
     : {}

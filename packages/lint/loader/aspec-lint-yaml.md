@@ -33,7 +33,7 @@ overrides:
 | Member | Value |
 |---|---|
 | `extends` | a string or a list: a built-in ruleset name (`spectral:oas`, `spectral:asyncapi`, `aspec:protoapi`, any name the host registers), `[name, mode]` with `recommended` (default), `all` or `off`, a path to a Spectral ruleset (a `.spectral.*` file, a JavaScript or TypeScript module, a URL, or a YAML/JSON file with Spectral's members or a rule with `given`; also `[path, mode]`), or a path to a rule file or a directory of rule files. Built-in and Spectral rulesets are compiled together with Spectral's `extends` semantics (an extended Spectral ruleset's `overrides` do not apply, as in Spectral); rule files are read before the file that extends them, each once (cycles end). |
-| `rules` | rule id → a declarative rule (an object with `on`, `kinds`, `paths` or `dialect`), or a setting (`error`, `warn`, `info`, `hint`, `off`, `0`–`3`, `{ severity }`, or `{ severity, options }` for a catalog rule: its native options, chapter 15, which `aspec lint explain` lists) of a rule defined earlier (by its name, or the result code of its IR rules) or of a catalog rule (its canonical id, or a vendor id every vendor means the same rules by, D-65). A later definition of the same id replaces the earlier one; `off` disables a rule and keeps its severity; a severity enables it. A setting naming neither is an error. |
+| `rules` | rule id → a declarative rule (an object with `on`, `kinds`, `paths` or `dialect`), a rule defined in a module (`{ module: ./rules.ts }`, see [Rules from modules](#rules-from-modules)), or a setting (`error`, `warn`, `info`, `hint`, `off`, `0`–`3`, `{ severity }`, or `{ severity, options }` for a catalog rule: its native options, chapter 15, which `aspec lint explain` lists) of a rule defined earlier (by its name, or the result code of its IR rules) or of a catalog rule (its canonical id, or a vendor id every vendor means the same rules by, D-65). A later definition of the same id replaces the earlier one; `off` disables a rule and keeps its severity; a severity enables it. A setting naming neither is an error. |
 | `formats` | the default `formats` of the declarative rules of this file (in rule files too). |
 | `parserOptions` | `{ duplicateKeys, incompatibleValues }`: the severities of the parser's diagnostics, as in Spectral rulesets. |
 | `import` | vendor configuration files merged below this one (design 14 §14.5): `.spectral.*` and `redocly.yaml` by name, any other file as `{ file, dialect: spectral \| redocly \| vacuum }` (vacuum rulesets are never discovered, D-58). Each is compiled with its own tool's semantics into a layer of catalog settings; per cell, an explicit setting (a file's `rules`, version sections, overrides) beats a preset one (`extends`), then this file beats the imports and a later import beats an earlier one. |
@@ -62,6 +62,25 @@ A document's settings are applied over `rules` in this order: the `rules` of eve
 | `severity` | `error`, `warn` (default), `info`, `hint`, `off`, `0`–`3`. |
 | `message` | a Spectral message template: `{{error}}` (the assertion's message), `{{property}}`, `{{value}}`, `{{path}}`, `{{description}}`, `#{{print("property")}}`. Without a message the result's message is the rule's `description`, else the assertion's message (Spectral's rule). |
 | `description`, `documentationUrl`, `category` (string or list), `aliases` (ids of other tools, accepted by comment ignores), `resolved` (`true`: crawl the resolved tree instead of the document as written), `x-…` | metadata. |
+
+## Rules from modules
+
+A rule can be a tree rule written in TypeScript or JavaScript with `defineRule` (the rule API of `@aspec/lint/rule`, design chapter 16 §16.4), such as the module `aspec lint convert --emit ts` writes:
+
+```yaml
+rules:
+  operation-ids-camel: { module: ./aspec-lint.rules.ts }               # the module's rule with this id
+  x-internal-paths: { module: ./aspec-lint.rules.ts, severity: error }
+  max-operations: { module: ./rules/limits.ts, options: { max: 50 } }
+```
+
+| Member | Value |
+|---|---|
+| `module` | the module's path, relative to this file. Its default export is a definition or a list of them (`export default [ruleA, ruleB]`); the definition whose `id` is the rule's name is the rule. Each module is imported once, through the same module hook as JavaScript rulesets: TypeScript runs without a build step, and `@aspec/lint/rule`, `@aspec/lint/compat` and Spectral's packages resolve to the running aspec lint, so the module needs no installed `@aspec/lint` beside it. |
+| `severity` | the rule's severity instead of the definition's; `off` disables it. |
+| `options` | merged over the definition's `options.defaults` (the rule reads them as `ctx.options`). |
+
+The rule runs on the tree engine with the definition's targets, `families` and `versions` (which also give it its formats: the versions' formats, every OpenAPI 3 version together as `oas3`, else its families' formats); its results carry the messages its reports give. A module that does not load, or has no rule of that name, is an error at the rule.
 
 ## Checks
 

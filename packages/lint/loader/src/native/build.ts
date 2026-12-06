@@ -16,6 +16,7 @@ import { compileRuleset } from "../definition/compile.ts"
 import { CompiledInput } from "../definition/ruleset.ts"
 import type { RulesetValidationError } from "../errors.ts"
 import { errorAt, type BuiltinUse, type Operation } from "./collect.ts"
+import { moduleRule } from "./modules.ts"
 
 const DEFAULT_PARSER_OPTIONS: ParserOptions = { duplicateKeys: 0, incompatibleValues: 0 }
 
@@ -125,6 +126,13 @@ const define = (
   }
 }
 
+/** A rule definition: a module's tree rule (loaded before: `modules.ts`), a Redocly configurable rule, or declarative. */
+const defineOne = (operation: Extract<Operation, { kind: "define" }>, errors: RulesetValidationError[]) => {
+  if ("module" in operation.definition)
+    return operation.rule === undefined ? undefined : moduleRule(operation, operation.rule)
+  return operation.definition["dialect"] === "redocly" ? defineRedocly(operation, errors) : define(operation, errors)
+}
+
 /** The rules a setting names: the rule of that name, else every rule with that result code (`x`, `x#2`, …). */
 export const namedRules = (rules: Readonly<Record<string, Rule>>, name: string): Rule[] => {
   const rule = Object.hasOwn(rules, name) ? rules[name] : undefined
@@ -153,8 +161,7 @@ export const applySettings = (
 ): void => {
   for (const operation of operations) {
     if (operation.kind === "define") {
-      const redocly = operation.definition["dialect"] === "redocly"
-      const rule = redocly ? defineRedocly(operation, errors) : define(operation, errors)
+      const rule = defineOne(operation, errors)
       if (rule !== undefined) rules[operation.name] = rule
       continue
     }

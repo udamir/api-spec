@@ -2,7 +2,7 @@
 // extend, then rule definitions and severity settings in file order (an extended file before the file that extends
 // it, `extends` entries in order, each file once).
 
-import { getProp, isPlainObject, type JsonPath } from "@aspec/lint-core"
+import { getProp, isPlainObject, type JsonPath, type RuleDefinition } from "@aspec/lint-core"
 import { located, RulesetValidationError, type SourceContext } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
 import { extendsEntry, readConfigFile, type ConfigFile, type ExtendsMode } from "./files.ts"
@@ -22,6 +22,8 @@ export type Operation =
       readonly place: Place
       /** The file's top-level `formats`: the default of its rules. */
       readonly formats?: unknown
+      /** The tree rule a module defines (`module:`), once the module is loaded (`modules.ts`). */
+      readonly rule?: RuleDefinition
     }
   | {
       readonly kind: "set"
@@ -70,9 +72,13 @@ const setOperation = (name: string, value: unknown, place: Place): Operation => 
   return { kind: "set", name, value: value["severity"], place, ...(isPlainObject(options) ? { options } : {}) }
 }
 
-/** A declarative rule (it names targets: `on`, `kinds` or `paths`, or is a Redocly configurable rule), not a setting. */
+/**
+ * A rule definition (it names targets: `on`, `kinds` or `paths`; is a Redocly configurable rule; or names the module
+ * that defines it), not a setting.
+ */
 export const isDefinition = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  isPlainObject(value) && ("on" in value || "kinds" in value || "paths" in value || "dialect" in value)
+  isPlainObject(value) &&
+  ("on" in value || "kinds" in value || "paths" in value || "dialect" in value || "module" in value)
 
 /** The rule definitions and settings of one file's `rules`, in order (`formats`: the file's default formats). */
 export const ruleOperations = (

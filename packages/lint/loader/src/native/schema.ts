@@ -215,10 +215,32 @@ const setting = conditional(
   ),
 )
 
-/** A rule definition names targets (`on`, `kinds` or `paths`) or a dialect; anything else is a setting. */
+/**
+ * A rule definition names targets (`on`, `kinds` or `paths`), a dialect, or the module that defines it; anything else is
+ * a setting.
+ */
 const definition: Schema = {
   type: "object",
-  anyOf: [{ required: ["on"] }, { required: ["kinds"] }, { required: ["paths"] }, { required: ["dialect"] }],
+  anyOf: [
+    { required: ["on"] },
+    { required: ["kinds"] },
+    { required: ["paths"] },
+    { required: ["dialect"] },
+    { required: ["module"] },
+  ],
+}
+
+/**
+ * A tree rule defined in a JavaScript or TypeScript module (`defineRule`, the rule API of `@aspec/lint/rule`): the
+ * module's default export is a definition or a list of them, and the one whose `id` is the rule's name is enabled, with
+ * its own severity unless `severity` sets another, and `options` merged over its `options.defaults`.
+ */
+const moduleRule: Schema = {
+  type: "object",
+  required: ["module"],
+  additionalProperties: false,
+  patternProperties: extension,
+  properties: { module: { type: "string", minLength: 1 }, severity, options: { type: "object" } },
 }
 
 /** A Redocly configurable rule (`dialect: redocly`): Redocly's members, checked by the Redocly dialect's compiler. */
@@ -250,9 +272,13 @@ const rules: Schema = {
   additionalProperties: conditional(
     definition,
     conditional(
-      { required: ["dialect"], properties: { dialect: { const: "redocly" } } },
-      { $ref: "#/$defs/redoclyRule" },
-      { $ref: "#/$defs/rule" },
+      { required: ["module"] },
+      { $ref: "#/$defs/moduleRule" },
+      conditional(
+        { required: ["dialect"], properties: { dialect: { const: "redocly" } } },
+        { $ref: "#/$defs/redoclyRule" },
+        { $ref: "#/$defs/rule" },
+      ),
     ),
     setting,
   ),
@@ -283,7 +309,7 @@ const override: Schema = {
   properties: { apis: nonEmptyStrings, files: nonEmptyStrings, rules: settings },
 }
 
-const DEFS = { check, rule, position, redoclyRule: redoclyRuleSchema }
+const DEFS = { check, rule, position, redoclyRule: redoclyRuleSchema, moduleRule }
 
 const common = {
   extends: conditional(ARRAY, { type: "array", items: extendsEntry }, string),
