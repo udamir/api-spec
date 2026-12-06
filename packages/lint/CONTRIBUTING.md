@@ -10,7 +10,7 @@ pnpm typecheck                            # TypeScript 7, strict (from packages/
 vp check                                  # oxfmt + oxlint (type-aware): must be clean; vp check --fix formats
 vp check <name>                           # one package (engine, loader, …)
 pnpm check:arch                           # package graph, module cycles, startup-path imports, kind trees, tree engine, @aspec/jv and aspec's lint command
-pnpm check:walk                           # the tree walk meets the model crawl's nodes on the corpus (own kernel and json-crawl 1.3)
+pnpm check:walk                           # the tree walk's node digest per corpus document equals scripts/walk-digests.json (own kernel and json-crawl 1.3; --update rewrites it for review)
 vp test run <name>                        # tests of one package
 vp test run <name> --coverage --coverage.include='<name>/src/**'
 pnpm coverage                             # all tests, 100 % thresholds
