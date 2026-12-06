@@ -217,7 +217,9 @@ The command modules (`init`, `lint`, `bundle`, `merge`) never import each other;
 
 **Canonical style rule (one stable rule).** UTF-8, LF, 2-space indentation, sequences indented under their key, no line wrapping, one final newline, no blank lines, no document markers. Every non-empty collection is block style; empty ones are `{}` and `[]`. Strings are plain when both a YAML 1.2 core reader and a YAML 1.1 reader read them back as the same string, otherwise single-quoted (`'400'`, `'yes'`, `'2026-01-01'`); double-quoted when they hold characters plain or single-quoted style cannot carry (controls, NBSP, line separators, BOM, CR) or when a multi-line string has trailing blanks on a line; other multi-line strings are block literals (`|`, `|-`, `|+`). Property tests (fast-check, 500 runs per suite, stress-tested at 20,000) prove `parse(serialize(v)) = v` and `serialize(parse(serialize(v))) = serialize(v)` byte for byte, with the header, for arbitrary JSON and arbitrary Unicode keys and strings.
 
-**Dependencies.** `report`, `util`.
+**Dependencies.** `report`, `util`; npm: `@aspec/yaml` (reading: `parseYaml` and `yamlComments` use its `parseDocument`, the JSON model with `duplicateKeys: 'first'` and the comment reader; the findings, values and ranges of yaml 2.9.1, identical on the CLI's fixtures and the reference corpus, checked against the frozen yaml-based implementation in `test/support/yamlOracle.ts`; a syntax error is reported at the first error, where the reader stops, instead of yaml's recovered positions), `yaml` 2.9.1 (pinned; the serializer, `editYaml` and merge's comment and range reading, until they move to `@aspec/yaml` too).
+
+**Ranges.** `ParsedYaml.ranges` looks a pointer up in the parsed document on demand (a walk down the pointer); the whole map is built only when iterated, in the value's key order. A file's ranges cost nothing until a finding or an origin asks for one.
 
 **Deviations.**
 
