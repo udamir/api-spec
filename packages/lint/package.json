@@ -1,17 +1,22 @@
 {
   "name": "@aspec/lint",
-  "version": "0.1.0",
-  "description": "aspec lint (formerly fast-lint): a fast linter for OpenAPI, AsyncAPI, Arazzo and Protocol Buffers with Spectral, Redocly, vacuum and buf parity",
+  "version": "1.0.0-rc.1",
+  "description": "aspec lint: a fast linter for OpenAPI, AsyncAPI, Arazzo, GraphQL schemas and protobuf that runs Spectral rulesets, redocly.yaml, vacuum rulesets, buf.yaml and graphql-eslint schema rules with the vendors' results",
   "keywords": [
+    "api",
     "arazzo",
     "asyncapi",
+    "buf",
+    "graphql",
+    "graphql-eslint",
     "linter",
     "openapi",
     "protobuf",
     "redocly",
-    "spectral"
+    "spectral",
+    "vacuum"
   ],
-  "homepage": "https://github.com/udamir/api-spec/tree/master/packages/lint#readme",
+  "homepage": "https://github.com/udamir/api-spec/tree/HEAD/packages/lint#readme",
   "bugs": {
     "url": "https://github.com/udamir/api-spec/issues"
   },
@@ -27,6 +32,7 @@
     "dist/*.mjs",
     "dist/*.d.mts",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE",
     "LICENSE-APACHE-2.0",
     "NOTICE"
@@ -81,6 +87,7 @@
   },
   "publishConfig": {
     "access": "public",
+    "provenance": true,
     "exports": {
       ".": {
         "types": "./dist/index.d.mts",

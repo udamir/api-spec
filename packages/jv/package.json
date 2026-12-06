@@ -1,15 +1,19 @@
 {
   "name": "@aspec/jv",
-  "version": "0.1.0",
-  "description": "Interpreting JSON Schema validator with Ajv-identical errors and Spectral messages, and the example-validation engine",
+  "version": "1.0.0-rc.1",
+  "description": "Interpreting JSON Schema validator (draft 4 to 2020-12) with Ajv-identical errors and Spectral messages and no Ajv at run time, and the example-validation engine for OpenAPI, AsyncAPI, Arazzo and GraphQL documents",
   "keywords": [
     "ajv",
+    "arazzo",
+    "asyncapi",
+    "examples",
+    "graphql",
     "json-schema",
     "openapi",
     "spectral",
     "validator"
   ],
-  "homepage": "https://github.com/udamir/api-spec/tree/master/packages/jv#readme",
+  "homepage": "https://github.com/udamir/api-spec/tree/HEAD/packages/jv#readme",
   "bugs": {
     "url": "https://github.com/udamir/api-spec/issues"
   },
@@ -24,7 +28,10 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "CHANGELOG.md",
+    "LICENSE",
+    "LICENSE-APACHE-2.0",
+    "NOTICE"
   ],
   "exports": {
     ".": {
@@ -46,6 +53,7 @@
   },
   "publishConfig": {
     "access": "public",
+    "provenance": true,
     "exports": {
       ".": {
         "types": "./dist/index.d.mts",
