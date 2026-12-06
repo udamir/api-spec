@@ -129,6 +129,61 @@ Correctness (`test/parse/`):
   `parse` `null`), the same flow-indentation case (3) and dates as keys; inside the suite, js-yaml's own gaps (it
   throws on unknown tags and some valid flow and explicit-key forms, and accepts some invalid cases).
 
+## Document parse
+
+Measured on 2026-12-06 with `parseDocument` (stage S4: a document with issues, spans by path and comments on the YAML
+1.2 event parser; `src/document/`, commits `b98e75c`, `08b6555`), from source. Method: `test/document/bench.ts`, each
+cell in a fresh process, interleaved, the order reversed every round, median of 3 rounds of 5 timed passes (3
+warm-up); load average 5.5–9.9 (other agents running: minimums are 20–30 % below medians, so compare within a row).
+`json-model` is the read of aspec's CLI (`{ jsonModel: true, duplicateKeys: "first" }`: values, findings, every
+node's span kept for `locate`); `+ranges` adds the CLI's whole result, a range for every node by JSON Pointer through
+`locate` (the test's adapter, `test/document/cli.ts`); `cli` is the CLI's `parseYaml` (yaml 2.9.1 with ranges,
+`packages/cli/src/yaml/parse.ts`); `yaml` is yaml 2.9.1's `parseDocument` (nodes with ranges and comments, no data);
+`spectral` this package's Spectral reader (tree, data, locations).
+
+| Input | `json-model` | `+ranges` | `comments` | `parse` (data) | CLI `parseYaml` | yaml `parseDocument` | Spectral reader |
+|---|---|---|---|---|---|---|---|
+| Corpus, 49 YAML documents (17.2 MB) | 196 ms, 64 MB | 638 ms, 586 MB | 204 ms, 65 MB | 120 ms, 52 MB | 2,192 ms, 5.3 GB | 1,833 ms, 4.6 GB | 212 ms, 247 MB |
+| Stripe (3.6 MB) | 38 ms, 12 MB | 127 ms, 117 MB | 38 ms, 12 MB | 28 ms, 9 MB | 468 ms, 1.2 GB | 307 ms, 1.1 GB | 43 ms, 53 MB |
+
+The CLI's read is 11–12× faster than the CLI's strict parse on yaml 2.9.1 (target: at least 3×; D-182 measured 2,037
+ms for it), with 1 % of its allocation, 9× faster than yaml's `parseDocument`, and no slower than the Spectral reader
+(target). Over `parse` it costs 35–65 % for the node table (eight 32-bit slots per kept node), the spans' ends by
+yaml's conventions, the JSON model's checks and a scan of the text for conflict markers (about 4.5 ms per corpus
+pass). Comments cost nothing measurable. Materializing every range by pointer (`+ranges`) is the adapter's own work
+(a pointer string and a path array per node); the CLI needs only the ranges of its findings, which `locate` gives
+on demand. A CPU profile of `json-model` on the corpus: the event parser and `parse`'s member store about 70 %, the
+composer's rows, ends and keys about 20 %.
+
+Bundle (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `parseDocument` alone 16.5 KB, `parse` alone
+11.0 KB, the whole root (`parse`, `parseDocument`, the writer) 20.8 KB (budget for the root with `patch`: 20 KB).
+
+Correctness (`test/document/`): 100 % coverage; 1,000,000-level inputs of every shape in linear time; fuzz (20,000
+inputs, 200,000 with `FAST_LINT_FULL=1`): never throws, every span in the text, the data of `parse`, every node
+located. Against aspec's CLI (`test/document/cli.test.ts`, `cli-differential.ts`; findings with their rule, template,
+range and related ranges, the value, every range by pointer, and `yamlComments`): **identical** on the CLI's test
+inputs, its 29 YAML fixtures and the reference corpus (949 YAML files: the 49 API descriptions and their split
+files). On the vendors' test corpus (4,043 YAML files), the YAML test suite (3,480 inputs with its `name/` and `tags/`
+copies) and 20,000 fuzzed inputs, every difference has a listed cause:
+
+| Cause | Test corpus | Suite | Fuzz |
+|---|---|---|---|
+| A syntax error: yaml recovers and reports its own positions and count; `parseDocument` reports the first, where the scanner stops | 6 | 347 | 7,798 |
+| yaml reads past an error into a second document (`multiple-documents`) | | 36 | 429 |
+| A syntax error in the second document (its root's span) | | 5 | 186 |
+| Invalid YAML 1.2 that yaml 2 accepts (a directive without `---`, two `%YAML`, indentation, tags) | | 8 | 124 |
+| Valid YAML 1.2 that yaml 2 rejects (a byte order mark before an indented mapping, tabs, a flow end below its block) | 4 | | 22 |
+| A lone carriage return: a line break in YAML 1.2, not in yaml 2 | | | 162 |
+| A compact mapping in an explicit key (`? a: 1`): yaml starts it at its `:` (the `complex-key` range) | | 19 | 28 |
+| An empty implicit key (`: v`) in a block mapping: yaml's position for it | | | 13 |
+| Comments: where yaml attaches comments in commented-out blocks, flow collections and after flow items | 12 | 57 | 145 |
+| YAML 1.1 timestamps (`%YAML 1.1`): Date objects in yaml, which the CLI reads as null | | | 2 |
+| Trailing blank lines of a block scalar at the end of the text: yaml 2 departs from the suite (JEF9) | | | 1 |
+| A byte order mark inside the stream: content in YAML 1.2 | | | 1 |
+
+Not reproduced on purpose: yaml's recursion (it overflows the stack on deep inputs, which the CLI does not catch;
+`parseDocument` reports `too-deep` at any depth).
+
 ## Writer
 
 Measured on 2026-12-06 with the writer of stage S1 (`stringify`, `yamlScalar`, `yamlKey`; `test/bench/emit.ts`): every

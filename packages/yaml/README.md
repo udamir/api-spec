@@ -1,6 +1,6 @@
 # @aspec/yaml
 
-A YAML library without a depth limit, no runtime dependencies and no Node built-ins (it runs in browsers and workers). Its public API: `parse` reads YAML 1.2 as plain data, 1.5× faster than js-yaml, with aliases as shared objects (no alias limit); `stringify` writes a value as a YAML document, `yamlScalar` and `yamlKey` give the text of one scalar or key exactly as `stringify` writes it, in every YAML scalar style, and whatever the style the text reads back as the same value in every YAML 1.1 and 1.2 reader. A reader with positions and comments (`parseDocument`) and comment-preserving edits (`patch`) are planned additions to the same entry ([design](docs/universal-design.md)). The package also carries the YAML parser of [aspec lint](https://github.com/udamir/api-spec/tree/HEAD/packages/lint), which reads YAML exactly as Spectral and Redocly CLI read it, as the internal entry `@aspec/yaml/spectral` ([below](#the-spectral-reader-internal)).
+A YAML library without a depth limit, no runtime dependencies and no Node built-ins (it runs in browsers and workers). Its public API: `parse` reads YAML 1.2 as plain data, 1.5× faster than js-yaml, with aliases as shared objects (no alias limit); `stringify` writes a value as a YAML document, `yamlScalar` and `yamlKey` give the text of one scalar or key exactly as `stringify` writes it, in every YAML scalar style, and whatever the style the text reads back as the same value in every YAML 1.1 and 1.2 reader. `parseDocument` reads a document with its errors and warnings (stable codes, spans), the span of any node by path and its comments, and with `jsonModel: true` as aspec's CLI reads its files. Comment-preserving edits (`patch`) are a planned addition ([design](docs/universal-design.md)). The package also carries the YAML parser of [aspec lint](https://github.com/udamir/api-spec/tree/HEAD/packages/lint), which reads YAML exactly as Spectral and Redocly CLI read it, as the internal entry `@aspec/yaml/spectral` ([below](#the-spectral-reader-internal)).
 
 ```sh
 npm install @aspec/yaml
@@ -32,6 +32,29 @@ yamlScalar("2026-12-06") // '"2026-12-06"': a YAML 1.1 reader would read a date
 yamlScalar("a\nb", { multiline: "folded" }) // ">-\n  a\n\n  b"
 yamlKey("200", { quote: "single" }) // "'200'"
 ```
+
+## Reading a document
+
+```ts
+import { parseDocument } from "@aspec/yaml"
+
+const doc = parseDocument("a: 1\nb: *x\n# end\n", { jsonModel: true, duplicateKeys: "first", comments: true })
+doc.data // { a: 1, b: null }
+doc.warnings // [{ code: "alias", message: "an alias is outside the JSON data model", span: { line: 2, column: 4, … } }]
+doc.locate(["a"]) // { start: 3, end: 4, line: 1, column: 4, endLine: 1, endColumn: 5 }
+doc.locate(["b"], { key: true }) // the key's span
+doc.comments // [{ path: [], placement: "after", text: " end" }]
+```
+
+`parseDocument(text, options?)` never throws on its input. It takes `parse`'s options and:
+
+- `data`: what `parse` reads; null after a syntax error (the first one ends the document).
+- `errors` and `warnings`: `{ code, message, span, related? }`. Errors: the scanner's syntax errors, `extra-document` (on the second document's root), `duplicate-key` (by `duplicateKeys`, with the earlier definitions in `related`), `undefined-alias`, `complex-key`, `invalid-merge`, `invalid-tagged-value`. Warnings: `duplicate-key` under `"first"` and `"last"`, `unknown-tag`.
+- `locate(path, { key })`: the span of a node from its content (after its anchor and tag) to its end, a block collection to the end of its last entry, as yaml 2 reports ranges; a key without a value spans the key, an empty value is an empty span where the value would be; `key: true` gives a member's key. Paths through an alias continue in the anchored node.
+- `comments: true`: every comment at its node, `before` it (the lines above; a collection's leading comment goes to its first entry), on the `key` line of a member whose scalar value follows below, or `after` it (on its line, or below it indented deeper than its collection); the document's own at `[]`.
+- `jsonModel: true`: aspec's CLI's strict read. Values as yaml 2 reads the YAML 1.2 core schema (a tagged scalar that does not fit its tag is a string, an alias is null), merge-conflict marker lines are `conflict-marker` errors found before reading, and warnings for what JSON cannot hold: `alias`, `anchor`, `tag` (outside the core schema), `non-string-key` (the key is its text), `complex-key` (the member is dropped), `non-finite-number` (null), `inexact-integer`, `too-deep` (nesting deeper than 256 levels, the CLI's limit: null).
+
+The JSON model gives the findings, values, ranges and comments of aspec's CLI (`packages/cli/src/yaml/parse.ts` and `comments.ts` on yaml 2.9.1) on its test inputs, its fixtures and the reference corpus (949 files), 11–12× faster than it; the remaining differences, on invalid YAML and exotic inputs, are listed in [BENCHMARK.md](BENCHMARK.md#document-parse). No depth limit: 1,000,000 levels in linear time.
 
 ## Writing YAML
 
