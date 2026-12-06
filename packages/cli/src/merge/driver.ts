@@ -1,5 +1,5 @@
 /**
- * The git merge driver (AD §12.2 step 7, §12.5): `aspec merge-file <base> <current> <incoming> [<path>]
+ * The git merge driver: `aspec merge-file <base> <current> <incoming> [<path>]
  * [--marker-size <n>] [--inner]`, configured as `merge.aspec.driver = aspec merge-file %O %A %B %P`. It reads the three
  * files, decides the roles from git's state, merges, writes the result to `<current>` (git's `%A`) and exits 0 (clean)
  * or 1 (conflicts), never anything else: whatever goes wrong becomes a line merge or a kept conflict. Inside a git

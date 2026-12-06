@@ -1,5 +1,5 @@
 /**
- * Identity selectors (AD §6.3 rule 3): array elements are addressed by identity, never by a position another change can
+ * Identity selectors: array elements are addressed by identity, never by a position another change can
  * shift. A path segment inside an array is one of:
  * - `[in=query,name=limit]`, `[url=…]`, `[name=…]`: members of the element (`\` escapes `\`, `,` and `=` in a value);
  * - `[=value]`: a scalar set element (`required`, `enum`, `type`, operation `tags`); a string element matches its text,
@@ -24,7 +24,7 @@ export type Addressing =
 
 const INDEX = /^(0|[1-9]\d*)$/;
 
-/** Element identity members of the keyed lists (AD §6.3). */
+/** Element identity members of the keyed lists. */
 const KEYED_LISTS: Readonly<Record<string, readonly string[]>> = {
   Parameter: ['in', 'name'],
   Server: ['url'],

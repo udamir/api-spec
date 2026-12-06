@@ -16,7 +16,7 @@ export interface ExpectedTreeInput {
   readonly migration: Migration;
 }
 
-/** The base tree with the migration applied (MCD: the expected tree). */
+/** The base tree with the migration applied (the expected tree). */
 export type ExpectedTreeProvider = (input: ExpectedTreeInput) => Promise<FileStore>;
 
 export interface RecordedInput {

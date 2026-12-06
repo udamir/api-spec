@@ -4,7 +4,7 @@
  * Hooks for later modules:
  * - a module that reports findings exports its `RuleDef[]` and adds it to `RULE_SETS`;
  * - `SCHEMAS` holds the report, manifest and migration schemas; `aspec rules` offers one option `--<name>-schema` per
- *   entry (`--report-schema`, `--manifest-schema`, `--migration-schema`, AD §11.1).
+ *   entry (`--report-schema`, `--manifest-schema`, `--migration-schema`).
  */
 import { CHANGE_RULES } from '../change/index.ts';
 import { BD_RULES } from '../compose/index.ts';

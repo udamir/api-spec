@@ -1,5 +1,5 @@
 /**
- * Options of `aspec init` (AD §8.1) and their parsing: `--operation-id <route>=<id>` and `--name-map <component>=<name>`
+ * Options of `aspec init` and their parsing: `--operation-id <route>=<id>` and `--name-map <component>=<name>`
  * pairs, the API name (kebab case of `info.title` when `--name` is not given), and option values (IN-006 when invalid).
  */
 import { parsePathRoute, parseWebhookRoute, routeKey, type SharingMode } from '../layout/index.ts';

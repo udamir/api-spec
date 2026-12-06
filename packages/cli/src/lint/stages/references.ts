@@ -1,5 +1,5 @@
 /**
- * Reference rules (AD §5.5, §11.2 step 4): every `$ref` and discriminator mapping is a relative file reference with a
+ * Reference rules: every `$ref` and discriminator mapping is a relative file reference with a
  * JSON Pointer fragment that exists in its target (RF-001, RF-002, RF-004); a reference into a model file names its
  * current version (RV-001); references follow the direction `api → schemas → types` without cycles (RV-015); no
  * `$defs` and no link `operationRef` (RF-004); no chain of `$ref`-only nodes leads back to itself (RF-002 `loop`: it has

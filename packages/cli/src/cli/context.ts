@@ -14,7 +14,7 @@ export interface CommandEnv {
   readonly cwd: string;
   /** Command-line arguments as given (for the report envelope) */
   readonly arguments: readonly string[];
-  /** The clock, for the reference date's last fallback only (AD §4.6) */
+  /** The clock, for the reference date's last fallback only */
   readonly clock: () => Date;
   readonly rules: RuleRegistry;
   readonly schemas: SchemaCatalog;

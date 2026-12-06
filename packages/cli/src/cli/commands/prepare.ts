@@ -1,5 +1,5 @@
 /**
- * `aspec prepare [--target <ref>] [--migration <file>]` (AD §9.5, §13.4): makes the ticket branch mergeable into the
+ * `aspec prepare [--target <ref>] [--migration <file>]`: makes the ticket branch mergeable into the
  * target in one transaction (mergeability, apply, `check --strict`, the reports in `.aspec/mr/`, the commit with the
  * target tip as a second parent). The report's `data` holds the outcome and `data.lines` its text summary. The check
  * hook is the `check` command's pipeline on the prepared tree; the report renderers are the CLI's.

@@ -1,7 +1,7 @@
 /**
  * Line blocks of a canonical text by identity path: every map entry and array element owns the lines from its key (or
  * dash), with the comment lines right above it at the same indentation, up to the line before its next sibling (or
- * the end of its parent). These are the "smallest canonical YAML blocks" conflict markers surround (AD §12.2 step 6).
+ * the end of its parent). These are the "smallest canonical YAML blocks" conflict markers surround.
  */
 import { parseDocument, type YamlDocument } from '@aspec/yaml';
 import { ROOT_CONTEXTS, type RootKind } from '../oas/index.ts';

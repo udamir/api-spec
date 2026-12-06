@@ -1,5 +1,5 @@
 /**
- * What the target's migrations did since the base (AD §9.7 step 2): the migrations the target's inventory lists and the
+ * What the target's migrations did since the base: the migrations the target's inventory lists and the
  * base's does not, in merge order, read from the target commit, and the events they hold: file moves (root renames,
  * endpoints moved by a changed `x-aspec-endpoint`), key renames, and every node they touched (for attributing a conflict
  * to the target migration that caused it). Paths of the migration follow the moves and renames in order.

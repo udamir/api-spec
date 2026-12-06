@@ -1,5 +1,5 @@
 /**
- * Position filtering of the render bundle (AD §5.2 rule 3, §14.2 step 5): `readOnly` properties are dropped from
+ * Position filtering of the render bundle: `readOnly` properties are dropped from
  * request positions and `writeOnly` properties from response positions. A component schema with such properties (or
  * one that reaches such a component) used in both directions is split into `<Name>Request` and `<Name>Response`, and
  * every reference is rewritten to the variant of its direction; a component used in one direction is filtered in

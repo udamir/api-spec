@@ -1,5 +1,5 @@
 /**
- * The prepare commit (AD §9.5 step 5), in two parts. `commitPrepared` makes the commit object before anything is
+ * The prepare commit, in two parts. `commitPrepared` makes the commit object before anything is
  * written: HEAD's tree with the prepared files written over it from their bytes in a temporary index (so a path under
  * an ignored folder is committed like any other, and the person's staged changes are left alone), the parents and
  * trailers it is given; no ref moves. `landPrepared`, after the transaction wrote the working tree, gives the real

@@ -1,6 +1,6 @@
 /**
- * `aspec resolve <id> (--take target|migration | --value-file <file> | --drop) [--migration <file>]` (AD §9.7 step 4,
- * §12.4): resolves one rebase conflict in the migration: the change is rewritten or dropped, the block removed and the
+ * `aspec resolve <id> (--take target|migration | --value-file <file> | --drop) [--migration <file>]`:
+ * resolves one rebase conflict in the migration: the change is rewritten or dropped, the block removed and the
  * decision recorded under `resolutions:`. Exactly one choice is required (IN-006 otherwise); an unknown id or a choice
  * the conflict does not offer is RB-005. `report.data` holds the resolution and the conflicts that remain.
  */

@@ -72,7 +72,7 @@ describe('aspec rules', () => {
     expect(missing.exitCode).toBe(2);
   });
 
-  it('prints the supported input versions and the tree dialect with --dialects (AD §11.1)', async () => {
+  it('prints the supported input versions and the tree dialect with --dialects', async () => {
     const dir = await tempDir();
     const result = await runCli(['rules', '--dialects'], dir.path);
     expect(result.exitCode).toBe(0);

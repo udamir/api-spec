@@ -9,7 +9,7 @@ import {
   type ChangeGroup,
 } from './index.ts';
 
-const AD_EXAMPLE = `# migrations/LB-3004.yaml
+const CONFLICTED_MIGRATION = `# migrations/LB-3004.yaml
 migration: LB-3004
 tag: LB-3004
 title: "Creating a core symbol requires an ISIN (breaking: new v2 create endpoint, v1 unchanged and deprecated)"
@@ -75,8 +75,8 @@ const migration = (changes: Json, extra: Record<string, Json> = {}): Json => ({
 });
 
 describe('parseMigration', () => {
-  it('reads the AD §6.6 example with conflicts and resolutions', () => {
-    const parsed = parseMigration(AD_EXAMPLE, { file: 'migrations/LB-3004.yaml' });
+  it('reads an example with conflicts and resolutions', () => {
+    const parsed = parseMigration(CONFLICTED_MIGRATION, { file: 'migrations/LB-3004.yaml' });
     expect(parsed.findings).toEqual([]);
     expect(parsed.migration).toMatchObject({
       migration: 'LB-3004',
@@ -151,7 +151,7 @@ describe('RV-013 structure', () => {
     expect(problems({ migration: 'a', tag: 'a', title: 't' })).toEqual([['/changes', 'missing-field']]);
   });
 
-  it('checks group shapes (AD §6.2)', () => {
+  it('checks group shapes', () => {
     expect(
       problems(
         migration([
@@ -226,7 +226,7 @@ describe('RV-013 structure', () => {
     ]);
   });
 
-  it('refuses derived values (AD §6.2, MCD §6)', () => {
+  it('refuses derived values', () => {
     expect(
       problems(
         migration([

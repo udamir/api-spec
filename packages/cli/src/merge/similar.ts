@@ -1,5 +1,5 @@
 /**
- * Equality and similarity of values (AD §12.2 step 3). Equality is hash-consed: every subtree gets a small number
+ * Equality and similarity of values. Equality is hash-consed: every subtree gets a small number
  * once, so comparing two nodes is constant time after one pass (key order counts: values are already in canonical
  * order). Similarity is the Jaccard index of (leaf path, value) pairs; removed and added elements of one array with
  * similarity ≥ 0.6 are paired as one edited element.

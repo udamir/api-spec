@@ -1,7 +1,7 @@
 /**
- * The MG family (AD §12.7): merge conflicts and automatic merge decisions. The per-file driver reports MG-001, MG-002,
+ * The MG family: merge conflicts and automatic merge decisions. The per-file driver reports MG-001, MG-002,
  * MG-003, MG-006, MG-007, MG-009, MG-011 and MG-013; MG-004, MG-005, MG-008 and MG-010 belong to the tree-level merge
- * and are defined here so every module reports the same definitions. AD §12.7 has no MG-012.
+ * and are defined here so every module reports the same definitions. There is no MG-012.
  */
 import { defineRule, type RuleDef } from '../report/index.ts';
 

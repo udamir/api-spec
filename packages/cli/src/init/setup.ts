@@ -1,5 +1,5 @@
 /**
- * Repository setup (AD §8.9, §4.4, §4.6): the manifest `aspec.yaml` with its `init` section, `.gitattributes` routing
+ * Repository setup: the manifest `aspec.yaml` with its `init` section, `.gitattributes` routing
  * every tree YAML file and every migration to the semantic merge driver and the inventory to the append-only union
  * merge (with `--collapse-generated`, generated paths marked for code-review tools), code-owner entries
  * (`--codeowners`), and `.gitignore` entries. Existing files keep their content; missing lines are appended.

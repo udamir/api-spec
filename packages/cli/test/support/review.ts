@@ -3,7 +3,7 @@
  * (the migration file, the inventory line, versions, history entries and `$ref` moves written by the test, since the
  * apply engine is a separate module). Used by the diff, changelog and MR report tests.
  *
- * - `init`: the isolated orders tree (AD §8.5).
+ * - `init`: the isolated orders tree.
  * - `SHOP-1` (commit on main): `types/OrderStatus.yaml` gains `archived` (a new enum value a response can return:
  *   risky) and `maxLength: 20` (breaks request writers) → `v2.0` (a major model version); the three endpoints move their
  *   reference and take `v1.1`.

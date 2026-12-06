@@ -1,5 +1,5 @@
 /**
- * Hoisting of marked inline schemas (AD §5.6, §14.2 step 3): every inline schema with `x-aspec-schema: <Name>` becomes
+ * Hoisting of marked inline schemas: every inline schema with `x-aspec-schema: <Name>` becomes
  * a component and its place a reference to it. Names: `<Name>` when one file has the marker and all its nodes are
  * identical; `<Op><Name>` per file when several files have it (isolated copies; `<Op>` is the file name in PascalCase,
  * the `operationId` for an endpoint); inside one file differing nodes get `<Op><Name>`, `<Op><Name>2`, … and are

@@ -1,5 +1,5 @@
 /**
- * Canonical ordering and hashing (AD §16.4): code-point order, never locale order; canonical JSON for digests.
+ * Canonical ordering and hashing: code-point order, never locale order; canonical JSON for digests.
  */
 import { createHash } from 'node:crypto';
 import { isJsonArray, isJsonObject, type Json } from './guards.ts';

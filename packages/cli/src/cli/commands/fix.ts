@@ -1,5 +1,5 @@
 /**
- * `aspec fix (--plan | --write) [--only <sel,...>]` (AD §11.4): runs `check`, then the fix planner. `--plan` is
+ * `aspec fix (--plan | --write) [--only <sel,...>]`: runs `check`, then the fix planner. `--plan` is
  * read-only: the report lists every planned fix (tree edits, the change group it appends to the migration, the SHA-256
  * of the file it was computed against, candidate choices for manual findings) in `data.fixes`, attaches the patches to
  * the findings' remediation and lists the files a write would touch as the plan. `--write` appends the edit fixes to the
@@ -125,7 +125,7 @@ function notesOf(fixes: readonly PlannedFix[]): (file: string) => string | undef
 }
 
 /**
- * `fix --write` (AD §11.4 steps 3–5): the planned edits are applied to the expected tree in memory and captured into
+ * `fix --write`: the planned edits are applied to the expected tree in memory and captured into
  * the migration as groups noted `fix <rule-id>`; the migration is re-applied (the migration gate: no new blocking
  * finding) and the tree re-checked.
  */

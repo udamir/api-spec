@@ -1,5 +1,5 @@
 /**
- * The tree of an import (AD §4.1, §8.3 steps 8–9): endpoint files, model files (`types/`, `schemas/`, `schemas/errors/`,
+ * The tree of an import: endpoint files, model files (`types/`, `schemas/`, `schemas/errors/`,
  * `examples/`) under `v1.0` with their `BASELINE` entry, security schemes, `_examples/` files and `openapi.yaml` with
  * `x-aspec-paths` and the root index. Values are returned with their root kind; serialization is the caller's.
  */

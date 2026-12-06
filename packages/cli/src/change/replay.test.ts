@@ -1,5 +1,5 @@
 /**
- * The replay table of AD §9.7 on in-memory trees: the orders base, a target made by applying target migrations to it,
+ * The replay table on in-memory trees: the orders base, a target made by applying target migrations to it,
  * and a feature migration replayed on the target. Every case R1–R5 and K1–K3 of the table, for every list, file-level
  * changes, path rewriting through key renames, file renames and endpoint moves, ids and attribution.
  */

@@ -177,7 +177,7 @@ describe('budgets', () => {
           expect(budget.wallMs).toBeGreaterThan(0);
           expect(budget.rssMb).toBeGreaterThan(0);
         }
-    expect(BUDGETS.full['many-operations'].check.source).toMatch(/AD §17\.5/);
+    expect(BUDGETS.full['many-operations'].check.source).toMatch(/target check cold/);
   });
 
   it('are about 1.5 times the measured values, never above the targets', () => {
@@ -198,7 +198,7 @@ describe('budgets', () => {
       for (const step of profile.steps ?? DEFAULT_STEPS)
         for (const scale of SCALES) expect(MEASURED[scale][profile.name][step], `${scale} ${step}`).toBeDefined();
     expect(budgetOf('smoke', 'cyclic-allof', 'check')).toMatchObject({ wallMs: 10_000, rssMb: 512 });
-    expect(budgetOf('full', 'deep-allof', 'bundle').source).toMatch(/^measured .*AD §17\.5/);
+    expect(budgetOf('full', 'deep-allof', 'bundle').source).toMatch(/^measured .*target/);
   });
 
   it('hold when time and memory are within', () => {

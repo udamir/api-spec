@@ -1,5 +1,5 @@
 /**
- * The schema graph of the working document (AD §8.4): component-to-component edges, the uses of every endpoint with its
+ * The schema graph of the working document: component-to-component edges, the uses of every endpoint with its
  * use class (request, parameter, success or error response) and whether the use is a body root, reach (the endpoints
  * that reach a component through any chain), the classes a component is reached in, recursion and discriminator mapping
  * targets.

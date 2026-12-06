@@ -1,5 +1,5 @@
 /**
- * Canonical writing (AD §5.7): one serializer, one planner. Generated kinds carry the header (AD §4.4); authored kinds
+ * Canonical writing: one serializer, one planner. Generated kinds carry the header; authored kinds
  * (migration, manifest) do not. Authored files that exist are edited with comments kept (`editCanonical`).
  */
 import type { RootKind } from '../oas/index.ts';

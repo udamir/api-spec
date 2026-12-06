@@ -1,5 +1,5 @@
 /**
- * Projection shape (AD §5.3, ME rules): a projection is a `$ref` to a schema file with sibling keywords that only narrow
+ * Projection shape (ME rules): a projection is a `$ref` to a schema file with sibling keywords that only narrow
  * it. A sibling may not loosen or retype its target (ME-004); a field is not both required and excluded (by the
  * projection or by its target, whose `allOf` parts and their references count), and a required field is defined
  * somewhere (ME-007); `false` excludes a property only inside a projection (ME-009); a projection that

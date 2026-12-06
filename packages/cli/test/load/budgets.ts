@@ -2,9 +2,9 @@
  * Budgets per scale, profile and step: wall time and peak RSS of the child process. Each budget is about 1.5 times what
  * the step measured after the wave-5 performance work (`MEASURED`, the same laptop, other work running), so a
  * regression fails the suite; sub-second steps get a fixed headroom instead (`FLOOR_MS`). No budget exceeds its target:
- * AD §17.5 where AD states one (`check` 30 s cold, `bundle` 30 s, migration preview 60 s, peak memory 2 GiB; the merge
- * driver 300 ms from UC-19), the harness's own otherwise (`CEILINGS`). A smoke run fails when a step exceeds its budget;
- * a full run reports breaches and fails on them only with `LOAD_ENFORCE=1`.
+ * the product target where there is one (`check` 30 s cold, `bundle` 30 s, migration preview 60 s, peak memory 2 GiB;
+ * the merge driver 300 ms p95), the harness's own otherwise (`CEILINGS`). A smoke run fails when a step exceeds its
+ * budget; a full run reports breaches and fails on them only with `LOAD_ENFORCE=1`.
  */
 import type { ProfileName, Scale, StepName } from './profile.ts';
 
@@ -41,38 +41,38 @@ const SMOKE_DEFAULTS: StepBudgets = {
 };
 
 const GIB = 2048;
-const AD_CHECK: Budget = { wallMs: 30_000, rssMb: GIB, source: 'AD §17.5 check cold 30 s, 2 GiB' };
+const TARGET_CHECK: Budget = { wallMs: 30_000, rssMb: GIB, source: 'target check cold 30 s, 2 GiB' };
 
-const AD_APPLY: Budget = {
+const TARGET_APPLY: Budget = {
   wallMs: 60_000,
   rssMb: GIB,
-  source: 'AD §17.5 migration preview (apply + reports) 60 s, 2 GiB',
+  source: 'target migration preview (apply + reports) 60 s, 2 GiB',
 };
 
 const FULL_DEFAULTS: StepBudgets = {
-  init: { wallMs: 120_000, rssMb: GIB, source: 'harness; AD §17.5 2 GiB' },
-  'migration-apply': AD_APPLY,
-  'migration-capture': { ...AD_APPLY, source: 'harness (capture re-applies: AD §17.5 apply 60 s), 2 GiB' },
+  init: { wallMs: 120_000, rssMb: GIB, source: 'harness; target 2 GiB' },
+  'migration-apply': TARGET_APPLY,
+  'migration-capture': { ...TARGET_APPLY, source: 'harness (capture re-applies: target apply 60 s), 2 GiB' },
   'migration-tidy': {
-    ...AD_APPLY,
-    source: 'harness (tidy applies twice to prove equivalence: AD §17.5 apply 60 s), 2 GiB',
+    ...TARGET_APPLY,
+    source: 'harness (tidy applies twice to prove equivalence: target apply 60 s), 2 GiB',
   },
-  diff: { wallMs: 60_000, rssMb: GIB, source: 'AD §17.5 diff 60 s, 2 GiB' },
-  changelog: { wallMs: 60_000, rssMb: GIB, source: 'harness (AD §17.5 diff 60 s per merged range), 2 GiB' },
+  diff: { wallMs: 60_000, rssMb: GIB, source: 'target diff 60 s, 2 GiB' },
+  changelog: { wallMs: 60_000, rssMb: GIB, source: 'harness (target diff 60 s per merged range), 2 GiB' },
   'verify-history': {
-    ...AD_CHECK,
-    source: 'harness (AD §17.5 measured 12.1 s for 1,000 migrations; check 30 s), 2 GiB',
+    ...TARGET_CHECK,
+    source: 'harness (12.1 s measured for 1,000 migrations; target check 30 s), 2 GiB',
   },
-  check: AD_CHECK,
-  'check-md': AD_CHECK,
-  'check-sarif': AD_CHECK,
-  'fix-plan': { ...AD_CHECK, source: 'AD §17.5 check cold 30 s (fix --plan runs check), 2 GiB' },
-  bundle: { wallMs: 30_000, rssMb: GIB, source: 'AD §17.5 bundle both outputs 30 s, 2 GiB' },
+  check: TARGET_CHECK,
+  'check-md': TARGET_CHECK,
+  'check-sarif': TARGET_CHECK,
+  'fix-plan': { ...TARGET_CHECK, source: 'target check cold 30 s (fix --plan runs check), 2 GiB' },
+  bundle: { wallMs: 30_000, rssMb: GIB, source: 'target bundle both outputs 30 s, 2 GiB' },
   rebase: {
-    ...AD_APPLY,
-    source: 'harness (rebase replays and re-applies once, then runs the gate: AD §17.5 apply 60 s), 2 GiB',
+    ...TARGET_APPLY,
+    source: 'harness (rebase replays and re-applies once, then runs the gate: target apply 60 s), 2 GiB',
   },
-  'merge-file': { wallMs: 300, rssMb: 512, source: 'AD UC-19 driver p95 300 ms' },
+  'merge-file': { wallMs: 300, rssMb: 512, source: 'target driver p95 300 ms' },
 };
 
 /**
@@ -91,7 +91,7 @@ const SMOKE_OVERRIDES: Overrides = { 'cyclic-allof': GRAPH_SMOKE, 'deep-allof': 
 
 const FULL_OVERRIDES: Overrides = {
   'huge-operation': {
-    'merge-file': { wallMs: 5_000, rssMb: 1024, source: 'harness (UC-19 states no target for a 50,000-line file)' },
+    'merge-file': { wallMs: 5_000, rssMb: 1024, source: 'harness (no target for a 50,000-line file)' },
   },
 };
 

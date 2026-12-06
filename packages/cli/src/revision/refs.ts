@@ -1,8 +1,8 @@
 /**
- * References between tree files (AD §5.5): every reference is relative and file-based; a reference into a model file
+ * References between tree files: every reference is relative and file-based; a reference into a model file
  * names the current version as a JSON Pointer fragment (`../../schemas/Order.yaml#/v1.0`, a named entry
  * `../../examples/Error.yaml#/v1.0/BadRequest`). A reference is a URI reference: path segments and the fragment are
- * percent-decoded when resolved and percent-encoded when written, so an encoded file name (`A%20B.yaml`, AD §11.3) is
+ * percent-decoded when resolved and percent-encoded when written, so an encoded file name (`A%20B.yaml`) is
  * written `A%2520B.yaml`.
  */
 import { isRepoPath } from '../store/index.ts';

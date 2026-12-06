@@ -1,5 +1,5 @@
 /**
- * The kind of the merged file (AD §4.1, §4.3 rule 3), from its repository path and content, without reading the
+ * The kind of the merged file, from its repository path and content, without reading the
  * manifest: `aspec.yaml`, `openapi.yaml`, `migrations.yaml` and `migrations/*.yaml` by path; endpoints, endpoint
  * example files, security schemes and model files (schema or example content under one version key) by content;
  * anything else is plain YAML.

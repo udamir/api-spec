@@ -1,5 +1,5 @@
 /**
- * The first release's scope (packages/cli/CLAUDE.md): commands and options outside it are refused with IN-006 (exit 2)
+ * The first release's scope: commands and options outside it are refused with IN-006 (exit 2)
  * instead of misbehaving, and so are a manifest setting it does not implement and a run below the repository root of a
  * command that reads revisions by repository path.
  */

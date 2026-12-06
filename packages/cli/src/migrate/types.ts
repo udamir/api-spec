@@ -1,10 +1,10 @@
 /**
- * The migration file (AD §6.2, §6.6, §9.7 step 4; MCD §5, §6): the authored description of one ticket's change.
+ * The migration file: the authored description of one ticket's change.
  */
 import type { ChangeListName, ChangeLists } from '../revision/index.ts';
 import type { Json } from '../util/index.ts';
 
-/** One file's changes (AD §6.2): `file` and the lists, or a new file (`new: true` with `content` or `from`), or `delete: true`. */
+/** One file's changes: `file` and the lists, or a new file (`new: true` with `content` or `from`), or `delete: true`. */
 export interface ChangeGroup extends ChangeLists {
   /** Repository path of the file (for a model file the paths are under its version key) */
   readonly file: string;
@@ -17,7 +17,7 @@ export interface ChangeGroup extends ChangeLists {
   readonly note?: string;
 }
 
-/** Rebase conflict kinds (AD §9.7): K1 different values, K2 deleted on one side, K3 version exists, K4 rule broken together, K5 breaking for a published endpoint. */
+/** Rebase conflict kinds: K1 different values, K2 deleted on one side, K3 version exists, K4 rule broken together, K5 breaking for a published endpoint. */
 export type ConflictKind = 'K1' | 'K2' | 'K3' | 'K4' | 'K5';
 
 export const CONFLICT_KINDS: readonly ConflictKind[] = ['K1', 'K2', 'K3', 'K4', 'K5'];
@@ -30,7 +30,7 @@ export interface ChangeLocation {
 }
 
 /**
- * An open conflict of a rebase (AD §9.7 step 4): the three values (an absent member means the node is absent on that
+ * An open conflict of a rebase: the three values (an absent member means the node is absent on that
  * side), the target migration that caused it and the affected endpoints. Its id is stable across repeated rebases.
  */
 export interface ConflictBlock {
@@ -57,7 +57,7 @@ export type ResolutionTake = 'target' | 'migration' | 'value' | 'drop';
 
 export const RESOLUTION_TAKES: readonly ResolutionTake[] = ['target', 'migration', 'value', 'drop'];
 
-/** A recorded resolution (AD §9.7 step 4), shown by the diff and the changelog. */
+/** A recorded resolution, shown by the diff and the changelog. */
 export interface Resolution {
   readonly id: string;
   readonly kind: ConflictKind;

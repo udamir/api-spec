@@ -1,4 +1,4 @@
-/** Property tests of the file merge (fast-check) and the driver latency on a large file (AD UC-19). */
+/** Property tests of the file merge (fast-check) and the driver latency on a large file. */
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import fc from 'fast-check';
@@ -157,7 +157,7 @@ function percentile(values: readonly number[], fraction: number): number {
   return sorted[Math.min(sorted.length - 1, Math.ceil(fraction * sorted.length) - 1)] ?? 0;
 }
 
-describe('driver latency (AD UC-19: p95 < 300 ms per file)', () => {
+describe('driver latency (p95 < 300 ms per file)', () => {
   it('merges the root document of a 300-endpoint API, clean and with a conflict, well within the target', async () => {
     const dir = (await tempDir()).path;
     const base = bigDocument(300);

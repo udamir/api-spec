@@ -1,5 +1,5 @@
 /**
- * Tree-only data (AD §14.2 step 6): every `x-aspec-*` member and every extension matching `bundle.stripExtensions` is
+ * Tree-only data: every `x-aspec-*` member and every extension matching `bundle.stripExtensions` is
  * removed from the OpenAPI structure. Extension values and example values are data and are not entered. The output
  * markers `x-aspec-unchecked` and `x-aspec-source` are added after stripping.
  */

@@ -1,5 +1,5 @@
 /**
- * The shop contract in isolated mode (AD §4.5): every endpoint carries its own copies, and the tree `init` writes checks
+ * The shop contract in isolated mode: every endpoint carries its own copies, and the tree `init` writes checks
  * and bundles clean apart from the imported lint problem.
  */
 import { describe, expect, it } from 'vite-plus/test';

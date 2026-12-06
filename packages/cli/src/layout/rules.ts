@@ -1,6 +1,6 @@
 /**
- * Layout rules beyond the RV family: the endpoint marker form. TR-005 is a rule of the reference linting design (AD §11.3
- * lists the TR rules aspec adds; the marker form check has no other home).
+ * Layout rules beyond the RV family: the endpoint marker form. TR-005 is defined here: the marker form check has no
+ * other home.
  */
 import { defineRule, type RuleDef } from '../report/index.ts';
 

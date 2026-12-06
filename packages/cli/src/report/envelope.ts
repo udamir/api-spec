@@ -1,6 +1,6 @@
 /**
- * The report envelope (AD §16.6): sorting, counts, exit derivation on ALL findings, then filtering and truncation,
- * which never change pass or fail (AD §11.1).
+ * The report envelope: sorting, counts, exit derivation on ALL findings, then filtering and truncation,
+ * which never change pass or fail.
  */
 import { codePointCompare, optional, type ExitCondition, type Json, type Sha256 } from '../util/index.ts';
 import { deriveExit } from './exit.ts';

@@ -1,5 +1,5 @@
 /**
- * The open-migration lookup (MCD §5.1) when no target can be resolved, and right after a merge: the migration that
+ * The open-migration lookup when no target can be resolved, and right after a merge: the migration that
  * came into HEAD through a merge is not open, so on the target branch `migration new` then `capture` work without
  * `--target` (no upstream, upstream set, detached HEAD); a ticket's own migration stays open.
  */

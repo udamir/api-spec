@@ -1,5 +1,5 @@
 /**
- * Discriminators are made explicit before any rename (AD §8.4 last paragraph, §5.5 SC-011): every `oneOf`/`anyOf` member
+ * Discriminators are made explicit before any rename (SC-011): every `oneOf`/`anyOf` member
  * that references a component schema and is not mapped yet gets a mapping entry under its original component name, and
  * bare-name mapping values become references. Wire values therefore stay the input's names whatever placement and
  * renames do later. Both edits leave the effective model unchanged (it derives the same implicit values).

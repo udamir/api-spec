@@ -1,6 +1,6 @@
 /**
  * Node-level differences of two JSON values: the smallest changed nodes as edits at JSON Pointers. Objects are compared
- * member by member, arrays of scalars as sets (`/required/[=name]`, AD §6.3 value selectors), other arrays of one length
+ * member by member, arrays of scalars as sets (`/required/[=name]`, value selectors), other arrays of one length
  * element by element; anything else is replaced whole. Member order is not a change (formatting).
  */
 import {

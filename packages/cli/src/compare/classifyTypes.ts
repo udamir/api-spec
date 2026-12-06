@@ -1,9 +1,9 @@
-/** Types of the change classifier (AD §7.1, §16.3). */
+/** Types of the change classifier. */
 import type { ApiContext } from '../report/index.ts';
 import type { Json } from '../util/index.ts';
 
 /**
- * What a change does to the API's users (AD §16.3: the five classes of api-smart-diff 2.0.2). `breaking` rejects a
+ * What a change does to the API's users (the five classes of api-smart-diff 2.0.2). `breaking` rejects a
  * call or a reading that worked; `risky` may surprise a client without breaking the contract (an enum value a response
  * can now return, an optional request property dropped); `deprecated` announces a removal; `non-breaking` and
  * `annotation` (documentation) need nothing from clients.

@@ -2,8 +2,8 @@
  * The size sweep (`LOAD_SWEEP=1`, adopted from verify/performance e180dd7 `sweep.ts` and `fit.ts`): a profile's steps
  * run at each size of `profile.sweep.sizes[scale]`, and each step's growth is fitted as `t = a · n^b` by least squares
  * on log-log axes, for CPU time (user + system, which other work on the machine disturbs less than wall time; wall time
- * when CPU time is unknown) and for peak RSS. A step fails when an exponent exceeds `MAX_EXPONENT`: AD §17.5 states its
- * targets at one size, the sweep guards that the cost does not grow faster than about linearly towards it.
+ * when CPU time is unknown) and for peak RSS. A step fails when an exponent exceeds `MAX_EXPONENT`: the performance
+ * targets are stated at one size, the sweep guards that the cost does not grow faster than about linearly towards it.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -33,7 +33,7 @@ import {
 } from '../util/index.ts';
 import { fromOpaque, isOpaqueRef, opaqueName, toOpaque } from './opaque.ts';
 
-/** The merge options of every library call (AD §14.2 step 7). */
+/** The merge options of every library call. */
 export const MERGE_OPTIONS = { mergeRefSibling: true, mergeCombinarySibling: true, keepSourceOrder: true } as const;
 
 /** Largest expanded size (JSON nodes) of a nested conjunction written out in merged form. */

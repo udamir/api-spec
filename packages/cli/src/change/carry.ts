@@ -1,5 +1,5 @@
 /**
- * The branch's own committed changes outside the tree and the migration (AD §9.7 step 1 replaces only the generated
+ * The branch's own committed changes outside the tree and the migration (the replay replaces only the generated
  * files): the rebase commit starts from the target's tree, so every file the branch added, changed or removed since
  * its merge base with the target (documentation, code, CI configuration) is written over it, or the rebase would drop
  * it, and with `--strategy merge` record the loss as merged history. A file the target changed as well, to another

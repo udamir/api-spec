@@ -1,5 +1,5 @@
 /**
- * Where the input is read from (AD §8.3 step 1): the store root that bounds relative references (the repository when
+ * Where the input is read from: the store root that bounds relative references (the repository when
  * the input lies in it, else the working directory when it lies there, else the input's own folder), the entry path
  * under that root, and the text recorded in the manifest and notes (never a machine path).
  */

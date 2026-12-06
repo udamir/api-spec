@@ -1,5 +1,5 @@
 /**
- * Schema emission (AD §8.3 step 8, §5.5, §5.6, §8.4): every component reference of a schema value is rewritten by the
+ * Schema emission: every component reference of a schema value is rewritten by the
  * placement of its target. A file-placed target becomes a relative file reference with the `#/v1.0` fragment (the
  * version layer of step 9); an inline target becomes a copy marked `x-aspec-schema: <Name>` with the reference's
  * siblings merged in; a validation sibling next to a type or error model makes the use an inline schema with both sets

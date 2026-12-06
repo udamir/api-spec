@@ -1,5 +1,5 @@
 /**
- * Name rules (AD §11.3 Names, §5.5 root index): canonical encoding of every file and folder name (TR-003, safe fix: a
+ * Name rules: canonical encoding of every file and folder name (TR-003, safe fix: a
  * root rename), no collision after ASCII case folding (TR-004), one endpoint per route (TR-010), one schema per public
  * name (TR-013), the name and path length budgets (TR-015), and the root index of `openapi.yaml` equal to the one
  * derived from the endpoint files (TR-016, fixed by re-applying).

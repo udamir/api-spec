@@ -1,5 +1,5 @@
 /**
- * Names (AD §11.3 Names, §8.3 step 5): file names are the `operationId` and schema names in canonical encoding (the
+ * Names: file names are the `operationId` and schema names in canonical encoding (the
  * encoding itself is `store/names.ts`); an operation without `operationId` gets one by the resource rule.
  */
 import { MAX_NAME_BYTES, asciiFold, byteLength, decodeName, encodeName } from '../store/index.ts';
@@ -17,7 +17,7 @@ export function nameOfFile(path: string): string | undefined {
   return base.endsWith(YAML) && base.length > YAML.length ? decodeName(base.slice(0, -YAML.length)) : undefined;
 }
 
-/** The longest repository path (AD §11.3 TR-015): 259 minus the clone prefix length. */
+/** The longest repository path (TR-015): 259 minus the clone prefix length. */
 export function pathBudget(clonePrefixLength: number): number {
   return 259 - clonePrefixLength;
 }
@@ -64,7 +64,7 @@ function literalPart(segment: string, beforeTemplate: boolean): string {
 }
 
 /**
- * The resource rule (AD §8.3 step 5): the lower-case method plus the PascalCase of every literal segment, a segment
+ * The resource rule: the lower-case method plus the PascalCase of every literal segment, a segment
  * followed by a template made singular: `DELETE /api/v1/core/symbols/{symbol_id}` → `deleteApiV1CoreSymbol`.
  */
 export function resourceOperationId(method: string, path: string): string {
@@ -103,7 +103,7 @@ function duplicatedFolds(ids: readonly string[]): ReadonlySet<string> {
   return duplicated;
 }
 
-/** Generated ids for routes, collisions separated with `By<Param>` (AD §8.3 step 5). */
+/** Generated ids for routes, collisions separated with `By<Param>`. */
 export function generateOperationIds(routes: readonly RouteRef[]): GeneratedIds {
   const base = routes.map((route) => ({ route, id: resourceOperationId(route.method, route.path) }));
   const colliding = duplicatedFolds(base.map(({ id }) => id));

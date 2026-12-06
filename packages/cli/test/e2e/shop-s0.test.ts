@@ -14,7 +14,7 @@ import { expectGolden } from './support/golden.ts';
 import { findingLines } from './support/report.ts';
 import { createWorkspace, type Workspace } from './support/workspace.ts';
 
-/** The tree `init` writes for the shop contract (AD §4.1 layout, AD §8.4 placement in shared mode). */
+/** The tree `init` writes for the shop contract (the tree layout, placement in shared mode). */
 const TREE_FILES = [
   'api/customers/createCustomer.yaml',
   'api/customers/deleteCustomer.yaml',
@@ -132,7 +132,7 @@ describe('S0: baseline on master', () => {
     expect(await ws.work.text(['ls-tree', '-r', '--name-only', s0.contract])).toBe('test/fixtures/shop/openapi.yaml');
   });
 
-  it('S0.2 init writes the tree of AD §8.5 conventions and reports a passed round-trip gate', async () => {
+  it('S0.2 init writes the tree by the import conventions and reports a passed round-trip gate', async () => {
     const report = s0.init.report;
     expect(report?.exit).toEqual({ code: 0, condition: 'success' });
     expect(report?.counts.byLevel).toMatchObject({ E: 0, N: 0, W: 0 });
@@ -249,7 +249,7 @@ describe('S0: baseline on master', () => {
     expect(report === undefined ? [] : findingLines(report)).toEqual(IMPORTED_WARNINGS);
   });
 
-  it('S0.4 check gives the same report from the cache (.aspec/cache) and with --no-cache (AD §11.2)', async () => {
+  it('S0.4 check gives the same report from the cache (.aspec/cache) and with --no-cache', async () => {
     const warm = await ws.aspec(['check'], { reports: { json: 's0/check-warm.json' } });
     const uncached = await ws.aspec(['check', '--no-cache'], { reports: { json: 's0/check-no-cache.json' } });
     expect(await readdir(join(ws.work.dir, '.aspec', 'cache'))).toEqual(['engine', 'values-v2']);

@@ -30,7 +30,7 @@ function conditionOf(rule: string): ExitCondition | undefined {
 const noOverride = (): ExitCondition | undefined => undefined;
 
 describe('selectExit', () => {
-  it('follows the AD §16.7 precedence', () => {
+  it('follows the exit code precedence', () => {
     expect(selectExit([])).toEqual({ code: 0, condition: 'success' });
     expect(selectExit(['findings', 'normalization'])).toEqual({ code: 1, condition: 'findings' });
     expect(selectExit(['conflicts', 'findings'])).toEqual({ code: 7, condition: 'conflicts' });

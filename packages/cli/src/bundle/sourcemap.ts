@@ -1,5 +1,5 @@
 /**
- * Source maps (AD §14.1 `<name>.map.json`): every pointer of an output document → the tree file, file pointer and
+ * Source maps (`<name>.map.json`): every pointer of an output document → the tree file, file pointer and
  * range it comes from. An output node is traced back into the pre-normalization document (assembled, markers hoisted)
  * as a list of candidate nodes: the node itself, then what a merge brings into it (its `allOf` members and `$ref`
  * target, transitively). An output member comes from the first candidate that has it, so a projection's own sibling

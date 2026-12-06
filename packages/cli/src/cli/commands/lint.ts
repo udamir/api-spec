@@ -1,5 +1,5 @@
 /**
- * `aspec lint` (formerly the `fast-lint` command, chapter 16 §16.2.6): lints OpenAPI, AsyncAPI, Arazzo and protobuf
+ * `aspec lint` (formerly the `fast-lint` command): lints OpenAPI, AsyncAPI, Arazzo and protobuf
  * documents with Spectral, Redocly, vacuum and buf configurations, `aspec-lint.yaml` (or the `lint:` section of
  * `aspec.yaml`) or the built-in presets. The group: `aspec lint [documents..]` (Spectral CLI 6.17.1's flags, globs,
  * stdin, `--format`/`--output`, `--compat`, `--workers`, caches, ignore files), `aspec lint explain <rule-id>`,
@@ -7,7 +7,7 @@
  *
  * The arguments after `lint` go to the linter's parser as written (aspec's `--report` and `--cwd` taken out), so its
  * flags, messages and exit statuses are the linter's: 0 clean, 1 results at or above `--fail-severity`, 2 usage or
- * configuration, 3 a missing file, 4 an internal failure (aspec's AD §16.7). The command needs no aspec tree and no
+ * configuration, 3 a missing file, 4 an internal failure. The command needs no aspec tree and no
  * git (no repository-root check, no transaction recovery). `@aspec/lint` is imported only when the command runs, so no
  * other command loads the linter. `--report` adds aspec's report envelope (`lintReport.ts`); while a report goes to
  * standard output the linter's own output there is left out (its `--output` files are still written).

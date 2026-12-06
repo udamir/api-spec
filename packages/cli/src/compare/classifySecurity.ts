@@ -1,5 +1,5 @@
 /**
- * Security scheme definitions (AD §16.3) with the rules of api-smart-diff 2.0.2 (`openapi3.rules.ts`
+ * Security scheme definitions with the rules of api-smart-diff 2.0.2 (`openapi3.rules.ts`
  * `securitySchemeRules`): a scheme added or removed is non-breaking (requirements decide who must use it); its
  * `type`, `name`, `in`, `scheme` and flows change what a client sends; endpoint URLs moved are risky.
  */

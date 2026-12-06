@@ -1,5 +1,5 @@
 /**
- * Reports written by `--report json=<file>`: read, checked against the report schema the CLI ships (AD §16.6), and
+ * Reports written by `--report json=<file>`: read, checked against the report schema the CLI ships, and
  * summarized for assertions.
  */
 import { readFile } from 'node:fs/promises';

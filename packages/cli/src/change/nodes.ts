@@ -33,7 +33,7 @@ export function same(a: Json | undefined, b: Json | undefined): boolean {
   return deepEqual(withoutFragments(a), withoutFragments(b));
 }
 
-/** The root keys apply derives from the migrations (AD §12.2 step 5): a version map or a history, never authored. */
+/** The root keys apply derives from the migrations: a version map or a history, never authored. */
 const DERIVED_ROOT_KEYS: ReadonlySet<string> = new Set([HISTORY_KEY, VERSIONS_KEY]);
 
 /** A file's content without the root keys apply derives. */

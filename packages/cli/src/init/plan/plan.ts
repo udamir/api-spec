@@ -1,5 +1,5 @@
 /**
- * Steps 5 to 9 of the pipeline (AD §8.3): discriminators made explicit, component names, promotions, endpoints, shared
+ * Steps 5 to 9 of the pipeline: discriminators made explicit, component names, promotions, endpoints, shared
  * error responses, non-schema components inlined (IT-001 for unused ones unless `--drop-unused`), the schema graph,
  * placement by mode, and the emitted tree with every planned change the round-trip gate needs.
  */

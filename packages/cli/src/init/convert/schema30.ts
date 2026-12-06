@@ -1,5 +1,5 @@
 /**
- * The Schema Object rules of the 3.0 → 3.1 conversion (AD §8.2, C30-02 to C30-09, C30-11, C30-12). Pure functions on
+ * The Schema Object rules of the 3.0 → 3.1 conversion (C30-02 to C30-09, C30-11, C30-12). Pure functions on
  * one schema node whose subschemas are already converted; the caller records each applied rule as a typed planned
  * change at the node's input pointer.
  */

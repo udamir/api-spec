@@ -1,5 +1,5 @@
 /**
- * Nodes of the normalized effective model (AD §16.3): a Merkle DAG. Every node carries the SHA-256 of its canonical form
+ * Nodes of the normalized effective model: a Merkle DAG. Every node carries the SHA-256 of its canonical form
  * (children by hash) and `src`, the JSON Pointer of the source node it was first built from. Equal subtrees share one
  * node (hash-consing), so a tree where every shared schema is copied per endpoint costs about as much as the shared
  * input. Maps hash in code-point key order, ordered maps (`properties`) and sequences in their order, sets sorted.

@@ -40,7 +40,7 @@ export interface LintResultShape {
 
 const LEVELS: readonly Level[] = ['E', 'W', 'I', 'I'];
 
-/** aspec's exit condition for an exit status of the linter (AD §16.7). */
+/** aspec's exit condition for an exit status of the linter. */
 const CONDITIONS: Readonly<Record<number, ExitCondition>> = {
   0: 'success',
   1: 'findings',

@@ -1,5 +1,5 @@
 /**
- * Element identity across versions of one array (AD §12.2 step 3): elements keep their identity; a removed and an
+ * Element identity across versions of one array: elements keep their identity; a removed and an
  * added element of a keyed array or a sequence that are similar enough (≥ 0.6) are one edited element, so the side's
  * element takes the base element's identity.
  */

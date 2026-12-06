@@ -1,7 +1,7 @@
 /**
- * Section 3 (AD §13.1): manifest changes by area (lint severities, thresholds and exceptions, `sharing`, `change`
+ * Section 3: manifest changes by area (lint severities, thresholds and exceptions, `sharing`, `change`
  * patterns, bundle stripping) and marker changes (`x-aspec-schema`, `x-aspec-response`) that move a node out of or into
- * a group. Policy changes need a code owner (`policyApprovalRequired`, AD §13.5).
+ * a group. Policy changes need a code owner (`policyApprovalRequired`).
  */
 import { MANIFEST_FILE } from '../layout/index.ts';
 import { optional, type Json } from '../util/index.ts';

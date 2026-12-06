@@ -1,5 +1,5 @@
 /**
- * The lint engine stage (AD §11.2 step 5): Redocly lints the assembled document; every problem of a mapped Redocly rule
+ * The lint engine stage: Redocly lints the assembled document; every problem of a mapped Redocly rule
  * becomes a finding of its aspec rule (OA-*, and the engine-backed SC and EX rules) at the tree file, pointer and line
  * the origin index gives. Problems of rules aspec does not map (such as a refused reference) are dropped. A problem of a
  * whole Path Item (path shape, OA-005), which the assembler generates from the endpoint markers, is located at the

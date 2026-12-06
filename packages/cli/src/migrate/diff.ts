@@ -1,10 +1,10 @@
 /**
- * Content differences as change lists (MCD §7.1 table): the changes that turn one content into another, at the deepest
- * node where the two sides differ, on identity paths (AD §6.3). Applying the lists (`rename`, `remove`, `update`,
+ * Content differences as change lists: the changes that turn one content into another, at the deepest
+ * node where the two sides differ, on identity paths. Applying the lists (`rename`, `remove`, `update`,
  * `add`) to the first content gives the second in canonical form: where an insertion position cannot be expressed by
  * an identity (an ordered map or a protected sequence whose order changed), the node is updated as a whole. Apply writes
  * history entries with it when the migration's own group cannot be replayed as one entry, so they replay exactly.
- * Capture diffs with `positions: 'append'` (MCD §7.1, D2): the member order of a map is not recorded (a member inserted
+ * Capture diffs with `positions: 'append'`: the member order of a map is not recorded (a member inserted
  * mid-map is a per-key `add` that apply appends; members that only moved are no change), and a member inserted between
  * kept members of a keyed array is an `add` too; only keyed-array members that moved relative to each other still
  * update the array as a whole.

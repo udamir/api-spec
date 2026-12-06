@@ -1,5 +1,5 @@
 /**
- * JSON Schema validation (AD §16.1, `util` row: Ajv setup). One configuration for every schema aspec ships (manifest,
+ * JSON Schema validation (the Ajv setup). One configuration for every schema aspec ships (manifest,
  * migration): JSON Schema 2020-12, strict mode, all errors. Violations are typed: the instance pointer, the keyword and
  * the offending member name for `additionalProperties`; Ajv's English messages never reach a finding's message.
  */

@@ -499,7 +499,7 @@ describe('mergeFile: linked pairs (MG-013)', () => {
   });
 });
 
-describe('mergeFile: derived content (AD §12.2 step 5)', () => {
+describe('mergeFile: derived content', () => {
   const base = { type: 'object', properties: { a: { type: 'string' }, b: { type: 'integer' } } };
   const history = { 'v1.0': { tag: 'BASELINE' }, 'v1.1': { tag: 'LB-1' } };
 

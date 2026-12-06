@@ -21,7 +21,7 @@ import {
   type ObjectType,
 } from './tables.ts';
 
-/** Kinds of files whose content aspec orders and merges (AD §4.1). */
+/** Kinds of files whose content aspec orders and merges. */
 export type RootKind =
   | 'openapi'
   | 'endpoint'

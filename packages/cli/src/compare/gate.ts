@@ -1,5 +1,5 @@
 /**
- * The equality gate (AD §8.6, §11.4): two documents are turned into normalized effective models and must be equal after
+ * The equality gate: two documents are turned into normalized effective models and must be equal after
  * the typed planned changes are applied to the before side; equality is never "no reported difference". The independent
  * checks that dereferencing would hide compare component names (with inline markers), discriminator value sets and
  * security requirements. Modes: `planned` accepts every planned change type; `preserve` accepts none (formatting and

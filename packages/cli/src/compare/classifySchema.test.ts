@@ -318,7 +318,7 @@ describe('classifySchemaChange', () => {
     expect(both({ type: [1], properties: { a: str() } }, { type: [1] })).toEqual([['risky'], ['non-breaking']]);
   });
 
-  it('classifies exclusions with false as the render bundle publishes them: the property removed (AD §5.3)', () => {
+  it('classifies exclusions with false as the render bundle publishes them: the property removed', () => {
     const declared = obj({ a: str() });
     const excluded = obj({ a: false });
     expect(both(declared, excluded)).toEqual([['risky'], ['non-breaking']]);

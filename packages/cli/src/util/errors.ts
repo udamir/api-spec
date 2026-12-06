@@ -1,10 +1,10 @@
 /**
- * The one error type that crosses module boundaries. It carries the exit condition (AD §16.7) and a finding seed
+ * The one error type that crosses module boundaries. It carries the exit condition and a finding seed
  * (rule, template, typed values) that the report layer turns into a finding. Anything else thrown is an internal failure.
  */
 import type { Json } from './guards.ts';
 
-/** Conditions that select an exit code (AD §16.7). */
+/** Conditions that select an exit code. */
 export type ExitCondition =
   | 'cancelled'
   | 'internal'
@@ -16,7 +16,7 @@ export type ExitCondition =
   | 'normalization'
   | 'success';
 
-/** Exit code of each condition (AD §16.7). */
+/** Exit code of each condition. */
 export const EXIT_CODES: Readonly<Record<ExitCondition, number>> = {
   cancelled: 130,
   internal: 4,

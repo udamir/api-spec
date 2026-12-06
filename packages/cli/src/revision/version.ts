@@ -1,5 +1,5 @@
 /**
- * Version arithmetic (AD §7): `v<version>.<revision>`. A breaking change of a file moves the version (`v<n+1>.0`),
+ * Version arithmetic: `v<version>.<revision>`. A breaking change of a file moves the version (`v<n+1>.0`),
  * any other change the revision (`v<n>.<r+1>`). Which number moves is decided by the classifier (a later module);
  * this file only knows the numbers.
  */
@@ -38,7 +38,7 @@ export function nextMajor(version: Version): Version {
   return { major: version.major + 1, minor: 0 };
 }
 
-/** Whether `next` may follow `previous` in a history: the next revision or the next major version (AD §5.1). */
+/** Whether `next` may follow `previous` in a history: the next revision or the next major version. */
 export function isSuccessor(previous: Version, next: Version): boolean {
   const revision = nextRevision(previous);
   const major = nextMajor(previous);

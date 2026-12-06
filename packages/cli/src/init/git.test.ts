@@ -102,7 +102,7 @@ describe('git install', () => {
   });
 });
 
-describe('no machine paths in reports (AD §16.4)', () => {
+describe('no machine paths in reports', () => {
   it('describes the driver by a stable text in install and doctor data; git config keeps the absolute path', async () => {
     const repo = await gitSandbox();
     await writeFile(join(repo.dir, '.gitattributes'), `${attributeLines(LAYOUT, false).join('\n')}\n`);

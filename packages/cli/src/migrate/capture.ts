@@ -1,5 +1,5 @@
 /**
- * Capture (AD §9.2, MCD §7): the working tree compared with the expected tree, file by file, turned into change groups
+ * Capture: the working tree compared with the expected tree, file by file, turned into change groups
  * on the file and node where the edit was made. Derived values (version keys, history, version fragments,
  * `x-aspec-versions`, supersede links, the root index, the inventory, the header) are not content: edits of them are
  * dropped with MN-003. New files become `new: true` groups, deleted files `delete: true`, files moved with unchanged
@@ -40,7 +40,7 @@ import { contentContext, isExpectedPath, newFile, type StateFile } from './state
 import type { ChangeGroup } from './types.ts';
 
 const MARKERS = [VERSIONS_KEY, 'x-aspec-superseded-by', 'x-aspec-supersedes'];
-/** Capture drops insertion positions (MCD §7.1, D2): a member inserted mid-map is an `add`, apply appends it. */
+/** Capture drops insertion positions: a member inserted mid-map is an `add`, apply appends it. */
 const CAPTURED = { positions: 'append' } as const;
 const DECODER = new TextDecoder();
 
@@ -213,7 +213,7 @@ function keyRenameSpec(text: string, hash: number, equals: number): RenameSpec |
   return { kind: 'key', file: text.slice(0, hash), pointer, to: text.slice(equals + 1), text };
 }
 
-/** Parses a `--rename` value (MCD §7.2); `undefined` when it has none of the three forms. */
+/** Parses a `--rename` value; `undefined` when it has none of the three forms. */
 export function parseRename(text: string): RenameSpec | undefined {
   const route = ROUTE.exec(text);
   /* v8 ignore next -- both groups of the pattern always match */
@@ -243,7 +243,7 @@ export interface CaptureResult {
   readonly scope: readonly string[];
   /**
    * Files whose captured group replaces every group the migration has for them: a `--rename` of a key the migration
-   * already changed is captured from the base (MCD S-03: the earlier remove and add cancel against the named rename)
+   * already changed is captured from the base (the earlier remove and add cancel against the named rename)
    */
   readonly replaced: readonly string[];
 }
@@ -378,7 +378,7 @@ function changedGroup(
   const diff = diffContent(base, pair.working.content, contentContext(pair.working.file), CAPTURED);
   built.findings.push(...diffFinds(path, diff));
   const lists = diff.lists;
-  // members that only moved inside a map are no change (D2): nothing to record for the file
+  // members that only moved inside a map are no change: nothing to record for the file
   if (renames.length > 0 || Object.keys(lists).length > 0)
     built.groups.set(path, { file: path, ...(renames.length > 0 ? { rename: renames } : {}), ...lists });
   return unmatched;
@@ -486,7 +486,7 @@ function followMoves(item: Captured, path: string, moves: ReadonlyMap<string, st
 
 /**
  * The expected content of a referrer with each reference to a moved file re-pointed to its new path: what apply derives
- * from the root rename (MCD §7.1, S-05), so it is not captured again as `update …/$ref`.
+ * from the root rename, so it is not captured again as `update …/$ref`.
  */
 function repointed(item: Captured, path: string, moves: ReadonlyMap<string, string>): Captured {
   if (moves.size === 0) return item;

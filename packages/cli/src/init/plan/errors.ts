@@ -1,10 +1,10 @@
 /**
- * Shared error responses (AD §8.4 rule 4, §4.1 `examples/`): a `components/responses` entry used only in error
+ * Shared error responses: a `components/responses` entry used only in error
  * positions whose content schemas are inline is lifted before placement. Each inline schema becomes a component named
  * after the response (one per distinct schema; the media type is appended when they differ), which placement then
  * treats as an error model; its Example Objects are marked as standard examples, which go to `examples/<Model>.yaml`.
- * The examples of a shared error response whose schema references a component are standard examples of that component
- * (AD §8.4 rule 7), unless an example name of that model is already taken by another value.
+ * The examples of a shared error response whose schema references a component are standard examples of that
+ * component, unless an example name of that model is already taken by another value.
  */
 import type { PlannedChange } from '../../compare/index.ts';
 import { pascalCase } from '../../layout/index.ts';

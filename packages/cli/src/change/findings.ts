@@ -1,7 +1,7 @@
 /**
  * Findings and records of the rebase commands: RB-001 per open conflict with the exact resolve commands as choices,
  * RV-020 for blocks `--continue` meets, RB-002 for what the replay did without a person (R2, R3, R5), and the conflict
- * records `aspec conflicts` lists (AD §12.4: id, kind, file and identity path, the three values, the target migration,
+ * records `aspec conflicts` lists (id, kind, file and identity path, the three values, the target migration,
  * the endpoints, the commands).
  */
 import type { ConflictBlock, ResolutionTake } from '../migrate/index.ts';
@@ -56,7 +56,7 @@ function context(block: ConflictBlock): { readonly context?: { readonly route: s
   return route === undefined ? {} : { context: { route } };
 }
 
-/** The suggested action per kind: K3 offers retargeting, K5 the next endpoint version (AD §9.6). */
+/** The suggested action per kind: K3 offers retargeting, K5 the next endpoint version. */
 const ACTIONS: Readonly<Partial<Record<ConflictBlock['kind'], string>>> = {
   K3: 'Retarget the changes onto the endpoint version the target created (aspec resolve <id> --take target), or drop the group.',
   K5: 'Create the next version of the endpoint (a group with new: true and from: the endpoint file, the old one deprecated) and move the breaking change onto it; then drop this change (aspec resolve <id> --drop).',

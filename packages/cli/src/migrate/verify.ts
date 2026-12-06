@@ -1,5 +1,5 @@
 /**
- * Recorded-change verification (AD §9.4, §11.2 step 2; RV-016): a tree compared with the tree a migration produces,
+ * Recorded-change verification (RV-016): a tree compared with the tree a migration produces,
  * file by file, with the file, the first differing JSON Pointer and the expected and actual values there; members in
  * another order (the two key orders) and a missing or changed header with equal content are their own templates. The
  * inventory is RV-005 (`inventory`), not RV-016. Also the sequential replay used on the target branch and by

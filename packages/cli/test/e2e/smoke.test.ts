@@ -1,5 +1,5 @@
 /**
- * End-to-end smoke of the built CLI (`node dist/aspec.mjs`): the AD §8.5 orders contract imported in both sharing
+ * End-to-end smoke of the built CLI (`node dist/aspec.mjs`): the orders contract imported in both sharing
  * modes into a git repository, then `check`, `bundle --verify`, `git install`, `git doctor`, and a real `git merge`
  * through the installed merge driver.
  */
@@ -32,7 +32,7 @@ function withProperty(text: string, name: string, type: string): string {
   return text.replace(anchor, `${anchor}    ${name}:\n      type: ${type}\n`);
 }
 
-describe('the built CLI on the AD §8.5 orders contract', () => {
+describe('the built CLI on the orders contract', () => {
   beforeAll(() => {
     ensureBuilt();
   });

@@ -1,6 +1,6 @@
 /**
  * The CLI without the process: parse arguments (commander), run the command body, render its report to the requested
- * targets and return the exit code (AD §16.7). `main.ts` only wires `run` to the process. Nothing here prompts.
+ * targets and return the exit code. `main.ts` only wires `run` to the process. Nothing here prompts.
  */
 import { stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -156,7 +156,7 @@ async function emit(session: Session, result: CommandResult, targets?: readonly 
 
 /**
  * Commands that write the tree or the migration (and `fix --write`). Each first recovers an interrupted transaction
- * (AD §11.4: the next writing command recovers), before any of its own checks compares the working tree: a
+ * (the next writing command recovers), before any of its own checks compares the working tree: a
  * half-written tree is never captured, refused as uncaptured edits (RV-016), or taken for an existing tree.
  */
 const RECOVERING: ReadonlySet<string> = new Set([
@@ -171,7 +171,7 @@ const RECOVERING: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Read-only commands that read the working tree (D4): they never recover (a read-only command does not write), and a
+ * Read-only commands that read the working tree: they never recover (a read-only command does not write), and a
  * transaction interrupted while writing stops them with RT-008 and the command that recovers it, before they read a
  * half-written tree (bundle would publish it).
  */
@@ -184,7 +184,7 @@ const REPORTING: ReadonlySet<string> = new Set(['bundle', 'check', 'fix']);
 const STOP_AFTER_ROLLBACK: Readonly<Record<string, string>> = { 'migration capture': 'MN-010' };
 
 /**
- * Commands that read revisions of the tree by repository path: they run at the repository root (AD §4), or refuse with
+ * Commands that read revisions of the tree by repository path: they run at the repository root, or refuse with
  * IN-006 `repository-root` before anything else (`init` checks the folder it writes; `diff` and `changelog` check
  * themselves).
  */

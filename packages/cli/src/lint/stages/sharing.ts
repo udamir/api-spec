@@ -1,5 +1,5 @@
 /**
- * Sharing-mode rules (AD §4.5, §11.3): in isolated mode an endpoint references only error models (from error
+ * Sharing-mode rules: in isolated mode an endpoint references only error models (from error
  * responses), recursive files and its own copy files (`schemas/<Op><Name>.yaml`) in `schemas/` (IS-002); an error model is never reached from a request, a parameter
  * or a success response (IS-009); header parameters OpenAPI ignores or that carry credentials (IS-011).
  */

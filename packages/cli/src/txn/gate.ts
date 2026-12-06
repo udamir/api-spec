@@ -1,5 +1,5 @@
 /**
- * Gate modes and the gate hook (AD §11.4): every writing command checks its staged result before writing. The mode is
+ * Gate modes and the gate hook: every writing command checks its staged result before writing. The mode is
  * a typed parameter; the gates themselves are built by the modules that know the meaning (`compare` for `planned` and
  * `preserve`, the apply engine for `migration`, rebase for `resolution`).
  */

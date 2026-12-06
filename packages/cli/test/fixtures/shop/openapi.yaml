@@ -14,7 +14,7 @@
 # - nullable fields (C30-02), a boolean exclusiveMinimum (Money.amount, C30-06), schema examples (C30-07), path-level
 #   parameters, components/parameters reused by every list endpoint (Limit, Cursor).
 # - Payment is a discriminator over CardPayment and BankPayment with implicit mapping (wire values are the
-#   component names in the input); `init` makes the mapping explicit (AD §8.4), so it does not import as SC-011.
+#   component names in the input); `init` makes the mapping explicit, so it does not import as SC-011.
 # - Warehouse is a public model no endpoint reaches (schemas/Warehouse.yaml); T4 renames its `zip` to `postalCode`.
 # - A lint-level problem that imports as a warning and T1 fixes through its migration (annotation-only, so it never
 #   trips RV-006): DELETE /api/v1/products/{sku} has no summary (OA-011, a hand-written `add /summary`).

@@ -1,5 +1,5 @@
 /**
- * The check stages of the apply engine (AD §11.2 steps 2 and 7; the slots `recorded-changes`, `migration-rules` and
+ * The check stages of the apply engine (the slots `recorded-changes`, `migration-rules` and
  * `history` the lint pipeline leaves open):
  * - `recorded-changes` (RV-016): on a ticket branch the checked store (working tree, index or a commit) against the
  *   expected tree of the open migration; on the target branch (no open migration) against the first parent with the
@@ -228,7 +228,7 @@ function stoppedBy(seed: { rule: string; template: string; command?: string; act
 }
 
 /**
- * Target-branch mode: the parent commit's tree plus the migrations this commit adds (AD §11.2 step 2). In a shallow
+ * Target-branch mode: the parent commit's tree plus the migrations this commit adds. In a shallow
  * clone without the parent the check stops (MN-009). The init commit (no parent, or a parent without a tree) imported
  * the tree: the working tree is verified against the init commit itself (its uncommitted edits). The index is verified
  * against `HEAD`, the parent of the commit it stages.
@@ -408,7 +408,7 @@ function versionRules(ctx: StageContext, expected: ExpectedOk, tag: string): Fin
 
 /**
  * RV-009: the target changed files the migration or its cascade touches since the base. The inventory is not one of
- * them: it merges as an append-only list (AD §9.5), so every migration merged meanwhile would otherwise block the branch.
+ * them: it merges as an append-only list, so every migration merged meanwhile would otherwise block the branch.
  */
 export async function targetMoved(input: {
   git: GitContext;

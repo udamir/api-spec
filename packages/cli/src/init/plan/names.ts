@@ -1,5 +1,5 @@
 /**
- * Component schema names (AD §8.6 renames, `--name-map`): a name given with `--name-map <component>=<name>` replaces
+ * Component schema names (`--name-map`): a name given with `--name-map <component>=<name>` replaces
  * the input name, and a name that is not a valid OpenAPI component key (`Interval type`), or that collides with an
  * earlier name after ASCII case folding (`node` after `Node`), is made one (PascalCase words,
  * a numeric suffix against collisions after ASCII case folding). Every rename is a typed planned change and rewrites the

@@ -1,5 +1,5 @@
 /**
- * The manifest `aspec.yaml` (AD §4.6): its JSON Schema (shipped as `aspec rules --manifest-schema`), parsing with
+ * The manifest `aspec.yaml`: its JSON Schema (shipped as `aspec rules --manifest-schema`), parsing with
  * defaults, and setting precedence (flags > manifest > defaults). Unknown keys and invalid values are IN-006; the
  * manifest is authored (no generated-file header) and changed only through a reviewed MR.
  */
@@ -292,7 +292,7 @@ export async function readManifest(store: FileStore, file = MANIFEST_FILE): Prom
   return { findings: [createFinding(CORE_REGISTRY.require('RT-002'), { template: 'file-missing', file })] };
 }
 
-/** Command-line flags that override manifest settings (AD §4.6). */
+/** Command-line flags that override manifest settings. */
 export interface LayoutFlags {
   readonly apiFolder?: string;
   readonly stripApiPathPrefix?: string;

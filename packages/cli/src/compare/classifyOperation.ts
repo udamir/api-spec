@@ -1,5 +1,5 @@
 /**
- * Classification of an operation's structure (AD §16.3) with the OpenAPI 3.x rules of api-smart-diff 2.0.2
+ * Classification of an operation's structure with the OpenAPI 3.x rules of api-smart-diff 2.0.2
  * (`openapi3.rules.ts`, `openapi3.classify.ts`): parameters by identity, the request body, responses by status,
  * media types, encodings, headers, links and callbacks, each schema through `classifySchema.ts` with the side of its
  * position. Every change carries its API context (endpoint, route, direction, status, media type, schema path).

@@ -1,5 +1,5 @@
 /**
- * The ordering planner (AD §5.7, §16.4): the one place that decides key and set order, used by every writer
+ * The ordering planner: the one place that decides key and set order, used by every writer
  * (`init`, `apply`, `fix`, `bundle`, `merge`). `order` returns a new value; `orderPlan` gives the same decisions as a
  * key list per map pointer, for comment-preserving AST edits. Element order of lists is never changed, except sets.
  */

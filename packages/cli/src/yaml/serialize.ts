@@ -1,5 +1,5 @@
 /**
- * The canonical serializer (AD §5.7): `@aspec/yaml`'s `stringify` with pinned options. UTF-8, LF, 2-space indentation,
+ * The canonical serializer: `@aspec/yaml`'s `stringify` with pinned options. UTF-8, LF, 2-space indentation,
  * sequences indented under their key, no line wrapping, one final newline, no blank lines, no document markers.
  *
  * Style rule (one stable rule, the writer's): every non-empty collection is block style; empty collections are `{}`
@@ -23,7 +23,7 @@ export const SERIALIZER_ID = '@aspec/yaml@1.0.0-rc.1';
 export const SERIALIZER_OPTIONS = { quote: 'single' } as const satisfies StringifyOptions;
 
 export interface SerializeOptions {
-  /** Prepend the generated-file header (AD §4.4) */
+  /** Prepend the generated-file header */
   readonly header?: boolean;
   /** Comments to write at their nodes (by data path), as `@aspec/yaml`'s `parseDocument` reads them */
   readonly comments?: readonly PlacedComment[];

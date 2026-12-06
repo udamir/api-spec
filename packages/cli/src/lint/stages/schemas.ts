@@ -1,5 +1,5 @@
 /**
- * Schema rules on tree files (AD §5.5, §5.3, §5.8, §11.3): no schema identifiers or foreign dialects (SC-010; the
+ * Schema rules on tree files: no schema identifiers or foreign dialects (SC-010; the
  * document's `jsonSchemaDialect` in `openapi.yaml` absent or the OpenAPI 3.1 base dialect); every
  * discriminator lists every selectable schema in `mapping` (SC-011, safe fix); a reference into `types/` or to an
  * error model carries annotation siblings only (SC-012).
@@ -32,7 +32,7 @@ const DIALECTS: ReadonlySet<string> = new Set([
   'https://json-schema.org/draft/2020-12/schema',
   'https://spec.openapis.org/oas/3.1/dialect/base',
 ]);
-/** The only `jsonSchemaDialect` a tree may declare (AD §5.8). */
+/** The only `jsonSchemaDialect` a tree may declare. */
 const BASE_DIALECT = 'https://spec.openapis.org/oas/3.1/dialect/base';
 /** The siblings a reference into `types/` or to an error model may carry: annotations only (SC-012). */
 export const TYPE_SIBLINGS: ReadonlySet<string> = new Set([

@@ -1,5 +1,5 @@
 /**
- * The inventory's history (AD §13.2): for each migration, the main-line commit that appended its inventory line (a
+ * The inventory's history: for each migration, the main-line commit that appended its inventory line (a
  * first-parent log of `migrations.yaml`; on a main line of merges, the merge commit that brought the MR in). A
  * migration's change spans from that commit's first parent to the commit before the next migration's listing commit
  * (migrations-006): its first apply lists it, and the commits after that (on a branch, after a fast-forward or rebase

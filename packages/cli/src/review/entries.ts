@@ -1,5 +1,5 @@
 /**
- * The changed nodes of the changed files (the node level of the completeness ledger, AD §13.1): edits with a role that
+ * The changed nodes of the changed files (the node level of the completeness ledger): edits with a role that
  * tells the ledger which section explains them. Model files are compared by content (the version key moves), with one
  * entry for the version and one per history entry.
  */
@@ -23,7 +23,7 @@ export interface NodeEntry extends NodeEdit {
 export const MARKERS: readonly string[] = ['x-aspec-schema', 'x-aspec-response'];
 const ROUTE_KEYS: readonly string[] = ['/x-aspec-endpoint', '/x-aspec-webhook'];
 
-/** Whether an edit only changed the version of a `$ref` (a cascade line written by apply, AD §7.2). */
+/** Whether an edit only changed the version of a `$ref` (a cascade line written by apply). */
 export function isVersionMove(edit: NodeEdit): boolean {
   const { before, after } = edit;
   if (lastSegment(edit.pointer) !== '$ref' || !isString(before) || !isString(after)) return false;

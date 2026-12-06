@@ -1,5 +1,5 @@
 /**
- * The change classifier (AD §7.1, §16.3): the five classes of api-smart-diff 2.0.2, for one schema value at a position
+ * The change classifier: the five classes of api-smart-diff 2.0.2, for one schema value at a position
  * (model files), for every endpoint of two effective models, for the document level, and the version move of a file.
  * Consumed by migration apply (versions, RV-006), diff, changelog and rebase (K5).
  */
@@ -149,7 +149,7 @@ function schemeNames(requirements: readonly string[]): Set<string> {
 }
 
 /**
- * Changes of the security schemes an endpoint requires on both sides (AD §16.3: non-schema components are resolved into
+ * Changes of the security schemes an endpoint requires on both sides (non-schema components are resolved into
  * their uses): a client of the endpoint now sends another header or token, so it is the endpoint's change, classified
  * field by field like the scheme's (documentation-only edits stay document-level). Requirement changes are
  * `securityChanges`'.
@@ -301,7 +301,7 @@ export function classifyDocument(before: EffectiveModel, after: EffectiveModel):
   return [...root, ...schemes];
 }
 
-/** The role of a file for its version move (AD §7.1). */
+/** The role of a file for its version move. */
 export type FileRole = 'model' | 'example' | 'view' | 'endpoint';
 
 /** `none` (no change), `revision` or `major`. */
@@ -339,7 +339,7 @@ function positionsOf(input: FileMoveInput): readonly Position[] {
 }
 
 /**
- * The version move of a file (AD §7.1): a model file moves to a major version when a change is breaking in any position
+ * The version move of a file: a model file moves to a major version when a change is breaking in any position
  * a schema can be used in; a view when it is breaking in a position where an endpoint uses it; an example file and every
  * other change take a revision. An endpoint's breaking change is a major move that is not allowed (RV-006).
  */

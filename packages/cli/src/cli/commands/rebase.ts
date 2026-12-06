@@ -1,5 +1,5 @@
 /**
- * `aspec rebase [--target <ref>] [--strategy rebase|merge] [--continue | --abort] [--migration <file>]` (AD §9.7):
+ * `aspec rebase [--target <ref>] [--strategy rebase|merge] [--continue | --abort] [--migration <file>]`:
  * replays the open migration on the target's tree and re-applies it on the target tip, committing the result on the
  * branch (one commit on the target tip, or with `--strategy merge` a merge commit of the same tree). Conflicts are
  * written into the migration and the command exits 7 until `aspec resolve` and `--continue`; `--abort` restores the
@@ -50,7 +50,7 @@ function counts(outcome: RebaseOutcome): JsonObject {
 }
 
 /**
- * The command to run next (AD §10.1): the conflicts while any are open; `prepare` once the branch is rebased or already
+ * The command to run next: the conflicts while any are open; `prepare` once the branch is rebased or already
  * on the target tip (a rebased branch is not prepared: check --strict and the MR reports are prepare's).
  */
 function nextOf(outcome: RebaseOutcome, ref: string): string | undefined {

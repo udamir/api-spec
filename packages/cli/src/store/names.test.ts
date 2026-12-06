@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vite-plus/test';
 import { MAX_NAME_BYTES, asciiFold, byteLength, decodeName, encodeName, isCanonicalName } from './index.ts';
 
-describe('names (AD §11.3)', () => {
+describe('names', () => {
   it('keeps safe ASCII and percent-encodes the rest after NFC', () => {
     expect(encodeName('getApiV1Core_Symbol-2.x')).toBe('getApiV1Core_Symbol-2.x');
     expect(encodeName('a b/c%')).toBe('a%20b%2Fc%25');

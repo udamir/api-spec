@@ -1,4 +1,4 @@
-/** The Markdown of `aspec changelog` (AD §13.2): per ticket, per endpoint or per model. */
+/** The Markdown of `aspec changelog`: per ticket, per endpoint or per model. */
 import { againstLines, decisionLine } from './diffMarkdown.ts';
 import { capped, changeMd, classMd, code, listMd, shortCommit, shownChanges } from './md.ts';
 import type { Changelog, ChangelogEndpoint, ChangelogEntry, EndpointHistory, ModelHistory } from './types.ts';

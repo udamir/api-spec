@@ -1,5 +1,5 @@
 /**
- * `aspec prepare --target <ref>` (AD §9.5, §13.4) in one transaction:
+ * `aspec prepare --target <ref>` in one transaction:
  * 1. mergeability: the target changed a file the migration or its cascade touches since the base → RV-009, next
  *    `aspec rebase --target <ref>`; the target moved only elsewhere → the base becomes the target tip and the migration
  *    is re-applied there (versions follow the target's), and the files outside the tree the target changed are taken
@@ -309,7 +309,7 @@ async function finish(input: PrepareInput, prepared: Prepared, original: OpenMig
   const transaction = await write(input, prepared, staged, original.text);
   if (transaction.status === 'refused')
     return refused({ ...context, findings: transaction.findings, next: 'aspec prepare' });
-  // the carried files were written as bytes: a target executable or symbolic link gets its mode back (AD §9.5)
+  // the carried files were written as bytes: a target executable or symbolic link gets its mode back
   await restoreModes(input.git, target.commit, [...prepared.carried.keys()]);
   if (made !== undefined) await landPrepared(input.git, made);
   const commit = made?.commit;

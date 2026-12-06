@@ -1,5 +1,5 @@
 /**
- * The comments of a YAML text with the JSON Pointer of the node each one is attached to (MCD §3 principle 6, §9 step 4):
+ * The comments of a YAML text with the JSON Pointer of the node each one is attached to:
  * the document's own comments at `''`, a map entry's comments (before its key, on its key line, after its value) at the
  * entry, a sequence item's at the item; a collection's leading comment goes to its first child. Read by `@aspec/yaml`'s
  * `parseDocument`, which places comments as the CLI did on yaml 2.9.1. Used to tell which comments a rewrite of an

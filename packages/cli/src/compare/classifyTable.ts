@@ -1,5 +1,5 @@
 /**
- * The classification table (AD §7.1, §16.3): every rule id a `ClassifiedChange` carries, with its classes. Columns:
+ * The classification table: every rule id a `ClassifiedChange` carries, with its classes. Columns:
  * `add`, `remove`, `replace` for data the server reads (`in`), `out` for data it writes ("inverted": breaking and
  * non-breaking swap, asd's 3-tuple; "same": the rule is non-directional). Classes: B breaking, R risky,
  * N non-breaking, D deprecated, A annotation. Source: the api-smart-diff 2.0.2 rule (file and rule name), or `aspec`
@@ -141,8 +141,8 @@ export const CLASSIFICATION_TABLE: readonly ClassificationRow[] = [
     'allAnnotation',
   ),
   row('deprecated', 'deprecated', ['D', 'D', 'D', SAME], 'allDeprecated'),
-  row('reference-move', '$ref to the same file at another version', ['-', '-', 'A', SAME], 'aspec (AD §7.1)'),
-  row('reference', '$ref to another file', ['-', '-', 'B', SAME], 'aspec (AD §7.1)'),
+  row('reference-move', '$ref to the same file at another version', ['-', '-', 'A', SAME], 'aspec'),
+  row('reference', '$ref to another file', ['-', '-', 'B', SAME], 'aspec'),
   row(
     'type-keyword',
     'type keyword; one type replaced',

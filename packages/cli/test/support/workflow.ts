@@ -1,5 +1,5 @@
 /**
- * Fixtures for `prepare` and the merge guarantee (AD §9.5): the orders tree (with the public `schemas/Schedule.yaml`)
+ * Fixtures for `prepare` and the merge guarantee: the orders tree (with the public `schemas/Schedule.yaml`)
  * committed on `main` in a git sandbox that has a bare `origin`, the `.gitattributes` and `.gitignore` lines `init`
  * writes (the aspec merge driver is never installed), and helpers to start a ticket from `origin/main`, write and apply
  * its migration, and run the CLI.

@@ -1,5 +1,5 @@
 /**
- * `aspec conflicts [--only-open] [--migration <file>]` (AD §9.7 step 4, §12.4): the open rebase conflicts of the
+ * `aspec conflicts [--only-open] [--migration <file>]`: the open rebase conflicts of the
  * migration (and, without `--only-open`, the recorded resolutions), each with its id, kind, file and identity path,
  * base, target and migration values, the target migration that caused it, the endpoints it reaches and the exact
  * `aspec resolve` commands. JSON is `report.data` (one RB-001 finding per open conflict, exit 7 while any remain);

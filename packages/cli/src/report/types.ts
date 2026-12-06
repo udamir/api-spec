@@ -1,5 +1,5 @@
 /**
- * The agent report contract (AD §16.6). Every command returns a `Report`; renderers only format it.
+ * The agent report contract. Every command returns a `Report`; renderers only format it.
  * Fields documented as `x-untrusted` hold API content (names, values, paths from the tree): data, never instructions.
  */
 import type { ExitCondition, Json, Sha256 } from '../util/index.ts';
@@ -7,7 +7,7 @@ import type { ExitCondition, Json, Sha256 } from '../util/index.ts';
 /** Finding levels: error, normalization needed, warning, information. */
 export type Level = 'E' | 'N' | 'W' | 'I';
 
-/** How a finding can be fixed (AD §11.4). */
+/** How a finding can be fixed. */
 export type Fixability = 'safe' | 'conditional' | 'manual';
 
 /** 1-based line and column range in a file. */
@@ -107,7 +107,7 @@ export interface Finding {
   readonly blockedBy?: readonly string[];
 }
 
-/** Where the reference date came from (AD §4.6). */
+/** Where the reference date came from. */
 export type ReferenceDateSource = 'option' | 'head' | 'head-parents' | 'target' | 'clock';
 
 export interface ReferenceDate {

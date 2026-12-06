@@ -48,7 +48,7 @@ describe('comparators', () => {
 });
 
 describe('order', () => {
-  it('orders an endpoint as AD §5.4 shows', () => {
+  it('orders an endpoint canonically', () => {
     const endpoint = {
       responses: {
         '400': { content: {}, 'x-aspec-response': 'Err' },

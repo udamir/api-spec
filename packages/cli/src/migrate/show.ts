@@ -1,5 +1,5 @@
 /**
- * `aspec migration show <file|endpoint> [--resolved] [--diff] [--at base|migration]` (MCD §10): a file (by path,
+ * `aspec migration show <file|endpoint> [--resolved] [--diff] [--at base|migration]`: a file (by path,
  * schema name or path stem) or an endpoint (by route or operationId) as the migration leaves it, from the expected tree,
  * so it is right whether or not apply ran. `--resolved` prints an endpoint with every reference resolved (its operation
  * in the assembled document); `--diff` the changes base → migration with the change that wrote each node; `--at base`

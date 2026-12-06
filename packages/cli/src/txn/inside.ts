@@ -1,5 +1,5 @@
 /**
- * Where a transaction may write (AD §16.6): canonical repository paths outside `.git/` and `.aspec/txn/`, whose nearest
+ * Where a transaction may write: canonical repository paths outside `.git/` and `.aspec/txn/`, whose nearest
  * existing folder resolves inside the root. Recovery applies the same test to a journal it reads back, since a journal
  * in a cloned repository is untrusted input.
  */

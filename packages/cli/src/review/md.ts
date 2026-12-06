@@ -1,5 +1,5 @@
 /**
- * Markdown building blocks of the review reports (AD §16.6): every API or repository value goes in a code span (with
+ * Markdown building blocks of the review reports: every API or repository value goes in a code span (with
  * the untrusted-content escaping of `report`), CLI text is fixed wording, lines stay short, long lists are capped.
  */
 import { mdInlineCode } from '../report/index.ts';

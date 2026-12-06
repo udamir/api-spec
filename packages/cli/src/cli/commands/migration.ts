@@ -1,7 +1,7 @@
 /**
- * `aspec migration new|capture|apply|tidy|show|status` (MCD §4–§10, AD §9.1–§9.3). Every subcommand but `new` works
- * on the open migration (MCD §5.1) or `--migration <file>`; the writing ones take `--plan`. Each returns a report whose
- * `data` carries the subcommand's result and `data.lines` its text summary (MCD §8.2); `show` prints the element as a
+ * `aspec migration new|capture|apply|tidy|show|status`. Every subcommand but `new` works
+ * on the open migration or `--migration <file>`; the writing ones take `--plan`. Each returns a report whose
+ * `data` carries the subcommand's result and `data.lines` its text summary; `show` prints the element as a
  * document.
  */
 import type { Command } from 'commander';

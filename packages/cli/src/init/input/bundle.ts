@@ -1,5 +1,5 @@
 /**
- * Multi-file input bundled in memory with api-ref-bundler 1.0.0 (AD §8.3 step 2, §16.5): the reference graph is built
+ * Multi-file input bundled in memory with api-ref-bundler 1.0.0: the reference graph is built
  * once with `createBundler`; documents are read only through `readDocument` (boundary, remote policy, strict parse);
  * provenance comes from the bundler's source map; unresolved references come from the graph's typed errors, reported
  * at the referring `$ref` (RF-001, RF-002, RF-006, or the parse findings of the failing document).

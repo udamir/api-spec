@@ -1,5 +1,5 @@
 /**
- * The git operation a merge driver runs in (AD §12.2 side labels, §12.3 merge state keys), read from the git
+ * The git operation a merge driver runs in (for the side labels and the merge state keys), read from the git
  * directory and the environment git gives the driver, without starting git. While a driver runs, git has not written
  * MERGE_HEAD yet (it does so when the merge stops): a merge is recognised by the `GITHEAD_<id>` variables git sets for
  * it, a rebase by its `rebase-merge/` or `rebase-apply/` directory (the replayed commit is the last pick of `done`, or

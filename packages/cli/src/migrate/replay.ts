@@ -1,5 +1,5 @@
 /**
- * Replaying change lists on one content (AD §6.5, RV-003): the lists of a history entry (or a folded group) applied in
+ * Replaying change lists on one content (RV-003): the lists of a history entry (or a folded group) applied in
  * the order `rename`, `remove`, `update`, `add` to a content value. A root rename (a file move) does not change the
  * content. Contents are compared in canonical form, because the serializer orders every map but `properties`.
  */

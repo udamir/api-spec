@@ -1,5 +1,5 @@
 /**
- * Replaced list elements (AD §12.7 MG-001, MG-002). An element without a natural key is identified by its structural
+ * Replaced list elements (MG-001, MG-002). An element without a natural key is identified by its structural
  * hash, so an edit too small to be paired (similarity < 0.6) shows as a removal plus an insertion. When both sides
  * removed a base element, what each side inserted in its place (between the same elements all three versions keep)
  * is that side's decision for it: different insertions are one side's edit against the other's removal (MG-002) or two

@@ -1,5 +1,5 @@
 /**
- * Reading input documents through the controlled store (AD §8.3 step 1): local paths must stay inside the input
+ * Reading input documents through the controlled store: local paths must stay inside the input
  * boundary (the store root), remote documents are fetched only with `--allow-remote`. Every document is parsed strictly;
  * syntax, duplicate-key and other data-model errors stop `init`, unquoted numeric keys (status codes) are a warning.
  */

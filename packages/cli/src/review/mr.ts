@@ -1,5 +1,5 @@
 /**
- * The MR report (AD §13.4), written by `aspec prepare` to `.aspec/mr/mr.md` and posted by CI: the verdict line and the
+ * The MR report, written by `aspec prepare` to `.aspec/mr/mr.md` and posted by CI: the verdict line and the
  * validation status, the migration (title, tag, changes grouped by file), the API diff sections 3 to 8 (one heading
  * level down, under `### API diff`), the changelog entry, and the validation summary with a link to the full report.
  */

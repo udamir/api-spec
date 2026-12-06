@@ -1,5 +1,5 @@
 /**
- * The check pipeline contract (AD §11.2, §16.6): an ordered list of stages, each a typed plug-in that names the rules it
+ * The check pipeline contract: an ordered list of stages, each a typed plug-in that names the rules it
  * reports, the requirements it needs from earlier stages, and returns findings with a coverage state. Later modules
  * (recorded-change verification, history, migration rules, bundle's pre-check, prepare, fix) add stages through this
  * interface without touching the runner.
@@ -26,7 +26,7 @@ export interface StageContext {
   readonly manifest: Manifest;
   /** The checked store (working tree, index or commit): migrations and the inventory are read from it */
   readonly store: FileStore;
-  /** The reference date (ISO instant, AD §4.6) */
+  /** The reference date (ISO instant) */
   readonly referenceDate: string;
   graph(): RefGraph;
   assembled(): Assembled;
@@ -99,7 +99,7 @@ export interface CheckResult {
   readonly outOfScope: number;
 }
 
-/** One tree edit of a fix (AD §11.4 step 2): a file, a JSON Pointer in it, the operation and the value. */
+/** One tree edit of a fix: a file, a JSON Pointer in it, the operation and the value. */
 export interface TreeEdit {
   readonly file: string;
   readonly pointer: string;

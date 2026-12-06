@@ -1,9 +1,9 @@
 /**
- * RV-012 `wrong-layer` (AD §6.4): a change is written in the layer that owns the node. The subset decided here exactly:
+ * RV-012 `wrong-layer`: a change is written in the layer that owns the node. The subset decided here exactly:
  * a keyword other than an annotation written next to a reference into `types/` (a value format, enum values or bounds
- * of a type-typed field): the value it constrains is the type's, which the type file owns (rule 2), and the tree reports
+ * of a type-typed field): the value it constrains is the type's, which the type file owns, and the tree reports
  * the result as SC-012. A change whose path continues into a reference target is RV-012 `enters-ref` (the engine
- * refuses it). Which layer's reach is the intended one (base schema, view or inline projection, rule 2) is a design
+ * refuses it). Which layer's reach is the intended one (base schema, view or inline projection) is a design
  * decision no rule can take, so it is not checked.
  */
 import type { Tree } from '../layout/index.ts';

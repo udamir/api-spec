@@ -1,5 +1,5 @@
 /**
- * Resolution of change paths (AD §6.3): a JSON Pointer from the root of a group's content whose array segments are
+ * Resolution of change paths: a JSON Pointer from the root of a group's content whose array segments are
  * identity selectors. Resolution walks the value with its OpenAPI context, so it knows which arrays are keyed, and
  * never throws: a path that does not resolve is a typed failure.
  */

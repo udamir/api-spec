@@ -1,5 +1,5 @@
 /**
- * `aspec git install [--hook]` and `aspec git doctor` (AD §12.5): the per-clone merge driver setup and its check.
+ * `aspec git install [--hook]` and `aspec git doctor`: the per-clone merge driver setup and its check.
  * The layout of the tree (for the `.gitattributes` lines) comes from the manifest when there is one.
  */
 import type { Command } from 'commander';

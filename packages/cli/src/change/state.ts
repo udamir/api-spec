@@ -1,5 +1,5 @@
 /**
- * The rebase in progress (AD §9.7): `.aspec/rebase.json` records the target, the old base and head, the branch, the
+ * The rebase in progress: `.aspec/rebase.json` records the target, the old base and head, the branch, the
  * strategy, the bytes of every file the rebase may overwrite as they were before it (so `--abort` restores them), the
  * phase (`conflicts`: waiting for resolutions; `commit`: the tree is written and the commit made, the branch not yet
  * moved) and the commit. It is written in the same transaction as the files, so a crash leaves the old or the new state.

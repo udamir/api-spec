@@ -11,7 +11,7 @@ export function gitBlobId(bytes: Uint8Array): string {
   return createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 }
 
-/** Digest of a file set: SHA-256 of `<path>\t<sha256>\n` lines in code-point order of path (AD §14.2 source digest). */
+/** Digest of a file set: SHA-256 of `<path>\t<sha256>\n` lines in code-point order of path (the source digest). */
 export function digestFiles(files: Iterable<FileEntry>): Sha256 {
   const lines = [...files]
     .map((file) => ({ path: file.path, hash: sha256(file.bytes) }))

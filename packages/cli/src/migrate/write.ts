@@ -1,5 +1,5 @@
 /**
- * Writing migration files (MCD §3 principle 6): canonical form (AD §5.7, no header: the migration is authored), and for
+ * Writing migration files: canonical form (no header: the migration is authored), and for
  * an existing file comment-preserving AST edits, so every comment stays with the node it describes. The edits are the
  * smallest set of `set`, `insert` and `delete` operations that turn the file's value into the new one.
  */

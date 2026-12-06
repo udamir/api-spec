@@ -1,5 +1,5 @@
 /**
- * The check runner (AD §11.2): stages run in order; a stage whose requirements earlier findings break is `blocked`, a
+ * The check runner: stages run in order; a stage whose requirements earlier findings break is `blocked`, a
  * stage that throws is `failed` (a mandatory one makes the analysis incomplete, exit 6), otherwise it reports its own
  * state. Then the manifest policy (severities, exceptions at the reference date), the rule selection and the
  * changed-file scope narrow the findings. Requirements and blocking use every finding, so selection and scope never

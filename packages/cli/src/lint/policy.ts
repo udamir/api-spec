@@ -1,5 +1,5 @@
 /**
- * The manifest's lint section (AD §4.6, §11.3): `severities` overrides the level of a rule that allows it (`off`
+ * The manifest's lint section: `severities` overrides the level of a rule that allows it (`off`
  * drops its findings), and `exceptions` waive the findings of such a rule, optionally for one file and pointer, until
  * their expiry date, compared with the reference date (never the clock). An override or exception for a rule that does
  * not allow it is an invalid manifest value (IN-006).

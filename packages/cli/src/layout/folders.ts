@@ -1,5 +1,5 @@
 /**
- * The fixed folders of the tree (AD §4.1, §4.3 rule 1): the endpoint folder (`apiFolder`, default `api`), `schemas/`,
+ * The fixed folders of the tree: the endpoint folder (`apiFolder`, default `api`), `schemas/`,
  * `examples/`, `securitySchemes/`, `types/`, and `openapi.yaml` at the root. aspec reads these and ignores the rest of
  * the repository; `migrations/`, `migrations.yaml` and `aspec.yaml` are read by their own modules.
  */

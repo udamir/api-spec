@@ -1,7 +1,7 @@
 /**
- * The MR reports of `prepare` (AD §9.5 step 4, §13.4) into `.aspec/mr/`: `diff.md`/`diff.json` (the API diff of the
- * prepared tree against the target tip, §13.1), `changelog.md` (this ticket's entry, §13.2), `check.md`/`check.json`
- * (the validation report, §13.3) and `mr.md` (the MR description combining them). The report envelopes are rendered by
+ * The MR reports of `prepare` into `.aspec/mr/`: `diff.md`/`diff.json` (the API diff of the
+ * prepared tree against the target tip), `changelog.md` (this ticket's entry), `check.md`/`check.json`
+ * (the validation report) and `mr.md` (the MR description combining them). The report envelopes are rendered by
  * the CLI's renderers, passed in as a hook (only the CLI depends on renderers).
  */
 import type { Migration, Target } from '../migrate/index.ts';

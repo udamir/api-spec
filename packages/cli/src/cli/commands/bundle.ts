@@ -1,10 +1,10 @@
 /**
  * `aspec bundle [--out-dir dist | --out <file>] [--output render|generator] [--format yaml|json] [--allof merge|keep]
- * [--refs internal|keep-files] [--sourcemap] [--skip-check] [--verify]` (AD §14, dialect tree).
+ * [--refs internal|keep-files] [--sourcemap] [--skip-check] [--verify]` (dialect tree).
  *
  * Writes `dist/<name>.yaml` (render), `dist/<name>.generator.yaml`, with `--sourcemap` their `.map.json`, and
  * `dist/bundle.json` last, atomically; `--out <file>` writes one output (`--output`, default render) to that file;
- * `--refs keep-files` writes the multi-file entry document (AD §14.4). Nothing is written when an error stops the
+ * `--refs keep-files` writes the multi-file entry document. Nothing is written when an error stops the
  * bundle. Step 1 "check first": the full `check` of the loaded tree (`checkLoadedTree`) runs before anything is
  * bundled; an error or a failed mandatory check stage stops the bundle, and its stages are listed in the coverage as
  * `check/<stage>`. `--skip-check` skips it (previews) and marks the outputs `x-aspec-unchecked`. Step 8 validates each
@@ -109,7 +109,7 @@ function inTree(path: string, apiFolder: string): boolean {
 }
 
 /**
- * `bundle.dialect: source` (AD §14.3, publishing in the source version) is not in this release: IN-006 at the manifest
+ * `bundle.dialect: source` (publishing in the source version) is not in this release: IN-006 at the manifest
  * value, nothing bundled (a tree-dialect bundle in its place would publish another version than the manifest asks).
  */
 function sourceDialect(env: CommandEnv): Report {

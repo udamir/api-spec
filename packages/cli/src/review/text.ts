@@ -1,5 +1,5 @@
 /**
- * A classified change in API context (AD §13.1 section 6, §16.6): "response 200 → items[] → status: enum value archived
+ * A classified change in API context: "response 200 → items[] → status: enum value archived
  * added (breaking)". The place is a list of parts, each a CLI word and/or an API value, so the Markdown renderer can
  * put every API value in a code span; `text` is the same sentence as plain text for the JSON report.
  */
@@ -8,7 +8,7 @@ import { parseSelector } from '../paths/index.ts';
 import { isJsonPrimitive, optional, parsePointer, type Json } from '../util/index.ts';
 import type { ApiChange, Part } from './types.ts';
 
-/** The class as AD §13.1 names it: annotations are "documentation". */
+/** The class as the diff names it: annotations are "documentation". */
 export function classLabel(value: ChangeClass | 'none'): string {
   return value === 'annotation' ? 'documentation' : value;
 }

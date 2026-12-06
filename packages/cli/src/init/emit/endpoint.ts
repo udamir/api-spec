@@ -1,5 +1,5 @@
 /**
- * Endpoint files (AD §5.4, §8.3 steps 8–9): the inlined Operation Object of an endpoint with its schemas placed by the
+ * Endpoint files: the inlined Operation Object of an endpoint with its schemas placed by the
  * emitter, its Example Object maps moved to `_examples/<operationId>.yaml` (or `examples/<Model>.yaml` for standard
  * error examples), large inline objects marked for extraction (`--extract-inline`), and the markers
  * `x-aspec-endpoint` (or `x-aspec-webhook`) and `x-aspec-versions: {v1.0: BASELINE}` first.

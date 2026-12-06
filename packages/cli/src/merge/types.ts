@@ -1,14 +1,14 @@
-/** Types of the per-file semantic merge (AD §12.2). */
+/** Types of the per-file semantic merge. */
 import type { RootKind } from '../oas/index.ts';
 import type { Json } from '../util/index.ts';
 
-/** The three inputs by role: `current` is the branch being updated, `incoming` the other side (AD §12.2). */
+/** The three inputs by role: `current` is the branch being updated, `incoming` the other side. */
 export type Side = 'base' | 'current' | 'incoming';
 
 /** How open conflicts are decided while building one variant: by a side, or `inner` (the base value, no markers). */
 export type Policy = Side | 'inner';
 
-/** Rules a file merge reports as conflicts (AD §12.7). */
+/** Rules a file merge reports as conflicts. */
 export type ConflictRule = 'MG-001' | 'MG-002' | 'MG-003' | 'MG-006' | 'MG-007' | 'MG-013';
 
 /** A node's value on each side; a missing member means the node is absent on that side. */

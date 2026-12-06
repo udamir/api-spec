@@ -1,5 +1,5 @@
 /**
- * Changed-file scope (AD §11.2): with `--changed-since` or `--staged` the whole tree is checked and the graph built in
+ * Changed-file scope: with `--changed-since` or `--staged` the whole tree is checked and the graph built in
  * full, and the report keeps the findings located in a changed file (primary or related location) or in a file that
  * references a changed file, directly or transitively. A finding without a file is always kept. A deleted file is not
  * in the graph: a file whose reference names a changed path that is missing (a dangling reference) counts as changed,

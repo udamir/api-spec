@@ -1,5 +1,5 @@
 /**
- * Conflict markers (AD §12.2 step 6). The three variants of a merge (every open conflict decided for `current`, for
+ * Conflict markers. The three variants of a merge (every open conflict decided for `current`, for
  * `base`, for `incoming`) are canonical texts that differ only at the conflicts. Each conflict's block is the smallest
  * map entry or array element around it that exists in the `current` text; overlapping or adjacent blocks form one
  * region, written as standard git markers in diff3 style. The composition is verified: taking any side of every

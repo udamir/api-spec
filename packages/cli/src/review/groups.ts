@@ -1,5 +1,5 @@
 /**
- * Copy groups and response groups (AD §5.6, §13.1 section 5): the inline schemas of endpoint files with the same
+ * Copy groups and response groups: the inline schemas of endpoint files with the same
  * `x-aspec-schema` marker (isolated-mode copies) and the responses with the same `x-aspec-response` marker. A change
  * most members made is shown once with the member list; members that changed differently are shown separately and
  * members not updated are listed. A member's change leaves out the nested marked schemas (they are groups of their own).

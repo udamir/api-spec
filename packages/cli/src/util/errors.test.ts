@@ -28,7 +28,7 @@ describe('AspecError', () => {
     expect(isAspecError(new Error('x'))).toBe(false);
   });
 
-  it('maps every condition to the AD §16.7 code', () => {
+  it('maps every condition to its exit code', () => {
     expect(EXIT_CODES).toEqual({
       cancelled: 130,
       internal: 4,

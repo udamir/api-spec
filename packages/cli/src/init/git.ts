@@ -1,5 +1,5 @@
 /**
- * Per-clone git integration (AD §12.5): `aspec git install` writes the merge driver configuration (a POSIX wrapper in
+ * Per-clone git integration: `aspec git install` writes the merge driver configuration (a POSIX wrapper in
  * the git directory that calls the aspec binary resolved at install time by absolute path and falls back to
  * `git merge-file`, so a file is never silently merged to one side), the inner driver for criss-cross merges,
  * `merge.directoryRenames` and `diff.algorithm`, optionally a pre-commit hook running `aspec check --staged` and, with
@@ -7,7 +7,7 @@
  * `aspec git doctor` verifies `.gitattributes` (IN-007), the configuration, and runs the driver on a fixture.
  * The absolute wrapper path lives only in git config (where it is needed); reports describe the driver by a stable text
  * (`<git-dir>/aspec/merge-driver.sh`, or `custom command` for a driver configured by hand), so no machine path reaches
- * a report (AD §16.4).
+ * a report.
  */
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

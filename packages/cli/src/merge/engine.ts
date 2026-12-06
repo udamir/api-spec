@@ -1,5 +1,5 @@
 /**
- * The three-way merge of one file's values (AD §12.2 step 4). For every node: one side changed it → taken; both made
+ * The three-way merge of one file's values. For every node: one side changed it → taken; both made
  * the same change → once; otherwise by shape: maps key by key (new keys from both sides; in `properties` at their
  * authored positions, `current` first), keyed arrays and sequences element by element by identity with sequence
  * diff3 for the order, sets member by member, text fields by line diff3, scalars and opaque values whole. What cannot
@@ -330,7 +330,7 @@ function keepMember(member: Triple): boolean {
   return member.base === undefined ? inCurrent || inIncoming : inCurrent && inIncoming;
 }
 
-/** The inventory: an append-only list (AD §6.7): `current`'s entries, then the entries only `incoming` has. */
+/** The inventory, an append-only list: `current`'s entries, then the entries only `incoming` has. */
 const mergeAppend: Merger = (_run, place, context, triple) => {
   const current = itemsOf(triple.current);
   const incoming = itemsOf(triple.incoming);

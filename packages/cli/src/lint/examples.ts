@@ -1,5 +1,5 @@
 /**
- * Example coverage of fields (AD §11.3 RV-011 `field-without-example`): which schema nodes of the assembled document an
+ * Example coverage of fields (RV-011 `field-without-example`): which schema nodes of the assembled document an
  * example value reaches, and which added fields no covering example shows.
  *
  * An example covers a schema node when its value lies at that node: the media type, parameter or header `example` and

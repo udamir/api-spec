@@ -7,7 +7,7 @@
  * - Run from source by plain Node (`pnpm aspec`), `import.meta.glob` does not exist; the folder is read and the needed
  *   modules imported (Node strips the types).
  *
- * Startup cost (AD UC-19: the merge driver is one process per file): only the module of the command being run is
+ * Startup cost (the merge driver is one process per file): only the module of the command being run is
  * imported. Every module is imported when no file carries the command's name (help, an unknown command, or a module
  * that registers a command under another name), so commander still sees every command there. Modules come in
  * file-name order (code point).

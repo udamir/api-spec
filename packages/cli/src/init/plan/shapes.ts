@@ -1,5 +1,5 @@
 /**
- * Shapes of placement rules 2 and 3 (AD §8.4): an enum is one scalar type with `enum` (or `oneOf` of `const`) and
+ * Shapes of placement rules 2 and 3: an enum is one scalar type with `enum` (or `oneOf` of `const`) and
  * annotations only; a simple type is one scalar type with its validation keywords, without `enum`, structure,
  * composition or `$ref`. Both go to `types/`.
  */

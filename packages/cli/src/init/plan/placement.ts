@@ -1,5 +1,5 @@
 /**
- * Placement of component schemas by mode (AD §4.5, §8.4 rules 2–6 and 8), a fixpoint over the schema graph:
+ * Placement of component schemas by mode, a fixpoint over the schema graph:
  *
  * - unreached schemas are public models (`schemas/<Name>.yaml`);
  * - enums and simple types (never a body root) go to `types/` (`--local-types`: inline when one endpoint reaches them);

@@ -1,5 +1,5 @@
 /**
- * OpenAPI 3.0 → 3.1 (AD §8.2, C30-01 to C30-13). aspec converts with its own context tables: every Schema Object
+ * OpenAPI 3.0 → 3.1 (C30-01 to C30-13). aspec converts with its own context tables: every Schema Object
  * position of the document is converted bottom-up, and every applied rule becomes a typed planned change (`conversion`)
  * at the node's input pointer whose value is the converted node, so the round-trip gate applies exactly what the
  * converter did. Changes are listed bottom-up: applying them in order to the input yields the converted document.

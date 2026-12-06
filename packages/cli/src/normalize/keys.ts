@@ -1,5 +1,5 @@
 /**
- * Key and element comparators of the ordering planner (AD §5.7):
+ * Key and element comparators of the ordering planner:
  * - fixed-field objects: aspec markers first (in `MARKERS` order), then the object's priority table, then other keys in
  *   code-point order, `x-` extensions last; in model files version keys (by version) come before `migrations`;
  * - named maps: code-point order; version maps: version order;

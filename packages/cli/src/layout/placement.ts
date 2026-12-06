@@ -1,5 +1,5 @@
 /**
- * Endpoint identity and placement (AD §4.3 rule 2, §5.4): an endpoint is identified by `x-aspec-endpoint: <METHOD>
+ * Endpoint identity and placement: an endpoint is identified by `x-aspec-endpoint: <METHOD>
  * <path>` (a webhook by `x-aspec-webhook: <METHOD> <name>`), never by its folder. Its folder is `apiFolder` plus the
  * route after `stripApiPathPrefix`, without template segments (`{version}` in the prefix matches one segment); a route
  * without the prefix keeps its full path; a path with no literal segment goes to `_root`. The file name is the
@@ -15,7 +15,7 @@ export const ENDPOINT_KEY = 'x-aspec-endpoint';
 export const WEBHOOK_KEY = 'x-aspec-webhook';
 /** Folder of endpoints whose route has no literal segment. */
 export const ROOT_SEGMENT = '_root';
-/** Folder of webhook endpoints inside the endpoint folder (an aspec convention; AD §5.8 names no folder). */
+/** Folder of webhook endpoints inside the endpoint folder (an aspec convention). */
 export const WEBHOOKS_SEGMENT = '_webhooks';
 
 export type Route =
@@ -87,7 +87,7 @@ function segmentMatches(pattern: string, segment: string | undefined): boolean {
   return segment !== undefined && (TEMPLATE.test(pattern) || pattern === segment);
 }
 
-/** The repository folder of an endpoint (AD §4.3 rule 2). */
+/** The repository folder of an endpoint. */
 export function endpointFolder(route: Route, layout: Layout): string {
   if (route.kind === 'webhook') return [layout.apiFolder, WEBHOOKS_SEGMENT].join('/');
   const literal = strippedSegments(route.path, layout.stripApiPathPrefix).filter((segment) => !TEMPLATE.test(segment));

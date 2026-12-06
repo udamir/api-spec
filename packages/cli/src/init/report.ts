@@ -1,5 +1,5 @@
 /**
- * The `init` report data (AD §8.7): every planned change with its input location and target, the placement summary per
+ * The `init` report data: every planned change with its input location and target, the placement summary per
  * component, the copy groups with their bundle names, the gate result and the statistics (`endpoints`, `modelFiles`,
  * `files`, `bytes`, `renames`, `largestCopyGroup`, `maxReach`). Conversion values are not repeated (the input holds
  * them); the findings carry IT-004 and IT-005.

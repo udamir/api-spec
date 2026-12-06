@@ -180,7 +180,7 @@ function endpoint(route: string, ref: string): string {
 }
 
 describe('direction and cycles (RV-015)', () => {
-  it('reports references against the direction, between endpoints and cycles that are not recursive groups (D6)', async () => {
+  it('reports references against the direction, between endpoints and cycles that are not recursive groups', async () => {
     const tree = await buildTree({
       'api/a/x.yaml': endpoint('GET /x', './y.yaml'),
       'api/a/y.yaml': endpoint('GET /y', '../b/_examples/z.yaml'),

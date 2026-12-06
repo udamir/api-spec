@@ -57,7 +57,7 @@ describe('rebase: the SCENARIO.md interactions', () => {
     expect(order).toContain('trackingNumber');
     expect(order).toContain('Delivery instructions');
     expect((await aspec(repo, ['check'])).exitCode).toBe(0);
-    // A rebased branch is not prepared yet (AD §10.1: rebase, then prepare): status must not say merge.
+    // A rebased branch is not prepared yet (rebase, then prepare): status must not say merge.
     expect(dataOf(run)['next']).toBe('aspec prepare --target main');
     const status = await aspec(repo, ['migration', 'status', '--target', 'main']);
     expect(dataOf(status)).toMatchObject({ prepared: false, next: 'aspec prepare --target main' });

@@ -215,7 +215,7 @@ describe('run', () => {
     expect((await runCli(['init'], dir.path, options)).report?.findings).toHaveLength(1);
   });
 
-  it('reports a half-written tree in read-only commands (RT-008) and recovers it only in writing ones (D4)', async () => {
+  it('reports a half-written tree in read-only commands (RT-008) and recovers it only in writing ones', async () => {
     const repo = await ordersRepo();
     const order = 'schemas/Order.yaml';
     const original = await readFile(join(repo.dir, order));

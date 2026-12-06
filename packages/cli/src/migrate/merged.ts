@@ -1,5 +1,5 @@
 /**
- * The migration-file rules `apply` gates before writing, the same functions `check` runs (MCD §8.1 step 6, §11):
+ * The migration-file rules `apply` gates before writing, the same functions `check` runs:
  * RV-004 (the tag: pattern, `BASELINE`, file name, `migration` field) and RV-005 `merged-modified` (a migration merged
  * at the base that the branch modified or deleted).
  */

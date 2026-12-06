@@ -1,5 +1,5 @@
 /**
- * Steps 1 and 2 of the pipeline (AD §8.3): read the entry through the controlled store, detect its version, bundle a
+ * Steps 1 and 2 of the pipeline: read the entry through the controlled store, detect its version, bundle a
  * multi-file input in memory and cross-check the bundle against a direct dereference of the raw files; remove the
  * output markers of an aspec bundle (`x-aspec-source`, `x-aspec-unchecked`).
  */

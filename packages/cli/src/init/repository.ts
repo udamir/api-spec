@@ -1,5 +1,5 @@
 /**
- * The repository files `init` writes besides the tree (AD §8.9): `.gitignore` always; `.gitattributes` and the
+ * The repository files `init` writes besides the tree: `.gitignore` always; `.gitattributes` and the
  * code-owner file unless `--no-git-setup`. Existing content is kept and the missing lines appended. The code-owner file
  * is GitLab's (`.gitlab/CODEOWNERS`) when the repository has GitLab CI configuration, GitHub's (`CODEOWNERS`) otherwise.
  */

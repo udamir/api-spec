@@ -24,7 +24,7 @@ export interface RuleDef {
   readonly version: number;
   /** Message templates by id; `{name}` placeholders take numbers or CLI-authored words only */
   readonly templates: Readonly<Record<string, string>>;
-  /** Exit condition a finding of this rule raises instead of the level's default (AD §16.7) */
+  /** Exit condition a finding of this rule raises instead of the level's default */
   readonly condition?: ExitCondition;
 }
 

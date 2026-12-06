@@ -1,5 +1,5 @@
 /**
- * Running git: the only place in aspec that starts a git process (AD §16.1). No shell, an isolated environment
+ * Running git: the only place in aspec that starts a git process. No shell, an isolated environment
  * (`LC_ALL=C`, no prompts, no inherited `GIT_*` variables, and for plumbing no system or global configuration), and
  * typed errors: a missing git, directory or repository is exit 3, any other failure exit 4.
  */

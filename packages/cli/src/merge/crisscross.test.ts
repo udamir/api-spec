@@ -1,5 +1,5 @@
 /**
- * A criss-cross merge end to end (AD §12.5 "inner driver"): two branches that merged each other have two merge bases,
+ * A criss-cross merge end to end: two branches that merged each other have two merge bases,
  * so git's recursive strategy first merges the bases into a virtual ancestor, through `merge.aspec.recursive` = the
  * inner driver (`aspec merge-file --inner`: no markers, an unresolvable node keeps its base value), then merges the tips
  * against it with the outer driver. The driver configuration is the one `aspec git install` writes, the inner driver
@@ -49,7 +49,7 @@ async function mergeResolved(sandbox: GitSandbox, branch: string, side: '--ours'
   await sandbox.commit(`merge ${branch}`);
 }
 
-describe('criss-cross merge through the inner driver (AD §12.5)', () => {
+describe('criss-cross merge through the inner driver', () => {
   it('merges the two merge bases without markers, then the tips cleanly', async () => {
     const sandbox = await gitSandbox();
     await sandbox.write({ '.gitattributes': '*.yaml merge=aspec\n', ...ordersFiles('shared') });

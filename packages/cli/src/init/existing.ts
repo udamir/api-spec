@@ -1,5 +1,5 @@
 /**
- * Step 0 of the pipeline (AD §8.1): `init` runs once. A repository that already has a tree (the manifest, the root,
+ * Step 0 of the pipeline: `init` runs once. A repository that already has a tree (the manifest, the root,
  * the inventory, or any file in the endpoint folder, `schemas/`, `types/`, `examples/`, `securitySchemes/` or
  * `migrations/`) is refused with IT-006; there is no `--force`. An input contract that is itself the root file
  * (`openapi.yaml` at the repository root, the most common place for a single-file contract) is no tree: it is refused

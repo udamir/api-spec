@@ -1,5 +1,5 @@
 /**
- * The git merge driver as git runs it (AD §12.5, `aspec git doctor`): the common git directory of a clone, and one run
+ * The git merge driver as git runs it (`aspec git doctor`): the common git directory of a clone, and one run
  * of a configured driver command line on a fixture. git runs a driver through the shell with `%O`, `%A`, `%B`, `%P`
  * replaced by the ancestor, current and other files and the path; the driver writes its result into `%A` and exits 0
  * for a clean merge.

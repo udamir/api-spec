@@ -1,6 +1,6 @@
 /**
- * Graph analyses: strongly connected components (cycles between files), reach (the endpoints that reach each file,
- * AD §6.4 rule 3, §8.4) and users. Deterministic: nodes and successors are visited in code-point order.
+ * Graph analyses: strongly connected components (cycles between files), reach (the endpoints that reach each file)
+ * and users. Deterministic: nodes and successors are visited in code-point order.
  */
 import { filesOfKind, type Tree } from '../layout/index.ts';
 import { pushTo, sortCodePoint } from '../util/index.ts';
@@ -101,7 +101,7 @@ export function closures(tree: Tree, graph: RefGraph): ReadonlyMap<string, Reado
   return out;
 }
 
-/** The endpoints (endpoint file paths) that reach each file (AD §6.4 rule 3); an endpoint reaches itself. */
+/** The endpoints (endpoint file paths) that reach each file; an endpoint reaches itself. */
 export function reach(tree: Tree, graph: RefGraph): ReadonlyMap<string, readonly string[]> {
   const endpoints = new Set(filesOfKind(tree, 'endpoint').map((file) => file.path));
   const out = new Map<string, string[]>();

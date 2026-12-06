@@ -1,9 +1,9 @@
 /**
- * Fixed message templates of the core rules (AD §16.4, §16.6). Templates contain only CLI-authored words and
+ * Fixed message templates of the core rules. Templates contain only CLI-authored words and
  * placeholders for numbers or fixed words; API content goes in typed finding fields.
  *
- * IN rules are the parse and configuration rules of AD §11.2 and §4.6. RT rules are runtime conditions that AD §16.7
- * gives exit codes but no rule id (an aspec addition so that every refusal is a finding with a stable id). The rules
+ * IN rules are the parse and configuration rules. RT rules are runtime conditions with an exit code; they have rule
+ * ids so that every refusal is a finding with a stable id. The rules
  * several command modules report (`sharedRules.ts`) ship with the core rules.
  */
 import { defineRule, type RuleDef } from './registry.ts';

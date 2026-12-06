@@ -1,5 +1,5 @@
 /**
- * References inside the content of a tree file (AD §5.5): every `$ref` and every discriminator mapping value that names
+ * References inside the content of a tree file: every `$ref` and every discriminator mapping value that names
  * a file, found with the OpenAPI contexts (example values and extensions are opaque, the root index of `openapi.yaml`
  * is derived). Apply rewrites them when files move (relative paths) and when versions move (the version fragment);
  * capture strips their version fragments, which are derived.

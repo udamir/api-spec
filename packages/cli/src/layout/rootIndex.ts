@@ -1,5 +1,5 @@
 /**
- * The root index (AD §5.5, §14.4): `openapi.yaml` lists every endpoint under `paths` (webhooks under `webhooks`) as a
+ * The root index: `openapi.yaml` lists every endpoint under `paths` (webhooks under `webhooks`) as a
  * per-method `$ref` to its endpoint file, so editors and viewers that follow references open it as the API's entry
  * point. The index is derived from the endpoint files, whose `x-aspec-endpoint` stays the identity: assembly and the
  * reference graph ignore it, `check` reports drift (TR-016) and apply regenerates it.

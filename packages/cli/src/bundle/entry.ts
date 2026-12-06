@@ -1,5 +1,5 @@
 /**
- * The multi-file entry document (AD §14.4, `--refs keep-files`): `openapi.yaml` without tree-only members, every
+ * The multi-file entry document (`--refs keep-files`): `openapi.yaml` without tree-only members, every
  * endpoint as a per-method `$ref` to its file and every security scheme as a `$ref` to its file, both relative to where
  * the entry is written, and the `x-aspec-paths` fields on their Path Items. Viewers follow the references into the tree
  * (model files resolve through their version fragments); no full bundle is built.

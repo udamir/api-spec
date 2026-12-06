@@ -587,7 +587,7 @@ exports[`aspec check > renders stable reports in every format > sarif 1`] = `
               "id": "TR-003",
               "name": "name-encoding",
               "shortDescription": {
-                "text": "A file or folder name is not in canonical encoding (AD §11.3 Names)."
+                "text": "A file or folder name is not in canonical encoding."
               },
               "helpUri": "aspec:rules/TR-003"
             }

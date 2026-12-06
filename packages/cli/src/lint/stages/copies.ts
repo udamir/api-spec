@@ -1,5 +1,5 @@
 /**
- * Copy groups (AD §5.6, §11.3): inline schemas with the same `x-aspec-schema` form a copy group whose members must
+ * Copy groups: inline schemas with the same `x-aspec-schema` form a copy group whose members must
  * agree structurally (IS-012); responses with the same `x-aspec-response` form a response group (IS-015). The
  * reference member is the most common shape (ties: the first member in path order). In isolated mode a reference to an
  * endpoint copy file (`schemas/<Op><Name>.yaml`) compares by the structural shape of that file's content, so copies

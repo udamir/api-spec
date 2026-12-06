@@ -1,6 +1,6 @@
 /**
- * The JSON Schema of migration files (AD §6.6: "A JSON Schema for the file ships with the CLI, so editors validate and
- * complete it"; `aspec rules --migration-schema`). It states the structure; `parseMigration` checks the same structure
+ * The JSON Schema of migration files, shipped with the CLI so editors validate and complete them
+ * (`aspec rules --migration-schema`). It states the structure; `parseMigration` checks the same structure
  * with precise RV-013 templates plus the conditions a schema cannot state (one node in two lists, derived values).
  */
 import type { JsonObject } from '../util/index.ts';

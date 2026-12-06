@@ -1,5 +1,5 @@
 /**
- * Journaled commit with rollback (AD §11.4, MCD §3 principle 5): a crash leaves the old state or the new one, never a
+ * Journaled commit with rollback: a crash leaves the old state or the new one, never a
  * mix. The journal lives in `.aspec/txn/<id>/`:
  *
  * 1. `prepared`: the journal lists every operation with the hashes before and after;
@@ -175,7 +175,7 @@ async function rollback(root: string, folder: string, journal: Journal): Promise
 }
 
 /**
- * How the operations reach the disk (AD §8.3 step 11). `journaled`: each new content is written to a temporary file,
+ * How the operations reach the disk. `journaled`: each new content is written to a temporary file,
  * fsynced and renamed over the file, one operation after the other. `atomic`, for large trees: the same temporary file
  * and rename per file, without the per-file fsync (which dominates a commit of thousands of files), written in
  * parallel batches, then one fsync per touched folder. Both keep the journal, the backups and recovery: a crash leaves
@@ -185,7 +185,7 @@ async function rollback(root: string, folder: string, journal: Journal): Promise
  */
 export type Durability = 'journaled' | 'atomic';
 
-/** AD §8.3 step 11: trees over this many files may be written with per-file atomic writes (`atomic`). */
+/** Trees over this many files may be written with per-file atomic writes (`atomic`). */
 export const ATOMIC_WRITE_THRESHOLD = 1000;
 
 /** Files an atomic commit writes at the same time. */
@@ -452,8 +452,8 @@ async function pendingOne(root: string, id: string): Promise<PendingTransaction[
 }
 
 /**
- * The interrupted transactions under the root that left the working tree half-written, read without touching anything
- * (AD §11.4, D4): read-only commands report them; only writing commands recover. A `prepared` journal (nothing written
+ * The interrupted transactions under the root that left the working tree half-written, read without touching
+ * anything: read-only commands report them; only writing commands recover. A `prepared` journal (nothing written
  * yet), a `committed` one (everything written) and one that does not parse leave the tree whole.
  */
 export async function pendingTransactions(root: string): Promise<readonly PendingTransaction[]> {

@@ -13,7 +13,7 @@ async function tidied(changes: readonly ChangeGroup[]) {
   return tidyMigration({ base, migration, file: 'migrations/LB-1.yaml', layout: DEFAULT_LAYOUT });
 }
 
-describe('tidyMigration (MCD §9)', () => {
+describe('tidyMigration', () => {
   it('keeps every fold that preserves the result when another one does not', async () => {
     const descriptions: ChangeGroup[] = [
       { file: SCHEDULE, add: [{ path: '/description', value: 'A' }] },

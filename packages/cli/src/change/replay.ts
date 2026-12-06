@@ -1,5 +1,5 @@
 /**
- * The replay of AD §9.7 steps 2 and 3: every change of the migration, its paths rewritten through the target's moves
+ * The replay: every change of the migration, its paths rewritten through the target's moves
  * and renames, is replayed against the target's tree with the value at the old base as its precondition. Two states
  * advance side by side: the old base with the migration's own changes (the preconditions) and the target with the
  * changes that applied. Changes already on the target are dropped (R3); conflicts stay in the migration, each with a

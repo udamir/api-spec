@@ -1,5 +1,5 @@
 /**
- * `aspec check` (AD §11.1–11.3, §13.3): loads the tree from the working tree (or the index with `--staged`), runs the
+ * `aspec check`: loads the tree from the working tree (or the index with `--staged`), runs the
  * check stages, applies the manifest's lint policy at the reference date, narrows to the changed-file scope and
  * renders the validation report. Filters (`--file`, `--endpoint`, `--level`, `--max-findings`) narrow the report,
  * never the verdict; `--strict` makes warnings blocking. `runCheckCommand` is shared with `aspec fix`.
@@ -200,9 +200,9 @@ export const MIGRATION_FILES_CHECK: Stage = {
 };
 
 /**
- * Composition analysis (AD §11.2 step 6, BD-001..BD-003): the render bundle's allOf and projection merge, in memory,
+ * Composition analysis (BD-001..BD-003): the render bundle's allOf and projection merge, in memory,
  * through the bundle module (`lint` sits beside `bundle`, so the CLI plugs it into the lint slot). Mandatory: a tree
- * whose composition cannot be analyzed would fail `bundle` (AD §11.2 step 6), so an internal failure here makes the
+ * whose composition cannot be analyzed would fail `bundle`, so an internal failure here makes the
  * analysis incomplete (exit 6), never a pass (performance-002).
  */
 export const COMPOSITION_CHECK: Stage = {
@@ -338,7 +338,7 @@ export interface TreeCheck {
 }
 
 /**
- * `bundle`'s check stage (AD §14.2 step 1): the full `check` of the loaded tree (no filters, no changed-file scope) at
+ * `bundle`'s check stage: the full `check` of the loaded tree (no filters, no changed-file scope) at
  * the reference date, recorded-change verification (RV-016) and the migration rules included. Coverage stage ids are
  * prefixed `check/`. `stages` defaults to `CHECK_STAGES` with the apply engine's `migrationStages`.
  */

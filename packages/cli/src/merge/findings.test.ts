@@ -113,7 +113,7 @@ describe('displayPath', () => {
 });
 
 describe('MERGE_RULES', () => {
-  it('defines MG-001..MG-011 and MG-013 (AD §12.7)', () => {
+  it('defines MG-001..MG-011 and MG-013', () => {
     expect(
       createRuleRegistry(MERGE_RULES)
         .all()

@@ -1,5 +1,5 @@
 /**
- * The component name table (AD §14.2 steps 3–4): which `components/schemas` name stands for which model file, so a
+ * The component name table: which `components/schemas` name stands for which model file, so a
  * reference into a model file becomes `#/components/schemas/<Name>`. Names come from file names in `schemas/` and
  * `types/`; the bundle extends the table (views as `<Base><View>`, hoisted marked inline schemas). Two files with the
  * same name (TR-013) keep the name in path order; the later ones get a numbered name and are listed as collisions.

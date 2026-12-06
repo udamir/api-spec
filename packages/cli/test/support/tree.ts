@@ -4,8 +4,8 @@
  * - `memoryStore(files)`, `buildTree(files, layout?)` / `memoryTree`: a store or a tree from an inline file map
  *   (repository path → text).
  * - `fixtureFiles(name)`: every file of `test/fixtures/<name>/` as such a map (`orders/shared`, `orders/isolated`).
- * - `ordersSource()`: the source OpenAPI 3.1 document both orders trees were imported from (AD §8.5, in 3.1 form).
- * - `ordersTree(mode)`: the AD §8.5 example tree in shared or isolated mode: header, `v1.0` + `BASELINE` entries,
+ * - `ordersSource()`: the source OpenAPI 3.1 document both orders trees were imported from (in 3.1 form).
+ * - `ordersTree(mode)`: the orders example tree in shared or isolated mode: header, `v1.0` + `BASELINE` entries,
  *   `x-aspec-versions`, `#/v1.0` fragments, the root index, `aspec.yaml` and an empty `migrations/`.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';

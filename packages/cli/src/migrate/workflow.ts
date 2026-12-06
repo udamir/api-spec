@@ -1,6 +1,6 @@
 /**
- * The writing subcommands besides apply: `migration new` (MCD §5), `migration capture` (MCD §7; refused with MN-012
- * while the migration changed since it was last applied) and `migration tidy` (MCD §9). Each writes through a transaction; capture writes the migration first and then applies it (so a gate
+ * The writing subcommands besides apply: `migration new`, `migration capture` (refused with MN-012
+ * while the migration changed since it was last applied) and `migration tidy`. Each writes through a transaction; capture writes the migration first and then applies it (so a gate
  * refusal of the apply never loses the captured edits), discarding only the captured paths.
  */
 import { MANIFEST_FILE, type Manifest } from '../layout/index.ts';
@@ -204,7 +204,7 @@ interface Folded {
 }
 
 /**
- * The migration with the captured groups folded in (MCD §7.3), proven equivalent by tidy; tidy's proof applied it, so
+ * The migration with the captured groups folded in, proven equivalent by tidy; tidy's proof applied it, so
  * its expected tree comes along for apply.
  */
 function foldedMigration(input: CaptureRunInput, expected: ExpectedOk, capture: CaptureResult): Folded {
@@ -235,7 +235,7 @@ function captured(
   });
 }
 
-/** Applies the written migration, discarding only the captured paths (MCD open question 3: partial capture). */
+/** Applies the written migration, discarding only the captured paths (partial capture). */
 async function applyCaptured(
   input: CaptureRunInput,
   open: OpenMigration,
@@ -281,7 +281,7 @@ async function captureStep(input: CaptureRunInput): Promise<Step> {
 }
 
 /**
- * Whether the migration changed since it was last applied (MCD §7.1 step 1): the applied record names it with another
+ * Whether the migration changed since it was last applied: the applied record names it with another
  * digest than the applied or the captured one, or, without a record for it, it has changes and differs from its
  * committed text. The working tree then shows
  * the previous apply, and capturing it would record the migration's own edits undone.
@@ -345,7 +345,7 @@ export interface TidyOutcome {
   readonly evaluated: boolean;
   readonly changed: boolean;
   readonly dropped: number;
-  /** Comments of the items tidy dropped or folded away (MCD §9 step 4), with the pointer they had */
+  /** Comments of the items tidy dropped or folded away, with the pointer they had */
   readonly droppedComments: readonly YamlComment[];
   readonly plan: readonly PlannedOperation[];
 }

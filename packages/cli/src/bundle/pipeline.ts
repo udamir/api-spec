@@ -1,5 +1,5 @@
 /**
- * The bundle pipeline (AD §14.2, dialect tree): check first (the tree's own load findings, unresolved file references,
+ * The bundle pipeline (dialect tree): check first (the tree's own load findings, unresolved file references,
  * and the injected `check` hook), unwrap and assemble with the bundle's component names, hoist marked inline schemas,
  * remove tree-only data, then per output: generator form, or the render form (allof-merge, exclusions dropped, positions
  * filtered); stamp, canonical order, validation (BD-004), serialization and the source map. Pure: the caller writes.
@@ -47,7 +47,7 @@ export interface BundleOptions {
 }
 
 /**
- * The check stage `bundle` runs first (AD §14.2 step 1): the CLI wires `check` here, in place of `builtinCheck`; its
+ * The check stage `bundle` runs first: the CLI wires `check` here, in place of `builtinCheck`; its
  * errors stop the bundle.
  */
 export type PreCheck = (tree: Tree) => Promise<readonly Finding[]>;
@@ -60,7 +60,7 @@ export interface LintProblem {
 }
 
 /**
- * The OA rules of the lint engine on a document (AD §14.2 step 8), wired by the CLI (`lint`'s `engineErrors`). An
+ * The OA rules of the lint engine on a document, wired by the CLI (`lint`'s `engineErrors`). An
  * output problem whose engine rule the assembled document does not break is BD-004: the tree passed, its bundle did not.
  */
 export type OutputLint = (document: JsonObject) => Promise<readonly LintProblem[]>;
@@ -138,7 +138,7 @@ export function builtinCheck(tree: Tree): Finding[] {
   return [...tree.findings.filter((finding) => finding.level === 'E'), ...missing, ...loopFindings(tree)];
 }
 
-/** The source digest (AD §14.2): every tree file plus the manifest. */
+/** The source digest: every tree file plus the manifest. */
 export function sourceDigestOf(tree: Tree, manifest?: FileEntry): string {
   const files: FileEntry[] = [...tree.files.values()].map((file) => ({ path: file.path, bytes: file.bytes }));
   return digestFiles(manifest === undefined ? files : [...files, manifest]);
@@ -221,7 +221,7 @@ function merge(prepared: Prepared): Merged {
 }
 
 /**
- * `check`'s composition stage (AD §11.2 step 6): the BD-001..BD-003 findings the render bundle reports, from the same
+ * `check`'s composition stage: the BD-001..BD-003 findings the render bundle reports, from the same
  * assembly and merge, located at the same tree places (so `bundle` can drop the ones its check stage already reported).
  */
 export function compositionFindings(tree: Tree, stripExtensions: readonly string[]): Finding[] {
@@ -441,7 +441,7 @@ export async function bundleState(input: BundleInput): Promise<Pick<BundleResult
  * and compares the digest of its document's JSON text (member order kept) with the first run's: the pinned serializer
  * writes equal documents to equal bytes, so this is the byte comparison without serializing again. It builds no source
  * map and runs neither the check stage (its findings are the first run's) nor validation, which decide no byte
- * (performance-005: the 20,000-file profile's peak was 1.8-2.1 GB with two whole runs, over the 2 GiB of AD §17.5).
+ * (performance-005: the 20,000-file profile's peak was 1.8-2.1 GB with two whole runs, over the 2 GiB memory target).
  */
 export function verifyBundle(
   input: BundleInput,

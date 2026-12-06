@@ -1,5 +1,5 @@
 /**
- * The origin index (AD §11.2 step 3, §14.1 source maps): every pointer of the assembled document maps to the tree file,
+ * The origin index (for source maps): every pointer of the assembled document maps to the tree file,
  * the file pointer and the line range it came from. Origins are stored where they change (a placed file, an inlined
  * example, a generated container); a lookup walks up to the nearest stored pointer and appends the rest, which is exact
  * because assembly keeps every placed subtree's shape.

@@ -1,5 +1,5 @@
 /**
- * Per-file atomic writes for large trees (AD §8.3 step 11): the same journal, backups and recovery as a journaled
+ * Per-file atomic writes for large trees: the same journal, backups and recovery as a journaled
  * commit, without the per-file fsync. A crash (thrown or a real SIGKILL) at any boundary, followed by recovery, leaves
  * the old tree or the new one; a failing write rolls back only after every write of its batch has settled.
  */

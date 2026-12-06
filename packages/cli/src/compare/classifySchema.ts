@@ -1,5 +1,5 @@
 /**
- * Schema classification over effective-model nodes (AD §16.3): two schema nodes are walked in parallel, descending only
+ * Schema classification over effective-model nodes: two schema nodes are walked in parallel, descending only
  * where hashes differ; every differing keyword gets a verdict from the rules of api-smart-diff 2.0.2
  * (`classifyRules.ts`, `classifyKeywords.ts`) for the lens the schema is read through. Results are memoized per node
  * pair, lens and cycle pairing, so a schema shared by many operations is compared once. Reference cycles are compared

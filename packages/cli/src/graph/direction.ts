@@ -1,10 +1,10 @@
 /**
- * The reference direction (AD §4.2, RV-015): references go `api → schemas → types`. An endpoint may reference its own
+ * The reference direction (RV-015): references go `api → schemas → types`. An endpoint may reference its own
  * `_examples/`, `schemas/`, `examples/` and `types/` (security schemes only by name); `schemas/` may reference
  * `schemas/` and `types/`; `examples/`, `securitySchemes/`, `types/` and endpoint example files reference nothing; no
  * endpoint references an endpoint; files never reference each other in a cycle, except a recursive group: a cycle
- * whose members are all schema model files in `schemas/` (mutually recursive schemas, each a file by AD §4.5; user
- * decision D6). A cycle that crosses folders stays an error. `openapi.yaml` is outside the direction. Pure: findings
+ * whose members are all schema model files in `schemas/` (mutually recursive schemas, each a
+ * file). A cycle that crosses folders stays an error. `openapi.yaml` is outside the direction. Pure: findings
  * from a tree and its graph.
  */
 import { filesOfKind, type Tree, type TreeFile } from '../layout/index.ts';
@@ -23,7 +23,7 @@ function roleOf(file: TreeFile): Role {
   return file.kind === 'endpoint-examples' ? 'endpoint-examples' : 'endpoint';
 }
 
-/** The roles each role may reference (AD §4.2 table). */
+/** The roles each role may reference. */
 const MAY_REFERENCE: Readonly<Record<Role, ReadonlySet<Role>>> = {
   root: new Set(['root', 'endpoint', 'endpoint-examples', 'schemas', 'examples', 'securitySchemes', 'types']),
   endpoint: new Set(['endpoint-examples', 'schemas', 'examples', 'types']),
@@ -69,7 +69,7 @@ function edgeFinding(tree: Tree, edge: ResolvedEdge): Finding[] {
   ];
 }
 
-/** A recursive group (AD §4.2, §4.5): every member is a schema model file in `schemas/`. */
+/** A recursive group: every member is a schema model file in `schemas/`. */
 export function isRecursiveGroup(tree: Tree, members: readonly string[]): boolean {
   const models = new Set(
     filesOfKind(tree, 'schema-model')

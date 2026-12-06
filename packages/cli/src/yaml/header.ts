@@ -1,5 +1,5 @@
 /**
- * The generated-file header (AD §4.4): the first line of every generated file, exactly this text. It is a YAML comment,
+ * The generated-file header: the first line of every generated file, exactly this text. It is a YAML comment,
  * so it never reaches the value; the serializer writes it, and a missing or changed header is an unrecorded change.
  */
 

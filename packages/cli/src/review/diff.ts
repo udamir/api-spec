@@ -1,5 +1,5 @@
 /**
- * `aspec diff` (AD §13.1): the change between two sides as an API-level summary in the sections of AD §13.1, with the
+ * `aspec diff`: the change between two sides as an API-level summary in nine sections, with the
  * completeness ledger. Pure over loaded sides; `loadRevision`/`loadSide` read them.
  */
 import { classifyDocument, classifyEndpoints, type EffectiveModel } from '../compare/index.ts';

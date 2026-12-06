@@ -1,6 +1,6 @@
 /**
- * `aspec conflicts [--only-open]` and `aspec resolve <id> (--take target|migration | --value-file <file> | --drop)`
- * (AD §9.7 step 4, §12.4): the open conflict blocks of the migration in rebase (or of the open migration), with the
+ * `aspec conflicts [--only-open]` and `aspec resolve <id> (--take target|migration | --value-file <file> | --drop)`:
+ * the open conflict blocks of the migration in rebase (or of the open migration), with the
  * resolutions already recorded, as JSON records and Markdown for people (values in fences, commands in code spans);
  * a resolution rewrites or drops the change and records it, through a transaction.
  */

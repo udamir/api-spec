@@ -1,12 +1,12 @@
 /**
- * Types of the `change` module (AD §9.7): the replay of a migration on a moved target, its outcomes per change, the
+ * Types of the `change` module: the replay of a migration on a moved target, its outcomes per change, the
  * rebase state kept under `.aspec/rebase.json`, and the resolution choices of `aspec resolve`.
  */
 import type { ChangeGroup, ConflictBlock, ConflictKind, Migration } from '../migrate/index.ts';
 import type { ChangeListName } from '../revision/index.ts';
 import type { Json } from '../util/index.ts';
 
-/** The replay cases that need no person (AD §9.7): applied, followed a rename, already there, independent, re-copied. */
+/** The replay cases that need no person: applied, followed a rename, already there, independent, re-copied. */
 export type ReplayCase = 'R1' | 'R2' | 'R3' | 'R4' | 'R5';
 
 /** What happened to one change of the migration on the target. */

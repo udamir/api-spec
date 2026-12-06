@@ -1,5 +1,5 @@
 /**
- * `types/` files (AD §4.2, §11.3): an enum file is a pure enum — one scalar type (optionally with `null`, then `null`
+ * `types/` files: an enum file is a pure enum — one scalar type (optionally with `null`, then `null`
  * is a value), the values and annotations (IS-003); a simple type is one scalar type with validation and annotation
  * keywords only (IS-010). Files that are not types at all are RV-014 `not-type` (reported by the parse stage).
  */

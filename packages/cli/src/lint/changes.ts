@@ -1,5 +1,5 @@
 /**
- * Tree edits as a migration change group (AD §6.2, §11.4 step 3): the group names the file; each edit becomes an item
+ * Tree edits as a migration change group: the group names the file; each edit becomes an item
  * of `add`, `update`, `remove` or a root `rename`, its path the identity path of the node from the root of the file's
  * content (the current version of a model file), so keyed array elements are named by identity, not position.
  */

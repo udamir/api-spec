@@ -1,5 +1,5 @@
 /**
- * The bundler loss check (AD §8.3 step 2): the bundled document is compared with a direct dereference of the raw input
+ * The bundler loss check: the bundled document is compared with a direct dereference of the raw input
  * files. Both sides are walked in parallel; every `$ref` is followed (a `$ref` with siblings is the target with the
  * siblings applied), pairs of positions already under comparison count as equal (so cycles terminate), and the bundle
  * may hold the hoisted components the raw entry does not. The first differing position is returned.

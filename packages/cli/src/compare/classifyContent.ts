@@ -1,5 +1,5 @@
 /**
- * Content of an operation (AD §16.3) with the OpenAPI 3.x rules of api-smart-diff 2.0.2: media types (mapped by
+ * Content of an operation with the OpenAPI 3.x rules of api-smart-diff 2.0.2: media types (mapped by
  * exact key, by media type without parameters, then one wildcard pair), media type schemas (body roots), encodings,
  * headers (case-insensitive names, `Content-Type` ignored), links and the effective `style`/`explode` of a parameter
  * or header.

@@ -1,7 +1,7 @@
 /**
- * Endpoint versions (AD §5.4): `x-aspec-versions` maps every version of an endpoint to the tag that produced it,
+ * Endpoint versions: `x-aspec-versions` maps every version of an endpoint to the tag that produced it,
  * `BASELINE` for `init`. A new endpoint starts at `v1.0: <tag>`; every migration with a group for the endpoint or a
- * cascade update in it adds the next revision. Endpoints never take a major version (AD §7.1, RV-006).
+ * cascade update in it adds the next revision. Endpoints never take a major version (RV-006).
  */
 import { childPointer, isJsonObject, isString, type Json, type JsonObject } from '../util/index.ts';
 import { sortProblems, type StructureProblem } from './changes.ts';

@@ -1,9 +1,9 @@
 /**
- * Comments in the merge (AD §12.2 step 4; MCD §3 principle 6: comments survive). A comment belongs to the node it
+ * Comments in the merge (comments survive). A comment belongs to the node it
  * precedes (`before`), to the key's line (`key`) or follows the node (`after`), keyed by the node's identity path; the
  * document's leading and trailing comments belong to the root (`''`). Each slot merges like a text field: one side
  * changed it → taken; both → line diff3 (MG-011), overlapping → MG-007. A comment of a removed node goes with the
- * node. The generated-file header is not a comment here: it is a fixed line (AD §4.4).
+ * node. The generated-file header is not a comment here: it is a fixed line.
  */
 import { parseDocument, type Path } from '@aspec/yaml';
 import { ROOT_CONTEXTS, type RootKind } from '../oas/index.ts';

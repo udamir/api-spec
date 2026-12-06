@@ -1,5 +1,5 @@
 /**
- * Step 10 of the pipeline (AD §8.3, §8.6): the round-trip gate on the tree as the unwrap layer reads it, plus the
+ * Step 10 of the pipeline: the round-trip gate on the tree as the unwrap layer reads it, plus the
  * structural rules of the written tree (folder kinds, versions, the reference direction). The tree is loaded from the
  * staged files, assembled, and its effective model must equal the snapshot's after the typed planned changes. Every
  * remaining difference and every blocking tree finding is a planner defect: the gate refuses (RT-006, exit 4) and
@@ -33,8 +33,8 @@ export interface InitGateResult {
   readonly ok: boolean;
   readonly gate: GateResult;
   /**
-   * Differences (RT-006) and blocking tree findings. Mutually recursive input schemas are files in `schemas/` (AD §4.5),
-   * a recursive group RV-015 allows (AD §4.2), so any RV-015 here is a planner defect, as `check` would report it.
+   * Differences (RT-006) and blocking tree findings. Mutually recursive input schemas are files in `schemas/`,
+   * a recursive group RV-015 allows, so any RV-015 here is a planner defect, as `check` would report it.
    */
   readonly findings: readonly Finding[];
 }

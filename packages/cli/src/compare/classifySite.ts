@@ -1,5 +1,5 @@
 /**
- * The walk over an operation's structure (AD §16.3): the site of a node (pointer, data side, API context), emitting a
+ * The walk over an operation's structure: the site of a node (pointer, data side, API context), emitting a
  * classified change, walking the differing fields of two objects with a handler table (asd: a field no rule names is
  * an annotation), pairing map keys the way api-smart-diff's mapping resolvers do, and classifying a schema at a site.
  */

@@ -1,12 +1,12 @@
 /**
- * Derived values (AD §6.2 "No derived values", §6.5, §7; MCD §8.1 step 4): after the groups, apply derives
+ * Derived values: after the groups, apply derives
  * - supersede links for a new endpoint version copied with `from:` from a deprecated predecessor (RV-010), and drops
  *   links that name an endpoint that no longer exists;
- * - versions (AD §7.1, §7.3): each model file whose content differs from the base takes the next version after the
+ * - versions: each model file whose content differs from the base takes the next version after the
  *   base's, major when the classifier finds a breaking change in a position the file can be used in;
- * - the cascade (AD §7.2): every reference into a model file names its current version; a file whose reference moved
+ * - the cascade: every reference into a model file names its current version; a file whose reference moved
  *   changed too, so this runs to a fixpoint;
- * - history entries (AD §6.5): the migration's group for the file plus the cascade's `$ref` updates, so that applying
+ * - history entries: the migration's group for the file plus the cascade's `$ref` updates, so that applying
  *   the entry to the previous version gives the current one (RV-003); new files start with `{ tag, file, new: true }`;
  * - `x-aspec-versions`: a new endpoint starts at `v1.0`, a changed one takes the next revision;
  * - the root index of `openapi.yaml`.
@@ -146,7 +146,7 @@ function versionedRoute(file: StateFile): { readonly key: string; readonly versi
 }
 
 /**
- * The deprecated endpoint a new endpoint written with `content` is the next version of (MCD S-04, the capture form):
+ * The deprecated endpoint a new endpoint written with `content` is the next version of (the capture form):
  * same method and route but the next `/v<n+1>/` segment, not linked to a successor yet.
  */
 function predecessorOf(state: State, created: StateFile): string | undefined {
@@ -301,7 +301,7 @@ function versionAfter(base: string, move: FileMove): string {
 
 /**
  * The file with every reference written as it would be at the base: from the file's base path to the base path of its
- * target. A reference only re-based or re-pointed by a file move (AD §7.1: a reference move) then compares equal to
+ * target. A reference only re-based or re-pointed by a file move (a reference move) then compares equal to
  * the base's, and a pure move is no change of content.
  */
 function asAtBase(input: DeriveInput, path: string, file: StateFile): StateFile {
@@ -453,7 +453,7 @@ function withHistory(input: DeriveInput, path: string, file: StateFile, moves: M
 
 /**
  * Whether an endpoint's content differs from the base's, its references compared as written at the base: a file moved
- * with unchanged content takes no version (MCD S-05).
+ * with unchanged content takes no version.
  */
 function endpointChanged(base: StateFile, file: StateFile): boolean {
   return !deepEqualOrdered(

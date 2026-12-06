@@ -1,5 +1,5 @@
 /**
- * The allof-merge 1.1.0 adapter (AD §14.2 step 7, §16.5): one whole-document merge with `$ref` siblings and
+ * The allof-merge 1.1.0 adapter: one whole-document merge with `$ref` siblings and
  * `oneOf`/`anyOf` siblings merged (projections and exclusions distributed into branches), issues taken from
  * `mergeWithIssues` (never the legacy callbacks) and mapped by category: a contradiction is BD-001, a part kept
  * unmerged, an unresolved reference, a limit or a malformed value is BD-003; removals and rewrites that keep the

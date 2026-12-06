@@ -61,7 +61,7 @@ describe('detectVersion', () => {
     expect(detectVersion(other, { ...options, strict: true }).findings[0]?.level).toBe('E');
   });
 
-  it('names the conversion tool to run first in expected (AD §8.2)', () => {
+  it('names the conversion tool to run first in expected', () => {
     const swagger = stoppedSync(() => detectVersion({ swagger: '2.0' }, options));
     expect(swagger[0]?.expected).toEqual({ tool: 'swagger2openapi', versions: ['3.0', '3.1'] });
     expect(swagger[0]?.message.text).toContain('the tool in expected');

@@ -1,5 +1,5 @@
 /**
- * The tree root is the repository root (AD §4): commands that read revisions of the tree by repository path run at the
+ * The tree root is the repository root: commands that read revisions of the tree by repository path run at the
  * root of the repository that holds it. Below it, the working tree and the revisions would be read at different paths
  * and the command would fail with a misleading error (a file "does not exist" that does) or report something wrong
  * without saying so. Outside a repository nothing is required here (the command reports its own error).

@@ -1,6 +1,6 @@
 /**
  * Markdown renderer for MR comments. API content appears only in code spans or fenced blocks; CLI-authored text is
- * escaped so nothing forms a mention, a reference, HTML or a link (AD §16.6).
+ * escaped so nothing forms a mention, a reference, HTML or a link.
  */
 import type { Json } from '../../util/index.ts';
 import { mdEscape, mdFencedBlock, mdInlineCode } from '../sanitize.ts';

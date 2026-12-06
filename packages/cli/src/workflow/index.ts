@@ -1,4 +1,4 @@
-/** The workflow module: `aspec prepare` (AD §9.5, §13.4). */
+/** The workflow module: `aspec prepare`. */
 export { carriedFiles, type Carried, type CarryInput } from './carry.ts';
 export { commitPrepared, identityAt, type PrepareCommitInput } from './commit.ts';
 export {

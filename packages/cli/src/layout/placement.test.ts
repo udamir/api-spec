@@ -52,7 +52,7 @@ describe('routes', () => {
 });
 
 describe('placement', () => {
-  it('places endpoints by route after the stripped prefix (AD §4.3 rule 2)', () => {
+  it('places endpoints by route after the stripped prefix', () => {
     expect(endpointFolder(get('/api/v1/core/symbols/{core_symbol_id}'), cbridge)).toBe('api/core/symbols');
     expect(endpointFolder(get('/api/v2/core/symbols'), cbridge)).toBe('api/core/symbols');
     expect(endpointFolder(get('/health'), cbridge)).toBe('api/health');
@@ -106,7 +106,7 @@ describe('names', () => {
     expect(singularWord('data')).toBe('data');
   });
 
-  it('generates operationIds by the resource rule (AD §8.3 step 5)', () => {
+  it('generates operationIds by the resource rule', () => {
     expect(resourceOperationId('DELETE', '/api/v1/core/symbols/{symbol_id}')).toBe('deleteApiV1CoreSymbol');
     expect(resourceOperationId('GET', '/api/v1/core/symbols')).toBe('getApiV1CoreSymbols');
     expect(resourceOperationId('GET', '/')).toBe('get');

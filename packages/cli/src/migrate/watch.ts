@@ -1,5 +1,5 @@
 /**
- * `aspec migration apply --watch` (MCD §8.3): re-applies whenever the migration file is saved (debounced) and reports
+ * `aspec migration apply --watch`: re-applies whenever the migration file is saved (debounced) and reports
  * each time; an apply that stops on a finding leaves the previous tree, and the next save tries again. Watch mode never
  * discards: when uncaptured tree edits appear it stops (MN-007), so an author editing both the migration and the tree is
  * never overwritten. Work is serialized, so a tree check never runs while an apply writes.

@@ -1,5 +1,5 @@
 /**
- * Untrusted-content handling for renderers (AD §16.6). API content is never interpreted: text, SARIF and Code Quality
+ * Untrusted-content handling for renderers. API content is never interpreted: text, SARIF and Code Quality
  * strip terminal controls; Markdown places it only in code spans or fenced blocks.
  */
 import type { Json } from '../util/index.ts';

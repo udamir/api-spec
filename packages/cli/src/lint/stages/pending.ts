@@ -1,5 +1,5 @@
 /**
- * Stages of AD §11.2 whose engines are not in this package yet. Each reports its coverage as `unsupported` with the
+ * Check stages whose engines are not in this package yet. Each reports its coverage as `unsupported` with the
  * reason, so a report never claims a check that did not run; the module that brings the engine replaces the stage
  * (same id) in the stage list.
  */

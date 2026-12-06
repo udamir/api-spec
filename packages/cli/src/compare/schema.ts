@@ -1,5 +1,5 @@
 /**
- * Schemas of the effective model (AD §16.3): every reference dereferenced; a schema outside any reference cycle is built
+ * Schemas of the effective model: every reference dereferenced; a schema outside any reference cycle is built
  * once and shared by identity; a reference cycle (strongly connected component) is canonicalized once as a table whose
  * members reference each other as `{"$cycle": n}`, numbered from a name-independent root found by colour refinement, so
  * renamed copies of recursive schemas hash identically. `$ref` siblings are intersected with the target where the
@@ -71,7 +71,7 @@ const SIBLING_BLOCKERS: ReadonlySet<string> = new Set([
   'discriminator',
 ]);
 
-/** A discriminator's selection: wire value → selected schema hash. Name-independent (AD §8.6 independent checks). */
+/** A discriminator's selection: wire value → selected schema hash. Name-independent. */
 export interface DiscriminatorFact {
   readonly owner: Sha256;
   readonly propertyName: string;

@@ -1,5 +1,5 @@
 /**
- * `aspec migration apply` (AD §9.3, MCD §8.1) as one transaction: refuse a tag check refuses (RV-004) and a merged
+ * `aspec migration apply` as one transaction: refuse a tag check refuses (RV-004) and a merged
  * migration the branch modified or deleted (RV-005 `merged-modified`), refuse uncaptured edits (RV-016) unless discarded,
  * build the expected tree from the base and the migration, gate it (RV-006, then `check`), and write it through the
  * journal with the applied record under `.aspec/applied.json` (base, migration digest and the hash of every file the
@@ -296,7 +296,7 @@ async function commit(input: ApplyInput, expected: ExpectedOk): Promise<Transact
     },
     gate: stagedGate(expected, layout),
     write: input.write,
-    // a cascade can rewrite thousands of files: per-file atomic writes inside the journal (AD §8.3 step 11, §17.6)
+    // a cascade can rewrite thousands of files: per-file atomic writes inside the journal
     atomicLargeTrees: true,
   });
 }

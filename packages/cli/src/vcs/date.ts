@@ -1,5 +1,5 @@
 /**
- * The reference date (AD §4.6): lint exceptions expire on a date, so the date comes from the input, never the clock,
+ * The reference date: lint exceptions expire on a date, so the date comes from the input, never the clock,
  * whenever there is an input: `--as-of`; else the committer date of HEAD (for a merge commit, the latest parent date);
  * else the clock. With `--target`, the later of that and the target commit's date.
  */

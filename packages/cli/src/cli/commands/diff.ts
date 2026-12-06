@@ -1,12 +1,12 @@
 /**
- * `aspec diff --base <git-ref> [--head <git-ref>]` and `aspec diff --migration <tag>` (AD §13.1).
+ * `aspec diff --base <git-ref> [--head <git-ref>]` and `aspec diff --migration <tag>`.
  *
  * Both sides are bundled from git objects (the head defaults to the working tree) and compared with the classifier;
  * the report's `data` is the diff (`aspec-diff/1`), `--report md` (and the default text output) renders its sections.
  * `--migration <tag>` diffs one migration against its base through the expected-tree hook (the apply engine's
  * `expectedTreeStore`); the recorded-change verification (RV-016, `rangeRecordedChanges`) runs through its hook and its
  * findings are the report's findings. Without hooks (`diffModule()`) the first is IN-006 `not-available`. Inside a
- * repository the cwd must be its root (IN-006 `repository-root`): revisions are read at repository paths. `diff` exits 0 whenever the report was produced (AD §16.7).
+ * repository the cwd must be its root (IN-006 `repository-root`): revisions are read at repository paths. `diff` exits 0 whenever the report was produced.
  */
 import type { Command } from 'commander';
 import { expectedTreeStore, migrationPath, parseMigration, rangeRecordedChanges } from '../../migrate/index.ts';

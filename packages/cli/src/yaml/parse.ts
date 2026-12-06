@@ -1,5 +1,5 @@
 /**
- * Strict YAML parse with ranges (AD §11.2 step 1). A file must be one YAML 1.2 document within the JSON data model:
+ * Strict YAML parse with ranges. A file must be one YAML 1.2 document within the JSON data model:
  * syntax errors and extra documents are IN-001, repeated keys IN-002 (the first definition is kept), aliases, anchors,
  * tags outside the core schema, non-string or complex keys, non-finite numbers, inexact integers and excessive nesting
  * IN-003, conflict markers IN-004 (checked first, on the text). The reading is `@aspec/yaml`'s `parseDocument` in its

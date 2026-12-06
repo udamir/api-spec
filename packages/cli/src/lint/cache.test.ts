@@ -74,7 +74,7 @@ async function cacheFiles(dir: string): Promise<string[]> {
   return nested.flat();
 }
 
-describe('aspec check with and without the cache (AD §11.2)', () => {
+describe('aspec check with and without the cache', () => {
   const trees: readonly (readonly [string, () => Record<string, string>])[] = [
     ['orders shared', () => ({ ...ordersFiles('shared') })],
     ['orders isolated', () => ({ ...ordersFiles('isolated') })],

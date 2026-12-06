@@ -1,9 +1,9 @@
 /**
- * Derived content is never merged (AD §12.2 step 5): version keys, version fragments, `x-aspec-versions` entries and
+ * Derived content is never merged: version keys, version fragments, `x-aspec-versions` entries and
  * history entries are written by apply from the migrations, so when both sides changed them differently the right
  * result is a fresh apply (`aspec rebase`), not a combination. Each is a unit decided whole: one side changed it →
  * taken; both made the same change → once; otherwise a conflict whose markers say to run `aspec rebase`. The
- * `base` commit of a migration file is derived the same way (AD §6.6: written by apply and rebase).
+ * `base` commit of a migration file is derived the same way (written by apply and rebase).
  */
 import type { RootKind } from '../oas/index.ts';
 import { HISTORY_KEY, VERSIONS_KEY, referenceVersion, stripVersionFragment } from '../revision/index.ts';

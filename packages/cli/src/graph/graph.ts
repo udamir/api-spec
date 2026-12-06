@@ -1,5 +1,5 @@
 /**
- * The typed reference graph of a tree (AD §4.2, §11.2 step 4, §16.1 `graph`): every `$ref` and every discriminator
+ * The typed reference graph of a tree: every `$ref` and every discriminator
  * mapping of every file, resolved to a target file and pointer, with the use context it appears in (request, response,
  * parameter, header, example, or schema-in-schema). The root index of `openapi.yaml` is derived, not a reference of the
  * tree, and is left out. Opaque positions (example values, defaults, extensions) are not entered, so a `$ref` inside an

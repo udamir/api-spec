@@ -1,5 +1,5 @@
 /**
- * The rules `check` adds to the RV family (AD §11.3, §5.3, §5.5): references (RF), schemas (SC), projections (ME),
+ * The rules `check` adds to the RV family: references (RF), schemas (SC), projections (ME),
  * sharing (IS), names (TR), examples (EX). The OpenAPI rules of the lint engine (OA and the engine-backed SC/EX rules)
  * are in `engineRules.ts`. Templates hold CLI-authored words only; API content goes in typed finding fields.
  */
@@ -16,7 +16,7 @@ const REFERENCE_RULES: readonly RuleDef[] = [
     level: 'E',
     title: 'reference-form',
     description:
-      'A reference has a forbidden form (AD §5.5): a #/components pointer, a same-file pointer, a plain-name fragment, a malformed URI or pointer, $defs, or a link operationRef.',
+      'A reference has a forbidden form: a #/components pointer, a same-file pointer, a plain-name fragment, a malformed URI or pointer, $defs, or a link operationRef.',
     fixability: 'manual',
     action: 'Reference the file relatively with a JSON Pointer fragment; move $defs entries to their own files.',
     templates: {
@@ -220,7 +220,7 @@ const NAME_RULES: readonly RuleDef[] = [
     id: 'TR-003',
     level: 'N',
     title: 'name-encoding',
-    description: 'A file or folder name is not in canonical encoding (AD §11.3 Names).',
+    description: 'A file or folder name is not in canonical encoding.',
     fixability: 'safe',
     action: 'Rename the file with a root rename in the migration (aspec fix --write).',
     templates: { 'name-encoding': 'The file or folder name is not in canonical encoding.' },

@@ -1,7 +1,7 @@
 /**
- * `aspec init [<input>]` (AD §8): imports a contract into a versioned tree, or creates an empty tree, and sets up the
+ * `aspec init [<input>]`: imports a contract into a versioned tree, or creates an empty tree, and sets up the
  * repository. `--infer` is out of scope in this release (IN-006). After a written import in a git clone, the merge
- * driver is installed in that clone unless `--no-git-setup` (AD §8.9, §12.5).
+ * driver is installed in that clone unless `--no-git-setup`.
  */
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';

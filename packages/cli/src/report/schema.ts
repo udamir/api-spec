@@ -1,5 +1,5 @@
 /**
- * JSON Schema (2020-12) of the report (`aspec rules --report-schema`, AD §16.6). Properties marked `x-untrusted` hold
+ * JSON Schema (2020-12) of the report (`aspec rules --report-schema`). Properties marked `x-untrusted` hold
  * API content. The unit tests validate reports built by `buildReport` against it, so schema and types cannot drift.
  */
 import type { JsonObject } from '../util/index.ts';

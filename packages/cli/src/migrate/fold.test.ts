@@ -14,7 +14,7 @@ function fold(first: ChangeLists, then: ChangeLists): ChangeLists | undefined {
   return foldLists(first, then, SCHEMA);
 }
 
-describe('foldLists (MCD §9 table)', () => {
+describe('foldLists', () => {
   it('add then update is an add of the new value; add then remove is nothing; add then rename moves the add', () => {
     const add = { add: [{ path: '/properties/a', value: { type: 'string' } }] };
     expect(fold(add, { update: [{ path: '/properties/a', value: { type: 'integer' } }] })).toEqual({

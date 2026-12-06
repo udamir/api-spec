@@ -1,5 +1,5 @@
 /**
- * The findings of `aspec rebase`, `conflicts` and `resolve` (AD §9.7, §12.4): RB-001 an open rebase conflict (exit 7),
+ * The findings of `aspec rebase`, `conflicts` and `resolve`: RB-001 an open rebase conflict (exit 7),
  * RB-002 what the replay did without a person (R2, R3, R5), RB-003 the rebase state, RB-004 a working tree the rebase
  * would overwrite, RB-005 a resolution that cannot be made. Templates hold CLI-authored words only.
  */

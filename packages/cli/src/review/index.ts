@@ -1,4 +1,4 @@
-/** The review module: `aspec diff`, `aspec changelog` and the MR report renderer (AD §13.1, §13.2, §13.4). */
+/** The review module: `aspec diff`, `aspec changelog` and the MR report renderer. */
 export { buildChangelog, entryOf, expectedDiff, type ChangelogOptions } from './changelog.ts';
 export { entryBody, renderChangelogMarkdown } from './changelogMarkdown.ts';
 export { diffSides, type DiffInput } from './diff.ts';

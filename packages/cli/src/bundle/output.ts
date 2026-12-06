@@ -1,5 +1,5 @@
 /**
- * The atomic output set (AD §14.2 step 9): every file is written into a staging directory inside the output directory
+ * The atomic output set: every file is written into a staging directory inside the output directory
  * (`.aspec-staging-*`, under the ignored output directory and on its file system), the previous `bundle.json` is
  * removed, then the files are renamed into place one by one with `bundle.json` last. So a consumer that finds
  * `bundle.json` finds every output it lists with the hash it lists: a run killed between renames leaves no manifest,
@@ -23,7 +23,7 @@ export interface ListedOutput {
   readonly sha256: Sha256;
 }
 
-/** `dist/bundle.json` (AD §14.1): API name, outputs with SHA-256, `info.version`, source digest, `package`. */
+/** `dist/bundle.json`: API name, outputs with SHA-256, `info.version`, source digest, `package`. */
 export interface BundleManifest {
   readonly name: string;
   readonly infoVersion: string;

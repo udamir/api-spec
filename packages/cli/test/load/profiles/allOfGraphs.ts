@@ -10,8 +10,8 @@
  * reach them (performance-001, -002).
  *
  * - `cyclic-allof`: a ring (`next` → i+1 mod n) with chords (`chord` → 7i+3 mod n), the compositions over i+2: one
- *   reference cycle through every schema and through `allOf` (mutual recursion inside `schemas/`, a recursive group
- *   under the user decision D6). Migration `RING-1` adds a property to `Node0`.
+ *   reference cycle through every schema and through `allOf` (mutual recursion inside `schemas/`, a recursive
+ *   group). Migration `RING-1` adds a property to `Node0`.
  * - `deep-allof`: an acyclic DAG (`next` → i+1, `skip` → i+2), the compositions over i+3. Migration `GRAPH-1`
  *   adds a property to the last node, so its cascade climbs every path of the DAG.
  */

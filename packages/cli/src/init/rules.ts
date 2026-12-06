@@ -1,6 +1,6 @@
 /**
- * Rules `init` and `git install|doctor` report (AD §11.3 IT-001..IT-006, §8.2 IN-005, §12.5 IN-007; input validation of
- * AD §8.3 step 4 with the reference linting families RF and OA). RF-001, RF-002 and OA-002 are shared with `check` and
+ * Rules `init` and `git install|doctor` report (IT-001..IT-006, IN-005, IN-007; input validation with the
+ * reference linting families RF and OA). RF-001, RF-002 and OA-002 are shared with `check` and
  * defined with the core rules (`report/sharedRules.ts`). Templates are fixed CLI text; API content (names, pointers,
  * versions) goes in typed finding fields.
  */
@@ -96,7 +96,7 @@ export const INIT_RULES: readonly RuleDef[] = [
     level: 'E',
     title: 'unsupported-source-construct',
     description:
-      'The input uses a version or construct the tree dialect cannot express: OpenAPI 3.2 input (not converted in this release), or routes that differ only in letter case (their endpoint folders collide after ASCII case folding, AD §11.3 TR-004).',
+      'The input uses a version or construct the tree dialect cannot express: OpenAPI 3.2 input (not converted in this release), or routes that differ only in letter case (their endpoint folders collide after ASCII case folding, TR-004).',
     fixability: 'manual',
     action:
       'Keep the API outside aspec until 3.2 input is supported, or provide the contract as OpenAPI 3.1 or 3.0; rename one of two routes that differ only in letter case.',

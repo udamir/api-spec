@@ -1,5 +1,5 @@
 /**
- * The virtual root document (AD §11.2 step 3, §14.2 steps 2–4): one OpenAPI 3.1 document assembled from a tree, the same
+ * The virtual root document: one OpenAPI 3.1 document assembled from a tree, the same
  * assembly for `check`, `bundle` and the equality gates.
  *
  * - `openapi.yaml` without its root index and without `x-aspec-paths`;
@@ -33,7 +33,7 @@ import { OriginRecorder, type OriginIndex } from './origins.ts';
 
 /** File-level markers that never reach the assembled document. */
 export const FILE_MARKERS: readonly string[] = ['x-aspec-endpoint', 'x-aspec-versions', 'x-aspec-webhook'];
-/** The `openapi.yaml` member that holds path-level fields (AD §5.4). */
+/** The `openapi.yaml` member that holds path-level fields. */
 export const PATH_FIELDS_KEY = 'x-aspec-paths';
 
 export interface AssembledOperation {

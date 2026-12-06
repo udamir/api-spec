@@ -1,5 +1,5 @@
 /**
- * Comment-preserving edits of authored YAML (migrations, MCD §3 principle 6): set, insert and delete at a JSON Pointer
+ * Comment-preserving edits of authored YAML (migrations): set, insert and delete at a JSON Pointer
  * with `@aspec/yaml`'s `patch`, so every comment stays with the node it describes. The result is in canonical form
  * (the serializer's styles); an optional key-order plan (from `normalize`) reorders maps, moving each entry with its
  * comments, the comment above the first entry staying first. A generated-file header, when present, stays the first

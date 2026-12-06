@@ -1,7 +1,7 @@
 /**
- * `aspec init` (AD §8): refuse an existing tree, load and snapshot the input, convert it to 3.1, plan the tree by mode,
+ * `aspec init`: refuse an existing tree, load and snapshot the input, convert it to 3.1, plan the tree by mode,
  * add the version layer, prove the round trip, write everything in one journaled transaction with the repository setup,
- * and report the planned changes, the placement and the statistics. Without an input, an empty tree (AD §8.8).
+ * and report the planned changes, the placement and the statistics. Without an input, an empty tree.
  */
 import { mkdir } from 'node:fs/promises';
 import { relative, resolve, sep } from 'node:path';
@@ -222,7 +222,7 @@ export async function fetchText(url: string): Promise<string> {
 
 /** Runs `init`; a blocking finding of any step ends it with those findings and nothing written. */
 export async function runInit(options: InitOptions): Promise<InitResult> {
-  // an interrupted init is rolled back first: its half-written files are not an existing tree (AD §11.4)
+  // an interrupted init is rolled back first: its half-written files are not an existing tree
   const recovered = recoveryFindings(await recoverTransactions(options.out));
   const result = await initSteps(options);
   return recovered.length === 0 ? result : { ...result, findings: [...recovered, ...result.findings] };

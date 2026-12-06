@@ -1,5 +1,5 @@
 /**
- * `aspec rebase [--target <ref>] [--strategy rebase|merge] [--continue | --abort]` (AD §9.7): take the target's tree,
+ * `aspec rebase [--target <ref>] [--strategy rebase|merge] [--continue | --abort]`: take the target's tree,
  * replay the migration on it (paths through the target's renames), write conflicts into the migration and stop (exit 7),
  * or re-apply on the target tip through the apply engine (versions after the target's, the cascade, `base` = the target
  * tip, the gate with `check`) and commit target tree + applied migration on the branch. The working tree and
@@ -251,8 +251,8 @@ async function finish(session: Session, migration: Migration): Promise<RebaseOut
     message: `${replayed.tag}: ${replayed.title}`,
     trailers: [
       { key: 'Aspec-Tag', value: replayed.tag },
-      // Not `Aspec-Target`: that trailer marks a prepare commit (AD §9.5), and a rebased branch still needs prepare
-      // (check --strict and the MR reports, AD §10.1) before it merges.
+      // Not `Aspec-Target`: that trailer marks a prepare commit, and a rebased branch still needs prepare
+      // (check --strict and the MR reports) before it merges.
       { key: REBASE_TRAILER, value: state.target.commit },
     ],
   });

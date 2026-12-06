@@ -1,5 +1,5 @@
 /**
- * Two-way diff by identity paths (AD §12.2 step 3): the smallest changed nodes from one version of a file to another,
+ * Two-way diff by identity paths: the smallest changed nodes from one version of a file to another,
  * with array elements matched by identity and removed/added elements paired by similarity. The linked-pair check reads
  * it; it uses the same places, shapes and identities as the three-way merge.
  */

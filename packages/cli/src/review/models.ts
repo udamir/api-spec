@@ -1,8 +1,8 @@
 /**
- * Section 4 (AD §13.1): every changed model file with its version move (AD §7.1, `compare`'s `fileVersionMove`), its
+ * Section 4: every changed model file with its version move (`compare`'s `fileVersionMove`), its
  * fields added, removed, renamed, tightened and loosened (classified at the request and the response position), the history
  * entries the migrations recorded, the endpoints it reaches, and the endpoint files whose only change for it is the
- * reference version (the cascade, collapsed). A major version needs a code owner (AD §13.5).
+ * reference version (the cascade, collapsed). A major version needs a code owner.
  */
 import {
   classifySchemaChange,

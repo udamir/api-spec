@@ -1,5 +1,5 @@
 /**
- * The in-memory tree the apply engine works on (MCD §3 principle 2): every tree file as its content (the current
+ * The in-memory tree the apply engine works on: every tree file as its content (the current
  * version's content for a model file, the value otherwise) with the model's version and history, or as verbatim bytes
  * for a file that did not parse or has no known kind. Values are never mutated; every step builds a new state.
  */

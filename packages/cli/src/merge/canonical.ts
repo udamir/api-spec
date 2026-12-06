@@ -1,7 +1,7 @@
 /**
- * A linear reader for the canonical YAML subset the serializer writes (AD §5.7): block maps and sequences, one scalar
+ * A linear reader for the canonical YAML subset the serializer writes: block maps and sequences, one scalar
  * per line (plain, single- or double-quoted), block literals (`|`, `|-`, `|+`), `{}` and `[]`. It exists for speed: the
- * merge driver reads three sides of files up to tens of thousands of lines in one process per file (AD UC-19), and the
+ * merge driver reads three sides of files up to tens of thousands of lines in one process per file, and the
  * general parser composes a full node tree first.
  *
  * Contract: for any text it accepts, the value is exactly the value of `parseYaml` on that text, and `parseYaml` would

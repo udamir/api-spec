@@ -1,5 +1,5 @@
 /**
- * The findings the `migration` command adds (MCD §11): MN-001..MN-012. Templates hold CLI-authored words only; files,
+ * The findings the `migration` command adds: MN-001..MN-012. Templates hold CLI-authored words only; files,
  * paths and values go in typed fields. The RV family stays in `revision`.
  */
 import { createRuleRegistry, defineRule, type RuleDef } from '../report/index.ts';

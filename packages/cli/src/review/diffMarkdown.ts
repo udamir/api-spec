@@ -1,5 +1,5 @@
 /**
- * The Markdown of `aspec diff` (AD §13.1): the nine sections in order, human-readable first. Every API or repository
+ * The Markdown of `aspec diff`: the nine sections in order, human-readable first. Every API or repository
  * value is a code span; identical endpoint changes are shown once with the list of endpoints.
  */
 import type { Finding } from '../report/index.ts';
@@ -195,7 +195,7 @@ function endpointTitle(item: EndpointItem): string {
   return `${code(item.route)}${item.operationId === undefined ? '' : ` (${code(item.operationId)})`}`;
 }
 
-/** Supersede links the range wrote (AD §9.6); `named` puts the endpoint first (lines shared by several endpoints). */
+/** Supersede links the range wrote; `named` puts the endpoint first (lines shared by several endpoints). */
 function linkLines(item: EndpointItem, named = false): string[] {
   const name = named ? `${code(item.operationId ?? item.route)} ` : '';
   const lines = [

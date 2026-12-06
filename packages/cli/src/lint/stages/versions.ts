@@ -1,5 +1,5 @@
 /**
- * Version-link and view rules that need only the tree (AD §11.3): supersede links between endpoint versions are
+ * Version-link and view rules that need only the tree: supersede links between endpoint versions are
  * two-sided and name existing endpoints, and a superseded endpoint is deprecated (RV-010); a `schemas/` file is used by
  * two or more files unless it is an error model, a public model (no user), recursive, a discriminator mapping target or,
  * in isolated mode, an endpoint copy file (RV-008 `single-use`): those cannot be inlined.

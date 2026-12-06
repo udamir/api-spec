@@ -10,7 +10,7 @@ import { AspecError } from '../util/index.ts';
 const shared = ordersFiles('shared');
 
 describe('check pipeline', () => {
-  it('checks the AD §8.5 trees clean in both sharing modes', async () => {
+  it('checks the orders example trees clean in both sharing modes', async () => {
     for (const mode of ['shared', 'isolated'] as const) {
       const result = await checkFiles(ordersFiles(mode));
       expect(result.findings).toEqual([]);

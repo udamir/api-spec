@@ -26,7 +26,7 @@ import type { Generated, Profile, Scale, TreeEdit } from './profile.ts';
 
 export const INPUT_FILE = 'contract/openapi.yaml';
 
-/** Tree folders and files whose size describes the tree (AD §4.1). */
+/** Tree folders and files whose size describes the tree. */
 const TREE_ROOTS = ['api', 'schemas', 'types', 'examples', 'securitySchemes', 'openapi.yaml'];
 
 export interface FileInfo {

@@ -1,5 +1,5 @@
 /**
- * Component names of the bundle (AD §5.3, §5.6, §14.2 steps 3 and 5): the assemble table extended with view names. A
+ * Component names of the bundle: the assemble table extended with view names. A
  * view is a projection in its own file in `schemas/`: a schema whose content is a `$ref` to another schema file (with
  * the sibling keywords that narrow it). It gets `<Base><View>` (`schemas/CoreSymbol/read.yaml` → `CoreSymbolRead`);
  * a file whose own name already starts with the base name keeps it. Names stay unique (a numbered suffix otherwise).

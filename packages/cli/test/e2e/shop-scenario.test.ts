@@ -611,7 +611,7 @@ describe('S3: determinism of the whole scenario', () => {
     // fixed identity and commit dates: the commits themselves are equal, not only their trees
     expect([...(await second.ws.work.lsRemote())]).toEqual([...(await first.ws.work.lsRemote())]);
     // no machine path reaches a report: `init`, `git install` and `git doctor` name the driver wrapper
-    // `<git-dir>/aspec/merge-driver.sh` (AD §16.4); only git config holds its absolute path
+    // `<git-dir>/aspec/merge-driver.sh`; only git config holds its absolute path
     for (const [path, text] of a) {
       if (!path.startsWith('reports/')) continue;
       const machine = text.split('\n').filter((line) => line.includes('<root>') || line.includes('/.git/aspec/'));

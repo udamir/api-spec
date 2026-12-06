@@ -1,5 +1,5 @@
 /**
- * Applying a migration's groups to a tree state (AD §6.2, §6.3; MCD §8.1 step 3): groups in order; within a group
+ * Applying a migration's groups to a tree state: groups in order; within a group
  * `new`, then `rename`, `remove`, `update`, `add` in list order; implicit preconditions (RV-019) and path rules
  * (RV-012) checked on every item. New files come from `content` or from a copy (`from:`, references rewritten for the new
  * location); a root rename moves the file (its history moves with it) and every reference to it; an endpoint whose
@@ -128,7 +128,7 @@ class Run {
     );
   }
 
-  /** Moves a file: its own references re-based, every reference to it re-pointed (AD §6.2 root rename). */
+  /** Moves a file: its own references re-based, every reference to it re-pointed (a root rename). */
   move(from: string, to: string): void {
     const file = this.state.get(from);
     /* v8 ignore next -- callers check that the file exists */
@@ -220,7 +220,7 @@ function createFile(run: Run, group: ChangeGroup, index: number): boolean {
   }
   run.state.set(group.file, file);
   // a file deleted earlier in the run and created again replaces it: it keeps the base file's version and history
-  // (AD §7.3: the version is the next after the base's), it does not start again at v1.0
+  // (the version is the next after the base's), it does not start again at v1.0
   const replaced = run.deleted.get(group.file);
   if (replaced === undefined) run.created.set(group.file, group.from);
   else run.origin.set(group.file, replaced);
@@ -260,7 +260,7 @@ function itemFailure(run: Run, file: string, at: ItemAt, reason: PathFailureReas
 
 /**
  * Whether a root rename may move a file to a path: a tree file path in a tree folder (never the root index, the
- * manifest, a migration or anything else in the repository, which aspec does not own: AD §4.1, MCD §2).
+ * manifest, a migration or anything else in the repository, which aspec does not own).
  */
 function treeTarget(to: string, layout: Layout): boolean {
   if (!isRepoPath(to)) return false;
@@ -357,7 +357,7 @@ function placement(run: Run, path: string, file: StateFile): string | undefined 
   return target === path ? undefined : target;
 }
 
-/** Endpoints whose route changed and that no root rename placed: moved to their placement (AD §4.3 rule 2). */
+/** Endpoints whose route changed and that no root rename placed: moved to their placement. */
 function placeEndpoints(run: Run): void {
   for (const [path, file] of new Map(run.state)) {
     const target = placement(run, path, file);

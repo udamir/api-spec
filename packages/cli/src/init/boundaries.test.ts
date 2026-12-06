@@ -47,7 +47,7 @@ describe('boundaries of the input and planning steps', () => {
     expect(buildSchemaGraph({ A: { $ref: 'x.yaml' } }, []).edges.get('A')).toEqual([]);
   });
 
-  it('refuses any RV-015 a written tree would carry, as check would report it; a recursive group passes (D6)', async () => {
+  it('refuses any RV-015 a written tree would carry, as check would report it; a recursive group passes', async () => {
     const files = new Map([
       ['openapi.yaml', ROOT],
       ['schemas/A.yaml', model('  properties:\n    b:\n      $ref: ./B.yaml#/v1.0\n')],

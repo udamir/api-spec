@@ -428,7 +428,7 @@ function exampleMarker(lifted: JsonObject, name: string, example: string): Json 
 }
 
 describe('examples of shared error responses that reference a model', () => {
-  it('marks them as standard examples of the referenced model (AD §8.4 rule 7)', () => {
+  it('marks them as standard examples of the referenced model', () => {
     const input = doc(
       {},
       {

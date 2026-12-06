@@ -1,8 +1,8 @@
 /**
- * Where a node sits in a file and how it merges (AD §12.2 step 3): its identity path, its OpenAPI context and its
+ * Where a node sits in a file and how it merges: its identity path, its OpenAPI context and its
  * merge shape. Identity paths are JSON Pointers whose array segments are identities, never positions: parameters by
  * `(in, name)`, servers by URL, tags by name, migration groups by `file`, change items by `path`, composition members and the inventory by
- * `$ref`, set and sequence members by value, anything else by structural hash (AD §6.3 selector syntax, plus
+ * `$ref`, set and sequence members by value, anything else by structural hash (the selector syntax, plus
  * `[#<hash>]`). The version key of a model file is the slot `{version}`, so content keeps its identity when the
  * version moves.
  */

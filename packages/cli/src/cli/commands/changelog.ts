@@ -1,8 +1,8 @@
 /**
- * `aspec changelog [--from <tag|release|commit>] [--to <…>] [--migration <tag>] [--by ticket|endpoint|model]`
- * (AD §13.2): rendered from the inventory in merge order. The report's `data` is the changelog (`aspec-changelog/1`);
+ * `aspec changelog [--from <tag|release|commit>] [--to <…>] [--migration <tag>] [--by ticket|endpoint|model]`:
+ * rendered from the inventory in merge order. The report's `data` is the changelog (`aspec-changelog/1`);
  * `--report md` (and the default text output) renders it. An unmerged `--migration` is rendered from the apply engine's
- * expected tree (`expectedTreeStore`). Exits 0 whenever the report was produced (AD §16.7).
+ * expected tree (`expectedTreeStore`). Exits 0 whenever the report was produced.
  */
 import { Option, type Command } from 'commander';
 import { expectedTreeStore } from '../../migrate/index.ts';

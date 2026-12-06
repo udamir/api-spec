@@ -1,5 +1,5 @@
 /**
- * A tree with base schemas, views and inline projections for bundle tests (AD §5.2, §5.3): `schemas/Item/Item.yaml`
+ * A tree with base schemas, views and inline projections for bundle tests: `schemas/Item/Item.yaml`
  * (readOnly `id`, writeOnly `secret`), the view `schemas/Item/summary.yaml` used by two endpoints, an inline projection
  * in `createItem`, a type, a shared example and a polymorphic base with a per-variant view.
  */

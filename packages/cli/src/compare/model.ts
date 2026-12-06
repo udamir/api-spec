@@ -1,5 +1,5 @@
 /**
- * The normalized effective model of an OpenAPI document (AD §16.3, §8.6): operations keyed by route; path-level
+ * The normalized effective model of an OpenAPI document: operations keyed by route; path-level
  * `parameters` and `servers` pushed into operations (other path-level fields kept per path); non-schema components
  * resolved into their uses (Reference Object `summary`/`description` overriding); every schema reference dereferenced
  * (see `schema.ts`); canonical key order with protected sequences kept. `x-aspec-*` members are tree-only and ignored.

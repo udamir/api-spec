@@ -1,5 +1,5 @@
 /**
- * Named crash points for transaction tests (MCD §3 principle 5). Disabled unless `ASPEC_CRASHPOINT` names a point
+ * Named crash points for transaction tests. Disabled unless `ASPEC_CRASHPOINT` names a point
  * (comma-separated) or a test configures them. Modes: `throw` raises `CrashpointError`; `kill` sends SIGKILL to the
  * process (a real crash, for subprocess tests); `pause` announces the point on stderr and blocks so a harness can kill
  * the process exactly there.

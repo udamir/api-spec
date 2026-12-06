@@ -1,4 +1,4 @@
-/** The change module (AD §9.7, §12.4, §16.1): replay of a migration on a moved target, rebase conflicts and resolutions. */
+/** The change module: replay of a migration on a moved target, rebase conflicts and resolutions. */
 export {
   conflictMigration,
   conflictsData,

@@ -18,8 +18,8 @@ function rows(expected: ExpectedOk): Record<string, string> {
   );
 }
 
-describe('derive: versions and the cascade (AD §7)', () => {
-  it('moves a type, the schemas that reference it and every endpoint that reaches them; a risky-only change is a revision (D1)', async () => {
+describe('derive: versions and the cascade', () => {
+  it('moves a type, the schemas that reference it and every endpoint that reaches them; a risky-only change is a revision', async () => {
     const result = await appliedOk([
       { file: 'types/OrderStatus.yaml', add: [{ path: '/enum/-', value: 'cancelled' }] },
     ]);
@@ -42,7 +42,7 @@ describe('derive: versions and the cascade (AD §7)', () => {
     });
   });
 
-  it('gives a pure file move a revision, never a major, and its referrers only their version fragment (AD §7.1)', async () => {
+  it('gives a pure file move a revision, never a major, and its referrers only their version fragment', async () => {
     const moved = 'schemas/common/Order.yaml';
     const result = await appliedOk([{ file: ORDER, rename: [{ path: '', to: moved }] }]);
     expect(rows(result)).toEqual({
@@ -61,7 +61,7 @@ describe('derive: versions and the cascade (AD §7)', () => {
     });
   });
 
-  it('gives an endpoint moved with unchanged content no version (MCD S-05)', async () => {
+  it('gives an endpoint moved with unchanged content no version', async () => {
     const result = await appliedOk([
       { file: 'api/orders/listOrders.yaml', rename: [{ path: '', to: 'api/v1/orders/listOrders.yaml' }] },
     ]);
@@ -69,7 +69,7 @@ describe('derive: versions and the cascade (AD §7)', () => {
     expect(valueOf(result, 'api/v1/orders/listOrders.yaml', '/x-aspec-versions')).toEqual({ 'v1.0': 'BASELINE' });
   });
 
-  it('treats delete then new on one path as a replacement: the next version after the base, history kept (AD §7.3)', async () => {
+  it('treats delete then new on one path as a replacement: the next version after the base, history kept', async () => {
     const result = await appliedOk([
       { file: 'schemas/Schedule.yaml', delete: true },
       {
@@ -224,7 +224,7 @@ describe('derive: versions and the cascade (AD §7)', () => {
     expect(rows(result)['schemas/Fresh.yaml']).toBe('- v1.0 new');
   });
 
-  it('links a next endpoint version created with content to its deprecated predecessor (MCD S-04)', async () => {
+  it('links a next endpoint version created with content to its deprecated predecessor', async () => {
     const v1 = endpointFile('POST /api/v1/orders', { responses: { '201': { description: 'ok' } } });
     const base = await ordersBase({ 'api/orders/createThing.yaml': v1 });
     const content = { 'x-aspec-endpoint': 'POST /api/v2/orders', responses: { '201': { description: 'ok' } } };

@@ -1,5 +1,5 @@
 /**
- * The per-file semantic three-way merge (AD §12.2): parse the three sides strictly; normalize each with the canonical
+ * The per-file semantic three-way merge: parse the three sides strictly; normalize each with the canonical
  * planner; merge by identity paths with linked pairs and derived content; serialize canonically, each open conflict
  * as standard git markers around the smallest canonical block. A side that does not parse or holds conflict markers
  * is handed back for the line merge (MG-009). The generated-file header is a fixed line, never merged: the result has

@@ -1,5 +1,5 @@
 /**
- * The JSON content of `aspec diff` and `aspec changelog` (AD §13.1, §13.2): `report.data` of their reports. Every
+ * The JSON content of `aspec diff` and `aspec changelog`: `report.data` of their reports. Every
  * member that holds API or repository content (paths, pointers, names, values, titles) is untrusted data; the
  * Markdown renderers put it in code spans only. Plain type aliases (not interfaces) so the values are `Json`.
  */
@@ -10,7 +10,7 @@ import type { Json } from '../util/index.ts';
 export const DIFF_SCHEMA = 'aspec-diff/1';
 export const CHANGELOG_SCHEMA = 'aspec-changelog/1';
 
-/** The sections of AD §13.1 a ledger entry can be assigned to. */
+/** The diff sections a ledger entry can be assigned to. */
 export type SectionId =
   | 'verdict'
   | 'migrations'
@@ -34,7 +34,7 @@ export type SideInfo = {
 
 export type FileStatus = 'added' | 'removed' | 'modified';
 
-/** AD §13.1 names the annotation class "documentation". */
+/** The diff names the annotation class "documentation". */
 export type HighestClass = 'breaking' | 'risky' | 'deprecated' | 'non-breaking' | 'documentation' | 'none';
 
 export type Verdict = {
@@ -51,7 +51,7 @@ export type Verdict = {
   /** No classified API change: only formatting and tree-only changes */
   readonly noApiChange: boolean;
   readonly noApiChangeFiles: { readonly formatting: number; readonly treeOnly: number };
-  /** Approval by a code owner: policy changes or major model versions (AD §13.5) */
+  /** Approval by a code owner: policy changes or major model versions */
   readonly approvalRequired: boolean;
   readonly policyApprovalRequired: boolean;
   /** A model file moved to a new major version */
@@ -139,7 +139,7 @@ export type ModelItem = {
   readonly before?: string;
   readonly after?: string;
   readonly move: ModelMove;
-  /** A major version needs a code owner (AD §13.5) */
+  /** A major version needs a code owner */
   readonly codeOwner: boolean;
   readonly fields: readonly FieldChange[];
   readonly recorded: readonly RecordedEntry[];
@@ -303,7 +303,7 @@ export type ChangelogEndpoint = {
   readonly againstSuperseded?: readonly ApiChange[];
 };
 
-/** A new endpoint created for a breaking change (AD §9.6): its route and the endpoint it supersedes. */
+/** A new endpoint created for a breaking change: its route and the endpoint it supersedes. */
 export type NewEndpointVersion = {
   readonly route: string;
   readonly operationId?: string;
@@ -319,7 +319,7 @@ export type ChangelogEntry = {
   readonly endpoints: readonly ChangelogEndpoint[];
   /** Every `x-aspec-versions` line the migration wrote (endpoint revisions, and `v1.0` of new endpoints) */
   readonly revisions: readonly { readonly operationId?: string; readonly route: string; readonly version: string }[];
-  /** New endpoints that supersede a deprecated one (AD §9.6) */
+  /** New endpoints that supersede a deprecated one */
   readonly newVersions: readonly NewEndpointVersion[];
   /** Routes of new endpoints that supersede none */
   readonly added: readonly string[];

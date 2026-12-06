@@ -278,7 +278,7 @@ describe('classifyEndpoints', () => {
     expect(rows(after, exposed)).toEqual([[`${pointer}/properties/tracking`, 'property-exclusion', 'non-breaking']]);
   });
 
-  it('classifies the siblings of a projection at the resolved schema, never under its $ref (AD §16.3)', () => {
+  it('classifies the siblings of a projection at the resolved schema, never under its $ref', () => {
     const pointer = '/requestBody/content/application~1json/schema';
     const base = withOrder(orderSchema({}));
     const described = doc(body({ $ref: '#/components/schemas/Order', description: 'y' }), base);
@@ -311,7 +311,7 @@ describe('classifyEndpoints', () => {
     ]);
   });
 
-  it('leaves readOnly properties out of requests and writeOnly properties out of responses (AD §5.2 rule 3)', () => {
+  it('leaves readOnly properties out of requests and writeOnly properties out of responses', () => {
     const reply = '/responses/200/content/application~1json/schema';
     const created = { type: 'string', readOnly: true };
     const secret = { type: 'string', writeOnly: true };
@@ -417,7 +417,7 @@ describe('classifyEndpoints', () => {
       { properties: { id: { enum: ['a'] } } },
       ['/properties/id/enum', 'enum-keyword', 'non-breaking'],
     ],
-  ] as const)('classifies a %s projection: %s (AD §7.1)', (position, _name, siblings, expected) => {
+  ] as const)('classifies a %s projection: %s', (position, _name, siblings, expected) => {
     const prefix =
       position === 'request'
         ? '/requestBody/content/application~1json/schema'
@@ -740,7 +740,7 @@ describe('classifyEndpoints', () => {
     expect(rows(secured([{ a: [] }]), malformed)).toEqual([['/security', 'security', 'breaking']]);
   });
 
-  it('resolves a changed security scheme into every endpoint that requires it (AD §16.3)', () => {
+  it('resolves a changed security scheme into every endpoint that requires it', () => {
     const [unnamed] = endpoint(
       anonymous({ type: 'http', scheme: 'basic' }),
       anonymous({ type: 'http', scheme: 'bearer' }),

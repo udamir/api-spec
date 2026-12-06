@@ -1,5 +1,5 @@
 /**
- * The MCD §13 user scenarios S-01..S-10 on the orders tree in a git sandbox, through the CLI.
+ * The user scenarios S-01..S-10 of `aspec migration` on the orders tree in a git sandbox, through the CLI.
  */
 import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -47,7 +47,7 @@ async function edit(dir: string, path: string, change: (text: string) => string)
   await writeFile(join(dir, path), change(await readText(dir, path)));
 }
 
-describe('aspec migration: user scenarios (MCD §13)', () => {
+describe('aspec migration: user scenarios', () => {
   it('S-01 adds a field by editing the migration, S-02 by editing the tree: identical migrations and trees', async () => {
     const one = await started();
     const head = await readText(one.dir, FILE);
@@ -273,7 +273,7 @@ describe('aspec migration: user scenarios (MCD §13)', () => {
     expect(data(minimal)['changed']).toBe(false);
   });
 
-  it('S-09 reports the comments of the items tidy dropped or folded away (MCD §9 step 4)', async () => {
+  it('S-09 reports the comments of the items tidy dropped or folded away', async () => {
     const repo = await started();
     const history: ChangeGroup[] = [
       { file: 'schemas/Money.yaml', update: [{ path: '/properties/currency/maxLength', value: 3 }] },

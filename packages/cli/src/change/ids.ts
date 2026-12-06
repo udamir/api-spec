@@ -1,5 +1,5 @@
 /**
- * Conflict ids (AD §9.7 step 4, §12.3): the first 12 hex digits of the SHA-256 of the conflict kind (its rule), the
+ * Conflict ids: the first 12 hex digits of the SHA-256 of the conflict kind (its rule), the
  * file and the identity path, so a repeated rebase that meets the same conflict gives it the same id. A second conflict
  * with the same three gets an ordinal.
  */

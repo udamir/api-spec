@@ -1,5 +1,5 @@
 /**
- * Projection normalization (AD §5.3, §14.2 step 5). Siblings of `$ref` exist only in the tree:
+ * Projection normalization. Siblings of `$ref` exist only in the tree:
  * - generator form: a projection `{ $ref, …siblings }` becomes `allOf: [{ $ref }, { …siblings }]`, composition kept;
  * - render form (after the merge): `false` properties are dropped, except in direct `oneOf`/`anyOf` branches where
  *   they tell the variants apart (the merge distributed the exclusions into the branches).

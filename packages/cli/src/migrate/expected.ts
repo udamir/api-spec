@@ -1,5 +1,5 @@
 /**
- * The expected tree (MCD §3 principle 2): the tree at `base` (read from git) with the migration applied, computed in
+ * The expected tree: the tree at `base` (read from git) with the migration applied, computed in
  * memory, headers included. `capture`, `show`, `status`, `check` and `fix` compare against it; `apply` writes it.
  * Untouched files keep their base bytes; every file the migration or the derivation changed is written in canonical
  * form; the inventory gets the migration's line. The files are cached under `.aspec/expected/` keyed by base commit,
@@ -120,7 +120,7 @@ function baseWithoutTree(commit: string): AspecError {
 
 /**
  * The layout of a commit: its own manifest's, else the given one. A base is read with the layout it was written in, so
- * an endpoint folder changed on the branch without moving the endpoint files (AD §5: that is a migration of root
+ * an endpoint folder changed on the branch without moving the endpoint files (that is a migration of root
  * renames) shows as removed endpoints (RV-006) instead of a base without endpoints.
  */
 export async function committedLayout(store: FileStore, layout: Layout): Promise<Layout> {

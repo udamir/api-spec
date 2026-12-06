@@ -13,7 +13,7 @@ const doc = (paths: JsonObject, extra: JsonObject = {}): JsonObject => ({
 const ok = { description: 'ok' };
 
 describe('equalityGate on the orders fixtures', () => {
-  it('proves both trees describe the source API (AD §8.6)', async () => {
+  it('proves both trees describe the source API', async () => {
     for (const mode of ['shared', 'isolated'] as const) {
       const assembled = assemble(await buildTree(ordersFiles(mode)));
       const result = equalityGate({

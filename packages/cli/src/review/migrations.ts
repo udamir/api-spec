@@ -1,5 +1,5 @@
 /**
- * Section 2 (AD §13.1): the migrations in the range (the head inventory's tags the base inventory does not list, in
+ * Section 2: the migrations in the range (the head inventory's tags the base inventory does not list, in
  * merge order), migration files that changed otherwise, and the recorded-change verification (RV-016), which the apply
  * engine computes through a hook.
  */

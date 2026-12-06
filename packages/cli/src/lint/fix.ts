@@ -1,5 +1,5 @@
 /**
- * The fix planner (AD §11.4 steps 2–3, §16.6 remediation): for every fixable finding, the tree edits that fix it
+ * The fix planner: for every fixable finding, the tree edits that fix it
  * (file, pointer, operation, value) with the SHA-256 of the file they were computed against, and the same edits as a
  * migration change group. Findings apply derives away (versions, root index, supersede links) are fixed by re-applying.
  * Safe fixes are always planned, conditional ones only when selected with `--only`, manual ones carry candidate
@@ -143,7 +143,7 @@ export function planFixes(tree: Tree, findings: readonly Finding[], options: Fix
   return { fixes, skipped };
 }
 
-/** The finding with its planned patch and choices in the remediation (AD §16.6). */
+/** The finding with its planned patch and choices in the remediation. */
 export function withRemediation(finding: Finding, fix: PlannedFix | undefined): Finding {
   if (fix === undefined) return finding;
   const patch =

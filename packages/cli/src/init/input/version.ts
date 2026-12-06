@@ -1,5 +1,5 @@
 /**
- * Input version detection (AD §8.2): the entry document's `openapi` field decides; Swagger 2.0, Swagger 1.x and
+ * Input version detection: the entry document's `openapi` field decides; Swagger 2.0, Swagger 1.x and
  * unknown versions are IN-005 with the conversion tool to run first in `expected` (`{ tool, versions }`); OpenAPI 3.2 is IT-003 in this release; an untested patch of 3.0 or 3.1 is IN-005 with `--dialect-check strict`
  * and a warning otherwise; `--no-convert` refuses anything but 3.1; `jsonSchemaDialect` must be absent or the 3.1 base.
  */
@@ -29,11 +29,11 @@ export const BASE_DIALECT = 'https://spec.openapis.org/oas/3.1/dialect/base';
 
 const MINOR = /^3\.([0-2])\.\d+$/;
 
-/** The OpenAPI versions an input must be converted to before `init` (AD §8.2). */
+/** The OpenAPI versions an input must be converted to before `init`. */
 const TARGET_VERSIONS: readonly string[] = ['3.0', '3.1'];
 
 /**
- * The conversion tool to run first (AD §8.2 table): swagger2openapi for Swagger 2.0 (also an `openapi: 2.x` field),
+ * The conversion tool to run first: swagger2openapi for Swagger 2.0 (also an `openapi: 2.x` field),
  * api-spec-converter for Swagger 1.x and other API description formats; none for a later OpenAPI 3 minor (no tool
  * converts it back).
  */
@@ -65,7 +65,7 @@ export interface DialectRow {
 
 export interface DialectTable {
   readonly inputs: readonly DialectRow[];
-  /** What the tree holds and bundles emit (AD §5.8) */
+  /** What the tree holds and bundles emit */
   readonly tree: { readonly openapi: string; readonly jsonSchemaDialect: string };
 }
 
@@ -73,7 +73,7 @@ function tested(minor: string): string[] {
   return TESTED_VERSIONS.filter((version) => version.startsWith(minor));
 }
 
-/** The supported input versions and the tree dialect (AD §8.2, §11.1 `aspec rules --dialects`). */
+/** The supported input versions and the tree dialect (`aspec rules --dialects`). */
 export function dialectTable(): DialectTable {
   return {
     inputs: [

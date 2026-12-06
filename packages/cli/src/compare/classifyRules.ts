@@ -1,5 +1,5 @@
 /**
- * The classification rules (AD §7.1, §16.3): the five classes, the direction helpers and the rules for one keyword
+ * The classification rules: the five classes, the direction helpers and the rules for one keyword
  * value, ported from api-smart-diff 2.0.2 (its JSON Schema and OpenAPI 3.x rule sets, `src/jsonSchema/*.ts`,
  * `src/openapi/*.ts`). A rule gives the class of an add, a remove and a replace for data the server reads (`in`:
  * request bodies, parameters) and for data it writes (`out`: responses, response headers); a rule stated once for `in`

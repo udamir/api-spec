@@ -1,5 +1,5 @@
 /**
- * Step 7 of the pipeline (AD §8.3, §5.5): the tree has no same-file pointers and no `$defs`, so every schema reference
+ * Step 7 of the pipeline: the tree has no same-file pointers and no `$defs`, so every schema reference
  * to a node that is not a whole component (`#/components/schemas/Order/properties/id`, `#/paths/…/schema`), and every
  * `$defs` entry (of the input or of a bundled external file), becomes a named component schema. The original node
  * stays where it is (a reference target inside another schema keeps its inline copy); references are rewritten to the

@@ -39,7 +39,7 @@ const WARNING_ONLY = withFiles(shared, {
 });
 
 describe('aspec check', () => {
-  it('passes the AD §8.5 trees', async () => {
+  it('passes the orders example trees', async () => {
     for (const mode of ['shared', 'isolated'] as const) {
       const result = await runCli(['check'], await treeDir(ordersFiles(mode)));
       expect(result.exitCode).toBe(0);

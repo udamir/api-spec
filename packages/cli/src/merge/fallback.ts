@@ -1,5 +1,5 @@
 /**
- * The text fallback (AD §12.2 step 1, MG-009): when a side does not parse or holds conflict markers, the file is merged
+ * The text fallback (MG-009): when a side does not parse or holds conflict markers, the file is merged
  * line by line by `git merge-file` (through `vcs`), in role order with role labels; without git, the same merge runs
  * in process (node-diff3). The inner driver never writes markers: overlapping lines keep the base.
  */

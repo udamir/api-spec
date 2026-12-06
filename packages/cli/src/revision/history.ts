@@ -1,5 +1,5 @@
 /**
- * History entries (AD §5.1, §6.5): the `migrations` section of a model file maps every version to the entry that
+ * History entries: the `migrations` section of a model file maps every version to the entry that
  * produced it: the migration's tag, the `file`, and the change lists that turned the previous version into this one.
  * `init` writes `{ tag: BASELINE, note }`; a file created by a migration starts with `{ tag, file, new: true }` (with
  * `from` for a copy). Entries are forward-only and in sequence: each key is the next revision or the next major version
@@ -17,7 +17,7 @@ import {
 } from './changes.ts';
 import { BASE_VERSION, compareVersions, formatVersion, isSuccessor, parseVersion, type Version } from './version.ts';
 
-/** The reserved tag of `init` (AD §6.1). */
+/** The reserved tag of `init`. */
 export const BASELINE_TAG = 'BASELINE';
 
 /** The section that holds a model file's history. */
@@ -144,7 +144,7 @@ export function historyJson(history: History): JsonObject {
   return out;
 }
 
-/** The `init` entry: `{ tag: BASELINE, note }` (AD §5.1). */
+/** The `init` entry: `{ tag: BASELINE, note }`. */
 export function baselineEntry(note: string): HistoryEntry {
   return { tag: BASELINE_TAG, note };
 }

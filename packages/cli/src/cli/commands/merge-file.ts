@@ -1,5 +1,5 @@
 /**
- * `aspec merge-file <base> <current> <incoming> [<path>] [--marker-size <n>] [--inner]` (AD §12.2, §12.5): the
+ * `aspec merge-file <base> <current> <incoming> [<path>] [--marker-size <n>] [--inner]`: the
  * semantic three-way merge of one tree file, as git's merge driver (`merge.aspec.driver = aspec merge-file %O %A %B
  * %P`). The result is written to `<current>` (git's `%A`); the exit code is 0 when the merge is clean and 1 when
  * conflicts remain, never anything else once the arguments parse. The report lists every conflict (MG rules) and

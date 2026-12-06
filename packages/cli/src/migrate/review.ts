@@ -1,6 +1,6 @@
 /**
  * What the review commands (`diff`, `changelog`) need from the apply engine, in the shapes of the review module's hooks:
- * - `expectedTreeStore`: a migration's base store with the migration applied (MCD: the expected tree), as a store the
+ * - `expectedTreeStore`: a migration's base store with the migration applied (the expected tree), as a store the
  *   review loads like any side: the base's files, the expected tree files and the inventory, and the migration file;
  * - `rangeRecordedChanges`: RV-016 for a revision range: the base revision with the range's migrations replayed in
  *   merge order, compared with the head revision (or the working tree).
@@ -94,7 +94,7 @@ async function rangeMigrations(store: FileStore, tags: readonly string[]) {
 }
 
 /**
- * RV-016 for a revision range (AD §13.1 section 2): the base revision with the range's migrations replayed in merge
+ * RV-016 for a revision range: the base revision with the range's migrations replayed in merge
  * order against the head revision (`undefined`: the working tree). A side without a manifest has nothing to verify.
  */
 export async function rangeRecordedChanges(input: {

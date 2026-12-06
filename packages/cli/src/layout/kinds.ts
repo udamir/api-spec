@@ -1,5 +1,5 @@
 /**
- * File kinds (AD §4.3 rule 3): kinds come from content, not from location. An endpoint is a file with
+ * File kinds: kinds come from content, not from location. An endpoint is a file with
  * `x-aspec-endpoint` (or `x-aspec-webhook`); a security scheme is a Security Scheme Object; an example file is a map of
  * Example Objects or example records; every other file is a schema. The only folder rules are what each folder may hold
  * (RV-014): a schema in the endpoint folder, a non-example in `examples/`, a non-scheme in `securitySchemes/`, a non-type
@@ -101,7 +101,7 @@ function isConstUnion(oneOf: Json | undefined): boolean {
 }
 
 /**
- * A type (AD §4.2, §8.4 rules 2–3): an enum (`enum`, or `oneOf` of `const`) or a simple type (one scalar type with its
+ * A type: an enum (`enum`, or `oneOf` of `const`) or a simple type (one scalar type with its
  * validation), without object or array structure, composition or references.
  */
 export function isTypeSchema(value: Json): boolean {

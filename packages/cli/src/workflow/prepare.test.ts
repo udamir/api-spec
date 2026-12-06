@@ -1,5 +1,5 @@
 /**
- * `aspec prepare` through the CLI in git sandboxes with a bare `origin` (AD §9.5): reports, the no-op on a prepared
+ * `aspec prepare` through the CLI in git sandboxes with a bare `origin`: reports, the no-op on a prepared
  * branch, re-applying on a target that moved elsewhere (second parent, files outside the tree carried), RV-009,
  * refusals; and the merge guarantee: prepared tickets that touch different files merge with git's plain text merge
  * (no aspec driver installed) without conflict, with the expected API content, and `check --strict` passes on the
@@ -287,7 +287,7 @@ describe('aspec prepare', () => {
   });
 });
 
-describe('the merge guarantee (AD §9.5)', () => {
+describe('the merge guarantee', () => {
   it('merges two prepared tickets on different files with git plain merge, without the aspec driver', async () => {
     const repo = await originRepo();
     expect((await repo.git(['config', '--get-regexp', '^merge\\.aspec'], [1])).exitCode).toBe(1);

@@ -1,5 +1,5 @@
 /**
- * Step 5 of the pipeline (AD §8.3, §5.4): one endpoint per operation and webhook operation. Path Items are resolved,
+ * Step 5 of the pipeline: one endpoint per operation and webhook operation. Path Items are resolved,
  * path-level `parameters` and `servers` are copied into every operation of the path (operation parameters win by
  * `in` + `name`), path-level `summary`, `description` and extensions are kept for `x-aspec-paths`. Operation ids come
  * from the input, `--operation-id <route>=<id>` or the resource rule; a duplicate (after ASCII case folding), an id

@@ -1,5 +1,5 @@
 /**
- * Oracle test (D1): aspec's classifier against api-smart-diff 2.0.2 itself. Every case is a pair of OpenAPI 3.1
+ * Oracle test: aspec's classifier against api-smart-diff 2.0.2 itself. Every case is a pair of OpenAPI 3.1
  * documents; both tools classify it and the worst class per direction (request: parameters and the request body;
  * response: responses) must agree wherever the construct exists in both. Intentional differences are listed in
  * `DIFFERENCES` with aspec's class and the reason; there must be almost none.
@@ -930,24 +930,23 @@ operation('deprecated', 'operation undeprecated', { ...ok, deprecated: true }, {
 const DIFFERENCES: Readonly<Record<string, { readonly aspec: Verdicts; readonly reason: string }>> = {
   'required on a readOnly property added': {
     aspec: { response: 'non-breaking' },
-    reason: 'the render bundle drops readOnly properties and their required names from requests (AD §5.2 rule 3)',
+    reason: 'the render bundle drops readOnly properties and their required names from requests',
   },
   'required on a writeOnly property removed': {
     aspec: { request: 'non-breaking' },
-    reason: 'the render bundle drops writeOnly properties and their required names from responses (AD §14.2 step 5)',
+    reason: 'the render bundle drops writeOnly properties and their required names from responses',
   },
   'property excluded': {
     aspec: { request: 'risky', response: 'non-breaking' },
-    reason: 'the render bundle drops false properties (AD §5.3): an exclusion is the removal of the property',
+    reason: 'the render bundle drops false properties: an exclusion is the removal of the property',
   },
   'exclusion added': {
     aspec: { request: 'non-breaking', response: 'non-breaking' },
-    reason:
-      'the render bundle drops false properties (AD §5.3): excluding an undeclared name changes nothing published',
+    reason: 'the render bundle drops false properties: excluding an undeclared name changes nothing published',
   },
   'exclusion lifted': {
     aspec: { request: 'non-breaking', response: 'non-breaking' },
-    reason: 'the render bundle drops false properties (AD §5.3): lifting an exclusion adds an optional property',
+    reason: 'the render bundle drops false properties: lifting an exclusion adds an optional property',
   },
   'enum reordered': {
     aspec: { request: 'annotation', response: 'annotation' },

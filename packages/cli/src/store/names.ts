@@ -1,11 +1,11 @@
 /**
- * File and folder names (AD §11.3, Names): operationIds and schema names encoded so they are equal on every OS.
+ * File and folder names: operationIds and schema names encoded so they are equal on every OS.
  * ASCII letters, digits, `-`, `_` and `.` stay as they are; every other character is percent-encoded as UTF-8 (upper-case
  * hex) after NFC normalization; a Windows reserved name has its first character encoded. Additions (documented
  * deviations): a name of dots only, and a trailing dot (which Windows drops), have that dot encoded too.
  */
 
-/** Longest name in bytes (AD §11.3, TR-015). */
+/** Longest name in bytes (TR-015). */
 export const MAX_NAME_BYTES = 120;
 
 const PLAIN = /^[A-Za-z0-9._-]$/;

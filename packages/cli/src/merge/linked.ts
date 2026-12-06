@@ -1,5 +1,5 @@
 /**
- * Linked pairs (AD §12.2 step 4, MG-013): nodes that only make sense together. When each side changed a different
+ * Linked pairs (MG-013): nodes that only make sense together. When each side changed a different
  * node of one pair, taking both changes could produce a contract neither side wrote (a required property that no
  * longer exists, a default outside the enum), so the pair is one conflict on its container:
  * - `required` ↔ `properties` of one schema, for the same property name;

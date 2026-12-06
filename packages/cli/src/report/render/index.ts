@@ -1,5 +1,5 @@
 /**
- * Report renderers (AD §11.1): json, text, md, sarif, gitlab-codequality. Renderers never add information: the JSON
+ * Report renderers: json, text, md, sarif, gitlab-codequality. Renderers never add information: the JSON
  * report is the source of truth. Only the CLI depends on renderers.
  */
 import type { RuleRegistry } from '../registry.ts';

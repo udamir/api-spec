@@ -1,5 +1,5 @@
 /**
- * Section 8 (AD §13.1, §9.7 step 4): the conflict resolutions recorded under `resolutions:` in the migrations of the
+ * Section 8: the conflict resolutions recorded under `resolutions:` in the migrations of the
  * range, with the chosen side and the classification of the decided file's change in this diff.
  */
 import type { ChangeClass } from '../compare/index.ts';

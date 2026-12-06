@@ -1,5 +1,5 @@
 /**
- * Inventory and parse (AD §11.2 step 1): what loading the tree found. Every tree file was parsed strictly with ranges
+ * Inventory and parse: what loading the tree found. Every tree file was parsed strictly with ranges
  * (IN-001..IN-004), classified by content with the folder rules (RV-014), model files unwrapped (RV-002 shape) and
  * endpoint markers and version maps read (TR-005, RV-007).
  */

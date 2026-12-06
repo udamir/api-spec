@@ -27,7 +27,7 @@ const BASE: Migration = {
 const encode = (text: string): Uint8Array => new TextEncoder().encode(text);
 
 describe('writeMigration', () => {
-  it('writes a new migration in canonical form without the header (MCD §5)', () => {
+  it('writes a new migration in canonical form without the header', () => {
     expect(writeMigration(BASE)).toBe(
       'migration: LB-3101\ntag: LB-3101\ntitle: Streams can be enabled and disabled\nbase: 2b7e1c94d0a8f3e6b5c2a1d7e9f0b3c4a6d8e2f1\nchanges: []\n',
     );
@@ -136,7 +136,7 @@ describe('writeMigration', () => {
 });
 
 describe('inventory', () => {
-  it('reads, appends and writes migrations.yaml (AD §6.7)', () => {
+  it('reads, appends and writes migrations.yaml', () => {
     const text = writeInventory(['LB-3001', 'LB-3002']);
     expect(text).toBe(
       `${GENERATED_HEADER}\nmigrations:\n  - $ref: ./migrations/LB-3001.yaml\n  - $ref: ./migrations/LB-3002.yaml\n`,

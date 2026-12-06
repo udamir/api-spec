@@ -1,5 +1,5 @@
 /**
- * The `migration` subcommands through the CLI: refusals and exit codes (MCD §4, §11), plan mode, `--migration`,
+ * The `migration` subcommands through the CLI: refusals and exit codes, plan mode, `--migration`,
  * `show`, `status`, `capture --no-apply`, `tidy`, `apply --watch`, and `fix --write`.
  */
 import { mkdir, rm, writeFile } from 'node:fs/promises';
@@ -325,7 +325,7 @@ describe('migration capture, tidy, show, status', () => {
     expect(rules(unparsable)).toContain('MN-005 unparsable');
   });
 
-  it('refuses to capture while the migration changed since it was last applied (MN-012, D3)', async () => {
+  it('refuses to capture while the migration changed since it was last applied (MN-012)', async () => {
     const repo = await started();
     const group = { file: ORDER, add: [{ path: '/description', value: 'An order' }] };
     await migrate(repo, [group]);
@@ -358,7 +358,7 @@ describe('migration capture, tidy, show, status', () => {
     expect(rules(await runCli(['migration', 'capture', '--report', 'json'], repo.dir))).toEqual(['RV-019 missing']);
   });
 
-  it('captures a property inserted mid-map as an add that apply appends (D2)', async () => {
+  it('captures a property inserted mid-map as an add that apply appends', async () => {
     const repo = await started();
     const text = (await readText(repo.dir, ORDER)).replace(
       '    status:\n',

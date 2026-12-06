@@ -1,6 +1,6 @@
 /**
- * Model files in the merge (AD §5.1): the version key is derived, so content is merged under the slot `{version}`
- * whatever version each side has, and the key itself is a derived unit decided whole (AD §12.2 step 5).
+ * Model files in the merge: the version key is derived, so content is merged under the slot `{version}`
+ * whatever version each side has, and the key itself is a derived unit decided whole.
  */
 import type { RootKind } from '../oas/index.ts';
 import { parseVersion } from '../revision/index.ts';

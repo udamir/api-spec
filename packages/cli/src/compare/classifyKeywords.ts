@@ -1,5 +1,5 @@
 /**
- * Keyword handlers of the schema walk (AD §16.3): the keywords that are not compared as a whole value, with the rules
+ * Keyword handlers of the schema walk: the keywords that are not compared as a whole value, with the rules
  * of api-smart-diff 2.0.2 (`jsonSchema.classify.ts`, `openapi3.schema.ts`): `type`, `enum`, `required`, `properties`,
  * named schema maps, compositions, tuples, `items`, the permissiveness keywords, `not` and `discriminator`, and the
  * shape rule for a schema replaced by `true`, `false` or a value of another kind.
@@ -381,7 +381,7 @@ function visibility(at: KeywordSite, name: string, becameHidden: boolean): Verdi
 
 /**
  * How the data at this side carries a property: `present`, `hidden` (`readOnly` in a request, `writeOnly` in a
- * response: the render bundle drops it there), `excluded` (`false`: the render bundle drops it everywhere, AD §5.3) or
+ * response: the render bundle drops it there), `excluded` (`false`: the render bundle drops it everywhere) or
  * `absent`.
  */
 type Presence = 'present' | 'hidden' | 'excluded' | 'absent';

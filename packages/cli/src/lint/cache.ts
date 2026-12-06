@@ -1,5 +1,5 @@
 /**
- * The check cache (AD §11.2 "Cache"): results keyed by the digest of what they are computed from, under
+ * The check cache: results keyed by the digest of what they are computed from, under
  * `.aspec/cache/<kind>/<key>.json`. The stages that cost most are keyed by the assembled document's digest: the lint
  * engine's problems (`engine`) and the schema validation of values (`values`); their findings are rebuilt from the
  * cached results with the tree's locations, so a cached run gives the same report as `--no-cache`. A key also holds the

@@ -1,5 +1,5 @@
 /**
- * Loading a tree (AD §4.1, §11.2 step 1): every file of `openapi.yaml` and the tree folders is read from any
+ * Loading a tree: every file of `openapi.yaml` and the tree folders is read from any
  * `FileStore`, parsed strictly with ranges, classified by content (with the folder rules, RV-014), its header detected,
  * model files unwrapped (RV-002 for a broken version form) and endpoint markers and versions read (TR-005, RV-007).
  * Files outside the tree are ignored. A `Tree` is immutable.

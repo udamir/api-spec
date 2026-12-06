@@ -128,7 +128,7 @@ const RECURSIVE = {
   },
 };
 
-describe('mutual recursion: recursive groups in schemas/ (cycles-04, D6)', () => {
+describe('mutual recursion: recursive groups in schemas/ (cycles-04)', () => {
   for (const mode of ['shared', 'isolated'] as const) {
     it(`init, check and bundle agree on a recursive group: no RV-015 (${mode})`, async () => {
       const dir = (await tempDir()).path;

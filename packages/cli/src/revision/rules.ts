@@ -1,5 +1,5 @@
 /**
- * The RV family (AD §11.3): versions, history, migrations and the tree's folder and reference rules. One definition per
+ * The RV family: versions, history, migrations and the tree's folder and reference rules. One definition per
  * rule for every module that reports it (layout, graph, migrate, apply, check); a module that needs a new message adds
  * a template here. Templates hold CLI-authored words only; files, pointers and values go in typed finding fields.
  */
@@ -221,7 +221,7 @@ export const RV_RULES: readonly RuleDef[] = [
     level: 'E',
     title: 'reference-direction',
     description:
-      'A reference against the direction api → schemas → types, an endpoint referencing an endpoint, or a cycle between files other than a recursive group (a cycle of schema files in schemas/, AD §4.2).',
+      'A reference against the direction api → schemas → types, an endpoint referencing an endpoint, or a cycle between files other than a recursive group (a cycle of schema files in schemas/).',
     fixability: 'manual',
     action: 'Move the schema down a layer, or inline it.',
     templates: {

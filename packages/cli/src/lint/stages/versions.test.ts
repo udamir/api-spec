@@ -29,7 +29,7 @@ describe('versions stage', () => {
     expect(findings[0]?.level).toBe('W');
   });
 
-  it('does not report discriminator mapping targets, which must be files (AD §5.5)', async () => {
+  it('does not report discriminator mapping targets, which must be files', async () => {
     const card = { type: 'object', properties: { kind: { type: 'string' } } };
     const files = withFiles(shared, {
       'schemas/Order.yaml': (shared['schemas/Order.yaml'] ?? '').replace(

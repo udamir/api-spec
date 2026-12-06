@@ -1,5 +1,5 @@
 /**
- * The first difference of two model nodes (AD §8.6: a failed gate reports "the first differing pointer on both
+ * The first difference of two model nodes (a failed gate reports "the first differing pointer on both
  * sides"): both DAGs are descended in parallel along children whose hashes differ. A child present on one side only is
  * reported with the parent on the other side. Inside reference cycles members are paired by definition pointer (or by
  * canonical index for renamed copies), and `$cycle` leaves are equal when they target paired members, so a renumbering

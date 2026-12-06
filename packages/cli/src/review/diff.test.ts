@@ -76,7 +76,7 @@ describe('diff over a migration history', () => {
     expect(Object.keys(full.ledger.sections)).toEqual(expect.arrayContaining(['endpoints', 'models']));
   });
 
-  it('covers each section of AD §13.1', () => {
+  it('covers each section of the diff', () => {
     expect(full.verdict).toMatchObject({
       highestClass: 'risky',
       approvalRequired: true,
@@ -325,7 +325,7 @@ describe('diff of shared-mode trees', () => {
     expect(md).not.toContain('$ref');
   });
 
-  it('names a new endpoint version by the endpoint it supersedes, and keeps revisions apart (AD §9.6)', async () => {
+  it('names a new endpoint version by the endpoint it supersedes, and keeps revisions apart', async () => {
     const created = base['api/orders/createOrder.yaml'] ?? '';
     const versioned = created
       .replace('x-aspec-endpoint: POST /orders', 'x-aspec-endpoint: POST /v2/orders')

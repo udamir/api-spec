@@ -1,5 +1,5 @@
 /**
- * Reading and validating migration files (AD §6.2, §6.6, RV-013; MCD §6). Every structural condition of RV-013 is
+ * Reading and validating migration files (RV-013). Every structural condition of RV-013 is
  * checked here: the file shape, groups without `file`, unknown lists and fields, one node in two lists of a group, a
  * root change other than a file rename, `new` with `delete`, a `delete` group with lists, a new file without exactly
  * one of `content` and `from`, malformed paths and files, and the derived values visible without the tree (version
@@ -59,7 +59,7 @@ export interface MigrationProblem {
   readonly code: MigrationProblemCode;
 }
 
-/** Tree-aware derived-value check (AD §6.2 "No derived values"), supplied by the apply engine. */
+/** Tree-aware derived-value check, supplied by the apply engine. */
 export type DerivedValueHook = (group: ChangeGroup, index: number) => readonly MigrationProblem[];
 
 export interface ParseMigrationOptions {
@@ -79,7 +79,7 @@ export interface ParsedMigration {
 
 const TOP_FIELDS = ['migration', 'tag', 'title', 'base', 'changes', 'conflict', 'resolutions'];
 const GROUP_FIELDS = ['file', 'new', 'from', 'content', 'delete', 'note', ...CHANGE_LISTS];
-/** Endpoint markers apply derives (AD §6.2): never written by a migration. */
+/** Endpoint markers apply derives: never written by a migration. */
 const DERIVED_MARKERS: ReadonlySet<string> = new Set([
   'x-aspec-versions',
   'x-aspec-superseded-by',
@@ -158,7 +158,7 @@ function isTreeFilePath(path: string): boolean {
   return isRepoPath(path) && !hasGitSegment(path);
 }
 
-/** Version fragments in `$ref` values of a migration value (MCD §6: apply appends the current version). */
+/** Version fragments in `$ref` values of a migration value (apply appends the current version). */
 export function versionFragments(value: Json, pointer: string): Problems {
   if (isJsonArray(value)) return value.flatMap((item, index) => versionFragments(item, childPointer(pointer, index)));
   if (!isJsonObject(value)) return [];
@@ -209,7 +209,7 @@ function valueFragments(group: JsonObject, at: string): Problems {
   ];
 }
 
-/** The group shapes AD §6.2 allows: lists; `new: true` with exactly one of `content` and `from`; `delete: true` alone. */
+/** The allowed group shapes: lists; `new: true` with exactly one of `content` and `from`; `delete: true` alone. */
 function shapeProblems(
   group: JsonObject,
   parts: { readonly created: boolean; readonly deleted: boolean },

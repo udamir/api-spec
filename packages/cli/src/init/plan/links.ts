@@ -1,5 +1,5 @@
 /**
- * Link `operationRef`s become `operationId`s (AD §8.3 step 5, §5.4): the tree names operations by id only. A link
+ * Link `operationRef`s become `operationId`s: the tree names operations by id only. A link
  * whose `operationRef` is an internal pointer to a planned operation is rewritten; the rewrite is a typed planned change
  * (`conversion`, rule `operation-ref`) at the link's pointer, so the round-trip gate applies the same edit.
  */

@@ -213,7 +213,7 @@ describe('schemas', () => {
     expect(unmergeable.refSiblingConflicts).toEqual([]);
   });
 
-  it('merges annotation siblings of a projection into its target, the projection winning (AD §16.3)', () => {
+  it('merges annotation siblings of a projection into its target, the projection winning', () => {
     const target = {
       A: { type: 'object', description: 'base', title: 'B', deprecated: false, examples: ['a'], readOnly: false },
     };

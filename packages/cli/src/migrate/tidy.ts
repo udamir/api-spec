@@ -1,5 +1,5 @@
 /**
- * `aspec migration tidy` (MCD §9): the migration rewritten as an equivalent minimal one. Groups merge and changes fold
+ * `aspec migration tidy`: the migration rewritten as an equivalent minimal one. Groups merge and changes fold
  * (`fold.ts`), changes with no effect at the base and empty groups are dropped (RV-018), and the result is proven
  * equivalent by applying both in memory and comparing every file (model files by version, content and history
  * versions; other files byte for byte). When the full fold is not equivalent, only the drops are kept; when even that
@@ -130,7 +130,7 @@ function foldFile(changes: readonly ChangeGroup[], file: string, contextOf: Cont
 
 /**
  * The fold of every file whose own fold keeps the result, when folding all of them at once does not: one fold that
- * changes the result (a remove and add that moves a member) no longer keeps every other redundancy (MCD §9).
+ * changes the result (a remove and add that moves a member) no longer keeps every other redundancy.
  */
 function foldPerFile(input: TidyInput, reference: ExpectedOk, contextOf: ContextOf): readonly ChangeGroup[] {
   let changes: readonly ChangeGroup[] = input.migration.changes;

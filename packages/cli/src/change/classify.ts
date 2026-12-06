@@ -1,5 +1,5 @@
 /**
- * The replay table of AD §9.7 step 3 for one change item: against the target's node, with the value at the old base
+ * The replay table for one change item: against the target's node, with the value at the old base
  * as the precondition. `apply` (R1, R2, R4) carries the new content; `already` (R3) drops the change; `conflict` is K1
  * (the node changed to another value) or K2 (deleted on one side, changed on the other).
  */

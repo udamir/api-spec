@@ -1,6 +1,6 @@
 /**
- * The BD family (AD §11.3, §14.2): what composition and the bundle report. BD-001 to BD-005 are AD's; BD-006 is the
- * report AD §5.6 asks of the bundle when inline schemas with one marker differ inside one file.
+ * The BD family: what composition and the bundle report. BD-006 is the report the bundle gives when inline schemas
+ * with one marker differ inside one file.
  */
 import { defineRule, type RuleDef } from '../report/index.ts';
 
@@ -79,7 +79,7 @@ export const BD_RULES: readonly RuleDef[] = [
     level: 'W',
     title: 'marker-variants',
     description:
-      'Inline schemas with the same x-aspec-schema marker differ inside one file, so the bundle hoists them under numbered component names (AD §5.6).',
+      'Inline schemas with the same x-aspec-schema marker differ inside one file, so the bundle hoists them under numbered component names.',
     fixability: 'manual',
     action: 'Make the copies identical in a migration, or give the differing ones their own marker.',
     templates: {

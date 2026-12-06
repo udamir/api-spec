@@ -1,5 +1,5 @@
 /**
- * Tree edits of the fix planner (AD §11.4 step 2) applied to file bytes in memory, so `fix --write` can capture them
+ * Tree edits of the fix planner applied to file bytes in memory, so `fix --write` can capture them
  * into the migration (step 3) like any edit of the tree: `add`, `replace` and `remove` at a file pointer, `rename` of
  * the file. The edited files are written as plain canonical YAML; capture only reads their values.
  */

@@ -1,8 +1,8 @@
 /**
- * `aspec rules [<rule-id>] [--<name>-schema]` (AD §11.1): the rules aspec reports, one rule's documentation, or a
+ * `aspec rules [<rule-id>] [--<name>-schema]`: the rules aspec reports, one rule's documentation, or a
  * shipped JSON Schema (`--report-schema`; the model layer adds `--manifest-schema` and `--migration-schema` through the
  * schema catalog). A rule id may also be a family (`RV`) or a family wildcard (`RV-*`). The listing ends with the agent
- * instructions of AD §16.6. `--dialects` prints the input versions `init` accepts (and how it handles each) and the
+ * instructions. `--dialects` prints the input versions `init` accepts (and how it handles each) and the
  * tree dialect; its table is `init`'s, imported only when asked so the command starts without `init`'s dependencies.
  */
 import type { Command } from 'commander';

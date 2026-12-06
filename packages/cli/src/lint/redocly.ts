@@ -1,5 +1,5 @@
 /**
- * The Redocly adapter (AD §11.2 step 5, §16.5): `@redocly/openapi-core` lints the assembled document in memory — no
+ * The Redocly adapter: `@redocly/openapi-core` lints the assembled document in memory — no
  * file is read, an external reference is refused — with the rules of `ENGINE_MAP` only. Problems come back as the
  * Redocly rule id, the assembled-document pointer and Redocly's message (API content: it goes in `actual`).
  */
@@ -78,7 +78,7 @@ export interface EngineError {
 }
 
 /**
- * The problems of the engine rules whose aspec level is E (AD §14.2 step 8: a bundle output is validated with the OA
+ * The problems of the engine rules whose aspec level is E (a bundle output is validated with the OA
  * rules of the lint engine). Unmapped Redocly rules are left out, as in the engine stage.
  */
 export async function engineErrors(document: JsonObject): Promise<readonly EngineError[]> {

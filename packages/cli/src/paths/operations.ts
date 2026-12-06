@@ -1,5 +1,5 @@
 /**
- * The four change operations of AD §6.2 on JSON values, with their implicit preconditions (AD §6.2: `add` needs the
+ * The four change operations on JSON values, with their implicit preconditions (`add` needs the
  * parent and no node, `remove` and `update` need the node, `rename` needs the source and no target). Values are never
  * mutated: every operation returns a new root that shares the untouched subtrees. A failed precondition is a typed
  * result, never an exception.
@@ -157,7 +157,7 @@ export function removeNode(target: PathTarget): Applied {
 
 /**
  * Whether the element an update replaces would get the identity of another element of its set or keyed array (an
- * element of an index-addressed array has none): a selector must name exactly one element (AD §6.3), as for `add`.
+ * element of an index-addressed array has none): a selector must name exactly one element, as for `add`.
  */
 function siblingTwin(target: PathTarget, at: Located, value: Json): boolean {
   if (target.path === '') return false;

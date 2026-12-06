@@ -1,6 +1,6 @@
 /**
  * Rules that more than one command module reports: `check` reports them on the tree and `init` on its input contract
- * (AD §11.3 RF and OA families, §8.3 step 4). The registry holds one definition per id, so they are defined once here,
+ * (the RF and OA families). The registry holds one definition per id, so they are defined once here,
  * with the templates of both reporters, and ship with the core rules every registry starts from.
  *
  * They raise no exit condition of their own (a finding, exit 1, as in `check`); `init` raises the configuration or

@@ -39,7 +39,7 @@ function data(result: { readonly data: JsonObject }, key: string): JsonObject {
   return value;
 }
 
-describe('init on the AD §8.5 orders example', () => {
+describe('init on the orders example', () => {
   for (const mode of ['shared', 'isolated'] as const) {
     it(`writes exactly the ${mode} fixture tree`, async () => {
       const dir = await withInput('orders/source.openapi.yaml', 'contracts/orders.yaml');
@@ -168,7 +168,7 @@ describe('init on a multi-file input', () => {
         location: { file: 'contract/models/pet.yaml', pointer: '/$defs/Tag' },
       });
       expect(await readFile(join(dir, 'examples/NotFound.yaml'), 'utf8')).toContain('message: no such pet');
-      // the mutually recursive pet and owner schemas are a recursive group in schemas/: no RV-015 in init or check (D6)
+      // the mutually recursive pet and owner schemas are a recursive group in schemas/: no RV-015 in init or check
       expect(result.findings.filter((finding) => finding.rule === 'RV-015')).toEqual([]);
       const tree = await loadTree(new FsStore(dir));
       const graph = buildGraph(tree);

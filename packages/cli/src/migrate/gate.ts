@@ -1,5 +1,5 @@
 /**
- * The migration gate (AD §11.4 mode `migration`; MCD §8.1 step 6): no existing endpoint may change in a breaking way
+ * The migration gate (gate mode `migration`): no existing endpoint may change in a breaking way
  * (RV-006, the classifier on the effective models of the base and the result; an endpoint may be removed only once it
  * is deprecated and has a successor), then `check` on the result: a blocking finding the base did not have stops apply.
  * Findings in files the migration wrote point to the change that wrote the node (`location.change`).
@@ -67,7 +67,7 @@ function successorOf(trees: { base: Tree; result: Tree }, file: string): boolean
   return paths.some((path) => id !== undefined && member(trees.base, path, 'x-aspec-supersedes') === id);
 }
 
-/** AD §9.6: an endpoint may go once it is deprecated and has a successor. */
+/** An endpoint may go once it is deprecated and has a successor. */
 function removalAllowed(trees: { base: Tree; result: Tree }, file: string): boolean {
   const deprecated = member(trees.base, file, 'deprecated') === true;
   return deprecated && (isString(member(trees.base, file, 'x-aspec-superseded-by')) || successorOf(trees, file));

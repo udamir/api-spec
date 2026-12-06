@@ -1,5 +1,5 @@
 /**
- * Whether a branch is prepared (AD §9.5): HEAD holds the migration and the tree it produces on the target tip, and the
+ * Whether a branch is prepared: HEAD holds the migration and the tree it produces on the target tip, and the
  * target tip is in HEAD's history, so the MR merges as it is. `prepare` and `migration status` share it.
  */
 import type { Layout } from '../layout/index.ts';
@@ -96,7 +96,7 @@ export async function preparedState(input: PreparedInput & { readonly head: stri
 }
 
 /**
- * Whether HEAD is prepared for the target (AD §9.5): a prepare commit of the migration for the target tip (trailers
+ * Whether HEAD is prepared for the target: a prepare commit of the migration for the target tip (trailers
  * `Aspec-Tag`, `Aspec-Target`) holding the migration file and exactly the expected tree, the migration based on the
  * tip, and the tip in HEAD's history.
  */

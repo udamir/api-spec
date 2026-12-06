@@ -51,7 +51,7 @@ describe('diffContent', () => {
     roundTrip(before, after);
   });
 
-  it("drops map member order with positions: 'append' (capture, D2); keyed-array members that moved update whole", () => {
+  it("drops map member order with positions: 'append' (capture); keyed-array members that moved update whole", () => {
     const append = { positions: 'append' } as const;
     const before = { properties: { a: { type: 'string' }, b: { type: 'string' } } };
     const inserted = { properties: { a: { type: 'string' }, z: { type: 'string' }, b: { type: 'string' } } };

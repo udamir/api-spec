@@ -1,5 +1,5 @@
 /**
- * Conflict blocks and resolutions of a migration (AD §9.7 step 4): `conflict:` while a rebase conflict is open (RV-020),
+ * Conflict blocks and resolutions of a migration: `conflict:` while a rebase conflict is open (RV-020),
  * `resolutions:` afterwards, so the diff and the changelog show them. Ids are unique within each list.
  */
 import { CHANGE_LISTS } from '../revision/index.ts';

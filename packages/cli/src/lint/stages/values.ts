@@ -1,10 +1,10 @@
 /**
- * Values against their schemas, on the assembled document (AD §11.3 SC-013, EX rules): a schema `default` and every
+ * Values against their schemas, on the assembled document (SC-013, EX rules): a schema `default` and every
  * schema `examples` item validate against the schema; media type, parameter and header `example` and `examples/*\/value`
  * validate against the position's `schema`. Findings map back through the origin index to the tree file and line.
  *
  * A value at a position of an operation or webhook validates against the position-filtered document the render bundle
- * publishes (AD §5.2 rule 3, §14.2 step 5, compose's `filterByPosition`): `readOnly` properties are not part of a
+ * publishes (compose's `filterByPosition`): `readOnly` properties are not part of a
  * request and `writeOnly` properties not part of a response (swapped in callbacks and webhooks), so neither is
  * required there. Component schemas (`examples`, `default`) are neutral and validate against the assembled document.
  */

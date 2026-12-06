@@ -1,5 +1,5 @@
 /**
- * Resolving a rebase conflict in the migration (AD §9.7 step 4, §12.4): `--take target` and `--drop` drop the change
+ * Resolving a rebase conflict in the migration: `--take target` and `--drop` drop the change
  * (for K3, `--take target` retargets the group onto the endpoint file that exists), `--take migration` writes the
  * migration's value against the target's node, `--value-file` writes a chosen value. K4 and K5 do not offer
  * `--take migration`: they come from blocking findings of the gate, which would refuse the change kept as it is

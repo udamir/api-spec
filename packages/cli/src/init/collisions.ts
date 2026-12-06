@@ -1,5 +1,5 @@
 /**
- * Planned paths that collide after ASCII case folding (AD §11.3 TR-004): on a case-insensitive file system (macOS,
+ * Planned paths that collide after ASCII case folding (TR-004): on a case-insensitive file system (macOS,
  * Windows) they are one file or folder, so one would silently overwrite the other. Component names are renamed before
  * this (`plan/names.ts`); what remains comes from routes that differ only in case (`/Users/list`, `/users/all`), which
  * name endpoint folders and cannot be renamed. Init refuses them (IT-003) before anything is written.

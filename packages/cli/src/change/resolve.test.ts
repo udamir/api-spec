@@ -1,5 +1,5 @@
 /**
- * Resolutions on migration values (AD §9.7 step 4): every choice for item conflicts (add, update, remove, rename) and
+ * Resolutions on migration values: every choice for item conflicts (add, update, remove, rename) and
  * group conflicts (new, delete), K4/K5 kept or replaced, the offered choices, remaining blocks relocated, a repeated id
  * recorded once, and refusals (unknown id, a choice not offered, a block whose location holds no change).
  */

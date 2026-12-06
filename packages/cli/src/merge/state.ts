@@ -1,5 +1,5 @@
 /**
- * The merge state (AD §12.3): `$(git rev-parse --git-path aspec)/merge-state.json`, keyed by the git operation, so a
+ * The merge state: `$(git rev-parse --git-path aspec)/merge-state.json`, keyed by the git operation, so a
  * state left behind by an aborted operation is never reused. Each driver run adds or replaces the record of its file;
  * the tree-level `aspec merge` reads them. Conflict ids are the first 12 hex digits of SHA-256 of rule, file and
  * identity path. Writes are atomic (temporary file, then rename).
@@ -47,7 +47,7 @@ export async function locateRepository(cwd: string, git?: string): Promise<Repos
   }
 }
 
-/** Conflict id (AD §12.3). */
+/** Conflict id. */
 export function conflictId(rule: string, file: string, path: string): string {
   return sha256(`${rule}\u0000${file}\u0000${path}`).slice(0, 12);
 }

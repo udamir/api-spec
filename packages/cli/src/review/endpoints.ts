@@ -1,5 +1,5 @@
 /**
- * Section 6 (AD §13.1): every endpoint whose resolved contract changed, with each classified change in API context,
+ * Section 6: every endpoint whose resolved contract changed, with each classified change in API context,
  * its new endpoint versions (`x-aspec-versions` lines), deprecation or removal, and the changed groups it belongs to.
  * Endpoint files that changed without a contract change (reference and version lines only) are `tree-only` items
  * (`files-only` when a side does not bundle). Document-level changes (`openapi.yaml`, security schemes) form one item;
@@ -90,7 +90,7 @@ function link(file: TreeFile, key: string): string | undefined {
   return isString(value) ? value : undefined;
 }
 
-/** The supersede links of an endpoint file (AD §9.6): `x-aspec-supersedes`, `x-aspec-superseded-by`. */
+/** The supersede links of an endpoint file: `x-aspec-supersedes`, `x-aspec-superseded-by`. */
 export function supersedeLinks(file: TreeFile | undefined): SupersedeLinks {
   return file === undefined
     ? {}
@@ -155,7 +155,7 @@ function operationChanges(model: EffectiveModel, route: string, pair: readonly [
 }
 
 /**
- * How a new endpoint version's contract differs from the endpoint it supersedes (AD §9.6), both read at the head, so a
+ * How a new endpoint version's contract differs from the endpoint it supersedes, both read at the head, so a
  * reviewer sees what the new version changes; `undefined` when nothing does.
  */
 function againstSuperseded(input: EndpointsInput, changes: EndpointChanges, supersedes: string | undefined) {

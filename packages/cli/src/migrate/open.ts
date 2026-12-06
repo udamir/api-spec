@@ -1,5 +1,5 @@
 /**
- * The open migration (MCD §5.1, AD §6.1): the migration file in `migrations/` that is not merged yet, that is, not
+ * The open migration: the migration file in `migrations/` that is not merged yet, that is, not
  * listed in the inventory of the base. With a target (`--target`, the branch's upstream, `origin/HEAD`) a migration is
  * open when the target's inventory does not list it. Without one, a migration the working inventory does not list is
  * open, and so is the inventory's last migration when the inventory at its own base does not list it (it was applied

@@ -1,7 +1,7 @@
 /**
  * Roles of schema files the sharing rules need: error models (in `schemas/errors/`, or used by endpoints only from
- * error responses), recursive files (referencing themselves or in a cycle of files), AD §4.2, §4.5, discriminator
- * mapping targets (always files, AD §5.5) and the endpoint copy files of isolated mode (AD §8.4 rule 5).
+ * error responses), recursive files (referencing themselves or in a cycle of files), discriminator
+ * mapping targets (always files) and the endpoint copy files of isolated mode.
  */
 import { fileCycles, reach, type RefGraph, type UseContext } from '../graph/index.ts';
 import { pascalCase, type Tree, type TreeFile } from '../layout/index.ts';
@@ -61,7 +61,7 @@ function discriminatedMembers(tree: Tree): string[] {
 
 /**
  * Files a discriminator selects: those its mapping names, and the `oneOf`/`anyOf` members of a discriminated schema
- * (an implicit mapping names them by their component name). Either must be a file (AD §5.5), so they are never inlined.
+ * (an implicit mapping names them by their component name). Either must be a file, so they are never inlined.
  */
 export function mappingTargets(tree: Tree, graph: RefGraph): ReadonlySet<string> {
   const mapped = graph.edges.flatMap((edge) => (edge.kind === 'mapping' && edge.target ? [edge.target.file] : []));
@@ -69,7 +69,7 @@ export function mappingTargets(tree: Tree, graph: RefGraph): ReadonlySet<string>
 }
 
 /**
- * Isolated mode: the copy files `init` writes for one endpoint, `schemas/<Op><Name>.yaml` (AD §8.4 rule 5 for recursive
+ * Isolated mode: the copy files `init` writes for one endpoint, `schemas/<Op><Name>.yaml` (for recursive
  * copies; `init` also writes them for discriminator mapping targets and targets of `$ref` siblings): a `schemas/` file
  * reached by exactly one endpoint whose name starts with that endpoint's operationId in PascalCase. File → endpoint.
  */

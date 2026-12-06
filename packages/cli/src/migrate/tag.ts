@@ -1,5 +1,5 @@
 /**
- * Tag rules (AD §6.1, RV-004): the tag of a migration matches `change.tagPattern`, is not `BASELINE`, and equals the
+ * Tag rules (RV-004): the tag of a migration matches `change.tagPattern`, is not `BASELINE`, and equals the
  * file name and the `migration` field. The tag is given explicitly to `migration new` and read from the file afterwards.
  */
 import { createFinding, createRuleRegistry, type Finding } from '../report/index.ts';

@@ -1,6 +1,6 @@
 /**
- * Model files (AD §5.1): exactly two root keys, the current version with the content under it and `migrations` with
- * the history. The unwrap layer (AD §16.2) reads the current content; `wrapModel` writes the two keys back.
+ * Model files: exactly two root keys, the current version with the content under it and `migrations` with
+ * the history. The unwrap layer reads the current content; `wrapModel` writes the two keys back.
  */
 import { childPointer, getProp, isJsonObject, type Json, type JsonObject } from '../util/index.ts';
 import type { StructureProblem } from './changes.ts';
@@ -19,7 +19,7 @@ export interface ModelFile {
  * Why a value is not a model file:
  * - `not-object`: the root is not a map;
  * - `no-version`: no version key;
- * - `several-versions`: more than one version key (earlier versions are never kept, AD §5.1);
+ * - `several-versions`: more than one version key (earlier versions are never kept);
  * - `extra-keys`: a root key other than the version key and `migrations`;
  * - `no-history`: no `migrations` section.
  */

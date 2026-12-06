@@ -1,5 +1,5 @@
 /**
- * Change items and change lists (AD §6.2): the shape shared by migration groups (MCD §6) and history entries (AD §6.5).
+ * Change items and change lists: the shape shared by migration groups and history entries.
  * Four lists, applied after `new` in the order `rename`, `remove`, `update`, `add`. Items carry `path` plus `value`
  * (`add`, `update`) or `to` (`rename`), and an optional `note`; any other field is a structure problem.
  */
@@ -21,7 +21,7 @@ export const CHANGE_LISTS = ['rename', 'remove', 'update', 'add'] as const;
 export type ChangeListName = (typeof CHANGE_LISTS)[number];
 
 export interface PathItem {
-  /** Change path (AD §6.3): a JSON Pointer with identity selectors */
+  /** Change path: a JSON Pointer with identity selectors */
   readonly path: string;
   readonly note?: string;
 }

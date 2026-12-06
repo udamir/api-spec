@@ -1,5 +1,5 @@
 /**
- * The inventory `migrations.yaml` (AD §6.7): the applied migrations in merge order, one `$ref` line each, appended by
+ * The inventory `migrations.yaml`: the applied migrations in merge order, one `$ref` line each, appended by
  * apply. A generated file (with the header). Migration files live at `migrations/<tag>.yaml`.
  */
 import { createFinding, createRuleRegistry, type Finding } from '../report/index.ts';

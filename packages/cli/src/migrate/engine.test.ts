@@ -59,7 +59,7 @@ describe('applyGroups: file-level preconditions (RV-019)', () => {
     });
   });
 
-  it('refuses a root rename to a path outside the tree folders (AD §4.1, MCD §2)', async () => {
+  it('refuses a root rename to a path outside the tree folders', async () => {
     for (const to of [
       'aspec.yaml',
       'openapi.yaml',

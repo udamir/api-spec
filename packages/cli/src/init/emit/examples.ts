@@ -1,5 +1,5 @@
 /**
- * Example placement (AD §8.4 rule 7, §5.5): every Example Object map of an endpoint moves to the plain file
+ * Example placement: every Example Object map of an endpoint moves to the plain file
  * `_examples/<operationId>.yaml` next to it, under a slot named after its position (`request:application/json`,
  * `response-404:application/json`, `parameter-query-limit`, `header-200-X-Rate`), and the endpoint references each
  * entry; the examples of a standard error response go to the model file `examples/<Model>.yaml` instead.

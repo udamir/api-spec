@@ -1,4 +1,4 @@
-/** The default stage list of `aspec check`, in the order of AD §11.2. */
+/** The default stage list of `aspec check`, in run order. */
 import type { Stage } from '../types.ts';
 import { COPIES_STAGE } from './copies.ts';
 import { ENGINE_STAGE } from './engine.ts';

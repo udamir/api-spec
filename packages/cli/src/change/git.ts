@@ -1,5 +1,5 @@
 /**
- * The git side of a rebase (AD §9.7, §12.5): the commit is built without touching the index or the working tree (the
+ * The git side of a rebase: the commit is built without touching the index or the working tree (the
  * target's tree in a temporary index with the rebase's files written over it), as one commit on the target tip
  * (`--strategy rebase`, like a rebase that squashes the ticket) or as a merge commit with the branch head and the
  * target tip as parents (`--strategy merge`); both have the same tree. The branch moves by compare-and-swap. Never pushes.

@@ -1,5 +1,5 @@
 /**
- * OpenAPI 3.1 and aspec file context tables (AD §5.7, §16.1): which object each position holds, the fixed-field key
+ * OpenAPI 3.1 and aspec file context tables: which object each position holds, the fixed-field key
  * order of every object, named maps, protected sequences and sets. One source for ordering, merge node kinds,
  * the effective model and fingerprints.
  */
@@ -62,7 +62,7 @@ export const SEQUENCE: Context = { kind: 'sequence' };
 
 export const HTTP_METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'] as const;
 
-/** aspec markers, first in their node in this order (AD §5.4, §5.6, §5.7). */
+/** aspec markers, first in their node in this order. */
 export const MARKERS: readonly string[] = [
   'x-aspec-endpoint',
   'x-aspec-versions',

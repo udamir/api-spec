@@ -1,5 +1,5 @@
 /**
- * Migration fixtures: the AD §8.5 orders tree (shared mode) committed on `main` in a git sandbox, with a public model
+ * Migration fixtures: the orders tree (shared mode) committed on `main` in a git sandbox, with a public model
  * `schemas/Schedule.yaml` no endpoint uses, and helpers to write a migration file and read tree files.
  *
  * - `ordersRepo()`: the sandbox on branch `feature` cut from `main` (the `init` commit), `main` as its upstream.
@@ -28,7 +28,7 @@ export interface OrdersRepo extends GitSandbox {
   readonly base: string;
 }
 
-/** A public model no endpoint uses (MCD S-03's `Schedule`). */
+/** A public model no endpoint uses (`Schedule`). */
 export const SCHEDULE = modelFile({
   type: 'object',
   required: ['startTs'],

@@ -35,7 +35,7 @@ function rulesOf(result: ReturnType<typeof capture>): string[] {
   return result.findings.map((item) => `${item.rule} ${item.message.template}`);
 }
 
-describe('parseRename (MCD §7.2)', () => {
+describe('parseRename', () => {
   it('reads the key, file and route forms and refuses anything else', () => {
     expect(parseRename('a.yaml#/properties/x=y')).toMatchObject({
       kind: 'key',
@@ -142,7 +142,7 @@ describe('captureTree', () => {
     expect(fresh.groups).toEqual([]);
   });
 
-  it('records a member inserted inside an ordered map as an add and no map order (D2); keyed arrays (MN-006)', async () => {
+  it('records a member inserted inside an ordered map as an add and no map order; keyed arrays (MN-006)', async () => {
     const expected = await start();
     const text = fileText(expected, ORDER).replace('    status:\n', '    region:\n      type: string\n    status:\n');
     const result = capture(expected, { [ORDER]: text });

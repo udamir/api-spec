@@ -1,10 +1,10 @@
 /**
- * `aspec migration status` (MCD §10): where the branch stands, in one report: the migration (file, tag, title, base,
+ * `aspec migration status`: where the branch stands, in one report: the migration (file, tag, title, base,
  * groups and changes), the tree against it (up to date, stale, uncaptured edits with their files, or not applicable),
  * the base against the target (RV-009 when the target changed files the migration or its cascade touches), open
  * conflict blocks, and the next command to run: `aspec resolve` while conflict blocks are open, `aspec rebase --target
  * <ref>` on RV-009, `aspec prepare --target <ref>` when everything is clean and the branch is not prepared, `merge` once
- * it is prepared (AD §9.5, §9.7, §10.1).
+ * it is prepared.
  *
  * While a rebase is in progress (`.aspec/rebase.json`) only the rebase state is reported: the migration then holds the
  * replayed changes (written against the target, still on the old base), so neither the tree against the old base nor

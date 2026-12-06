@@ -1,6 +1,6 @@
 /**
- * Section 1 (AD §13.1): endpoints added, removed and changed; the highest class; reformatted files and endpoint files
- * with only version and reference updates counted as "no API change"; whether a code owner must approve (policy changes, major model versions, AD §13.5);
+ * Section 1: endpoints added, removed and changed; the highest class; reformatted files and endpoint files
+ * with only version and reference updates counted as "no API change"; whether a code owner must approve (policy changes, major model versions);
  * "initial import" for a base without a tree, "partial" when a side does not bundle.
  */
 import { worstClass } from '../compare/index.ts';

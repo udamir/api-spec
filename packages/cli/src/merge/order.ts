@@ -1,5 +1,5 @@
 /**
- * Order of a merged sequence or ordered map (AD §12.2 step 4): sequence diff3 by identity. The members every side kept
+ * Order of a merged sequence or ordered map: sequence diff3 by identity. The members every side kept
  * follow the order one side changed (both changed it differently: a reorder conflict, MG-006, decided by the caller);
  * members a side inserted stay after the member they followed on that side, `current` first when both sides inserted
  * at the same place (an MG-011 event).

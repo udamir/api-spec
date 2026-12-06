@@ -91,7 +91,7 @@ export default defineConfig({
     clean: true,
     // Source modules have no import-time side effects (only the two process entries do), so a module whose exports
     // are unused is dropped together with its imports: the rule sets the CLI imports from module indexes no longer
-    // pull every module and npm package into the startup chunk; each command chunk loads its own (AD UC-19).
+    // pull every module and npm package into the startup chunk; each command chunk loads its own.
     treeshake: {
       moduleSideEffects: (id, external) => external || /[\\/]src[\\/](cli[\\/]main|merge[\\/]driverMain)\.ts$/.test(id),
     },

@@ -1,5 +1,5 @@
 /**
- * Concrete pointer → identity path (AD §6.3): the form a change path is written in. Capture, fix and the merge engine
+ * Concrete pointer → identity path: the form a change path is written in. Capture, fix and the merge engine
  * see concrete positions; migrations must name keyed elements by identity so that another change cannot shift them.
  */
 import { childContext, type Context } from '../oas/index.ts';

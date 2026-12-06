@@ -1,5 +1,5 @@
 /**
- * K4 and K5 (AD §9.7): the replayed migration applied on the target goes through apply's gate (RV-006, then `check`).
+ * K4 and K5: the replayed migration applied on the target goes through apply's gate (RV-006, then `check`).
  * A blocking finding the migration on its old base did not have is caused by the combination: RV-006 (an endpoint the
  * target published meanwhile now changes in a breaking way) is K5, any other blocking finding K4. Each is attributed to
  * the change that wrote the node (else to the first change of a group whose file reaches the endpoint, else to the first

@@ -1,5 +1,5 @@
 /**
- * Rule 7 of the placement (AD §8.4): non-schema components (parameters, request bodies, responses, headers, examples,
+ * Rule 7 of the placement: non-schema components (parameters, request bodies, responses, headers, examples,
  * links, callbacks, path items) are inlined into every endpoint that uses them; the siblings of the Reference Object win
  * (`summary`, `description`), and an inlined response carries `x-aspec-response: <Name>`. Schema positions are left
  * alone: schema references are placed by the mode rules. The components each endpoint used are recorded, so unused ones

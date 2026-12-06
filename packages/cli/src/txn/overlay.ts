@@ -1,5 +1,5 @@
 /**
- * The overlay store (AD §11.4: "stage in an overlay"): writes and deletes staged in memory over a base store. Reads see
+ * The overlay store: writes and deletes staged in memory over a base store. Reads see
  * the staged state; the base is never touched. The staged changes are what a transaction commits.
  */
 import { asciiFold, checkRepoPath, underPrefix, type FileStore, type WritableStore } from '../store/index.ts';
@@ -11,7 +11,7 @@ export interface StagedChange {
   readonly bytes: Uint8Array | null;
 }
 
-/** A planned file operation with the hashes before and after (AD §16.6 plans). */
+/** A planned file operation with the hashes before and after (for plans). */
 export interface PlannedFile {
   readonly path: string;
   readonly action: 'create' | 'update' | 'delete';

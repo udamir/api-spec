@@ -1,5 +1,5 @@
 /**
- * The transaction every writing command runs (AD §11.4): recover interrupted transactions, stage in an overlay, gate the
+ * The transaction every writing command runs: recover interrupted transactions, stage in an overlay, gate the
  * staged result (mode as a typed parameter), check idempotence (planning again changes nothing), check that no input
  * changed since it was read (content hashes), then write through the journal with rollback. Plan mode stops before writing and reports the planned operations.
  */
@@ -30,7 +30,7 @@ export interface TransactionInput {
   /** The gate of the mode; without one, the staged result is not checked (only for tests and trivial writers) */
   readonly gate?: GateHook;
   /**
-   * Idempotence check (AD §11.4): plans again on the staged result and returns the number of further edits it would
+   * Idempotence check: plans again on the staged result and returns the number of further edits it would
    * make; anything but zero refuses the write
    */
   readonly replan?: (after: FileStore) => Promise<number>;
@@ -41,7 +41,7 @@ export interface TransactionInput {
   /** The store the transaction reads (default: the file system at `root`) */
   readonly base?: FileStore;
   /**
-   * AD §8.3 step 11: a commit of more than `ATOMIC_WRITE_THRESHOLD` files uses per-file atomic writes (`atomic`
+   * A commit of more than `ATOMIC_WRITE_THRESHOLD` files uses per-file atomic writes (`atomic`
    * durability) instead of an fsync per file; for `init` of a large tree
    */
   readonly atomicLargeTrees?: boolean;

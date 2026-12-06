@@ -1,5 +1,5 @@
 /**
- * `aspec changelog` (AD §13.2): rendered from the migrations in the inventory, in merge order. Each migration's change
+ * `aspec changelog`: rendered from the migrations in the inventory, in merge order. Each migration's change
  * is the diff from the first parent of the commit that appended its inventory line to the commit before the next
  * migration's listing commit (or the end of the range: migrations-006); an unmerged migration
  * (`--migration <tag>`) is diffed against its expected tree. Per ticket: title, endpoints changed with their class
@@ -140,7 +140,7 @@ function changelogEndpoint(item: EndpointItem, tag: string): ChangelogEndpoint {
   };
 }
 
-/** New endpoints created for a breaking change: added with a supersede link (AD §9.6). */
+/** New endpoints created for a breaking change: added with a supersede link. */
 function newVersionsOf(items: readonly EndpointItem[]): NewEndpointVersion[] {
   return items.flatMap((item) =>
     item.status === 'added' && item.supersedes !== undefined

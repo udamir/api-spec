@@ -1,4 +1,4 @@
-/** Setting precedence (AD §4.6): a CLI flag overrides the manifest, which overrides the built-in default. */
+/** Setting precedence: a CLI flag overrides the manifest, which overrides the built-in default. */
 
 export type SettingSource = 'flag' | 'manifest' | 'default';
 

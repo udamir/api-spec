@@ -1,5 +1,5 @@
 /**
- * Folding (MCD §9, the table of §9 step 2; shared by `capture`, `tidy` and `fix`): groups on the same file merge into
+ * Folding (shared by `capture`, `tidy` and `fix`): groups on the same file merge into
  * the first one unless a group between them depends on the order (copies the file, renames it), and changes on the same
  * node fold: `add`+`update` → `add`, `add`+`remove` → nothing, `add`+`rename` → `add` under the new name, a change
  * inside an added or updated value folds into the value, `update`+`update` → the last, `update`+`remove` → `remove`,
@@ -262,7 +262,7 @@ function closes(group: ChangeGroup): string[] {
   return [...(group.from === undefined ? [] : [group.from]), ...moved];
 }
 
-/** Folds the groups of a migration (MCD §9 steps 1–2). */
+/** Folds the groups of a migration. */
 export function foldGroups(changes: readonly ChangeGroup[], contextOf: ContextOf): ChangeGroup[] {
   const folding: Folding = { out: [], slots: new Map(), contextOf };
   for (const group of changes) if (!deleteInto(folding, group) && !mergeInto(folding, group)) open(folding, group);

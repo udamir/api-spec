@@ -1,4 +1,4 @@
-/** `isPrepared` and `changedFromCommit` (AD §9.5): what `migration status` reports as `merge`. */
+/** `isPrepared` and `changedFromCommit`: what `migration status` reports as `merge`. */
 import { describe, expect, it } from 'vite-plus/test';
 import { SCHEDULE_NOTE, originRepo, prepare, ticket } from '../../test/support/workflow.ts';
 import { DEFAULT_LAYOUT, readManifest } from '../layout/index.ts';

@@ -1,5 +1,5 @@
 /**
- * Shapes for comparing copies (AD §5.6, IS-012, IS-015, RV-008): references normalized to repository paths, and for a
+ * Shapes for comparing copies (IS-012, IS-015, RV-008): references normalized to repository paths, and for a
  * structural comparison annotations removed (descriptions, titles, examples, comments, extensions and markers).
  */
 import {
@@ -14,7 +14,7 @@ import {
 } from '../util/index.ts';
 import { normalizeRefs, type RefAlias } from './nodes.ts';
 
-/** Keywords that annotate a schema without changing what it accepts (AD §5.3 list plus `example`, `externalDocs`). */
+/** Keywords that annotate a schema without changing what it accepts (annotations, `example`, `externalDocs`). */
 export const ANNOTATIONS: ReadonlySet<string> = new Set([
   '$comment',
   'deprecated',
@@ -50,7 +50,7 @@ export function fullShape(value: JsonObject, file: string, marker: string, alias
   return canonicalJson(normalizeRefs(own, file, alias));
 }
 
-/** A schema with a `$ref` and at least one sibling that is not an annotation: a projection (AD §5.3). */
+/** A schema with a `$ref` and at least one sibling that is not an annotation: a projection. */
 export function isProjection(value: Json): boolean {
   if (!isJsonObject(value) || !isString(getProp(value, '$ref'))) return false;
   return Object.keys(value).some((key) => key !== '$ref' && !isAnnotation(key));

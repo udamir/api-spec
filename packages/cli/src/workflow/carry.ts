@@ -1,6 +1,6 @@
 /**
- * Files outside the migration's tree that the target changed since the base (AD §9.5 step 1, "the target moved only
- * elsewhere"): the other migration files, `.gitattributes`, documentation, CI configuration. The prepare commit has
+ * Files outside the migration's tree that the target changed since the base (the target moved only
+ * elsewhere): the other migration files, `.gitattributes`, documentation, CI configuration. The prepare commit has
  * the target tip as a second parent, so its tree must hold the target's version of each of them, or a merge would
  * revert them; a file the branch changed as well (committed or only in the working tree) to a third content is a
  * conflict prepare cannot resolve.

@@ -1,6 +1,6 @@
 /**
- * Renames and moves (AD §13.1 section 7): an endpoint whose `operationId` (file name) changed on the same route, an
- * endpoint moved to another route, and a model file renamed (its history moves with it, AD §6.5).
+ * Renames and moves: an endpoint whose `operationId` (file name) changed on the same route, an
+ * endpoint moved to another route, and a model file renamed (its history moves with it).
  */
 import { formatRoute, routeKey, type TreeFile } from '../layout/index.ts';
 import { historyEntryJson, type HistoryRecord } from '../revision/index.ts';
@@ -64,7 +64,7 @@ function sameRecord(pair: readonly [HistoryRecord, HistoryRecord]): boolean {
   return left.version === right.version && deepEqual(historyEntryJson(left.entry), historyEntryJson(right.entry));
 }
 
-/** The base file's history is the start of the head file's: the history moved with the file (AD §6.5). */
+/** The base file's history is the start of the head file's: the history moved with the file. */
 function sameHistory(from: TreeFile, to: TreeFile): boolean {
   const before = from.model?.history ?? [];
   const after = to.model?.history ?? [];

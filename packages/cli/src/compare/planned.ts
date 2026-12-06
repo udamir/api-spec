@@ -1,5 +1,5 @@
 /**
- * Typed planned changes (AD §8.6, §11.4 gate modes): what a writer declares it changed on purpose, so that the
+ * Typed planned changes: what a writer declares it changed on purpose, so that the
  * equality gate can apply it to the "before" side and then require equal models. Changes the effective model sees are
  * applied to the before document (conversions, generated `operationId`s, operation and scheme renames); changes it
  * cannot see because dereferencing hides names are applied to the name facts (copies, schema renames, promotions,

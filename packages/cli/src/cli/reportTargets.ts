@@ -1,4 +1,4 @@
-/** The global `--report <fmt>[=<file>],…` option (AD §11.1, MCD §4). */
+/** The global `--report <fmt>[=<file>],…` option. */
 import { isReportFormat, type ReportFormat } from '../report/render/index.ts';
 import { AspecError } from '../util/index.ts';
 

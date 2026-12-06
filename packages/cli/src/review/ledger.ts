@@ -1,5 +1,5 @@
 /**
- * The completeness ledger (AD §13.1 "completeness guarantee"): every changed file, every changed node and every
+ * The completeness ledger: every changed file, every changed node and every
  * classified API change is assigned to exactly one section item. An entry names the item keys that could explain it,
  * most specific first; the first key a section actually listed wins. An entry no listed item explains is unclassified
  * (section 9), which the diff tests require to be empty on their fixtures.

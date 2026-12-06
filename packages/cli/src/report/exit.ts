@@ -1,5 +1,5 @@
 /**
- * Exit code derivation (AD §16.7). Precedence: cancellation, internal failure, configuration, missing prerequisite,
+ * Exit code derivation. Precedence: cancellation, internal failure, configuration, missing prerequisite,
  * incomplete analysis, conflicts, findings, normalization, success.
  */
 import { EXIT_CODES, type ExitCondition } from '../util/index.ts';

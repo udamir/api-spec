@@ -49,7 +49,7 @@ export const PENDING_STEPS: readonly PendingStep[] = [];
  * What the harness does after init, unmeasured:
  * - `none`: nothing is committed; the profile's migrations are written as authored files;
  * - `branch`: the tree is committed on `main` (the init commit), branch `feature` is checked out and the profile's
- *   migration is written open on it with `base:` the init commit (the ticket branch of MCD §5);
+ *   migration is written open on it with `base:` the init commit (a ticket branch);
  * - `merged`: the tree is committed on `main` and every migration is applied in order and committed, one commit each
  *   (the merged history `changelog` and `check --verify-history` read).
  */
