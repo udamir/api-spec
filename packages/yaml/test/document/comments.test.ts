@@ -96,6 +96,8 @@ describe("comments where yaml keeps them", () => {
     expect(notes("l:\n  -\n    # c\n    id: 1\n")).toEqual(['before /l/0 " c"'])
     expect(notes("- # c\n  x\n")).toEqual(['before /0 " c"'])
     expect(notes("- |\n x\n- !!map # c\n  a: b\n")).toEqual(['before /1 " c"'])
+    expect(notes("- &a !!map # c\n  a: b\n")).toEqual(['before /0 " c"'])
+    expect(notes("? [a]\n: 1 # complex\nb: 2\n")).toEqual(['after / " complex"'])
   })
 
   it("after an empty item on the comment's line", () => {

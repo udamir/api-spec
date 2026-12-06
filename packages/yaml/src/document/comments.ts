@@ -173,10 +173,15 @@ const startsNext = (rows: Rows, prev: number, at: number, line: number): Target 
   const table = rows.table
   const next = prev + 1
   if (next >= rows.size || entryStart(table, next) <= at) return undefined
+  // on a comment's line, only `prev`'s own key, indicators and properties may come first (not a dropped node)
+  if (line !== -1 && entryStart(table, prev) < line && !INDICATORS.test(rows.text.slice(line, at))) return undefined
   return table.parent[next] === prev || (table.end[prev] as number) <= line
     ? { row: next, placement: BEFORE }
     : undefined
 }
+
+/** A line's text before a comment that holds only indicators and properties (`- `, `? `, `: `, `!tag`, `&anchor`). */
+const INDICATORS = /^[ \t]*(?:(?:[-?:]|[!&][^ \t]*)[ \t]+)*$/
 
 /** Each row's index among its parent's children, counted once for every comment's path. */
 const indexes = (table: NodeTable): Int32Array => {
