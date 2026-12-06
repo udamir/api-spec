@@ -81,7 +81,7 @@ export interface EmbedReport {
 }
 
 // @public (undocumented)
-export type EngineChoice = "model" | "tree" | "auto" | "fallback";
+export type EngineChoice = "tree" | "auto" | "fallback";
 
 // @public (undocumented)
 export const ENGINES: readonly EngineChoice[];
