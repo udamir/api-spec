@@ -4,7 +4,7 @@
 
 ```text
 aspec lint convert [configuration] [documents..] [--from auto|spectral|redocly|vacuum|eslint] [-r <file>]
-                   [--accept approximate] [--ignore-file <file>]... [--no-mutations] [--strict]
+                   [--emit yaml|ts] [--accept approximate] [--ignore-file <file>]... [--no-mutations] [--strict]
                    [--write [--force]] [--json]
 ```
 
@@ -12,6 +12,7 @@ aspec lint convert [configuration] [documents..] [--from auto|spectral|redocly|v
 aspec lint convert .spectral.yaml specs/**/*.yaml            # convert and verify on the repository's specs
 aspec lint convert redocly.yaml --json > convert.json          # CI: the report as JSON, exit 1 on a difference
 aspec lint convert .spectral.yaml --accept approximate --write specs/*.yaml
+aspec lint convert .spectral.yaml --emit ts --write specs/*.yaml   # TypeScript tree rules, Spectral's functions hosted
 aspec lint migrate --native --write specs/**/*.yaml            # migrate; custom rules through convert
 ```
 
@@ -20,12 +21,13 @@ aspec lint migrate --native --write specs/**/*.yaml            # migrate; custom
 | `configuration` | the file to convert: a Spectral ruleset (YAML, JSON, JavaScript, TypeScript), `redocly.yaml`, a vacuum ruleset, an ESLint configuration with graphql-eslint, or an `aspec-lint.yaml` / `buf.yaml` (reported as they are). Default: the `.spectral.*` file and `redocly.yaml` of the working directory. With `-r <file>` every positional is a document. |
 | `documents` | documents to verify with (files or globs, as `lint` takes them). Without documents the conversion is verified on the documents the configuration names in `apis` (Redocly's `root`, aspec lint's `entry`), else on the built-in sample corpus (small OpenAPI 2.0/3.0/3.1, AsyncAPI 2.6/3.0 and Arazzo documents); the report says which. |
 | `--from` | the dialect of the file when its name does not tell it (a vacuum ruleset is told by its content) |
+| `--emit` | `yaml` (default): converted Spectral rules are declarative rules of `aspec-lint.yaml`; `ts`: they are tree rules of a TypeScript module, `aspec-lint.rules.ts`, with Spectral's functions hosted (see [TypeScript output](#typescript-output)) |
 | `--accept approximate` | also write conversions whose equivalence is not proven by construction; each must verify identical on the documents, else it stays with the import |
 | `--ignore-file` | ignore files the original configuration runs with (vacuum's `--ignore-file`) |
 | `--no-mutations` | verify on the documents only |
 | `--strict` | fail when a converted rule reports nothing on the documents and their mutations (it was not exercised) |
-| `--write` | write `aspec-lint.yaml` in the working directory instead of printing it; `--force` replaces an existing one |
-| `--json` | print the conversion as JSON: the configuration text, every rule's conversion and the verification |
+| `--write` | write `aspec-lint.yaml` (and with `--emit ts` `aspec-lint.rules.ts`) in the working directory instead of printing them; `--force` replaces existing ones |
+| `--json` | print the conversion as JSON: the configuration text (and the module's, `module`), every rule's conversion and the verification |
 
 Exit status: **0** identical (or not verified), **1** a difference that remains (or `--strict` with a rule that was not exercised), **2** a usage or configuration error (the original configuration is invalid: it is rejected as its tool rejects it).
 
@@ -51,7 +53,7 @@ The file still imports the vendor file: the catalog rules it sets (`extends: spe
 | Source | Converts to | Fidelity |
 |---|---|---|
 | Spectral rule whose every `given` is in the certified subset (members, wildcards, unions, `..` deep steps the runner's traversal zones cannot cut, a last filter, a trailing `~`) and whose `then` functions are core functions with a declarative assertion (`truthy`, `falsy`, `defined`, `undefined`, `pattern`, `casing`, `enumeration`, `length`, `schema` without `dialect`/`allErrors`, `xor`, `or`) | a path rule: each `given` a compact pattern (`$.paths[*]['get','put']` → `/paths/*/{get,put}`, `$..x` → `/**/x`, member names escaped: `$.paths['/pets/{id}']` → `/paths/~1pets~1{id}`), `resolved` → `follow`, each `then` a check; a key match (`$.paths[*]~`) checks the key (`key: true`); a filter becomes the position's `when` (conjunctions of `@.a.b`, `!@.a.b`, `@.a.b === literal`, `@.a.b !== literal` as a JSON Schema of the node; `@property === 'name'` names the position) | exact; approximate when the rule has no `formats` (Spectral runs it on documents of any format, path rules on API documents only) |
-| … with another filter (`==`, `<`, `||`, parentheses, members JavaScript reads from prototypes such as `@.length`), a key match with a `field`, an uncertified expression (`^`, `@parent`, slices, jsonpath-plus syntax, a deep step the zones cut), a scoped alias, or another function (`alphabetical`, `unreferencedReusableObject`, the rulesets' functions, custom functions) | stays a Spectral rule, with the import | not convertible (the reason names the feature) |
+| … with another filter (`==`, `<`, `||`, parentheses, members JavaScript reads from prototypes such as `@.length`), a key match with a `field`, an uncertified expression (`^`, `@parent`, slices, jsonpath-plus syntax, a deep step the zones cut), a scoped alias, or another function (`alphabetical`, `unreferencedReusableObject`, the rulesets' functions, custom functions) | stays a Spectral rule, with the import; with `--emit ts` the functions and key matches with a `field` are [TypeScript](#typescript-output) | not convertible (the reason names the feature) |
 | vacuum custom rule | as a Spectral rule | approximate at best (vacuum resolves fields and words messages its own way) |
 | Redocly configurable rule (`rule/…`) | a `dialect: redocly` rule with the spec versions it is configured for | exact; not convertible when it calls plugin assertion functions or versions configure it differently |
 | Spectral, Redocly and vacuum built-ins | the catalog rules the import sets, unchanged (with `migrate --native`: set by aspec lint id) | exact (approximate with `--native`: aspec lint's messages and codes) |
@@ -59,7 +61,37 @@ The file still imports the vendor file: the catalog rules it sets (`extends: spe
 | `aspec-lint.yaml`, `buf.yaml` | unchanged | exact |
 | a rule set per document or API (Spectral `overrides`, Redocly `apis`) or disabled | stays with the import | not convertible |
 
-TypeScript output (`defineRule` modules with Spectral's functions hosted) is not written yet: rules that need it stay with the import, so the converted configuration's results stay the same.
+## TypeScript output
+
+With `--emit ts` (library: `emit: "ts"`) the Spectral rules are written as tree rules of one TypeScript module, `aspec-lint.rules.ts` beside `aspec-lint.yaml`, which names each of them (`rule: { module: ./aspec-lint.rules.ts }`, see [rules from modules](../../loader/aspec-lint-yaml.md#rules-from-modules)):
+
+```ts
+import { hosted, spectralKernel } from "@aspec/lint/compat"
+import { defineRule, type PathTree } from "@aspec/lint/rule"
+import { default as __fn0 } from "./functions/x-internal.js"
+
+const operationIdsCamelInfo = { name: "operation-ids-camel", severity: "warn", formats: ["oas3"] } as const
+const operationIdsCamelVisit = spectralKernel("casing", { field: "operationId", functionOptions: { type: "camel" } }, operationIdsCamelInfo)
+const operationIdsCamelPaths: PathTree = { "/paths": { "/*": { "/*": { visit: operationIdsCamelVisit } } } }
+export const operationIdsCamel = defineRule({
+  id: "operation-ids-camel",
+  severity: "warn",
+  families: ["openapi"],
+  versions: ["oas3_0", "oas3_1", "oas3_2"],
+  follow: "resolved",
+  paths: { openapi: operationIdsCamelPaths },
+})
+// … one block per rule; x-internal-paths: hosted(__fn0, { field: "x-internal" }, xInternalPathsInfo)
+
+export default [operationIdsCamel /* , … */]
+```
+
+Each rule is `defineRule` with a path tree per API type (each certified `given` as nested keys, the `given`s merged), `follow` from `resolved`, `versions` from its formats, and per `then` item a visitor that calls the function as Spectral's runner does, with the lint targets of `field`, the options and Spectral's function context (`context.rule` from the info object, `context.document` and `context.documentInventory` of the document, the resolved tree's values and paths for a resolved rule, mapped back to where they are written); a result's message is the rule's message template with the function's message as `{{error}}`:
+
+- **`spectralKernel(name, then, info)`** runs one of Spectral's core functions. Every core function converts, also those the declarative vocabulary lacks (`alphabetical`, `unreferencedReusableObject`, `typedEnum`, `schema` with `dialect` or `allErrors`), and a key match with a `field`.
+- **`hosted(fn, then, info)`** runs the ruleset's own function, imported from the module it comes from: a `functionsDir` function's file, or the module a JavaScript or TypeScript ruleset imports it from (found among the modules the ruleset loaded, by identity; a module of yours keeps its own imports, `@stoplight/spectral-*` included). A function no module exports (a closure built inside the ruleset), an `async` function (its results arrive after the walk) and options with values JavaScript source cannot write (functions, class instances) stay with the import.
+
+The module imports only the public entries `@aspec/lint/rule` and `@aspec/lint/compat` and compiles against them (`packages/api-check` type-checks a converted module with TypeScript 5.4 and 7.0); aspec lint loads it through its module hook, so it runs without a build step and without `@aspec/lint` installed beside it. Rules with a filter are still written as YAML (`when`), and Redocly configurable rules stay in the Redocly dialect. Fidelity is as for YAML: exact with formats whose versions the rule can name (a minor AsyncAPI format such as `aas2_6` is written as YAML), approximate without formats or from a vacuum ruleset.
 
 ## The report
 
@@ -99,3 +131,15 @@ The verifier lints each document with the original configuration (as `aspec lint
 | graphql-eslint rule settings and presets | 129 converted (not verified) | 129 exact with options |
 | third-party rulesets (OWASP, APIs You Won't Hate, Baloise ×2, IBM; Azure's three) | 5 identical on their suites' documents; Azure's 3 rejected alike (Spectral rejects their extra rule members without the suites' preprocessing) | 6 converted, 43 approximate kept (no formats; key matches and filters among them now convert), 164 not convertible (70 custom functions, 41 uncertified givens, 4 filters with loose equality or method calls, 12 OWASP rules that the verification found different once merged with native rules), 39 catalog; with `--accept approximate` 47 rules are written and verify identical (29 before key matches and filters converted) |
 | totals | 1,200 configurations verified identical, 59 rejected alike, 129 ESLint configurations converted | — |
+
+The gate converts every configuration twice, with `--emit yaml` and `--emit ts`; both outputs verify identical on every configuration (exit 0). Converted Spectral rules (route `tree`) per output:
+
+| Suite | `--emit yaml` | `--emit ts` |
+|---|---|---|
+| OpenLint conformance rulesets | 21 in `aspec-lint.yaml`; exact 26, approximate 159, not convertible 66 | 21 in `aspec-lint.rules.ts` and 2 in `aspec-lint.yaml` (filters); exact 28, approximate 177, not convertible 46 (the core functions and custom functions YAML lacks turn not convertible into approximate: no formats) |
+| … with `--accept approximate` | 89 written; exact 25, approximate 69, not convertible 157 | 91 in the module and 2 in `aspec-lint.yaml`; exact 27, approximate 71, not convertible 153 |
+| third-party rulesets | 6 written; exact 45, approximate 43, not convertible 164 | 7 in the module; exact 46, approximate 48, not convertible 158 |
+| … with `--accept approximate` | 47 written | 53 in the module |
+| Redocly, vacuum, graphql-eslint configurations | unchanged (no Spectral custom rules to write) | the same |
+
+TypeScript converts 75 of IBM's rules (YAML: 6), but they go back to the import: IBM's functions read Spectral's reference graph (`documentInventory.graph`), which a hosted function does not get yet (the engine runs tree rules without the run's Spectral inventory), so they throw where Spectral's do not, and one difference left unattributed sends every converted rule back. Functions that read only their input, options, `context.path`, `context.rule` and the documents convert exactly.

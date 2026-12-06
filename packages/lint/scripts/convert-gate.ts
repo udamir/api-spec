@@ -5,8 +5,12 @@
 // must verify identical (or be rejected as the vendor rejects it); rules that do not convert stay on the fallback route,
 // and the rules are counted per fidelity level.
 //
-// Usage: node --conditions=source scripts/convert-gate.ts [suite ...] [--accept] [--show]
-//   suites: openlint redocly-e2e redocly-unit vacuum third-party graphql (default: all)
+// Each configuration is converted twice: with Spectral rules written as YAML declarative rules, and as a TypeScript
+// module (`--emit ts`: `defineRule` with Spectral's functions hosted), each verified; the fidelity counts are printed
+// for both outputs.
+//
+// Usage: node --conditions=source scripts/convert-gate.ts [suite ...] [--accept] [--show] [--emit yaml|ts]
+//   suites: openlint redocly-e2e redocly-unit vacuum third-party graphql (default: all); --emit: one output only
 
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -29,6 +33,9 @@ const optionValue = (name: string): string | undefined => {
 }
 const ONLY = optionValue("--only")
 const LIMIT = Number(optionValue("--limit") ?? "Infinity")
+type Emit = "yaml" | "ts"
+const EMITS: readonly Emit[] =
+  optionValue("--emit") === undefined ? ["yaml", "ts"] : [optionValue("--emit") === "ts" ? "ts" : "yaml"]
 const API = /^(?:openapi|swagger|asyncapi|arazzo)\s*:|^\s*\{?\s*"(?:openapi|swagger|asyncapi|arazzo)"\s*:/m
 
 interface Case {
@@ -41,6 +48,7 @@ interface Case {
 }
 
 interface Tally {
+  readonly emit: Emit
   configurations: number
   rejected: number
   identical: number
@@ -52,7 +60,8 @@ interface Tally {
   reasons: Map<string, number>
 }
 
-const tally = (): Tally => ({
+const tally = (emit: Emit): Tally => ({
+  emit,
   configurations: 0,
   rejected: 0,
   identical: 0,
@@ -73,7 +82,7 @@ const record = (t: Tally, id: string, run: ConvertRun): void => {
   t.mutations += run.verification?.mutations ?? 0
   for (const rule of run.rules) {
     add(t.fidelity, rule.fidelity)
-    add(t.routes, rule.route)
+    add(t.routes, rule.route === "tree" ? `tree (${rule.output})` : rule.route)
     if (rule.reason !== undefined) add(t.reasons, rule.reason.replace(/^[$@].*?: /, "").replace(/"[^"]*"/g, '"…"'))
   }
   const differences = run.verification?.differences.length ?? 0
@@ -107,7 +116,7 @@ const runCase = async (t: Tally, id: string, item: Case): Promise<void> => {
   try {
     const file = join(base, item.config)
     const documents = item.documents.map((name) => join(base, name))
-    const run = await convertAndVerify({ file, cwd: base, documents, acceptApproximate: ACCEPT })
+    const run = await convertAndVerify({ file, cwd: base, documents, acceptApproximate: ACCEPT, emit: t.emit })
     if (item.rejected === true) t.failed.push(`${id}: converted a configuration the vendor rejects`)
     else record(t, id, run)
   } catch (error) {
@@ -264,6 +273,7 @@ const thirdParty = async (t: Tally): Promise<void> => {
             cwd: base,
             documents: documents.slice(0, LIMIT).map((name) => join(base, name)),
             acceptApproximate: ACCEPT,
+            emit: t.emit,
           })
           record(t, ruleset, run)
         } catch (error) {
@@ -315,7 +325,7 @@ const graphql = (): [string, Case][] => {
 
 const print = (name: string, t: Tally): void => {
   console.log(
-    `\n${name}: ${String(t.configurations)} configurations, ${String(t.identical)} verified identical (${String(t.mutations)} mutations), ${String(t.rejected)} rejected as by the vendor`,
+    `\n${name} (--emit ${t.emit}): ${String(t.configurations)} configurations, ${String(t.identical)} verified identical (${String(t.mutations)} mutations), ${String(t.rejected)} rejected as by the vendor`,
   )
   console.log(`  fidelity: ${[...t.fidelity].map(([k, v]) => `${k} ${String(v)}`).join(", ")}`)
   console.log(`  routes: ${[...t.routes].map(([k, v]) => `${k} ${String(v)}`).join(", ")}`)
@@ -340,13 +350,15 @@ const SUITES: Readonly<Record<string, (t: Tally) => Promise<void>>> = {
   graphql: casesSuite(graphql),
 }
 
-const valued = new Set(["--only", "--limit"])
+const valued = new Set(["--only", "--limit", "--emit"])
 const selected = process.argv.slice(2).filter((arg, i, all) => !arg.startsWith("--") && !valued.has(all[i - 1] ?? ""))
 let failed = false
 for (const name of selected.length === 0 ? Object.keys(SUITES) : selected) {
-  const t = tally()
-  await SUITES[name]?.(t)
-  print(name, t)
-  if (t.differing.length > 0 || t.failed.length > 0) failed = true
+  for (const emit of EMITS) {
+    const t = tally(emit)
+    await SUITES[name]?.(t)
+    print(name, t)
+    if (t.differing.length > 0 || t.failed.length > 0) failed = true
+  }
 }
 process.exitCode = failed ? 1 : 0
