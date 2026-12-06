@@ -32,7 +32,7 @@ rules:
 | `dialect` | `spectral`: checks read `field` and absent values as Spectral does (below); `redocly`: a Redocly configurable rule (below). |
 | `severity`, `message`, `description`, `documentationUrl`, `category`, `aliases`, `x-…` | as for every rule: `error`, `warn` (default), `info`, `hint`, `off`; Spectral's message templates (`{{error}}`, `{{property}}`, `{{value}}`, `{{path}}`, `#{{print("property")}}`). |
 
-A rule with `on`/`kinds` only is a kind rule (the model engine runs it too, `--engine model`); a rule with `paths` (or `follow: resolved`) runs on the tree engine under every engine choice.
+A rule with `on`/`kinds` only is a kind rule, a rule with `paths` (or `follow: resolved`) a path rule; both run on the tree engine.
 
 ## Path targets
 

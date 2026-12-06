@@ -8,7 +8,9 @@
 //    followed, `@aspec/jv/examples` and `@aspec/lint-engine/tree` included, type-only imports skipped) imports a Node
 //    built-in (`scripts/browser-embed.ts` runs it in Chromium).
 // 5. Tree engine rules (design chapter 16 §16.2.1): `@aspec/lint-kinds` imports no other package of the linter (it can
-//    be extracted), and no module of the tree engine (`engine/src/tree/`) imports `@aspec/lint-model`.
+//    be extracted), no module of the tree engine (`engine/src/tree/`) imports `@aspec/lint-model`, and no module of the
+//    engine imports more of the model than format detection and tree keys: the model crawl (`buildModel`, `Model`) is
+//    an on-demand library for helpers and the embed API since stage T7, never the engine's dispatch.
 // 6. Monorepo rules: `@aspec/jv` imports no package of the linter (it has no dependencies at all), the facade
 //    (`packages/lint/src`) only re-exports workspace packages, and the `aspec` command line imports `@aspec/lint` only
 //    from its `lint` command module, so no other command loads the linter.
@@ -169,8 +171,42 @@ const checkBrowserSafe = (entry: string, packages: Pkg[]): void => {
 /** Every specifier a module names (static, type-only and dynamic imports). */
 const allImports = (text: string): string[] => [...staticImports(text), ...dynamicImports(text)]
 
+/** What the engine may import from the model: format detection and the kind tree key. */
+const ENGINE_MODEL_NAMES: ReadonlySet<string> = new Set(["detectableAsWritten", "detectFormats", "familyOf", "treeKey"])
+
+const MODEL_IMPORT = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"@aspec\/lint-model"/g
+
+/** The names a module imports from the model (`type` modifiers dropped). */
+const modelNames = (text: string): string[] =>
+  [...text.matchAll(MODEL_IMPORT)].flatMap((m) =>
+    (m[1] ?? "")
+      .split(",")
+      .map(
+        (name) =>
+          name
+            .replace(/^\s*type\s+/, "")
+            .trim()
+            .split(/\s+as\s+/)[0] ?? "",
+      )
+      .filter((name) => name !== ""),
+  )
+
+/** No engine module (tests aside) reaches the model crawl, or imports the model in a way the check cannot read. */
+const checkEngineModel = (): void => {
+  for (const file of listFiles(join(ROOT, "engine", "src"))) {
+    const text = readFileSync(file, "utf8")
+    const names = modelNames(text)
+    const specs = allImports(text).filter((spec) => spec === `${SCOPE}/lint-model`).length
+    if (specs > [...text.matchAll(MODEL_IMPORT)].length)
+      errors.push(`${relative(ROOT, file)}: imports ${SCOPE}/lint-model other than by named imports`)
+    for (const name of names)
+      if (!ENGINE_MODEL_NAMES.has(name)) errors.push(`${relative(ROOT, file)}: the engine imports the model's ${name}`)
+  }
+}
+
 /** The kind trees import no other linter package; the tree engine never imports the model. */
 const checkTreeEngine = (): void => {
+  checkEngineModel()
   for (const file of listFiles(join(ROOT, "kinds", "src")))
     for (const spec of allImports(readFileSync(file, "utf8")))
       if (spec.startsWith(`${SCOPE}/`)) errors.push(`${relative(ROOT, file)}: @aspec/lint-kinds imports ${spec}`)
@@ -216,7 +252,7 @@ const main = (): void => {
     process.exit(1)
   }
   console.log(
-    `architecture: ${packages.length} packages, no cycles, imports declared, startup path clean, @aspec/lint/embed free of Node built-ins, kind trees independent, tree engine without the model, @aspec/jv independent, aspec loads the linter only in its lint command`,
+    `architecture: ${packages.length} packages, no cycles, imports declared, startup path clean, @aspec/lint/embed free of Node built-ins, kind trees independent, tree engine without the model, engine without the model crawl, @aspec/jv independent, aspec loads the linter only in its lint command`,
   )
 }
 

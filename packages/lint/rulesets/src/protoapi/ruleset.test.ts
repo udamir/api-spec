@@ -58,7 +58,7 @@ describe("protoapiRulesetFor", () => {
       needs: "raw",
       options: {},
       families: ["protoapi"],
-      route: "model",
+      route: "document",
       check: expect.any(Function),
       tree: expect.objectContaining({
         id: "protoapi-field-lower-snake-case",

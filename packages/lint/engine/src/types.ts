@@ -42,14 +42,14 @@ export interface LintOptions {
    */
   readonly sourceDocuments?: ReadonlyMap<string, unknown>
   /**
-   * The engine of native rules (design chapter 16 §16.6.1): `"auto"` (default) routes per rule: on the tree engine's
-   * walk (a rule's tree-rule port, else its v1 `check` through the v1 adapter), except rules whose `route` is
-   * `"model"`, which keep the model crawl (crawled only when such a rule is active); `"model"` crawls the model with
-   * every rule's v1 `check` (the escape hatch); `"tree"` runs every rule on the tree engine, and the Spectral rules
-   * whose every `given` is certified on the tree route (design chapter 16 §16.6.1); the other choices run Spectral rules
-   * on the fallback route (the query automaton, measured faster for them); `"fallback"` routes native rules as `"auto"`.
+   * The engine choice (design chapter 16 §16.6.1): native rules always run on the tree engine (the model crawl is gone
+   * since stage T7). `"auto"` (default) runs each rule as its tree-rule port, else its v1 `check` through the v1 adapter,
+   * and the rules of the document route (`route: "document"`, the buf rules) as their v1 form in a walk pruned to their
+   * kinds; `"tree"` runs every rule's port (the buf rules' too), and the Spectral rules whose every `given` is certified
+   * on the tree route; the other choices run Spectral rules on the fallback route (the query automaton, measured faster
+   * for them); `"fallback"` routes native rules as `"auto"`.
    */
-  readonly engine?: "model" | "tree" | "auto" | "fallback"
+  readonly engine?: "tree" | "auto" | "fallback"
 }
 
 /** Counters of one run (not part of the results, so the output stays deterministic). */
@@ -62,8 +62,6 @@ export interface LintStats {
   calls: number
   /** Function calls answered from the memo. */
   memoHits: number
-  /** Model nodes visited by kind subscriptions. */
-  modelNodes: number
   /** True when the resolved tree was built. */
   resolved: boolean
   /** Results removed by `LintOptions.suppressions`, one per distinct result (set when suppressions are given). */

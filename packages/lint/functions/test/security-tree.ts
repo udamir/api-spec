@@ -29,7 +29,7 @@ export const runPorts = (
   for (const rule of rules) expect(rule.tree).toBeDefined()
   const sink = new Sink()
   const tree = builtinTree(treeKey(detectFormats(data)))
-  runTree({ rules: rules.map(adaptNative), tree, root: data, sink, sinkTree: "model-raw" })
+  runTree({ rules: rules.map((rule) => adaptNative(rule)), tree, root: data, sink, sinkTree: "model-raw" })
   const reports = sink.results.map((result) => {
     if (!result.error) assertNativeStyle(result.message)
     return `${result.rule.name} ${toPointer(result.path)}${result.extras?.onKey === true ? "^" : ""} ${result.message}`

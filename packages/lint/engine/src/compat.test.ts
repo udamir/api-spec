@@ -27,7 +27,7 @@ const run = async (
     ...(engine === undefined ? {} : { engine }),
   })
 
-const newStats = (): LintStats => ({ visited: 0, replayed: 0, calls: 0, memoHits: 0, modelNodes: 0, resolved: false })
+const newStats = (): LintStats => ({ visited: 0, replayed: 0, calls: 0, memoHits: 0, resolved: false })
 
 /** The results of a shared node given once per origin (rule `code`). */
 const onceAt = (code: string) => [

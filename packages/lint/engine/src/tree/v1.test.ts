@@ -1,4 +1,5 @@
-// The v1 adapter: native rules give the same results on the tree engine (`engine: "tree"`) as on the model crawl.
+// The v1 adapter: native rules without a tree-rule port run their `check` on the tree engine, the same under `engine:
+// "tree"` and `"auto"`.
 
 import { describe, expect, it } from "vite-plus/test"
 import { defineRule, type LintResult, type ModelNode, type NativeRule, type NodeView } from "@aspec/lint-core"
@@ -30,7 +31,7 @@ const document = {
 
 const both = async (rules: NativeRule[], options: LintOptions = {}): Promise<LintResult[][]> => {
   const out: LintResult[][] = []
-  for (const engine of ["model", "tree", "auto"] as const) {
+  for (const engine of ["tree", "auto"] as const) {
     const bundled = await memoryBundle(memoryDocument(SOURCE, document), {
       "/api/other.json": { limit: { name: "limit", in: "query" } },
     })
@@ -40,10 +41,9 @@ const both = async (rules: NativeRule[], options: LintOptions = {}): Promise<Lin
 }
 
 const expectSame = async (rules: NativeRule[], options: LintOptions = {}): Promise<LintResult[]> => {
-  const [model, tree, auto] = await both(rules, options)
-  expect(tree).toEqual(model)
-  expect(auto).toEqual(model)
-  return model ?? []
+  const [tree, auto] = await both(rules, options)
+  expect(auto).toEqual(tree)
+  return tree ?? []
 }
 
 const boom = (stage: string) => (): never => {
@@ -111,7 +111,7 @@ describe("v1 native rules on the tree engine", () => {
     expect(seen.every((node) => node.kind === "oas:Reference")).toBe(true)
   })
 
-  it("report failures of `create`, `check` and `finalize`, and reports without a message, as the model does", async () => {
+  it("report failures of `create`, `check` and `finalize`, and reports without a message, as the model did", async () => {
     await expectSame([
       nativeRule("create", ["Operation"], { create: boom("create"), check: boom("check") }),
       nativeRule("check", ["Operation"], { check: boom("check") }),
@@ -155,8 +155,12 @@ describe("the adapter", () => {
       tree: port,
     })
     expect(adaptNative(rule)).toMatchObject({ type: "tree", name: "op", rule: port, versions: null })
-    const [model, tree] = await both([rule])
-    expect(messages(model)).toEqual(["model get"])
+    expect(adaptNative(rule, true).rule).not.toBe(port)
+    expect(adaptNative(rule, true)).toBe(adaptNative(rule, true))
+    const list = [rule]
+    expect(adaptNatives(list, true)).toBe(adaptNatives(list, true))
+    expect(adaptNatives(list, true)).not.toBe(adaptNatives(list))
+    const [tree] = await both([rule])
     expect(messages(tree)).toEqual(["tree get"])
     const versioned = nativeRule("v", ["Api"], { tree: { ...port, versions: ["oas3_0"] } })
     expect(adaptNative(versioned).versions).toEqual(["oas3_0"])

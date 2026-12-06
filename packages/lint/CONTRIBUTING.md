@@ -23,7 +23,6 @@ pnpm docs:rules                           # regenerate docs/rules after a catalo
 pnpm bench:check                          # performance and `aspec lint` startup budgets (after pnpm -r build)
 pnpm lint:dev lint <file>                 # run the command group from source (the built one: aspec lint <file>)
 node scripts/output-differential.ts <baseline cli> <stage cli> [--name-map]   # stage gate: byte-identical outputs
-node --conditions=source scripts/engine-differential.ts [ruleset]          # --engine model vs tree on the corpus: identical results
 ```
 
 ## Gates

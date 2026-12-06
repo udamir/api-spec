@@ -1,8 +1,9 @@
-// The engine route of each native rule (design chapter 16 §16.6.1, stage T1): `engine: "model"` crawls the model with
-// every rule's v1 `check` (except rules with `route: "tree"`, which have none: declarative path rules, stage T5); `"tree"` runs every rule on the tree engine's walk (its tree-rule port, else `check` through
-// the v1 adapter); `"auto"` runs every rule on the tree engine except those whose `route` is `"model"`, so the model is
-// crawled only when such a rule is active. The lists are cached per rule list (a plan's), because the tree engine
-// compiles one program per rule list object.
+// The route of each native rule on the tree engine (design chapter 16 §16.6.1; the model crawl is gone since stage T7):
+// `engine: "tree"` runs every rule in the walk of the document's kind tree (its tree-rule port, else its v1 `check`
+// through the v1 adapter); `"auto"` (and `"fallback"`) does the same except for rules with `route: "document"`, which
+// run in a walk pruned to their kinds (the buf rules: their v1 functions at the document node, without the walk of the
+// document; stage T6). The lists are cached per rule list (a plan's), because the tree engine compiles one program per
+// rule list object.
 
 import type { NativeRule } from "@aspec/lint-core"
 import type { LintOptions } from "./types.ts"
@@ -10,25 +11,23 @@ import type { LintOptions } from "./types.ts"
 export type EngineChoice = NonNullable<LintOptions["engine"]>
 
 export interface Routes {
-  /** Run on the tree engine's walk. */
+  /** Run in the walk of the document's kind tree. */
   readonly tree: readonly NativeRule[]
-  /** Run on the model crawl. */
-  readonly model: readonly NativeRule[]
+  /** Run in a walk pruned to their kinds (`route: "document"`). */
+  readonly document: readonly NativeRule[]
 }
 
 const NO_RULES: readonly NativeRule[] = []
 
-/** The rules the model crawls under an engine choice (rules with `route: "tree"` never: they have no v1 form). */
-const onModel = (rule: NativeRule, engine: EngineChoice): boolean =>
-  engine === "model" ? rule.route !== "tree" : rule.route === "model"
+/** The rules an engine choice runs in a walk pruned to their kinds. */
+const onDocument = (rule: NativeRule, engine: EngineChoice): boolean => engine !== "tree" && rule.route === "document"
 
 const build = (rules: readonly NativeRule[], engine: EngineChoice): Routes => {
-  if (engine === "tree") return { tree: rules, model: NO_RULES }
-  const model = rules.filter((rule) => onModel(rule, engine))
-  if (model.length === rules.length) return { tree: NO_RULES, model: rules }
-  return model.length === 0
-    ? { tree: rules, model: NO_RULES }
-    : { tree: rules.filter((r) => !onModel(r, engine)), model }
+  const document = rules.filter((rule) => onDocument(rule, engine))
+  if (document.length === 0) return { tree: rules, document: NO_RULES }
+  return document.length === rules.length
+    ? { tree: NO_RULES, document: rules }
+    : { tree: rules.filter((rule) => !onDocument(rule, engine)), document }
 }
 
 const routes = new WeakMap<readonly NativeRule[], Map<EngineChoice, Routes>>()

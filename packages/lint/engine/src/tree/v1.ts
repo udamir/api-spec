@@ -1,8 +1,8 @@
 // The v1 adapter (design chapter 16 §16.8.1, stage T0): a native rule of the v1 API (`NativeRule`: `on`, `when`,
-// `check(node, context, state)`, `create`, `finalize`) as a tree rule, so today's rules run on the tree engine without a
-// port. Each visit hands the rule the walk's frame of the node, which is a `ModelNode` (one per (value, kind, scope)
-// visit, kept valid after the call, as the model's nodes); the context is the native one, reporting into the same sink
-// with the same paths, extras and rule-error wording as the model engine's dispatch (`native.ts`).
+// `check(node, context, state)`, `create`, `finalize`) as a tree rule, for the rules without a tree-rule port (since
+// stage T7: Arazzo's rules, Redocly's configurable rules, declarative kind rules, the buf rules' document route and
+// third-party v1 rules). Each visit hands the rule the walk's frame of the node, which is a `ModelNode` (one per (value,
+// kind, scope) visit, kept valid after the call); the context is the native one, reporting into the run's sink.
 
 import {
   errorMessage,
@@ -143,42 +143,54 @@ const finalize = (ctx: RuleContext): void => {
   }
 }
 
-const adapted = new WeakMap<NativeRule, TreeRule>()
+const ports = new WeakMap<NativeRule, TreeRule>()
+const checks = new WeakMap<NativeRule, TreeRule>()
+
+/** A v1 rule's `check` as a tree rule: its kinds with every (value, kind, scope) node visited. */
+const checkRule = (rule: NativeRule): TreeRule => ({
+  ...rule,
+  type: "tree",
+  rule: {
+    id: rule.name,
+    severity: "warn",
+    kinds: rule.on,
+    once: false,
+    create: () => new V1Run(rule),
+    visit: check,
+    finalize,
+  },
+  versions: null,
+  start: (ctx) => void prepared(ctx),
+})
 
 /**
- * A v1 native rule as a tree rule (one per rule object): its port when it carries one (`NativeRule.tree`), else its
- * kinds with every (value, kind, scope) node visited.
+ * A native rule as a tree rule (one per rule object): its port when it carries one (`NativeRule.tree`) unless `v1`
+ * asks for its v1 form, else its `check` through the adapter.
  */
-export const adaptNative = (rule: NativeRule): TreeRule => {
-  let tree = adapted.get(rule)
-  if (tree === undefined && rule.tree !== undefined)
-    tree = { ...rule, type: "tree", rule: rule.tree, versions: rule.tree.versions ?? null }
+export const adaptNative = (rule: NativeRule, v1 = false): TreeRule => {
+  const port = rule.tree
+  const cache = port === undefined || v1 ? checks : ports
+  let tree = cache.get(rule)
   if (tree === undefined) {
-    tree = {
-      ...rule,
-      type: "tree",
-      rule: {
-        id: rule.name,
-        severity: "warn",
-        kinds: rule.on,
-        once: false,
-        create: () => new V1Run(rule),
-        visit: check,
-        finalize,
-      },
-      versions: null,
-      start: (ctx) => void prepared(ctx),
-    }
-    adapted.set(rule, tree)
+    tree =
+      port === undefined || v1
+        ? checkRule(rule)
+        : { ...rule, type: "tree", rule: port, versions: port.versions ?? null }
+    cache.set(rule, tree)
   }
   return tree
 }
 
 const lists = new WeakMap<readonly NativeRule[], readonly TreeRule[]>()
+const v1Lists = new WeakMap<readonly NativeRule[], readonly TreeRule[]>()
 
-/** The tree rules of a list of v1 rules (one list per list object, so its program is compiled once). */
-export const adaptNatives = (rules: readonly NativeRule[]): readonly TreeRule[] => {
-  let list = lists.get(rules)
-  if (list === undefined) lists.set(rules, (list = rules.map(adaptNative)))
+/**
+ * The tree rules of a list of native rules (one list per list object, so its program is compiled once): their ports,
+ * or with `v1` their v1 forms (the document route's rules, which run their `check`).
+ */
+export const adaptNatives = (rules: readonly NativeRule[], v1 = false): readonly TreeRule[] => {
+  const cache = v1 ? v1Lists : lists
+  let list = cache.get(rules)
+  if (list === undefined) cache.set(rules, (list = rules.map((rule) => adaptNative(rule, v1))))
   return list
 }

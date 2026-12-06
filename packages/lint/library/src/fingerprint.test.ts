@@ -47,7 +47,7 @@ describe("environment and options", () => {
       { defaults: false },
       { compat: "redocly" as const },
       { engine: "tree" as const },
-      { engine: "model" as const },
+      { engine: "fallback" as const },
       { loader: { allowRemote: true } },
       { loader: { ignoreRuleProperties: ["x"] } },
     ].map(optionsKey)

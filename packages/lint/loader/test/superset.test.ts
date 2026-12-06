@@ -26,7 +26,7 @@ const load = async (config: string) => {
   return loadRuleset(file)
 }
 
-const ENGINES = ["auto", "model", "tree"] as const
+const ENGINES = ["auto", "tree"] as const
 
 const lintOn = async (
   config: string,

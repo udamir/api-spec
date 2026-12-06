@@ -16,7 +16,7 @@ const documents = corpusDocuments().map((name) => ({
 }))
 
 for (let pass = 1; pass <= 3; pass++) {
-  const stats: LintStats = { visited: 0, replayed: 0, calls: 0, memoHits: 0, modelNodes: 0, resolved: false }
+  const stats: LintStats = { visited: 0, replayed: 0, calls: 0, memoHits: 0, resolved: false }
   const start = performance.now()
   let results = 0
   for (const { name, source, text } of documents) {

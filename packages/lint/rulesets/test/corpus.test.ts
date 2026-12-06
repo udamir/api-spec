@@ -9,7 +9,7 @@ import type { LintStats } from "@aspec/lint-engine"
 import { describe, expect, it } from "vite-plus/test"
 import { builtinFor, classify, CORPUS, corpusDocuments, engineRun, resultKey, spectralRun } from "./corpus.ts"
 
-const stats = (): LintStats => ({ visited: 0, replayed: 0, calls: 0, memoHits: 0, modelNodes: 0, resolved: false })
+const stats = (): LintStats => ({ visited: 0, replayed: 0, calls: 0, memoHits: 0, resolved: false })
 
 describe.skipIf(!existsSync(CORPUS))("spectral:oas and spectral:asyncapi vs Spectral 6.17.1 on the corpus", () => {
   const totals = { documents: 0, results: 0, identical: 0, d06: 0, d20: 0, memoHits: 0, calls: 0, memo: 0, plain: 0 }

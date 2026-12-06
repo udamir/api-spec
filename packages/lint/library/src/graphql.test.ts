@@ -66,18 +66,6 @@ describe("GraphQL input", () => {
     expect(await lint(schema, { ruleset: config, engine: "auto" })).toEqual(tree)
   })
 
-  it("fails with engine model, which has no GraphAPI model, unless no native rule applies", async () => {
-    await expect(lint(schema, { ruleset: config, engine: "model" })).rejects.toThrow(
-      `${schema}: GraphAPI documents have no model, so engine "model" cannot run their native rules; use engine "auto" or "tree"`,
-    )
-    await expect(lint({ text: SDL }, { ruleset: config, engine: "model" })).rejects.toThrow(
-      'The document: GraphAPI documents have no model, so engine "model"',
-    )
-    // the default preset has the GraphQL rules for GraphAPI documents; a ruleset without rules for them runs
-    const linter = createLinter({ cwd: tmpdir(), discover: false, engine: "model", ruleset: "spectral:oas" })
-    expect(await linter.lint(schema)).toEqual([])
-  })
-
   it("lints SDL text, by its source name or by its first definition", async () => {
     const named = await lint({ text: SDL, source: "api.gql" }, { ruleset: config })
     expect(named.map((r) => r.source)).toEqual(["api.gql", "api.gql", "api.gql"])

@@ -83,10 +83,11 @@ export interface LintOptions {
    */
   readonly compat?: CompatMode
   /**
-   * The engine of native rules (design chapter 16 §16.6.1): `auto` (default) runs them on the tree engine's walk, each
-   * as its tree-rule port or through the v1 adapter, except rules routed to the model crawl; `model` crawls the model
-   * with every rule's v1 `check` (the escape hatch); `tree` runs every rule on the tree engine. Part of the result
-   * cache key (unless `auto`). An unknown engine throws `AspecLintError("unsupported-input")`.
+   * The engine choice (design chapter 16 §16.6.1): `auto` (default) runs native rules on the tree engine's walk, each
+   * as its tree-rule port or through the v1 adapter, and the buf rules at the document node; `tree` runs every native
+   * rule's port and the certified Spectral rules on the tree route; `fallback` routes as `auto`. Part of the result
+   * cache key (unless `auto`). An unknown engine throws `AspecLintError("unsupported-input")` (`model` too: the model
+   * crawl is gone since stage T7).
    */
   readonly engine?: EngineChoice
   /**

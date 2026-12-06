@@ -270,7 +270,7 @@ const isPositions = (state: unknown): state is readonly SchemaPosition[] => Arra
  */
 export const nodesOf = (input: IndexInput): ((kind: string) => readonly ModelNode[]) => kindIndex(input, probeState)
 
-/** Runs tree rules on one document. */
-export const runTree = (input: TreeRunInput): void => {
-  new TreeRun(input, programFor(input.rules, input.tree ?? NO_TREE)).run()
+/** Runs tree rules on one document; `prune`: the walk skips the positions below which no target of the rules can be. */
+export const runTree = (input: TreeRunInput, prune = false): void => {
+  new TreeRun(input, programFor(input.rules, input.tree ?? NO_TREE, prune)).run()
 }

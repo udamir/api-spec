@@ -38,7 +38,7 @@ const plain: NativeRule = nativeRule("plain", ["oas:Info"], {
   check: (_node, context) => context.report({ message: "plain" }),
 })
 
-const stats = (): LintStats => ({ visited: 0, replayed: 0, calls: 0, memoHits: 0, modelNodes: 0, resolved: false })
+const stats = (): LintStats => ({ visited: 0, replayed: 0, calls: 0, memoHits: 0, resolved: false })
 
 const run = async (suppressions: readonly ExactSuppression[] | undefined, counters = stats()) => {
   const options = suppressions === undefined ? { stats: counters } : { stats: counters, suppressions }

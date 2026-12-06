@@ -1,5 +1,5 @@
 // One lint of one bundle (design 02 §2.7, §2.9): formats, rule plan, the resolved tree only when a rule needs it,
-// Spectral's runner groups, kind subscriptions, then the results pipeline.
+// Spectral's runner groups, the native rules on the tree engine, then the results pipeline.
 
 import {
   AspecLintError,
@@ -12,13 +12,12 @@ import {
   type ParsedDocument,
   type Ruleset,
 } from "@aspec/lint-core"
-import { buildModel, detectableAsWritten, detectFormats } from "@aspec/lint-model"
+import { detectableAsWritten, detectFormats } from "@aspec/lint-model"
 import type { RunOptions } from "@aspec/lint-query"
 import { createInventory, documentView, type Bundle, type Inventory } from "@aspec/lint-resolver"
 import { Memo, runGroup, type CompatEnv } from "./compat.ts"
 import { bundleDiagnostics, unrecognizedFormat } from "./diagnostics.ts"
 import { exactFilter, type ExactFilter } from "./exact.ts"
-import { runNative } from "./native.ts"
 import { sourceIndex } from "./places.ts"
 import { runSpectralTree, spectralRoutes } from "./spectral-route.ts"
 import type { FollowOptions } from "./tree/follow-walk.ts"
@@ -51,7 +50,7 @@ interface Run {
   readonly resolvedTree: () => unknown
 }
 
-const newStats = (): LintStats => ({ visited: 0, replayed: 0, calls: 0, memoHits: 0, modelNodes: 0, resolved: false })
+const newStats = (): LintStats => ({ visited: 0, replayed: 0, calls: 0, memoHits: 0, resolved: false })
 
 /** Spectral detects formats on the resolved tree; `null` when none matches (unless unknown formats are ignored). */
 const detect = (data: unknown, run: { ruleset: Ruleset; entry: ParsedDocument; options: LintOptions }): Formats => {
@@ -159,11 +158,11 @@ const loadsOf = (rules: readonly NativeRule[]): Promise<void>[] => {
   return loads
 }
 
-/** The tree route of native rules (`engine: "tree"` or `"auto"`), loaded only when a run has a rule on it. */
+/** The tree route of native rules, loaded only when a run has native rules. */
 type TreeRoute = typeof TreeRouteModule
 
 const treeRoute = async (run: Run): Promise<TreeRoute | undefined> =>
-  routesOf(run.plan.native, run.options.engine ?? "auto").tree.length > 0 ? import("./tree-route.ts") : undefined
+  run.plan.native.length > 0 ? import("./tree-route.ts") : undefined
 
 /**
  * How the walk of the bundle follows references for `follow: "resolved"` path rules: on a dereferenced document with
@@ -185,46 +184,41 @@ const sitesOf = (run: Run): (() => Iterable<RefSite>) | undefined => {
   return sites === undefined ? undefined : () => sites
 }
 
-const runModels = (run: Run, route: TreeRoute | undefined): void => {
+const runNatives = (run: Run, route: TreeRoute): void => {
   const { native } = run.plan
-  if (native.length === 0) return
   const raw = run.bundle.document.data
   const resolved = native.some((rule) => rule.needs === "resolved") ? run.resolvedTree() : raw
-  const formats = run.formats ?? new Set()
   const { sourceDocuments } = run.options
   const env = {
     document: run.document,
     sink: run.sink,
-    stats: run.stats,
     bundle: run.bundle,
+    formats: run.formats ?? new Set(),
+    modelOptions: run.options.model ?? {},
     ...(sourceDocuments === undefined ? {} : { sourceDocuments }),
     // values by need read the reference graph's sites instead of scanning the bundle (a bundle of one file)
     sites: () => run.inventory.referenceSites(),
   }
-  const modelOptions = run.options.model ?? {}
-  const crawl = (data: unknown, tree: "model-raw" | "model-resolved", rules: typeof native): void => {
+  const walk = (data: unknown, tree: "model-raw" | "model-resolved", rules: typeof native): void => {
     const routes = routesOf(rules, run.options.engine ?? "auto")
-    // the tree route is loaded whenever the plan has a rule on the tree engine
-    /* v8 ignore next */
-    if (routes.tree.length > 0)
-      route?.runNativeOnTree(routes.tree, { ...env, tree, root: data, formats, modelOptions, ...followIn(run, tree) })
-    if (routes.model.length > 0)
-      runNative(routes.model, { ...env, tree, root: data, model: buildModel(data, formats, modelOptions) })
+    if (routes.tree.length > 0) route.runNativeOnTree(routes.tree, { ...env, tree, root: data, ...followIn(run, tree) })
+    if (routes.document.length > 0) route.runNativeOnDocument(routes.document, { ...env, tree, root: data })
   }
-  if (resolved === raw) crawl(raw, "model-raw", native)
+  if (resolved === raw) walk(raw, "model-raw", native)
   else {
     const split = byNeeds(native)
-    crawl(raw, "model-raw", split.raw)
-    crawl(resolved, "model-resolved", split.resolved)
+    walk(raw, "model-raw", split.raw)
+    walk(resolved, "model-resolved", split.resolved)
   }
 }
 
 /** The native rules: their route loaded, what they load awaited, then run; true when the run hit the stack limit. */
 const nativeStage = async (run: Run): Promise<boolean> => {
   const route = await treeRoute(run)
+  if (route === undefined) return false
   const loads = loadsOf(run.plan.native)
   if (loads.length > 0) await Promise.all(loads)
-  return overflowed(() => runModels(run, route))
+  return overflowed(() => runNatives(run, route))
 }
 
 const ruleResults = (run: Run, exact: ExactFilter): LintResult[] => {
@@ -260,18 +254,6 @@ const diagnostics = (run: Run, exact: ExactFilter): LintResult[] =>
     everywhere: run.ruleset.diagnostics === "redocly",
   }).filter((diagnostic) => !exact.suppresses(undefined, diagnostic))
 
-/**
- * `engine: "model"` on a GraphAPI document with native rules fails (stage T6): the model has no GraphAPI kinds, so its
- * crawl would give no result at all; the tree engine (`auto`, `tree`) lints the document.
- */
-const checkEngine = (run: Run): void => {
-  if (run.options.engine === "model" && run.plan.family === "graphapi" && run.plan.native.length > 0)
-    throw new AspecLintError(
-      "unsupported-input",
-      `${run.entry.source ?? "The document"}: GraphAPI documents have no model, so engine "model" cannot run their native rules; use engine "auto" or "tree"`,
-    )
-}
-
 /** The rule stages: Spectral's groups, then the native rules and their pending promises; checkpoints between them. */
 const ruleStages = async (run: Run, results: LintResult[]): Promise<void> => {
   const { signal } = run.options
@@ -301,7 +283,6 @@ const finish = (run: Run, exact: ExactFilter, results: LintResult[]): LintResult
 export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOptions = {}): Promise<LintResult[]> => {
   const run = untilOverflow(() => start(bundle, ruleset, options))
   if (run === undefined) return [tooDeep(bundle.entry, "formats")]
-  checkEngine(run)
   const exact = exactFilter(options.suppressions)
   const results = diagnostics(run, exact)
   if (run.formats === null && ruleset.formats.length > 0) results.push(unrecognizedFormat(run.entry, ruleset.formats))

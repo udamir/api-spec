@@ -53,7 +53,6 @@ export const newStats = (): LintStats => ({
   replayed: 0,
   calls: 0,
   memoHits: 0,
-  modelNodes: 0,
   resolved: false,
 })
 

@@ -1,4 +1,4 @@
-// Engine routes of native rules (`engine: "model" | "tree" | "auto"`): per rule, cached per rule list.
+// Engine routes of native rules (`engine: "tree" | "auto"`): per rule, cached per rule list.
 
 import { describe, expect, it } from "vite-plus/test"
 import { defineRule, type NativeRule } from "@aspec/lint-core"
@@ -13,10 +13,10 @@ const document = {
   paths: { "/pets": { get: { responses: {} } } },
 }
 
-/** A rule whose v1 `check` and tree-rule port report which engine ran them. */
+/** A rule whose v1 `check` and tree-rule port report which form ran, and where. */
 const ported = (name: string, extra: Partial<NativeRule> = {}): NativeRule =>
   nativeRule(name, ["oas:Operation"], {
-    check: (_node, context) => context.report({ message: "model" }),
+    check: (node, context) => context.report({ message: `v1 ${node.pointer()}` }),
     tree: defineRule({
       id: name,
       severity: "warn",
@@ -26,12 +26,6 @@ const ported = (name: string, extra: Partial<NativeRule> = {}): NativeRule =>
     ...extra,
   })
 
-const engines = async (rules: NativeRule[], engine: "model" | "tree" | "auto"): Promise<string[]> => {
-  const bundled = await memoryBundle(memoryDocument("/api/openapi.json", document))
-  const results = await lint(bundled, ruleset(rules, { formats: [oas3] }), { engine })
-  return results.map((result) => `${result.code} ${result.message}`).toSorted()
-}
-
 /** A rule on the document kind that reports the kind and whether it saw the document's value. */
 const onDocument = (name: string, extra: Partial<NativeRule> = {}): NativeRule =>
   nativeRule(name, ["oas:Document"], {
@@ -39,41 +33,39 @@ const onDocument = (name: string, extra: Partial<NativeRule> = {}): NativeRule =
     ...extra,
   })
 
-/** The results of a run and the model nodes it visited. */
-const crawled = async (rules: NativeRule[], engine: "model" | "auto"): Promise<[string[], number]> => {
+const engines = async (rules: NativeRule[], engine: "tree" | "auto"): Promise<string[]> => {
   const bundled = await memoryBundle(memoryDocument("/api/openapi.json", document))
-  const stats = { visited: 0, replayed: 0, calls: 0, memoHits: 0, modelNodes: 0, resolved: false }
-  const results = await lint(bundled, ruleset(rules, { formats: [oas3] }), { engine, stats })
-  return [results.map((result) => `${result.code} ${result.message}`), stats.modelNodes]
+  const results = await lint(bundled, ruleset(rules, { formats: [oas3] }), { engine })
+  return results.map((result) => `${result.code} ${result.message}`).toSorted()
 }
 
 describe("engine routes", () => {
-  it("run every rule on the model crawl (model), the tree engine (tree), or per rule (auto)", async () => {
-    const rules = [ported("a"), ported("b", { route: "model" })]
-    expect(await engines(rules, "model")).toEqual(["a model", "b model"])
+  it("run every port on the tree engine (tree), the document route's rules as their v1 form under auto", async () => {
+    const rules = [ported("a"), ported("b", { route: "document" })]
     expect(await engines(rules, "tree")).toEqual(["a tree", "b tree"])
-    expect(await engines(rules, "auto")).toEqual(["a tree", "b model"])
+    expect(await engines(rules, "auto")).toEqual(["a tree", "b v1 /paths/~1pets/get"])
     expect(await engines([ported("a")], "auto")).toEqual(["a tree"])
-    expect(await engines([ported("b", { route: "model" })], "auto")).toEqual(["b model"])
+    expect(await engines([ported("b", { route: "document" })], "auto")).toEqual(["b v1 /paths/~1pets/get"])
   })
 
-  it("run rules routed to the model on the document kind alone at the document node, without the crawl", async () => {
-    const report = ["a oas:Document true"]
-    expect(await crawled([onDocument("a", { route: "model" })], "auto")).toEqual([report, 1])
-    // a rule on another kind, or one not routed to the model, needs the crawl
-    expect((await crawled([onDocument("a", { route: "model" }), ported("b", { route: "model" })], "auto"))[1]).toBe(6)
-    expect(await crawled([onDocument("a")], "model")).toEqual([report, 6])
+  it("run the document route's rules on the document kind at the document node", async () => {
+    expect(await engines([onDocument("a", { route: "document" })], "auto")).toEqual(["a oas:Document true"])
+    expect(await engines([onDocument("a", { route: "document" }), onDocument("b")], "auto")).toEqual([
+      "a oas:Document true",
+      "b oas:Document true",
+    ])
   })
 
   it("are the same lists for the same rule list", () => {
     const a = ported("a")
-    const b = ported("b", { route: "model" })
+    const b = ported("b", { route: "document" })
     const resolved = ported("c", { needs: "resolved" })
     const rules = [a, b, resolved]
     expect(routesOf(rules, "auto")).toBe(routesOf(rules, "auto"))
-    expect(routesOf(rules, "auto")).toEqual({ tree: [a, resolved], model: [b] })
-    expect(routesOf(rules, "tree")).toEqual({ tree: rules, model: [] })
-    expect(routesOf(rules, "model")).toEqual({ tree: [], model: rules })
+    expect(routesOf(rules, "auto")).toEqual({ tree: [a, resolved], document: [b] })
+    expect(routesOf(rules, "fallback")).toEqual({ tree: [a, resolved], document: [b] })
+    expect(routesOf(rules, "tree")).toEqual({ tree: rules, document: [] })
+    expect(routesOf([b], "auto")).toEqual({ tree: [], document: [b] })
     expect(routesOf([a], "auto").tree).toEqual([a])
     expect(byNeeds(rules)).toBe(byNeeds(rules))
     expect(byNeeds(rules)).toEqual({ raw: [a, b], resolved: [resolved] })
