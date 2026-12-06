@@ -9,24 +9,24 @@ export type FlowStyle = "plain" | "single" | "double";
 
 // @public
 export function parse(text: string, options?: ParseOptions & {
-    readonly all?: false;
+    readonly all?: false | undefined;
 }): unknown;
 
-// @public (undocumented)
+// @public
 export function parse(text: string, options: ParseOptions & {
     readonly all: true;
 }): unknown[];
 
-// @public (undocumented)
+// @public
 export function parse(text: string, options?: ParseOptions & {
-    readonly all?: boolean;
+    readonly all?: boolean | undefined;
 }): unknown;
 
 // @public
 export interface ParseOptions {
-    readonly duplicateKeys?: "error" | "first" | "last";
-    readonly merge?: boolean;
-    readonly schema?: "core" | "yaml-1.1";
+    readonly duplicateKeys?: "error" | "first" | "last" | undefined;
+    readonly merge?: boolean | undefined;
+    readonly schema?: "core" | "yaml-1.1" | undefined;
 }
 
 // @public
