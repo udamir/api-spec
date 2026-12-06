@@ -1,12 +1,15 @@
-// Type tests of `@aspec/yaml` and `@aspec/yaml/emit` (the writer; the internal `/spectral` entry is not tested here).
+// Type tests of `@aspec/yaml` (the writer and `parse`) and `@aspec/yaml/emit` (the writer alone; the internal
+// `/spectral` entry is not tested here).
 
 import { expectTypeOf } from "expect-type"
 import {
+  parse,
   stringify,
   yamlKey,
   yamlScalar,
   YamlSyntaxError,
   type FlowStyle,
+  type ParseOptions,
   type ScalarOptions,
   type Span,
   type StringifyOptions,
@@ -30,6 +33,20 @@ expectTypeOf(options).toMatchTypeOf<ScalarOptions>()
 expectTypeOf<NonNullable<ScalarOptions["string"]>>().toEqualTypeOf<FlowStyle>()
 expectTypeOf<NonNullable<ScalarOptions["quote"]>>().toEqualTypeOf<"single" | "double">()
 expectTypeOf<NonNullable<ScalarOptions["multiline"]>>().toEqualTypeOf<"literal" | "folded" | "plain" | "single" | "double">()
+
+expectTypeOf(parse("a: 1")).toBeUnknown()
+expectTypeOf(parse("a: 1", { all: true })).toEqualTypeOf<unknown[]>()
+expectTypeOf(parse("a: 1", { all: false, schema: "core" })).toBeUnknown()
+expectTypeOf(parse("a: 1", { schema: "yaml-1.1", merge: true, duplicateKeys: "first" })).toBeUnknown()
+declare const all: boolean
+expectTypeOf(parse("a: 1", { all })).toBeUnknown()
+expectTypeOf<NonNullable<ParseOptions["schema"]>>().toEqualTypeOf<"core" | "yaml-1.1">()
+expectTypeOf<NonNullable<ParseOptions["duplicateKeys"]>>().toEqualTypeOf<"error" | "first" | "last">()
+expectTypeOf<NonNullable<ParseOptions["merge"]>>().toEqualTypeOf<boolean>()
+// @ts-expect-error not in the parser's entry: the writer's entry has no parser
+type NoParse = typeof import("@aspec/yaml/emit").parse
+// @ts-expect-error not a schema
+parse("a", { schema: "json" })
 
 const error = {} as YamlSyntaxError
 expectTypeOf(error).toMatchTypeOf<SyntaxError>()

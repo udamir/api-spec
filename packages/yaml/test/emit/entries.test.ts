@@ -1,4 +1,4 @@
-// The entries: the package root is the public API (the writer and YamlSyntaxError), `/emit` the writer alone, and the
+// The entries: the package root is the public API (the writer, `parse` and YamlSyntaxError), `/emit` the writer alone, and the
 // Spectral reader of 1.0.0-rc.1 the internal `/spectral` entry, unchanged.
 
 import { describe, expect, it } from "vite-plus/test"
@@ -8,8 +8,8 @@ import { YamlSyntaxError } from "../../src/scanner/error.ts"
 import * as spectral from "../../src/spectral.ts"
 
 describe("entries", () => {
-  it("the root and /emit export the same writer; the root also YamlSyntaxError", () => {
-    expect(Object.keys(root).sort()).toEqual(["YamlSyntaxError", "stringify", "yamlKey", "yamlScalar"])
+  it("the root and /emit export the same writer; the root also parse and YamlSyntaxError", () => {
+    expect(Object.keys(root).sort()).toEqual(["YamlSyntaxError", "parse", "stringify", "yamlKey", "yamlScalar"])
     expect(Object.keys(emit).sort()).toEqual(["stringify", "yamlKey", "yamlScalar"])
     expect(root.stringify).toBe(emit.stringify)
     expect(root.yamlScalar).toBe(emit.yamlScalar)

@@ -8,6 +8,28 @@
 export type FlowStyle = "plain" | "single" | "double";
 
 // @public
+export function parse(text: string, options?: ParseOptions & {
+    readonly all?: false;
+}): unknown;
+
+// @public (undocumented)
+export function parse(text: string, options: ParseOptions & {
+    readonly all: true;
+}): unknown[];
+
+// @public (undocumented)
+export function parse(text: string, options?: ParseOptions & {
+    readonly all?: boolean;
+}): unknown;
+
+// @public
+export interface ParseOptions {
+    readonly duplicateKeys?: "error" | "first" | "last";
+    readonly merge?: boolean;
+    readonly schema?: "core" | "yaml-1.1";
+}
+
+// @public
 export interface ScalarOptions {
     readonly indent?: number | undefined;
     readonly key?: FlowStyle | undefined;
