@@ -1,0 +1,104 @@
+# Publishes @aspec/jv, @aspec/lint and aspec to npm with provenance (see RELEASING.md).
+#
+# Trigger: a published GitHub release (tag `v<version>`, the version of all three packages). A release marked as a
+# pre-release publishes under the dist-tag `next`, any other under `latest`. Manual runs (`workflow_dispatch`) are dry
+# runs unless `dry_run` is switched off.
+#
+# Gates: `pnpm verify` runs every gate that needs only this repository (types, lint, architecture, catalog, coverage,
+# builds, the api-check suite on the packed tarballs, `bench:check` with its startup budgets). The corpus-based gates
+# need the sibling corpora next to the repository (speclint-poc's corpus, fast-linter-test-corpus, rules-design-poc's
+# protoapi corpus), which CI does not have: their corpus parts skip here with a note (`check:walk`'s corpus documents,
+# `bench:check`'s lint cases and walk floor, the corpus tests). They run locally before the release, as RELEASING.md
+# lists: `pnpm verify:parity` (FAST_LINT_FULL=1), the GraphQL parity suite, the output differential, the converter gate,
+# `pnpm bench:check` and the startup benchmark with the corpora present.
+#
+# Authentication: npm trusted publishing (OIDC, `id-token: write`) when it is configured for this repository on
+# npmjs.com; otherwise the repository secret NPM_TOKEN (an npm automation token of an owner of the @aspec scope).
+
+name: publish
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Pack and check without publishing
+        type: boolean
+        default: true
+      tag:
+        description: npm dist-tag
+        type: choice
+        options: [next, latest]
+        default: next
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      DIST_TAG: ${{ github.event_name == 'release' && (github.event.release.prerelease && 'next' || 'latest') || inputs.tag }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # The root package.json has no `packageManager` field: pnpm is pinned to the version the lockfile was written with.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: pnpm
+
+      # npm 11.5.1 or newer publishes with trusted publishing (OIDC) and provenance.
+      - run: npm install --global npm@11
+
+      - run: pnpm install --frozen-lockfile
+
+      # All three packages carry the same version; a release's tag is `v<version>`, and a pre-release version
+      # (`1.0.0-rc.1`) goes only to `next`.
+      - name: Check versions
+        run: |
+          node -e '
+            const { readFileSync } = require("node:fs")
+            const version = (dir) => JSON.parse(readFileSync(`packages/${dir}/package.json`, "utf8")).version
+            const versions = ["jv", "lint", "cli"].map(version)
+            if (new Set(versions).size !== 1) throw new Error(`versions differ: ${versions.join(", ")}`)
+            const [v] = versions
+            const tag = process.env.RELEASE_TAG
+            if (tag && tag !== `v${v}`) throw new Error(`release tag ${tag} is not v${v}`)
+            if (v.includes("-") && process.env.DIST_TAG !== "next") throw new Error(`${v} is a pre-release: dist-tag next`)
+            console.log(`publishing ${v} under ${process.env.DIST_TAG}`)
+          '
+
+      - run: pnpm verify
+
+      # Publish order: jv first (lint depends on its exact version), then lint, then aspec (depends on lint).
+      # `workspace:*` dependencies are written as the exact version on publish. Each package's `prepublishOnly`
+      # runs its own verify again on the published tree.
+      - name: Publish @aspec/jv
+        run: pnpm --filter @aspec/jv publish --provenance --access public --no-git-checks --tag "$DIST_TAG" $DRY_RUN
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish @aspec/lint
+        run: pnpm --filter @aspec/lint publish --provenance --access public --no-git-checks --tag "$DIST_TAG" $DRY_RUN
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish aspec
+        run: pnpm --filter aspec publish --provenance --access public --no-git-checks --tag "$DIST_TAG" $DRY_RUN
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
