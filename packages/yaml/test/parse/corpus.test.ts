@@ -25,8 +25,10 @@ const KNOWN: readonly { readonly test: (file: string, difference: string) => boo
     cause: "two %YAML directives: an error in YAML 1.2 (the suite's SF5V); yaml accepts them",
   },
   {
-    test: (_, difference) => difference.startsWith("we throw: a flow collection's line must be indented more"),
-    cause: "a flow collection closed on a line at its block's indentation: an error in YAML 1.2; yaml accepts it",
+    test: (_, difference) => difference.startsWith("they throw: Flow map in block collection must be sufficiently"),
+    cause:
+      "a flow collection closed on a line below its block's indentation: an error in YAML 1.2 that `parse` accepts " +
+      "as js-yaml and libyaml do (yaml accepts it only at the block's indentation)",
   },
   {
     test: (_, difference) => difference.startsWith("they throw: All mapping items must start at the same column"),

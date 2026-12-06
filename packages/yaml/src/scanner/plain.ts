@@ -65,6 +65,8 @@ const plainFlowLine = (text: string, pos: number, length: number): number => {
   return end
 }
 
+const isFlowEnd = (code: number): boolean => code === 0x5d || code === 0x7d
+
 /** Whether a continuation line at `pos` (after `indent` spaces, its text at `content`) ends the scalar. */
 const ends = (s: ScanState, pos: number, indent: number, content: number): boolean =>
   content >= s.length || s.text.charCodeAt(content) === 0x23 || (indent === 0 && isDocumentMarker(s.text, pos))
@@ -92,7 +94,8 @@ const plainBreaks = (s: ScanState, pos: number, minIndent: number): number => {
     s.pos = pos
     if (ends(s, pos, indent, content)) return -1
     if (indent < minIndent) {
-      if (s.flowLevel === 0) return -1
+      // A flow collection's end may stand at any indentation (`checkLine`); it ends the scalar.
+      if (s.flowLevel === 0 || isFlowEnd(text.charCodeAt(content))) return -1
       s.fail("bad-indentation", "a flow scalar's line must be indented more than its block", pos)
     }
     s.folds = breaks

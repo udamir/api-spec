@@ -43,13 +43,22 @@ export const fetchMoreTokens = (s: ScanState): void => {
   fetchToken(s, code)
 }
 
-/** Nothing but a comment follows `...` on its line; a flow collection's lines are indented past its block. */
+/**
+ * Nothing but a comment follows `...` on its line; a flow collection's lines are indented past its block. A line
+ * that starts with a flow collection's closing `]` or `}` may stand at any indentation (an error in YAML 1.2, which
+ * js-yaml and libyaml accept, and yaml 2 at the block's indentation: JSON-like examples are often written so); its
+ * offset is recorded in `looseFlowEnds`.
+ */
 const checkLine = (s: ScanState): void => {
   if (s.documentEndLine === s.lineStart) s.fail("unexpected-content", "only a comment may follow '...'", s.pos)
-  if (s.flowLevel > 0 && s.tokenLine !== s.lineStart && leadingSpaces(s) <= s.indent) {
+  if (s.flowLevel === 0 || s.tokenLine === s.lineStart || leadingSpaces(s) > s.indent) return
+  if (!closesFlow(s.text.charCodeAt(s.pos))) {
     s.fail("bad-indentation", "a flow collection's line must be indented more than its block", s.pos)
   }
+  ;(s.looseFlowEnds ??= []).push(s.pos)
 }
+
+const closesFlow = (code: number): boolean => code === 0x5d || code === 0x7d
 
 const PLAIN_START = 0
 const FLOW_INDICATOR = 1

@@ -77,6 +77,20 @@ describe("events", () => {
     expect(comments(createParser(text))).toEqual([])
   })
 
+  it("read a flow collection's end on a line at or below its block's indentation and record where", () => {
+    const text = "a:\n  b: {\n    c: [1,\n  2\n  ]\n }\nd: [\n]\n"
+    const p = createParser(text)
+    expect(() => {
+      while (nextEvent(p) !== 0);
+    }).toThrow("a flow collection's line must be indented more than its block")
+    const lenient = "a:\n  b: {\n    c: [1,\n   2\n  ]\n }\nd: [\n]\n"
+    const q = createParser(lenient)
+    while (nextEvent(q) !== 0);
+    expect(q.s.looseFlowEnds).toEqual([lenient.indexOf("  ]") + 2, lenient.indexOf(" }") + 1, lenient.length - 2])
+    expect(eventLines(lenient)).toContain("=VAL :d")
+    expect(createParser("a: [\n  ]\n").s.looseFlowEnds).toBeUndefined()
+  })
+
   it("stop after the stream's end", () => {
     const p = createParser("")
     expect([nextEvent(p), nextEvent(p), nextEvent(p), nextEvent(p)]).toEqual([1, 2, 0, 0])

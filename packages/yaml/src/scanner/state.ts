@@ -61,6 +61,8 @@ export class ScanState {
   /** Whether the head token is final (set by `peek`, cleared by `take`). */
   ready = false
   readonly queue = new TokenQueue()
+  /** The offsets of flow collection ends read on a line not indented past their block (see `checkLine`). */
+  looseFlowEnds: number[] | undefined = undefined
   /** Comment spans (`start`, `end` pairs), when collected. */
   readonly comments: number[] | undefined
 
