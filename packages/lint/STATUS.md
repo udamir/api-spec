@@ -323,7 +323,7 @@ Decisions D-133 to D-135.
 | Migration: `fast-lint migrate`, migration guides, an explicit ignore-file option on the command line | done (M: D-133 to D-135) |
 | Open differences kept for 1.0 | listed: Redocly (Markdown `$ref` scalars, per-API messages, moved content, `component-name-unique` across `$ref` chains), vacuum (D-116), Arazzo remote source descriptions (D-06), Spectral's resolver against the working directory (D-06, 3 scenarios) |
 
-**Before a release** (not done; nothing is published):
+**Before a release** (superseded by the 1.0 checklist of [Stage TF](#stage-tf-public-api-freeze-2026-12-06): the scope is `@aspec`, the versions, changelogs, package contents and the publish workflow are done there):
 
 | Item | What remains |
 |---|---|
@@ -487,6 +487,62 @@ Commits 934b7b4, 0911fdd. Timings: fresh processes interleaved, order reversed e
 - **Gates**: route equivalence (`--engine fallback` against `tree`) 0 differences for `spectral:oas` (8,521 results), `spectral:asyncapi` (203), `spectral:oas`+`asyncapi` all (13,130), `aspec:all` (132,359), `aspec:recommended` (20,624), Redocly `all` (131,054), vacuum OWASP (106,932), OWASP (184,364), Baloise (109,706), IBM (248,918), APIs You Won't Hate (8,667; 78 documents); output differential against c56a94f: all 29 cells identical; `check:walk` 104 documents 0 differences on both kernels, `check-followed` 462 documents / 8,331,722 resolved nodes 0, `check-resolved-values` 662,455 places 0, `check-formats` 6,027 documents 0; robustness fuzz `FAST_LINT_FULL=1` 12/12 (chains 3,000, 10,000, 20,000); parity suites `FAST_LINT_FULL=1` 380/383 files at load 37, the 3 others (timeouts at 120 s) pass rerun at low load; new tests: written-place replay (`replay.test.ts`: same calls in the same order with and without replay), 20,000-reference chains over a whole document in linear time (`deep.test.ts`); coverage 100% of the changed files; `pnpm bench:check` green at load 2.8.
 - **Open**: `loader/src/native/build.ts` has one uncovered branch in the whole-suite coverage run (not changed here); the tree route's remaining gap is the walk and filter machinery above, not repeated targets.
 
+## Stage TF: public API freeze (2026-12-06)
+
+Commits b90d833, 79bba9a, 952d24b, f83d007 (stabilization), b53df39, 12fef76, bc2b706 (`@aspec/jv`), b50d7cf, a278798, 7cdf024 (`/kinds`), e37c944 (`/rule`), 9263b7c (product entries, the suite enforced on every entry), 5ffd288 (doc comments, extension points), 7400a4c (versions `1.0.0-rc.1`, package metadata, NOTICE and licence files), 2a5bb18 (changelogs, `RELEASING.md`), 8762478 (publish workflow), and the reference docs and these records. TODO(parent): final commit list. The review record is [docs/api-review.md](docs/api-review.md), the contract [docs/reference](docs/reference/README.md); decisions D-156 to D-176.
+
+- **`@aspec/jv`** (D-156 to D-159): `.` 19 exports (the review's 17 plus `Segment`, `Scope`), `/examples` 20, a new entry `@aspec/jv/internal` with the 21 Spectral-kernel helpers and `detectDialect` (internal: no compatibility guarantee; `@aspec/lint` pins the exact jv version). `SchemaNode` and `PreparedSchema` are opaque (members and constructors `@internal`, a nominal brand); `DocumentValidator.compiler`/`resources` internal. `Scope` is `"request" | "response" | null` (lint's; `node.scope` feeds it directly). `detectDialect` is not public (`SchemaValidator` applies it for `"auto"`; it returns spectral-formats' Ajv instance name, not a `DialectName`; adding it later is minor).
+- **`@aspec/lint/kinds`** (D-160 to D-162): `defineKinds`, `registerKinds` with `KindsProvider`, `KindTree` (`{ version, revision, root }`), `KindNode`, `KindMeta`, `KindProps`, `NameSource`, `TypeSource`, `RequiredSource`, `ScopeOp` and `Family` (the same declaration as `/rule`'s). The engine derives a tree's id, family, prefix and kind index once per provider and version; the built-in sources, `dynamicLabels` and the full tree type are internal; `Scope` and `Family` are declared once. Registered providers take effect: a document of no built-in family that a provider detects is walked with its tree (built-in families win; providers asked in registration order; the first that detects decides); no `unrecognized-format` warning only when a rule targets the provider's family; Spectral rules unchanged. Every document is walked with the kind tree of its own detected format, so `node.version` reflects the document, not the ruleset's formats (results of all presets byte-identical on the corpus).
+- **`@aspec/lint/rule`** (D-163 to D-166): `defineRule` and 26 types (`ExamplesOptions`, `Family`, `FileLocation`, `Follow`, `JsonPath`, `Messages`, `NodeFilter`, `NodeView`, `Options`, `ParentView`, `PathNode`, `PathTree`, `Position`, `Profile`, `Range`, `RefView`, `Report`, `ReportPlace`, `RuleContext`, `RuleDefinition`, `RuleLocations`, `Scope`, `Segment`, `Severity` (the authored label), `Suggestion`, `Visitor`). The result types (`LintResult`, `Location`, `RelatedLocation`, the numeric severity now `SeverityNumber`) moved to the library entries. `ctx.examples` is required; `ctx.adapterFacts` and `ctx.bundle` are internal for 1.0. `onKey`, `from` and `related` stay opt-in through the rule's `locations`. Typed message ids deferred (a defaulted third type parameter later is minor); `ctx.validate`, `options.schema`, strict views after 1.0.
+- **Product entries** (D-167 to D-171): `.` = `lint`, `createLinter`, `loadRuleset`, `explain` (public view types `Explanation`, `RuleExplanation`, `RuleOption`, `RuleConfigurationSource`), `AspecLintError`, `VERSION`, `DEFAULT_RULESET` and their types; the embedding functions only in `/embed`; removed `FastLintError`, `defaultRulesetNotes`, `redoclyApiAlias`, `redoclyLocator`, `clearRulesetCache`, `configReport`, `COMPAT_MODES`/`isCompatMode`, `ENGINES`/`isEngine`/`EngineChoice` (`LintOptions.engine` is `@internal`). `LoadedRuleset` is an opaque handle (`source`, `files`, `notes`); `RulesetInput = string | LoadedRuleset`; `LoadOptions` keeps `allowRemote`, `ignoreRuleProperties`, `compat`; the parsed-document input is internal. Published declarations need neither Node's nor the DOM's types (`.` and `/embed` compile on TypeScript 5.4 without `@types/node`). `/reporters`, `/reporters/redocly` (progress-line builders internal) and `/cli` (internal: `run`, `processIO`, `CliIO`, `RunHooks`) curated; `/worker` removed from `exports`. `/convert` and `/compat` export the types their signatures use. api-check enforces every entry: reports, package checks, type tests (a new `lint` suite for `.`, `/embed`, `/reporters`), the consumer fixture (which now lints an Overlay document through a registered provider and a rule module).
+- **Converter helpers** (D-172): `hosted`, `spectralKernel` (+ `HostedFunction`, `SpectralThen`, `SpectralRuleInfo`, `SpectralCoreFunction`) are frozen and stay in `/compat`; the rest of `/compat` follows Spectral 6's API.
+- **Docs** (D-175): every declaration and member of the public entries has a doc comment (0 undocumented in every report); the reference `docs/reference/` (rule, kinds, library, formats, convert, compat, stability) with every field, default and contract, the path spaces, the report-to-result mapping, consistent extension-point markers, the semver rules and the compatibility suite; its examples compile against the packed packages with TypeScript 5.4 and 7.0. README "API" links them.
+- **Stabilization** (D-176): the IBM third-party suite resets corpus modules by the corpus's real path (7 failures in copies with a linked corpus); graphql-eslint parity runs with `Date` faked to the oracle's day (371/371); an unreachable branch of `loader/src/native/build.ts` removed (coverage 100% in the whole-suite run); hosted Spectral functions that throw on the tree route report their own name with Spectral's wording.
+- **Versions** (D-174): `@aspec/jv`, `@aspec/lint` and `aspec` are `1.0.0-rc.1` (dist-tag `next`), promoted to `1.0.0` without code change after a smoke test of the published tarballs; reason: the first publication of a semver-frozen API under a new npm scope (§16.4.8 allows prereleases). Changelogs, `RELEASING.md` and the publish workflow (`.github/workflows/publish.yml`, provenance) are in place.
+- **Gates**: TODO(parent): gate numbers (output differential against 576ef51, `pnpm verify`, parity suites with `FAST_LINT_FULL=1`, coverage, `check:walk`, api-check, `bench:check`).
+
+### The IR record (roadmap item "move built-in rules from NativeRule to TreeRule/defineRule")
+
+Decision D-173: `NativeRule` stays the internal IR container; every ported built-in rule's authored form is a `RuleDefinition` (its `tree` member, the frozen contract: 11 modules call `defineRule`, the rest are typed `RuleDefinition` objects built by helpers), and the engine adapts it to the internal `TreeRule` IR. `NativeRule` stays because it carries catalog and IR metadata the frozen contract does not have (`needs`, `route`, `reportsUnresolvedReferences`, `load`, the catalog's families) and the v1 `check` that still runs for the Arazzo rules (31 rules, the coordinator's decision: Redocly's declared-member walk order), the buf rules' document route (46 rules, faster than their ports), Redocly's configurable rules, declarative kind rules, AsyncAPI/Arazzo `document-schema`/`payload-schema` (native profile) and third-party v1 rules; replacing the container gains no API and risks byte-identical output. Built-in rules use two internal context members: `ctx.bundle` (6 modules: the bundle facts of the v1 ports) and `ctx.adapterFacts` (GraphQL).
+
+### 1.0 checklist
+
+| Item | State |
+|---|---|
+| Public API frozen (`/rule`, `/kinds`, jv's `.` and `/examples`, the converter helpers; product entries curated; internals stripped) | done (TF) |
+| Compatibility suite enforced on every entry (reports, package checks, type tests on TypeScript 5.4 and 7.0, consumer fixture, contract tests) | done (9263b7c); TODO(parent): gate numbers |
+| Reference docs (`docs/reference/`, linked from the README), every public declaration documented | done (5ffd288 and the reference) |
+| Stabilization items (IBM suite real paths, graphql-eslint date, `build.ts` branch, hosted function failures) | done (b90d833, 79bba9a, 952d24b, f83d007) |
+| Versions `1.0.0-rc.1` for `@aspec/jv`, `@aspec/lint`, `aspec` | done (7400a4c) |
+| CHANGELOGs of the three packages | done (2a5bb18) |
+| `LICENSE`, `LICENSE-APACHE-2.0`, `NOTICE` shipped in the packages' `files` | done (7400a4c) |
+| Metadata URLs (`repository`, `homepage`, `bugs`) | done (7400a4c) |
+| Publish workflow (provenance, dist-tag from the GitHub release) | done (8762478) |
+| `RELEASING.md` (gates, versions, dist-tags, smoke test, promotion) | done (2a5bb18) |
+| Release gates on the release commit (`pnpm verify`, `bench:check`, parity suites with `FAST_LINT_FULL=1`, output differential) | TODO(parent): gate numbers |
+
+**Remaining (owner actions)**, in order (details in `RELEASING.md`):
+
+1. Create (or confirm ownership of) the npm organization `@aspec`, and the name `aspec`.
+2. Configure npm trusted publishing for `udamir/api-spec` and `publish.yml`, or store an automation token as the repository secret `NPM_TOKEN` (trusted publishing needs the packages to exist, so the first publication uses the token).
+3. Review and merge `feature/lint`.
+4. Create the GitHub release `v1.0.0-rc.1` (a pre-release): it runs the workflow, which publishes under `next`.
+5. Smoke-test the published tarballs.
+6. Promote to `1.0.0` (versions and changelog headings only; a GitHub release `v1.0.0` publishes under `latest`).
+
+**Open after 1.0** (additive unless noted):
+
+- Rule API: typed message ids (a defaulted third type parameter), `ctx.validate`, `options.schema` (checked at load), strict views (`ASPEC_STRICT_VIEWS=1`), `ctx.adapterFacts` publication after its own review (freezes the GraphQL syntax tree).
+- Kind providers: an `aspec-lint.yaml` key that loads provider modules (the command line knows only the built-in formats), and providers in the worker processes of `lintFiles` (registration is per process today).
+- Decide before `1.0.0` is final (owner): `Profile` is a closed set while §16.4.8 rule 3 lists profile names as open (a vacuum message profile would need a major); `/compat` still names fast-lint in the `Spectral` class comment and its `run` error (api-review §8).
+- Redocly plugin rules (owner decision: after 1.0).
+- Design chapter 16 text to follow the implementation: `scoped(kind, create)` is the `scope` field; `/structure`, `defineStructure`, `registerStructure` are `/kinds`, `defineKinds`, `registerKinds`; a report's `at` is a written path (the space of `node.writtenPath`).
+- Engine: Redocly's 3.0 `x-webhooks` facet still crawls a model of the webhooks; `document-schema`/`payload-schema` (AsyncAPI, Arazzo; native profile) could become tree rules once `RuleContext` gives resolved values; the Arazzo rules and the buf document route keep their v1 form (D-173); the results pipeline is about 30% of googleapis' lint.
+- Protobuf: result cache entries for protobuf modules (planned stage, "Next stages"); protoapi's quadratic `isVisible`, name-token spans, leading comments, default-valued options; buf's `PROTOVALIDATE` (needs CEL).
+- Validator: a per-call option to skip meta-schema validation; the per-document setup for examples (the remaining GitHub gap).
+- Parity: the open differences of "Parity after wave 4 integration" (D-06, Redocly's Markdown `$ref` scalars, per-API messages, moved content, `component-name-unique` across `$ref` chains, Arazzo remote source descriptions, the 14 CLI harness differences); vacuum's non-OWASP rules (D-116); APIs You Won't Hate's own pattern backtracks exponentially on one corpus document (left out of the route equivalence).
+- Not in 1.0 by decision: the 20 vacuum-only candidate rules, a vacuum message profile, Overlay/OpenRPC rule packs, the `aip` pack.
+
 ## Parity after wave 4 integration
 
 Every suite runs through the real built-in rulesets behind the loader (`pnpm test`; counts printed by the runners with `--reporter=verbose`).
@@ -549,6 +605,6 @@ The loader items are met in wave 3 (`enabled: false`, exclusive targets, exact o
 
 ## Known gaps
 
-- Packages' `files` fields do not yet ship `LICENSE-APACHE-2.0` / `NOTICE` (needed before publishing; Apache-2.0 §4(a)).
+- Done in stage TF (7400a4c): `@aspec/lint` and `@aspec/jv` ship `LICENSE-APACHE-2.0` and `NOTICE` (Apache-2.0 §4(a)).
 - `@aspec/lint-cli` has no `"."` export (only the `bin`).
 - NOTICE: confirm that buf v1.75.0 and buf.build/go/standard ship no NOTICE file (Apache-2.0 §4(d); the NOTICE states it for the Stoplight works only) and record the buf.build/go/standard version buf v1.75.0 requires.
