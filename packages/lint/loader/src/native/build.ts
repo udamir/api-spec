@@ -126,10 +126,13 @@ const define = (
   }
 }
 
-/** A rule definition: a module's tree rule (loaded before: `modules.ts`), a Redocly configurable rule, or declarative. */
+/**
+ * A rule definition: a module's tree rule (`rule`: `loadRuleModules` gives it to every `module:` definition and drops
+ * one whose module did not load, so no module definition comes here without it), a Redocly configurable rule, or
+ * declarative.
+ */
 const defineOne = (operation: Extract<Operation, { kind: "define" }>, errors: RulesetValidationError[]) => {
-  if ("module" in operation.definition)
-    return operation.rule === undefined ? undefined : moduleRule(operation, operation.rule)
+  if (operation.rule !== undefined) return moduleRule(operation, operation.rule)
   return operation.definition["dialect"] === "redocly" ? defineRedocly(operation, errors) : define(operation, errors)
 }
 
