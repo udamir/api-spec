@@ -17,12 +17,20 @@ import { inexactInteger, strictValue } from "./strict.ts"
 export const looseValue = (c: ComposerBase, start: number, end: number): Scalar => {
   const p = c.p
   const tag = p.tag
-  if (tag === undefined && p.style !== PLAIN) return p.value()
-  if (tag === undefined) {
-    const value = c.resolve(p.value())
-    if (typeof value === "number" && !Number.isSafeInteger(value)) rounded(c, value, start, end)
-    if (value !== undefined) return value
-  } else if (!isKnownTag(tag, c.schema)) c.issueAt("unknown-tag", true, start, end)
+  if (tag !== undefined) {
+    if (!isKnownTag(tag, c.schema)) c.issueAt("unknown-tag", true, start, end)
+    return checkedValue(c, start, end)
+  }
+  if (p.style !== PLAIN) return p.value()
+  const value = c.resolve(p.value())
+  if (typeof value !== "number") return value === undefined ? checkedValue(c, start, end) : value
+  if (!Number.isSafeInteger(value)) rounded(c, value, start, end)
+  return value
+}
+
+/** A tagged scalar's value (or a plain one the schema does not resolve), its error recorded. */
+const checkedValue = (c: ComposerBase, start: number, end: number): Scalar => {
+  const p = c.p
   try {
     return scalarValue(p, c.resolve, c.schema)
   } catch (error) {

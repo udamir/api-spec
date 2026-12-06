@@ -90,7 +90,7 @@ const looseKey = (c: ComposerBase, f: Frame, start: number, end: number): string
     const text = p.value()
     if (p.style !== PLAIN) return text
     if (c.merges && text === "<<") f.merging = true
-    return plainKey(text, c.schema) ?? keyOf(looseValue(c, start, end))
+    return plainKey(text, c.schema) ?? keyOf(c.resolve(text) ?? looseValue(c, start, end))
   }
   const value = looseValue(c, start, end)
   if (p.anchorStart !== -1) c.anchor(value, -1)
