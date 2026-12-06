@@ -7,7 +7,7 @@
 
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { describe, expect, it } from "vite-plus/test"
+import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test"
 import type { CorpusSummary, Inventory, LintInput, Problem, RuleTests } from "../src/index.ts"
 import { aspecLint as lintCase } from "./aspec-lint.ts"
 
@@ -15,6 +15,22 @@ const PARITY = join(import.meta.dirname, "..")
 const FIXTURES = join(PARITY, "fixtures")
 const CORPUS =
   process.env["FAST_LINT_TEST_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/fast-linter-test-corpus"
+
+/**
+ * The day the converter ran graphql-eslint (`fixtures/rule-tests.json`, `fixtures/corpus/`). `require-deprecation-date`
+ * compares deletion dates with the day of the run, and graphql-eslint's valid cases write "tomorrow" computed when its
+ * test ran (recorded as `06/12/2026`): the parity suites run on that day's clock so the results do not change with the
+ * date (the rule itself reads the real clock).
+ */
+const ORACLE_DAY = Date.parse("2026-12-05T12:00:00Z")
+
+beforeAll(() => {
+  vi.useFakeTimers({ now: ORACLE_DAY, toFake: ["Date"] })
+})
+
+afterAll(() => {
+  vi.useRealTimers()
+})
 
 const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"))
 
