@@ -3,7 +3,7 @@
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- the class table is read for codes below its size */
 import { isBreak, isDocumentMarker, isPlainSafe, isSpace, skipBreak } from "./chars.ts"
-import { earlyKey } from "./keys.ts"
+import { earlyKey, keyValue } from "./keys.ts"
 import type { ScanState } from "./state.ts"
 import { PLAIN, SCALAR } from "./tokens.ts"
 
@@ -38,7 +38,7 @@ const stops = (text: string, kind: number, pos: number, white: boolean): boolean
  * The end of the scalar's text on this line from `pos` (trailing white space excluded). Characters above `#` other
  * than `:` are text in block context, the common case, tested first.
  */
-const plainLine = (text: string, pos: number, length: number, flow: boolean): number => {
+export const plainLine = (text: string, pos: number, length: number, flow: boolean): number => {
   if (flow) return plainFlowLine(text, pos, length)
   let end = pos
   while (pos < length) {
@@ -136,7 +136,14 @@ export const scanPlain = (s: ScanState): void => {
     segment = next
     end = s.pos = lineEnd
   }
-  if (value === undefined) keyColon(s, start, end, flow)
+  if (value === undefined) {
+    keyColon(s, start, end, flow)
+    pushPlain(s, start, end, undefined)
+  } else pushPlain(s, start, end, value + text.slice(segment, end))
+}
+
+/** Queues the scalar `[start, end)` (its `value` when folded from several lines), and a key's `:` in block context. */
+const pushPlain = (s: ScanState, start: number, end: number, value: string | undefined): void => {
   const queue = s.queue
   const i = queue.push(SCALAR, start, end)
   queue.style[i] = PLAIN
@@ -144,10 +151,9 @@ export const scanPlain = (s: ScanState): void => {
   if (value === undefined) {
     queue.a[i] = start
     queue.b[i] = end
-  } else {
-    queue.value[i] = value + text.slice(segment, end)
   }
   const fresh = s.pos !== end
   s.allowSimpleKey = fresh
   s.compact = fresh
+  if (s.pendingValue !== -1 && s.flowLevel === 0) keyValue(s)
 }

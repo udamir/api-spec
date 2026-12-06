@@ -33,7 +33,8 @@ export const fetchMoreTokens = (s: ScanState): void => {
   scanToNextToken(s)
   if (s.keyFloor <= s.flowLevel) staleKeys(s)
   const column = s.pos - s.lineStart
-  if (s.indent > column) unwindIndent(s, column)
+  // The block ends are the whole fetch: the token after them is fetched when the parser needs it (by `fastKey`).
+  if (s.indent > column && s.flowLevel === 0) return unwindIndent(s, column)
   if (s.pos >= s.length) return fetchStreamEnd(s)
   const code = s.text.charCodeAt(s.pos)
   if (column === 0 && fetchLineStart(s, code)) return

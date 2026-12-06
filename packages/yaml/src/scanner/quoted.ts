@@ -2,7 +2,7 @@
 // the source; otherwise its value is built from slices.
 
 import { isBlank, isBreak, isDocumentMarker, isFlowIndicator, isSpace, skipBreak } from "./chars.ts"
-import { earlyKey } from "./keys.ts"
+import { earlyKey, keyValue } from "./keys.ts"
 import type { ScanState } from "./state.ts"
 import { DOUBLE_QUOTED, SCALAR, SINGLE_QUOTED } from "./tokens.ts"
 
@@ -127,6 +127,7 @@ export const scanQuoted = (s: ScanState, double: boolean): void => {
   s.built = ""
   s.pos = pos + 1
   closed(s, s.pos)
+  if (s.pendingValue !== -1 && s.flowLevel === 0) keyValue(s)
 }
 
 /**

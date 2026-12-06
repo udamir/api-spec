@@ -7,7 +7,7 @@
 // staleness check walks up from it, amortised O(1) per token even at a million flow levels.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- the per-level key arrays are sized past the flow level */
-import { BLOCK_END, BLOCK_MAPPING_START, KEY } from "./tokens.ts"
+import { BLOCK_END, BLOCK_MAPPING_START, KEY, VALUE } from "./tokens.ts"
 import { MAX_KEY } from "./state.ts"
 import type { ScanState } from "./state.ts"
 
@@ -64,9 +64,8 @@ export const addIndent = (s: ScanState, column: number): boolean => {
   return true
 }
 
-/** Closes the block collections deeper than `column` (block context only). */
+/** Closes the block collections deeper than `column` (in block context: the callers check). */
 export const unwindIndent = (s: ScanState, column: number): void => {
-  if (s.flowLevel > 0) return
   while (s.indent > column) {
     s.queue.push(BLOCK_END, s.pos, s.pos)
     s.popIndent()
@@ -90,4 +89,18 @@ export const earlyKey = (s: ScanState, start: number, colon: number): void => {
   queue.push(KEY, start, start)
   s.keyToken[level] = -1
   s.pendingValue = colon
+}
+
+/**
+ * After a key's scalar in block context: the VALUE token of the `:` that `earlyKey` found, queued at once instead of
+ * by the next fetch (one fetch fewer per key; `fetchValue` does the same for a pending `:`).
+ */
+export const keyValue = (s: ScanState): void => {
+  const colon = s.pendingValue
+  s.pendingValue = -1
+  s.queue.push(VALUE, colon, colon + 1)
+  s.pos = colon + 1
+  s.allowSimpleKey = false
+  s.compact = false
+  s.tokensFetched++
 }
