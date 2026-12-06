@@ -222,12 +222,12 @@ importers:
       '@aspec/jv':
         specifier: workspace:*
         version: link:../jv
+      '@aspec/yaml':
+        specifier: workspace:*
+        version: link:../yaml
       '@asyncapi/specs':
         specifier: 6.11.1
         version: 6.11.1
-      '@stoplight/yaml-ast-parser':
-        specifier: 0.0.50
-        version: 0.0.50
       api-ref-bundler:
         specifier: 1.1.0
         version: 1.1.0
@@ -328,6 +328,9 @@ importers:
       '@stoplight/yaml':
         specifier: 4.3.0
         version: 4.3.0
+      '@stoplight/yaml-ast-parser':
+        specifier: 0.0.50
+        version: 0.0.50
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -383,9 +386,9 @@ importers:
       '@aspec/lint-core':
         specifier: workspace:*
         version: link:../core
-      '@stoplight/yaml-ast-parser':
-        specifier: 0.0.50
-        version: 0.0.50
+      '@aspec/yaml':
+        specifier: workspace:*
+        version: link:../../yaml
       gqlapi:
         specifier: 0.6.0
         version: 0.6.0(graphql@16.15.0)
@@ -629,6 +632,30 @@ importers:
       '@aspec/lint-resolver':
         specifier: workspace:*
         version: link:../resolver
+
+  packages/yaml:
+    devDependencies:
+      '@stoplight/yaml':
+        specifier: 4.3.0
+        version: 4.3.0
+      '@stoplight/yaml-ast-parser':
+        specifier: 0.0.50
+        version: 0.0.50
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      '@vitest/coverage-v8':
+        specifier: 5.1.2
+        version: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(vite@7.3.6(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+      vite-plus:
+        specifier: 1.9.0
+        version: 1.9.0(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.2)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(vite@7.3.6(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)(yaml@2.9.1)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@7.3.6(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
 
 packages:
 

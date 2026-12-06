@@ -1,9 +1,12 @@
+// e0d0fb4 copy (test oracle): `@stoplight/yaml` semantics over yaml-ast-parser's tree, as @aspec/lint's adapters
+// implemented them before @aspec/yaml; the locator reports offsets instead of line ranges.
+
 // AST → data walk of `@stoplight/yaml` `parseWithPointers` with Spectral's options (merge keys, duplicate keys
 // reported, JSON mode). Plain objects instead of ordered-object proxies; the source key order is kept in `orders`
 // only where it differs from `Object.keys`. An alias is walked once per anchor and its value shared (see README).
 
-import { hasOwn } from "@aspec/lint-core"
-import type { JsonPath, Segment, SeverityNumber } from "@aspec/lint-core"
+import { hasOwn } from "./core.ts"
+import type { JsonPath, Segment, SeverityNumber } from "./core.ts"
 import { OrderedObject } from "./ordered.ts"
 import { isNode, isSelfReference, KIND, nodeOf, scalarData, scalarValue } from "./yaml-ast.ts"
 import type { YNode } from "./yaml-ast.ts"

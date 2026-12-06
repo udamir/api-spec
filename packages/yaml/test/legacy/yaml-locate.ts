@@ -1,11 +1,14 @@
+// e0d0fb4 copy (test oracle): `@stoplight/yaml` semantics over yaml-ast-parser's tree, as @aspec/lint's adapters
+// implemented them before @aspec/yaml; the locator reports offsets instead of line ranges.
+
 // Locations of `@stoplight/yaml` `getLocationForJsonPath` with merge keys: a container value starts after its key's
 // colon, a container ends where its last child ends. Paths do not enter aliases, except through merge keys; nodes
 // reached through a merged alias are read as Spectral's walk left them (`dereferenceAnchor` copies with inner aliases
 // to the anchor replaced by null), which `anchor` tracks.
 
-import { itemAt } from "@aspec/lint-core"
-import type { JsonPath, Range, Segment } from "@aspec/lint-core"
-import type { LineIndex } from "./lines.ts"
+import { itemAt } from "./core.ts"
+import type { JsonPath, Offsets, Segment } from "./core.ts"
+import type { OffsetIndex as LineIndex } from "./core.ts"
 import { isNode, isSelfReference, KIND, nodeOf } from "./yaml-ast.ts"
 import type { YNode } from "./yaml-ast.ts"
 
@@ -86,7 +89,7 @@ export class YamlLocator {
     this.#nodes = [root === undefined ? undefined : { node: root, anchor: undefined }]
   }
 
-  range(path: JsonPath, closest: boolean): Range | undefined {
+  range(path: JsonPath, closest: boolean): Offsets | undefined {
     const found = this.find(path, closest)
     if (found === undefined) return undefined
     return this.#lines.range(this.#start(found.node), this.#end(found.node, found.anchor))
@@ -97,7 +100,7 @@ export class YamlLocator {
    * `getAstNodeByPointer` with `reportOnKey`. Undefined for the root and sequence items. A node reached through an
    * alias has the key of the anchor's member.
    */
-  keyRange(path: JsonPath, closest: boolean): Range | undefined {
+  keyRange(path: JsonPath, closest: boolean): Offsets | undefined {
     const parent = this.find(path, closest)?.node.parent
     const key = parent?.kind === KIND.MAPPING ? nodeOf(parent.key) : undefined
     return key === undefined ? undefined : this.#lines.range(key.startPosition, key.endPosition)
