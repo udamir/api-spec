@@ -4,7 +4,7 @@ The kind trees of aspec lint (design chapter 16 §16.3, called "structure trees"
 
 ## One source
 
-The kind-tree builders (`rules.ts`: the `KindRule` builder DSL; `tree-schema.ts`, `tree-openapi.ts`, `tree-asyncapi.ts`, `tree-arazzo.ts`, `tree-protoapi.ts`, moved here from `@aspec/lint-model`) are the single source of the built-in trees: the model crawls their `KindRule`s (`kindRuleFor(key)`), the tree engine walks the `KindNode`s emitted from the same objects (`emitKinds`). `scripts/check-walk.ts` (in `pnpm verify`) checks that both meet the same (kind, labels, path, scope) nodes in the same order on the corpus. The GraphAPI tree (gqlapi 0.6 documents) is written by hand (`graphapi.ts`); it has no model crawl.
+The kind-tree builders (`rules.ts`: the `KindRule` builder DSL; `tree-schema.ts`, `tree-openapi.ts`, `tree-asyncapi.ts`, `tree-arazzo.ts`, `tree-protoapi.ts`, moved here from `@aspec/lint-model`) are the single source of the built-in trees: the tree engine walks the `KindNode`s emitted from them (`emitKinds`), the model library (on demand since stage T7: helpers and the embed API) crawls their `KindRule`s (`kindRuleFor(key)`). `scripts/check-walk.ts` (in `pnpm verify`) checks the walk's (kind, labels, path, scope) node digest per corpus document against `scripts/walk-digests.json`, written where the walk and the model crawl last met the same nodes in the same order (c56a94f), so any change to a tree is a reviewed diff. The GraphAPI tree (gqlapi 0.6 documents) is written by hand (`graphapi.ts`); it has no model crawl.
 
 ## Format
 
