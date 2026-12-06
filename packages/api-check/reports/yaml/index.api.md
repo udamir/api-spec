@@ -53,6 +53,7 @@ export interface YamlDiagnostic {
 // @public
 export interface YamlDocument {
     readonly data: unknown;
+    readonly depth: number;
     readonly diagnostics: readonly YamlDiagnostic[];
     readonly errors: readonly YamlError[];
     readonly hasRefs: boolean;

@@ -23,7 +23,32 @@ const parseJsonAsYaml = (text: string, source: string | null): TextDocument | un
   if (parsed === undefined) return undefined
   const tree = scanned(text)
   if (tree === undefined || tree.hasMergeKey) return undefined
+  checkDepth(tree.depth)
   return treeDocument({ text, source, data: parsed.value, tree, flavor: "yaml" })
+}
+
+/**
+ * The deepest nesting of maps and sequences a document read through Spectral's `Yaml` parser may have (D-183). Reading
+ * has no depth limit, but what the rules make of a deep document does: a result's path is as long as its depth, so
+ * results on every level take memory quadratic in the depth (vacuum's OWASP rules on a `oneOf` chain: 1,250 levels
+ * 0.6 s, 2,500 levels 2.1 s and 1.4 GB, 5,000 levels beyond a 4 GB heap).
+ */
+export const MAX_DEPTH = 2_000
+
+/** A document nested deeper than `MAX_DEPTH` (a RangeError: the library reports `document-too-deep`). */
+export class DocumentTooDeepError extends RangeError {
+  /** How deep the document nests maps and sequences. */
+  readonly depth: number
+
+  constructor(depth: number) {
+    super(`Document is nested too deeply: ${depth} levels, more than ${MAX_DEPTH}`)
+    this.name = "DocumentTooDeepError"
+    this.depth = depth
+  }
+}
+
+const checkDepth = (depth: number): void => {
+  if (depth > MAX_DEPTH) throw new DocumentTooDeepError(depth)
 }
 
 /** The structural scan, or undefined when the text nests deeper than its recursion reaches. */
@@ -52,6 +77,7 @@ const loadable = (text: string): string => (HEX_ESCAPE_AT_END.test(text.slice(-3
 
 const parseYamlText = (text: string, source: string | null): TextDocument => {
   const parsed = parse(loadable(text))
+  checkDepth(parsed.depth)
   const lines = new LineIndex(text)
   const data = parsed.data
   const raw: RawDiagnostic[] = parsed.diagnostics.map(({ start, end, ...rest }) => ({

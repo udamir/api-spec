@@ -33,6 +33,8 @@ export interface YamlDocument {
   readonly hasRefs: boolean
   /** Nodes of the data read as a tree, an alias counted once per use: what a copying parser would build. */
   readonly size: number
+  /** The deepest nesting of maps and sequences in the data read as a tree (0 for a scalar, 1 for a flat map). */
+  readonly depth: number
   /** The keys of an object of `data` in source order (integer-like keys included), or undefined for a non-object. */
   keys(value: unknown): readonly string[] | undefined
   /**
@@ -68,6 +70,7 @@ export const parse = (text: string): YamlDocument => {
     diagnostics: walker.diagnostics,
     hasRefs: walker.hasRefs,
     size: walker.size,
+    depth: walker.depth,
     keys: (value) => keysOf(value, walker.orders),
     locate: (path, closest) => located().span(path, closest),
     locateKey: (path, closest) => located().keySpan(path, closest),

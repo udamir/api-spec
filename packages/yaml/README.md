@@ -25,7 +25,7 @@ load("a: [1, 2]").root // yaml-ast-parser's tree: { kind: KIND.MAP, start, end, 
 |---|---|
 | `parse(text: string): YamlDocument` | the text read as Spectral's `Yaml` parser reads it (below) |
 | `load(text: string): { root, errors }` | the syntax tree of the first document (`undefined` for a text without one) and the syntax errors of every document: yaml-ast-parser's `load(text, { ignoreDuplicateKeys: true })` |
-| `YamlDocument` | `root` (the tree), `errors` (`YamlError[]`), `data`, `diagnostics` (`YamlDiagnostic[]`), `hasRefs` (a `$ref` key exists), `size` (nodes of the data read as a tree, an alias counted once per use), `keys(value)`, `locate(path, closest)`, `locateKey(path, closest)` |
+| `YamlDocument` | `root` (the tree), `errors` (`YamlError[]`), `data`, `diagnostics` (`YamlDiagnostic[]`), `hasRefs` (a `$ref` key exists), `size` (nodes of the data read as a tree, an alias counted once per use), `depth` (the deepest nesting of maps and sequences in the data read as a tree, so a caller can refuse a document its own stages cannot afford), `keys(value)`, `locate(path, closest)`, `locateKey(path, closest)` |
 | `YamlNode` | a tree node: `kind` (`KIND.SCALAR`, `MAPPING`, `MAP`, `SEQ`, `ANCHOR_REF`, `INCLUDE_REF`), `start`, `end`, `parent`, `value` (a scalar's text, a mapping's value, an alias's target), `key` (a mapping's key), `children` (a map's mappings or a sequence's items), `anchor`, `ref` (an alias's anchor name) |
 | `YamlError` | `reason`, `isWarning`, `line`, `column` (0-based, as the parser counted lines: `\r` ends one too), `position`, `toLineEnd` |
 | `YamlDiagnostic` | `code` (`YAMLException` for a duplicate key, `YAMLIncompatibleValue` for a key that is not a string scalar), `message`, `severity` (0 or 1), `path`, `start`, `end` |

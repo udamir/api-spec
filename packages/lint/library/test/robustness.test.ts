@@ -2,8 +2,8 @@
 // through every applicator, nesting deeper than any stack, huge arrays, long strings, broken references, and seeded
 // mutations of corpus documents, linted with Spectral's rulesets, Redocly's `recommended` and `all`, vacuum's OWASP
 // set and the native presets. Every lint resolves, gives no `rule-error`, and takes less than the budget; documents
-// nested deeper than the stack allows are read (the YAML parser has no depth limit, D-178), and only a stage that
-// still recurses reports `document-too-deep` (the Spectral rules do; Redocly's and vacuum's presets lint them whole). FAST_LINT_FULL=1: larger sizes and every JSON document
+// nested deeper than the stack allows are read (the YAML parser has no depth limit, D-178); deeper than 2,000 levels
+// (`MAX_DEPTH`, D-183: the rules' results would take memory quadratic in the depth) they get `document-too-deep`. FAST_LINT_FULL=1: larger sizes and every JSON document
 // of the corpus (FAST_LINT_CORPUS) mutated; by default two of them. Mutations insert 20,000 items, also an enum on a
 // schema that may be referenced from hundreds of places: its results are given once per origin, not once per place
 // of the resolved tree (`Inventory#placeKey`). Chains of 3,000 to 20,000 references (plain, composed, through a
@@ -42,9 +42,10 @@ const corpusJson = (): string[] => {
   return FULL ? files : files.slice(0, 2)
 }
 
+const DEPTHS = FULL ? [300, 1500, 5000] : [300, 3000]
 const documents = [
   ...generateDocuments(join(work, "docs", "generated"), {
-    depths: FULL ? [300, 1500, 5000] : [300, 3000],
+    depths: DEPTHS,
     size: FULL ? 200_000 : 20_000,
   }),
   ...mutateCorpus(join(work, "docs", "mutated"), corpusJson(), { seed: 2026, size: 20_000 }),
@@ -82,10 +83,14 @@ describe("robustness: no document crashes or hangs a preset", () => {
       const outcomes = lintAll(preset, documents)
       expect(outcomes.map((outcome) => outcome.file)).toEqual(documents)
       expect(problemsOf(outcomes)).toEqual([])
-      // nesting beyond any stack is read, and a stage that cannot follow it reports it instead of crashing
-      const deepest = outcomes.filter((outcome) => /deep-(properties|example)-3000\.json$/.test(outcome.file))
+      // nesting beyond the limit is reported, not linted
+      const limit = DEPTHS.at(-1) ?? 0
+      const deepest = outcomes.filter(
+        (outcome) =>
+          outcome.file.endsWith(`deep-properties-${limit}.json`) || outcome.file.endsWith(`deep-example-${limit}.json`),
+      )
       expect(deepest).toHaveLength(2)
-      for (const outcome of deepest) expect(outcome.codes.filter((code) => code !== "document-too-deep")).toEqual([])
+      for (const outcome of deepest) expect(outcome.codes).toEqual(["document-too-deep"])
     })
 })
 

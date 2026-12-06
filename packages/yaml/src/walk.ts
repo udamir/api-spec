@@ -44,6 +44,8 @@ export class AliasCycleError extends RangeError {
 interface Memo {
   readonly value: unknown
   readonly size: number
+  /** How deep the value nests maps and sequences. */
+  readonly depth: number
 }
 
 type Entry = readonly [string, unknown]
@@ -74,6 +76,8 @@ class WalkFrame {
   result: unknown = undefined
   memo: Map<string, Memo> | undefined = undefined
   before = 0
+  /** ALIAS: the document's depth before the expansion. */
+  deepest = 0
 }
 
 const isNode = (value: unknown): value is YamlNode => typeof value === "object" && value !== null
@@ -101,6 +105,10 @@ export class YamlWalker {
   hasRefs = false
   /** Nodes of the data as a tree: what Spectral materializes, aliases counted once per use. */
   size = 0
+  /** The deepest nesting of maps and sequences in the data read as a tree (an alias counted where it is used). */
+  depth = 0
+  /** Maps and sequences open on the current path. */
+  #containers = 0
   readonly #memo = new Map<YamlNode, Map<string, Memo>>()
   /** Alias expansions in progress: target → anchor names. */
   readonly #open = new Map<YamlNode, Set<string>>()
@@ -149,10 +157,12 @@ export class YamlWalker {
     switch (node.kind) {
       case KIND.MAP:
         this.size++
+        this.#opened()
         this.#push(FRAME.MAP, node, anchor).map.reset()
         return PENDING
       case KIND.SEQ:
         this.size++
+        this.#opened()
         this.#push(FRAME.SEQ, node, anchor).items = []
         return PENDING
       case KIND.SCALAR:
@@ -181,6 +191,7 @@ export class YamlWalker {
     const known = byAnchor?.get(anchor)
     if (known !== undefined) {
       this.size += known.size
+      this.depth = Math.max(this.depth, this.#containers + known.depth)
       return known.value
     }
     this.#enterExpansion(target, anchor)
@@ -189,6 +200,9 @@ export class YamlWalker {
     frame.name = anchor
     frame.memo = byAnchor
     frame.before = this.size
+    // the expansion's own depth is measured from here, then folded into the document's
+    frame.deepest = this.depth
+    this.depth = this.#containers
     return PENDING
   }
 
@@ -200,6 +214,12 @@ export class YamlWalker {
     }
     if (names.has(anchor)) throw new AliasCycleError(anchor)
     names.add(anchor)
+  }
+
+  /** A map or sequence opens on the current path. */
+  #opened(): void {
+    this.#containers++
+    if (this.#containers > this.depth) this.depth = this.#containers
   }
 
   /** A child's value into its frame. */
@@ -230,6 +250,7 @@ export class YamlWalker {
       frame.items.push(value)
     }
     this.#depth--
+    this.#containers--
     return frame.items
   }
 
@@ -242,6 +263,7 @@ export class YamlWalker {
       if (value !== SKIP) this.#deliver(frame, value)
     }
     this.#depth--
+    this.#containers--
     return frame.map.finish(this.orders)
   }
 
@@ -270,7 +292,9 @@ export class YamlWalker {
     this.#depth--
     const value = frame.result
     const byAnchor = frame.memo ?? new Map<string, Memo>()
-    byAnchor.set(frame.name, { value, size: this.size - frame.before })
+    const base = this.#containers
+    byAnchor.set(frame.name, { value, size: this.size - frame.before, depth: this.depth - base })
+    this.depth = Math.max(this.depth, frame.deepest)
     this.#memo.set(frame.target, byAnchor)
     this.#open.get(frame.target)?.delete(frame.name)
     frame.memo = undefined

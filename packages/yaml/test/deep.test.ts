@@ -28,6 +28,7 @@ describe("deep and long documents", () => {
     it(`${name}: ${LEVELS} levels`, () => {
       const doc = parse(make(LEVELS))
       expect(doc.errors.filter((error) => !error.isWarning)).toEqual([])
+      expect(doc.depth).toBeGreaterThanOrEqual(name.startsWith("wide") ? 1 : name === "explicitKey" ? 0 : LEVELS - 1)
       expect(doc.locate(deepest(doc.data), true)).toBeDefined()
     })
     it(`${name}: linear time`, () => {

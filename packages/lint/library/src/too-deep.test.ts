@@ -34,6 +34,17 @@ describe("document-too-deep for inputs that cannot be read", () => {
     ])
   })
 
+  it("reports a document nested deeper than MAX_DEPTH without linting it (D-183)", async () => {
+    const { lint } = await import("./lint.ts")
+    const deep = `${"[".repeat(2_001)}${"]".repeat(2_001)}`
+    for (const text of [`openapi: 3.0.0\nx: ${deep}\n`, `{"openapi":"3.0.0","x":${deep}}`]) {
+      const results = await lint({ text }, { ruleset: "spectral:oas" })
+      expect(results.map((result) => result.message)).toEqual([
+        "Document is nested too deeply: 2002 levels, more than 2000",
+      ])
+    }
+  })
+
   it("reads a deeply nested document through every stage (D-178)", async () => {
     const { lint } = await import("./lint.ts")
     const deep = `${"[".repeat(1_200)}${"]".repeat(1_200)}`

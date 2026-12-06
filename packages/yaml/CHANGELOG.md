@@ -13,7 +13,7 @@ First release of `@aspec/yaml`, the YAML parser of aspec lint. This is the relea
 
 ### API
 
-`parse(text)` returns a `YamlDocument` (`root`, `errors`, `data`, `diagnostics`, `hasRefs`, `size`, `keys(value)`, `locate(path, closest)`, `locateKey(path, closest)`); `load(text)` returns `{ root, errors }`; `AliasCycleError`, `KIND` and the types `YamlDocument`, `YamlNode`, `YamlError`, `YamlDiagnostic`, `Span`, `Path`, `Loaded`. The API is frozen for 1.x: removing or changing a member needs a new major version.
+`parse(text)` returns a `YamlDocument` (`root`, `errors`, `data`, `diagnostics`, `hasRefs`, `size`, `depth`, `keys(value)`, `locate(path, closest)`, `locateKey(path, closest)`); `load(text)` returns `{ root, errors }`; `AliasCycleError`, `KIND` and the types `YamlDocument`, `YamlNode`, `YamlError`, `YamlDiagnostic`, `Span`, `Path`, `Loaded`. The API is frozen for 1.x: removing or changing a member needs a new major version.
 
 ```ts
 import { parse } from "@aspec/yaml"

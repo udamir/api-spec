@@ -29,6 +29,8 @@ export class JsonTree {
   readonly duplicates: number[] = []
   hasRefs = false
   hasMergeKey = false
+  /** The deepest nesting of objects and arrays (1 for a flat root). */
+  depth = 0
 
   constructor(capacity: number) {
     this.#data = new Int32Array(Math.max(16, capacity) * STRIDE)
@@ -179,6 +181,7 @@ class Scanner {
 
   #container(kind: number, parent: number, depth: number): number {
     const id = this.tree.add(kind, this.#at, parent)
+    if (depth >= this.tree.depth) this.tree.depth = depth + 1
     const close = kind === NODE.OBJECT ? 125 : 93
     this.#at++
     this.#skip()

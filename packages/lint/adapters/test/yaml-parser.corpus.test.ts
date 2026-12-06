@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import { compareYaml } from "../../test-support/yaml-differential.ts"
-import { parseYaml } from "../src/yaml.ts"
+import { DocumentTooDeepError, MAX_DEPTH, parseYaml } from "../src/yaml.ts"
 
 const CORPUS =
   process.env["FAST_LINT_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache"
@@ -35,7 +35,7 @@ const differences = (dir: string): string[] =>
   )
 
 describe.skipIf(!existsSync(CORPUS))("the YAML parser against e0d0fb4's, the reference corpus", () => {
-  it("gives every linted and referenced document as before", () => {
+  it("gives every linted and referenced document as before", { timeout: 3_600_000 }, () => {
     expect(differences(CORPUS)).toEqual([])
   })
 })
@@ -43,20 +43,30 @@ describe.skipIf(!existsSync(CORPUS))("the YAML parser against e0d0fb4's, the ref
 describe.skipIf(!FULL || !existsSync(TEST_CORPUS))(
   "the YAML parser against e0d0fb4's, the vendors' test corpus",
   () => {
-    it("gives every file as before", () => {
+    it("gives every file as before", { timeout: 3_600_000 }, () => {
       expect(differences(TEST_CORPUS)).toEqual([])
     })
   },
 )
 
-describe("documents nested deeper than the JSON scan reaches", () => {
-  it("are read through the YAML parser, with the data of JSON.parse", () => {
-    const text = `{"a": ${"[".repeat(50_000)}1${"]".repeat(50_000)}}`
-    const doc = parseYaml(text, null)
-    expect(doc.diagnostics).toEqual([])
-    let depth = 0
-    for (let value: unknown = (doc.data as { a: unknown }).a; Array.isArray(value); value = value[0]) depth++
-    expect(depth).toBe(50_000)
-    expect(doc.locate(["a", 0, 0], false)?.range.start).toEqual({ line: 0, character: 8 })
+const nested = (depth: number): string => `{"a": ${"[".repeat(depth - 1)}1${"]".repeat(depth - 1)}}`
+
+describe("deeply nested documents", () => {
+  it("are read up to MAX_DEPTH, JSON with the data of JSON.parse", () => {
+    const flow = `a: ${"[".repeat(MAX_DEPTH - 1)}1${"]".repeat(MAX_DEPTH - 1)}\n`
+    for (const text of [nested(MAX_DEPTH), flow]) {
+      const doc = parseYaml(text, null)
+      expect(doc.diagnostics).toEqual([])
+      let depth = 1
+      for (let value: unknown = (doc.data as { a: unknown }).a; Array.isArray(value); value = value[0]) depth++
+      expect(depth).toBe(MAX_DEPTH)
+    }
+  })
+
+  it("deeper are refused with DocumentTooDeepError (a RangeError), never a stack overflow", () => {
+    for (const depth of [MAX_DEPTH + 1, 50_000]) {
+      expect(() => parseYaml(nested(depth), null)).toThrow(DocumentTooDeepError)
+      expect(() => parseYaml(`a: ${nested(depth)}`, null)).toThrow(new DocumentTooDeepError(depth + 1).message)
+    }
   })
 })

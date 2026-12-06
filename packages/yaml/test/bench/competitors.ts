@@ -11,6 +11,8 @@ import { INPUTS } from "./inputs.ts"
 import { PARSERS } from "./parsers.ts"
 
 const CAPABILITIES = ["data", "full", "tree"] as const
+/** A cell (one process: warm-up and timed iterations) that takes longer is recorded as a timeout. */
+const TIMEOUT_MS = 180_000
 const worker = fileURLToPath(new URL("./worker.ts", import.meta.url))
 const rounds = Number(process.argv[2] ?? 3)
 const only = process.argv.slice(3)
@@ -48,20 +50,25 @@ for (let round = 0; round < rounds; round++) {
   for (const cell of order) {
     if (cell.error !== undefined) continue
     const [iterations, warmup] = iterationsFor(cell.input)
-    const out = execFileSync(
-      process.execPath,
-      [
-        "--conditions=source",
-        "--max-old-space-size=8192",
-        worker,
-        cell.parser,
-        cell.capability,
-        cell.input,
-        String(iterations),
-        String(warmup),
-      ],
-      { encoding: "utf8", maxBuffer: 1 << 24 },
-    )
+    let out: string
+    try {
+      out = execFileSync(
+        process.execPath,
+        [
+          "--conditions=source",
+          "--max-old-space-size=8192",
+          worker,
+          cell.parser,
+          cell.capability,
+          cell.input,
+          String(iterations),
+          String(warmup),
+        ],
+        { encoding: "utf8", maxBuffer: 1 << 24, timeout: TIMEOUT_MS, stdio: ["ignore", "pipe", "ignore"] },
+      )
+    } catch {
+      out = JSON.stringify({ error: `no result within ${TIMEOUT_MS / 1000} s` })
+    }
     const result = JSON.parse(out.trim().split("\n").pop() ?? "{}") as {
       samples?: number[]
       allocated?: number

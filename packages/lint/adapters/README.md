@@ -44,6 +44,7 @@ Spectral copies every alias: `@stoplight/yaml` replaces an alias's target by a `
 
 - A `__proto__` key is an own member of the data here; Spectral's ordered proxy turns it into the object's prototype and loses the member.
 - yaml-ast-parser never returns on a `\x`, `\u` or `\U` escape whose hex digits run past the end of the text (`a: "\uZ"`; Spectral hangs). When the last 32 characters hold such an escape, the text is parsed with nine line breaks appended (as before `@aspec/yaml`, which ends there by itself: D-178), so the escape is reported; a diagnostic at the very end of such a text can then differ from what Spectral would report if it returned.
+- Documents nested deeper than 2,000 levels (`MAX_DEPTH`) are refused with `DocumentTooDeepError`, a RangeError, by `parseYaml` (D-183): the parser itself has no depth limit, but rule results on every level of such a document take memory quadratic in its depth.
 - Spectral (`@stoplight/yaml`) overflows the stack on documents nested a few thousand levels deep, and on an alias that expands into itself (an anchored alias leading back into its own expansion); here deep documents are read (`@aspec/yaml` has no depth limit) and such an alias throws `AliasCycleError`, a RangeError, so the document gets the library's `document-too-deep` result as before.
 - A merge sequence holding `null` (`<<: [~]`) makes Spectral throw; the item is skipped here.
 - Only for AST shapes yaml-ast-parser does not produce (a mapping without a key, a sparse sequence): defensive results instead of Spectral's exceptions.

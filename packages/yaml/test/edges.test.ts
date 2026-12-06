@@ -374,6 +374,18 @@ describe("the API", () => {
     expect(doc.keys(null)).toBeUndefined()
   })
 
+  it("gives the deepest nesting of the data read as a tree, aliases where they are used", () => {
+    const depths = [
+      "a",
+      "a: 1",
+      "[[1]]",
+      "{a: {b: [1]}}",
+      "a: &x [[1]]\nb: [*x]\nc: *x",
+      "a0: &a0 x\na1: &a1 [*a0]\na2: [*a1, *a1]",
+    ]
+    expect(depths.map((text) => parse(text).depth)).toEqual([0, 1, 2, 3, 4, 3])
+  })
+
   it("parses a text without a document", () => {
     const doc = parse("")
     expect([doc.root, doc.data, doc.errors, doc.locate([], true)]).toEqual([undefined, undefined, [], undefined])
