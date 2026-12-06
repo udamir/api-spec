@@ -4,7 +4,7 @@ import { addIssue, SNode } from "./node.ts"
 
 describe("addIssue", () => {
   it("keeps the first issue of a keyword", () => {
-    const node = new SNode(K_NORMAL, {})
+    const node = SNode.of(K_NORMAL, {})
     addIssue(node, "pattern", { missing: false, message: "first" })
     addIssue(node, "pattern", { missing: false, message: "second" })
     addIssue(node, "enum", { missing: false, message: "other" })

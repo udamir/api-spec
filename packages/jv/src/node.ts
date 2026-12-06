@@ -178,44 +178,76 @@ export class ObjKw {
   discr: Discriminator | null = null
 }
 
-/** A prepared schema node. */
+/**
+ * A prepared schema node: an opaque handle of `@aspec/jv`'s public API (`DocumentValidator.nodeAt` returns it,
+ * `check` and `results` take it). Its members and constructor are internal (stripped from the published types).
+ */
 export class SNode {
+  /** @internal */
   readonly kind: number
+  /** @internal */
   readonly raw: unknown
-  /** Allowed JSON types (bits), including `null` added by `nullable: true`. */
+  /** Allowed JSON types (bits), including `null` added by `nullable: true`. @internal */
   types = 0
-  /** `type` as written, for the message and params of a type error. */
+  /** `type` as written, for the message and params of a type error. @internal */
   typeRaw: unknown = undefined
-  /** Ajv checks the type before the keywords; otherwise `deferred` names the one group whose else branch does. */
+  /**
+   * Ajv checks the type before the keywords; otherwise `deferred` names the one group whose else branch does.
+   * @internal
+   */
   upfront = false
+  /** @internal */
   deferred = 0
+  /** @internal */
   nullable = false
-  /** `K_REF`: the `$ref` string and the raw object holding it; the target is resolved on first use. */
+  /** `K_REF`: the `$ref` string and the raw object holding it; the target is resolved on first use. @internal */
   ref = ""
+  /** @internal */
   refRaw: Raw = NO_RAW
-  /** The compiler that resolves this reference (nodes of meta-schemas belong to the meta-schema compilers). */
+  /**
+   * The compiler that resolves this reference (nodes of meta-schemas belong to the meta-schema compilers).
+   * @internal
+   */
   source: NodeSource | null = null
+  /** @internal */
   target: SNode | null = null
-  /** `K_REF`: Ajv inlines the target (no references inside it), so error schema paths start at the `$ref` string. */
+  /**
+   * `K_REF`: Ajv inlines the target (no references inside it), so error schema paths start at the `$ref` string.
+   * @internal
+   */
   inline = false
+  /** @internal */
   any: AnyKw | null = null
+  /** @internal */
   num: NumKw | null = null
+  /** @internal */
   str: StrKw | null = null
+  /** @internal */
   arr: ArrKw | null = null
+  /** @internal */
   obj: ObjKw | null = null
-  /** Number of JSON types (`nullable` included); Ajv's type checks depend on it. */
+  /** Number of JSON types (`nullable` included); Ajv's type checks depend on it. @internal */
   typeCount = 0
-  /** What Ajv throws when it compiles a keyword of this node (keyword → issue), `null` when nothing. */
+  /** What Ajv throws when it compiles a keyword of this node (keyword → issue), `null` when nothing. @internal */
   issues: Map<string, CompileIssue> | null = null
-  /** Memo of `compileIssue`: `undefined` = not computed. */
+  /** Memo of `compileIssue`: `undefined` = not computed. @internal */
   issue: CompileIssue | null | undefined = undefined
-  /** The node has `errorMessage` (ajv-errors). */
+  /** The node has `errorMessage` (ajv-errors). @internal */
   errorMessage = false
-  /** The prepared `errorMessage` on an instance with ajv-errors, `null` when absent or left to the Ajv fallback. */
+  /**
+   * The prepared `errorMessage` on an instance with ajv-errors, `null` when absent or left to the Ajv fallback.
+   * @internal
+   */
   em: ErrorMessageKw | null = null
-  constructor(kind: number, raw: unknown) {
+  /** Makes the class nominal in the published types (no runtime field): a plain object is not a node. */
+  declare private readonly opaque: never
+  private constructor(kind: number, raw: unknown) {
     this.kind = kind
     this.raw = raw
+  }
+  /** A node of this kind for a raw schema. @internal */
+  static of(kind: number, raw: unknown): SNode {
+    return new SNode(kind, raw)
   }
 }
 

@@ -190,6 +190,7 @@ export const exampleValidator = (root: unknown, options: ExampleValidatorOptions
 
 /** Options of a single example check. */
 export interface ValidateExampleOptions extends ExampleValidatorOptions {
+  /** The API side of the value (`request`, `response`); default `null` (neither). */
   readonly scope?: Scope
   /** The written path of the value (results are below it); default: the root. */
   readonly at?: JsonPath
@@ -206,6 +207,6 @@ export const validateExample = (
     schema: typeof schema === "string" ? schema : toPointer(schema),
     value,
     at: options.at ?? [],
-    scope: options.scope ?? "none",
+    scope: options.scope ?? null,
     member: "example",
   })

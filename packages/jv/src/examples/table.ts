@@ -55,7 +55,7 @@ export const addSchema = (table: Table, value: unknown, at: JsonPath): void => {
   table.seen.add(value)
   table.schemas.push({ path: at, value })
   if (typeof value["$ref"] === "string") return
-  table.sites.push({ kind: `${table.family}:Schema`, value, at, scope: "none" })
+  table.sites.push({ kind: `${table.family}:Schema`, value, at, scope: null })
   for (const key of ONE) if (isObject(value[key])) addSchema(table, value[key], [...at, key])
   for (const key of LIST) {
     const list = value[key]
@@ -65,7 +65,7 @@ export const addSchema = (table: Table, value: unknown, at: JsonPath): void => {
 }
 
 const flip = (scope: Scope, inverted: boolean): Scope => {
-  if (!inverted || scope === "none") return scope
+  if (!inverted || scope === null) return scope
   return scope === "request" ? "response" : "request"
 }
 

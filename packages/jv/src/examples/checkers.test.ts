@@ -20,7 +20,7 @@ const item = (schema: string, value: unknown, extra: Partial<ExampleItem> = {}):
   schema,
   value,
   at: ["x"],
-  scope: "none",
+  scope: null,
   member: "example",
   ...extra,
 })
@@ -39,8 +39,8 @@ describe("example checkers", () => {
     const redocly = exampleValidator(doc, { semantics: "redocly", version: "oas3_0", closed: true, schemas: none })
     expect(redocly.validate(missing)).toEqual([])
     const primitive = exampleValidator(1, { semantics: "native", version: "oas3_0" })
-    expect([primitive.validate(missing), primitive.itemsAt("oas:Schema", {}, [], "none")]).toEqual([[], []])
-    expect(primitive.validateSite("oas:Schema", { example: 1 }, [], "none")).toEqual([])
+    expect([primitive.validate(missing), primitive.itemsAt("oas:Schema", {}, [], null)]).toEqual([[], []])
+    expect(primitive.validateSite("oas:Schema", { example: 1 }, [], null)).toEqual([])
     expect([primitive.semantics, primitive.version]).toEqual(["native", "oas3_0"])
   })
 
@@ -93,7 +93,7 @@ describe("example checkers", () => {
     for (let i = 0; i < 70; i++) cursor = cursor.a = {}
     const looping = { properties: { a: { $ref: "#/l" } } }
     expect(contextProblems({ l: looping }, looping, deep, "request")).toEqual([])
-    expect(contextProblems(root, root.s, [], "none")).toEqual([])
+    expect(contextProblems(root, root.s, [], null)).toEqual([])
     expect(contextProblems(1, { $ref: "#/x" }, { a: 1 }, "request")).toEqual([])
   })
 

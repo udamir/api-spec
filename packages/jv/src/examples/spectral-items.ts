@@ -5,9 +5,13 @@ import { isObjectLike, type JsonPath, type Segment } from "../base.ts"
 import type { Scope } from "../types.ts"
 import { read } from "./json.ts"
 
+/** The options of Spectral's `oasExample` function. */
 export interface ExampleOptions {
+  /** The OpenAPI major version the rule is for (the request and response paths of the scope). */
   readonly oasVersion?: 2 | 3
+  /** The member of the target holding the schema (`schema`, or `$` for the target itself). */
   readonly schemaField?: string
+  /** `media`: a media type or parameter (its `example`/`examples`); `schema`: a schema (`example`, `default`, …). */
   readonly type?: "media" | "schema"
 }
 
@@ -71,10 +75,10 @@ export const scopeKey = (path: JsonPath): string =>
 
 /** Request (readOnly relaxed), response (writeOnly relaxed) or neither. */
 export const scopeOf = (options: ExampleOptions, path: JsonPath): Scope => {
-  if (options.type !== "media") return "none"
+  if (options.type !== "media") return null
   const version = versionOf(options)
   if (isSubpath(path, REQUEST_PATHS[version])) return "request"
-  return isSubpath(path, RESPONSE_PATHS[version]) ? "response" : "none"
+  return isSubpath(path, RESPONSE_PATHS[version]) ? "response" : null
 }
 
 export const schemaItems = (options: ExampleOptions, target: object, path: JsonPath): ValidationItem[] =>

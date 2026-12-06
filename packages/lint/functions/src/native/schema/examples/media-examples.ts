@@ -44,14 +44,14 @@ const redoclyScope = (site: ExampleSite): Scope => {
     const scope = REDOCLY_SCOPES.get(current.kind)
     if (scope !== undefined) return scope
   }
-  return "none"
+  return null
 }
 
 /** The site's items: in the site's scope natively, in Redocly's `apiContext` on the Redocly profile. */
 const itemsOf =
   (vendor: boolean) =>
   (validator: ExampleValidator, site: ExampleSite): ReturnType<ExampleValidator["itemsAt"]> =>
-    validator.itemsAt(site.kind, site.value, site.path, vendor ? redoclyScope(site) : (site.scope ?? "none"))
+    validator.itemsAt(site.kind, site.value, site.path, vendor ? redoclyScope(site) : site.scope)
 
 /** Redocly's page of the alias the rule runs as (`no-invalid-parameter-examples` has its own). */
 const pageOf = (request: NativeRuleRequest): string =>

@@ -100,7 +100,7 @@ describe("PreparedSchema", () => {
   it("finds the compile issue of its root when none is given", () => {
     const invalid = { type: "string", pattern: "(" }
     const compiler = compilerOf(invalid)
-    const prepared = new PreparedSchema(compiler, compiler.node(invalid), { always: null, once: null })
+    const prepared = PreparedSchema.of(compiler, compiler.node(invalid), { always: null, once: null })
     expect(prepared.issue).toEqual(oracle(invalid, "x"))
     expect(prepared.takeFirstIssue()).toBeNull()
   })
@@ -108,12 +108,12 @@ describe("PreparedSchema", () => {
   it("reports the first-compile issue once, and not when an issue is always reported", () => {
     const compiler = compilerOf(schema)
     const once = { missing: false, message: "schema is invalid: data/type must be string" }
-    const prepared = new PreparedSchema(compiler, compiler.node(schema), { always: null, once })
+    const prepared = PreparedSchema.of(compiler, compiler.node(schema), { always: null, once })
     expect(prepared.issue).toBeNull()
     expect(prepared.takeFirstIssue()).toBe(once)
     expect(prepared.takeFirstIssue()).toBeNull()
     const always = { missing: false, message: "Invalid value used as weak map key" }
-    const both = new PreparedSchema(compiler, compiler.node(schema), { always, once })
+    const both = PreparedSchema.of(compiler, compiler.node(schema), { always, once })
     expect(both.issue).toBe(always)
     expect(both.takeFirstIssue()).toBeNull()
   })
@@ -121,7 +121,7 @@ describe("PreparedSchema", () => {
   it("keeps a given issue", () => {
     const compiler = compilerOf(schema)
     const issue = { missing: false, message: "given" }
-    const prepared = new PreparedSchema(compiler, compiler.node(schema), { always: issue, once: null })
+    const prepared = PreparedSchema.of(compiler, compiler.node(schema), { always: issue, once: null })
     expect(prepared.issue).toBe(issue)
   })
 

@@ -29,7 +29,7 @@ import type {
 } from "./types.ts"
 
 const SCOPES: ReadonlyMap<Scope, number> = new Map([
-  ["none", SCOPE_NONE],
+  [null, SCOPE_NONE],
   ["request", SCOPE_REQUEST],
   ["response", SCOPE_RESPONSE],
 ])
@@ -51,8 +51,14 @@ const messageFlags = (compiler: Compiler, root: SNode, st: State): void => {
   st.verdictFirst = !someNode(compiler, root, (node) => node.em !== null && (node.em.props ?? node.em.items) !== null)
 }
 
+/**
+ * Validation against the schemas of one raw (unresolved) document, addressed by JSON pointer, with the results
+ * Spectral's `oasExample`/`oasSchema` get for the resolved, prepared copy (`nodeAt`, then `check` or `results`).
+ */
 export class DocumentValidator {
+  /** @internal */
   readonly resources: Resources
+  /** @internal */
   readonly compiler: Compiler
   private readonly options: DocumentValidatorOptions
   private readonly registry: MetaRegistry | null
@@ -68,6 +74,10 @@ export class DocumentValidator {
   private messageSide: Side | null = null
   private readonly main: Side
 
+  /**
+   * A validator of the schemas of `document` (read in place, never copied or changed).
+   * @throws TypeError when `overlay` is given with `metaValidation` not `false` or with `nullableMessage`.
+   */
   constructor(document: unknown, options: DocumentValidatorOptions = {}) {
     this.options = options
     const name = instanceOf(options.dialect ?? "draft4")
@@ -111,7 +121,7 @@ export class DocumentValidator {
     } catch (error) {
       const issue = issueOf(error)
       if (issue === undefined) throw error
-      const node = new SNode(K_NORMAL, raw)
+      const node = SNode.of(K_NORMAL, raw)
       this.failed.set(node, issue)
       return node
     }
@@ -135,7 +145,7 @@ export class DocumentValidator {
   }
 
   private checked(node: SNode, value: unknown, options: CheckOptions): CheckResult {
-    const scope = SCOPES.get(options.scope ?? "none") ?? SCOPE_NONE
+    const scope = SCOPES.get(options.scope ?? null) ?? SCOPE_NONE
     const allErrors = options.allErrors ?? false
     const meta = this.metaIssue(node, scope, allErrors)
     if (meta !== null) return meta

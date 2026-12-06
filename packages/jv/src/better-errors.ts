@@ -7,8 +7,11 @@ import type { AjvError } from "./types.ts"
 
 /** One message of better-ajv-errors. */
 export interface BetterError {
+  /** The message, as better-ajv-errors words it. */
   readonly error: string
+  /** The JSON pointer of the offending value (`propertyPath` joined with the error's instance path). */
   readonly path: string
+  /** For an `enum` error: the allowed value closest to the actual one (`Did you mean …?`). */
   readonly suggestion?: string
 }
 

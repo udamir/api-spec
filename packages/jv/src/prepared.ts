@@ -20,10 +20,19 @@ export interface PreparationIssues {
   readonly once: CompileIssue | null
 }
 
+/**
+ * A schema prepared by `SchemaValidator.prepare`: an opaque handle of `@aspec/jv`'s public API (the validator caches
+ * it and validates with it). Its members and constructor are internal (stripped from the published types).
+ */
 export class PreparedSchema {
+  /** @internal */
   readonly compiler: Compiler
+  /** @internal */
   readonly root: SNode
-  /** What Ajv throws on every compile of this schema, or `null`. */
+  /**
+   * What Ajv throws on every compile of this schema, or `null`.
+   * @internal
+   */
   readonly issue: CompileIssue | null
   /**
    * What Ajv throws only on the first compile: its meta-schema check runs after the schema is cached, so a later
@@ -32,7 +41,7 @@ export class PreparedSchema {
   private once: CompileIssue | null
   private readonly st: State
 
-  constructor(compiler: Compiler, root: SNode, issues: PreparationIssues) {
+  private constructor(compiler: Compiler, root: SNode, issues: PreparationIssues) {
     this.compiler = compiler
     this.root = root
     this.issue = issues.always ?? rootIssue(compiler, root)
@@ -47,20 +56,37 @@ export class PreparedSchema {
     )
   }
 
-  /** The meta-schema issue on the first call, then `null`. */
+  /**
+   * The prepared schema of `root` on `compiler`, with what Ajv reports before validating.
+   * @internal
+   */
+  static of(compiler: Compiler, root: SNode, issues: PreparationIssues): PreparedSchema {
+    return new PreparedSchema(compiler, root, issues)
+  }
+
+  /**
+   * The meta-schema issue on the first call, then `null`.
+   * @internal
+   */
   takeFirstIssue(): CompileIssue | null {
     const issue = this.once
     this.once = null
     return issue
   }
 
-  /** Replays Ajv's run-time evaluated properties and items with these programs (eval-props.ts). */
+  /**
+   * Replays Ajv's run-time evaluated properties and items with these programs (eval-props.ts).
+   * @internal
+   */
   replay(programs: Programs | null): void {
     this.st.programs = programs
     if (programs !== null && aliases(programs)) this.st.verdictFirst = false
   }
 
-  /** Ajv's errors for `value`, `null` when valid, or the error Ajv's generated code throws (stack overflow). */
+  /**
+   * Ajv's errors for `value`, `null` when valid, or the error Ajv's generated code throws (stack overflow).
+   * @internal
+   */
   errors(value: unknown, allErrors: boolean): AjvError[] | CompileIssue | null {
     this.st.scope = SCOPE_NONE
     return validateWith(this.st, this.root, value, allErrors)

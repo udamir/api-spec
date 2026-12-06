@@ -83,7 +83,7 @@ export const nativeMessageItems = (holder: Holder): ExampleItem[] => {
       const value = getProp(example, field)
       const json = field === "headers" || typeof format !== "string" || JSON_SCHEMA.test(format)
       if (value === undefined || site[field] === undefined || !json) continue
-      const owner = { ...holder, member: field, scope: "none" as const }
+      const owner = { ...holder, member: field, scope: null }
       items.push(item(owner, value, [...at, "examples", index, field], field))
     }
   })
@@ -93,7 +93,7 @@ export const nativeMessageItems = (holder: Holder): ExampleItem[] => {
 /** Redocly's media type: `example`, else each `examples` member (a `$ref` followed to its own place). */
 export const redoclyMediaItems = (holder: Holder): ExampleItem[] => {
   const { value, at, root } = holder
-  if (holder.scope === "none" || value["schema"] === undefined) return []
+  if (holder.scope === null || value["schema"] === undefined) return []
   if (value["example"] !== undefined) {
     // the media type's own `example` is resolved when it is a `$ref` (Redocly's `resolveAndValidateExample`)
     const target = resolveRef(root, value["example"], [...at, "example"])

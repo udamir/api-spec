@@ -93,7 +93,7 @@ describe("sites and items", () => {
       schema: "/components/schemas/S",
       value: { $ref: "#/nope" },
       at: ["v"],
-      scope: "none",
+      scope: null,
       member: "example",
     } as const
     expect(native.validate(missing).map((r) => r.message)).toEqual([
@@ -101,20 +101,20 @@ describe("sites and items", () => {
     ])
     const spectral = exampleValidator(root, { semantics: "spectral", version: "oas3_2" })
     expect(
-      spectral.validateSite("oas:Schema", root.components.schemas.S, ["components", "schemas", "S"], "none"),
+      spectral.validateSite("oas:Schema", root.components.schemas.S, ["components", "schemas", "S"], null),
     ).toHaveLength(1)
   })
 
   it("Redocly's items: no side, no schema, references that do not resolve, examples that are not a map", () => {
     const redocly = exampleValidator(root, { semantics: "redocly", version: "oas3_2" })
     const media = { schema: { type: "integer" }, example: 1 }
-    expect(redocly.itemsAt("oas:MediaType", media, ["m"], "none")).toEqual([])
+    expect(redocly.itemsAt("oas:MediaType", media, ["m"], null)).toEqual([])
     expect(redocly.itemsAt("oas:MediaType", { example: 1 }, ["m"], "request")).toEqual([])
     expect(redocly.itemsAt("oas:MediaType", { schema: {}, example: { $ref: "#/nope" } }, ["m"], "request")).toEqual([])
     expect(redocly.itemsAt("oas:MediaType", { schema: {}, examples: [] }, ["m"], "request")).toEqual([])
-    expect(redocly.itemsAt("oas:Parameter", { example: 1 }, ["p"], "none")).toEqual([])
-    expect(redocly.itemsAt("oas:Schema", { type: "string", nullable: true, example: null }, ["s"], "none")).toEqual([])
-    expect(redocly.itemsAt("oas:Schema", { nullable: true, example: null }, ["s"], "none")).toHaveLength(1)
+    expect(redocly.itemsAt("oas:Parameter", { example: 1 }, ["p"], null)).toEqual([])
+    expect(redocly.itemsAt("oas:Schema", { type: "string", nullable: true, example: null }, ["s"], null)).toEqual([])
+    expect(redocly.itemsAt("oas:Schema", { nullable: true, example: null }, ["s"], null)).toHaveLength(1)
   })
 
   it("native items by version: no 2.0 parameters or headers, 2.0 responses only, responses without schemas", () => {
@@ -133,7 +133,7 @@ describe("sites and items", () => {
     expect(typeSchema(1)).toEqual({})
     expect(messageExampleResults({ examples: ["x"] }, ["m"], standaloneHost())).toEqual([])
     const array = exampleValidator([], { semantics: "spectral", version: "oas3_1" })
-    expect(array.validateSite("oas:Schema", { example: 1 }, [], "none")).toEqual([])
+    expect(array.validateSite("oas:Schema", { example: 1 }, [], null)).toEqual([])
   })
 })
 

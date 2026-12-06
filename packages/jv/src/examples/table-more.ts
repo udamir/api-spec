@@ -12,7 +12,7 @@ const message = (table: Table, value: unknown, at: JsonPath): void => {
     variants.forEach((item: unknown, i) => message(table, item, [...at, "oneOf", i]))
     return
   }
-  addSite(table, { kind: "asyncapi:Message", value, at, scope: "none" })
+  addSite(table, { kind: "asyncapi:Message", value, at, scope: null })
   addSchema(table, value["headers"], [...at, "headers"])
   const payload = value["payload"]
   // a 3.x multi-format payload holds its schema in `schema`
@@ -53,7 +53,7 @@ const arazzoTable = (table: Table, root: JsonObject): void => {
 
 /** A GraphAPI argument or input field (its `$ref` names its type: the site is not a reference). */
 const graphSite = (table: Table, kind: "gql:Argument" | "gql:InputField", value: unknown, at: JsonPath): void => {
-  if (isPlainObject(value)) table.sites.push({ kind, value, at, scope: "none" })
+  if (isPlainObject(value)) table.sites.push({ kind, value, at, scope: null })
 }
 
 const argumentsOf = (table: Table, owner: unknown, at: JsonPath): void => {

@@ -9,8 +9,11 @@ import type { Suggestion } from "./types.ts"
 
 /** A problem below the example value. */
 export interface ExampleProblem {
+  /** The path of the offending member below the value. */
   readonly path: JsonPath
+  /** Redocly's message. */
   readonly message: string
+  /** Report at the key (Redocly's `reportOnKey` for unexpected members). */
   readonly onKey: boolean
   /** Redocly's `suggest`: the allowed values of an `enum` error. */
   readonly suggest?: readonly Suggestion[]
@@ -142,7 +145,7 @@ const getItems = (root: unknown, schema: unknown): unknown => {
 
 /** The problems of `readOnly` members in request examples and `writeOnly` members in response examples. */
 export const contextProblems = (root: unknown, schema: unknown, value: unknown, scope: Scope): ExampleProblem[] => {
-  if (scope === "none") return []
+  if (scope === null) return []
   const walk: Walk = {
     root,
     member: scope === "request" ? "readOnly" : "writeOnly",

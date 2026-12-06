@@ -1,8 +1,10 @@
 // The few helpers the validator shares with the linter's core, kept here so `@aspec/jv` depends on no other package:
 // guards and own-member accessors for untyped JSON-like data, checked indexed access, and JSON Pointer tokens.
 
+/** One step of a path in a JSON value: an object key or an array index. */
 export type Segment = string | number
 
+/** A path in a JSON value, from its root: object keys and array indexes. */
 export type JsonPath = readonly Segment[]
 
 export type JsonObject = Readonly<Record<string, unknown>>

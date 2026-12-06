@@ -39,7 +39,9 @@ export const messageExampleResults = (
 
 /** A schema object with the members `asyncApiSchemaValidation` validates. */
 export interface SchemaFragment {
+  /** The schema's `default`. */
   readonly default?: unknown
+  /** The schema's `examples`. */
   readonly examples?: readonly unknown[]
 }
 

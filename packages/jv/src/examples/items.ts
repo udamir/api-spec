@@ -74,7 +74,7 @@ const spectralMessageItems = (site: SiteOf): ExampleItem[] => {
       const value = getProp(example, field)
       if (value === undefined) return []
       const at = [...site.at, "examples", index, field]
-      return [{ schema: toPointer([...site.at, field]), value, at, scope: "none", member: field, allErrors: true }]
+      return [{ schema: toPointer([...site.at, field]), value, at, scope: null, member: field, allErrors: true }]
     }),
   )
 }
@@ -104,7 +104,7 @@ const spectralOasItems = (setup: Setup, site: SiteOf): ExampleItem[] => {
     site.kind === "oas:Schema"
       ? schemaItems({ oasVersion }, site.value, site.at)
       : mediaItems({ oasVersion }, resolvedExamples(setup, site.value), site.at)
-  const scope = site.kind === "oas:Schema" ? "none" : site.scope
+  const scope = site.kind === "oas:Schema" ? null : site.scope
   return found.map((item) => ({
     schema: toPointer(schema),
     value: item.value,

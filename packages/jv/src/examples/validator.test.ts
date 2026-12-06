@@ -119,7 +119,7 @@ describe("example validator on OpenAPI", () => {
     expect(exampleValidator(doc, options)).toBe(validator)
     expect(exampleValidator(doc, { ...options, closed: true })).not.toBe(validator)
     const value = { id: "x" }
-    const item = { schema: "/components/schemas/Pet", value, scope: "none", member: "example", shared: true } as const
+    const item = { schema: "/components/schemas/Pet", value, scope: null, member: "example", shared: true } as const
     const first = validator.validate({ ...item, at: ["a", "example"] })
     const second = validator.validate({ ...item, at: ["b", "example"] })
     expect(brief(second)).toEqual(brief(first).map((line) => line.replace(/^a\//, "b/")))
@@ -149,9 +149,9 @@ describe("example validator on OpenAPI", () => {
 
   it("finds no items on sites that are not objects or hold no examples", () => {
     const validator = exampleValidator(oas30(), { semantics: "spectral", version: "oas3_0" })
-    expect(validator.itemsAt("oas:MediaType", 1, [], "none")).toEqual([])
-    expect(validator.validateSite("oas:MediaType", { schema: {} }, ["m"], "none")).toEqual([])
-    expect(validator.validateSite("oas:MediaType", { schema: {}, example: 1 }, ["nowhere"], "none")).toEqual([])
+    expect(validator.itemsAt("oas:MediaType", 1, [], null)).toEqual([])
+    expect(validator.validateSite("oas:MediaType", { schema: {} }, ["m"], null)).toEqual([])
+    expect(validator.validateSite("oas:MediaType", { schema: {}, example: 1 }, ["nowhere"], null)).toEqual([])
   })
 })
 
@@ -278,7 +278,7 @@ describe("the memo per source location", () => {
       schema: "/components/schemas/T",
       value: { a: 1 },
       at: ["x"],
-      scope: "none",
+      scope: null,
       member: "example",
       shared: true,
     } as const

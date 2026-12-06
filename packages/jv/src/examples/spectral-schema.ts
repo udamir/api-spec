@@ -10,6 +10,7 @@ import { nullableFromExtension } from "./spectral-traverse.ts"
 
 /** How oasSchema validates for the document's formats. */
 export interface SpectralPlan {
+  /** The dialect of the document's schemas. */
   readonly dialect: DialectName
   /** oasSchema's `rewriteNullable` (OpenAPI 2.0 and 3.0). */
   readonly nullable: boolean
@@ -105,8 +106,11 @@ const schemaCall = (schema: object, plan: SpectralPlan): SchemaCall =>
 
 /** One oasSchema call: the plan of the document, the host, the path of the value. */
 export interface OasSchemaCall {
+  /** How the document's formats validate. */
   readonly plan: SpectralPlan
+  /** The rule host: its document's Ajv instances. */
   readonly host: SpectralHost
+  /** `context.path`: where the value is. */
   readonly path: JsonPath
 }
 

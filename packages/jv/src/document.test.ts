@@ -73,7 +73,7 @@ const mediaObject = (version: Version, check: Check): Json => {
     const base = check.scope === "response" ? { description: "" } : { name: "b", in: "body" }
     return { ...base, schema: check.schema, examples: { [MEDIA]: check.value } }
   }
-  return check.scope === "none"
+  return check.scope === null
     ? { name: "p", in: "query", schema: check.schema, example: check.value }
     : { schema: check.schema, example: check.value }
 }
@@ -170,7 +170,7 @@ const schemasFor = (version: Version): Json => ({
 
 const checksFor = (version: Version): Check[] => {
   const r = (name: string): Json => ref(version, name)
-  const scopes: readonly Scope[] = version === "2.0" ? ["none", "response"] : ["none", "request", "response"]
+  const scopes: readonly Scope[] = version === "2.0" ? [null, "response"] : [null, "request", "response"]
   const values: readonly (readonly [Json, unknown])[] = [
     [r("Pet"), { name: "x" }],
     [r("Pet"), { id: 1, name: null, secret: "s" }],
@@ -241,7 +241,7 @@ describe("OpenAPI 3.1 examples (draft2020-12 instance)", () => {
     },
     Node: { type: "object", properties: { next: { $ref: "#/components/schemas/Node" } }, unevaluatedProperties: false },
   }
-  const checks: Check[] = (["none", "request", "response"] as const).flatMap((scope) => [
+  const checks: Check[] = ([null, "request", "response"] as const).flatMap((scope) => [
     { schema: ref31("Obj"), value: { a: 1 }, scope },
     { schema: ref31("Obj"), value: 5, scope },
     { schema: ref31("Invalid"), value: {}, scope },

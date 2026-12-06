@@ -57,7 +57,7 @@ const selected = (site: ExampleSite, facets: Facets): ((item: ExampleItem) => bo
 const itemsOf =
   (vendor: boolean, facets: Facets) =>
   (validator: ExampleValidator, site: ExampleSite): readonly ExampleItem[] => {
-    const found = validator.itemsAt(site.kind, site.value, site.path, "none")
+    const found = validator.itemsAt(site.kind, site.value, site.path, null)
     return vendor ? found : found.filter(selected(site, facets))
   }
 

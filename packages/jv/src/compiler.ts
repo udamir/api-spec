@@ -68,8 +68,8 @@ export class Compiler implements Factory, NodeSource {
   readonly discriminator: boolean
   /** Replayed evaluated properties of the schema (eval-props.ts), set once prepared. */
   programs: Programs | null = null
-  readonly trueNode = new SNode(K_TRUE, true)
-  readonly falseNode = new SNode(K_FALSE, false)
+  readonly trueNode = SNode.of(K_TRUE, true)
+  readonly falseNode = SNode.of(K_FALSE, false)
   private readonly parent: ParentSource | null
   private readonly known: ReadonlySet<string>
   private readonly flags: string
@@ -190,12 +190,12 @@ export class Compiler implements Factory, NodeSource {
       if (!this.hasRules(raw, "$ref") || this.resolvable(raw, ref)) return this.refNode(raw, ref)
       return this.prepareNormal(raw, this.missing(raw, ref))
     }
-    if (!this.hasRules(raw)) return new SNode(K_TRUE, raw)
+    if (!this.hasRules(raw)) return SNode.of(K_TRUE, raw)
     return this.prepareNormal(raw, null)
   }
 
   private prepareNormal(raw: Raw, missing: CompileIssue | null): SNode {
-    const node = new SNode(K_NORMAL, raw)
+    const node = SNode.of(K_NORMAL, raw)
     prepareType(this, raw, node)
     if (missing !== null) addIssue(node, "$ref", missing)
     node.any = prepareAny(this, raw, node)
@@ -212,11 +212,11 @@ export class Compiler implements Factory, NodeSource {
   /** An alias of the `$ref` target, or a missing reference Ajv cannot compile (cut, broken, unresolvable). */
   private refNode(raw: Raw, ref: string): SNode {
     if (!this.resolvable(raw, ref)) {
-      const node = new SNode(K_MISSING, raw)
+      const node = SNode.of(K_MISSING, raw)
       addIssue(node, "$ref", this.missing(raw, ref))
       return node
     }
-    const node = new SNode(K_REF, raw)
+    const node = SNode.of(K_REF, raw)
     node.ref = ref
     node.refRaw = raw
     node.source = this

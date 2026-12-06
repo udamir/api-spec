@@ -18,6 +18,7 @@ import type { AjvError, CheckResult, CompileIssue, DialectName, SchemaFunctionOp
 import { VOCAB_4 } from "./constants.ts"
 import { issueOf } from "./overflow.ts"
 
+/** Options of a `SchemaValidator` (the Ajv instance options Spectral's functions differ in). */
 export interface SchemaValidatorOptions {
   /** Ajv's `unicodeRegExp`: Spectral's `schema` function turns it off; a plain Ajv (asyncApiPayloadValidation) has it on. */
   readonly unicodeRegExp?: boolean
@@ -27,7 +28,9 @@ export interface SchemaValidatorOptions {
 
 /** Options of one standalone check. */
 export interface StandaloneCheck {
+  /** The dialect (Spectral's `schema` function option); `auto` or none: from `$schema`, else draft 7. */
   readonly dialect?: DialectName
+  /** Ajv's `allErrors`: every error instead of the first. */
   readonly allErrors?: boolean
 }
 
@@ -40,12 +43,16 @@ export class SchemaValidator {
   private readonly byObject = new Map<string, WeakMap<object, PreparedSchema>>()
   private readonly byId = new Map<string, Map<string, PreparedSchema>>()
 
+  /** A validator playing the role of Spectral's Ajv instances for one document. */
   constructor(options: SchemaValidatorOptions = {}) {
     this.unicodeRegExp = options.unicodeRegExp ?? false
     this.schemas = Object.entries(options.schemas ?? {})
   }
 
-  /** The schema prepared as Spectral's Ajv would compile it (`$id` schemas are reused by id). */
+  /**
+   * The schema prepared as Spectral's Ajv would compile it, cached by object identity (`$id` schemas by id): `check`
+   * and `results` call it; calling it ahead prepares a schema before its first check. The handle is opaque.
+   */
   prepare(schema: unknown, options: StandaloneCheck = {}): PreparedSchema {
     const name = instanceOf(resolveDialect(options.dialect, schema))
     const allErrors = options.allErrors ?? false
@@ -113,7 +120,7 @@ export class SchemaValidator {
       if (issue === undefined) throw error
       const vocab = metaRegistry(name).instance.vocab
       const compiler = new Compiler(new Resources({}, { idKey: null, cuts: false }), { vocab })
-      return new PreparedSchema(compiler, compiler.trueNode, { always: issue, once: null })
+      return PreparedSchema.of(compiler, compiler.trueNode, { always: issue, once: null })
     }
   }
 
@@ -136,7 +143,7 @@ export class SchemaValidator {
     const once =
       always === null && isObject(schema) ? metaIssue({ resources, registry, compiler }, schema, allErrors) : null
     compiler.programs = replayFor(compiler, root, vocab)
-    const prepared = new PreparedSchema(compiler, root, { always, once })
+    const prepared = PreparedSchema.of(compiler, root, { always, once })
     prepared.replay(compiler.programs)
     return prepared
   }

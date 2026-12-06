@@ -62,7 +62,7 @@ const visitor = (options: ExamplesOptions) =>
       const examples = ctx.examples?.(options)
       const kind = SITES.find((site) => site === node.kind)
       if (examples === undefined || kind === undefined) return
-      for (const r of examples.validateSite(kind, node.value, node.writtenPath, node.scope ?? "none"))
+      for (const r of examples.validateSite(kind, node.value, node.writtenPath, node.scope))
         ctx.report({ at: r.path, message: r.message, onKey: r.onKey })
     },
   })
@@ -76,7 +76,7 @@ const direct = (data: unknown, options: ExamplesOptions & { version: "oas3_1" })
   const sites: [SiteKind, unknown, JsonPath, Scope][] = []
   model.visit((node) => {
     const kind = SITES.find((site) => site === node.kind)
-    if (kind !== undefined) sites.push([kind, node.value, node.path, node.scope ?? "none"])
+    if (kind !== undefined) sites.push([kind, node.value, node.path, node.scope])
   })
   const validator = exampleValidator(data, { ...options, schemas: () => model.nodes("oas:Schema") })
   return sites.flatMap((site) =>
@@ -117,9 +117,9 @@ describe("ctx.examples", () => {
     const run = new RunExamples({ root: protoFixture(), version: "protoapi", schemaPositions: () => [] })
     const none = run.validator({ semantics: "native" })
     expect([
-      none.itemsAt("oas:Schema", {}, [], "none"),
+      none.itemsAt("oas:Schema", {}, [], null),
       none.validate({} as never),
-      none.validateSite("oas:Schema", {}, [], "none"),
+      none.validateSite("oas:Schema", {}, [], null),
     ]).toEqual([[], [], []])
     expect(run.validator({ semantics: "native", version: "oas3_0" }).version).toBe("oas3_0")
   })
@@ -136,8 +136,8 @@ describe("ctx.examples", () => {
       },
     })
     const validator = run.validator({ semantics: "redocly" })
-    validator.validateSite("oas:Schema", { type: "integer", example: "x" }, ["x"], "none")
-    run.validator({ semantics: "native", closed: true }).validateSite("oas:Schema", { example: 1 }, ["y"], "none")
+    validator.validateSite("oas:Schema", { type: "integer", example: "x" }, ["x"], null)
+    run.validator({ semantics: "native", closed: true }).validateSite("oas:Schema", { example: 1 }, ["y"], null)
     expect(calls).toBe(1)
   })
 })

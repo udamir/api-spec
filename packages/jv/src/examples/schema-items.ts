@@ -15,14 +15,14 @@ export const nativeSchemaItems = (value: JsonObject, at: JsonPath, version: Exam
   const schema = toPointer(at)
   const items: ExampleItem[] = []
   if (!NO_EXAMPLE.has(version) && "example" in value)
-    items.push({ schema, value: value["example"], at: [...at, "example"], scope: "none", member: "example" })
+    items.push({ schema, value: value["example"], at: [...at, "example"], scope: null, member: "example" })
   const examples = value["examples"]
   if (!OPENAPI_DRAFT4.has(version) && Array.isArray(examples))
     examples.forEach((example: unknown, index) =>
-      items.push({ schema, value: example, at: [...at, "examples", index], scope: "none", member: "examples" }),
+      items.push({ schema, value: example, at: [...at, "examples", index], scope: null, member: "examples" }),
     )
   if ("default" in value)
-    items.push({ schema, value: value["default"], at: [...at, "default"], scope: "none", member: "default" })
+    items.push({ schema, value: value["default"], at: [...at, "default"], scope: null, member: "default" })
   return items
 }
 
@@ -44,18 +44,18 @@ export const redoclySchemaItems = (value: JsonObject, at: JsonPath): ExampleItem
         schema,
         value: entry,
         at: [...at, "examples", examples.indexOf(entry)],
-        scope: "none",
+        scope: null,
         member: "examples",
         erroredAt,
       })
   const nullable = value["nullable"] === true && example === null && value["type"] !== undefined
   if (example !== undefined && !nullable)
-    items.push({ schema, value: example, at: [...at, "example"], scope: "none", member: "example", erroredAt })
+    items.push({ schema, value: example, at: [...at, "example"], scope: null, member: "example", erroredAt })
   return items
 }
 
 /** A GraphAPI argument's or input field's `default`, against the argument's type (the converted schema there). */
 export const graphApiItems = (value: JsonObject, at: JsonPath): ExampleItem[] =>
   "default" in value
-    ? [{ schema: toPointer(at), value: value["default"], at: [...at, "default"], scope: "none", member: "default" }]
+    ? [{ schema: toPointer(at), value: value["default"], at: [...at, "default"], scope: null, member: "default" }]
     : []

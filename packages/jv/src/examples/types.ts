@@ -35,12 +35,17 @@ export type SiteKind =
 
 /** A schema object of the document at its written path (the linter's schema nodes satisfy it). */
 export interface SchemaPosition {
+  /** The written path of the schema object in the document. */
   readonly path: JsonPath
+  /** The schema object. */
   readonly value: unknown
 }
 
+/** Options of `exampleValidator`: the validators of one document are shared per equal options. */
 export interface ExampleValidatorOptions {
+  /** Whose items, verdicts and wording the validation reproduces. */
   readonly semantics: Semantics
+  /** The document's specification and version. */
   readonly version: ExampleVersion
   /** Objects without `additionalProperties` are closed; default: `true` for Redocly (its default), else `false`. */
   readonly closed?: boolean
@@ -58,11 +63,13 @@ export type ExampleMember = "example" | "examples" | "default" | "value" | "payl
 export interface ExampleItem {
   /** The schema: a local JSON pointer of the bundle (`/components/schemas/Pet`). */
   readonly schema: string
+  /** The example value. */
   readonly value: unknown
   /** Written path of the value (results are below it). */
   readonly at: JsonPath
   /** API side: readOnly members are not required in requests, writeOnly members not in responses. */
   readonly scope: Scope
+  /** The member of the site the value comes from. */
   readonly member: ExampleMember
   /** Validate with every error (Spectral's AsyncAPI functions), else the semantics' own setting. */
   readonly allErrors?: boolean
@@ -80,10 +87,13 @@ export type Suggestion = string | number | boolean | null
 
 /** One problem, at a written path of the bundle; the caller maps it to its origin. */
 export interface ExampleResult {
+  /** The written path in the bundle of the offending member (the caller maps it to its origin). */
   readonly path: JsonPath
+  /** The message, in the semantics' wording. */
   readonly message: string
   /** Report at the key (Redocly's reportOnKey for unexpected members). */
   readonly onKey: boolean
+  /** Redocly's `suggest`: the allowed values of an `enum` error. */
   readonly suggest?: readonly Suggestion[]
   /** `invalid`: the value fails the schema; `errored`: the schema does not compile. */
   readonly kind: "invalid" | "errored"
@@ -91,14 +101,24 @@ export interface ExampleResult {
 
 /** A site of a document that holds examples (the built-in site table's rows). */
 export interface ExampleSite {
+  /** The site's kind (where its examples are). */
   readonly kind: SiteKind
+  /** The site's object (a media type, parameter, schema, …). */
   readonly value: unknown
+  /** The written path of the site in the document. */
   readonly at: JsonPath
+  /**
+   * The API side: request bodies and parameters `request`, responses and their headers `response` (inverted in
+   * callbacks and webhooks), otherwise `null`.
+   */
   readonly scope: Scope
 }
 
+/** The example validator of one document (`exampleValidator`): finds the example items of sites and validates them. */
 export interface ExampleValidator {
+  /** The semantics it validates with. */
   readonly semantics: Semantics
+  /** The document's specification and version. */
   readonly version: ExampleVersion
   /** The example items of one site, as the semantics finds them. */
   itemsAt(kind: SiteKind, value: unknown, at: JsonPath, scope: Scope): readonly ExampleItem[]

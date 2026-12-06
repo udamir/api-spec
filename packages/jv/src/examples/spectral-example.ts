@@ -80,10 +80,13 @@ export const validateItems = (site: ItemsAt, setup: Setup, first: Target): Schem
 
 /** One oasExample call: the function's input, options and context as Spectral gives them. */
 export interface OasExampleCall {
+  /** The function's input (`targetVal`): a media type, parameter, header or schema. */
   readonly target: object
+  /** The function's options. */
   readonly options: ExampleOptions
   /** `context.path` (a path of Spectral's resolved tree). */
   readonly path: JsonPath
+  /** How the document's formats validate. */
   readonly plan: SpectralPlan
   /** The raw document (`documentInventory.unresolved`). */
   readonly raw: unknown
@@ -93,6 +96,7 @@ export interface OasExampleCall {
   readonly oas2: boolean
   /** Spectral's `rule.resolved` (the host's `resolved`). */
   readonly resolvedRule: boolean
+  /** The rule host: its document's Ajv instances. */
   readonly host: SpectralHost
 }
 
