@@ -82,3 +82,57 @@ sequences 159 ms, flow maps 276 ms, compact block sequences 131 ms, explicit key
 quoted 57 ms, literal 78 ms, folded 84 ms. Eight times the size takes at most 32 times as long on every shape
 (`deep.test.ts`; linear in practice). Fuzz (`fuzz.test.ts`, 300,000 generated, mutated and random inputs with
 `FAST_LINT_FULL=1`): no throw other than `YamlSyntaxError`, every event stream well formed, about 7 µs per input.
+
+## Writer
+
+Measured on 2026-12-06 with the writer of stage S1 (`stringify`, `yamlScalar`, `yamlKey`; `test/bench/emit.ts`): every
+(writer, work, input) cell in a fresh process, interleaved, the order reversed every round, medians of 3 rounds;
+`@aspec/yaml` measured from its build (`dist/emit.mjs`). The machine was loaded (load average 9.8–11.3, other agents
+running), so compare within a row; the scalar rows were also checked in a separate A/B of `yamlScalar` against the
+viewer's `yamlString` (5 interleaved pairs at load 3–5: 3.7–4.1 against 3.9–4.2 ms per 49,179 strings).
+
+- Scalars: the 49,179 string values of Stripe's description (`3.6 MB`, read with yaml 2.9.1), 91 % of them plain;
+  `yamlScalar(s, { quote: "double", multiline: "double" })` (the viewer's settings), the viewer's `yamlString`
+  (api-doc-viewer branch `next`, copied into `test/bench/view-yaml-string.ts`), yaml 2.9.1 `stringify(s)` and js-yaml
+  4.3.2 `dump(s)` of the scalar alone.
+- Keys: its 70,145 keys, `yamlKey` against the same.
+- Documents: Stripe and the 49 YAML documents of the corpus read as data (YAML 1.2 core); `stringify(v)`, yaml 2.9.1
+  `stringify(v, { lineWidth: 0, aliasDuplicateObjects: false })`, js-yaml `dump(v, { lineWidth: -1, noRefs: true })`
+  and `JSON.stringify(v, null, 2)` as the floor.
+
+| Writer | Work | ms per pass | ns per call | Allocated per pass | GC share |
+|---|---|---|---|---|---|
+| `@aspec/yaml` `yamlScalar` | 49,179 scalars | 4.9 | 100 | 2.6 MB | 2 % |
+| viewer `yamlString` | 49,179 scalars | 5.7 | 117 | 3.1 MB | 2 % |
+| js-yaml `dump` | 49,179 scalars | 17.9 | 365 | 28 MB | 1 % |
+| yaml `stringify` | 49,179 scalars | 57.7 | 1,173 | 193 MB | 1 % |
+| `@aspec/yaml` `yamlKey` | 70,145 keys | 1.7 | 24 | 3.0 MB | 3 % |
+| viewer `yamlString` | 70,145 keys | 1.9 | 27 | 3.1 MB | 4 % |
+| js-yaml `dump` | 70,145 keys | 16.1 | 230 | 39 MB | 1 % |
+| yaml `stringify` | 70,145 keys | 78.5 | 1,119 | 274 MB | 1 % |
+| `@aspec/yaml` `stringify` | Stripe | 12.5 | | 19 MB | 7 % |
+| js-yaml `dump` | Stripe | 62.7 | | 141 MB | 2 % |
+| yaml `stringify` | Stripe | 161.8 | | 385 MB | 5 % |
+| `JSON.stringify` | Stripe | 11.2 | | 11 MB | 3 % |
+| `@aspec/yaml` `stringify` | 49 documents | 103.8 | | 87 MB | 5 % |
+| js-yaml `dump` | 49 documents | 293.4 | | 669 MB | 2 % |
+| yaml `stringify` | 49 documents | 753.0 | | 1.7 GB | 5 % |
+| `JSON.stringify` | 49 documents | 58.8 | | 52 MB | 1 % |
+
+`yamlScalar` is 15 % faster than the viewer's `yamlString` per scalar (it also escapes U+0085, U+2028, U+2029, the C1
+controls and U+FEFF, and writes plain the strings that read back unchanged, such as `/pets/{id}`), 3.6× faster than
+js-yaml and 12× faster than yaml; `stringify` is 2.8–5.0× faster than js-yaml, 7.3–13× faster than yaml, and within
+1.1–1.8× of `JSON.stringify(v, null, 2)`, with 7–8× less allocation than js-yaml. What made the scalar path fast: one
+regular expression for the common plain ASCII string (the engine's scan is faster than a loop over the characters;
+the loop with a table handles the rest), and only the `string` and `quote` options read when the result is plain or
+quoted on one row (an options object is checked when first used).
+
+Bundle size (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `stringify`, `yamlScalar` and `yamlKey` from
+`@aspec/yaml/emit` 3.8 KB; `yamlScalar` and `yamlKey` alone 2.8 KB; `stringify` from the root (tree-shaken) 3.6 KB, everything at the root (with `YamlSyntaxError`) 3.9 KB. No
+parser module is in `/emit`'s graph (`check:arch`).
+
+Against aspec's canonical serializer (`packages/cli/src/yaml/serialize.ts`: yaml 2.9.1 with `SERIALIZER_OPTIONS` and
+`forcedQuote`), `stringify(v, { quote: "single" })` writes 43 of the 79 corpus documents byte-identically. The
+differences: yaml folds long double-quoted strings with line breaks over several rows (`@aspec/yaml` keeps them on
+one), and the CLI writes `e123` plain, which a YAML 1.1 reader reads as a float (`@aspec/yaml` quotes it). They matter
+for the CLI's switch (stage S7), not for the writer's correctness.

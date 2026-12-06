@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### Breaking changes
+
+- **The package root is the new YAML writer; the Spectral-flavoured parser of 1.0.0-rc.1 moved to `@aspec/yaml/spectral`, an internal entry.** `parse`, `load`, `AliasCycleError`, `KIND` and their types are no longer exported from `@aspec/yaml`. They are unchanged at `@aspec/yaml/spectral`, which is made for aspec lint and carries no compatibility guarantee. To keep using them, import from `@aspec/yaml/spectral` and pin the exact version.
+
+### New
+
+- **`stringify(value, options?)`**: a value as a YAML document, without a depth limit (1,000,000 nested sequences in about 0.1 s). Block style, keys in the value's order, `{}` and `[]` for empty collections. JSON's data model (`toJSON` called, `undefined` members left out); NaN and the infinities as `.nan`, `.inf`, `-.inf`; a value that contains itself throws a TypeError naming its JSON pointer.
+- **`yamlScalar(value, options?)` and `yamlKey(key, options?)`**: the text of one scalar or key exactly as `stringify` writes it.
+- **Every scalar style**, chosen per kind of string: `string` and `key` (`plain` where safe, `single`, `double`), `quote` for strings that cannot be plain (`double`, `single`), `multiline` for strings with line breaks (`literal`, `folded` with `lineWidth`, one-row `double`, multi-row `single` or `plain`), `indent` 1 to 9. Chomping and indentation indicators as the value needs; a style that cannot write a value exactly falls back to `quote`, then double.
+- **Safe for every reader.** Whatever the style, the text reads back as the same value in YAML 1.2 and YAML 1.1 readers: `yes`, `on`, `null`, `~`, `1.0`, `e5`, `0x1F`, `017`, `12:30`, `2026-12-06`, `<<` and strings with indicators, `: `, ` #` or leading and trailing blanks are quoted, and U+0085, U+2028, U+2029, U+FEFF, C1 controls and lone surrogates are escaped. Checked by a round-trip fuzz through yaml 2.9.1 (1.2 and 1.1) and js-yaml 4.3.2 with 0 mismatches.
+- **`YamlSyntaxError`** (with `Span`): what reading YAML throws, with a stable `code` and the span of the offending text; the YAML 1.2 reader that throws it follows.
+- **`@aspec/yaml/emit`**: the writer alone, with no parser in its module graph: 3.8 KB minified and gzipped.
+- `"sideEffects": false`.
+
+### Performance
+
+Measured in fresh processes (load average about 10): `yamlScalar` 100 ns per scalar of Stripe's description (js-yaml `dump` 365 ns, yaml `stringify` 1,173 ns); `stringify` of Stripe (3.6 MB) 12.5 ms (js-yaml 62.7 ms, yaml 162 ms), of 49 API descriptions 104 ms (js-yaml 293 ms, yaml 753 ms), with 7–8× less allocation than js-yaml.
+
 ## 1.0.0-rc.1
 
 First release of `@aspec/yaml`, the YAML parser of aspec lint. This is the release candidate of 1.0.0, published under the `next` dist-tag (`npm install @aspec/yaml@next`); 1.0.0 follows with the same code.

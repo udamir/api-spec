@@ -1,13 +1,93 @@
 # @aspec/yaml
 
-A YAML parser that reads YAML (and JSON) exactly as [Spectral](https://github.com/stoplightio/spectral) and [Redocly CLI](https://github.com/Redocly/redocly-cli) read it, without a depth limit. It gives the syntax tree, positions and error messages of `@stoplight/yaml-ast-parser` 0.0.50 and the data, key order, locations and diagnostics of `@stoplight/yaml` 4.3.0 (as Spectral 6.17.1 calls it: merge keys applied, duplicate keys reported), byte for byte, from a non-recursive implementation: no input makes it overflow the stack. No runtime dependencies, no Node built-ins (runs in browsers and workers). It is the YAML parser of [aspec lint](https://github.com/udamir/api-spec/tree/HEAD/packages/lint).
+A YAML library without a depth limit, no runtime dependencies and no Node built-ins (it runs in browsers and workers). Its public API is the writer: `stringify` writes a value as a YAML document, `yamlScalar` and `yamlKey` give the text of one scalar or key exactly as `stringify` writes it, in every YAML scalar style, and whatever the style the text reads back as the same value in every YAML 1.1 and 1.2 reader. A YAML 1.2 reader (`parse`, `parseDocument`) and comment-preserving edits (`patch`) are planned additions to the same entry ([design](docs/universal-design.md)). The package also carries the YAML parser of [aspec lint](https://github.com/udamir/api-spec/tree/HEAD/packages/lint), which reads YAML exactly as Spectral and Redocly CLI read it, as the internal entry `@aspec/yaml/spectral` ([below](#the-spectral-reader-internal)).
 
 ```sh
 npm install @aspec/yaml
 ```
 
 ```ts
-import { load, parse } from "@aspec/yaml"
+import { stringify, yamlKey, yamlScalar } from "@aspec/yaml" // or "@aspec/yaml/emit": the writer alone
+
+stringify({ openapi: "3.1.0", paths: { "/pets/{id}": { get: { responses: { "200": { description: "A pet\nor none\n" } } } } } })
+// openapi: 3.1.0
+// paths:
+//   /pets/{id}:
+//     get:
+//       responses:
+//         "200":
+//           description: |
+//             A pet
+//             or none
+
+stringify({ on: "yes", version: "1.0", tags: [] }, { quote: "single" })
+// 'on': 'yes'
+// version: '1.0'
+// tags: []
+
+yamlScalar("2026-12-06") // '"2026-12-06"': a YAML 1.1 reader would read a date
+yamlScalar("a\nb", { multiline: "folded" }) // ">-\n  a\n\n  b"
+yamlKey("200", { quote: "single" }) // "'200'"
+```
+
+## Writing YAML
+
+| Export | What it is |
+|---|---|
+| `stringify(value, options?): string` | `value` as a YAML document: block style, keys in the value's order, sequences indented under their key, `{}` and `[]` for empty collections, one final line break |
+| `yamlScalar(value, options?): string` | the text of a string, number, boolean or null as `stringify` writes it as a member value or a sequence item (rows after the first of a multi-row scalar start with `indent` spaces) |
+| `yamlKey(key, options?): string` | the text of a mapping key, without the colon, as `stringify` writes it |
+| `ScalarOptions`, `StringifyOptions`, `FlowStyle` | the options (below) |
+| `YamlSyntaxError`, `Span` | what reading YAML throws: a `SyntaxError` with a stable `code` and the `span` (offsets, 1-based lines and columns) of the offending text; the message ends with the line and column (for the reader of a later stage) |
+
+`@aspec/yaml/emit` exports the same three functions and types with no parser module in its graph, so a page that only writes YAML never loads a parser whatever its bundler does: 3.8 KB minified and gzipped for all three (2.8 KB for `yamlScalar` and `yamlKey`).
+
+### Options
+
+One style per kind of string. Numbers, booleans and null are always plain.
+
+| Option | Values (default first) | Applies to |
+|---|---|---|
+| `string` | `"plain"` (plain where safe, else `quote`), `"single"`, `"double"` | one-line strings |
+| `quote` | `"double"` (a JSON string), `"single"` | strings and keys that cannot be plain |
+| `multiline` | `"literal"` (`\|`), `"folded"` (`>`), `"double"` (one row, `\n` escaped), `"single"`, `"plain"` (several rows, a line break written as an empty row) | strings with a line break |
+| `key` | `"plain"` (plain where safe, else `quote`), `"single"`, `"double"` | keys; a key with a line break is one-row double |
+| `lineWidth` | `0` (never fold), a number of characters (indentation not counted) | folded blocks only: long lines are folded at single spaces |
+| `indent` | `2`, 1 to 9 | spaces per level; the content of block scalars |
+
+- **Always safe for YAML 1.1 and 1.2 readers.** A string is plain only when YAML 1.2 core, YAML 1.1 and js-yaml's schema all read it back as the same string: YAML 1.1 booleans and null words (`y`, `n`, `yes`, `on`, `off`, `~`, `Null`), numbers in every reader's notation (`1.0`, `.5`, `1.`, `e5`, `0x1F`, `0o17`, `017`, `0b101`, `1_000`, sexagesimal `12:30`, `.inf`, `.nan`), timestamps (`2026-12-06`, `2001-12-14 21:59:43.10 -5`) and `<<` are quoted, as are strings that start with an indicator, a blank, `- `, `? `, `: `, `---` or `...`, end in a blank or `:`, or hold `: ` or ` #`.
+- **Escapes.** A double-quoted scalar is a JSON string (JSON's escapes are YAML's) with DEL, the C1 controls, U+2028, U+2029 and U+FEFF escaped as `\uXXXX` as well (YAML 1.2 forbids the first unescaped; YAML 1.1 readers take U+0085, U+2028 and U+2029 for line breaks). A string with a C0 or C1 control, NBSP, U+2028, U+2029, U+FEFF, a carriage return or a lone surrogate is always double-quoted.
+- **Block scalars** carry the chomping indicator the value needs (`-` without a final line break, none for one, `+` for more) and an indentation indicator (`|2`) when the first line with text starts with a space. Folded blocks add an empty row where a line break would fold into a space, and keep lines that start with a blank as they are.
+- **Fallbacks.** A style that cannot write a value exactly falls back to `quote`, then to double, which writes every string: a block or multi-row scalar with a line ending in a blank or a character that needs an escape; a plain or single-quoted multi-row scalar with a line that starts or ends with a blank; a multi-row plain scalar whose rows are not plain-safe; a string of line breaks only as a block; a block that needs an indentation indicator at the root of a document (readers disagree on its meaning there). `quote: "single"` double-quotes a string that holds `'` and no `"` (no escape needed either way; yaml 2 does the same).
+- **Keys** longer than 1,000 characters are written as explicit keys (`? key` then `: value`): implicit keys are limited to 1,024 characters.
+
+### Data model
+
+JSON's: an object is a mapping of its own enumerable string keys in their order, `toJSON` is called (a `Date` becomes its ISO string, quoted), a member whose value is `undefined`, a function or a symbol is left out and such an item is `null`. Numbers JSON cannot write are `.inf`, `-.inf` and `.nan`, and `-0` is `-0.0` (js-yaml reads `-0` as 0); every integer is written as JavaScript prints it (`9007199254740994`, `1e+21`). An object met twice is written twice (no anchors); a value that contains itself throws a TypeError naming its JSON pointer, as do a BigInt, a root that is `undefined`, a function or a symbol, and an invalid option.
+
+There is no depth limit: the writer keeps its state on an explicit stack, so 1,000,000 nested sequences (`- - - … x`) are written in linear time (about 0.1 s). A deep chain of maps is as long as its indentation (n levels take about n² spaces); yaml 2.9.1 and js-yaml 4.3.2 fail at 2,000 and 5,000 levels.
+
+### Correctness
+
+Checked by the tests: every style and fallback with exact texts, at the top level, as a member value, a sequence item and nested; and a round-trip fuzz with 0 mismatches: generated JSON values (strings biased to YAML 1.1 words, number- and date-like strings, indicators, blanks, line breaks, U+2028, U+2029, U+0085, U+FEFF, C0 and C1 controls, lone surrogates, `<<`, `__proto__`, `""`) written under ten option sets that use every style, read back by yaml 2.9.1 (YAML 1.2 and 1.1) and js-yaml 4.3.2, 200,000 values per option set in the full run (`FAST_LINT_FULL=1`), and by the package's own Spectral reader where yaml-ast-parser's grammar applies; every scalar and key through `yamlScalar` and `yamlKey`, each equal to what `stringify` writes.
+
+### Performance
+
+Node 26, fresh processes, interleaved, medians of 3 rounds, load average 10 ([BENCHMARK.md](BENCHMARK.md#writer)):
+
+| Work | `@aspec/yaml` | api-doc-viewer's `yamlString` | js-yaml 4.3.2 `dump` | yaml 2.9.1 `stringify` | `JSON.stringify(v, null, 2)` |
+|---|---|---|---|---|---|
+| a scalar (49,179 strings of Stripe's description) | 100 ns | 117 ns | 365 ns | 1,173 ns | |
+| a key (70,145 keys) | 24 ns | 27 ns | 230 ns | 1,119 ns | |
+| Stripe (3.6 MB of YAML) as a document | 12.5 ms, 19 MB | | 62.7 ms, 141 MB | 162 ms, 385 MB | 11.2 ms, 11 MB |
+| 49 YAML API descriptions | 104 ms, 87 MB | | 293 ms, 669 MB | 753 ms, 1.7 GB | 59 ms, 52 MB |
+
+## The Spectral reader (internal)
+
+`@aspec/yaml/spectral` is the YAML parser of aspec lint: it reads YAML (and JSON) exactly as [Spectral](https://github.com/stoplightio/spectral) and [Redocly CLI](https://github.com/Redocly/redocly-cli) read it, without a depth limit. It is **internal**: made for `@aspec/lint`, which depends on the exact version; it has no compatibility guarantee and may change or move in any release. It gives the syntax tree, positions and error messages of `@stoplight/yaml-ast-parser` 0.0.50 and the data, key order, locations and diagnostics of `@stoplight/yaml` 4.3.0 (as Spectral 6.17.1 calls it: merge keys applied, duplicate keys reported), byte for byte, from a non-recursive implementation: no input makes it overflow the stack. It was the package root in 1.0.0-rc.1.
+
+```ts
+import { load, parse } from "@aspec/yaml/spectral"
 
 const doc = parse("openapi: 3.1.0\ninfo:\n  title: Pets\n  title: Pets 2\n")
 doc.data // { openapi: "3.1.0", info: { title: "Pets 2" } }
@@ -19,7 +99,7 @@ doc.keys(doc.data) // ["openapi", "info"]: source order, integer-like keys inclu
 load("a: [1, 2]").root // yaml-ast-parser's tree: { kind: KIND.MAP, start, end, children: [...] }
 ```
 
-## API
+### API
 
 | Export | What it is |
 |---|---|
@@ -35,7 +115,7 @@ load("a: [1, 2]").root // yaml-ast-parser's tree: { kind: KIND.MAP, start, end, 
 
 Offsets are UTF-16 code units of the text, after a leading byte order mark (which the parser drops, as yaml-ast-parser does).
 
-### Data
+#### Data
 
 - **Types.** Plain scalars are typed as `@stoplight/yaml` types them (yaml-ast-parser's `scalarInference`): `null`, `Null`, `NULL`, `~` and the empty text are null; `true`/`True`/`TRUE`, `false`/... are booleans; integers (also `0o17`, `0x1F`; above 2^53 through `BigInt`, then `Number`) and floats (`.inf`, `-.Inf`, `.nan`, `1e3`) are numbers; everything else, dates included, is a string. Quoted and block scalars are strings.
 - **Merge keys.** `<<` merges as `@stoplight/yaml` applies it: the first source of a `<<` sequence wins, a `<<` after an explicit key overrides it, explicit keys win otherwise.
@@ -43,19 +123,19 @@ Offsets are UTF-16 code units of the text, after a leading byte order mark (whic
 - **Aliases.** Each anchor is expanded once per alias name and every alias shares that value (where `@stoplight/yaml` copies it per use, so a "billion laughs" text stays small here): the data is a DAG, treat it as read-only. Inside an alias's expansion, aliases to the same anchor and aliases inside their own anchor are null, as in `@stoplight/yaml`'s `dereferenceAnchor`. `size` is the size of the tree a copying parser would build.
 - **Key order.** Plain objects; `keys(value)` gives the source order of an object where JavaScript's own order differs (integer-like keys, moved duplicates).
 
-### Locations
+#### Locations
 
 `locate(path, closest)` is `@stoplight/yaml`'s `getLocationForJsonPath` with merge keys: a container value starts one character after its key, a non-empty container ends where its last child ends, a key without a value is the empty range at the end of its mapping, the root starts at 0 when it starts on the second line. Paths do not enter aliases, except through merge keys. `closest` gives the deepest existing ancestor of a missing path. `locateKey` gives the key of the member at the path (none for the root and sequence items; a member reached through an alias has the anchor's key), as Redocly's `getAstNodeByPointer` with `reportOnKey`.
 
-### Errors
+#### Errors
 
 Syntax errors and warnings are yaml-ast-parser's, word for word and at its positions, including its error recovery: a broken document still gives a tree, data and locations, as Spectral reads them. Where yaml-ast-parser throws a TypeError (for example on `!!binary x`, `!!js/undefined x` as a document, `[? a]`, `%YAML x`), `load` and `parse` throw the same TypeError with the same message.
 
-## No depth limit
+### No depth limit
 
 The parser, the data walk and the locations keep their state on explicit stacks (one pooled frame per nesting level), so a document nested 1,000,000 levels deep (`[[[...]]]`, `{a: {a: ...}}`, `- - - x`, `? ? ? x`) parses, with every location, in time and memory linear in its size. yaml-ast-parser overflows the stack at about 1,500 levels, and Spectral with it.
 
-## Performance
+### Performance
 
 Node 26.13.1, every measurement in fresh processes, interleaved, three rounds (`test/bench/competitors.ts`); medians and allocation per pass. The machine was loaded (load average 18 to 40), so compare within a row.
 
@@ -69,7 +149,7 @@ Node 26.13.1, every measurement in fresh processes, interleaved, three rounds (`
 
 Against the YAML path aspec lint used before (yaml-ast-parser 0.0.50 with `@stoplight/yaml`'s walk and locator, the same results), in an A/B run of the two (`test/bench/parse.bench.ts`, noise ±9%): the 49 documents 24% faster (220 against 302 ms) with 30% less allocation (250 against 359 MB), Zoom (5.0 MB) and Stripe 26% faster, Atlassian (2.1 MB) 37%; the syntax tree alone 25% faster with 35% less allocation (209 against 321 MB). In aspec lint, linting the 49 documents with `spectral:oas` takes 10% less time, with `aspec:recommended` and Redocly's `recommended` 6 to 7% less.
 
-## Differences from yaml-ast-parser
+### Differences from yaml-ast-parser
 
 - yaml-ast-parser loops forever on a `\x`, `\u` or `\U` escape whose digits run past the end of the text (`a: "\uZZZZ"` at the end of a line, `"\uZ` at the end of the text); here the scalar ends at the end of the text with the error `unexpected end of the stream within a double quoted scalar`.
 - `@stoplight/yaml` overflows the stack on an alias that expands into itself (an alias carrying an anchor that leads back into its own expansion); `parse` throws `AliasCycleError`, a RangeError.
@@ -77,10 +157,10 @@ Against the YAML path aspec lint used before (yaml-ast-parser 0.0.50 with `@stop
 
 Everything else is checked equal (`test/`): the tree and errors against yaml-ast-parser and the data, diagnostics and locations against the walk and locator aspec lint used over yaml-ast-parser, on 12,055 files (a corpus of 79 public API descriptions and their split files, the test fixtures of Spectral, Redocly CLI, vacuum and a dozen other API tools, and the 402 cases of the YAML test suite), on generated and mutated YAML (150,000 inputs in the full run) and on written edge cases, with 100 % coverage.
 
-## YAML test suite
+### YAML test suite
 
 On the [YAML test suite](https://github.com/yaml/yaml-test-suite) (data-2022-01-17, 402 cases), counting a valid case as passed when the data equals its `in.json` and no error is reported, and an invalid case when an error is reported: valid 210 of 308, invalid 71 of 94; two cases throw. These are yaml-ast-parser's results (the same cases pass and fail): it is a YAML 1.2 parser with js-yaml's limits (no complex keys in data, flow mappings in block keys, some tab and indentation rules).
 
 ## Licence
 
-MIT. The parser is an implementation of `@stoplight/yaml-ast-parser`'s loader and `@stoplight/yaml`'s walk and locations (Apache License 2.0): see [NOTICE](NOTICE).
+MIT. The Spectral reader is an implementation of `@stoplight/yaml-ast-parser`'s loader and `@stoplight/yaml`'s walk and locations (Apache License 2.0): see [NOTICE](NOTICE).
