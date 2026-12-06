@@ -18,8 +18,13 @@ export type KeyOrder = (value: object, path: Path) => readonly string[]
 
 class Frame {
   value: object
-  /** A mapping's keys; undefined for a sequence. */
+  /** A mapping's keys; undefined for a sequence and a `Map`. */
   keys: readonly string[] | undefined
+  /** A `Map`'s entries. */
+  entries: readonly (readonly [unknown, unknown])[] | undefined
+  /** A `Map` member whose key is a collection: its value, written when the key is (`pending`). */
+  pending: boolean
+  pendingValue: unknown
   length: number
   /** The column of the entries. */
   col: number
@@ -34,6 +39,9 @@ class Frame {
   constructor(value: object, keys: readonly string[] | undefined, length: number) {
     this.value = value
     this.keys = keys
+    this.entries = undefined
+    this.pending = false
+    this.pendingValue = undefined
     this.length = length
     this.col = 0
     this.head = undefined
@@ -68,9 +76,18 @@ export const skipped = (value: unknown): boolean => {
   return type === "undefined" || type === "function" || type === "symbol"
 }
 
-/** The key of the entry `frame` is at. */
-const entryKey = (frame: Frame): string | number =>
-  frame.keys === undefined ? frame.index - 1 : at(frame.keys, frame.index - 1)
+/** The key of the entry `frame` is at (a `Map`'s scalar key as its text, a collection key as the entry's index). */
+const entryKey = (frame: Frame): string | number => {
+  if (frame.keys !== undefined) return at(frame.keys, frame.index - 1)
+  return keyName(frame.entries?.[frame.index - 1]?.[0]) ?? frame.index - 1
+}
+
+/** A `Map` key's name in a JSON pointer or for `toJSON`: a scalar's text; undefined for a collection. */
+const keyName = (key: unknown): string | undefined => {
+  if (typeof key === "string") return key
+  if (typeof key === "number" || typeof key === "boolean" || typeof key === "bigint") return String(key)
+  return key === null ? "null" : undefined
+}
 
 /** The JSON pointer of the value at `depth` (the entry each frame above it is at). */
 const pointer = (stack: readonly Frame[], depth: number): string => {
@@ -107,6 +124,10 @@ const leafText = (value: unknown, styles: Styles, col: number): string =>
 
 export const emptyText = (value: object): string => (Array.isArray(value) ? "[]" : "{}")
 
+/** A `Map`'s entries, or undefined for any other object. */
+const entriesOf = (value: object): (readonly [unknown, unknown])[] | undefined =>
+  value instanceof Map ? [...(value as Map<unknown, unknown>)] : undefined
+
 export class Emitter {
   out = ""
   readonly stack: Frame[] = []
@@ -139,6 +160,12 @@ export class Emitter {
     return order === undefined ? own : ordered(own, order(value, this.path))
   }
 
+  /** An object's keys in the order they are written; undefined for an array. */
+  objectKeys(value: object, note: Note | undefined): readonly string[] | undefined {
+    if (Array.isArray(value)) return undefined
+    return note === undefined && this.order === undefined ? Object.keys(value) : this.keysOf(value, note)
+  }
+
   /** The path of the container opened at `top` (the entries the frames above it are at). */
   track(top: number): void {
     const path = this.path
@@ -151,13 +178,22 @@ export class Emitter {
     const note = this.opening
     this.opening = undefined
     if (this.order !== undefined) this.track(this.top + 1)
-    const keys = Array.isArray(value)
-      ? undefined
-      : note === undefined && this.order === undefined
-        ? Object.keys(value)
-        : this.keysOf(value, note)
-    const length = keys === undefined ? lengthOf(value) : keys.length
+    const entries = entriesOf(value)
+    const keys = entries === undefined ? this.objectKeys(value, note) : undefined
+    const length = keys?.length ?? entries?.length ?? lengthOf(value)
     if (length === 0) return false
+    const frame = this.push(value, keys, length)
+    frame.entries = entries
+    frame.col = col
+    frame.head = head
+    frame.inline = inline
+    frame.note = note
+    if (this.top >= CYCLE_DEPTH) this.enter()
+    return true
+  }
+
+  /** The frame of a container opened on top of the stack (frames are reused per depth). */
+  push(value: object, keys: readonly string[] | undefined, length: number): Frame {
     const top = ++this.top
     let frame = this.stack[top]
     if (frame === undefined) this.stack.push((frame = new Frame(value, keys, length)))
@@ -167,12 +203,7 @@ export class Emitter {
       frame.length = length
       frame.index = 0
     }
-    frame.col = col
-    frame.head = head
-    frame.inline = inline
-    frame.note = note
-    if (top >= CYCLE_DEPTH) this.enter()
-    return true
+    return frame
   }
 
   /** Keeps the ancestors in a set from CYCLE_DEPTH on: all of them when that depth is first reached. */
@@ -251,6 +282,36 @@ export class Emitter {
     else this.notedMember(value, `${lead}${text}:`, frame.col, note)
   }
 
+  /**
+   * A `Map` member: a string key as an object's, another scalar key as its plain text (`1`, `true`, `null`), a
+   * collection key as an explicit key (`? `) whose value is written when the key is (`pending`).
+   */
+  mapMember(frame: Frame, entries: readonly (readonly [unknown, unknown])[]): void {
+    const index = frame.index++
+    const entry = at(entries, index)
+    const key = toData(entry[0], "")
+    const value = toData(entry[1], keyName(key) ?? index)
+    if (skipped(value)) return
+    const lead = this.lead(frame)
+    if (typeof key === "object" && key !== null) {
+      frame.pending = true
+      frame.pendingValue = value
+      return this.inlineValue(key, `${lead}? `, frame.col)
+    }
+    const text = typeof key === "string" ? keyText(key, this.styles) : primitiveText(key)
+    if (text.length <= LONG_KEY) return this.memberValue(value, `${lead}${text}:`, frame.col)
+    this.out += `${lead}? ${text}\n`
+    this.inlineValue(value, `${padAt(frame.col)}: `, frame.col)
+  }
+
+  /** The value of a `Map` member whose collection key was written. */
+  pendingValue(frame: Frame): void {
+    frame.pending = false
+    const value = frame.pendingValue
+    frame.pendingValue = undefined
+    this.inlineValue(value, `${padAt(frame.col)}: `, frame.col)
+  }
+
   /** A row with a comment after it (on the row, or on the rows below at `pad`). */
   ended(row: string, after: string | undefined, pad: string): void {
     this.out += `${after === undefined ? row : lineComment(row, after, pad)}\n`
@@ -296,9 +357,11 @@ export class Emitter {
     if (!this.open(root, 0, "", true)) return `${emptyText(root)}\n`
     while (this.top >= 0) {
       const frame = frameAt(this.stack, this.top)
-      if (frame.index >= frame.length) this.close(frame)
-      else if (frame.keys === undefined) this.item(frame)
-      else this.member(frame, frame.keys)
+      if (frame.pending) this.pendingValue(frame)
+      else if (frame.index >= frame.length) this.close(frame)
+      else if (frame.keys !== undefined) this.member(frame, frame.keys)
+      else if (frame.entries === undefined) this.item(frame)
+      else this.mapMember(frame, frame.entries)
     }
     return this.out
   }
