@@ -1,15 +1,15 @@
 {
-  "calibration": 37,
+  "calibration": 40,
   "cases": {
-    "startup: no configuration": 54,
-    "startup: -r spectral:oas": 57,
-    "startup: -r aspec:all": 68,
-    "lint: aspec:recommended": 52,
-    "lint: aspec:all": 64,
-    "lint: spectral:oas all": 66,
-    "lint: Redocly recommended": 56,
-    "lint: Redocly all": 69,
-    "lint: vacuum OWASP": 36,
-    "walk floor: tree engine": 67
+    "startup: no configuration": 58,
+    "startup: -r spectral:oas": 62,
+    "startup: -r aspec:all": 74,
+    "lint: aspec:recommended": 49,
+    "lint: aspec:all": 63,
+    "lint: spectral:oas all": 68,
+    "lint: Redocly recommended": 48,
+    "lint: Redocly all": 57,
+    "lint: vacuum OWASP": 32,
+    "walk floor: tree engine": 75
   }
 }
