@@ -339,6 +339,8 @@ describe("the Spectral dialect", () => {
       id: "rule/x",
       custom: false,
     })
+    // a rule that is only its tree-rule port has no v1 kinds, so no Redocly source
+    if (rule !== undefined) expect(redoclySource({ ...rule, on: undefined } as never)).toBeUndefined()
     expect(() => compileCheck({ keys: true, defined: true }, { spectral: true })).toThrow(/"keys" is not part/)
     expect(() => declarativeRule({ name: "r", dialect: "other", on: "Api", then: { defined: true } })).toThrow(
       /"dialect"/,

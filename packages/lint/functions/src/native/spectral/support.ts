@@ -1,5 +1,6 @@
-// The frame of the native ports of Spectral's rules that read the resolved tree: a rule runs once per document (on the
-// `Api` node), finds its places with `resolved.ts` and reports at bundle paths. Results are Spectral's (same places,
+// The frame of the native ports of Spectral's rules that read the resolved tree: a rule is a `follow: "resolved"` path
+// rule of its positions, or a check once per document after the walk that finds its places with `resolved.ts`; it
+// reports at bundle paths. Results are Spectral's (same places,
 // closest existing node for a missing member) with fast-lint's wording; a message that names the reported value or
 // key keeps Spectral's placeholders (`#{{print("value")}}`, `{{property}}`), which the engine fills from the place the
 // result maps to, exactly as for the Spectral rule.
@@ -14,7 +15,6 @@ import {
   type FormatFamily,
   type JsonPath,
   type NativeRule,
-  type NativeRuleContext,
   type PathTree,
   type RuleContext,
   type RuleDefinition,
@@ -26,7 +26,7 @@ import { member, rootPlace, type Place } from "./resolved.ts"
 
 /** What a check gets for one document. */
 export interface Run {
-  /** The bundle (the data the model was built on). */
+  /** The bundle (the data the walk crawls). */
   readonly root: unknown
   /** The document's place in the resolved tree (the root, followed when it is a reference). */
   readonly document: Place
@@ -51,35 +51,19 @@ export interface Position {
   readonly when?: (run: Run) => boolean
 }
 
-export interface RuleSpec {
+interface RuleBase {
   readonly name: string
   readonly families: readonly FormatFamily[]
   /** The formats the rule runs on (Spectral's rules' own: `Arazzo 1.0.x`, `AsyncAPI 2.4.x` … `2.6.x`). */
   readonly formats: readonly Format[]
   readonly options?: Readonly<Record<string, unknown>>
-  /** The check on the whole document (the model engine's; on the tree engine too where there are no positions). */
-  readonly check: Check
-  /**
-   * The positions of the rule's `given` (stage T3): on the tree engine the rule is a `follow: "resolved"` path rule
-   * that checks each place where the walk of Spectral's resolved tree meets them; without, it checks the document
-   * after the walk.
-   */
-  readonly positions?: readonly Position[]
 }
 
-const runOf = (context: NativeRuleContext): Run => {
-  const entry = context.document.data
-  const root = context.root ?? entry
-  return {
-    root,
-    document: rootPlace(root),
-    // without a document as written, the bundle is the entry
-    entry: entry ?? root,
-    report: (path, message) => {
-      context.report({ message, path })
-    },
-  }
-}
+/**
+ * A rule's check: the positions of its `given` (stage T3: a `follow: "resolved"` path rule that checks each place
+ * where the walk of Spectral's resolved tree meets them), or a check of the whole document after the walk.
+ */
+export type RuleSpec = RuleBase & ({ readonly positions: readonly Position[] } | { readonly check: Check })
 
 /** The run of a tree rule on the walk of the bundle (built once per document, on the first place). */
 const treeRunOf = (ctx: RuleContext<PortState>): Run => {
@@ -135,9 +119,8 @@ const positionVisit =
 /** The rule's tree port: a `follow: "resolved"` path rule of its positions, else a check after the walk. */
 const portOf = (spec: RuleSpec): RuleDefinition<PortState> => {
   const base = { id: spec.name, severity: "warn" as const, families: spec.families, create: () => ({ run: undefined }) }
-  const positions = spec.positions
-  if (positions === undefined) return defineRule<PortState>({ ...base, finalize: (ctx) => spec.check(treeRunOf(ctx)) })
-  const trees = positions.map((position) => chainTree(position.steps, positionVisit(position)))
+  if (!("positions" in spec)) return defineRule<PortState>({ ...base, finalize: (ctx) => spec.check(treeRunOf(ctx)) })
+  const trees = spec.positions.map((position) => chainTree(position.steps, positionVisit(position)))
   return defineRule<PortState>({
     ...base,
     follow: "resolved",
@@ -159,9 +142,9 @@ const mergeTrees = (trees: readonly PathTree<PortState>[]): PathTree<PortState> 
 }
 
 /**
- * The IR rule of a check that runs once per document. It subscribes to no kind and runs when the crawl is done (as
- * a finalizer), so it runs also where the model has no document node (a root written as a `$ref`); its reports'
- * paths are bundle paths.
+ * The IR rule of a check that runs once per document: its tree-rule port (`follow: "resolved"` path rules of its
+ * positions, else a check after the walk, which runs also where the root is written as a `$ref`); its reports' paths
+ * are bundle paths.
  */
 export const documentRule = (spec: RuleSpec): NativeRule<undefined> => ({
   type: "native",
@@ -172,13 +155,9 @@ export const documentRule = (spec: RuleSpec): NativeRule<undefined> => ({
   recommended: true,
   formats: spec.formats,
   documentationUrl: null,
-  on: [],
   needs: "raw",
   options: spec.options ?? {},
   families: spec.families,
-  finalize: (_state, context) => {
-    spec.check(runOf(context))
-  },
   tree: portOf(spec),
 })
 

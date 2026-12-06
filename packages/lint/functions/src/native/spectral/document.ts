@@ -81,11 +81,6 @@ export const infoContactProperties = implementation(["openapi", "asyncapi"], CON
     families: ["openapi", "asyncapi"],
     formats: [...OPENAPI_FORMATS, aas2, aas3],
     options,
-    check: (run) => {
-      const info = member(run.root, run.document, "info")
-      const contact = info === undefined ? undefined : member(run.root, info, "contact")
-      if (contact !== undefined) checkContact(run, contact)
-    },
     positions: [{ steps: ["info", "contact"], check: checkContact }],
   })
 })

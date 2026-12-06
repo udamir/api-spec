@@ -1,6 +1,8 @@
-// Test support for the C4a native rules (imported by the tests only): builds a rule from its implementation and runs
-// it over the model crawl as the engine does (each node once per rule, `check` with the rule's state, `finalize`
-// after the crawl), listing each report as `pointer message` (`^` marks a report on the key), sorted.
+// Test support for native rules (imported by the tests only; the meta and security tests use only its document
+// builders): builds a rule from its implementation and runs its tree-rule port on the tree engine as the engine runs
+// it on the walk of a one-file bundle (references followed for `follow: "resolved"` positions), else its v1 form over
+// the model crawl (each node once per rule, `check` with the rule's state, `finalize` after the crawl), listing each
+// report as `pointer message` (`^` marks a report on the key), sorted.
 
 import {
   toPointer,
@@ -10,7 +12,9 @@ import {
   type NativeRule,
   type WrittenReference,
 } from "@aspec/lint-core"
-import { buildModel, detectFormats } from "@aspec/lint-model"
+import { adaptNative, runTree, Sink } from "@aspec/lint-engine/tree"
+import { builtinTree } from "@aspec/lint-kinds"
+import { buildModel, detectFormats, treeKey } from "@aspec/lint-model"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../src/native/meta/types.ts"
 import { assertNativeStyle } from "./message-style.ts"
 
@@ -20,8 +24,35 @@ export interface RunOptions extends Partial<NativeRuleRequest> {
   readonly writtenRef?: (at: ModelNode | JsonPath) => WrittenReference | undefined
 }
 
-/** The reports of a rule on a document. */
-export const runRule = (rule: NativeRule, data: unknown, options: RunOptions = {}): string[] => {
+/** The reports of a rule's port on the tree engine's walk of a document (a bundle of one file). */
+const runPort = (rule: NativeRule, data: unknown, options: RunOptions): string[] => {
+  const sink = new Sink()
+  const written = options.writtenRef
+  const writtenRef = (path: JsonPath): WrittenReference | undefined => written?.(path)
+  runTree({
+    rules: [adaptNative(rule)],
+    tree: builtinTree(treeKey(detectFormats(data))),
+    root: data,
+    sink,
+    sinkTree: "model-raw",
+    writtenRef,
+    bundle: { source: null, data, root: data, bundled: false, writtenRef, unresolved: () => [] },
+    follow: { entry: data },
+  })
+  const native = options.profile !== undefined && options.profile !== "redocly"
+  const reports = sink.results.map((result) => {
+    if (native && !result.error) assertNativeStyle(result.message)
+    return `${pointer(result.path)}${result.extras?.onKey === true ? "^" : ""} ${result.message}`
+  })
+  return [...new Set(reports)].sort()
+}
+
+/** The reports of a rule on a document: its port on the tree engine, else its v1 form on the model crawl. */
+export const runRule = (rule: NativeRule, data: unknown, options: RunOptions = {}): string[] =>
+  rule.tree === undefined ? runModel(rule, data, options) : runPort(rule, data, options)
+
+/** The reports of a rule's v1 form on the model crawl. */
+const runModel = (rule: NativeRule, data: unknown, options: RunOptions): string[] => {
   const formats = detectFormats(data)
   const reports: string[] = []
   let current: ModelNode | undefined

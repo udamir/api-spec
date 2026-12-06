@@ -1,6 +1,6 @@
 // The cross-format rules on Arazzo descriptions (Redocly CLI 2.87.0 runs its common rules on Arazzo's JSON Schemas and
 // descriptions): the schema rules of the `schema` group and `no-unsafe-markdown` of the `meta` group, retargeted from
-// OpenAPI and AsyncAPI kinds to the Arazzo kinds of the model. Their checks are unchanged; Redocly's `x-webhooks` vendor
+// OpenAPI and AsyncAPI kinds to the Arazzo kinds of the kind tree. Their checks are unchanged; Redocly's `x-webhooks` vendor
 // facet is OpenAPI's and has no Arazzo counterpart.
 
 import type { NativeRule } from "@aspec/lint-core"
@@ -12,7 +12,7 @@ import { noRequiredSchemaPropertiesUndefined } from "../schema/required.ts"
 import type { NativeRuleImplementation as Shared, NativeRuleRequest } from "../types.ts"
 import { FAMILIES } from "./support.ts"
 
-/** Every object kind of the Arazzo model (Redocly's `any` visitor of `no-unsafe-markdown`). */
+/** Every object kind of the Arazzo kind tree (Redocly's `any` visitor of `no-unsafe-markdown`). */
 const OBJECT_KINDS = [
   "Document",
   "Info",
@@ -33,13 +33,14 @@ const OBJECT_KINDS = [
 ].map((kind) => `arazzo:${kind}`)
 
 /**
- * A rule on Arazzo kinds: its tree-rule port retargeted the same way when the port targets a list of kinds (its
- * visitor is then as kind-agnostic as `check`), else left out (the tree engine adapts `check`).
+ * A rule on Arazzo kinds: its tree-rule port retargeted (every source is a port on a list of kinds, whose visitor is
+ * kind-agnostic; the facet filter below keeps it a list).
  */
 const retargeted = (rule: NativeRule, kinds: readonly string[]): NativeRule => {
-  const { tree, ...rest } = rule
-  const moved = { ...rest, on: kinds, families: FAMILIES }
-  return tree !== undefined && Array.isArray(tree.kinds) ? { ...moved, tree: { ...tree, kinds } } : moved
+  const { tree } = rule
+  /* v8 ignore next -- every source rule is a port on a list of kinds (checked by the tests of each source) */
+  if (tree === undefined || !Array.isArray(tree.kinds)) throw new Error(`${rule.name}: no port on a list of kinds`)
+  return { ...rule, families: FAMILIES, tree: { ...tree, kinds } }
 }
 
 /** The implementation with the IR rule of another implementation on Arazzo kinds. */

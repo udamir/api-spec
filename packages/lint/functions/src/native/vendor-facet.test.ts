@@ -1,4 +1,3 @@
-import type { ModelNode } from "@aspec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { openapi, runNative } from "../../test/native-api-support.ts"
 import { nativeRules } from "./index.ts"
@@ -41,29 +40,13 @@ describe("a request of the x-webhooks facet alone", () => {
     expect(cell).toEqual(["/x-webhooks/hook/post/same Every operation must have a unique `operationId`."])
   })
 
-  it("restricts rules without check or finalize and reports without a path", async () => {
+  it("leaves a rule without a port as it is", async () => {
     const { restrictToVendorFacet } = await import("./vendor-facet.ts")
     const request = { profile: "redocly" as const, options: {}, facets: ["x-webhooks"], alias: null }
     const base = { type: "native" as const, name: "r", description: null, message: null, severity: 1 as const }
-    const ir = { ...base, recommended: true, formats: null, documentationUrl: null, on: [], needs: "raw" as const }
-    const bare = restrictToVendorFacet(request, { ...ir, options: {}, families: null })
-    expect("check" in bare).toBe(false)
-    expect("finalize" in bare).toBe(false)
-    const reports: string[] = []
-    const node = { path: ["x-webhooks", "h"] } as unknown as ModelNode
-    const other = { path: ["paths"] } as unknown as ModelNode
-    const rule = restrictToVendorFacet(request, {
-      ...ir,
-      options: {},
-      families: null,
-      check: (_node, context) => context.report({ message: "here" }),
-      finalize: (_state, context) => context.report({ message: "root", path: ["x-webhooks"] }),
-    })
-    const context = { report: (report: { message: string }) => reports.push(report.message) }
-    rule.check?.(node, context as never, undefined)
-    rule.check?.(other, context as never, undefined)
-    rule.finalize?.(undefined, context as never)
-    expect(reports).toEqual(["here", "root"])
+    const ir = { ...base, recommended: true, formats: null, documentationUrl: null, needs: "raw" as const }
+    const bare = { ...ir, options: {}, families: null }
+    expect(restrictToVendorFacet(request, bare)).toBe(bare)
   })
 
   it("names the facet alone", () => {

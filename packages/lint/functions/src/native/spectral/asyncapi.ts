@@ -31,9 +31,8 @@ import {
 const ASYNCAPI = ["asyncapi"] as const
 const VALUE = '#{{print("value")}}'
 
-/** A check of the document (the model engine's) and the positions of the same check (the tree engine's). */
+/** The positions of a check. */
 interface Checked {
-  readonly check: Check
   readonly positions: readonly Position[]
 }
 
@@ -48,19 +47,11 @@ const atPlaces = (
   chains: readonly (readonly Step[])[],
   check: (run: Run, place: Place, key: Segment | undefined) => void,
 ): Checked => ({
-  check: (run) => {
-    for (const steps of chains)
-      for (const place of placesAt(run.root, run.document, steps)) check(run, place, place.path.at(-1))
-  },
   positions: chains.map((steps) => ({ steps, check })),
 })
 
 /** One check per major version. */
 const byVersion = (v2: Checked, v3: Checked): Checked => ({
-  check: (run) => {
-    if (isAsyncApi3(run)) v3.check(run)
-    else v2.check(run)
-  },
   positions: [
     ...v2.positions.map((position) => ({ ...position, when: (run: Run) => !isAsyncApi3(run) })),
     ...v3.positions.map((position) => ({ ...position, when: isAsyncApi3 })),
@@ -92,12 +83,6 @@ const keysMatching = (pattern: RegExp, message: string): Checked => {
     if (pattern.test(String(key))) run.report(channel.path, message)
   }
   return {
-    check: (run) => {
-      const channels = member(run.root, run.document, "channels")
-      if (channels === undefined) return
-      if (!isObjectLike(channels.value)) return atChannels(run, channels)
-      for (const channel of members(run.root, channels)) atChannel(run, channel, channel.key)
-    },
     positions: [
       { steps: ["channels"], check: atChannels },
       { steps: ["channels", "*"], check: atChannel },
@@ -181,11 +166,6 @@ const checkChannelParameters = (run: Run, channel: Place, key: string): void => 
 }
 
 export const channelParameters = asyncApiRule("channel-parameters", [aas2, aas3], {
-  check: (run) => {
-    for (const steps of [["channels"], ["components", "channels"]])
-      for (const container of placesAt(run.root, run.document, steps))
-        for (const channel of members(run.root, container)) checkChannelParameters(run, channel, String(channel.key))
-  },
   positions: [
     ["channels", "*"],
     ["components", "channels", "*"],

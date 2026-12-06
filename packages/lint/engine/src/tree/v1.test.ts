@@ -166,6 +166,11 @@ describe("the adapter", () => {
     expect(adaptNative(versioned).versions).toEqual(["oas3_0"])
   })
 
+  it("adapts a rule without v1 kinds to no kind", () => {
+    const { on: _on, ...bare } = nativeRule("bare", ["Api"])
+    expect(adaptNative(bare).rule.kinds).toEqual([])
+  })
+
   it("does nothing outside a tree run", () => {
     const tree = adaptNative(nativeRule("b", ["Api"], { check: boom("check"), finalize: boom("finalize") }))
     const view = {} as NodeView

@@ -23,21 +23,14 @@ describe("the ports of the resolved-tree rules", () => {
 
   it("build rules that run once per document, on the formats of the vendor rules", () => {
     const rule = spectralRules["step-stepId"]?.create({ profile: "native", options: {}, facets: [null] })
-    expect(rule?.on).toEqual([])
+    expect(rule?.on).toBeUndefined()
+    expect(rule?.tree?.follow).toBe("resolved")
     expect(rule?.formats?.map((format) => format.displayName)).toEqual(["Arazzo 1.0.x"])
     expect(rule?.documentationUrl).toBeNull()
   })
 })
 
 describe("a rule's run", () => {
-  it("reads the document as written when the engine gives no bundle", () => {
-    const rule = spectralRules["oas2-api-host"]?.create({ profile: "native", options: {}, facets: [null] })
-    const reports: unknown[] = []
-    const context = { report: (report: unknown) => reports.push(report), document: { data: { swagger: "2.0" } } }
-    rule?.finalize?.(undefined, context as never)
-    expect(reports).toEqual([{ message: 'API has no "host"', path: [] }])
-  })
-
   it("run on the tree engine's walk of the bundle", () => {
     const rule = spectralRules["oas2-api-host"]?.create({ profile: "native", options: {}, facets: [null] })
     const tree = rule?.tree

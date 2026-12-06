@@ -145,7 +145,7 @@ describe("cross-format rules", () => {
     const implementation = arazzoCrossRules["typed-enum"]
     if (implementation === undefined) throw new Error("typed-enum")
     const created = implementation.create({ profile: "redocly", options: {}, facets: [null, "x-webhooks"] })
-    expect(created.on).toEqual(["arazzo:Schema"])
+    expect(created.tree?.kinds).toEqual(["arazzo:Schema"])
     expect(created.families).toEqual(["arazzo"])
   })
 })

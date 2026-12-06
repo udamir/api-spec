@@ -5,7 +5,7 @@
 import type { NativeRuleRequest } from "../types.ts"
 import { arazzo1_0 } from "@aspec/lint-model"
 import { missing } from "../messages.ts"
-import { placesAt, type Place } from "./resolved.ts"
+import type { Place } from "./resolved.ts"
 import { documentRule, fieldOf, implementation, optionsOf, regExpOption, requireTruthy, type Run } from "./support.ts"
 
 const ARAZZO = ["arazzo"] as const
@@ -24,9 +24,6 @@ const placeRule = (
     families: ARAZZO,
     formats: [arazzo1_0],
     options,
-    check: (run) => {
-      for (const place of placesAt(run.root, run.document, steps)) check(run, place)
-    },
     positions: [{ steps, check }],
   })
 

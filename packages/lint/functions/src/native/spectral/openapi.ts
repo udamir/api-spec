@@ -8,7 +8,7 @@ import { isObject, isObjectLike, type Format } from "@aspec/lint-core"
 import { oas2, oas3, oas3_1, oas3_2 } from "@aspec/lint-model"
 import type { NativeRuleImplementation } from "../types.ts"
 import { notAllowed } from "../messages.ts"
-import { member, members, placesAt, type Place } from "./resolved.ts"
+import { member, members, type Place } from "./resolved.ts"
 import {
   documentRule,
   implementation,
@@ -18,7 +18,6 @@ import {
   type Run,
   type Step,
 } from "./support.ts"
-import { resolvedObjects } from "./walk.ts"
 
 const OPENAPI = ["openapi"] as const
 const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"]
@@ -27,14 +26,18 @@ const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "tr
 const openApiRule = (
   name: string,
   formats: readonly Format[],
-  check: Check,
-  positions?: readonly Position[],
+  spec: Check | readonly Position[],
 ): NativeRuleImplementation =>
   implementation(OPENAPI, {}, () =>
-    documentRule({ name, families: OPENAPI, formats, check, ...(positions === undefined ? {} : { positions }) }),
+    documentRule({
+      name,
+      families: OPENAPI,
+      formats,
+      ...(typeof spec === "function" ? { check: spec } : { positions: spec }),
+    }),
   )
 
-/** A check of each place `chains` reach: the model engine's walk of them, the tree engine's positions. */
+/** A check of each place `chains` reach (their positions). */
 const atPlaces = (
   name: string,
   formats: readonly Format[],
@@ -44,9 +47,6 @@ const atPlaces = (
   openApiRule(
     name,
     formats,
-    (run) => {
-      for (const steps of chains) for (const place of placesAt(run.root, run.document, steps)) check(run, place)
-    },
     chains.map((steps) => ({ steps, check })),
   )
 
@@ -117,12 +117,6 @@ const keywordAnywhere = (name: string, keyword: string): NativeRuleImplementatio
   return openApiRule(
     name,
     [oas2],
-    (run) => {
-      for (const object of resolvedObjects(run.root, run.entry)) {
-        const found = Array.isArray(object.value) ? undefined : member(run.root, object, keyword)
-        if (found !== undefined) run.report(found.path, message)
-      }
-    },
     [
       { steps: [keyword], check: report },
       { steps: ["**", keyword], check: report },
@@ -142,14 +136,7 @@ const XML_MESSAGE = 'XML "attribute" is deprecated in OpenAPI 3.2; use "nodeType
 export const oas3_2NoDeprecatedXmlAttribute = openApiRule(
   "oas3_2-no-deprecated-xml-attribute",
   [oas3_2],
-  (run) => {
-    for (const object of resolvedObjects(run.root, run.entry)) {
-      // `$..[?(@ && @.xml)].xml`: objects below the root whose `xml` is truthy
-      if (!object.nested || Array.isArray(object.value)) continue
-      const xml = member(run.root, object, "xml")
-      if (xml?.value && deprecatedXml(run, xml)) run.report(xml.path, XML_MESSAGE)
-    }
-  },
+  // `$..[?(@ && @.xml)].xml`: objects below the root whose `xml` is truthy
   [
     {
       steps: ["**", "xml"],
