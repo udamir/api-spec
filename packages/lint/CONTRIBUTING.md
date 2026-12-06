@@ -16,7 +16,8 @@ vp test run <name> --coverage --coverage.include='<name>/src/**'
 pnpm coverage                             # all tests, 100 % thresholds
 pnpm test:parity                          # the slow parity suites at full size (FAST_LINT_FULL=1)
 pnpm build                                # one vp pack: @aspec/lint's dist (build @aspec/jv first: pnpm -r build)
-pnpm verify                               # typecheck + check + architecture + catalog + check-walk + coverage + build: the gate for every commit
+pnpm test:graphql                         # the GraphQL parity suite (graphql-parity/, about 5 s; part of verify and test:parity)
+pnpm verify                               # typecheck + check + architecture + catalog + check-walk + coverage + GraphQL parity + build: the gate for every commit
 pnpm --filter @aspec/api-check check     # compatibility suite on the packed tarballs (API reports, publint, attw, exports, type tests, consumer fixture; docs/api-review.md)
 pnpm --filter @aspec/api-check check:update   # accept the current API reports and consumer output after reviewing the diff
 pnpm docs:rules                           # regenerate docs/rules after a catalog, native rule or message change (check:catalog compares)

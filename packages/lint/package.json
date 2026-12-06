@@ -137,10 +137,11 @@
     "catalog:generate": "node --conditions=source scripts/catalog/generate.ts",
     "docs:rules": "node --conditions=source scripts/catalog/docs.ts",
     "test": "vp test run",
-    "test:parity": "FAST_LINT_FULL=1 vp test run",
+    "test:parity": "FAST_LINT_FULL=1 vp test run && pnpm test:graphql",
+    "test:graphql": "pnpm --filter @aspec/lint-graphql-parity test",
     "coverage": "vp test run --coverage",
     "build": "vp pack",
-    "verify": "pnpm typecheck && vp check && pnpm check:arch && pnpm check:catalog && pnpm check:walk && pnpm coverage && pnpm build",
+    "verify": "pnpm typecheck && vp check && pnpm check:arch && pnpm check:catalog && pnpm check:walk && pnpm coverage && pnpm test:graphql && pnpm build",
     "lint:dev": "node --conditions=source cli/src/main.ts",
     "bench:check": "node bench/budget.ts",
     "prepublishOnly": "pnpm verify"

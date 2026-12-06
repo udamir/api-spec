@@ -24,7 +24,7 @@ Scripts (in `packages/lint/scripts/convert/`, run with Node from `packages/lint`
 - `graphql-eslint-corpus.ts`: writes `fixtures/corpus/`.
 - `graphql-eslint-shared.ts`: the oracle (graphql-eslint under ESLint's `Linter` with a flat config, `NODE_ENV=test` so graphql-eslint does not cache the first graphql-config for the process, unused disable directives not reported, as in its RuleTester).
 
-Tests: `pnpm --filter @aspec/lint-graphql-parity test` (the package's own vitest root; `packages/lint/vite.config.ts` does not include it). The sources (graphql-eslint's checkout and the corpus schemas) are read from the test corpus, `FAST_LINT_TEST_CORPUS` (default `../fast-linter-test-corpus` next to the monorepo), pinned in its `SOURCES.tsv`.
+Tests: `pnpm --filter @aspec/lint-graphql-parity test` (the package's own vitest root; `packages/lint/vite.config.ts` does not include it), also run as `pnpm test:graphql` by `@aspec/lint`'s `verify` and `test:parity`. It runs in full in the default `pnpm verify`, not only with `FAST_LINT_FULL=1`: it has no sample size (all 371 cases and the whole corpus) and takes about 5 s. The sources (graphql-eslint's checkout and the corpus schemas) are read from the test corpus, `FAST_LINT_TEST_CORPUS` (default `../fast-linter-test-corpus` next to the monorepo), pinned in its `SOURCES.tsv`.
 
 ## The oracle
 
