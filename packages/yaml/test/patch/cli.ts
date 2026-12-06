@@ -1,5 +1,6 @@
-// aspec's CLI's comment-preserving edits (`packages/cli/src/yaml/edit.ts`: `editYaml`, on yaml 2.9.1's document
-// model) as the oracle of `patch`, and the adapter the CLI's switch (stage S7) will use: pointers become paths, the
+// aspec's CLI's comment-preserving edits as they were on yaml 2.9.1's document model (`editYaml`, frozen by the CLI's
+// switch to `patch` in stage S7b as `packages/cli/test/support/editOracle.ts`) as the oracle of `patch`, and the
+// adapter the CLI uses (`packages/cli/src/yaml/edit.ts`): pointers become paths, the
 // generated-file header is taken off and put back, the canonical serializer's options are `{ quote: "single" }`, and
 // the key-order plan by pointer becomes `keys`.
 
@@ -32,18 +33,18 @@ interface CliResult {
 
 type EditYaml = (text: string, edits: readonly CliEdit[], options?: { order?: (value: unknown) => Plan }) => CliResult
 
-const CLI_EDIT = fileURLToPath(new URL("../../../cli/src/yaml/edit.ts", import.meta.url))
+const CLI_EDIT = fileURLToPath(new URL("../../../cli/test/support/editOracle.ts", import.meta.url))
 const CLI_HEADER = fileURLToPath(new URL("../../../cli/src/yaml/header.ts", import.meta.url))
 
-/** The CLI's `editYaml`, loaded from its source; it must still edit on yaml's document model. */
+/** The CLI's frozen yaml-based `editYaml`, loaded from its source; it must still edit on yaml's document model. */
 export const loadEditYaml = async (): Promise<
   (text: string, edits: readonly CliEdit[], plan?: (value: unknown) => Plan) => Outcome
 > => {
   if (!/from 'yaml'/.test(readFileSync(CLI_EDIT, "utf8")))
-    throw new Error("the CLI's editYaml no longer edits with yaml")
-  const cli = (await import(CLI_EDIT)) as { readonly editYaml: EditYaml }
+    throw new Error("the CLI's frozen editYaml no longer edits with yaml")
+  const cli = (await import(CLI_EDIT)) as { readonly oracleEditYaml: EditYaml }
   return (text, edits, plan) => {
-    const result = cli.editYaml(text, edits, plan === undefined ? {} : { order: plan })
+    const result = cli.oracleEditYaml(text, edits, plan === undefined ? {} : { order: plan })
     return result.ok
       ? { ok: true, text: result.text as string }
       : { ok: false, index: result.index as number, reason: result.reason as string }

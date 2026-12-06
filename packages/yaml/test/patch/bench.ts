@@ -1,4 +1,4 @@
-// `patch` against aspec's CLI's `editYaml` (yaml 2.9.1's document model, `packages/cli/src/yaml/edit.ts`) on edit
+// `patch` against aspec's CLI's `editYaml` (yaml 2.9.1's document model, frozen in `packages/cli/test/support/editOracle.ts`) on edit
 // workloads, each cell in a fresh process, interleaved, the order reversed every round (the package's method):
 //   node --conditions=source test/patch/bench.ts [rounds]               the table (median of rounds, ms per pass)
 //   node --conditions=source test/patch/bench.ts --cell <name> <input>  one cell: JSON samples

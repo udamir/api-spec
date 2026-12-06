@@ -1,8 +1,9 @@
 /**
  * The CLI's strict YAML parse and comment reading as they were on yaml 2.9.1 (`src/yaml/parse.ts` and `comments.ts`
  * before they moved to `@aspec/yaml`), frozen as the oracle of the switch: `parseYaml`'s findings, value and ranges and
- * `yamlComments` must stay identical to these on the CLI's inputs and the corpora. Test code; it leaves with `yaml`
- * (stage S7b of the `@aspec/yaml` plan).
+ * `yamlComments` must stay identical to these on the CLI's inputs and the corpora (`src/yaml/oracle.test.ts` here, and
+ * `@aspec/yaml`'s differential `packages/yaml/test/document/`). Test code: `yaml` is a devDependency for it and
+ * `editOracle.ts` only.
  */
 import {
   isAlias,
