@@ -1,118 +1,116 @@
 # Public API review and freeze (stage TF)
 
-Review of everything `@aspec/lint` and `@aspec/jv` export, against design chapter 16 §16.4.8 (frozen list, internal list, extension points, compatibility suite) and the owner's decision that the rule API is semver-stable from the first release (TR-38). Inventory taken on 2026-12-05 from the packed tarballs (`packages/api-check`, API Extractor reports in `packages/api-check/reports/`), so it shows exactly what a consumer gets. The review started during T4/T5; entries still in flux (`.`, `/embed`, `/convert`, `/compat`, `/reporters*`, `/cli`) are reviewed now and frozen when T5/T7 land.
+The review of everything `@aspec/lint` and `@aspec/jv` export, against design chapter 16 §16.4.8 (frozen list, internal list, extension points, compatibility suite) and the owner's decision that the rule API is semver-stable from the first release (TR-38). Started on 2026-12-05 from the packed tarballs (`packages/api-check`, API Extractor reports in `packages/api-check/reports/`), so it shows exactly what a consumer gets; **closed on 2026-12-06** with the surface frozen for `1.0.0-rc.1`. This is the final record: every finding below is resolved, decided or deferred, with how and why. The resulting contract is documented in [the API reference](reference/README.md); what each class promises and the semver rules are in [stability](reference/stability.md).
 
-Classes: **frozen** (public, semver: removal or an incompatible change needs a major), **product** (public product surface under the same semver, §16.4.8 "library entries"; may still change until T5/T7), **internal** (no guarantee; must not be reachable through `exports`, or `@internal` and stripped from the published types), **remove** (to remove before 1.0).
+TF commits: b53df39, 12fef76, bc2b706 (`@aspec/jv`), b50d7cf, a278798, 7cdf024 (`/kinds`), e37c944 (`/rule`), 9263b7c (product entries, the suite enforced), 5ffd288 (doc comments, extension points, the last forgotten exports), 7400a4c, 2a5bb18, 8762478 (versions, changelogs, publishing), and the reference docs. Decisions are numbered D-156 to D-176 in [DECISIONS.md](../DECISIONS.md).
 
-## 1. Inventory (today)
+Classes: **frozen** (public, semver: removal or an incompatible change needs a major), **product** (public product surface under the same semver, §16.4.8 "library entries"), **follows Spectral** (`/compat`'s facades: Spectral 6's shape, no promise of our own beyond it), **internal** (no guarantee; not reachable through `exports`, or `@internal` and stripped from the published types).
 
-| Entry | Values | Types | Unexported types reachable (leaks) | Undocumented declarations or members | Class of the entry |
-|---|---|---|---|---|---|
-| `@aspec/lint/rule` | 1 | 28 | 5 | 46 | frozen |
-| `@aspec/lint/kinds` | 2 | 12 | 0 | 11 | frozen |
-| `@aspec/lint` (`.`) | 25 | 36 | 22 | 73 | product |
-| `@aspec/lint/embed` | 8 | 20 | 10 | 30 | product |
-| `@aspec/lint/convert` | 0 | 0 | 0 | 0 | product (empty until T5) |
-| `@aspec/lint/compat` | 17 | 3 | 26 | 21 | product (follows Spectral's API) |
-| `@aspec/lint/reporters` | 3 | 3 | 2 | 1 | product |
-| `@aspec/lint/reporters/redocly` | 7 | 6 | 2 | 10 | product |
-| `@aspec/lint/cli` | 6 | 2 | 2 | 8 | internal (aspec's command module) |
-| `@aspec/lint/worker` | 0 | 0 | – | – | remove from `exports` |
-| `@aspec/jv` (`.`) | 13 | 12 | 13 | 34 | frozen (enforced now) |
-| `@aspec/jv/examples` | 13 | 22 | 4 | 37 | frozen (enforced now) |
+## 1. Inventory (final)
 
-"Leaks" are API Extractor's `ae-forgotten-export`: a type a public signature uses that the entry does not export, so a consumer can neither name it nor rely on it. The full per-entry lists are in the reports (`// Warning: (ae-forgotten-export)` lines).
+Counts from the API reports at the freeze (a class declaration counts as a value). "Before" is the inventory of 2026-12-05.
+
+| Entry | Exports (before) | Values | Types | Unexported types reachable (before) | Undocumented (before) | Class | Suite |
+|---|---|---|---|---|---|---|---|
+| `@aspec/lint/rule` | 27 (29) | 1 | 26 | 0 (5) | 0 (46) | frozen | enforced |
+| `@aspec/lint/kinds` | 12 (14) | 2 | 10 | 0 (0) | 0 (11) | frozen | enforced |
+| `@aspec/lint` (`.`) | 36 (61) | 7 | 29 | 0 (22) | 0 (73) | product | enforced |
+| `@aspec/lint/embed` | 31 (28) | 8 | 23 | 0 (10) | 0 (30) | product | enforced |
+| `@aspec/lint/convert` | 27 (0) | 2 | 25 | 0 (–) | 0 (–) | product | enforced |
+| `@aspec/lint/compat` | 46 (20) | 19 | 27 | 24 (26) | 0 (21) | follows Spectral; converter helpers frozen | enforced |
+| `@aspec/lint/reporters` | 14 (6) | 3 | 11 | 0 (2) | 0 (1) | product | enforced |
+| `@aspec/lint/reporters/redocly` | 17 (13) | 4 | 13 | 0 (2) | 0 (10) | product | enforced |
+| `@aspec/lint/cli` | 12 (8) | 2 | 10 | 0 (2) | 0 (8) | internal (the `aspec` package's command module) | enforced (reviewed) |
+| `@aspec/lint/worker` | removed (0) | – | – | – | – | removed from `exports` | – |
+| `@aspec/jv` (`.`) | 19 (25) | 6 | 13 | 0 (13) | 0 (34) | frozen | enforced |
+| `@aspec/jv/examples` | 20 (35) | 5 | 15 | 0 (4) | 0 (37) | frozen | enforced |
+| `@aspec/jv/internal` | 37 (new) | 17 | 20 | 0 | 0 | internal (no compatibility guarantee) | enforced (reviewed) |
+
+Entries grew where they now export the types their signatures use (the result types in `/embed`, `/convert` and the reporters; the rule types the converter helpers' `Visitor` names in `/compat`): the same declarations as the entry that owns them, re-exported so that no public signature names an unexported type. The 24 names `/compat` still leaves unexported are deliberate (§5).
 
 ## 2. `@aspec/lint/rule` (frozen)
 
-Today: `defineRule`; `Family`, `Follow`, `JsonPath`, `LintResult`, `Location`, `Messages`, `NodeFilter`, `NodeView`, `Options`, `ParentView`, `PathNode`, `PathTree`, `Position`, `Profile`, `Range`, `RefView`, `RelatedLocation`, `Report`, `ReportPlace`, `RuleContext`, `RuleDefinition`, `Scope`, `Segment`, `Severity`, `SeverityLabel`, `SeverityName`, `Suggestion`, `Visitor`.
+Final: `defineRule`; `ExamplesOptions`, `Family`, `FileLocation`, `Follow`, `JsonPath`, `Messages`, `NodeFilter`, `NodeView`, `Options`, `ParentView`, `PathNode`, `PathTree`, `Position`, `Profile`, `Range`, `RefView`, `Report`, `ReportPlace`, `RuleContext`, `RuleDefinition`, `RuleLocations`, `Scope`, `Segment`, `Severity`, `Suggestion`, `Visitor` (1 value, 26 types; the review's proposal counted the same list as "25 types").
 
-| Symbol | Class | Note |
-|---|---|---|
-| `defineRule` | frozen | now also the one place deprecated rule fields warn (§7) |
-| `RuleDefinition`, `RuleContext`, `NodeView`, `ParentView`, `RefView`, `Report`, `ReportPlace`, `Visitor`, `NodeFilter`, `PathTree`, `PathNode`, `Messages`, `Options`, `Follow`, `Family`, `Scope`, `Profile`, `JsonPath`, `Segment`, `Range`, `Position`, `Suggestion` | frozen | `Range`/`Position` because `Report.range` uses them |
-| `SeverityLabel` | frozen, **rename to `Severity`** | §16.4.8 names the authored severity `Severity` |
-| `Severity` (numeric `0 \| 1 \| 2 \| 3`), `SeverityName`, `LintResult`, `Location`, `RelatedLocation` | **remove from `/rule`** | result types: they belong to `.`; `SeverityName` is `keyof typeof SEVERITY`, an internal constant (a leak) |
-| `RuleLocations`, `FileLocation`, `ExamplesOptions` | **add (frozen)** | leaks: used by `RuleDefinition.locations`, `ReportPlace.location`, `RuleContext.examples` |
-| `RuleContext.bundle`, `BundleFacts` | internal (stripped) | was a leak; `@internal` since T2, now stripped from the published types (`stripInternal`) |
-| `RuleContext.adapterFacts`, `AdapterFacts` | **internal for 1.0** | a leak today; `AdapterFacts["graphapi"]` is the whole GraphQL syntax-tree type of TG. Freezing it freezes that AST. Keep it `@internal` (built-in graphql-eslint rules only) and publish it in a 1.x minor after its own review: a new member of a sealed interface is minor |
-
-Leaks found (5 after stripping): `AdapterFacts`, `ExamplesOptions`, `FileLocation`, `RuleLocations`, `SEVERITY`. Before stripping also `BundleFacts`.
-
-Contract gaps the contract tests (`packages/lint/src/contract.test.ts`) found or pin:
-
-1. **`node.version` follows the ruleset's formats, not the document.** A ruleset that declares only `oas3` gets `oas3_2` on an OpenAPI 3.1 document (`treeKey(formats)` falls back to the newest tree). Built-in presets declare the minor formats, so they are not affected; third-party rules would be. Fix before 1.0: the version from the document's kind tree. The contract test declares `oas3_1`.
-2. **`onKey`, `from` and `related` need the rule's `locations`** (`keys`, `related`); without them the result keeps the value's range and drops `from`/`related`. Now documented on `Report` and pinned; `RuleLocations` must therefore be public.
-3. **`options.defaults` are not applied by the engine**: the configuration (loader, catalog) merges them. Now documented on `RuleDefinition`; T5's rule-module loading must do it.
-4. **`examples?` and `adapterFacts?` are optional** only so that internal wrapping contexts need not forward them; a rule author must then handle `undefined` although the engine always provides `examples`. Make them required in the public type (internal wrappers use an internal type).
-5. Not implemented yet, listed in §16.4: `ctx.validate`, `options.schema` (checked at load), strict views (`ASPEC_STRICT_VIEWS=1`), typed message ids for `ctx.message`. Each is additive (minor) except typed message ids, which adds a type parameter to `RuleDefinition`: decide before 1.0 (a defaulted third parameter `M extends string = string` keeps today's code compiling).
-6. Spec drift to fix in chapter 16: `scoped(kind, create)` is the `scope` field; `/structure`, `defineStructure`, `registerStructure` are `/kinds`, `defineKinds`, `registerKinds` (naming decision 2026-12-05); the converter helpers `spectralKernel`, `hosted` arrived with the converter's TypeScript output, in `/compat` (see §5).
-
-**Proposed frozen surface:** 1 value + 25 types (26 symbols): `defineRule`; `RuleDefinition`, `RuleContext`, `NodeView`, `ParentView`, `RefView`, `Report`, `ReportPlace`, `RuleLocations`, `FileLocation`, `ExamplesOptions`, `Visitor`, `NodeFilter`, `PathTree`, `PathNode`, `Messages`, `Options`, `Follow`, `Family`, `Scope`, `Profile`, `Severity` (the label), `JsonPath`, `Segment`, `Range`, `Position`, `Suggestion`. Plus `spectralKernel` and `hosted` when T5 lands them (§16.4.8 "converter helpers").
+| Finding | Outcome |
+|---|---|
+| `SeverityLabel` should be `Severity` (§16.4.8) | **resolved** (e37c944): `Severity` is the authored label |
+| numeric `Severity`, `SeverityName`, `LintResult`, `Location`, `RelatedLocation` are result types | **resolved** (e37c944): moved to the library entries; the numeric severity is `SeverityNumber`; `SeverityName` (a leak of an internal constant) is gone (D-163) |
+| `RuleLocations`, `FileLocation`, `ExamplesOptions` reachable but unexported | **resolved** (e37c944): public |
+| `RuleContext.bundle`, `BundleFacts` | **resolved**: `@internal`, stripped |
+| `RuleContext.adapterFacts` would freeze the GraphQL syntax tree | **decided** (D-164): internal for 1.0 (built-in graphql-eslint rules only); published in a later minor after its own review |
+| Contract gap 1: `node.version` followed the ruleset's formats | **resolved** (a278798, D-162): every document is walked with its own kind tree; the contract test now declares only `oas3` |
+| Contract gap 2: `onKey`, `from`, `related` need `locations` | **decided** (D-165): they stay opt-in, documented on `Report`, `ReportPlace` and `RuleDefinition.locations`. Making them unconditional would change results of rules that pass them without opting in (Spectral-profile rules keep the value's range: vendor parity) and moves the pipeline's cost to rules that do not ask |
+| Contract gap 3: `options.defaults` not applied by the engine | **resolved**: the configuration merges them (rule modules in `aspec-lint.yaml` since T5: `options` merged over `options.defaults`); documented on `RuleDefinition.options` and in the reference |
+| Contract gap 4: `examples?`, `adapterFacts?` optional | **resolved** (e37c944, D-164): `examples` is required (wrapping contexts forward it); `adapterFacts` is internal |
+| Contract gap 5: `ctx.validate`, `options.schema`, strict views, typed message ids | **deferred** (D-166): additive after 1.0; typed message ids as a defaulted third type parameter `M extends string = string` (source-compatible, minor) |
+| Contract gap 6: spec drift in chapter 16 (`scoped(kind, create)` is the `scope` field; `/structure`, `defineStructure`, `registerStructure` are `/kinds`, `defineKinds`, `registerKinds`; the converter helpers' entry) | **open in the design** (not in this repository): the reference documents the implemented names; the design text is to be updated by its owner |
+| Report places under `follow: "resolved"` | **documented**: a report's `path` is below the visited node's written place and `at` is a written path (the space of `node.writtenPath`), as the engine maps them; for kind targets and `follow: "written"` that is also `node.path`'s space. §16.4.4 says "`at` in the same path space as `node.path`"; the design text is to follow the implementation |
 
 ## 3. `@aspec/lint/kinds` (frozen)
 
-Today: `defineKinds`, `registerKinds`; `DynamicLabels`, `FormatFamily`, `KindMeta`, `KindNode`, `KindProps`, `KindsProvider`, `KindTree`, `NameSource`, `RequiredSource`, `Scope`, `ScopeOp`, `TypeSource`.
+Final: `defineKinds`, `registerKinds`; `Family`, `KindMeta`, `KindNode`, `KindProps`, `KindsProvider`, `KindTree`, `NameSource`, `RequiredSource`, `ScopeOp`, `TypeSource` (2 values, 10 types; `Family` is the declaration `/rule` publishes).
 
-Findings:
+| Finding | Outcome |
+|---|---|
+| 1. `registerKinds` had no effect on a lint run | **resolved** (a278798, 7cdf024, D-161): a document of no built-in family is offered to the registered providers in registration order, the first that detects it decides, built-in families always win; it is recognized (no `unrecognized-format`) only when a rule of the run targets the provider's family; Spectral rules unchanged. The consumer fixture lints an Overlay document from the packed tarball |
+| 2. A provider built `KindTree.kinds`, `id`, `family`, `prefix` by hand | **resolved** (b50d7cf, D-160): `tree(version)` returns `{ version, revision, root }`; the engine derives the rest once per provider and version and rejects a kind without the provider's prefix |
+| 3. `FormatFamily` (closed detection-layer set) | **resolved**: removed from the entry; `KindsProvider.family` is the open `Family` |
+| 4. `DynamicLabels` are built-in OpenAPI mechanics | **resolved**: internal |
+| 5. Built-in property sources mixed with generic ones | **resolved**: the generic subset is public (`key`, `member`, `infoTitle`, `value`; `schema`, `enum`, `literal`; `member`, `parentList`), the built-in ones stay in an internal superset |
+| 6. `Scope` declared twice | **resolved**: declared once (with the kind trees), published by `/rule` |
+| Limits found while documenting | **recorded** (reference "kinds"): registration is per process, so worker processes of `lintFiles` (`workers` above 1) do not see providers; no `aspec-lint.yaml` key loads a provider, so the command line knows only built-in formats. Both are additive after 1.0 |
 
-1. **`registerKinds` has no effect on a lint run.** `kindsFor` (the registry lookup) is used by no engine code; a registered provider's family is never walked. Either wire it (the engine picks the registered provider's tree for a document of no built-in family) before 1.0, or ship `/kinds` with 1.1. Freezing an API whose effect is untested is the risk TR-39 warns about. The contract tests pin only the registry semantics (names, taken families and prefixes).
-2. **A provider must build `KindTree.kinds` (the kind → labels index), `id`, `family` and `prefix` by hand**, duplicating the provider's own fields; `kindsOf` that builds the index is internal. Proposal: `tree(version)` returns `{ version, revision, root }`; the engine derives the index and the id.
-3. `FormatFamily` (`"json-schema"`, `"unknown"`, a closed set) is the detection layer's type: remove from `/kinds`; `KindsProvider.family` is a `Family` (open set, from `/rule`).
-4. `DynamicLabels` (`enumLike`, `ioByScope`, `tagService`) are built-in OpenAPI mechanics: `@internal` (strip `KindMeta.dynamicLabels`).
-5. `NameSource`, `TypeSource`, `RequiredSource` mix generic sources (`key`, `member`, `value`) with built-in ones (`protoTitle`, `protoField`, `protoMethodMessage`, `workflowId`, `stepId`, `operationId`). Publish the generic subset; the built-in ones stay in an internal superset.
-6. `Scope` is declared twice (here and in `/rule`, same shape): one declaration, re-exported.
+## 4. `@aspec/jv` and `@aspec/jv/examples` (frozen)
 
-**Proposed frozen surface:** 2 values + 8 types (10 symbols): `defineKinds`, `registerKinds`; `KindsProvider`, `KindTree` (reduced), `KindNode`, `KindMeta`, `KindProps`, `NameSource`, `TypeSource`, `RequiredSource`, `ScopeOp` — with `Scope` and `Family` from `/rule` (counted there). Enforced now as it is, so every one of these changes shows as a reviewed report diff.
+| Finding | Outcome |
+|---|---|
+| Helpers only `@aspec/lint` needs were exported by the frozen entries | **resolved** (b53df39, D-156): `@aspec/jv/internal` holds the 21 Spectral-kernel helpers and `detectDialect` (with the public types their signatures use: 37 exports), documented as having no compatibility guarantee; `@aspec/lint` depends on the exact jv version. `.` has 19 exports (the proposal's 17 plus `Segment` and `Scope`), `/examples` 20 |
+| Leaks: the compiled schema node, `DocumentValidator.compiler`/`resources`, `PreparedSchema`'s constructor and `replay`, `Segment`; in `/examples` `AjvError`, `DialectName`, `SchemaResult`, `SchemaValidator` | **resolved** (12fef76, D-157): `SchemaNode` and `PreparedSchema` are opaque handles (members and constructors `@internal`, `SchemaNode` nominal through a private brand), `compiler`/`resources` internal, `Segment` and `JsonPath` exported; 0 leaks, 0 undocumented |
+| Naming: two `Scope` types (jv's `"none" \| "request" \| "response"`, lint's `"request" \| "response" \| null`) | **resolved** (12fef76, D-158): `Scope` is `"request" \| "response" \| null` in both jv entries, lint's; `node.scope` feeds `validateSite` and `DocumentValidator.check` without a mapping |
+| `detectDialect` public or not | **decided** (D-159): not public. `SchemaValidator` applies it for `dialect: "auto"`; it answers spectral-formats' Ajv instance name, not a `DialectName`; adding it later is minor, removing it would be major |
 
-## 4. `@aspec/jv` and `@aspec/jv/examples` (frozen, enforced now)
+## 5. Product entries
 
-`@aspec/lint` depends on `@aspec/jv` at run time (not bundled), so everything lint imports from jv must be exported by jv. That is why jv exports Spectral-kernel helpers no other consumer needs. Proposal: a third entry **`@aspec/jv/internal`** (documented unsupported; `@aspec/lint` pins the exact jv version, which pnpm's `workspace:*` already writes on publish) for: `extractDraftVersion`, `resolveDialect`, `issueResults`, `plainResults`, `schemaResults`, `rewriteNullable` (from `.`) and `oasExampleResults`, `OasExampleCall`, `scopeKey`, `ExampleOptions`, `oasSchemaResults`, `standaloneHost`, `OasSchemaCall`, `SpectralHost`, `SpectralPlan`, `messageExampleResults`, `payloadExampleResults`, `schemaExampleResults`, `SchemaFragment`, `redoclyProblem`, `ExampleProblem` (from `/examples`).
+**`.`** (9263b7c, D-167, D-168, D-169):
 
-Leaks: `.`: the whole compiled-schema node (`SchemaNode` exposes `AnyKw`, `ArrKw`, `NumKw`, `ObjKw`, `StrKw`, `ErrorMessageKw`, `NodeSource`, `Raw`), `DocumentValidator.compiler`/`resources` (`Compiler`, `Resources`), `PreparedSchema`'s constructor and `replay` (`PreparationIssues`, `Programs`), `Segment`. `/examples`: `AjvError`, `DialectName`, `SchemaResult`, `SchemaValidator`. Proposal: `SchemaNode` and `PreparedSchema` become opaque handles (members `@internal`, constructors `@internal`), `DocumentValidator.compiler`/`resources` `@internal`, `Segment`/`JsonPath` exported.
+| Finding | Outcome |
+|---|---|
+| Remove `FastLintError`, `defaultRulesetNotes`, `redoclyApiAlias`, `redoclyLocator`/`RedoclyLocate`/`LineCol`, `clearRulesetCache`, `ENGINES`/`isEngine`/`EngineChoice` | **resolved**: removed, with `configReport` and `COMPAT_MODES`/`isCompatMode`; `LintOptions.engine` is `@internal` (`--engine` is a command-line escape hatch) |
+| The embedding functions exported from both `.` and `/embed` | **resolved**: `/embed` only |
+| `Ruleset` (the IR) accepted by `RulesetInput`, returned by `LoadedRuleset.forSource`/`forProto` | **resolved**: `LoadedRuleset` is an opaque handle (`source`, `files`, `notes`), `RulesetInput = string \| LoadedRuleset`; internal callers wrap a compiled ruleset with `asLoaded` |
+| Leaks (`ParsedDocument`, `Format`, `Rule`, `Catalog`, `LoaderIO`, …) | **resolved**: 0. `LoadOptions` keeps `allowRemote`, `ignoreRuleProperties`, `compat`; the parsed-document input is internal (an `@internal` overload of `Linter.lint`); `explain` returns public view types (`Explanation`, `RuleExplanation`, `RuleOption`, `RuleConfigurationSource`) while the CLI's catalog data stays internal |
+| Node's types in the published declarations | **resolved** (D-169): `AbortSignalLike` and `TextEncoding` are declared by core; `.` and `/embed` compile on TypeScript 5.4 without `@types/node` |
+| fast-lint leftovers in published comments | **resolved** for `.`, `/embed`, `/rule`, `/kinds` (5ffd288); one remains in `/compat`'s `Spectral` class comment and its `run` error message ("fast-lint's own API"), to rename with the next change of `compat/src/core.ts` |
 
-Naming: jv's `Scope` is `"none" | "request" | "response"`, lint's is `"request" | "response" | null`; `ctx.examples` callers map one to the other. Pick one before the freeze (recommendation: lint's, since `node.scope` feeds it).
+**`/embed`**: leaks (`ParsedDocument`, `Ruleset`, `LoadOptions`, `CompatMode`, `EngineChoice`, the result types, `SuppressionDirective`) **resolved**: it exports the types its signatures use (31 exports, 0 leaks).
 
-**Proposed frozen surface:** `.` 4 values + 13 types (17): `SchemaValidator`, `DocumentValidator`, `betterAjvErrors`, `equal`; `SchemaValidatorOptions`, `StandaloneCheck`, `PreparedSchema` (opaque), `DocumentValidatorOptions`, `SchemaNode` (opaque), `CheckOptions`, `CheckResult`, `SchemaFunctionOptions`, `SchemaResult`, `AjvError`, `CompileIssue`, `DialectName`, `BetterError` (`detectDialect` stays: +1 if the owner wants dialect detection public). `/examples` 5 values + 15 types (20): `exampleValidator`, `validateExample`, `exampleSites`, `schemaPositions`, `holdsExamples`; `ExampleValidator`, `ExampleValidatorOptions`, `ValidateExampleOptions`, `ExampleItem`, `ExampleMember`, `ExampleResult`, `ExampleSite`, `ExampleVersion`, `SchemaPosition`, `Semantics`, `SiteKind`, `Scope`, `JsonPath`, `Segment`, `Suggestion`.
+**`/compat`**: **decided** (D-172): the converter helpers `hosted`, `spectralKernel` and `HostedFunction`, `SpectralThen`, `SpectralRuleInfo`, `SpectralCoreFunction` are frozen and stay in `/compat` (the review's open owner question; decided by the coordinator's earlier ruling that they are not in `/rule`, and freezing them in `/compat` keeps `/rule` small). The rest follows Spectral 6's API. The helpers' `Visitor` and the rule types it names are re-exported (the same declarations as `/rule`'s), and `Format`, `JsonPath`, `Segment` under Spectral's names (5ffd288). The 24 names left unexported are deliberate: the facade's own shapes of Spectral types Spectral names differently (`Parser`, `ParserResult`, `RuleFunction`, `FunctionContext`, `FunctionOutput`), whose names would be a promise of our own, and functions reached as members of the facade objects (`spectralParsers.parseYaml`, `spectralRuntime.printPath`, …), which is how the module hook serves them.
 
-## 5. Product entries (report-only until T5/T7)
+**`/reporters`**: the leaked `LintResult` and numeric severity **resolved**: exported (the library's declarations). **`/reporters/redocly`**: `lintSummary`, `validatedLine`, `validatingLine`, `ApiLine` **resolved**: internal; `RedoclyPositions` stays public (the `locate` option names it) (D-170).
 
-**`.`** (25 values, 36 types). Spec: `lint`, `createLinter`, `loadRuleset`, `explain`. Findings:
+**`/cli`**: **decided** (D-170): internal (`run`, `processIO`, `CliIO`, `RunHooks`), kept as an entry because the `aspec` package imports it; documented as unsupported; its report is enforced so changes are reviewed. `processIO(proc: NodeJS.Process)` still needs Node's types, which only the `aspec` package uses.
 
-- Remove: `FastLintError` (value and type; fast-lint was never published, so the alias protects no one), `defaultRulesetNotes`, `redoclyApiAlias`, `redoclyLocator`/`RedoclyLocate`/`LineCol` (CLI internals), `clearRulesetCache` (or keep as a documented cache control), `ENGINES`/`isEngine`/`EngineChoice` after T7 (the model engine goes; `--engine` is an escape hatch, not API).
-- The embedding functions are exported from both `.` and `/embed` (`lintDocument`, `lintOperation`, `operationEntries`, `operationMap`, `referencedPointers`, `countResults`, `resultsUnder`, `summarize`): keep them in `/embed` only.
-- `Ruleset` (the IR: rules with `SpectralRule`/`NativeRule`, compiled `given`s) is exported and accepted by `RulesetInput`; `LoadedRuleset.forSource`/`forProto` return it. §16.4.8 lists the IR as internal. Make `LoadedRuleset` an opaque handle and drop `Ruleset` from `RulesetInput`.
-- Leaks: `ParsedDocument` (`LintInput.document`), `Format`, `Rule`, `Catalog`, `Decision`, `ImplementationProvider`, `LocationOverride`, `ParserOptions`, `LoaderIO`, `NativeOption`, `RuleDescription`, `Setting`, `Vendor`, `Version`, `Dialect`, `SuppressionDirective` and the location types.
-- fast-lint leftovers in the published comments: "Public API of `fast-lint`", "Public types of the `fast-lint` library", `LintOptions.cache` ("…, fast-lint and Node are unchanged"), `LintOptions.compat` (`fast-lint.yaml`: native); the old names stay accepted at run time (A0), the docs should say `aspec-lint.yaml`/`aspec lint`.
+**`/worker`**: **resolved** (D-170): removed from `exports` (the pool spawns `./worker.mjs` by URL).
 
-**`/embed`**: product; leaks `ParsedDocument`, `Ruleset`, `LoadedRuleset`, `LoadOptions`, `CompatMode`, `EngineChoice`, `JsonPath`, `LintResult`, `Location`, `SuppressionDirective` (the entry re-exports functions without their parameter types).
+**`/convert`**: landed in T5 (`convert`, `verify`); product; exports the result and ruleset types its signatures use (27 exports, 0 leaks).
 
-**`/compat`**: follows Spectral's API (§16.4.8), so its shape is Spectral's; its 26 leaks are Spectral facade internals (`Parser`, `RuleFunction`, `FunctionContext`, the `@stoplight/json` helpers). Snapshot kept report-only; no freeze of our own beyond "what Spectral 6 exposes". Since the converter's TypeScript output (2026-12-06) it also exports the converter helpers `hosted(fn, then, info)` and `spectralKernel(name, then, info)` with their types `HostedFunction`, `SpectralThen`, `SpectralRuleInfo`, `SpectralCoreFunction`: they host Spectral functions, so they sit with the facades, and `@aspec/lint/rule` stays as frozen (the converted modules import `defineRule` and `PathTree` from `/rule`, the helpers from `/compat`). **Owner decision open:** §16.4.8 lists the converter helpers among the frozen members, without naming their entry; freezing them means freezing these four types with `/compat`'s two functions (moving them to `/rule` would widen the frozen entry instead). The module hook serves `@aspec/lint/rule` and `@aspec/lint/compat` to rule modules as facades of the running linter.
-
-**`/reporters`** (6) is fine; `LintResult` and the numeric `Severity` are leaks (export them, or reference `.`'s). **`/reporters/redocly`**: `lintSummary`, `validatedLine`, `validatingLine`, `ApiLine`, `RedoclyPositions` are CLI line builders: internal.
-
-**`/cli`**: the `aspec` package's command module (`run`, `processIO`, exit codes). Internal: keep the entry (the `aspec` package imports it) but documented as unsupported; `processIO(proc: NodeJS.Process)` requires Node's types in any consumer.
-
-**`/worker`**: the pool spawns `new URL("./worker.mjs", import.meta.url)` and never resolves the specifier, so the `exports` entry is unnecessary: remove it (§16.4.8 lists it as internal).
-
-**`/convert`**: empty until T5 (`convert`, `verify`; the converter helpers go to `/rule`).
-
-## 6. Compatibility suite (built in TF)
+## 6. Compatibility suite
 
 `packages/api-check` (private workspace package, run by `pnpm verify` at the monorepo root after both packages build):
 
 | Check | Tool | Why this tool |
 |---|---|---|
-| API report per entry (`reports/<package>/<entry>.api.md`) | API Extractor 7.60 | the standard; it analyses the published `.d.mts` with its own bundled TypeScript 6.0 (TypeScript 7 has no compiler API, but its declaration emit is the same syntax), reports forgotten exports (the leak list above) and undocumented members. Hashed chunk names are normalized out of the reports |
-| Package checks | publint 0.3 (strict), arethetypeswrong 0.18 (ESM-only profile: Node16 from ESM and bundler; CommonJS and node10 are unsupported by design), own `exports` check | publint for package.json, attw for type resolution per entry, plus what neither catches: the published `exports` map is exactly the public entries, every target is shipped, `types` first, no development condition. That last check found that the published map carried the workspace's `source` condition pointing at unshipped `src/*.ts` (a consumer with `customConditions: ["source"]`, common in Vite monorepos, would fail to resolve); fixed with `publishConfig.exports` |
-| `@internal` stripping | `stripInternal` in both packages' `tsconfig.json` (the `tsgo` declaration emit of `vp pack` reads it) and a check that no published `.d.mts` keeps `@internal` | no extra build step; the type tests and API Extractor's compile prove the stripped declarations still resolve |
-| Type tests (`type-tests/`) | `expect-type` + `@ts-expect-error`, compiled with TypeScript 5.4 (lowest supported) and 7.0 (current), Node16 and bundler resolution, `skipLibCheck` off | plain `tsc` rather than `vitest --typecheck`: two compilers, real consumer resolution through `node_modules`, the published declarations checked too |
-| Consumer fixture (`fixtures/consumer`) | a third-party package (rule module, kind provider, jv use, a `lint` run) installed from the tarballs, type-checked with both compilers, run, output compared with `expected.json` | the packed tarballs extracted into `.work/node_modules` with their dependencies linked to the workspace's copies (no registry access) |
-| Contract tests (`packages/lint/src/contract.test.ts`) | vitest, in `pnpm verify` | node view members and path spaces (written, followed for kinds, resolved), fresh path arrays, `once`, visitor and `finalize` order (TR-12), the report mapping (`path`, `at`, `onKey`, `from: "site"`, `related`, severity), messages, options and state; the kinds registry |
+| API report per entry (`reports/<package>/<entry>.api.md`) | API Extractor 7.60 | the standard; it analyses the published `.d.mts` with its own bundled TypeScript 6.0 (TypeScript 7 has no compiler API, but its declaration emit is the same syntax), reports forgotten exports and undocumented members. Hashed chunk names are normalized out of the reports |
+| Package checks | publint 0.3 (strict), arethetypeswrong 0.18 (ESM-only profile: Node16 from ESM and bundler), own `exports` check | publint for package.json, attw for type resolution per entry, plus what neither catches: the published `exports` map is exactly the public entries, every target is shipped, `types` first, no development condition (the `source` condition is dropped through `publishConfig.exports`) |
+| `@internal` stripping | `stripInternal` in both packages' `tsconfig.json` and a check that no published `.d.mts` keeps `@internal` | no extra build step; the type tests and API Extractor's compile prove the stripped declarations still resolve |
+| Type tests (`type-tests/`: `rule`, `kinds`, `lint`, `converted`, `jv`) | `expect-type` + `@ts-expect-error`, compiled with TypeScript 5.4 (lowest supported) and 7.0, Node16 and bundler resolution, `skipLibCheck` off | two compilers, real consumer resolution through `node_modules`, the published declarations checked too |
+| Consumer fixture (`fixtures/consumer`) | a third-party package (rule modules, an Overlay kind provider with its rule module, `@aspec/jv` use, `lint` runs) installed from the tarballs, type-checked with both compilers, run, output compared with `expected.json` | the packed tarballs extracted into `.work/node_modules` with their dependencies linked (no registry access) |
+| Contract tests (`packages/lint/src/contract.test.ts`) | vitest, in `pnpm verify` | node view members and path spaces (written, followed for kinds, resolved), fresh path arrays, `once`, visitor and `finalize` order (TR-12), the report mapping (`path`, `at`, `onKey`, `from: "site"`, `related`, severity), messages, options and state; provider registration, lookup and `unrecognized-format`; `node.version` from the document |
 
-Mode per entry (`packages/api-check/entries.ts`): **enforced now**: `@aspec/jv` (`.`, `/examples`, package checks), `@aspec/lint/rule`, `@aspec/lint/kinds`, the type tests, the `@internal` check, the consumer's type check and its `rule`/`kinds`/`jv` output. **Report-only** (printed as `note`, never failing): the API reports and checks of `.`, `/embed`, `/convert`, `/compat`, `/reporters`, `/reporters/redocly`, `/cli`, `/worker`, lint's package-level publint messages and the consumer's `lint()` output; they switch to `enforce` when T5 (`/convert`, rule modules in `aspec-lint.yaml`) and T7 (engine choice, the model) land.
+**Mode: every entry of both packages is enforced** (9263b7c, D-171): a failing check or an unreviewed report diff fails the suite. The internal entries (`/cli`, `@aspec/jv/internal`) are enforced too, so every change to them is reviewed, without a compatibility promise.
 
-Commands: `pnpm --filter @aspec/api-check check` (after `pnpm -r build`); `pnpm --filter @aspec/api-check check:update` accepts the current reports and consumer output — review the diff: a removed or changed member of an enforced entry needs a major version, an added one a minor.
+Commands: [stability](reference/stability.md#the-compatibility-suite). `pnpm --filter @aspec/api-check check:update` accepts the current reports and consumer output: review the diff; a removed or changed member of a public entry needs a major version, an added one a minor.
 
 ## 7. Deprecation
 
@@ -120,17 +118,46 @@ Policy (§16.4.8 rule 5): a public member is deprecated in a minor and removed n
 
 1. Mark it `/** @deprecated Use X instead; removed in N.0. */` in its type comment (editors strike it through; the API report shows the change).
 2. At run time, warn once: `deprecate({ code, message }, subject)` from `@aspec/lint-core` emits a Node `DeprecationWarning` with a stable code `ASPEC_LINT_DEP<nnnn>` (never reused), once per process and subject; `node --no-deprecation` silences it, `--throw-deprecation` makes it an error; in a browser nothing is printed.
-3. A deprecated **rule field** goes into `RULE_FIELD_DEPRECATIONS` (core `deprecation.ts`): `defineRule` then warns once per rule that uses it, naming the rule ("one load-time warning naming the rule module"). The table is empty today; `defineRule` is the helper's one call site.
+3. A deprecated **rule field** goes into `RULE_FIELD_DEPRECATIONS` (core `deprecation.ts`): `defineRule` then warns once per rule that uses it, naming the rule ("one load-time warning naming the rule module"). The table is empty in 1.0; `defineRule` is the helper's one call site.
 4. Keep the old member working (an alias, or the field mapped to its replacement) until the major; list it in the changelog's "Deprecated" section; remove it in the major with a "Breaking" entry.
 
-## 8. Decisions taken here
+## 8. Findings after the freeze
+
+Found while documenting the frozen surface; none changes code in TF. Each is recorded in the reference with its consequence.
+
+| Finding | State |
+|---|---|
+| `Profile` (`native`, `redocly`, `spectral`) and the profile keys of `Messages` are a closed set, while §16.4.8 rule 3 lists profile names among the open string sets | **recorded**: a new profile (a vacuum message profile) needs a major version, or widening `Profile` with `string & {}` before 1.0.0 is final (`1.0.0-rc.1` may still change it). Owner's choice |
+| `ErrorCode`, `Fidelity`, `Route`, `ConvertDialect`, `VerificationCorpus`, `RuleConfigurationSource.kind` are closed sets callers read | **decided** for `ErrorCode` (5ffd288: closed, a new code is major); the others are documented as closed ([stability: closed sets](reference/stability.md#closed-sets)) |
+| `/compat` still names fast-lint in the `Spectral` class comment and its `run` error | **open**: rename with the next change of `compat/src/core.ts` |
+
+## 9. Decisions taken here
 
 | # | Decision | Reason |
 |---|---|---|
 | 1 | API Extractor (not a home-grown report) on the published `.d.mts` | works with TypeScript 7 output through its bundled TypeScript 6 compiler API; gives forgotten-export (leak) and undocumented detection for free |
 | 2 | The suite runs on the packed tarballs, extracted outside `node_modules` (API Extractor treats files under `node_modules` as external) and linked into `.work/node_modules` | checks what is published (`files`, `publishConfig`), offline |
-| 3 | Lowest supported TypeScript 5.4 | the frozen entries' declarations compile on it under Node16 and bundler resolution; Node's own types (`@types/node` 26) need 5.6+, so the entries that mention Node types (`.`, `/cli`) need it too |
+| 3 | Lowest supported TypeScript 5.4 | every public entry's declarations compile on it under Node16 and bundler resolution; since D-169 no public entry needs Node's types (`@types/node` needs 5.6+), only the internal `/cli` |
 | 4 | `stripInternal` in `tsconfig.json`, not a post-build rewrite | `vp pack`'s `tsgo` declaration emit honours it; no change to `vite.config.ts` |
 | 5 | `publishConfig.exports` without `source` | the workspace keeps resolving sources; the published map names only shipped files |
 | 6 | Deprecated rule fields warn from `defineRule` | it runs exactly once per rule at module load, which is where §16.4.8 puts the warning |
 | 7 | `@aspec/api-check` has no `vite-plus` dependency (type-checked scripts only) | vite-plus resolves publint and attw as optional peers, so adding it next to them installs a second vite-plus resolution |
+| 8 | `@aspec/jv/internal` for the helpers lint needs; lint pins jv exactly (D-156) | the frozen jv entries stay small; the pin makes the internal entry safe to change |
+| 9 | Opaque handles: `SchemaNode`, `PreparedSchema`, `LoadedRuleset` (D-157, D-168) | every public use passes them back; their contents (compiled schemas, the IR) stay internal |
+| 10 | One `Scope`: `"request" \| "response" \| null` in lint and jv (D-158) | `node.scope` feeds jv without a mapping |
+| 11 | `detectDialect` internal (D-159) | Spectral's Ajv instance name is not a `DialectName`; adding later is minor |
+| 12 | Reduced provider contract; the engine derives tree id, family, prefix, kind index (D-160) | providers give only what the engine cannot know |
+| 13 | Registered providers take effect, built-ins win, registration order, first detection decides; `unrecognized-format` kept unless a rule targets the family (D-161) | an API without effect would be frozen untested (TR-39); Spectral parity for rulesets that do not know the format |
+| 14 | Documents walked with their own kind tree (D-162) | `node.version` reflects the document |
+| 15 | `/rule` at 1 value and 26 types; result types in the library entries (D-163) | §16.4.8's names; results are not part of writing a rule |
+| 16 | `examples` required; `adapterFacts`, `bundle` internal (D-164) | no `undefined` the engine never gives; the GraphQL AST is reviewed before it is frozen |
+| 17 | `onKey`, `from`, `related` opt-in through `locations` (D-165) | unconditional would change results (vendor parity) and cost where not asked |
+| 18 | Typed message ids, `ctx.validate`, `options.schema`, strict views after 1.0 (D-166) | additive; a defaulted type parameter is source-compatible |
+| 19 | Curated `.`; embedding only in `/embed`; engine choice internal (D-167) | §16.4.8's library entries; CLI internals are not API |
+| 20 | No Node or DOM types in the published declarations (D-169) | browser hosts and TypeScript 5.4 |
+| 21 | `/reporters*` curated, `/cli` internal, `/worker` removed (D-170) | the `aspec` command's needs are not a library API |
+| 22 | Every entry enforced (D-171) | the product entries are frozen too |
+| 23 | Converter helpers frozen in `/compat` (D-172) | `/rule` stays small; converted code keeps compiling |
+| 24 | `NativeRule` stays the internal IR container; built-in rules are authored as `RuleDefinition`s (D-173) | it carries catalog metadata and the remaining v1 forms; replacing it gains no API |
+| 25 | First publication `1.0.0-rc.1` on `next`, promoted unchanged to `1.0.0` (D-174) | a new scope and a frozen API: packaging defects surface on a prerelease |
+| 26 | Reference docs with one marker per kind of extension point (D-175) | §16.4.8 asks for extension points marked in the docs |
