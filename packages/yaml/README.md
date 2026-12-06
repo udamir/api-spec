@@ -1,6 +1,6 @@
 # @aspec/yaml
 
-A YAML library without a depth limit, no runtime dependencies and no Node built-ins (it runs in browsers and workers). Its public API: `parse` reads YAML 1.2 as plain data, about 2× faster than js-yaml, with aliases as shared objects (no alias limit); `stringify` writes a value as a YAML document, `yamlScalar` and `yamlKey` give the text of one scalar or key exactly as `stringify` writes it, in every YAML scalar style, and whatever the style the text reads back as the same value in every YAML 1.1 and 1.2 reader. `parseDocument` reads a document with its errors and warnings (stable codes, spans), the span of any node by path and its comments, and with `jsonModel: true` as aspec's CLI reads its files. Comment-preserving edits (`patch`) are a planned addition ([design](docs/universal-design.md)). The package also carries the YAML parser of [aspec lint](https://github.com/udamir/api-spec/tree/HEAD/packages/lint), which reads YAML exactly as Spectral and Redocly CLI read it, as the internal entry `@aspec/yaml/spectral` ([below](#the-spectral-reader-internal)).
+A YAML library without a depth limit, no runtime dependencies and no Node built-ins (it runs in browsers and workers). Its public API: `parse` reads YAML 1.2 as plain data, about 2× faster than js-yaml, with aliases as shared objects (no alias limit); `stringify` writes a value as a YAML document, `yamlScalar` and `yamlKey` give the text of one scalar or key exactly as `stringify` writes it, in every YAML scalar style, and whatever the style the text reads back as the same value in every YAML 1.1 and 1.2 reader. `parseDocument` reads a document with its errors and warnings (stable codes, spans), the span of any node by path and its comments, and with `jsonModel: true` as aspec's CLI reads its files. `patch` edits a YAML text by path and keeps its comments. The package also carries the YAML parser of [aspec lint](https://github.com/udamir/api-spec/tree/HEAD/packages/lint), which reads YAML exactly as Spectral and Redocly CLI read it, as the internal entry `@aspec/yaml/spectral` ([below](#the-spectral-reader-internal)).
 
 ```sh
 npm install @aspec/yaml
@@ -54,7 +54,32 @@ doc.comments // [{ path: [], placement: "after", text: " end" }]
 - `comments: true`: every comment at its node, `before` it (the lines above; a collection's leading comment goes to its first entry), on the `key` line of a member whose scalar value follows below, or `after` it (on its line, or below it indented deeper than its collection); the document's own at `[]`.
 - `jsonModel: true`: aspec's CLI's strict read. Values as yaml 2 reads the YAML 1.2 core schema (a tagged scalar that does not fit its tag is a string, an alias is null), merge-conflict marker lines are `conflict-marker` errors found before reading, and warnings for what JSON cannot hold: `alias`, `anchor`, `tag` (outside the core schema), `non-string-key` (the key is its text), `complex-key` (the member is dropped), `non-finite-number` (null), `inexact-integer`, `too-deep` (nesting deeper than 256 levels, the CLI's limit: null).
 
-The JSON model gives the findings, values, ranges and comments of aspec's CLI (`packages/cli/src/yaml/parse.ts` and `comments.ts` on yaml 2.9.1) on its test inputs, its fixtures and the reference corpus (949 files), 11–12× faster than it; the remaining differences, on invalid YAML and exotic inputs, are listed in [BENCHMARK.md](BENCHMARK.md#document-parse). No depth limit: 1,000,000 levels in linear time.
+The JSON model gives the findings, values, ranges and comments of aspec's CLI (`packages/cli/src/yaml/parse.ts` and `comments.ts` on yaml 2.9.1) on its test inputs, its fixtures and the reference corpus (949 files), 12× faster than it; the remaining differences, on invalid YAML and exotic inputs, are listed in [BENCHMARK.md](BENCHMARK.md#document-parse). No depth limit: 1,000,000 levels in linear time.
+
+## Editing a document
+
+```ts
+import { patch } from "@aspec/yaml"
+
+const result = patch("# pets\nname: Pets # the title\ntags: [a]\n", [
+  { op: "set", path: ["name"], value: "Pet store" },
+  { op: "insert", path: ["version"], value: "1.0", before: "tags" },
+  { op: "insert", path: ["tags", "-"], value: "b" },
+])
+result.ok && result.text
+// # pets
+// name: Pet store # the title
+// version: "1.0"
+// tags:
+//   - a
+//   - b
+```
+
+`patch(text, edits, options?)` applies the edits in order, all or none, and writes the document again with `stringify` and `options`, each comment at the node it belongs to: a comment moves with its node, a replaced node keeps the comments around it, a deleted node loses its own. Untouched nulls, booleans and decimal fractions keep their spelling (`~`, an empty value, `True`, `1.0`), and integer-like keys their order. A text already in the writer's form keeps every byte the edits do not touch.
+
+- Edits: `{ op: "set", path, value }` replaces a node or adds a member at the end of its mapping; `{ op: "insert", path, value, before? }` adds a member that must not exist (before the member `before`) or an item at an index up to the length (`"-"`: at the end); `{ op: "delete", path }` removes a node that must exist. `keys` in `options` orders every mapping after the edits (the comment above the first member stays at the top), which also moves members.
+- Result: `{ ok: true, text }`, or `{ ok: false, index, reason, issues }`: the first edit that failed (`missing`, `exists`, `not-container`), or `index` -1 and `parse` with the text's issues when it is not JSON data as written (syntax errors, a second document, duplicate keys, anchors, aliases, custom tags, non-string keys).
+- No depth limit. Gives the texts of aspec's CLI's comment-preserving edits (yaml 2.9.1's document model) 9–11× faster; the differences, on exotic layouts and in the writer's choices, are listed in [BENCHMARK.md](BENCHMARK.md#patch).
 
 ## Writing YAML
 
@@ -63,10 +88,10 @@ The JSON model gives the findings, values, ranges and comments of aspec's CLI (`
 | `stringify(value, options?): string` | `value` as a YAML document: block style, keys in the value's order, sequences indented under their key, `{}` and `[]` for empty collections, one final line break |
 | `yamlScalar(value, options?): string` | the text of a string, number, boolean or null as `stringify` writes it as a member value or a sequence item (rows after the first of a multi-row scalar start with `indent` spaces) |
 | `yamlKey(key, options?): string` | the text of a mapping key, without the colon, as `stringify` writes it |
-| `ScalarOptions`, `StringifyOptions`, `FlowStyle` | the options (below) |
+| `ScalarOptions`, `StringifyOptions`, `FlowStyle`, `Path`, `YamlComment` | the options (below) |
 | `YamlSyntaxError`, `Span` | what `parse` throws: a `SyntaxError` with a stable `code` and the `span` (offsets, 1-based lines and columns) of the offending text; the message ends with the line and column |
 
-`@aspec/yaml/emit` exports the same three functions and types with no parser module in its graph, so a page that only writes YAML never loads a parser whatever its bundler does: 3.8 KB minified and gzipped for all three (2.8 KB for `yamlScalar` and `yamlKey`).
+`@aspec/yaml/emit` exports the same three functions and types with no parser module in its graph, so a page that only writes YAML never loads a parser whatever its bundler does: 5.4 KB minified and gzipped for all three (2.9 KB for `yamlScalar` and `yamlKey`).
 
 ### Options
 
@@ -80,6 +105,8 @@ One style per kind of string. Numbers, booleans and null are always plain.
 | `key` | `"plain"` (plain where safe, else `quote`), `"single"`, `"double"` | keys; a key with a line break is one-row double |
 | `lineWidth` | `0` (never fold), a number of characters (indentation not counted) | folded blocks only: long lines are folded at single spaces |
 | `indent` | `2`, 1 to 9 | spaces per level; the content of block scalars |
+| `keys` | `(value, path) => keys`: called for every mapping, parents first; the keys it lists come first, the others after in their order (the path array is reused: copy it to keep it) | `stringify`, `patch` |
+| `comments` | `YamlComment[]` as `parseDocument` reads them: written `before` a node, between a member's `key` and its value, `after` it (on its row, in a block scalar's header, below a collection); at the root above and below the document | `stringify` |
 
 - **Always safe for YAML 1.1 and 1.2 readers.** A string is plain only when YAML 1.2 core, YAML 1.1 and js-yaml's schema all read it back as the same string: YAML 1.1 booleans and null words (`y`, `n`, `yes`, `on`, `off`, `~`, `Null`), numbers in every reader's notation (`1.0`, `.5`, `1.`, `e5`, `0x1F`, `0o17`, `017`, `0b101`, `1_000`, sexagesimal `12:30`, `.inf`, `.nan`), timestamps (`2026-12-06`, `2001-12-14 21:59:43.10 -5`) and `<<` are quoted, as are strings that start with an indicator, a blank, `- `, `? `, `: `, `---` or `...`, end in a blank or `:`, or hold `: ` or ` #`.
 - **Escapes.** A double-quoted scalar is a JSON string (JSON's escapes are YAML's) with DEL, the C1 controls, U+2028, U+2029 and U+FEFF escaped as `\uXXXX` as well (YAML 1.2 forbids the first unescaped; YAML 1.1 readers take U+0085, U+2028 and U+2029 for line breaks). A string with a C0 or C1 control, NBSP, U+2028, U+2029, U+FEFF, a carriage return or a lone surrogate is always double-quoted.

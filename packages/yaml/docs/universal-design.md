@@ -261,13 +261,16 @@ Measured with the package's method (`test/bench/competitors.ts`: fresh processes
 
 | Import | Budget | Reference |
 |---|---|---|
-| `@aspec/yaml/emit` (`stringify`, `yamlScalar`, `yamlKey`), also the same three from the root, tree-shaken | ≤ 4 KB | the viewer's page entry is about 83 KB; js-yaml cannot ship a writer alone |
-| root: `parse` alone (tree-shaken) | ≤ 12 KB | the viewer's worker: below yaml's ~17 KB welcome; js-yaml 14.6 KB, yaml 30.4 KB, today 13.6 KB |
-| root: `parse` + `stringify` | ≤ 16 KB | js-yaml 14.6 KB (load + dump), yaml 30.6 KB |
-| root: everything (`parseDocument`, comments, `patch`) | ≤ 20 KB | yaml 30.6 KB |
+| `@aspec/yaml/emit` (`stringify`, `yamlScalar`, `yamlKey`), also the same three from the root, tree-shaken | ≤ 4 KB; ≤ 5.5 KB from S5 (5.4 KB: `keys` and `comments` cost 1.5 KB) | the viewer's page entry is about 83 KB; js-yaml cannot ship a writer alone |
+| `yamlScalar` + `yamlKey` (the viewer's rows) | ≤ 3 KB (2.9 KB) | |
+| root: `parse` alone (tree-shaken) | ≤ 12 KB (11.4 KB) | the viewer's worker: below yaml's ~17 KB welcome; js-yaml 14.6 KB, yaml 30.4 KB, today 13.6 KB |
+| root: `parse` + `stringify` | ≤ 16 KB; ≤ 16.5 KB from S5 (16.2 KB) | js-yaml 14.6 KB (load + dump), yaml 30.6 KB |
+| root: `parseDocument` alone | ≤ 18 KB (17.3 KB) | |
+| root: `patch` alone | ≤ 24 KB (23.7 KB) | |
+| root: everything (`parseDocument`, comments, `patch`) | ≤ 20 KB; ≤ 26 KB from S5 (25.7 KB) | yaml 30.6 KB |
 | `/spectral` | unchanged (13.6 KB) | |
 
-A size check in CI builds each import set with esbuild and fails over budget; `"sideEffects": false` in `package.json`; the browser build is checked for Node built-ins and run once in a Web Worker.
+Stage S5 decision: `patch` stays at the root, no `/patch` entry. Its consumer is aspec's CLI (Node, no bundle), and every import tree-shakes it away: the viewer's page imports `/emit`, its worker `parse` (11.4 KB, unchanged by `patch`). The root's "everything" budget was raised to what `parseDocument`, the writer and `patch` together take (a document composer, a writer with comments, the edits: 25.7 KB, still below yaml's 30.6 KB); a separate entry would not make any import smaller. The writer's `keys` and `comments` options cost `/emit` 1.5 KB: kept, because `stringify` is one function at the root and in `/emit` (the CLI's merge driver writes comments with it) and two writers with one name would be a worse API than 1.5 KB on an 83 KB page. A size check in CI builds each import set with esbuild and fails over budget; `"sideEffects": false` in `package.json`; the browser build is checked for Node built-ins and run once in a Web Worker.
 
 ## 9. Staged plan
 

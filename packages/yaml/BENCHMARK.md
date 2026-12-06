@@ -172,31 +172,31 @@ Correctness (`test/parse/`):
 ## Document parse
 
 Measured on 2026-12-06 with `parseDocument` (stage S4: a document with issues, spans by path and comments on the YAML
-1.2 event parser; `src/document/`, commits `b98e75c`, `08b6555`), from source. Method: `test/document/bench.ts`, each
-cell in a fresh process, interleaved, the order reversed every round, median of 3 rounds of 5 timed passes (3
-warm-up); load average 5.5–9.9 (other agents running: minimums are 20–30 % below medians, so compare within a row).
+1.2 event parser; `src/document/`), re-measured after the scanner's fast paths (`619b794`, `4affa33`) and stage S5's
+comment placement, from source. Method: `test/document/bench.ts`, each cell in a fresh process, interleaved, the
+order reversed every round, median of 3 rounds of 5 timed passes (3 warm-up); load average 3.4–3.6.
 `json-model` is the read of aspec's CLI (`{ jsonModel: true, duplicateKeys: "first" }`: values, findings, every
 node's span kept for `locate`); `+ranges` adds the CLI's whole result, a range for every node by JSON Pointer through
-`locate` (the test's adapter, `test/document/cli.ts`); `cli` is the CLI's `parseYaml` (yaml 2.9.1 with ranges,
-`packages/cli/src/yaml/parse.ts`); `yaml` is yaml 2.9.1's `parseDocument` (nodes with ranges and comments, no data);
-`spectral` this package's Spectral reader (tree, data, locations).
+`locate` (the test's adapter, `test/document/cli.ts`); `cli` is the CLI's strict parse on yaml 2.9.1 with ranges (the
+CLI's frozen `test/support/yamlOracle.ts`, since its `parse.ts` reads with `@aspec/yaml`); `yaml` is yaml 2.9.1's
+`parseDocument` (nodes with ranges and comments, no data); `spectral` this package's Spectral reader (tree, data,
+locations).
 
-| Input | `json-model` | `+ranges` | `comments` | `parse` (data) | CLI `parseYaml` | yaml `parseDocument` | Spectral reader |
+| Input | `json-model` | `+ranges` | `comments` | `parse` (data) | CLI on yaml 2.9.1 | yaml `parseDocument` | Spectral reader |
 |---|---|---|---|---|---|---|---|
-| Corpus, 49 YAML documents (17.2 MB) | 196 ms, 64 MB | 638 ms, 586 MB | 204 ms, 65 MB | 120 ms, 52 MB | 2,192 ms, 5.3 GB | 1,833 ms, 4.6 GB | 212 ms, 247 MB |
-| Stripe (3.6 MB) | 38 ms, 12 MB | 127 ms, 117 MB | 38 ms, 12 MB | 28 ms, 9 MB | 468 ms, 1.2 GB | 307 ms, 1.1 GB | 43 ms, 53 MB |
+| Corpus, 49 YAML documents (17.2 MB) | 140 ms, 64 MB | 434 ms, 599 MB | 137 ms, 65 MB | 84 ms, 52 MB | 1,637 ms, 5.3 GB | 1,255 ms, 4.6 GB | 169 ms, 249 MB |
+| Stripe (3.6 MB) | 30 ms, 12 MB | 98 ms, 117 MB | 30 ms, 12 MB | 19 ms, 9 MB | 353 ms, 1.2 GB | 280 ms, 1.1 GB | 39 ms, 52 MB |
 
-The CLI's read is 11–12× faster than the CLI's strict parse on yaml 2.9.1 (target: at least 3×; D-182 measured 2,037
-ms for it), with 1 % of its allocation, 9× faster than yaml's `parseDocument`, and no slower than the Spectral reader
-(target). Over `parse` it costs 35–65 % for the node table (eight 32-bit slots per kept node), the spans' ends by
-yaml's conventions, the JSON model's checks and a scan of the text for conflict markers (about 4.5 ms per corpus
-pass). Comments cost nothing measurable. Materializing every range by pointer (`+ranges`) is the adapter's own work
-(a pointer string and a path array per node); the CLI needs only the ranges of its findings, which `locate` gives
-on demand. A CPU profile of `json-model` on the corpus: the event parser and `parse`'s member store about 70 %, the
-composer's rows, ends and keys about 20 %.
+The CLI's read is 12× faster than the CLI's strict parse on yaml 2.9.1 (target: at least 3×; D-182 measured 2,037
+ms for it), with 1 % of its allocation, 9× faster than yaml's `parseDocument`, and faster than the Spectral reader
+(target: no slower). Over `parse` it costs 60–65 % for the node table (eight 32-bit slots per kept node), the spans'
+ends by yaml's conventions, the JSON model's checks and a scan of the text for conflict markers. Comments cost
+nothing measurable. Materializing every range by pointer (`+ranges`) is the adapter's own work (a pointer string and
+a path array per node); the CLI needs only the ranges of its findings, which `locate` gives on demand.
 
-Bundle (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `parseDocument` alone 16.5 KB, `parse` alone
-11.0 KB, the whole root (`parse`, `parseDocument`, the writer) 20.8 KB (budget for the root with `patch`: 20 KB).
+Bundle (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `parseDocument` alone 17.3 KB, `parse` alone
+11.4 KB, `patch` alone 23.7 KB, the whole root (`parse`, `parseDocument`, `patch`, the writer) 25.7 KB (budgets in
+the design, section 8: the root keeps `patch`, which every import tree-shakes away).
 
 Correctness (`test/document/`): 100 % coverage; 1,000,000-level inputs of every shape in linear time; fuzz (20,000
 inputs, 200,000 with `FAST_LINT_FULL=1`): never throws, every span in the text, the data of `parse`, every node
@@ -216,10 +216,16 @@ copies) and 20,000 fuzzed inputs, every difference has a listed cause:
 | A lone carriage return: a line break in YAML 1.2, not in yaml 2 | | | 162 |
 | A compact mapping in an explicit key (`? a: 1`): yaml starts it at its `:` (the `complex-key` range) | | 19 | 28 |
 | An empty implicit key (`: v`) in a block mapping: yaml's position for it | | | 13 |
-| Comments: where yaml attaches comments in commented-out blocks, flow collections and after flow items | 12 | 57 | 145 |
+| Comments: where yaml attaches comments in commented-out blocks, inside flow collections and on directive lines | 3 | 36 | 106 |
 | YAML 1.1 timestamps (`%YAML 1.1`): Date objects in yaml, which the CLI reads as null | | | 2 |
 | Trailing blank lines of a block scalar at the end of the text: yaml 2 departs from the suite (JEF9) | | | 1 |
 | A byte order mark inside the stream: content in YAML 1.2 | | | 1 |
+
+Stage S5 placed comments where yaml keeps them in four more layouts (12 → 3, 57 → 36, 145 → 106 comment
+differences): before an item whose content starts below its `-` or below properties on the comment's line
+(`- !!map # c`), after an empty item on the comment's line, before the next entry after a flow collection that
+ended (after it only while it is open), and with yaml's line breaks for the empty lines after a block collection's
+comment and between the comments above the document's content (one at most).
 
 Not reproduced on purpose: yaml's recursion (it overflows the stack on deep inputs, which the CLI does not catch;
 `parseDocument` reports `too-deep` at any depth).
@@ -277,3 +283,57 @@ Against aspec's canonical serializer (`packages/cli/src/yaml/serialize.ts`: yaml
 differences: yaml folds long double-quoted strings with line breaks over several rows (`@aspec/yaml` keeps them on
 one), and the CLI writes `e123` plain, which a YAML 1.1 reader reads as a float (`@aspec/yaml` quotes it). They matter
 for the CLI's switch (stage S7), not for the writer's correctness.
+
+## Patch
+
+Measured on 2026-12-06 with `patch` (stage S5, `src/patch/`), from source. Method: `test/patch/bench.ts`, each cell in
+a fresh process, interleaved, the order reversed every round, median of 3 rounds of 5 timed passes (3 warm-up); load
+average 3.1–3.6. Workloads: `fixtures` (aspec's CLI's 29 YAML fixtures, the size of its authored files: three edits
+each, a set, an insert and a delete, and every mapping in sorted key order, as `aspec migrate` edits a migration),
+`corpus` (the 49 YAML documents, one edit each), `stripe` (one edit). `patch` runs with the CLI's styles
+(`{ quote: "single" }`); `editYaml` is the CLI's `packages/cli/src/yaml/edit.ts` on yaml 2.9.1's document model (its
+strict check now reads with `@aspec/yaml`); `floor` is `parseDocument` with comments plus `stringify` of its data and
+comments, the design's target for one edit.
+
+| Workload | `patch` | CLI `editYaml` (yaml 2.9.1) | floor |
+|---|---|---|---|
+| 29 CLI fixtures, 3 edits and a key order each | 2.1 ms, 4 MB | 18.4 ms, 52 MB | 1.6 ms, 3 MB |
+| 49 YAML documents (17.2 MB), one edit each | 224 ms, 156 MB | 2,218 ms, 6.5 GB | 224 ms, 156 MB |
+| Stripe (3.6 MB), one edit | 44 ms, 30 MB | 500 ms, 1.5 GB | 41 ms, 30 MB |
+
+`patch` is 9–11× faster than the CLI's edits with 13–50× less allocation, and as fast as the floor for one edit: it
+reads once (the strict read with comments), keeps the comments as notes beside the data and writes once. What it adds
+to the floor: one pass over the node table for the scalars whose spelling yaml writes back (`~`, `True`, `1.0`,
+checked on the text without slicing it, the value looked up only for those) and for mappings whose integer-like keys
+an object would reorder (a note only where the source order differs), about 5 ms per corpus pass. Kept from the
+measurements: slicing every candidate scalar and keeping every row's value cost 14 ms and 10 MB per corpus pass;
+an order note for every mapping with an integer-like key (OpenAPI's `responses`) 6 ms. The writer's `keys` and
+`comments` options leave `stringify` without them unchanged (A/B against the writer before them, Stripe: +0 to +1 %,
+the A/A noise).
+
+Correctness (`test/patch/`): the cases of the CLI's `edit.test.ts` give its texts; on the CLI's 29 fixtures with random
+edits and key orders the outcomes (the text, or the failing edit and reason) are identical to `editYaml`'s; fuzzed
+edits of the fixtures and of generated values read back as the edited value (a reference applies the same edits to
+the data), are in the writer's form (`patch(t, [])` gives `t`) and keep every comment of a node no edit removed; no
+depth limit (100,000 nested sequences, 1,000,000 with `FAST_LINT_FULL=1`, edited at the bottom in linear time); 100 %
+coverage. The differential against `editYaml` (`test/patch/cli-differential.ts`: every input as it is, with random
+edits, and with random edits under a key order) on the CLI's fixtures (87 runs), the corpus (2,825), the vendors' test
+corpus (11,777), the YAML test suite (7,896) and 20,000 fuzzed texts (32,928) is identical but for these causes:
+
+| Cause | Corpus | Test corpus | Suite | Fuzz |
+|---|---|---|---|---|
+| Writer: yaml folds a double-quoted string with line breaks over several rows; the writer keeps one row | 20 | 79 | 199 | 273 |
+| Writer: a string like `e123` is quoted (YAML 1.1 reads it as a float); yaml writes it plain | 2 | 9 | | |
+| Writer: yaml writes the indentation on the empty rows at the start of a block scalar | 1 | 3 | 95 | 127 |
+| Writer: a string of line breaks only is quoted (js-yaml cannot read such a block at the root); yaml writes a block | | 14 | 101 | 116 |
+| Writer: a block scalar at the root has indented rows; yaml writes them at column 0 | | | 248 | 366 |
+| Writer: escapes are JSON's (`\u0001`), and DEL, C1, U+2028, U+2029, U+FEFF are escaped; yaml writes `\x01`, `\v`, the others raw | | | | 555 |
+| Writer: `<<` is quoted (a YAML 1.1 reader merges it), `-0` is `-0.0` (js-yaml reads `-0` as 0), and a few more quotes or no indentation indicator at the root | | | | 186 |
+| yaml keeps a core-schema tag (`!!str a`, `!!map`) and the end marker `...`; the JSON data model holds neither | | | 313 | 724 |
+| `editYaml`'s key order puts the file comment in place of the comment above the new first entry, which is lost; `patch` keeps both | | 6 | | 4 |
+| Comments on exotic layouts: a key without a value (`? key # c`), explicit keys, inside flow collections, on directive lines, between `---` and the root, above an empty item, holding U+2028 | | | 39 | 95 |
+| A comment line ending in CR LF among LF lines: yaml keeps the CR in the comment | | 4 | | |
+| Texts yaml 2 reads otherwise (listed under [Document parse](#document-parse)): errors yaml finds, a lone CR, `%YAML 1.1` | | 11 | | 75 |
+
+None on the CLI's fixtures. The writer's differences are its own choices (D-185) and show on the first rewrite of a
+file the CLI's yaml-based serializer wrote; they decide byte-identity for the CLI's switch (stage S7), not `patch`.
