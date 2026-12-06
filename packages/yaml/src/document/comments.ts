@@ -7,28 +7,18 @@
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- table rows are read below `size` */
 import { attachedEnd, columnOf, isEnd, keepsComments, lineEnd, skipBlanks } from "./ends.ts"
+import type { Path, YamlComment } from "../emit/options.ts"
 import { BLOCK, BLOCK_SCALAR, EMPTY, NO_VALUE, SEQUENCE, type NodeTable } from "./table.ts"
 
-/** A node's path: mapping keys and sequence indexes from the root. */
-export type Path = readonly (string | number)[]
+export type { Path, YamlComment }
 
-/** A comment and where it belongs. */
-export interface YamlComment {
-  /** The node it belongs to (`[]`: the document). */
-  readonly path: Path
-  /** Above the node, on its key's line (a scalar value follows on a later line), or after it. */
-  readonly placement: "before" | "key" | "after"
-  /** The comment's text without `#` (an empty comment is a space); lines of one place joined by line breaks. */
-  readonly text: string
-}
-
-const BEFORE = 0
-const KEY = 1
-const AFTER = 2
+export const BEFORE = 0
+export const KEY = 1
+export const AFTER = 2
 const PLACEMENTS = ["before", "key", "after"] as const
 
 /** Where comments go: the document (-1) or a row, and the placement. */
-interface Target {
+export interface Target {
   readonly row: number
   readonly placement: number
 }
@@ -53,14 +43,14 @@ const entryStart = (table: NodeTable, row: number): number => {
   return key === -1 ? (table.start[row] as number) : key
 }
 
-/** The last row whose entry (key, or value for an item) starts before `at`, or -1. */
+/** The last row whose entry (key, or value for an item) starts before `at` (an empty value: at it), or -1. */
 const rowBefore = (rows: Rows, at: number): number => {
   let low = 0
   let high = rows.size - 1
   let found = -1
   while (low <= high) {
     const middle = (low + high) >>> 1
-    if (entryStart(rows.table, middle) < at) {
+    if (entryStart(rows.table, middle) <= at) {
       found = middle
       low = middle + 1
     } else high = middle - 1
@@ -89,12 +79,11 @@ const trailing = (rows: Rows, at: number, line: number, prev: number): Target =>
   }
   if (found !== -1) return { row: found, placement: AFTER }
   if ((table.start[prev] as number) <= at || has(table, prev, BLOCK_SCALAR)) return { row: prev, placement: AFTER }
-  return beforeValue(table, prev)
+  return beforeValue(prev)
 }
 
-/** A comment between a key and its value on a later line: before a collection's first entry, else on the key. */
-const beforeValue = (table: NodeTable, row: number): Target =>
-  table.first[row] === -1 ? { row, placement: KEY } : { row: table.first[row] as number, placement: BEFORE }
+/** A comment between a key and its scalar value on a later line (a collection's goes to its first entry). */
+const beforeValue = (row: number): Target => ({ row, placement: KEY })
 
 /** Whether the comment at `at` is one of the lines yaml attaches to the scalar `row` (indented past its parent). */
 const attached = (rows: Rows, row: number, parent: number, at: number): boolean => {
@@ -107,19 +96,19 @@ const attached = (rows: Rows, row: number, parent: number, at: number): boolean 
 /** A comment on its own line after the node `prev`. */
 const ownLine = (rows: Rows, at: number, prev: number): Target => {
   const table = rows.table
-  if ((table.start[prev] as number) > at) return beforeValue(table, prev)
+  if ((table.start[prev] as number) > at) return beforeValue(prev)
   const parent = table.parent[prev] as number
   if (has(table, prev, EMPTY) || (parent !== -1 && attached(rows, prev, parent, at)))
     return { row: prev, placement: AFTER }
   if (parent === -1) return DOCUMENT_AFTER
-  return between(rows, prev, parent)
+  return between(rows, prev, parent, at)
 }
 
 /**
- * A comment after the last line of `prev` in `parent`: before the next entry of the collection it falls in, or
- * after a collection that keeps the lines that end it.
+ * A comment after the last line of `prev` in `parent`: before the next entry of the collection it falls in, after
+ * a flow collection it is inside, or after a block collection that keeps the lines that end it.
  */
-const between = (rows: Rows, prev: number, parent: number): Target => {
+const between = (rows: Rows, prev: number, parent: number, at: number): Target => {
   const { text, table } = rows
   const next = prev + 1 < rows.size ? prev + 1 : -1
   const end = table.end[prev] as number
@@ -127,11 +116,16 @@ const between = (rows: Rows, prev: number, parent: number): Target => {
   const to = next === -1 ? text.length : entryStart(table, next)
   for (let row = parent; row !== -1; row = table.parent[row] as number) {
     if (next !== -1 && table.parent[next] === row) return { row: next, placement: BEFORE }
-    if (!has(table, row, BLOCK)) return { row, placement: AFTER }
-    const indent = indentOf(rows, row)
-    if (indent > 0 && keepsComments(text, from, to, indent)) return { row, placement: AFTER }
+    if (keeps(rows, row, at, [from, to])) return { row, placement: AFTER }
   }
   return DOCUMENT_AFTER
+}
+
+/** Whether the collection `row` keeps a comment: a flow collection it is inside, a block one that keeps the lines. */
+const keeps = (rows: Rows, row: number, at: number, lines: readonly [number, number]): boolean => {
+  if (!has(rows.table, row, BLOCK)) return (rows.table.end[row] as number) > at
+  const indent = indentOf(rows, row)
+  return indent > 0 && keepsComments(rows.text, lines[0], lines[1], indent)
 }
 
 /**
@@ -167,29 +161,71 @@ const place = (rows: Rows, at: number): Target => {
   const prev = rowBefore(rows, at)
   if (prev === -1) return prelude(rows, at)
   const line = at - columnOf(rows.text, at)
-  return skipBlanks(rows.text, line) !== at ? trailing(rows, at, line, prev) : ownLine(rows, at, prev)
+  const own = skipBlanks(rows.text, line) === at
+  return startsNext(rows, prev, at, own ? -1 : line) ?? (own ? ownLine(rows, at, prev) : trailing(rows, at, line, prev))
+}
+
+/**
+ * A comment before the content of the node after `prev`: of its first child (`-` or `key:` above it), or of the
+ * node whose properties or indicator are on the comment's line (`- !!map # c`, with `line` the line's start).
+ */
+const startsNext = (rows: Rows, prev: number, at: number, line: number): Target | undefined => {
+  const table = rows.table
+  const next = prev + 1
+  if (next >= rows.size || entryStart(table, next) <= at) return undefined
+  return table.parent[next] === prev || (table.end[prev] as number) <= line
+    ? { row: next, placement: BEFORE }
+    : undefined
+}
+
+/** Each row's index among its parent's children, counted once for every comment's path. */
+const indexes = (table: NodeTable): Int32Array => {
+  const index = new Int32Array(table.size)
+  const count = new Int32Array(table.size)
+  for (let row = 0; row < table.size; row++) {
+    const parent = table.parent[row] as number
+    if (parent !== -1) index[row] = (count[parent] as number)++
+  }
+  return index
 }
 
 /** The path of a row. */
-const pathOf = (table: NodeTable, row: number): Path => {
+const pathOf = (table: NodeTable, index: Int32Array, row: number): Path => {
   const path: (string | number)[] = []
   for (let at = row; at !== -1;) {
     const parent = table.parent[at] as number
     if (parent === -1) break
-    if (has(table, parent, SEQUENCE)) {
-      let index = 0
-      for (let i = table.first[parent] as number; i !== at; i = table.next[i] as number) index++
-      path.push(index)
-    } else path.push(table.keys[at] as string)
+    path.push(has(table, parent, SEQUENCE) ? (index[at] as number) : (table.keys[at] as string))
     at = parent
   }
   return path.toReversed()
 }
 
+/** A comment at its place: a row (-1: the document), a placement, the text. */
+export interface Placed {
+  readonly row: number
+  readonly placement: number
+  readonly text: string
+}
+
 /** The comments (`start`, `end` pairs of offsets) at their places, consecutive ones of a place joined. */
 export const placeComments = (rows: Rows, spans: readonly number[]): YamlComment[] => {
+  const placed = commentTargets(rows, spans)
+  if (placed.length === 0) return []
+  const index = indexes(rows.table)
+  return placed.map(({ row, placement, text }) => ({
+    path: row === -1 ? [] : pathOf(rows.table, index, row),
+    placement: PLACEMENTS[placement] as YamlComment["placement"],
+    text,
+  }))
+}
+
+/** The comments at their rows and placements, consecutive ones of a place joined. */
+export const commentTargets = (rows: Rows, spans: readonly number[]): Placed[] => {
   const { text, until } = rows
-  const out: YamlComment[] = []
+  // yaml keeps one empty line between the comments above the document's content
+  const content = rows.root === -1 ? text.length : entryStart(rows.table, rows.root)
+  const out: Placed[] = []
   let last: Target | undefined
   let lastEnd = 0
   let body = ""
@@ -200,7 +236,7 @@ export const placeComments = (rows: Rows, spans: readonly number[]): YamlComment
     const target = place(rows, start)
     const line = text.slice(start + 1, end) || " "
     if (last !== undefined && same(last, target) && onlyBlank(text, lastEnd, start)) {
-      body += `${"\n".repeat(breaks(text, lastEnd, start) - 1)}\n${line}`
+      body += `${gapOf(text, lastEnd, start, start < content)}\n${line}`
     } else {
       if (last !== undefined) out.push(comment(rows, last, body, lastEnd))
       body = line
@@ -212,18 +248,27 @@ export const placeComments = (rows: Rows, spans: readonly number[]): YamlComment
   return out
 }
 
+/** The empty lines between two comments of one place (one at most above the document's content, as yaml keeps). */
+const gapOf = (text: string, from: number, to: number, first: boolean): string => {
+  const empty = breaks(text, from, to) - 1
+  return "\n".repeat(first ? Math.min(empty, 1) : empty)
+}
+
 const same = (a: Target, b: Target): boolean => a.row === b.row && a.placement === b.placement
 
-/** The empty lines (blank to their end) between the end of a comment at `from` and `to`. */
-const emptyLines = (text: string, from: number, to: number): number => {
+/**
+ * The empty lines (blank to their end) between the end of a comment at `from` and `to`; with `followed`, none unless
+ * a line with content comes after them (yaml keeps the empty lines after a collection's comment, not at the end).
+ */
+const emptyLines = (text: string, from: number, to: number, followed = false): number => {
   let count = 0
   for (let i = lineEnd(text, from); i < to; i = lineEnd(text, i)) {
     const first = skipBlanks(text, i)
     const code = text.charCodeAt(first)
-    if (code !== 0x0a && code !== 0x0d) break
+    if (code !== 0x0a && code !== 0x0d) return first < text.length ? count : 0
     count++
   }
-  return count
+  return followed ? 0 : count
 }
 
 /** Whether only blanks and line breaks are between `from` and `to`. */
@@ -239,14 +284,14 @@ const breaks = (text: string, from: number, to: number): number => {
   return count
 }
 
-/** A comment entry; one above a node keeps a line break for each empty line between it and the node (as yaml's). */
-const comment = (rows: Rows, target: Target, text: string, end: number): YamlComment => {
+/** A comment at its place; one above a node keeps a line break for each empty line between it and the node (as yaml's). */
+const comment = (rows: Rows, target: Target, text: string, end: number): Placed => {
   const { row, placement } = target
   const before = row !== -1 && placement === BEFORE
-  const gap = before ? emptyLines(rows.text, end, entryStart(rows.table, row)) : 0
-  return {
-    path: row === -1 ? [] : pathOf(rows.table, row),
-    placement: PLACEMENTS[placement] as YamlComment["placement"],
-    text: gap > 0 ? text + "\n".repeat(gap) : text,
-  }
+  const gap = before
+    ? emptyLines(rows.text, end, entryStart(rows.table, row))
+    : row !== -1 && placement === AFTER && has(rows.table, row, BLOCK)
+      ? emptyLines(rows.text, end, rows.text.length, true)
+      : 0
+  return { row, placement, text: gap > 0 ? text + "\n".repeat(gap) : text }
 }

@@ -90,3 +90,32 @@ describe("comments before the content", () => {
     expect(notes('# p\n!foo "bar"\n...\n# g\n---\n!foo "bar<\n')).toEqual(['before / " p"'])
   })
 })
+
+describe("comments where yaml keeps them", () => {
+  it("before an item whose content starts below its `-`, or below properties on the comment's line", () => {
+    expect(notes("l:\n  -\n    # c\n    id: 1\n")).toEqual(['before /l/0 " c"'])
+    expect(notes("- # c\n  x\n")).toEqual(['before /0 " c"'])
+    expect(notes("- |\n x\n- !!map # c\n  a: b\n")).toEqual(['before /1 " c"'])
+  })
+
+  it("after an empty item on the comment's line", () => {
+    expect(notes("- # empty\n- x\n")).toEqual(['after /0 " empty"'])
+  })
+
+  it("before the next entry after a flow collection that ended, after one that is still open", () => {
+    expect(notes("a:\n  b: [1, {c: 2}]\n\n  # next\n  d: 2\n")).toEqual(['before /a/d " next"'])
+    expect(notes("a: [1,\n  # inside\n  2]\n")).toEqual(['before /a/1 " inside"'])
+    expect(notes("a: [1\n  # inside\n  ]\n")).toEqual(['after /a " inside"'])
+  })
+
+  it("after a block collection, with the empty lines that follow when content follows", () => {
+    expect(notes("a:\n  - x\n  # c\n\nb: 1\n")).toEqual(['after /a " c\\n"'])
+    expect(notes("a:\n  - x\n  # c\n\n")).toEqual(['after /a " c"'])
+    expect(notes("a:\n  - x\n  # c\n  ")).toEqual(['after /a " c"'])
+  })
+
+  it("above the document's content, with one empty line at most between them", () => {
+    expect(notes("# a\n\n\n# b\n\nx: 1\n")).toEqual(['before / " a\\n\\n b"'])
+    expect(notes("x: 1\n# a\n\n\n# b\ny: 2\n")).toEqual(['before /y " a\\n\\n\\n b"'])
+  })
+})
