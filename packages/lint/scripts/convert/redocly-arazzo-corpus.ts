@@ -14,7 +14,7 @@ import { runRedocly } from "./redocly-cli.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
 const CORPUS = process.argv[2] ?? resolve(ROOT, "../../../fast-linter-test-corpus")
-const FIXTURES = join(ROOT, "rulesets/test/fixtures/native-arazzo")
+const FIXTURES = join(ROOT, "test/rules/fixtures/native-arazzo")
 
 /** The Arazzo documents of the corpus: the 13 of `arazzo.corpus.test.ts` and the Arazzo 1.1 and other examples. */
 export const CORPUS_DOCUMENTS = [

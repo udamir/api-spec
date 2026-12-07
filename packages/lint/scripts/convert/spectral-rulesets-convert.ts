@@ -41,7 +41,7 @@ import {
   VIRTUAL_ROOT,
 } from "./spectral-rulesets-oracle.ts"
 
-const OUT = join(ROOT, "rulesets/test/fixtures/spectral-rulesets")
+const OUT = join(ROOT, "test/rules/fixtures/spectral-rulesets")
 const RULESETS_SRC = join(SPECTRAL, "packages/rulesets/src")
 const SUITES = ["oas", "asyncapi"] as const
 

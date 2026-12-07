@@ -15,14 +15,14 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
-import { convertAndVerify, type ConvertRun } from "@api-spec/lint-library/convert"
-import { loadRuleset } from "@api-spec/lint-loader"
-import { CORPUS, installCorpusHooks } from "../loader/test/support/corpus-hooks.ts"
-import { documentText, loadBases } from "../loader/test/support/fixtures.ts"
+import { convertAndVerify, type ConvertRun } from "../src/convert/index.ts"
+import { loadRuleset } from "../src/config/index.ts"
+import { CORPUS, installCorpusHooks } from "../test/config/support/corpus-hooks.ts"
+import { documentText, loadBases } from "../test/config/support/fixtures.ts"
 
 const ROOT = resolve(import.meta.dirname, "..")
-const FIXTURES = join(ROOT, "library/test/fixtures")
-const REDOCLY = join(ROOT, "cli/test/fixtures/redocly-parity")
+const FIXTURES = join(ROOT, "test/linter/fixtures")
+const REDOCLY = join(ROOT, "test/config/fixtures/redocly-parity")
 const SHOW = process.argv.includes("--show")
 /** `--accept`: write approximate conversions too (each verified, else back on the fallback route). */
 const ACCEPT = process.argv.includes("--accept")
@@ -295,7 +295,7 @@ const rcOf = (rules: unknown): string =>
 /** ESLint configurations with graphql-eslint: every rule of the parity's rule tests with its options, and the presets. */
 const graphql = (): [string, Case][] => {
   const tests = json<{ cases: { rule: string; options?: unknown }[] }>(
-    join(ROOT, "graphql-parity/fixtures/rule-tests.json"),
+    join(ROOT, "test/graphql-parity/fixtures/rule-tests.json"),
   ).cases
   const configs = new Map<string, unknown>()
   for (const test of tests) {

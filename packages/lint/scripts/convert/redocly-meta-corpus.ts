@@ -14,7 +14,7 @@ import { gzipSync } from "node:zlib"
 import { runRedoclyChecked, type Problem } from "./redocly-cli.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
-const FIXTURES = join(ROOT, "rulesets/test/fixtures/native-meta")
+const FIXTURES = join(ROOT, "test/rules/fixtures/native-meta")
 const CRAFTED = process.argv.includes("--crafted")
 const argument = process.argv.slice(2).find((arg) => !arg.startsWith("--"))
 const DIR = CRAFTED

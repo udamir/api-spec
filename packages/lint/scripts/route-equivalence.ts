@@ -11,8 +11,8 @@
 import { spawnSync } from "node:child_process"
 import { existsSync, readdirSync } from "node:fs"
 import { join, resolve } from "node:path"
-import { createLinter, type EngineChoice } from "@api-spec/lint-library"
-import { installCorpusHooks } from "../loader/test/support/corpus-hooks.ts"
+import { createLinter, type EngineChoice } from "../src/linter/index.ts"
+import { installCorpusHooks } from "../test/config/support/corpus-hooks.ts"
 
 const CORPUS = process.env["FAST_LINT_CORPUS"] ?? resolve(import.meta.dirname, "../../../../speclint-poc/corpus/cache")
 const args = process.argv.slice(2)

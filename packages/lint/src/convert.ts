@@ -4,9 +4,9 @@
 // none: the configuration's `apis`, else built-in samples);
 // `verify` compares the results of two configurations on documents and generated mutations.
 
-export { convertAndVerify as convert, verify } from "@api-spec/lint-library/convert"
-export type { Result, RulesetInput } from "@api-spec/lint-library"
-export type { LoadedRuleset } from "@api-spec/lint-loader"
+export { convertAndVerify as convert, verify } from "./convert/index.ts"
+export type { Result, RulesetInput } from "./linter/index.ts"
+export type { LoadedRuleset } from "./config/index.ts"
 export type {
   JsonPath,
   LintResult,
@@ -16,7 +16,7 @@ export type {
   Segment,
   SeverityNumber,
   Suggestion,
-} from "@api-spec/lint-core"
+} from "./core/index.ts"
 export type {
   ConvertDialect,
   ConvertOptions,
@@ -32,4 +32,4 @@ export type {
   Verification,
   VerificationCorpus,
   VerifyOptions,
-} from "@api-spec/lint-library/convert"
+} from "./convert/index.ts"

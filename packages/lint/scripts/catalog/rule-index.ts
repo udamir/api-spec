@@ -2,8 +2,8 @@
 // category with its formats, native default and `aspec:recommended` membership, the match classes the pages use,
 // and the catalog rules without a page (vacuum-only candidates after 1.0, the `aip` pack).
 
-import { versionsText } from "../../cli/src/explain.ts"
-import type { Catalog, RuleDescription } from "../../rulesets/src/index.ts"
+import { versionsText } from "../../src/rules/index.ts"
+import type { Catalog, RuleDescription } from "../../src/rules/index.ts"
 
 const link = (id: string): string => `[\`${id}\`](${encodeURI(`${id}.md`).replaceAll("$", "%24")})`
 

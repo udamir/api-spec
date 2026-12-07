@@ -9,7 +9,7 @@ import { join, relative, resolve, sep } from "node:path"
 export const require = createRequire(import.meta.url)
 export const ROOT = resolve(import.meta.dirname, "../..")
 export const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../../../fast-linter-test-corpus")
-export const FIXTURES = join(ROOT, "library/test/fixtures")
+export const FIXTURES = join(ROOT, "test/linter/fixtures")
 
 export interface Source {
   readonly name: string

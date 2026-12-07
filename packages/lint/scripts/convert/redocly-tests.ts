@@ -4,7 +4,7 @@
 // problems are Redocly CLI's (the oracle, `REDOCLY_TELEMETRY=off`). A unit case is linted in a fresh directory that
 // holds only its documents; the CLI's problems are checked against the block's inline snapshot, which is the oracle
 // where the CLI cannot read the test's documents (sources at absolute paths such as `/schemes.yaml`).
-// `packages/cli/test/redocly-parity.test.ts` runs both through `fast-lint lint --compat redocly`.
+// `packages/cli/test/lint/redocly-parity.test.ts` runs both through `fast-lint lint --compat redocly`.
 //
 //   node --conditions=source scripts/convert/redocly-tests.ts [redocly-cli checkout]
 //   → packages/cli/test/fixtures/redocly-parity/{unit,e2e}.json
@@ -26,7 +26,7 @@ import {
 const ROOT = resolve(import.meta.dirname, "../..")
 const CHECKOUT = process.argv[2] ?? resolve(ROOT, "../../../fast-linter-test-corpus/redocly-cli")
 const RULES_DIR = join(CHECKOUT, "packages/core/src/rules")
-const OUT = join(ROOT, "cli/test/fixtures/redocly-parity")
+const OUT = join(ROOT, "test/config/fixtures/redocly-parity")
 
 /** The configuration's rule sections (`rules`, `oas3_0Rules`, `async2Rules`, ...) and `extends` (default none). */
 const configOf = (config: Record<string, unknown>): Record<string, unknown> => ({

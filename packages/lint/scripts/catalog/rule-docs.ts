@@ -9,8 +9,8 @@
 
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
-import type { Ruleset } from "../../core/src/index.ts"
-import { versionsText } from "../../cli/src/explain.ts"
+import type { Ruleset } from "../../src/core/index.ts"
+import { versionsText } from "../../src/rules/index.ts"
 import {
   builtinRulesets,
   compileCatalog,
@@ -26,7 +26,7 @@ import {
   type CatalogRule,
   type NativeOption,
   type RuleDescription,
-} from "../../rulesets/src/index.ts"
+} from "../../src/rules/index.ts"
 import { candidates, candidatesByRule, examplesOf, type RuleExample, type RuleExamples } from "./rule-examples.ts"
 import { indexPage, nativeDefault } from "./rule-index.ts"
 

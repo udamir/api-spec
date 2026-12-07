@@ -1,13 +1,14 @@
 // Renames the npm scope of the monorepo's packages everywhere (package names, imports, docs, scope.json).
 //
 // Every workspace package is `<scope>/<name>`: the published `<scope>/cli`, `<scope>/lint`, `<scope>/jv` and
-// `<scope>/yaml`, the private `<scope>/api-check` and the linter's private packages `<scope>/lint-<name>` under
-// `packages/lint/`. The scope is recorded once, in `scope.json`; this script rewrites every package name of the
-// current scope in the tracked text files of the repository and then updates `scope.json`.
+// `<scope>/yaml`, and the private `<scope>/api-check`. The scope is recorded once, in `scope.json`; this script rewrites
+// every package name of the current scope in the tracked text files of the repository and then updates `scope.json`.
+// (The symbol keys `<scope>/lint-compat.*` of the module hook's registries keep their old package names.)
 //
 // From the legacy scope `@fast-lint` (fast-lint before it moved into the aspec monorepo) the names are mapped:
 // `@fast-lint/validator` → `<scope>/jv`, `@fast-lint/<name>` → `<scope>/lint-<name>`, and the library's bare name
-// `fast-lint` (in import specifiers and package.json) → `<scope>/lint-library`.
+// `fast-lint` (in import specifiers and package.json) → `<scope>/lint-library` (the names of the linter's former
+// private packages, merged into `<scope>/lint` since).
 //
 // Usage: node scripts/rename-scope.ts @new-scope
 

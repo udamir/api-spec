@@ -10,11 +10,11 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
-import { parseDocument } from "@api-spec/lint-adapters"
-import { defineRule, isObjectLike, toPointer, type JsonPath, type NodeView, type PathTree } from "@api-spec/lint-core"
-import { runTree, Sink, treeRule } from "@api-spec/lint-engine/tree"
-import { bundle, createInventory, type Bundle } from "@api-spec/lint-resolver"
-import { generatedDocuments } from "../test-support/followed-documents.ts"
+import { parseDocument } from "../src/parse/index.ts"
+import { defineRule, isObjectLike, toPointer, type JsonPath, type NodeView, type PathTree } from "../src/core/index.ts"
+import { runTree, Sink, treeRule } from "../src/engine/tree/index.ts"
+import { bundle, createInventory, type Bundle } from "../src/resolve/index.ts"
+import { generatedDocuments } from "../test/support/followed-documents.ts"
 
 const GH = resolve(import.meta.dirname, "../../../..")
 const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")

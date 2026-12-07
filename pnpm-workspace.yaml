@@ -1,6 +1,5 @@
 packages:
   - packages/*
-  - packages/lint/*
 allowBuilds:
   esbuild: true
   '@scarf/scarf': false

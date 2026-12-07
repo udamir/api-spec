@@ -9,10 +9,10 @@
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { parseDocument } from "../adapters/src/index.ts"
+import { parseDocument } from "../src/parse/index.ts"
 import { readFileSync } from "node:fs"
-import { createLinter, type Result } from "../library/src/index.ts"
-import { detectFormats, familyOf } from "../model/src/index.ts"
+import { createLinter, type Result } from "../src/linter/index.ts"
+import { detectFormats, familyOf } from "../src/model/index.ts"
 
 const CORPUS = process.argv[2] ?? join(import.meta.dirname, "../../../../speclint-poc/corpus/cache")
 

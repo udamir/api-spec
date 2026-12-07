@@ -16,7 +16,7 @@ const ROOT = resolve(import.meta.dirname, "../..")
 const CHECKOUT = process.argv[2] ?? resolve(ROOT, "../../../fast-linter-test-corpus/redocly-cli")
 const REDOCLY = process.argv[3] ?? resolve(ROOT, "../../../fast-lint-bench/node_modules/.bin/redocly")
 const RULES_DIR = join(CHECKOUT, "packages/core/src/rules")
-const OUT = join(ROOT, "rulesets/test/fixtures/native-api/redocly-rule-tests.json")
+const OUT = join(ROOT, "test/rules/fixtures/native-api/redocly-rule-tests.json")
 
 /** The Redocly ids of the C4b catalog rules: the test files named after them are converted. */
 const IDS = [

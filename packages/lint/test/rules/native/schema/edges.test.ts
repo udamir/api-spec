@@ -1,0 +1,250 @@
+// Edge cases of the C4c rules: odd values in documents, references that cannot be followed, contexts without the
+// engine's members.
+
+import { describe, expect, it } from "vite-plus/test"
+import type { NativeRuleContext } from "../../../../src/core/index.ts"
+import { oas30, oas31, REDOCLY, run, runRule } from "../../native-c4c-support.ts"
+import { channelsKebabCase } from "../../../../src/rules/native/asyncapi/channels.ts"
+import { serverSecurityDefined } from "../../../../src/rules/native/asyncapi/security.ts"
+import { noIllogicalCompositionKeywords } from "../../../../src/rules/native/schema/composition.ts"
+import { typedEnum } from "../../../../src/rules/native/schema/enum.ts"
+import { validMediaExample } from "../../../../src/rules/native/schema/examples/media-examples.ts"
+import { validSchemaExample } from "../../../../src/rules/native/schema/examples/schema-examples.ts"
+import { redoclyMinLength } from "../../../../src/rules/native/schema/min-length-redocly.ts"
+import {
+  requiredStringPropertyMissingMinLength,
+  scalarPropertyMissingExample,
+} from "../../../../src/rules/native/schema/properties.ts"
+import { noRequiredSchemaPropertiesUndefined } from "../../../../src/rules/native/schema/required.ts"
+import { resolveRef, valueAt } from "../../../../src/rules/native/schema/resolve.ts"
+import { dataOf } from "../../../../src/rules/native/schema/sites.ts"
+
+describe("references", () => {
+  const root = { a: { $ref: "#/b" }, b: { $ref: "#/a" }, c: 1, d: { $ref: "#c" }, e: { $ref: "#/c/x" } }
+
+  it("cycles, invalid pointers and paths through values end unresolved", () => {
+    expect(resolveRef(root, root.a).value).toBeUndefined()
+    expect(resolveRef(root, root.d).value).toBeUndefined()
+    expect(resolveRef(root, root.e).value).toBeUndefined()
+    expect(valueAt([1, [2]], [1, 0])).toBe(2)
+  })
+
+  it("the data of a context without the engine's root", () => {
+    const context = { document: { data: 1 } } as unknown as NativeRuleContext
+    expect(dataOf(context)).toBe(1)
+  })
+})
+
+describe("odd documents", () => {
+  it("a channels value that is not a map, a server that is not an object, no components", () => {
+    const doc = {
+      asyncapi: "2.6.0",
+      info: { title: "t", version: "1" },
+      channels: [],
+      servers: { s: "x", t: { security: [{ a: [] }] } },
+    }
+    expect(run(channelsKebabCase, doc, REDOCLY)).toEqual([])
+    expect(run(serverSecurityDefined, doc)).toEqual(['/servers/t/security/0/a Security scheme "a" is not defined'])
+    const v3 = {
+      asyncapi: "3.0.0",
+      info: { title: "t", version: "1" },
+      servers: { s: { host: "h", protocol: "p", security: [{ $ref: "other.yaml" }] } },
+    }
+    expect(run(serverSecurityDefined, v3, REDOCLY)).toEqual([
+      "/servers/s/security/0 There is no `other.yaml` security scheme defined. (key)",
+    ])
+  })
+
+  it("schemas that are booleans, members that are not objects, versions without a string", () => {
+    const doc = oas31({
+      A: { properties: { a: true, b: { type: "string", enum: [1] } }, required: ["b"] },
+      B: { oneOf: [1, { type: "string", title: 2 }, { type: "string", title: "" }], nullable: true },
+    })
+    expect(run(typedEnum, doc)).toHaveLength(1)
+    expect(run(noIllogicalCompositionKeywords, doc)).toEqual([
+      '/components/schemas/B/oneOf Schema at position 2 and schema at position 3 in "oneOf" overlap: both accept type "string" (key)',
+    ])
+    const asyncNumber = { asyncapi: 2, info: { title: "t", version: "1" }, channels: { "a/": {} } }
+    expect(run(channelsKebabCase, asyncNumber)).toEqual([])
+  })
+
+  it("required and minLength through references and composed references", () => {
+    const doc = oas31({
+      M: { $ref: "#/components/schemas/N", properties: { x: {} } },
+      N: { type: "object" },
+      S: { required: ["x"], allOf: [{ $ref: "#/components/schemas/M" }] },
+      T: { $ref: "#/components/schemas/N", properties: { p: {} }, required: ["p"] },
+      Str: { type: "string", minLength: 2 },
+      U: {
+        required: ["r", "s"],
+        properties: { r: { $ref: "#/components/schemas/Str" }, s: { type: "string", minLength: 1 } },
+      },
+    })
+    expect(run(noRequiredSchemaPropertiesUndefined, doc)).toEqual([])
+    expect(run(requiredStringPropertyMissingMinLength, doc)).toEqual([])
+    expect(runRule(redoclyMinLength(), doc)).toEqual([])
+  })
+
+  it("scalar properties under x-webhooks are reported on their key", () => {
+    const doc = oas30(
+      {},
+      {},
+      {
+        "x-webhooks": {
+          h: { post: { requestBody: { content: { "a/b": { schema: { properties: { p: { type: "string" } } } } } } } },
+        },
+      },
+    )
+    const without = { ...(doc as Record<string, unknown>) }
+    delete without["components"]
+    expect(run(scalarPropertyMissingExample, without, REDOCLY)).toEqual([
+      '/x-webhooks/h/post/requestBody/content/a/b/schema/properties/p Scalar property should have "example" defined. (key)',
+    ])
+  })
+})
+
+describe("more edges", () => {
+  it("composition: an optional distinguishing property alone", () => {
+    const doc = oas30({
+      O: { oneOf: [{ properties: { kind: { enum: ["a"] } } }, { properties: { kind: { enum: ["b"] } } }] },
+    })
+    expect(run(noIllogicalCompositionKeywords, doc)).toEqual([
+      '/components/schemas/O/oneOf Schema at position 1 and schema at position 2 in "oneOf" overlap: the properties that tell them apart are optional: "kind" (key)',
+    ])
+  })
+
+  it("required: a composed reference met twice, defining other properties", () => {
+    const doc = oas31({
+      M: { $ref: "#/components/schemas/N", properties: { y: {} } },
+      N: { type: "object" },
+      S: { required: ["x"], allOf: [{ $ref: "#/components/schemas/M" }, { $ref: "#/components/schemas/M" }] },
+    })
+    expect(run(noRequiredSchemaPropertiesUndefined, doc)).toEqual([
+      '/components/schemas/S/required/0 Required property "x" is not defined',
+    ])
+  })
+
+  it("example objects that are not objects; a referenced native example value; headers of 2.0", () => {
+    const doc = oas30(
+      { S: { type: "object", additionalProperties: false } },
+      {
+        "/a": {
+          get: {
+            responses: {
+              "200": {
+                description: "",
+                content: {
+                  "a/b": {
+                    schema: { $ref: "#/components/schemas/S" },
+                    example: { $ref: "#/components/examples/E/value" },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      {
+        components: {
+          schemas: { S: { type: "object", additionalProperties: false } },
+          examples: { E: { value: { x: 1 } }, bad: "x" },
+        },
+      },
+    )
+    expect(run(validMediaExample, doc)).toEqual([
+      '/paths//a/get/responses/200/content/a/b/example Example does not match the schema: Property "x" is not expected to be here',
+    ])
+    expect(run(validMediaExample, doc, { ...REDOCLY, facets: ["media-type"] })).toEqual([
+      "/components/examples/E/value/x Example value must conform to the schema: must NOT have additional properties `x`. (key) </paths//a/get/responses/200/content/a/b>",
+    ])
+    const swagger = {
+      swagger: "2.0",
+      info: { title: "t", version: "1" },
+      paths: {
+        "/a": { get: { responses: { "200": { description: "", headers: { H: { type: "integer", example: "x" } } } } } },
+      },
+    }
+    expect(run(validMediaExample, swagger, { facets: ["header"] })).toEqual([])
+  })
+})
+
+describe("example rules", () => {
+  it("media items without examples, schemas or a request/response place", () => {
+    const doc = oas30(
+      {},
+      {
+        "/a": {
+          get: {
+            parameters: [{ name: "p", in: "query", content: { "a/b": { schema: { type: "integer" }, example: "x" } } }],
+            responses: {
+              "200": {
+                description: "",
+                headers: { H: { content: { "a/b": { schema: { type: "integer" }, example: "h" } } } },
+                content: { "a/b": { schema: { type: "integer" }, examples: [] }, "c/d": { example: 1 } },
+              },
+            },
+          },
+        },
+      },
+      {
+        components: {
+          schemas: {},
+          mediaTypes: {},
+          headers: { X: { content: { "a/b": { schema: { type: "integer" }, example: "z" } } } },
+        },
+      },
+    )
+    expect(run(validMediaExample, doc, { ...REDOCLY, facets: ["media-type"] })).toEqual([
+      "/paths//a/get/parameters/0/content/a/b/example Example value must conform to the schema: type must be integer. </paths//a/get/parameters/0/content/a/b>",
+      "/paths//a/get/responses/200/headers/H/content/a/b/example Example value must conform to the schema: type must be integer. </paths//a/get/responses/200/headers/H/content/a/b>",
+    ])
+    expect(run(validMediaExample, doc, { facets: ["media-type"] })).toEqual([
+      '/paths//a/get/parameters/0/content/a/b/example Example does not match the schema: "example" property type must be integer',
+      '/paths//a/get/responses/200/headers/H/content/a/b/example Example does not match the schema: "example" property type must be integer',
+      '/components/headers/X/content/a/b/example Example does not match the schema: "example" property type must be integer',
+    ])
+    const swagger = {
+      swagger: "2.0",
+      info: { title: "t", version: "1" },
+      paths: {
+        "/a": {
+          get: {
+            parameters: [{ name: "q", in: "query", type: "string" }],
+            responses: { "200": { description: "", examples: {} } },
+          },
+        },
+      },
+    }
+    expect(run(validMediaExample, swagger)).toEqual([])
+    const message = {
+      asyncapi: "2.6.0",
+      info: { title: "t", version: "1" },
+      channels: { c: { publish: { message: { payload: {} } } } },
+    }
+    expect(run(validMediaExample, message)).toEqual([])
+  })
+
+  it("additional properties reported on their key; AsyncAPI 3 payloads", () => {
+    const doc = oas31({ S: { type: "object", additionalProperties: false, examples: [{ x: 1 }] } })
+    expect(run(validSchemaExample, doc, REDOCLY)).toEqual([
+      "/components/schemas/S/examples/0/x Example value must conform to the schema: must NOT have additional properties `x`. (key) </components/schemas/S>",
+    ])
+    const v3 = {
+      asyncapi: "3.0.0",
+      info: { title: "t", version: "1" },
+      components: {
+        messages: {
+          M: {
+            payload: {
+              schemaFormat: "application/schema+json;version=draft-07",
+              schema: { type: "string", examples: [1] },
+            },
+          },
+        },
+      },
+    }
+    expect(run(validSchemaExample, v3, { facets: ["payload-examples"] })).toEqual([
+      '/components/messages/M/payload/schema/examples/0 Example does not match the schema: "0" property type must be string',
+    ])
+  })
+})

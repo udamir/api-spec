@@ -41,7 +41,7 @@ export {
   type SpectralCoreFunction,
   type SpectralRuleInfo,
   type SpectralThen,
-} from "@api-spec/lint-compat"
+} from "./compat/index.ts"
 export type {
   ExamplesOptions,
   Family,
@@ -63,4 +63,4 @@ export type {
   Severity,
   Suggestion,
   Visitor,
-} from "@api-spec/lint-core"
+} from "./core/index.ts"

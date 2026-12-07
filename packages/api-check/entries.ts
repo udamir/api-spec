@@ -79,7 +79,9 @@ export const PACKAGES: readonly PublishedPackage[] = [
       entry("./compat", "compat", "enforce"),
       entry("./reporters", "reporters", "enforce"),
       entry("./reporters/redocly", "reporters-redocly", "enforce"),
-      entry("./cli", "cli", "enforce"),
+      // internal: no compatibility guarantee. What the `aspec lint` command of @api-spec/cli (same version) needs beyond
+      // the public entries; not frozen, so no API report
+      internal("./internal", "internal"),
     ],
   },
 ]

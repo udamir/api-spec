@@ -11,7 +11,7 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
-import { parseDocument } from "@api-spec/lint-adapters"
+import { parseDocument } from "../src/parse/index.ts"
 import {
   isObjectLike,
   toPointer,
@@ -19,12 +19,19 @@ import {
   type NodeView,
   type PathTree,
   type TreeRule,
-} from "@api-spec/lint-core"
-import { runTree, Sink } from "@api-spec/lint-engine/tree"
-import { certify, compileJsonPath, pathTreeOf, QueryPlan, validateJsonPath, type Certified } from "@api-spec/lint-query"
-import { bundle, createInventory } from "@api-spec/lint-resolver"
-import { givensFor } from "../query/test/spectral.ts"
-import { SpectralValues } from "../engine/src/spectral-values.ts"
+} from "../src/core/index.ts"
+import { runTree, Sink } from "../src/engine/tree/index.ts"
+import {
+  certify,
+  compileJsonPath,
+  pathTreeOf,
+  QueryPlan,
+  validateJsonPath,
+  type Certified,
+} from "../src/query/index.ts"
+import { bundle, createInventory } from "../src/resolve/index.ts"
+import { givensFor } from "../test/query/spectral.ts"
+import { SpectralValues } from "../src/engine/spectral-values.ts"
 
 const GH = resolve(import.meta.dirname, "../../../..")
 const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")

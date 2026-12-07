@@ -1,5 +1,5 @@
 // Shared helpers of the graphql-eslint converters (stage TG, design 16 §16.6.7): the pinned oracle (graphql-eslint
-// 4.4.2 under ESLint 10.15.0 and graphql 16.15.0, installed by `packages/lint/graphql-parity`), the rules in scope
+// 4.4.2 under ESLint 10.15.0 and graphql 16.15.0, dev dependencies of `@api-spec/lint`), the rules in scope
 // (graphql-eslint's schema rules: its own `Schema` rules and the graphql-js type-system validations it wraps, without
 // `no-unused-fields`, which needs operation documents) and one oracle run of a case.
 
@@ -8,12 +8,12 @@ import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 
-import type { Problem } from "../../graphql-parity/src/index.ts"
+import type { Problem } from "../../test/graphql-parity/data.ts"
 
 export type { Problem }
 
 export const ROOT = resolve(import.meta.dirname, "../..")
-export const PARITY = join(ROOT, "graphql-parity")
+export const PARITY = join(ROOT, "test/graphql-parity")
 export const CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? resolve(ROOT, "../../../fast-linter-test-corpus")
 /** The graphql-eslint checkout of the test corpus (rule tests and their mock files). */
 export const CHECKOUT = join(CORPUS, "graphql-eslint/packages/plugin")
@@ -24,7 +24,7 @@ export const ROOT_TOKEN = "<root>"
 // every case and corpus file has its own schema.
 process.env["NODE_ENV"] = "test"
 
-const parityRequire = createRequire(join(PARITY, "package.json"))
+const parityRequire = createRequire(join(ROOT, "package.json"))
 const versionOf = (name: string): string =>
   (parityRequire(`${name}/package.json`) as { readonly version: string }).version
 

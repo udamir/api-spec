@@ -17,12 +17,12 @@ import { createHash } from "node:crypto"
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join, relative, resolve } from "node:path"
-import { parseDocument, parseGraphql } from "@api-spec/lint-adapters"
-import { defineRule, toPointer, type NodeView } from "@api-spec/lint-core"
-import { runTree, Sink, treeRule } from "@api-spec/lint-engine/tree"
-import { builtinTree } from "@api-spec/lint-kinds"
-import { detectFormats, treeKey } from "@api-spec/lint-model"
-import { bundle } from "@api-spec/lint-resolver"
+import { parseDocument, parseGraphql } from "../src/parse/index.ts"
+import { defineRule, toPointer, type NodeView } from "../src/core/index.ts"
+import { runTree, Sink, treeRule } from "../src/engine/tree/index.ts"
+import { builtinTree } from "../src/kinds/index.ts"
+import { detectFormats, treeKey } from "../src/model/index.ts"
+import { bundle } from "../src/resolve/index.ts"
 import { jsonCrawlWalk, rootFollowsSkipped } from "./json-crawl-kernel.ts"
 
 const ROOT = resolve(import.meta.dirname, "..")
@@ -31,7 +31,7 @@ const SNAPSHOT = join(ROOT, "scripts", "walk-digests.json")
 const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")
 const TEST_CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? join(GH, "fast-linter-test-corpus")
 const PROTOAPI = process.env["FAST_LINT_PROTOAPI"] ?? join(GH, "rules-design-poc/corpus")
-const GRAPHQL_SUMMARY = join(ROOT, "graphql-parity/fixtures/corpus/summary.json")
+const GRAPHQL_SUMMARY = join(ROOT, "test/graphql-parity/fixtures/corpus/summary.json")
 
 const args = process.argv.slice(2)
 const kernelIndex = args.indexOf("--kernel")

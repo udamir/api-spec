@@ -78,10 +78,10 @@
       "types": "./dist/reporters-redocly.d.mts",
       "default": "./dist/reporters-redocly.mjs"
     },
-    "./cli": {
-      "source": "./src/cli.ts",
-      "types": "./dist/cli.d.mts",
-      "default": "./dist/cli.mjs"
+    "./internal": {
+      "source": "./src/internal.ts",
+      "types": "./dist/internal.d.mts",
+      "default": "./dist/internal.mjs"
     },
     "./package.json": "./package.json"
   },
@@ -120,9 +120,9 @@
         "types": "./dist/reporters-redocly.d.mts",
         "default": "./dist/reporters-redocly.mjs"
       },
-      "./cli": {
-        "types": "./dist/cli.d.mts",
-        "default": "./dist/cli.mjs"
+      "./internal": {
+        "types": "./dist/internal.d.mts",
+        "default": "./dist/internal.mjs"
       },
       "./package.json": "./package.json"
     }
@@ -137,11 +137,13 @@
     "docs:rules": "node --conditions=source scripts/catalog/docs.ts",
     "test": "vp test run",
     "test:parity": "FAST_LINT_FULL=1 vp test run && pnpm test:graphql",
-    "test:graphql": "pnpm --filter @api-spec/lint-graphql-parity test",
+    "test:graphql": "vp test run --root test/graphql-parity",
+    "graphql:inventory": "node scripts/convert/graphql-eslint-inventory.ts",
+    "graphql:convert-tests": "node scripts/convert/graphql-eslint-rule-tests.ts",
+    "graphql:oracle-corpus": "node scripts/convert/graphql-eslint-corpus.ts",
     "coverage": "vp test run --coverage",
     "build": "vp pack",
     "verify": "pnpm typecheck && vp check && pnpm check:arch && pnpm check:catalog && pnpm check:walk && pnpm coverage && pnpm test:graphql && pnpm build",
-    "lint:dev": "node --conditions=source cli/src/main.ts",
     "bench:check": "node bench/budget.ts",
     "prepublishOnly": "pnpm verify"
   },
@@ -159,21 +161,8 @@
     "@bufbuild/protobuf": "2.17.0"
   },
   "devDependencies": {
-    "@api-spec/lint-adapters": "workspace:*",
-    "@api-spec/lint-cli": "workspace:*",
-    "@api-spec/lint-compat": "workspace:*",
-    "@api-spec/lint-core": "workspace:*",
-    "@api-spec/lint-engine": "workspace:*",
-    "@api-spec/lint-functions": "workspace:*",
-    "@api-spec/lint-kinds": "workspace:*",
-    "@api-spec/lint-library": "workspace:*",
-    "@api-spec/lint-loader": "workspace:*",
-    "@api-spec/lint-model": "workspace:*",
-    "@api-spec/lint-query": "workspace:*",
-    "@api-spec/lint-reporters": "workspace:*",
-    "@api-spec/lint-resolver": "workspace:*",
-    "@api-spec/lint-rulesets": "workspace:*",
     "@asyncapi/specs": "6.11.1",
+    "@graphql-eslint/eslint-plugin": "4.4.2",
     "@stoplight/better-ajv-errors": "1.0.3",
     "@stoplight/json": "3.21.7",
     "@stoplight/json-ref-resolver": "3.1.6",
@@ -195,6 +184,7 @@
     "ajv-draft-04": "1.0.0",
     "ajv-errors": "3.0.0",
     "ajv-formats": "2.1.1",
+    "eslint": "10.15.0",
     "fast-check": "4.11.0",
     "inflected": "2.1.0",
     "jsonschema": "1.5.0",

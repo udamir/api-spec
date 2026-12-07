@@ -40,7 +40,7 @@ import {
   type Run,
   VERSIONS,
 } from "./graphql-eslint-shared.ts"
-import type { ParityCase } from "../../graphql-parity/src/index.ts"
+import type { ParityCase } from "../../test/graphql-parity/data.ts"
 import { formatJson, sourceOf } from "./rulesets-shared-oracle.ts"
 
 const OUT = join(PARITY, "fixtures/rule-tests.json")

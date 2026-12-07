@@ -48,6 +48,7 @@
   },
   "scripts": {
     "aspec": "vpx src/cli/main.ts",
+    "lint:dev": "node --conditions=source src/lint-command/main.ts",
     "build": "vp pack",
     "check": "vp check",
     "typecheck": "tsc -p tsconfig.json --noEmit",

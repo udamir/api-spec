@@ -12,7 +12,7 @@
 // `{asset:<name>}`, `{asset:<name>|no-ext}`, `{__dirname}`, `{date}`) as upstream has them.
 //
 // Usage: node scripts/convert/spectral-harness-convert.ts
-// Reads $FAST_LINT_TEST_CORPUS/spectral, writes packages/cli/test/fixtures/spectral-harness.
+// Reads $FAST_LINT_TEST_CORPUS/spectral, writes packages/cli/test/lint/fixtures/spectral-harness.
 
 import { spawnSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
@@ -30,7 +30,7 @@ import {
   toJson,
 } from "./spectral-rulesets-loader.ts"
 
-const OUT = join(ROOT, "cli/test/fixtures/spectral-harness")
+const OUT = join(ROOT, "../cli/test/lint/fixtures/spectral-harness")
 const HARNESS = join(SPECTRAL, "test-harness")
 const SCENARIOS = join(HARNESS, "scenarios")
 const CLI = join(dirname(resolvePackage("@stoplight/spectral-cli")), "index.js")

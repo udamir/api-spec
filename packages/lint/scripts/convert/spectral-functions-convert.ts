@@ -38,7 +38,7 @@ import {
   requireFunctions,
 } from "./spectral-rulesets-oracle.ts"
 
-const OUT = join(ROOT, "functions/test/fixtures/spectral-functions")
+const OUT = join(ROOT, "test/rules/fixtures/spectral-functions")
 const FUNCTIONS_SRC = join(SPECTRAL, "packages/functions/src")
 const TESTS = join(FUNCTIONS_SRC, "__tests__")
 const RULE = "my-rule"

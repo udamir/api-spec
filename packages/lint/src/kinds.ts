@@ -2,7 +2,7 @@
 // `registerKinds` and the members of a kind tree, for third-party formats. The built-in kind trees stay internal.
 // `Family` is the declaration `@api-spec/lint/rule` publishes, re-exported because `KindsProvider.family` names it.
 
-export { defineKinds, registerKinds } from "@api-spec/lint-kinds"
+export { defineKinds, registerKinds } from "./kinds/index.ts"
 export type {
   Family,
   KindMeta,
@@ -14,4 +14,4 @@ export type {
   RequiredSource,
   ScopeOp,
   TypeSource,
-} from "@api-spec/lint-kinds"
+} from "./kinds/index.ts"

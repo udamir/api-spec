@@ -11,8 +11,8 @@
 import { mkdtempSync, readdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import type { Rule } from "@api-spec/lint-core"
-import { asLoaded, createLinter } from "@api-spec/lint-library"
+import type { Rule } from "../src/core/index.ts"
+import { asLoaded, createLinter } from "../src/linter/index.ts"
 
 const [profile = "native", variant = "port", roundsArg = "5", scope = "examples"] = process.argv.slice(2)
 const CORPUS = process.env["FAST_LINT_CORPUS"] ?? resolve(import.meta.dirname, "../../../../speclint-poc/corpus/cache")

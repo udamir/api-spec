@@ -10,7 +10,7 @@ export {
   referencedPointers,
   resultsUnder,
   summarize,
-} from "@api-spec/lint-library/embed"
+} from "./linter/embedding.ts"
 export type {
   Counts,
   EmbedOptions,
@@ -23,7 +23,7 @@ export type {
   OperationReport,
   Result,
   SeverityCounts,
-} from "@api-spec/lint-library/embed"
+} from "./linter/embedding.ts"
 export type {
   AbortSignalLike,
   JsonPath,
@@ -36,5 +36,5 @@ export type {
   SeverityNumber,
   Suggestion,
   SuppressionDirective,
-} from "@api-spec/lint-core"
-export type { LoadedRuleset } from "@api-spec/lint-loader"
+} from "./core/index.ts"
+export type { LoadedRuleset } from "./config/index.ts"

@@ -19,8 +19,8 @@ import {
   redoclyProblems,
   type Preset,
   type Problem,
-} from "../test-support/redocly-differential.ts"
-import { explanationOf } from "../test-support/redocly-differential-known.ts"
+} from "../test/support/redocly-differential.ts"
+import { explanationOf } from "../test/support/redocly-differential-known.ts"
 
 const args = process.argv.slice(2)
 const saveAt = args.indexOf("--save")

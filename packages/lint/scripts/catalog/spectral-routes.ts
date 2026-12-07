@@ -6,10 +6,10 @@
 // run time (the engine decides each plan's routes when it builds it); `check:catalog` compares the file with a fresh
 // generation, so a change of the certified subset shows in review.
 
-import { planFor } from "../../engine/src/plan.ts"
-import { spectralRoutes } from "../../engine/src/spectral-route.ts"
-import { detectFormats } from "../../model/src/index.ts"
-import { SPECTRAL_IMPLEMENTATIONS, type SpectralPresetName } from "../../rulesets/src/implementations.ts"
+import { planFor } from "../../src/engine/plan.ts"
+import { spectralRoutes } from "../../src/engine/spectral-route.ts"
+import { detectFormats } from "../../src/model/index.ts"
+import { SPECTRAL_IMPLEMENTATIONS, type SpectralPresetName } from "../../src/rules/builtin/implementations.ts"
 
 export const ROUTES_FILE = "spectral-routes.json"
 

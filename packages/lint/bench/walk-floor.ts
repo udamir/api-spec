@@ -9,12 +9,12 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
-import { parseDocument } from "@api-spec/lint-adapters"
-import type { TreeRule } from "@api-spec/lint-core"
-import { runTree, Sink } from "@api-spec/lint-engine/tree"
-import { builtinTree, type EngineTree } from "@api-spec/lint-kinds"
-import { detectFormats, treeKey } from "@api-spec/lint-model"
-import { bundle } from "@api-spec/lint-resolver"
+import { parseDocument } from "../src/parse/index.ts"
+import type { TreeRule } from "../src/core/index.ts"
+import { runTree, Sink } from "../src/engine/tree/index.ts"
+import { builtinTree, type EngineTree } from "../src/kinds/index.ts"
+import { detectFormats, treeKey } from "../src/model/index.ts"
+import { bundle } from "../src/resolve/index.ts"
 
 const CORPUS = process.env["FAST_LINT_CORPUS"] ?? resolve(import.meta.dirname, "../../../../speclint-poc/corpus/cache")
 const [engine = "tree", roundsArg = "10"] = process.argv.slice(2)

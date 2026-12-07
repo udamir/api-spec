@@ -197,48 +197,9 @@ importers:
         specifier: 0.1.0
         version: 0.1.0(@bufbuild/protobuf@2.17.0)
     devDependencies:
-      '@api-spec/lint-adapters':
-        specifier: workspace:*
-        version: link:adapters
-      '@api-spec/lint-cli':
-        specifier: workspace:*
-        version: link:cli
-      '@api-spec/lint-compat':
-        specifier: workspace:*
-        version: link:compat
-      '@api-spec/lint-core':
-        specifier: workspace:*
-        version: link:core
-      '@api-spec/lint-engine':
-        specifier: workspace:*
-        version: link:engine
-      '@api-spec/lint-functions':
-        specifier: workspace:*
-        version: link:functions
-      '@api-spec/lint-kinds':
-        specifier: workspace:*
-        version: link:kinds
-      '@api-spec/lint-library':
-        specifier: workspace:*
-        version: link:library
-      '@api-spec/lint-loader':
-        specifier: workspace:*
-        version: link:loader
-      '@api-spec/lint-model':
-        specifier: workspace:*
-        version: link:model
-      '@api-spec/lint-query':
-        specifier: workspace:*
-        version: link:query
-      '@api-spec/lint-reporters':
-        specifier: workspace:*
-        version: link:reporters
-      '@api-spec/lint-resolver':
-        specifier: workspace:*
-        version: link:resolver
-      '@api-spec/lint-rulesets':
-        specifier: workspace:*
-        version: link:rulesets
+      '@graphql-eslint/eslint-plugin':
+        specifier: 4.4.2
+        version: 4.4.2(@types/node@26.6.11)(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(graphql@16.15.0)(supports-color@8.1.1)(typescript@7.0.2)
       '@stoplight/better-ajv-errors':
         specifier: 1.0.3
         version: 1.0.3(ajv@8.20.0)
@@ -302,6 +263,9 @@ importers:
       ajv-formats:
         specifier: 2.1.1
         version: 2.1.1(ajv@8.20.0)
+      eslint:
+        specifier: 10.15.0
+        version: 10.15.0(jiti@2.7.0)(supports-color@8.1.1)
       fast-check:
         specifier: 4.11.0
         version: 4.11.0
@@ -333,258 +297,6 @@ importers:
       '@bufbuild/protobuf':
         specifier: 2.17.0
         version: 2.17.0
-
-  packages/lint/adapters:
-    dependencies:
-      '@api-spec/lint-core':
-        specifier: workspace:*
-        version: link:../core
-      '@api-spec/yaml':
-        specifier: workspace:*
-        version: link:../../yaml
-      gqlapi:
-        specifier: 0.6.0
-        version: 0.6.0(graphql@16.15.0)
-      graphql:
-        specifier: 16.15.0
-        version: 16.15.0
-      protoapi:
-        specifier: 0.1.0
-        version: 0.1.0(@bufbuild/protobuf@2.17.0)
-    optionalDependencies:
-      '@bufbuild/protobuf':
-        specifier: 2.17.0
-        version: 2.17.0
-
-  packages/lint/cli:
-    dependencies:
-      '@api-spec/lint-core':
-        specifier: workspace:*
-        version: link:../core
-      '@api-spec/lint-library':
-        specifier: workspace:*
-        version: link:../library
-      '@api-spec/lint-loader':
-        specifier: workspace:*
-        version: link:../loader
-      '@api-spec/lint-reporters':
-        specifier: workspace:*
-        version: link:../reporters
-
-  packages/lint/compat:
-    dependencies:
-      '@api-spec/jv':
-        specifier: workspace:*
-        version: link:../../jv
-      '@api-spec/lint-adapters':
-        specifier: workspace:*
-        version: link:../adapters
-      '@api-spec/lint-core':
-        specifier: workspace:*
-        version: link:../core
-      '@api-spec/lint-engine':
-        specifier: workspace:*
-        version: link:../engine
-      '@api-spec/lint-functions':
-        specifier: workspace:*
-        version: link:../functions
-      '@api-spec/lint-model':
-        specifier: workspace:*
-        version: link:../model
-      '@api-spec/lint-query':
-        specifier: workspace:*
-        version: link:../query
-      '@api-spec/lint-rulesets':
-        specifier: workspace:*
-        version: link:../rulesets
-
-  packages/lint/core:
-    dependencies:
-      '@api-spec/jv':
-        specifier: workspace:*
-        version: link:../../jv
-      '@api-spec/lint-kinds':
-        specifier: workspace:*
-        version: link:../kinds
-
-  packages/lint/engine:
-    dependencies:
-      '@api-spec/jv':
-        specifier: workspace:*
-        version: link:../../jv
-      '@api-spec/lint-core':
-        specifier: workspace:*
-        version: link:../core
-      '@api-spec/lint-kinds':
-        specifier: workspace:*
-        version: link:../kinds
-      '@api-spec/lint-model':
-        specifier: workspace:*
-        version: link:../model
-      '@api-spec/lint-query':
-        specifier: workspace:*
-        version: link:../query
-      '@api-spec/lint-resolver':
-        specifier: workspace:*
-        version: link:../resolver
-      json-crawl:
-        specifier: 1.3.0
-        version: 1.3.0
-    devDependencies:
-      '@api-spec/lint-adapters':
-        specifier: workspace:*
-        version: link:../adapters
-
-  packages/lint/functions:
-    dependencies:
-      '@api-spec/jv':
-        specifier: workspace:*
-        version: link:../../jv
-      '@api-spec/lint-core':
-        specifier: workspace:*
-        version: link:../core
-      '@api-spec/lint-model':
-        specifier: workspace:*
-        version: link:../model
-      '@api-spec/lint-query':
-        specifier: workspace:*
-        version: link:../query
-
-  packages/lint/graphql-parity:
-    devDependencies:
-      '@graphql-eslint/eslint-plugin':
-        specifier: 4.4.2
-        version: 4.4.2(@types/node@24.19.0)(eslint@10.15.0(jiti@2.7.0)(supports-color@7.2.0))(graphql@16.15.0)(supports-color@7.2.0)(typescript@7.0.2)
-      eslint:
-        specifier: 10.15.0
-        version: 10.15.0(jiti@2.7.0)(supports-color@7.2.0)
-      gqlapi:
-        specifier: 0.6.0
-        version: 0.6.0(graphql@16.15.0)
-      graphql:
-        specifier: 16.15.0
-        version: 16.15.0
-
-  packages/lint/kinds: {}
-
-  packages/lint/library:
-    dependencies:
-      '@api-spec/lint-adapters':
-        specifier: workspace:*
-        version: link:../adapters
-      '@api-spec/lint-core':
-        specifier: workspace:*
-        version: link:../core
-      '@api-spec/lint-engine':
-        specifier: workspace:*
-        version: link:../engine
-      '@api-spec/lint-functions':
-        specifier: workspace:*
-        version: link:../functions
-      '@api-spec/lint-loader':
-        specifier: workspace:*
-        version: link:../loader
-      '@api-spec/lint-model':
-        specifier: workspace:*
-        version: link:../model
-      '@api-spec/lint-query':
-        specifier: workspace:*
-        version: link:../query
-      '@api-spec/lint-resolver':
-        specifier: workspace:*
-        version: link:../resolver
-      '@api-spec/lint-rulesets':
-        specifier: workspace:*
-        version: link:../rulesets
-
-  packages/lint/loader:
-    dependencies:
-      '@api-spec/jv':
-        specifier: workspace:*
-        version: link:../../jv
-      '@api-spec/lint-adapters':
-        specifier: workspace:*
-        version: link:../adapters
-      '@api-spec/lint-compat':
-        specifier: workspace:*
-        version: link:../compat
-      '@api-spec/lint-core':
-        specifier: workspace:*
-        version: link:../core
-      '@api-spec/lint-functions':
-        specifier: workspace:*
-        version: link:../functions
-      '@api-spec/lint-model':
-        specifier: workspace:*
-        version: link:../model
-      '@api-spec/lint-rulesets':
-        specifier: workspace:*
-        version: link:../rulesets
-    devDependencies:
-      '@api-spec/lint-engine':
-        specifier: workspace:*
-        version: link:../engine
-      '@api-spec/lint-resolver':
-        specifier: workspace:*
-        version: link:../resolver
-
-  packages/lint/model:
-    dependencies:
-      '@api-spec/lint-core':
-        specifier: workspace:*
-        version: link:../core
-      '@api-spec/lint-kinds':
-        specifier: workspace:*
-        version: link:../kinds
-
-  packages/lint/query:
-    dependencies:
-      '@api-spec/lint-core':
-        specifier: workspace:*
-        version: link:../core
-
-  packages/lint/reporters:
-    dependencies:
-      '@api-spec/lint-core':
-        specifier: workspace:*
-        version: link:../core
-
-  packages/lint/resolver:
-    dependencies:
-      '@api-spec/lint-core':
-        specifier: workspace:*
-        version: link:../core
-      api-ref-bundler:
-        specifier: 1.1.0
-        version: 1.1.0
-      json-crawl:
-        specifier: 1.3.0
-        version: 1.3.0
-
-  packages/lint/rulesets:
-    dependencies:
-      '@api-spec/lint-core':
-        specifier: workspace:*
-        version: link:../core
-      '@api-spec/lint-functions':
-        specifier: workspace:*
-        version: link:../functions
-      '@api-spec/lint-model':
-        specifier: workspace:*
-        version: link:../model
-      '@asyncapi/specs':
-        specifier: 6.11.1
-        version: 6.11.1
-    devDependencies:
-      '@api-spec/lint-adapters':
-        specifier: workspace:*
-        version: link:../adapters
-      '@api-spec/lint-engine':
-        specifier: workspace:*
-        version: link:../engine
-      '@api-spec/lint-resolver':
-        specifier: workspace:*
-        version: link:../resolver
 
   packages/yaml:
     devDependencies:
@@ -641,10 +353,6 @@ packages:
 
   '@babel/code-frame@7.29.17':
     resolution: {integrity: sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==}
-    engines: {node: '>=6.9.0'}
-
-  '@babel/code-frame@7.29.7':
-    resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
     engines: {node: '>=6.9.0'}
 
   '@babel/compat-data@7.29.17':
@@ -4853,28 +4561,22 @@ snapshots:
       js-tokens: 4.0.0
       picocolors: 1.1.1
 
-  '@babel/code-frame@7.29.7':
-    dependencies:
-      '@babel/helper-validator-identifier': 7.29.7
-      js-tokens: 4.0.0
-      picocolors: 1.1.1
-
   '@babel/compat-data@7.29.17': {}
 
-  '@babel/core@7.29.17(supports-color@7.2.0)':
+  '@babel/core@7.29.17(supports-color@8.1.1)':
     dependencies:
       '@babel/code-frame': 7.29.17
       '@babel/generator': 7.29.17
       '@babel/helper-compilation-targets': 7.29.17
-      '@babel/helper-module-transforms': 7.29.17(@babel/core@7.29.17(supports-color@7.2.0))(supports-color@7.2.0)
+      '@babel/helper-module-transforms': 7.29.17(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1)
       '@babel/helpers': 7.29.17
       '@babel/parser': 7.29.17
       '@babel/template': 7.29.17
-      '@babel/traverse': 7.29.17(supports-color@7.2.0)
+      '@babel/traverse': 7.29.17(supports-color@8.1.1)
       '@babel/types': 7.29.17
       '@jridgewell/remapping': 2.3.5
       convert-source-map: 2.0.0
-      debug: 4.4.3(supports-color@7.2.0)
+      debug: 4.4.3(supports-color@8.1.1)
       gensync: 1.0.0-beta.2
       json5: 2.2.3
       semver: 6.3.2
@@ -4899,19 +4601,19 @@ snapshots:
 
   '@babel/helper-globals@7.29.17': {}
 
-  '@babel/helper-module-imports@7.29.17(supports-color@7.2.0)':
+  '@babel/helper-module-imports@7.29.17(supports-color@8.1.1)':
     dependencies:
-      '@babel/traverse': 7.29.17(supports-color@7.2.0)
+      '@babel/traverse': 7.29.17(supports-color@8.1.1)
       '@babel/types': 7.29.17
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/helper-module-transforms@7.29.17(@babel/core@7.29.17(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@babel/helper-module-transforms@7.29.17(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
-      '@babel/core': 7.29.17(supports-color@7.2.0)
-      '@babel/helper-module-imports': 7.29.17(supports-color@7.2.0)
+      '@babel/core': 7.29.17(supports-color@8.1.1)
+      '@babel/helper-module-imports': 7.29.17(supports-color@8.1.1)
       '@babel/helper-validator-identifier': 7.29.17
-      '@babel/traverse': 7.29.17(supports-color@7.2.0)
+      '@babel/traverse': 7.29.17(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -4946,7 +4648,7 @@ snapshots:
       '@babel/parser': 7.29.17
       '@babel/types': 7.29.17
 
-  '@babel/traverse@7.29.17(supports-color@7.2.0)':
+  '@babel/traverse@7.29.17(supports-color@8.1.1)':
     dependencies:
       '@babel/code-frame': 7.29.17
       '@babel/generator': 7.29.17
@@ -4954,7 +4656,7 @@ snapshots:
       '@babel/parser': 7.29.17
       '@babel/template': 7.29.17
       '@babel/types': 7.29.17
-      debug: 4.4.3(supports-color@7.2.0)
+      debug: 4.4.3(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -4997,17 +4699,17 @@ snapshots:
       '@envelop/instrumentation': 1.0.1
       '@envelop/types': 5.2.2
       '@whatwg-node/promise-helpers': 1.3.2
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@envelop/instrumentation@1.0.1':
     dependencies:
       '@whatwg-node/promise-helpers': 1.3.2
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@envelop/types@5.2.2':
     dependencies:
       '@whatwg-node/promise-helpers': 1.3.2
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
@@ -5087,17 +4789,17 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@eslint-community/eslint-utils@4.10.1(eslint@10.15.0(jiti@2.7.0)(supports-color@7.2.0))':
+  '@eslint-community/eslint-utils@4.10.1(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))':
     dependencies:
-      eslint: 10.15.0(jiti@2.7.0)(supports-color@7.2.0)
+      eslint: 10.15.0(jiti@2.7.0)(supports-color@8.1.1)
       eslint-visitor-keys: 3.4.3
 
   '@eslint-community/regexpp@4.12.4': {}
 
-  '@eslint/config-array@0.23.7(supports-color@7.2.0)':
+  '@eslint/config-array@0.23.7(supports-color@8.1.1)':
     dependencies:
       '@eslint/object-schema': 3.0.5
-      debug: 4.4.3(supports-color@7.2.0)
+      debug: 4.4.3(supports-color@8.1.1)
       minimatch: 11.0.10
     transitivePeerDependencies:
       - supports-color
@@ -5119,16 +4821,16 @@ snapshots:
 
   '@fastify/busboy@3.2.7': {}
 
-  '@graphql-eslint/eslint-plugin@4.4.2(@types/node@24.19.0)(eslint@10.15.0(jiti@2.7.0)(supports-color@7.2.0))(graphql@16.15.0)(supports-color@7.2.0)(typescript@7.0.2)':
+  '@graphql-eslint/eslint-plugin@4.4.2(@types/node@26.6.11)(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))(graphql@16.15.0)(supports-color@8.1.1)(typescript@7.0.2)':
     dependencies:
-      '@graphql-tools/code-file-loader': 8.1.43(graphql@16.15.0)(supports-color@7.2.0)
-      '@graphql-tools/graphql-tag-pluck': 8.3.41(graphql@16.15.0)(supports-color@7.2.0)
+      '@graphql-tools/code-file-loader': 8.1.43(graphql@16.15.0)(supports-color@8.1.1)
+      '@graphql-tools/graphql-tag-pluck': 8.3.41(graphql@16.15.0)(supports-color@8.1.1)
       '@graphql-tools/utils': 10.11.0(graphql@16.15.0)
-      debug: 4.4.3(supports-color@7.2.0)
-      eslint: 10.15.0(jiti@2.7.0)(supports-color@7.2.0)
+      debug: 4.4.3(supports-color@8.1.1)
+      eslint: 10.15.0(jiti@2.7.0)(supports-color@8.1.1)
       fast-glob: 3.2.12
       graphql: 16.15.0
-      graphql-config: 5.1.8(@types/node@24.19.0)(graphql@16.15.0)(typescript@7.0.2)
+      graphql-config: 5.1.8(@types/node@26.6.11)(graphql@16.15.0)(typescript@7.0.2)
       graphql-depth-limit: 1.1.0(graphql@16.15.0)
       lodash.lowercase: 4.3.0
     transitivePeerDependencies:
@@ -5150,15 +4852,15 @@ snapshots:
       '@whatwg-node/promise-helpers': 1.3.2
       dataloader: 2.2.3
       graphql: 16.15.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
-  '@graphql-tools/code-file-loader@8.1.43(graphql@16.15.0)(supports-color@7.2.0)':
+  '@graphql-tools/code-file-loader@8.1.43(graphql@16.15.0)(supports-color@8.1.1)':
     dependencies:
-      '@graphql-tools/graphql-tag-pluck': 8.3.41(graphql@16.15.0)(supports-color@7.2.0)
+      '@graphql-tools/graphql-tag-pluck': 8.3.41(graphql@16.15.0)(supports-color@8.1.1)
       '@graphql-tools/utils': 12.1.0(graphql@16.15.0)
       globby: 11.1.0
       graphql: 16.15.0
-      tslib: 2.8.1
+      tslib: 2.9.1
       unixify: 1.0.0
     transitivePeerDependencies:
       - supports-color
@@ -5172,7 +4874,7 @@ snapshots:
       '@whatwg-node/promise-helpers': 1.3.2
       dataloader: 2.2.3
       graphql: 16.15.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@graphql-tools/executor-common@1.1.1(graphql@16.15.0)':
     dependencies:
@@ -5188,7 +4890,7 @@ snapshots:
       graphql: 16.15.0
       graphql-ws: 6.4.3(graphql@16.15.0)(ws@8.23.1)
       isows: 1.0.8(ws@8.23.1)
-      tslib: 2.8.1
+      tslib: 2.9.1
       ws: 8.23.1
     transitivePeerDependencies:
       - '@fastify/websocket'
@@ -5196,7 +4898,7 @@ snapshots:
       - crossws
       - utf-8-validate
 
-  '@graphql-tools/executor-http@3.6.2(@types/node@24.19.0)(graphql@16.15.0)':
+  '@graphql-tools/executor-http@3.6.2(@types/node@26.6.11)(graphql@16.15.0)':
     dependencies:
       '@graphql-hive/signal': 2.1.0
       '@graphql-tools/executor-common': 1.1.1(graphql@16.15.0)
@@ -5206,8 +4908,8 @@ snapshots:
       '@whatwg-node/fetch': 0.10.13
       '@whatwg-node/promise-helpers': 1.3.2
       graphql: 16.15.0
-      meros: 1.3.2(@types/node@24.19.0)
-      tslib: 2.8.1
+      meros: 1.3.2(@types/node@26.6.11)
+      tslib: 2.9.1
     transitivePeerDependencies:
       - '@types/node'
 
@@ -5217,7 +4919,7 @@ snapshots:
       '@types/ws': 8.18.2
       graphql: 16.15.0
       isomorphic-ws: 5.0.0(ws@8.23.1)
-      tslib: 2.8.1
+      tslib: 2.9.1
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
@@ -5231,7 +4933,7 @@ snapshots:
       '@whatwg-node/disposablestack': 0.1.0
       '@whatwg-node/promise-helpers': 2.0.2
       graphql: 16.15.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@graphql-tools/graphql-file-loader@8.1.24(graphql@16.15.0)':
     dependencies:
@@ -5239,18 +4941,18 @@ snapshots:
       '@graphql-tools/utils': 12.1.0(graphql@16.15.0)
       globby: 11.1.0
       graphql: 16.15.0
-      tslib: 2.8.1
+      tslib: 2.9.1
       unixify: 1.0.0
 
-  '@graphql-tools/graphql-tag-pluck@8.3.41(graphql@16.15.0)(supports-color@7.2.0)':
+  '@graphql-tools/graphql-tag-pluck@8.3.41(graphql@16.15.0)(supports-color@8.1.1)':
     dependencies:
-      '@babel/core': 7.29.17(supports-color@7.2.0)
-      '@babel/parser': 7.29.15
-      '@babel/traverse': 7.29.17(supports-color@7.2.0)
-      '@babel/types': 7.29.15
+      '@babel/core': 7.29.17(supports-color@8.1.1)
+      '@babel/parser': 7.29.17
+      '@babel/traverse': 7.29.17(supports-color@8.1.1)
+      '@babel/types': 7.29.17
       '@graphql-tools/utils': 12.1.0(graphql@16.15.0)
       graphql: 16.15.0
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
 
@@ -5259,14 +4961,14 @@ snapshots:
       '@graphql-tools/utils': 12.1.0(graphql@16.15.0)
       graphql: 16.15.0
       resolve-from: 5.0.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@graphql-tools/json-file-loader@8.0.38(graphql@16.15.0)':
     dependencies:
       '@graphql-tools/utils': 12.1.0(graphql@16.15.0)
       globby: 11.1.0
       graphql: 16.15.0
-      tslib: 2.8.1
+      tslib: 2.9.1
       unixify: 1.0.0
 
   '@graphql-tools/load@8.1.21(graphql@16.15.0)':
@@ -5275,25 +4977,25 @@ snapshots:
       '@graphql-tools/utils': 12.1.0(graphql@16.15.0)
       graphql: 16.15.0
       p-limit: 3.1.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@graphql-tools/merge@9.2.8(graphql@16.15.0)':
     dependencies:
       '@graphql-tools/utils': 12.1.0(graphql@16.15.0)
       graphql: 16.15.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@graphql-tools/schema@10.1.5(graphql@16.15.0)':
     dependencies:
       '@graphql-tools/merge': 9.2.8(graphql@16.15.0)
       '@graphql-tools/utils': 12.1.0(graphql@16.15.0)
       graphql: 16.15.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
-  '@graphql-tools/url-loader@9.1.14(@types/node@24.19.0)(graphql@16.15.0)':
+  '@graphql-tools/url-loader@9.1.14(@types/node@26.6.11)(graphql@16.15.0)':
     dependencies:
       '@graphql-tools/executor-graphql-ws': 3.2.2(graphql@16.15.0)
-      '@graphql-tools/executor-http': 3.6.2(@types/node@24.19.0)(graphql@16.15.0)
+      '@graphql-tools/executor-http': 3.6.2(@types/node@26.6.11)(graphql@16.15.0)
       '@graphql-tools/executor-legacy-ws': 1.1.39(graphql@16.15.0)
       '@graphql-tools/utils': 12.1.0(graphql@16.15.0)
       '@graphql-tools/wrap': 11.2.8(graphql@16.15.0)
@@ -5303,7 +5005,7 @@ snapshots:
       graphql: 16.15.0
       isomorphic-ws: 5.0.0(ws@8.23.1)
       sync-fetch: 0.7.1
-      tslib: 2.8.1
+      tslib: 2.9.1
       ws: 8.23.1
     transitivePeerDependencies:
       - '@fastify/websocket'
@@ -5318,7 +5020,7 @@ snapshots:
       '@whatwg-node/promise-helpers': 1.3.2
       cross-inspect: 1.0.1
       graphql: 16.15.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@graphql-tools/utils@12.1.0(graphql@16.15.0)':
     dependencies:
@@ -5326,7 +5028,7 @@ snapshots:
       '@whatwg-node/promise-helpers': 2.0.2
       cross-inspect: 1.0.1
       graphql: 16.15.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@graphql-tools/wrap@11.2.8(graphql@16.15.0)':
     dependencies:
@@ -5335,7 +5037,7 @@ snapshots:
       '@graphql-tools/utils': 12.1.0(graphql@16.15.0)
       '@whatwg-node/promise-helpers': 1.3.2
       graphql: 16.15.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@graphql-typed-document-node/core@3.2.0(graphql@16.15.0)':
     dependencies:
@@ -6194,7 +5896,7 @@ snapshots:
 
   '@types/es-aggregate-error@1.0.6':
     dependencies:
-      '@types/node': 24.19.0
+      '@types/node': 26.6.11
 
   '@types/esrecurse@4.3.1': {}
 
@@ -6653,12 +6355,12 @@ snapshots:
   '@whatwg-node/disposablestack@0.0.6':
     dependencies:
       '@whatwg-node/promise-helpers': 1.3.2
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@whatwg-node/disposablestack@0.1.0':
     dependencies:
       '@whatwg-node/promise-helpers': 2.0.2
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@whatwg-node/fetch@0.10.13':
     dependencies:
@@ -6675,7 +6377,7 @@ snapshots:
       '@fastify/busboy': 3.2.7
       '@whatwg-node/disposablestack': 0.0.6
       '@whatwg-node/promise-helpers': 1.3.2
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@whatwg-node/node-fetch@0.9.4':
     dependencies:
@@ -6686,7 +6388,7 @@ snapshots:
 
   '@whatwg-node/promise-helpers@1.3.2':
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@whatwg-node/promise-helpers@2.0.2':
     dependencies:
@@ -7008,7 +6710,7 @@ snapshots:
 
   cross-inspect@1.0.1:
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   cross-spawn@7.1.2:
     dependencies:
@@ -7040,11 +6742,11 @@ snapshots:
 
   dataloader@2.2.3: {}
 
-  debug@4.4.3(supports-color@7.2.0):
+  debug@4.4.3(supports-color@8.1.1):
     dependencies:
       ms: 2.1.3
     optionalDependencies:
-      supports-color: 7.2.0
+      supports-color: 8.1.1
 
   deep-is@0.1.4: {}
 
@@ -7237,11 +6939,11 @@ snapshots:
 
   eslint-visitor-keys@5.0.1: {}
 
-  eslint@10.15.0(jiti@2.7.0)(supports-color@7.2.0):
+  eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1):
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.15.0(jiti@2.7.0)(supports-color@7.2.0))
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))
       '@eslint-community/regexpp': 4.12.4
-      '@eslint/config-array': 0.23.7(supports-color@7.2.0)
+      '@eslint/config-array': 0.23.7(supports-color@8.1.1)
       '@eslint/config-helpers': 0.7.0
       '@eslint/core': 1.2.1
       '@eslint/plugin-kit': 0.7.3
@@ -7251,7 +6953,7 @@ snapshots:
       '@types/estree': 1.0.9
       ajv: 6.15.0
       cross-spawn: 7.1.2
-      debug: 4.4.3(supports-color@7.2.0)
+      debug: 4.4.3(supports-color@8.1.1)
       escape-string-regexp: 4.0.0
       eslint-scope: 9.1.2
       eslint-visitor-keys: 5.0.1
@@ -7477,20 +7179,20 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
-  graphql-config@5.1.8(@types/node@24.19.0)(graphql@16.15.0)(typescript@7.0.2):
+  graphql-config@5.1.8(@types/node@26.6.11)(graphql@16.15.0)(typescript@7.0.2):
     dependencies:
       '@graphql-tools/graphql-file-loader': 8.1.24(graphql@16.15.0)
       '@graphql-tools/json-file-loader': 8.0.38(graphql@16.15.0)
       '@graphql-tools/load': 8.1.21(graphql@16.15.0)
       '@graphql-tools/merge': 9.2.8(graphql@16.15.0)
-      '@graphql-tools/url-loader': 9.1.14(@types/node@24.19.0)(graphql@16.15.0)
+      '@graphql-tools/url-loader': 9.1.14(@types/node@26.6.11)(graphql@16.15.0)
       '@graphql-tools/utils': 12.1.0(graphql@16.15.0)
       cosmiconfig: 8.3.6(typescript@7.0.2)
       graphql: 16.15.0
       jiti: 2.7.0
       minimatch: 10.2.6
       string-env-interpolation: 1.0.1
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - '@fastify/websocket'
       - '@types/node'
@@ -7879,9 +7581,9 @@ snapshots:
 
   merge2@1.4.1: {}
 
-  meros@1.3.2(@types/node@24.19.0):
+  meros@1.3.2(@types/node@26.6.11):
     optionalDependencies:
-      '@types/node': 24.19.0
+      '@types/node': 26.6.11
 
   micromatch@4.0.8:
     dependencies:
@@ -8115,7 +7817,7 @@ snapshots:
 
   parse-json@5.2.0:
     dependencies:
-      '@babel/code-frame': 7.29.7
+      '@babel/code-frame': 7.29.17
       error-ex: 1.3.4
       json-parse-even-better-errors: 2.3.1
       lines-and-columns: 1.2.4

@@ -1,5 +1,5 @@
 // Brings the unified rule catalog into the repository (design 14 §14.2, §14.6; roadmap stage C0): reads the design's
-// generated inventory `catalog/unified-rules.yaml` and writes the catalog data of `@api-spec/lint-rulesets`
+// generated inventory `catalog/unified-rules.yaml` and writes the catalog data of `src/rules`
 // (`packages/rulesets/src/catalog/data/{api,proto}.json`, and `spectral-presets.json`, the `spectral:*` presets
 // compiled from `api.json`, see `spectral-presets.ts`) and the pinned vendor rule lists the coverage check reads
 // (`packages/rulesets/test/fixtures/catalog/vendor-rules.json`).
@@ -14,20 +14,20 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { parse } from "@stoplight/yaml"
-import { ARAZZO_DEFINITION } from "../../rulesets/src/arazzo/definition.ts"
-import { ASYNCAPI_DEFINITION } from "../../rulesets/src/asyncapi/definition.ts"
-import { ASYNCAPI_PARSER_DEFINITION } from "../../rulesets/src/asyncapi-parser/definition.ts"
-import { OAS_DEFINITION } from "../../rulesets/src/oas/definition.ts"
-import type { RuleDefinition } from "../../rulesets/src/types.ts"
-import { formatVersions } from "../../rulesets/src/catalog/versions.ts"
+import { ARAZZO_DEFINITION } from "../../src/rules/spectral/arazzo/definition.ts"
+import { ASYNCAPI_DEFINITION } from "../../src/rules/spectral/asyncapi/definition.ts"
+import { ASYNCAPI_PARSER_DEFINITION } from "../../src/rules/parser-js/definition.ts"
+import { OAS_DEFINITION } from "../../src/rules/spectral/oas/definition.ts"
+import type { RuleDefinition } from "../../src/rules/builtin/types.ts"
+import { formatVersions } from "../../src/rules/catalog/versions.ts"
 import { PRESETS_FILE, spectralPresetsData } from "./spectral-presets.ts"
 import { ROUTES_FILE, spectralRoutesData } from "./spectral-routes.ts"
 import { VENDOR_FACETS } from "./vendor-facets.ts"
 
 const ROOT = resolve(import.meta.dirname, "../..")
 const GH = resolve(ROOT, "../../..")
-export const DATA_DIR = join(ROOT, "rulesets/src/catalog/data")
-export const VENDOR_FILE = join(ROOT, "rulesets/test/fixtures/catalog/vendor-rules.json")
+export const DATA_DIR = join(ROOT, "src/rules/catalog/data")
+export const VENDOR_FILE = join(ROOT, "test/rules/fixtures/catalog/vendor-rules.json")
 export const DEFAULT_DESIGN = join(GH, "fast-linter-design")
 
 type Json = Record<string, unknown>

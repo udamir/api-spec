@@ -3,10 +3,10 @@
 // under semver (design chapter 16 §16.4.8): `lint`, `createLinter`, `loadRuleset`, `explain` and their types. The
 // command line is `aspec lint` of the `@api-spec/cli` package; hosts that parsed the document use `@api-spec/lint/embed`.
 
-import { explain as explainRule, type LintOptions } from "@api-spec/lint-library"
+import { explain as explainRule, type LintOptions } from "./linter/index.ts"
 import type { Explanation } from "./explain-types.ts"
 
-export { AspecLintError, type ErrorCode } from "@api-spec/lint-core"
+export { AspecLintError, type ErrorCode } from "./core/index.ts"
 export type {
   AbortSignalLike,
   JsonPath,
@@ -19,10 +19,10 @@ export type {
   SeverityNumber,
   Suggestion,
   TextEncoding,
-} from "@api-spec/lint-core"
-export type { LoadedRuleset, LoadOptions } from "@api-spec/lint-loader"
-export type { CompatMode } from "@api-spec/lint-rulesets"
-export { createLinter, DEFAULT_RULESET, lint, loadRuleset, VERSION } from "@api-spec/lint-library"
+} from "./core/index.ts"
+export type { LoadedRuleset, LoadOptions } from "./config/index.ts"
+export type { CompatMode } from "./rules/index.ts"
+export { createLinter, DEFAULT_RULESET, lint, loadRuleset, VERSION } from "./linter/index.ts"
 export type {
   GeneratedIgnoreFile,
   LintedResults,
@@ -34,7 +34,7 @@ export type {
   RulesetInput,
   SuppressionReport,
   UnusedSuppression,
-} from "@api-spec/lint-library"
+} from "./linter/index.ts"
 export type { Explanation, RuleConfigurationSource, RuleExplanation, RuleOption } from "./explain-types.ts"
 
 /**

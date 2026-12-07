@@ -1,14 +1,10 @@
 import { defineConfig } from "vite-plus"
 
-/** The private workspace packages under `packages/lint/` (bundled into `@api-spec/lint`). */
-const PACKAGES =
-  "{adapters,cli,compat,core,engine,functions,kinds,library,loader,model,query,reporters,resolver,rulesets}"
-
 /**
- * One config for the linter (`@api-spec/lint` and its private workspace packages): oxfmt, oxlint (type-aware, with type
- * check), vitest and the one `vp pack` build. Quality gates: cyclomatic complexity <= 10 per function, nesting <= 4,
- * functions <= 60 lines, files <= 400 lines, no `any`, no non-null assertions, no floating promises, 100 % coverage of
- * `<package>/src` and of `src` (the facade's entries).
+ * One config for the linter: oxfmt, oxlint (type-aware, with type check), vitest and the one `vp pack` build. Quality
+ * gates: cyclomatic complexity <= 10 per function, nesting <= 4, functions <= 60 lines, files <= 400 lines, no `any`, no
+ * non-null assertions, no floating promises, 100 % coverage of `src`. Tests live in `test/`, mirroring `src/`; the
+ * GraphQL parity suite (`test/graphql-parity`) has its own vitest root (`pnpm test:graphql`).
  */
 export default defineConfig({
   resolve: { conditions: ["source"] },
@@ -20,19 +16,14 @@ export default defineConfig({
       "**/dist/**",
       "coverage/**",
       "**/*.{md,json,yaml,yml,html,proto}",
-      `${PACKAGES}/test/fixtures/**`,
-      "rulesets/src/schemas/**",
+      "test/**/fixtures/**",
+      "test/graphql-parity/seeds/**",
+      "src/rules/schemas/**",
       "bench/results/**",
     ],
   },
   lint: {
-    ignorePatterns: [
-      "**/node_modules/**",
-      "**/dist/**",
-      "coverage/**",
-      `${PACKAGES}/test/fixtures/**`,
-      "bench/results/**",
-    ],
+    ignorePatterns: ["**/node_modules/**", "**/dist/**", "coverage/**", "test/**/fixtures/**", "bench/results/**"],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     options: { typeAware: true, typeCheck: true },
     categories: { correctness: "error", suspicious: "error" },
@@ -63,7 +54,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ["**/*.test.ts", `${PACKAGES}/test/**`, "test-support/**", "scripts/**", "bench/**"],
+        files: ["test/**", "scripts/**", "bench/**"],
         rules: {
           "max-lines-per-function": "off",
           "max-lines": "off",
@@ -80,27 +71,24 @@ export default defineConfig({
           "no-console": "off",
         },
       },
-      {
-        files: ["cli/src/main.ts", "cli/src/io.ts"],
-        rules: { "no-console": "off" },
-      },
     ],
   },
   test: {
     pool: "forks",
     testTimeout: 120_000,
-    include: [`${PACKAGES}/src/**/*.test.ts`, `${PACKAGES}/test/**/*.test.ts`, "src/**/*.test.ts"],
+    include: ["test/**/*.test.ts"],
+    exclude: ["test/graphql-parity/**", "**/node_modules/**"],
     coverage: {
       provider: "v8",
-      include: [`${PACKAGES}/src/**/*.ts`, "src/**/*.ts"],
-      exclude: ["**/src/**/*.test.ts", "**/src/**/types.ts", "cli/src/main.ts"],
+      include: ["src/**/*.ts"],
+      exclude: ["src/**/types.ts"],
       reporter: ["text-summary", "json-summary"],
       thresholds: { lines: 100, functions: 100, statements: 100, branches: 100 },
     },
   },
   // One build: the entries of `@api-spec/lint` and the process entries its code starts (pool workers, protobuf chunk
-  // workers, the module hook's loader thread), each next to the chunks that load it; the private workspace packages
-  // are bundled, shared code split into chunks loaded on first use.
+  // workers, the module hook's loader thread), each next to the chunks that load it; shared code is split into chunks
+  // loaded on first use.
   pack: {
     entry: {
       index: "src/index.ts",
@@ -111,10 +99,10 @@ export default defineConfig({
       compat: "src/compat.ts",
       reporters: "src/reporters.ts",
       "reporters-redocly": "src/reporters-redocly.ts",
-      cli: "src/cli.ts",
-      worker: "library/src/worker.ts",
-      "proto-chunk-worker": "adapters/src/proto/chunk-worker.ts",
-      "async-hooks": "compat/src/hook/async-hooks.ts",
+      internal: "src/internal.ts",
+      worker: "src/linter/worker.ts",
+      "proto-chunk-worker": "src/parse/proto/chunk-worker.ts",
+      "async-hooks": "src/compat/hook/async-hooks.ts",
     },
     format: ["esm"],
     platform: "node",
@@ -123,7 +111,6 @@ export default defineConfig({
     sourcemap: true,
     clean: true,
     fixedExtension: true,
-    deps: { alwaysBundle: [/^@api-spec\/lint-/] },
     inputOptions: { resolve: { conditionNames: ["source", "import", "default"] } },
   },
 })

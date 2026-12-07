@@ -12,10 +12,17 @@ export default defineConfig({
   fmt: {
     singleQuote: true,
     printWidth: 120,
-    ignorePatterns: ['dist/**', 'coverage/**', 'test/fixtures/**', 'src/**/__golden__/**', 'test/e2e/golden/**'],
+    ignorePatterns: [
+      'dist/**',
+      'coverage/**',
+      'test/fixtures/**',
+      'test/lint/fixtures/**',
+      'src/**/__golden__/**',
+      'test/e2e/golden/**',
+    ],
   },
   lint: {
-    ignorePatterns: ['dist/**', 'coverage/**', 'test/fixtures/**', 'test/e2e/golden/**'],
+    ignorePatterns: ['dist/**', 'coverage/**', 'test/fixtures/**', 'test/lint/fixtures/**', 'test/e2e/golden/**'],
     options: { typeAware: true, typeCheck: true },
     categories: { correctness: 'error', suspicious: 'error' },
     rules: {
@@ -50,7 +57,22 @@ export default defineConfig({
         },
       },
       {
-        files: ['src/cli/main.ts', 'src/cli/io.ts'],
+        // the `aspec lint` command group keeps the linter's complexity gate, under which it was written
+        files: ['src/lint-command/**'],
+        rules: { complexity: ['error', { max: 10 }] },
+      },
+      {
+        // the command group's tests read JSON results and fixtures, and the parity suites print their tallies
+        files: ['src/lint-command/**/*.test.ts', 'test/lint/**'],
+        rules: {
+          complexity: 'off',
+          'no-console': 'off',
+          'typescript/no-unsafe-type-assertion': 'off',
+          'typescript/no-unsafe-assignment': 'off',
+        },
+      },
+      {
+        files: ['src/cli/main.ts', 'src/cli/io.ts', 'src/lint-command/main.ts', 'src/lint-command/io.ts'],
         rules: { 'no-console': 'off' },
       },
     ],
@@ -59,7 +81,8 @@ export default defineConfig({
     pool: 'forks',
     testTimeout: 120_000,
     projects: [
-      { extends: true, test: { name: 'unit', include: ['src/**/*.test.ts'] } },
+      // `test/lint`: the `aspec lint` command against Spectral's CLI harness and Redocly CLI's cases
+      { extends: true, test: { name: 'unit', include: ['src/**/*.test.ts', 'test/lint/**/*.test.ts'] } },
       {
         extends: true,
         test: {
@@ -75,7 +98,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.test.ts', 'src/**/types.ts', 'src/cli/main.ts'],
+      exclude: ['src/**/*.test.ts', 'src/**/types.ts', 'src/cli/main.ts', 'src/lint-command/main.ts'],
       reporter: ['text-summary', 'json-summary', 'html'],
       thresholds: { lines: 100, functions: 100, statements: 100, branches: 100 },
     },

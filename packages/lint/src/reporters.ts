@@ -1,8 +1,8 @@
 // `@api-spec/lint/reporters`: the output formats of `aspec lint --format` (Spectral CLI's formats; byte parity with
 // spectral-formatters 1.6.0 under the `spectralCompat` option). Product surface under semver (design §16.4.8).
 
-export { FORMAT_NAMES, formatResults, isFormatName } from "@api-spec/lint-reporters"
-export type { FormatName, FormatOptions, RuleMeta } from "@api-spec/lint-reporters"
+export { FORMAT_NAMES, formatResults, isFormatName } from "./report/index.ts"
+export type { FormatName, FormatOptions, RuleMeta } from "./report/index.ts"
 export type {
   JsonPath,
   LintResult,
@@ -12,4 +12,4 @@ export type {
   Segment,
   SeverityNumber,
   Suggestion,
-} from "@api-spec/lint-core"
+} from "./core/index.ts"

@@ -2,7 +2,7 @@
 // member needs a major version): `defineRule`, the rule definition, the node view, the rule context and the report
 // contract. The result types reports become are those of `@api-spec/lint`.
 
-export { defineRule } from "@api-spec/lint-core"
+export { defineRule } from "./core/index.ts"
 export type {
   ExamplesOptions,
   Family,
@@ -30,4 +30,4 @@ export type {
   Severity,
   Suggestion,
   Visitor,
-} from "@api-spec/lint-core"
+} from "./core/index.ts"
