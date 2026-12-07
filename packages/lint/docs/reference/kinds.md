@@ -1,6 +1,6 @@
-# `@aspec/lint/kinds`: kind-tree providers for third-party formats
+# `@api-spec/lint/kinds`: kind-tree providers for third-party formats
 
-Teach the linter a format it does not know (OpenAPI Overlay, a company's own description format): a **kind-tree provider** detects the format's documents, names their version and gives a kind tree per version; tree rules ([rule](rule.md)) then run on those documents with their kinds, labels, family and versions. **Frozen** from 1.0 ([stability](stability.md)). The entry exports two values and ten types: `defineKinds`, `registerKinds`; `KindsProvider`, `KindTree`, `KindNode`, `KindMeta`, `KindProps`, `NameSource`, `TypeSource`, `RequiredSource`, `ScopeOp`, and `Family` (the same declaration `@aspec/lint/rule` exports).
+Teach the linter a format it does not know (OpenAPI Overlay, a company's own description format): a **kind-tree provider** detects the format's documents, names their version and gives a kind tree per version; tree rules ([rule](rule.md)) then run on those documents with their kinds, labels, family and versions. **Frozen** from 1.0 ([stability](stability.md)). The entry exports two values and ten types: `defineKinds`, `registerKinds`; `KindsProvider`, `KindTree`, `KindNode`, `KindMeta`, `KindProps`, `NameSource`, `TypeSource`, `RequiredSource`, `ScopeOp`, and `Family` (the same declaration `@api-spec/lint/rule` exports).
 
 The built-in kind trees (OpenAPI, AsyncAPI, Arazzo, ProtoAPI, GraphAPI) are not part of this API: their content is versioned by `revision`, their kind and label names are permanent identifiers, and the tree objects and lookup functions stay internal.
 
@@ -8,7 +8,7 @@ The built-in kind trees (OpenAPI, AsyncAPI, Arazzo, ProtoAPI, GraphAPI) are not 
 
 ```ts
 // overlay.ts
-import { defineKinds, type KindTree } from "@aspec/lint/kinds"
+import { defineKinds, type KindTree } from "@api-spec/lint/kinds"
 
 const tree: KindTree = {
   version: "overlay1",
@@ -37,7 +37,7 @@ Rules for the format are ordinary tree rules: kinds with the provider's prefix, 
 
 ```ts
 // overlay-rules.ts
-import { defineRule } from "@aspec/lint/rule"
+import { defineRule } from "@api-spec/lint/rule"
 
 export const actionNames = defineRule({
   id: "overlay-action-names",
@@ -81,8 +81,8 @@ The host registers the provider, then lints:
 
 ```ts
 // main.ts
-import { lint } from "@aspec/lint"
-import { registerKinds } from "@aspec/lint/kinds"
+import { lint } from "@api-spec/lint"
+import { registerKinds } from "@api-spec/lint/kinds"
 import { overlay } from "./overlay.ts"
 
 registerKinds(overlay)

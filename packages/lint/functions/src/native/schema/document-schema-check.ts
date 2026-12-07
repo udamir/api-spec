@@ -2,7 +2,7 @@
 // version's type tree with `struct`'s checks at every node, and the report of each problem (its place, key flag,
 // suggestions and the `$ref` site it was reached through).
 
-import { isPlainObject, type JsonPath } from "@aspec/lint-core"
+import { isPlainObject, type JsonPath } from "@api-spec/lint-core"
 import { NATIVE_MESSAGES, REDOCLY_MESSAGES } from "./document-schema-messages.ts"
 import { resolveTreeRef } from "./document-schema-refs.ts"
 import { checkNode, type StructContext, type StructProblem } from "./document-schema-struct.ts"

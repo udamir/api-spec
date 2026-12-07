@@ -7,7 +7,7 @@
 // Arazzo documents need neither the resolver's dereference nor Spectral's runner under the native presets. The schemas load on first use: the rule's `load` gives the engine the promise to
 // await before the native rules run. The catalog compiles each port in the place of the Spectral rule it replaces
 // (`replaces`), with that rule's texts, formats and locations; the port's reports carry the function's text worded as
-// the native profile words it (`catalog/native-wording.ts` of `@aspec/lint-rulesets`).
+// the native profile words it (`catalog/native-wording.ts` of `@api-spec/lint-rulesets`).
 
 import {
   AspecLintError,
@@ -20,8 +20,8 @@ import {
   type NativeRuleContext,
   type ResolvedValues,
   type Segment,
-} from "@aspec/lint-core"
-import { aas2, aas3, arazzo1_0 } from "@aspec/lint-model"
+} from "@api-spec/lint-core"
+import { aas2, aas3, arazzo1_0 } from "@api-spec/lint-model"
 import type { ArazzoDocumentCheck } from "../../arazzo/document-schema.ts"
 import type { AsyncApiDocumentCheck } from "../../asyncapi/document-schema.ts"
 import type { AsyncApiPayloadCheck } from "../../asyncapi/schema-functions.ts"

@@ -8,11 +8,11 @@
  * The arguments after `lint` go to the linter's parser as written (aspec's `--report` and `--cwd` taken out), so its
  * flags, messages and exit statuses are the linter's: 0 clean, 1 results at or above `--fail-severity`, 2 usage or
  * configuration, 3 a missing file, 4 an internal failure. The command needs no aspec tree and no
- * git (no repository-root check, no transaction recovery). `@aspec/lint` is imported only when the command runs, so no
+ * git (no repository-root check, no transaction recovery). `@api-spec/lint` is imported only when the command runs, so no
  * other command loads the linter. `--report` adds aspec's report envelope (`lintReport.ts`); while a report goes to
  * standard output the linter's own output there is left out (its `--output` files are still written).
  */
-import type * as LintCli from '@aspec/lint/cli';
+import type * as LintCli from '@api-spec/lint/cli';
 import type { Command } from 'commander';
 import type { CliContext, CommandEnv, CommandResult } from '../context.ts';
 import { lintReport, type LintResultShape } from '../lintReport.ts';
@@ -66,10 +66,10 @@ function reportOf(argv: readonly string[]): { readonly findings: boolean; readon
   return { findings: true, quiet: parseReportTargets(spec).some((target) => target.file === undefined) };
 }
 
-/** The `@aspec/lint/cli` module, imported when the command runs. */
+/** The `@api-spec/lint/cli` module, imported when the command runs. */
 export type LintModule = typeof LintCli;
 
-const loadLinter = (): Promise<LintModule> => import('@aspec/lint/cli');
+const loadLinter = (): Promise<LintModule> => import('@api-spec/lint/cli');
 
 /** Runs the linter in the environment's directory, through aspec's console. */
 export async function runLint(env: CommandEnv, load: () => Promise<LintModule> = loadLinter): Promise<CommandResult> {

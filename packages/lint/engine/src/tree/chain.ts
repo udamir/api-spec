@@ -2,7 +2,7 @@
 // object, and a reference resolved through chains of references (at most 64 steps) to the target and where it is
 // written.
 
-import { getProp, hasOwn, isObjectLike, type JsonPath, unescapePointerToken } from "@aspec/lint-core"
+import { getProp, hasOwn, isObjectLike, type JsonPath, unescapePointerToken } from "@api-spec/lint-core"
 
 const MAX_CHAIN = 64
 

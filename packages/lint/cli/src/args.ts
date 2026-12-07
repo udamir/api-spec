@@ -2,7 +2,7 @@
 // `--no-<flag>`, camel-case names (`--ignoreUnknownFormat`), dotted outputs (`--output.json file`), short aliases and
 // clusters of them (`-Dq`), strict options (unknown ones are errors) and choices.
 
-import { itemAt } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
 import type { OptionSpec } from "./options.ts"
 
 export type Value = string | boolean | readonly string[]

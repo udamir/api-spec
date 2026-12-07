@@ -22,8 +22,8 @@ import {
   type RuleDefinition,
   type Scope,
   type Visitor,
-} from "@aspec/lint-core"
-import { buildModel, detectFormats, type Model } from "@aspec/lint-model"
+} from "@api-spec/lint-core"
+import { buildModel, detectFormats, type Model } from "@api-spec/lint-model"
 import { referencedFrom } from "./nav.ts"
 
 const shims = new WeakMap<object, Model | null>()

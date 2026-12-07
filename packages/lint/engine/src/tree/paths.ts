@@ -4,7 +4,7 @@
 // are escaped (§16.4.1): `"/~1pets"` is the key `/pets`, `"/a~2"` the key `a*` (`escapePathKey`); a key ending in an
 // unescaped `*` is a prefix.
 
-import { unescapePathKey, type PathTree } from "@aspec/lint-core"
+import { unescapePathKey, type PathTree } from "@api-spec/lint-core"
 import type { RuleRt } from "./rules.ts"
 
 /** A position of a rule's path tree. */

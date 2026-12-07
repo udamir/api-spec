@@ -1,5 +1,5 @@
-// e0d0fb4 copy (test oracle): `@stoplight/yaml` semantics over yaml-ast-parser's tree, as @aspec/lint's adapters
-// implemented them before @aspec/yaml; the locator reports offsets instead of line ranges.
+// e0d0fb4 copy (test oracle): `@stoplight/yaml` semantics over yaml-ast-parser's tree, as @api-spec/lint's adapters
+// implemented them before @api-spec/yaml; the locator reports offsets instead of line ranges.
 
 // Locations of `@stoplight/yaml` `getLocationForJsonPath` with merge keys: a container value starts after its key's
 // colon, a container ends where its last child ends. Paths do not enter aliases, except through merge keys; nodes

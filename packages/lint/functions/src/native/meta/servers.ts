@@ -3,7 +3,7 @@
 // (Redocly's alias pins localhost); no-server-trailing-slash Redocly's scope (every Server object, `scope: all`).
 // Class C tree rules: the document's version, the server's list owner.
 
-import { getProp, hasOwn, isObject, type NativeRule, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { getProp, hasOwn, isObject, type NativeRule, type NodeView, type RuleContext } from "@api-spec/lint-core"
 import { objectPort, xWebhookServers, type ObjectCheck, type Problem } from "./operations.ts"
 import {
   API,

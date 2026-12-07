@@ -1,4 +1,4 @@
-import { range, type LintResult } from "@aspec/lint-core"
+import { range, type LintResult } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { always, brief, memoryDocument, ruleset, spectralRule, thenClause, truthy } from "../test/memory.ts"
 import { hasRefs, lintDocument, parsedDocument } from "./embed.ts"

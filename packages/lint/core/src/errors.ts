@@ -19,7 +19,7 @@ export type ErrorCode =
   | "aborted"
   | "internal"
 
-/** The error every `@aspec/lint` API rejects or throws with: a stable `code` and a message for people. */
+/** The error every `@api-spec/lint` API rejects or throws with: a stable `code` and a message for people. */
 export class AspecLintError extends Error {
   /** What failed (stable across releases; the message is not). */
   readonly code: ErrorCode

@@ -1,7 +1,7 @@
 // Lowers a parsed JSONPath expression to the steps the automaton runs, applying nimma 0.2.3's rules: which shapes it
 // hands to jsonpath-plus ("bailed"), `..*` compaction, modifier trimming and where its filters are evaluated.
 
-import { errorMessage, itemAt } from "@aspec/lint-core"
+import { errorMessage, itemAt } from "@api-spec/lint-core"
 import { compileFilter } from "./filter-compile.ts"
 import { member } from "./js-ops.ts"
 import { sliceMatches } from "./slice.ts"

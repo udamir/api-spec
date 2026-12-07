@@ -4,7 +4,7 @@
 // before the current node's children) and `done`, plus `prune` (a child without a state gets no hook call at all).
 // No recursion, so document depth cannot overflow the stack.
 
-import { itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
+import { itemAt, type JsonPath, type Segment } from "@api-spec/lint-core"
 import type { Compiler } from "./compile.ts"
 import { Counts, OpenObjects } from "./counts.ts"
 import { isResolvedFollow, type ResolvedFollow, type WrittenRecording } from "./follow-walk.ts"

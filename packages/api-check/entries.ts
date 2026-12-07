@@ -40,33 +40,33 @@ const entry = (subpath: string, file: string, mode: Mode): Entry => ({
 
 export const PACKAGES: readonly PublishedPackage[] = [
   {
-    name: "@aspec/jv",
+    name: "@api-spec/jv",
     dir: "jv",
     short: "jv",
     mode: "enforce",
     entries: [
       entry(".", "index", "enforce"),
       entry("./examples", "examples", "enforce"),
-      // internal: no compatibility guarantee. The Spectral-kernel helpers `@aspec/lint` runs on (it pins the exact jv
+      // internal: no compatibility guarantee. The Spectral-kernel helpers `@api-spec/lint` runs on (it pins the exact jv
       // version); enforced so that every change to it is still reviewed in its report.
       entry("./internal", "internal", "enforce"),
     ],
   },
   {
-    name: "@aspec/yaml",
+    name: "@api-spec/yaml",
     dir: "yaml",
     short: "yaml",
     mode: "enforce",
     entries: [
       entry(".", "index", "enforce"),
       entry("./emit", "emit", "enforce"),
-      // internal (D-184): the Spectral-flavoured reader of 1.0.0-rc.1 for @aspec/lint's adapters only, which pin the
+      // internal (D-184): the Spectral-flavoured reader of 1.0.0-rc.1 for @api-spec/lint's adapters only, which pin the
       // exact version; not frozen, so no API report
       internal("./spectral", "spectral"),
     ],
   },
   {
-    name: "@aspec/lint",
+    name: "@api-spec/lint",
     dir: "lint",
     short: "lint",
     mode: "enforce",

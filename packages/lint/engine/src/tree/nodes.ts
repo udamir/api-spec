@@ -4,8 +4,8 @@
 // (`check-walk`), and indexes them by format kind and label as the model does. Built on the first request, complete at
 // any time of the run, and far cheaper than building the model (no node store, no second crawl).
 
-import { defineRule, type ModelNode, type TreeRule } from "@aspec/lint-core"
-import type { EngineTree } from "@aspec/lint-kinds"
+import { defineRule, type ModelNode, type TreeRule } from "@api-spec/lint-core"
+import type { EngineTree } from "@api-spec/lint-kinds"
 import type { Frame } from "./frame.ts"
 import { treeRule } from "./rules.ts"
 import { View } from "./view.ts"

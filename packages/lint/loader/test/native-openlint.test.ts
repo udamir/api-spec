@@ -11,10 +11,10 @@
 
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { parseYaml } from "@aspec/lint-adapters"
-import { isPlainObject } from "@aspec/lint-core"
-import { FORMATS } from "@aspec/lint-functions/assert"
-import { detectFormats, familyOf } from "@aspec/lint-model"
+import { parseYaml } from "@api-spec/lint-adapters"
+import { isPlainObject } from "@api-spec/lint-core"
+import { FORMATS } from "@api-spec/lint-functions/assert"
+import { detectFormats, familyOf } from "@api-spec/lint-model"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { loadRuleset } from "../src/index.ts"
 import {

@@ -6,8 +6,8 @@
 import { createHash } from "node:crypto"
 import { readFile, writeFile } from "node:fs/promises"
 import { dirname, join, resolve } from "node:path"
-import type { ExactSuppression } from "@aspec/lint-core"
-import type { LintStats } from "@aspec/lint-engine"
+import type { ExactSuppression } from "@api-spec/lint-core"
+import type { LintStats } from "@api-spec/lint-engine"
 import {
   ignoreFileText,
   isRedoclyConfigFile,
@@ -16,7 +16,7 @@ import {
   type IgnoreEntry,
   type IgnoreFile,
   type LoadedRuleset,
-} from "@aspec/lint-loader"
+} from "@api-spec/lint-loader"
 import type { Choice } from "./select.ts"
 import type { GeneratedIgnoreFile, LintedResults, LintOptions, Result, SuppressionReport } from "./types.ts"
 

@@ -1,7 +1,7 @@
 /**
  * The CLI's canonical serializer and comment-preserving edits as they were on yaml 2.9.1 (`src/yaml/serialize.ts` and
- * `edit.ts` before they moved to `@aspec/yaml`'s `stringify` and `patch`, stage S7b), frozen as test code: the oracle
- * of `@aspec/yaml`'s `patch` differential (`packages/yaml/test/patch/`), which lists every difference by cause. Its
+ * `edit.ts` before they moved to `@api-spec/yaml`'s `stringify` and `patch`, stage S7b), frozen as test code: the oracle
+ * of `@api-spec/yaml`'s `patch` differential (`packages/yaml/test/patch/`), which lists every difference by cause. Its
  * strict check is the CLI's `parseYaml`. Not part of the CLI; `yaml` is a devDependency for these oracles only.
  */
 import {

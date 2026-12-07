@@ -1,9 +1,9 @@
 // spectral:arazzo as compiled IR: compiled on first read of `builtinRulesets["spectral:arazzo"]`, its functions named
-// and validated as Spectral's and loaded with `@aspec/lint-functions/arazzo` on their first call.
+// and validated as Spectral's and loaded with `@api-spec/lint-functions/arazzo` on their first call.
 
-import type { Format, FunctionContext } from "@aspec/lint-core"
-import * as functions from "@aspec/lint-functions/arazzo"
-import { arazzo1_0 } from "@aspec/lint-model"
+import type { Format, FunctionContext } from "@api-spec/lint-core"
+import * as functions from "@api-spec/lint-functions/arazzo"
+import { arazzo1_0 } from "@api-spec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { arazzoFunctions, arazzoRuleset, builtinRulesets, loadArazzoSchemas } from "../index.ts"
 import { stub } from "./ruleset.ts"

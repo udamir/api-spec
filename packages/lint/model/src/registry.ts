@@ -1,6 +1,6 @@
 // Maps a node's host (its model) to the model's store, so helpers can navigate from any node.
 
-import type { ModelNode } from "@aspec/lint-core"
+import type { ModelNode } from "@api-spec/lint-core"
 import { Node, type NodeHost } from "./node.ts"
 import type { ModelStore } from "./store.ts"
 

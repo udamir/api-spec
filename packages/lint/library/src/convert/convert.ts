@@ -6,9 +6,9 @@
 // imported one and its results keep their code.
 
 import { basename, join, resolve } from "node:path"
-import { isPlainObject, type Rule, type SpectralRule } from "@aspec/lint-core"
-import { coreFunctions } from "@aspec/lint-functions"
-import { isNativeConfigFile, migrateWithRules, type MigrateOptions, type MigrationResult } from "@aspec/lint-loader"
+import { isPlainObject, type Rule, type SpectralRule } from "@api-spec/lint-core"
+import { coreFunctions } from "@api-spec/lint-functions"
+import { isNativeConfigFile, migrateWithRules, type MigrateOptions, type MigrationResult } from "@api-spec/lint-loader"
 import { certifyRules } from "./certify.ts"
 import { emitConfig } from "./emit.ts"
 import type { MutationTarget } from "./mutate.ts"

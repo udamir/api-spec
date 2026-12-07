@@ -11,8 +11,8 @@ import {
   type JsonObject,
   type JsonPath,
   type Range,
-} from "@aspec/lint-core"
-import { parseJson, parseYaml } from "@aspec/lint-adapters"
+} from "@api-spec/lint-core"
+import { parseJson, parseYaml } from "@api-spec/lint-adapters"
 import { located, RulesetValidationError, type SourceContext } from "../errors.ts"
 import { ASPEC_MANIFEST } from "../discover.ts"
 import type { LoaderIO } from "../io.ts"

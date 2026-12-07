@@ -2,9 +2,9 @@
 // fast-lint discovers them; vacuum rulesets are never discovered, D-58) with their dialects, and the ignore files.
 
 import { dirname, extname, join, resolve } from "node:path"
-import { parseJson, parseYaml } from "@aspec/lint-adapters"
-import { AspecLintError } from "@aspec/lint-core"
-import { dialectOfFile } from "@aspec/lint-rulesets"
+import { parseJson, parseYaml } from "@api-spec/lint-adapters"
+import { AspecLintError } from "@api-spec/lint-core"
+import { dialectOfFile } from "@api-spec/lint-rulesets"
 import { findVendorFiles } from "../discover.ts"
 import { REDOCLY_IGNORE_FILE } from "../ignore/lazy.ts"
 import type { LoaderIO } from "../io.ts"

@@ -4,8 +4,8 @@
 // extensions they come from where ProtoAPI keeps a trace of them; lifted annotation keywords are listed with their
 // element, for IMPORT_USED to tell those lifted from options from those lifted from comments by their location.
 
-import { getArray, getObject, getString, isObject } from "@aspec/lint-core"
-import type { JsonObject, JsonPath } from "@aspec/lint-core"
+import { getArray, getObject, getString, isObject } from "@api-spec/lint-core"
+import type { JsonObject, JsonPath } from "@api-spec/lint-core"
 import { refName } from "./model.ts"
 import type { ProtoElement, ProtoIndex } from "./model.ts"
 

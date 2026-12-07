@@ -1,5 +1,5 @@
 // Guards and accessors for untyped JSON-like data (the package depends on no other lint package, so these few are its
-// own; they behave as `@aspec/lint-core`'s). Accessors read own properties only, never inherited members.
+// own; they behave as `@api-spec/lint-core`'s). Accessors read own properties only, never inherited members.
 
 export const isObjectLike = (value: unknown): value is object => typeof value === "object" && value !== null
 
@@ -27,6 +27,6 @@ export const getString = (value: unknown, key: string): string | undefined => {
   return typeof prop === "string" ? prop : undefined
 }
 
-/** ASCII-only lower case (locale-independent, as `@aspec/lint-model`'s `asciiLower`). */
+/** ASCII-only lower case (locale-independent, as `@api-spec/lint-model`'s `asciiLower`). */
 export const asciiLower = (text: string): string =>
   text.replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 32))

@@ -1,6 +1,6 @@
 // spectral-rulesets' `oasSecurityDefined`, `oasTagDefined` and `oasUnusedComponent`.
 
-import { isObject, isPlainObject, type FunctionResult, type JsonObject } from "@aspec/lint-core"
+import { isObject, isPlainObject, type FunctionResult, type JsonObject } from "@api-spec/lint-core"
 import { orphans } from "../core/unreferenced.ts"
 import { checked, defineFunction } from "../define/define.ts"
 import { getAllOperations, isObjectLoose, read } from "./operations.ts"

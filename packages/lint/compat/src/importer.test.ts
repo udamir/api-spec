@@ -1,8 +1,8 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { coreFunctions } from "@aspec/lint-functions"
-import { oas3 } from "@aspec/lint-model"
+import { coreFunctions } from "@api-spec/lint-functions"
+import { oas3 } from "@api-spec/lint-model"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { defaultExport, importModule, packageRoot } from "./importer.ts"
 

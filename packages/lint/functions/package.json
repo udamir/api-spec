@@ -1,5 +1,5 @@
 {
-  "name": "@aspec/lint-functions",
+  "name": "@api-spec/lint-functions",
   "version": "0.1.0",
   "private": true,
   "description": "Spectral's core functions and the OpenAPI and AsyncAPI rule functions, natively",
@@ -39,10 +39,10 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@aspec/lint-core": "workspace:*",
-    "@aspec/lint-model": "workspace:*",
-    "@aspec/jv": "workspace:*",
-    "@aspec/lint-query": "workspace:*"
+    "@api-spec/lint-core": "workspace:*",
+    "@api-spec/lint-model": "workspace:*",
+    "@api-spec/jv": "workspace:*",
+    "@api-spec/lint-query": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

@@ -9,7 +9,7 @@ import {
   type ReportRule,
   type ReportSetting,
   type RuleExplanation,
-} from "@aspec/lint-library"
+} from "@api-spec/lint-library"
 import { parseArgs } from "./args.ts"
 import { fail } from "./failure.ts"
 import type { CliIO } from "./io.ts"

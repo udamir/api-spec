@@ -1,11 +1,11 @@
-// Tree rules (design chapter 16 §16.4): the native rule format of the tree engine. The rule API of `@aspec/lint/rule`
+// Tree rules (design chapter 16 §16.4): the native rule format of the tree engine. The rule API of `@api-spec/lint/rule`
 // (`RuleDefinition`, the node view, the rule context, reports) and the internal IR (`TreeRule`). Types only.
 //
 // Visitors and predicates are declared with method syntax, so their parameters are bivariant: a rule with its own state
 // and options type is still a `RuleDefinition` (the engine holds rules of many state types in one list).
 
-import type { Family } from "@aspec/lint-kinds"
-import type { ExampleValidator, ExampleVersion, Semantics } from "@aspec/jv/examples"
+import type { Family } from "@api-spec/lint-kinds"
+import type { ExampleValidator, ExampleVersion, Semantics } from "@api-spec/jv/examples"
 import type { AdapterFacts } from "./graphql-types.ts"
 import type { FileLocation, RuleLocations, UnresolvedReference, WrittenReference } from "./location-types.ts"
 import type { RuleBase, Scope } from "./ruleset-types.ts"
@@ -14,8 +14,8 @@ import type { JsonPath, Range, Segment, Suggestion } from "./types.ts"
 /** Severity of a rule as authored. */
 export type Severity = "error" | "warn" | "info" | "hint"
 
-// `Family` is declared once, with the kind trees (`@aspec/lint/rule` and `@aspec/lint/kinds` publish the same type).
-export type { Family } from "@aspec/lint-kinds"
+// `Family` is declared once, with the kind trees (`@api-spec/lint/rule` and `@api-spec/lint/kinds` publish the same type).
+export type { Family } from "@api-spec/lint-kinds"
 
 /**
  * Options of a rule, as configured (or the rule's defaults): the rule's own type `O` narrows it (`defineRule` infers it
@@ -171,7 +171,7 @@ export type Messages = Readonly<
  * point, design §16.4.8): new optional fields are minor, their default keeps the previous behaviour.
  */
 export interface ExamplesOptions {
-  /** Whose results: aspec lint's native wording, Redocly's or Spectral's (`@aspec/jv/examples` semantics). */
+  /** Whose results: aspec lint's native wording, Redocly's or Spectral's (`@api-spec/jv/examples` semantics). */
   readonly semantics: Semantics
   /** Objects without `additionalProperties` are closed (default: Redocly's closed, the others open). */
   readonly closed?: boolean
@@ -226,7 +226,7 @@ export interface RuleContext<S = unknown, O extends Options = Options> {
   /** The parsed document an Arazzo source description's `url` names, when the host loaded it. */
   sourceDocument(url: string): unknown
   /**
-   * The document's example validator (`@aspec/jv/examples`) for these options: one per (document, options), shared by
+   * The document's example validator (`@api-spec/jv/examples`) for these options: one per (document, options), shared by
    * every rule of the run and memoized per source location (a value reached from several sites is validated once).
    */
   examples(options: ExamplesOptions): ExampleValidator

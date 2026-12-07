@@ -1,11 +1,11 @@
 // A protobuf module end to end: adapters (protoapi build, directives, own files), resolver, engine with a native rule
 // on ProtoAPI kinds. Results in context files are dropped (D-08); `// buf:lint:ignore` suppresses by the buf rule ID.
 
-import type { ModelNode } from "@aspec/lint-core"
-import { isCasing, protoapi } from "@aspec/lint-model"
-import { bundle } from "@aspec/lint-resolver"
+import type { ModelNode } from "@api-spec/lint-core"
+import { isCasing, protoapi } from "@api-spec/lint-model"
+import { bundle } from "@api-spec/lint-resolver"
 import { describe, expect, it } from "vite-plus/test"
-import { loadProtoModule, memoryProtoIO } from "@aspec/lint-adapters"
+import { loadProtoModule, memoryProtoIO } from "@api-spec/lint-adapters"
 import { lint } from "../src/index.ts"
 import { brief, nativeRule, ruleset } from "./memory.ts"
 

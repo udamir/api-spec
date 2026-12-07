@@ -2,7 +2,7 @@
 // replay gives the calls a walk gives, in the same order, at the same places, with each filter evaluated once per node;
 // chain decisions stay those of the walk's state.
 
-import { defineRule, toPointer, type NodeView, type PathTree } from "@aspec/lint-core"
+import { defineRule, toPointer, type NodeView, type PathTree } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { Sink } from "../sink.ts"
 import { OpenObjects } from "./counts.ts"

@@ -14,8 +14,8 @@ import {
   type NodeView,
   type RuleContext,
   type TreeRule,
-} from "@aspec/lint-core"
-import type { Bundle } from "@aspec/lint-resolver"
+} from "@api-spec/lint-core"
+import type { Bundle } from "@api-spec/lint-resolver"
 import { extrasOf, pathOf, placePath, referencedFrom } from "../native-context.ts"
 import { resolvedValues, type HostSites } from "../resolved-values.ts"
 import { RuleCtx, type ReportEnv } from "./context.ts"

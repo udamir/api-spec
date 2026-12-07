@@ -1,5 +1,5 @@
 // Gate `check-formats` (stage P-spectral): formats detected on the entry as written equal Spectral's detection on the
-// resolved tree wherever `detectableAsWritten` says so, for every format of `@aspec/lint-model` (Spectral's and the
+// resolved tree wherever `detectableAsWritten` says so, for every format of `@api-spec/lint-model` (Spectral's and the
 // others), on the corpus (OpenAPI and AsyncAPI, the multi-file bundles included) and the JSON and YAML documents of
 // the test corpus (the format suites, rulesets' fixtures, Arazzo). Counts the documents where it holds.
 //
@@ -8,9 +8,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
-import { parseDocument } from "@aspec/lint-adapters"
-import * as model from "@aspec/lint-model"
-import { bundle, createInventory, type Bundle } from "@aspec/lint-resolver"
+import { parseDocument } from "@api-spec/lint-adapters"
+import * as model from "@api-spec/lint-model"
+import { bundle, createInventory, type Bundle } from "@api-spec/lint-resolver"
 
 const GH = resolve(import.meta.dirname, "../../../..")
 const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")

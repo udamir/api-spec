@@ -4,7 +4,7 @@
 // port, and the Spectral rules whose every `given` is certified on the tree route; the other choices run Spectral
 // rules on the query automaton (measured faster for them); `fallback` routes native rules as `auto`.
 
-import { AspecLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@api-spec/lint-core"
 
 export type EngineChoice = "tree" | "auto" | "fallback"
 

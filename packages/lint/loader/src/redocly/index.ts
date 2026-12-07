@@ -3,9 +3,9 @@
 // takes that API's merged configuration). Loaded through `import()` by `loadRuleset`, never at startup.
 
 import { relative } from "node:path"
-import { errorMessage, type Format, type Ruleset } from "@aspec/lint-core"
-import { REDOCLY_VERSION_FORMATS } from "@aspec/lint-functions/assert"
-import type { Catalog, CompatMode, ImplementationProvider } from "@aspec/lint-rulesets"
+import { errorMessage, type Format, type Ruleset } from "@api-spec/lint-core"
+import { REDOCLY_VERSION_FORMATS } from "@api-spec/lint-functions/assert"
+import type { Catalog, CompatMode, ImplementationProvider } from "@api-spec/lint-rulesets"
 import { RulesetValidationError } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
 import { LayeredRuleset } from "../layers/loaded.ts"

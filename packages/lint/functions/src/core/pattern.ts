@@ -1,6 +1,6 @@
 // Spectral's `pattern`: a string must match `match` and must not match `notMatch` (`/source/flags` or a source).
 
-import { itemAt, type FunctionResult } from "@aspec/lint-core"
+import { itemAt, type FunctionResult } from "@api-spec/lint-core"
 import { checked, defineFunction, PATH_INDEPENDENT } from "../define/define.ts"
 import { printValue } from "../print.ts"
 import { OPTION_SCHEMAS } from "./option-schemas.ts"

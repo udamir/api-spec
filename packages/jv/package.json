@@ -1,5 +1,5 @@
 {
-  "name": "@aspec/jv",
+  "name": "@api-spec/jv",
   "version": "1.0.0-rc.1",
   "description": "Interpreting JSON Schema validator (draft 4 to 2020-12) with Ajv-identical errors and Spectral messages and no Ajv at run time, and the example-validation engine for OpenAPI, AsyncAPI, Arazzo and GraphQL documents",
   "keywords": [

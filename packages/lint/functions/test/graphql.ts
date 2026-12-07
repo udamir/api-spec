@@ -2,7 +2,7 @@
 // (`parseGraphql`, which builds the source facts), the rule's tree rule visits the document root with a context that
 // gives the facts and collects reports, printed as `line:column-line:column path message` (1-based positions).
 
-import type { GraphqlFacts, JsonPath, Range, RuleContext } from "@aspec/lint-core"
+import type { GraphqlFacts, JsonPath, Range, RuleContext } from "@api-spec/lint-core"
 import { parseGraphql } from "../../adapters/src/index.ts"
 import { graphqlRules } from "../src/native/graphql/index.ts"
 

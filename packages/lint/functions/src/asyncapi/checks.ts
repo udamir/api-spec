@@ -1,7 +1,7 @@
 // spectral-rulesets' AsyncAPI functions on document structure: channel parameters and servers, unique message and
 // operation ids, security requirements.
 
-import { isPlainObject, type FunctionResult, type JsonObject, type Segment } from "@aspec/lint-core"
+import { isPlainObject, type FunctionResult, type JsonObject, type Segment } from "@api-spec/lint-core"
 import { checked, defineFunction } from "../define/define.ts"
 import type { LiteSchema } from "../schema-lite/types.ts"
 import { parseUrlVariables } from "../shared/url-variables.ts"

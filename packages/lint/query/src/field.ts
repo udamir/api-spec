@@ -1,6 +1,6 @@
 // Spectral's `then.field` targets (`getLintTargets`): `@key`, a jsonpath-plus expression, or a lodash path.
 
-import { hasOwn, isObjectLike, type Segment } from "@aspec/lint-core"
+import { hasOwn, isObjectLike, type Segment } from "@api-spec/lint-core"
 import { member } from "./js-ops.ts"
 import { fieldPathOf } from "./field-path.ts"
 import { QueryPlan } from "./plan.ts"

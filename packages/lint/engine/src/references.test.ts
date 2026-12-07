@@ -1,8 +1,8 @@
 // Unresolved references per site (design 13 F7): the native context lists every failing `$ref` site, a rule reports
 // them at their files, and the run can leave out Spectral's de-duplicated `invalid-ref` diagnostics.
 
-import type { NativeRule } from "@aspec/lint-core"
-import { oas3 } from "@aspec/lint-model"
+import type { NativeRule } from "@api-spec/lint-core"
+import { oas3 } from "@api-spec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { brief, memoryBundle, memoryDocument, nativeRule, ruleset } from "../test/memory.ts"
 import { lint } from "./lint.ts"

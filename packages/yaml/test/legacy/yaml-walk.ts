@@ -1,5 +1,5 @@
-// e0d0fb4 copy (test oracle): `@stoplight/yaml` semantics over yaml-ast-parser's tree, as @aspec/lint's adapters
-// implemented them before @aspec/yaml; the locator reports offsets instead of line ranges.
+// e0d0fb4 copy (test oracle): `@stoplight/yaml` semantics over yaml-ast-parser's tree, as @api-spec/lint's adapters
+// implemented them before @api-spec/yaml; the locator reports offsets instead of line ranges.
 
 // AST → data walk of `@stoplight/yaml` `parseWithPointers` with Spectral's options (merge keys, duplicate keys
 // reported, JSON mode). Plain objects instead of ordered-object proxies; the source key order is kept in `orders`

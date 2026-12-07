@@ -4,8 +4,8 @@
 // earlier one. Loaded on first use by the native front end.
 
 import { dirname, resolve } from "node:path"
-import { errorMessage, AspecLintError, getProp, isPlainObject, type Format, type Ruleset } from "@aspec/lint-core"
-import { dialectOfFile, resolveRuleId, type Catalog, type Dialect } from "@aspec/lint-rulesets"
+import { errorMessage, AspecLintError, getProp, isPlainObject, type Format, type Ruleset } from "@api-spec/lint-core"
+import { dialectOfFile, resolveRuleId, type Catalog, type Dialect } from "@api-spec/lint-rulesets"
 import type { LoadedRuleset } from "../definition/compile.ts"
 import { aggregated, type RulesetValidationError } from "../errors.ts"
 import { irView } from "../layers/ir.ts"

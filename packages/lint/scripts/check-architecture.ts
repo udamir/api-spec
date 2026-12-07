@@ -3,18 +3,18 @@
 // 1. Every workspace import in `src` is declared in the package's dependencies, and the package graph is acyclic.
 // 2. The module import graph inside each package is acyclic.
 // 3. Startup-path rules (design P7): no Spectral, nimma or lodash import in any `src` file, and Ajv, protoapi,
-//    `@bufbuild/protobuf`, graphql, gqlapi, `@aspec/lint-functions/native` and `/graphql` only through dynamic `import()`.
-// 4. Browser rule: no module the `@aspec/lint/embed` entry loads (static or dynamic imports, workspace packages
-//    followed, `@aspec/jv/examples` and `@aspec/lint-engine/tree` included, type-only imports skipped) imports a Node
+//    `@bufbuild/protobuf`, graphql, gqlapi, `@api-spec/lint-functions/native` and `/graphql` only through dynamic `import()`.
+// 4. Browser rule: no module the `@api-spec/lint/embed` entry loads (static or dynamic imports, workspace packages
+//    followed, `@api-spec/jv/examples` and `@api-spec/lint-engine/tree` included, type-only imports skipped) imports a Node
 //    built-in (`scripts/browser-embed.ts` runs it in Chromium).
-// 5. Tree engine rules (design chapter 16 §16.2.1): `@aspec/lint-kinds` imports no other package of the linter (it can
-//    be extracted), no module of the tree engine (`engine/src/tree/`) imports `@aspec/lint-model`, and no module of the
+// 5. Tree engine rules (design chapter 16 §16.2.1): `@api-spec/lint-kinds` imports no other package of the linter (it can
+//    be extracted), no module of the tree engine (`engine/src/tree/`) imports `@api-spec/lint-model`, and no module of the
 //    engine imports more of the model than format detection and tree keys: the model crawl (`buildModel`, `Model`) is
 //    an on-demand library for helpers and the embed API since stage T7, never the engine's dispatch.
-// 6. Monorepo rules: `@aspec/jv` imports no package of the linter (it has no dependencies at all), `@aspec/yaml`
+// 6. Monorepo rules: `@api-spec/jv` imports no package of the linter (it has no dependencies at all), `@api-spec/yaml`
 //    imports no package at all (no dependencies, no Node built-ins: it runs on the `/embed` path), its Spectral and
 //    universal modules import nothing of each other and its writer (`src/emit/`, the `/emit` entry) nothing else, the facade
-//    (`packages/lint/src`) only re-exports workspace packages, and the `aspec` command line imports `@aspec/lint` only
+//    (`packages/lint/src`) only re-exports workspace packages, and the `aspec` command line imports `@api-spec/lint` only
 //    from its `lint` command module, so no other command loads the linter.
 //
 // Usage: node scripts/check-architecture.ts
@@ -50,7 +50,7 @@ const readPackage = (dir: string, dev = false): Pkg => {
 }
 
 /**
- * The private workspace packages under `packages/lint/`, `@aspec/jv`, `@aspec/yaml`, and the facade (its bundled
+ * The private workspace packages under `packages/lint/`, `@api-spec/jv`, `@api-spec/yaml`, and the facade (its bundled
  * packages are dev).
  */
 const readPackages = (): Pkg[] => [
@@ -77,9 +77,9 @@ const LAZY_ONLY = [
   /^@bufbuild\//,
   /^graphql(?:\/|$)/,
   /^gqlapi/,
-  /^@aspec\/lint-functions\/native/,
-  /^@aspec\/lint-functions\/graphql/,
-  /^@aspec\/lint-reporters\/redocly/,
+  /^@api-spec\/lint-functions\/native/,
+  /^@api-spec\/lint-functions\/graphql/,
+  /^@api-spec\/lint-reporters\/redocly/,
 ]
 
 /** True when every static import of `spec` in the text is type-only (`import type { … } from "spec"`). */
@@ -100,7 +100,7 @@ const checkImports = (pkg: Pkg, file: string, names: Set<string>, graph: Map<str
   const where = relative(ROOT, file)
   for (const spec of staticImports(text)) {
     if (FORBIDDEN.some((re) => re.test(spec))) errors.push(`${where}: forbidden import ${spec}`)
-    // the facade's entries are separate load paths: `@aspec/lint/reporters/redocly` is the Redocly formats' own entry
+    // the facade's entries are separate load paths: `@api-spec/lint/reporters/redocly` is the Redocly formats' own entry
     if (pkg.dir !== ROOT && LAZY_ONLY.some((re) => re.test(spec)) && !isTypeOnly(text, spec))
       errors.push(`${where}: ${spec} must be imported lazily with import()`)
     const target = packageOf(spec, names)
@@ -158,18 +158,18 @@ const isNodeBuiltin = (spec: string): boolean => spec.startsWith("node:") || bui
 /** Every module reachable from `entry` inside the workspace, with the Node built-ins each imports. */
 const checkBrowserSafe = (entry: string, packages: Pkg[]): void => {
   const indexOf = new Map(packages.map((p) => [p.name, join(p.dir, "src", "index.ts")]))
-  indexOf.set("@aspec/lint-library/embed", join(ROOT, "library", "src", "embedding.ts"))
-  indexOf.set("@aspec/lint-engine/tree", join(ROOT, "engine", "src", "tree", "index.ts"))
-  indexOf.set("@aspec/jv/examples", join(PACKAGES, "jv", "src", "examples.ts"))
-  indexOf.set("@aspec/jv/internal", join(PACKAGES, "jv", "src", "internal.ts"))
-  indexOf.set("@aspec/yaml/spectral", join(PACKAGES, "yaml", "src", "spectral.ts"))
+  indexOf.set("@api-spec/lint-library/embed", join(ROOT, "library", "src", "embedding.ts"))
+  indexOf.set("@api-spec/lint-engine/tree", join(ROOT, "engine", "src", "tree", "index.ts"))
+  indexOf.set("@api-spec/jv/examples", join(PACKAGES, "jv", "src", "examples.ts"))
+  indexOf.set("@api-spec/jv/internal", join(PACKAGES, "jv", "src", "internal.ts"))
+  indexOf.set("@api-spec/yaml/spectral", join(PACKAGES, "yaml", "src", "spectral.ts"))
   const seen = new Set<string>()
   const stack = [entry]
   for (let file = stack.pop(); file !== undefined; file = stack.pop()) {
     if (seen.has(file)) continue
     seen.add(file)
     for (const spec of runtimeImports(readFileSync(file, "utf8"))) {
-      if (isNodeBuiltin(spec)) errors.push(`${relative(ROOT, file)}: imports ${spec} on the @aspec/lint/embed path`)
+      if (isNodeBuiltin(spec)) errors.push(`${relative(ROOT, file)}: imports ${spec} on the @api-spec/lint/embed path`)
       else if (spec.startsWith(".")) stack.push(resolve(dirname(file), spec))
       else if (indexOf.has(spec)) stack.push(indexOf.get(spec) ?? "")
     }
@@ -188,7 +188,7 @@ const ENGINE_MODEL_NAMES: ReadonlySet<string> = new Set([
   "treeKey",
 ])
 
-const MODEL_IMPORT = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"@aspec\/lint-model"/g
+const MODEL_IMPORT = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"@api-spec\/lint-model"/g
 
 /** The names a module imports from the model (`type` modifiers dropped). */
 const modelNames = (text: string): string[] =>
@@ -223,14 +223,14 @@ const checkTreeEngine = (): void => {
   checkEngineModel()
   for (const file of listFiles(join(ROOT, "kinds", "src")))
     for (const spec of allImports(readFileSync(file, "utf8")))
-      if (spec.startsWith(`${SCOPE}/`)) errors.push(`${relative(ROOT, file)}: @aspec/lint-kinds imports ${spec}`)
+      if (spec.startsWith(`${SCOPE}/`)) errors.push(`${relative(ROOT, file)}: @api-spec/lint-kinds imports ${spec}`)
   for (const file of listFiles(join(ROOT, "engine", "src", "tree")))
     for (const spec of allImports(readFileSync(file, "utf8")))
       if (spec === `${SCOPE}/lint-model`) errors.push(`${relative(ROOT, file)}: the tree engine imports ${spec}`)
 }
 
 /**
- * `@aspec/yaml` (D-184): it imports no package (its own modules only). Its two grammars share nothing: the Spectral
+ * `@api-spec/yaml` (D-184): it imports no package (its own modules only). Its two grammars share nothing: the Spectral
  * modules (the files directly in `src/` but the root entry `index.ts`) import no module of a subdirectory, and the
  * universal modules (in subdirectories, and the root entry) import no Spectral module. The writer (`src/emit/`)
  * imports nothing outside `src/emit/`, so the `/emit` entry never loads a parser.
@@ -243,7 +243,7 @@ const checkYaml = (): void => {
     const where = relative(PACKAGES, file)
     for (const spec of [...staticImports(text), ...dynamicImports(text)]) {
       if (!spec.startsWith("./") && !spec.startsWith("../")) {
-        errors.push(`${where}: @aspec/yaml imports ${spec}`)
+        errors.push(`${where}: @api-spec/yaml imports ${spec}`)
         continue
       }
       const target = resolve(dirname(file), spec)
@@ -257,13 +257,13 @@ const checkYaml = (): void => {
 }
 
 /**
- * `@aspec/jv` imports no linter package, `@aspec/yaml` no package at all (its own modules only); the `aspec` CLI
- * imports `@aspec/lint` only from its `lint` command.
+ * `@api-spec/jv` imports no linter package, `@api-spec/yaml` no package at all (its own modules only); the `aspec` CLI
+ * imports `@api-spec/lint` only from its `lint` command.
  */
 const checkMonorepo = (): void => {
   for (const file of listFiles(join(PACKAGES, "jv", "src")))
     for (const spec of runtimeImports(readFileSync(file, "utf8")))
-      if (spec.startsWith(`${SCOPE}/lint`)) errors.push(`${relative(PACKAGES, file)}: @aspec/jv imports ${spec}`)
+      if (spec.startsWith(`${SCOPE}/lint`)) errors.push(`${relative(PACKAGES, file)}: @api-spec/jv imports ${spec}`)
   checkYaml()
   const cli = join(PACKAGES, "cli", "src")
   for (const file of listFiles(cli)) {
@@ -297,7 +297,7 @@ const main = (): void => {
     process.exit(1)
   }
   console.log(
-    `architecture: ${packages.length} packages, no cycles, imports declared, startup path clean, @aspec/lint/embed free of Node built-ins, kind trees independent, tree engine without the model, engine without the model crawl, @aspec/jv and @aspec/yaml independent, @aspec/yaml grammars and writer separate, aspec loads the linter only in its lint command`,
+    `architecture: ${packages.length} packages, no cycles, imports declared, startup path clean, @api-spec/lint/embed free of Node built-ins, kind trees independent, tree engine without the model, engine without the model crawl, @api-spec/jv and @api-spec/yaml independent, @api-spec/yaml grammars and writer separate, aspec loads the linter only in its lint command`,
   )
 }
 

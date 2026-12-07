@@ -1,7 +1,7 @@
 // parser-js's rule functions and @asyncapi/avro-schema-parser's `avroToJsonSchema`: expectations computed by the
 // original code (asyncapi/parser-js commit 0541953); the rule scenarios are in packages/rulesets/test/parser-js.test.ts.
 
-import type { FunctionContext } from "@aspec/lint-core"
+import type { FunctionContext } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { spectralContext, toContext } from "../../test/oracle.ts"
 import { text } from "./avro.ts"

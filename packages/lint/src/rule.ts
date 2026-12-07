@@ -1,8 +1,8 @@
-// `@aspec/lint/rule`: the tree-rule API (design chapter 16 §16.4.8), frozen from 1.0 (semver: removing or changing a
+// `@api-spec/lint/rule`: the tree-rule API (design chapter 16 §16.4.8), frozen from 1.0 (semver: removing or changing a
 // member needs a major version): `defineRule`, the rule definition, the node view, the rule context and the report
-// contract. The result types reports become are those of `@aspec/lint`.
+// contract. The result types reports become are those of `@api-spec/lint`.
 
-export { defineRule } from "@aspec/lint-core"
+export { defineRule } from "@api-spec/lint-core"
 export type {
   ExamplesOptions,
   Family,
@@ -30,4 +30,4 @@ export type {
   Severity,
   Suggestion,
   Visitor,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"

@@ -1,4 +1,4 @@
-// `@aspec/lint-functions/assert`: the declarative assertion engine of design 04 §4.2. Check objects (`when`/`then`
+// `@api-spec/lint-functions/assert`: the declarative assertion engine of design 04 §4.2. Check objects (`when`/`then`
 // items) compile to native checks of model nodes; declarative rules compile to native rules of the IR. The loader's
 // `fast-lint.yaml` front end, and converters of other tools' declarative rules (Redocly's configurable rules), build on
 // it. A separate entry point, so the startup path of Spectral rulesets does not load it.

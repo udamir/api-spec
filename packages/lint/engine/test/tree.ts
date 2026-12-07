@@ -3,9 +3,16 @@
 
 import { readFileSync } from "node:fs"
 import { parse } from "@stoplight/yaml"
-import { defineRule, toPointer, type Format, type NodeView, type RuleDefinition, type TreeRule } from "@aspec/lint-core"
-import { builtinTree, type EngineTree } from "@aspec/lint-kinds"
-import { buildModel, detectFormats, treeKey, type ModelOptions } from "@aspec/lint-model"
+import {
+  defineRule,
+  toPointer,
+  type Format,
+  type NodeView,
+  type RuleDefinition,
+  type TreeRule,
+} from "@api-spec/lint-core"
+import { builtinTree, type EngineTree } from "@api-spec/lint-kinds"
+import { buildModel, detectFormats, treeKey, type ModelOptions } from "@api-spec/lint-model"
 import { Sink } from "../src/sink.ts"
 import { runTree, type TreeRunInput } from "../src/tree/run.ts"
 import { treeRule } from "../src/tree/rules.ts"

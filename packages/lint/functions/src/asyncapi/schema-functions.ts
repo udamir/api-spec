@@ -2,15 +2,15 @@
 // schemas (traits merged first), schema defaults and examples, and payload schemas against the AsyncAPI Schema
 // Object definition.
 
-import type { Format, FunctionResult, JsonPath, RuleFunction } from "@aspec/lint-core"
-import { SchemaValidator } from "@aspec/jv"
+import type { Format, FunctionResult, JsonPath, RuleFunction } from "@api-spec/lint-core"
+import { SchemaValidator } from "@api-spec/jv"
 import {
   issueResults,
   messageExampleResults,
   plainResults,
   schemaExampleResults,
   type SchemaFragment,
-} from "@aspec/jv/internal"
+} from "@api-spec/jv/internal"
 import { ANY_INPUT, checked, defineFunction } from "../define/define.ts"
 import { spectralHost } from "../oas/oas-schema.ts"
 import { mergeTraits } from "./merge-traits.ts"

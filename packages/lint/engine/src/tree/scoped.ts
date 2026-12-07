@@ -3,7 +3,7 @@
 // the nearest owner at or above the visited node (one state for the nodes outside every owner), and `finalize` runs
 // once per state after the walk, in the order the states were created.
 
-import type { Options, ParentView } from "@aspec/lint-core"
+import type { Options, ParentView } from "@api-spec/lint-core"
 import type { View } from "./view.ts"
 
 /** What a scoped state is created with. */

@@ -1,4 +1,4 @@
-import type { SuppressionDirective } from "@aspec/lint-core"
+import type { SuppressionDirective } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { brief, fn, memoryBundle, memoryDocument, ruleset, spectralRule, thenClause } from "../test/memory.ts"
 import { lint } from "./lint.ts"

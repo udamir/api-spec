@@ -4,16 +4,16 @@
 // (given or discovered) is applied on top of it, Spectral and Redocly configurations lint JSON and YAML documents only.
 
 import { basename, isAbsolute, resolve } from "node:path"
-import { AspecLintError, presetName, type Ruleset } from "@aspec/lint-core"
+import { AspecLintError, presetName, type Ruleset } from "@api-spec/lint-core"
 import {
   findConfigFiles,
   loadBufRulesets,
   loadVendorFiles,
   type BufModuleRuleset,
   type LoadedRuleset,
-} from "@aspec/lint-loader"
-import { graphapi } from "@aspec/lint-model"
-import type { CompatMode } from "@aspec/lint-rulesets"
+} from "@api-spec/lint-loader"
+import { graphapi } from "@api-spec/lint-model"
+import type { CompatMode } from "@api-spec/lint-rulesets"
 import {
   asLoaded,
   builtinRuleset,

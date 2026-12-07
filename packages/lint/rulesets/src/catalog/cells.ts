@@ -2,7 +2,7 @@
 // them. A vendor alias selects its versions and facets plus the rule's vendor-only facets of that vendor; a canonical
 // id selects every version and regular facet, never a vendor-only one (owner decision 2026-12-04).
 
-import { toSeverity, type SeverityOrOff } from "@aspec/lint-core"
+import { toSeverity, type SeverityOrOff } from "@api-spec/lint-core"
 import { resolveRuleId, type RuleTarget } from "./aliases.ts"
 import { VENDOR_PROFILES } from "./profiles.ts"
 import type {

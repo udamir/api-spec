@@ -6,8 +6,8 @@
 
 import { readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import type { MigrateOptions } from "@aspec/lint-loader"
-import type { LintOptions } from "@aspec/lint-library"
+import type { MigrateOptions } from "@api-spec/lint-loader"
+import type { LintOptions } from "@api-spec/lint-library"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import {
   agreement,

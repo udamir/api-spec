@@ -1,8 +1,8 @@
-// The built-in rulesets of `@aspec/lint-rulesets`, imported on first use: a ruleset that extends none of them never
+// The built-in rulesets of `@api-spec/lint-rulesets`, imported on first use: a ruleset that extends none of them never
 // compiles them nor loads their functions (design 02 §2.11). The document schemas load later still, on the first
 // call of the functions that need them.
 
-import type { BuiltinRuleset, protoapiRulesetFor } from "@aspec/lint-rulesets"
+import type { BuiltinRuleset, protoapiRulesetFor } from "@api-spec/lint-rulesets"
 
 interface RulesetsModule {
   readonly builtinRulesets: Readonly<Record<string, BuiltinRuleset>>
@@ -11,9 +11,9 @@ interface RulesetsModule {
 
 let loaded: Promise<RulesetsModule> | undefined
 
-/** `@aspec/lint-rulesets`, imported once. */
+/** `@api-spec/lint-rulesets`, imported once. */
 export const rulesetsModule = (): Promise<RulesetsModule> => {
-  loaded ??= import("@aspec/lint-rulesets").then(({ builtinRulesets, protoapiRulesetFor }) => ({
+  loaded ??= import("@api-spec/lint-rulesets").then(({ builtinRulesets, protoapiRulesetFor }) => ({
     builtinRulesets,
     protoapiRulesetFor,
   }))

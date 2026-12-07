@@ -1,7 +1,7 @@
 // The TypeScript module `convert --emit ts` writes (`aspec-lint.rules.ts` beside `aspec-lint.yaml`, which names each of
 // its rules with `module:`): one module per converted configuration, so the functions the rules host are imported once
-// and the module reads as the ruleset did. It imports only the public entries `@aspec/lint/rule` (`defineRule`, types)
-// and `@aspec/lint/compat` (`hosted`, `spectralKernel`), and the ruleset's own function modules by relative path.
+// and the module reads as the ruleset did. It imports only the public entries `@api-spec/lint/rule` (`defineRule`, types)
+// and `@api-spec/lint/compat` (`hosted`, `spectralKernel`), and the ruleset's own function modules by relative path.
 
 import { dirname, relative, sep } from "node:path"
 import type { Provenance } from "./provenance.ts"
@@ -105,8 +105,8 @@ export const emitModule = (file: string, sources: string, rules: readonly Module
   })
   const helpers = ["hosted", "spectralKernel"].filter((name) => bodies.some((body) => body.includes(`${name}(`)))
   const head = [
-    ...(helpers.length === 0 ? [] : [`import { ${helpers.join(", ")} } from "@aspec/lint/compat"`]),
-    'import { defineRule, type PathTree } from "@aspec/lint/rule"',
+    ...(helpers.length === 0 ? [] : [`import { ${helpers.join(", ")} } from "@api-spec/lint/compat"`]),
+    'import { defineRule, type PathTree } from "@api-spec/lint/rule"',
     ...imports.lines,
   ]
   return `${HEADER(sources)}\n\n${head.join("\n")}\n\n${bodies.join("\n\n")}\n\nexport default [${ids.join(", ")}]\n`

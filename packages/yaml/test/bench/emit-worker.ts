@@ -1,6 +1,6 @@
 // One cell of the writer comparison in a fresh process:
 //   node test/bench/emit-worker.ts <writer> <scalar|key|document> <input> <iterations> <warm-up>
-// The writers: `@aspec/yaml` (the built `dist/emit.mjs`), the viewer's `yamlString` (scalars and keys only), yaml 2.9.1
+// The writers: `@api-spec/yaml` (the built `dist/emit.mjs`), the viewer's `yamlString` (scalars and keys only), yaml 2.9.1
 // `stringify`, js-yaml 4.3.2 `dump`, and `JSON.stringify(v, null, 2)` (documents only). Prints one JSON line: ms per
 // iteration (samples), calls per iteration, allocation per iteration (median bytes), the GC share.
 
@@ -24,7 +24,7 @@ const JS_YAML_OPTIONS = { lineWidth: -1, noRefs: true }
 
 type Write = (value: never) => unknown
 const WRITERS: Readonly<Record<string, Partial<Record<string, Write>>>> = {
-  "@aspec/yaml": {
+  "@api-spec/yaml": {
     scalar: (s: string) => emit.yamlScalar(s, VIEW),
     key: (s: string) => emit.yamlKey(s, VIEW),
     document: (v: unknown) => emit.stringify(v),

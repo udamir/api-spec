@@ -1,7 +1,7 @@
 // Schema helpers of Redocly's rules (`rules/utils.ts` `resolveSchema`, `schemaHasProperty`; MIT, see NOTICE) over the
 // bundle.
 
-import { getProp, getString, hasOwn, isObject, type JsonPath } from "@aspec/lint-core"
+import { getProp, getString, hasOwn, isObject, type JsonPath } from "@api-spec/lint-core"
 import { refTarget, resolveRef } from "./support.ts"
 
 /** Redocly's `resolveSchema`: the schema (a `$ref` followed) and where it is; `at` is where the value is written. */

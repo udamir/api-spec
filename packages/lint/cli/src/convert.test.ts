@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { readFile, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import type { ConvertRun } from "@aspec/lint-library/convert"
+import type { ConvertRun } from "@api-spec/lint-library/convert"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { convertArguments } from "./convert-args.ts"
 import { conversionReport, statusOf } from "./convert.ts"

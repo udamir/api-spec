@@ -1,6 +1,6 @@
 // Spectral's `or` (at least one of `properties`) and `xor` (exactly one of `properties`).
 
-import type { FunctionResult } from "@aspec/lint-core"
+import type { FunctionResult } from "@api-spec/lint-core"
 import { checked, defineFunction, PATH_INDEPENDENT } from "../define/define.ts"
 import { OPTION_SCHEMAS } from "./option-schemas.ts"
 

@@ -11,11 +11,18 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
-import { parseDocument } from "@aspec/lint-adapters"
-import { isObjectLike, toPointer, type JsonPath, type NodeView, type PathTree, type TreeRule } from "@aspec/lint-core"
-import { runTree, Sink } from "@aspec/lint-engine/tree"
-import { certify, compileJsonPath, pathTreeOf, QueryPlan, validateJsonPath, type Certified } from "@aspec/lint-query"
-import { bundle, createInventory } from "@aspec/lint-resolver"
+import { parseDocument } from "@api-spec/lint-adapters"
+import {
+  isObjectLike,
+  toPointer,
+  type JsonPath,
+  type NodeView,
+  type PathTree,
+  type TreeRule,
+} from "@api-spec/lint-core"
+import { runTree, Sink } from "@api-spec/lint-engine/tree"
+import { certify, compileJsonPath, pathTreeOf, QueryPlan, validateJsonPath, type Certified } from "@api-spec/lint-query"
+import { bundle, createInventory } from "@api-spec/lint-resolver"
 import { givensFor } from "../query/test/spectral.ts"
 import { SpectralValues } from "../engine/src/spectral-values.ts"
 

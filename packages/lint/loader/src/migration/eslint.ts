@@ -6,10 +6,10 @@
 // cannot run (an operation rule, a `naming-convention` selector outside the certified subset) is dropped with a note.
 
 import { basename, join, resolve } from "node:path"
-import { AspecLintError, errorMessage, isPlainObject } from "@aspec/lint-core"
-import { parseJson, parseYaml } from "@aspec/lint-adapters"
-import type { NativeRuleImplementation } from "@aspec/lint-functions/native"
-import { resolveRuleId, type Catalog } from "@aspec/lint-rulesets"
+import { AspecLintError, errorMessage, isPlainObject } from "@api-spec/lint-core"
+import { parseJson, parseYaml } from "@api-spec/lint-adapters"
+import type { NativeRuleImplementation } from "@api-spec/lint-functions/native"
+import { resolveRuleId, type Catalog } from "@api-spec/lint-rulesets"
 import type { LoaderIO } from "../io.ts"
 import { relativePath } from "./paths.ts"
 import { renderConfig, type MigrationConfig } from "./render.ts"

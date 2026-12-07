@@ -43,7 +43,7 @@ interface CliParsed {
   readonly ranges: ReadonlyMap<string, Range>
 }
 
-/** The CLI's YAML layer on yaml 2.9.1, frozen by the CLI as the oracle of its switch to `@aspec/yaml`. */
+/** The CLI's YAML layer on yaml 2.9.1, frozen by the CLI as the oracle of its switch to `@api-spec/yaml`. */
 export const CLI_ORACLE = fileURLToPath(new URL("../../../cli/test/support/yamlOracle.ts", import.meta.url))
 
 /** The CLI's `parseYaml` on yaml 2.9.1, loaded from its source (not type-checked here: it is another package's code). */

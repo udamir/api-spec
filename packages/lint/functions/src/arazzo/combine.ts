@@ -3,7 +3,7 @@
 // parameters the same `in`), reusable objects (`{ reference }`) resolved against `components`, unresolvable and
 // duplicate entries renamed with a `masked-…` prefix that the validation functions read back.
 
-import { isPlainObject } from "@aspec/lint-core"
+import { isPlainObject } from "@api-spec/lint-core"
 import { has, list, member, optional, show, text, truthy } from "./js.ts"
 import { arazzoRuntimeExpressionValidation } from "./runtime-expression.ts"
 

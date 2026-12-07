@@ -11,10 +11,10 @@ import {
   type NativeReport,
   type NativeRule,
   type WrittenReference,
-} from "@aspec/lint-core"
-import { adaptNative, runTree, Sink } from "@aspec/lint-engine/tree"
-import { builtinTree } from "@aspec/lint-kinds"
-import { buildModel, detectFormats, treeKey } from "@aspec/lint-model"
+} from "@api-spec/lint-core"
+import { adaptNative, runTree, Sink } from "@api-spec/lint-engine/tree"
+import { builtinTree } from "@api-spec/lint-kinds"
+import { buildModel, detectFormats, treeKey } from "@api-spec/lint-model"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../src/native/meta/types.ts"
 import { assertNativeStyle } from "./message-style.ts"
 

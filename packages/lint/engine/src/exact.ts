@@ -1,7 +1,7 @@
 // Exact-pointer suppressions (design 13 F8): an ignore-file entry suppresses the results of its rules at exactly its
 // source and path (with the missing member kept, F1), not below it as location overrides and cascading directives do.
 
-import type { ExactSuppression, JsonPath, LintResult, RuleBase } from "@aspec/lint-core"
+import type { ExactSuppression, JsonPath, LintResult, RuleBase } from "@api-spec/lint-core"
 import { fingerprint } from "./prepare.ts"
 
 /** Counts and applies the exact suppressions of a run. */

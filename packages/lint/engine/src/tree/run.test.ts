@@ -2,7 +2,7 @@
 // the walk runs, at the root before and after it; other exceptions are the failure of the stage that threw them.
 
 import { describe, expect, it } from "vite-plus/test"
-import { defineRule } from "@aspec/lint-core"
+import { defineRule } from "@api-spec/lint-core"
 import { results, runRules } from "../../test/tree.ts"
 import { FunctionFailure } from "../sink.ts"
 

@@ -2,9 +2,9 @@
 // scope of the referencing site; each (value, kind, state) is visited once (memo), so shared components are visited
 // once per distinct kind and scope and cycles terminate. Nodes keep the path where they are written.
 
-import { getString, hasOwn, isObject, isObjectLike, itemAt, type Segment } from "@aspec/lint-core"
+import { getString, hasOwn, isObject, isObjectLike, itemAt, type Segment } from "@api-spec/lint-core"
 import { Node } from "./node.ts"
-import { referenceKind, SCOPE_OP, type CanonicalKind, type KindRule, type ScopeCode } from "@aspec/lint-kinds"
+import { referenceKind, SCOPE_OP, type CanonicalKind, type KindRule, type ScopeCode } from "@api-spec/lint-kinds"
 import { childRule, refOf, settle, type ModelStore } from "./store.ts"
 
 export type Visitor = (node: Node) => void

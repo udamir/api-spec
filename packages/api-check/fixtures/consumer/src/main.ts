@@ -2,10 +2,10 @@
 // with `expected.json`. Only public entries are imported.
 
 import { join } from "node:path"
-import { DocumentValidator, SchemaValidator } from "@aspec/jv"
-import { exampleSites, exampleValidator } from "@aspec/jv/examples"
-import { lint } from "@aspec/lint"
-import { registerKinds } from "@aspec/lint/kinds"
+import { DocumentValidator, SchemaValidator } from "@api-spec/jv"
+import { exampleSites, exampleValidator } from "@api-spec/jv/examples"
+import { lint } from "@api-spec/lint"
+import { registerKinds } from "@api-spec/lint/kinds"
 import { overlay } from "./overlay.ts"
 import { serverUrls, summaryLength, uniqueTags } from "./rules.ts"
 
@@ -76,5 +76,5 @@ const library = async (): Promise<unknown> => {
 }
 
 process.stdout.write(
-  `${JSON.stringify({ "@aspec/lint/rule": rule(), "@aspec/lint/kinds": await kinds(), "@aspec/jv": jv(), "@aspec/lint": await library() }, null, 2)}\n`,
+  `${JSON.stringify({ "@api-spec/lint/rule": rule(), "@api-spec/lint/kinds": await kinds(), "@api-spec/jv": jv(), "@api-spec/lint": await library() }, null, 2)}\n`,
 )

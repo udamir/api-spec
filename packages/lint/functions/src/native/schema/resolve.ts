@@ -1,7 +1,7 @@
 // Local `$ref` resolution on the bundle, as Redocly's `resolve` answers it for the schema rules: the target of a
 // reference chain, and the composed references (a `$ref` with sibling keywords) the chain passes through.
 
-import { isPlainObject, type JsonObject, type JsonPath } from "@aspec/lint-core"
+import { isPlainObject, type JsonObject, type JsonPath } from "@api-spec/lint-core"
 import { pointerToPath } from "../../pointer.ts"
 
 /** An object with a `$ref` member. */

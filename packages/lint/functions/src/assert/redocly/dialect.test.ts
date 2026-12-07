@@ -2,7 +2,7 @@
 // schema assertion's closed objects, definitions Redocly rejects, and the typed walk over model nodes (members, `$ref`
 // chains, ancestors).
 
-import type { JsonPath, ModelNode } from "@aspec/lint-core"
+import type { JsonPath, ModelNode } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { runAssertion } from "./apply.ts"
 import { asserts, buildAssertCustomFunction } from "./asserts.ts"

@@ -43,7 +43,7 @@ export interface Parser {
 
 export const PARSERS: readonly Parser[] = [
   {
-    name: "@aspec/yaml",
+    name: "@api-spec/yaml",
     data: (text) => parseYaml(text).data,
     full: (text) => parseYaml(text).locate([], false),
     tree: (text) => loadTree(text).root,

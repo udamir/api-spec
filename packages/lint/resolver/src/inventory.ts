@@ -11,7 +11,7 @@ import {
   type ParsedDocument,
   type ReferenceGraphNode,
   type ReferenceGraphView,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { bundleState, type BundleState } from "./bundle.ts"
 import { type OriginContext, resolvedOrigin, resolvedPlaceKey, unresolvedOrigin } from "./origin.ts"
 import { externalRefs, graphNodes, rootNode } from "./ref-graph.ts"

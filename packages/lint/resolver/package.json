@@ -1,5 +1,5 @@
 {
-  "name": "@aspec/lint-resolver",
+  "name": "@api-spec/lint-resolver",
   "version": "0.1.0",
   "private": true,
   "description": "Bundling, cut-mode dereference and origin mapping on api-ref-bundler",
@@ -14,7 +14,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@aspec/lint-core": "workspace:*",
+    "@api-spec/lint-core": "workspace:*",
     "api-ref-bundler": "1.1.0",
     "json-crawl": "1.3.0"
   },

@@ -3,8 +3,8 @@
 // its property, and shared properties without exclusive constraints. Pairs with a keyword the comparison does not
 // understand are not judged.
 
-import { isPlainObject, type JsonObject } from "@aspec/lint-core"
-import { equal } from "@aspec/jv"
+import { isPlainObject, type JsonObject } from "@api-spec/lint-core"
+import { equal } from "@api-spec/jv"
 import { quote, quoteList } from "../messages.ts"
 import { resolveRef } from "./resolve.ts"
 

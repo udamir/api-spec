@@ -4,7 +4,7 @@
 // receives (the reverse). The checks are `../mime.ts`'. Redocly 2.87.0 `rules/oas{2,3}/{request,response}-mime-type.ts`
 // (MIT, see NOTICE).
 
-import { defineRule, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { defineRule, type NodeView, type RuleContext } from "@api-spec/lint-core"
 import { allowedValues, checkContent, checkList, type Direction } from "../mime.ts"
 import { oasVersion } from "../support.ts"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../types.ts"

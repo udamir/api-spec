@@ -1,7 +1,7 @@
 // Spectral's resolved tree: api-ref-bundler's cut-mode dereference of the bundle (design 02 §2.5). Hoisted
 // definitions are removed again, so the tree equals the one Spectral resolves from the original files.
 
-import { getProp, isObject, type JsonPath, objectFromEntries, setOwn } from "@aspec/lint-core"
+import { getProp, isObject, type JsonPath, objectFromEntries, setOwn } from "@api-spec/lint-core"
 import {
   buildReferenceGraphSync,
   type CycleInfo,

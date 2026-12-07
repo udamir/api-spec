@@ -1,7 +1,7 @@
 // buf lint import rules (bufbuild/buf v1.75.0, Apache-2.0): IMPORT_USED, IMPORT_NO_PUBLIC, IMPORT_NO_WEAK and
 // STABLE_PACKAGE_NO_IMPORT_UNSTABLE. Results point at the import statement (`files/<path>/imports/<i>`).
 
-import type { Position } from "@aspec/lint-core"
+import type { Position } from "@api-spec/lint-core"
 import type { Locate } from "./files.ts"
 import type { ProtoFile } from "./model.ts"
 import type { FileReport } from "./packages.ts"

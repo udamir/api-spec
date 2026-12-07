@@ -2,8 +2,8 @@
 // documents built for the reference cases (chains, cycles, siblings, the root, positions outside the tree, aliases).
 
 import { describe, expect, it } from "vite-plus/test"
-import { graphapiKinds } from "@aspec/lint-kinds"
-import { arazzo1, arazzo1_1 } from "@aspec/lint-model"
+import { graphapiKinds } from "@api-spec/lint-kinds"
+import { arazzo1, arazzo1_1 } from "@api-spec/lint-model"
 import { modelFixture, modelLines, protoFixture, runRules, treeOf, walkLines } from "../../test/tree.ts"
 
 const shared = { type: "string" }

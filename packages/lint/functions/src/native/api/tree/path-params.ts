@@ -2,7 +2,7 @@
 // Redocly's `path-parameters-defined` on every path item once (by its key at its referencing site), a parameter reached
 // through `$ref` reported at its definition `from` its referencing site.
 
-import { defineRule } from "@aspec/lint-core"
+import { defineRule } from "@api-spec/lint-core"
 import { redoclyPathItem, spectralPaths } from "../path-params.ts"
 import { isRedocly } from "../support.ts"
 import type { NativeRuleImplementation } from "../types.ts"

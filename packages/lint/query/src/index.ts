@@ -1,4 +1,4 @@
-// Public API of @aspec/lint-query: Spectral's JSONPath dialect (nimma 0.2.3 with its jsonpath-plus fallback), matched
+// Public API of @api-spec/lint-query: Spectral's JSONPath dialect (nimma 0.2.3 with its jsonpath-plus fallback), matched
 // for many expressions in one walk, plus Spectral's `then.field` targets and message template expressions.
 
 export { compileJsonPath, validateJsonPath } from "./expression.ts"

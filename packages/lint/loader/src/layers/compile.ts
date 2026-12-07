@@ -4,7 +4,7 @@
 // own names (lower layers first, so a higher layer's rule of the same name wins) and the layers' location overrides.
 
 import { basename } from "node:path"
-import { setOwn, type Format, type ParserOptions, type Rule, type Ruleset } from "@aspec/lint-core"
+import { setOwn, type Format, type ParserOptions, type Rule, type Ruleset } from "@api-spec/lint-core"
 import {
   applyCompat,
   compileCatalog,
@@ -13,7 +13,7 @@ import {
   type CompatMode,
   type ImplementationProvider,
   type MissingImplementation,
-} from "@aspec/lint-rulesets"
+} from "@api-spec/lint-rulesets"
 import { isConflict, mergeViews, type NamedView } from "./merge.ts"
 import type { MergedCell } from "./types.ts"
 

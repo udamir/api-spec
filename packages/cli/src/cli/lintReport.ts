@@ -5,7 +5,7 @@
  * fingerprint is aspec's (rule, file, pointer, template), stable across line moves. The linter's message and path are
  * API content: they go in `actual`. The exit outcome is the linter's exit status (its `--fail-severity` decides).
  *
- * Only the shape of a result is known here (no import of `@aspec/lint`), so other commands never load the linter.
+ * Only the shape of a result is known here (no import of `@api-spec/lint`), so other commands never load the linter.
  */
 import { isAbsolute, relative } from 'node:path';
 import {
@@ -27,7 +27,7 @@ interface Position {
   readonly character: number;
 }
 
-/** What the adapter reads of a lint result (`LintResult` of `@aspec/lint`). */
+/** What the adapter reads of a lint result (`LintResult` of `@api-spec/lint`). */
 export interface LintResultShape {
   readonly code: string | number;
   readonly message: string;

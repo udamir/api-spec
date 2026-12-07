@@ -1,6 +1,6 @@
 // The format table and the entry point.
 
-import type { LintResult } from "@aspec/lint-core"
+import type { LintResult } from "@api-spec/lint-core"
 
 import { html } from "./html.ts"
 import { junit } from "./junit.ts"

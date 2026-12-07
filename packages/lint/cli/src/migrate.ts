@@ -4,14 +4,14 @@
 
 import { access } from "node:fs/promises"
 import { relative } from "node:path"
-import type { RuleConversion } from "@aspec/lint-library/convert"
+import type { RuleConversion } from "@api-spec/lint-library/convert"
 import type {
   MigrateOptions,
   MigrationDialect,
   MigrationResult,
   NativeRuleMigration,
   VendorRuleMigration,
-} from "@aspec/lint-loader"
+} from "@api-spec/lint-loader"
 import { invalidChoices, list, parseArgs } from "./args.ts"
 import { CliError, fail } from "./failure.ts"
 import type { CliIO } from "./io.ts"
@@ -138,7 +138,7 @@ const convertedLines = (rules: readonly RuleConversion[]): string => {
  */
 const withConvertedRules = async (result: MigrationResult, command: MigrateCommand, cwd: string) => {
   if (!command.native || result.sources.some((source) => source.dialect === "eslint")) return { result, converted: [] }
-  const { convert } = await import("@aspec/lint-library/convert")
+  const { convert } = await import("@api-spec/lint-library/convert")
   const conversion = await convert({
     cwd,
     from: command.from,
@@ -153,7 +153,7 @@ const withConvertedRules = async (result: MigrationResult, command: MigrateComma
 /** Runs `migrate`. */
 export const migrateCommand = async (command: MigrateCommand, io: CliIO): Promise<number> => {
   try {
-    const { migrateConfiguration } = await import("@aspec/lint-loader")
+    const { migrateConfiguration } = await import("@api-spec/lint-loader")
     const migrated = await withConvertedRules(await migrateConfiguration(optionsOf(command, io.cwd)), command, io.cwd)
     const result = migrated.result
     if (command.write) {

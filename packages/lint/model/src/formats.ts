@@ -1,7 +1,7 @@
 // Spectral 6.17.1 formats (@stoplight/spectral-formats 1.9.0, Apache-2.0) with identical detection semantics, plus
 // ProtoAPI. Every format is a predicate with Spectral's `displayName`; families and versions are kept in a side table.
 
-import type { Format, FormatFamily } from "@aspec/lint-core"
+import type { Format, FormatFamily } from "@api-spec/lint-core"
 
 type Predicate = (document: unknown) => boolean
 

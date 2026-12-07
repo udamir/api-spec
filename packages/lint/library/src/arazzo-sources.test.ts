@@ -5,8 +5,8 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vite-plus/test"
-import { parseDocument } from "@aspec/lint-adapters"
-import type { Ruleset } from "@aspec/lint-core"
+import { parseDocument } from "@api-spec/lint-adapters"
+import type { Ruleset } from "@api-spec/lint-core"
 import { loadSourceDocuments, readsSources, sourceUrls } from "./arazzo-sources.ts"
 import { lint } from "./index.ts"
 

@@ -10,8 +10,8 @@ import {
   type JsonPath,
   type RuleView,
   type ThenClause,
-} from "@aspec/lint-core"
-import { selectField, type RunOptions } from "@aspec/lint-query"
+} from "@api-spec/lint-core"
+import { selectField, type RunOptions } from "@api-spec/lint-query"
 import type { CompatEntry, CompatGroup } from "./plan.ts"
 import { failedMessage, resultParts, type Sink, threwMessage, type Tree } from "./sink.ts"
 import type { LintStats } from "./types.ts"

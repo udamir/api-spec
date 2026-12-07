@@ -3,8 +3,8 @@
 // (optional, lazy).
 
 import { join } from "node:path"
-import { codePointCompare, getArray, getProp, getString, isObject, itemAt } from "@aspec/lint-core"
-import type { JsonObject } from "@aspec/lint-core"
+import { codePointCompare, getArray, getProp, getString, isObject, itemAt } from "@api-spec/lint-core"
+import type { JsonObject } from "@api-spec/lint-core"
 import type { BuildResult, ImportsMode } from "protoapi"
 import { collectDirectives, commentRules, stripDirectiveLines } from "./directives.ts"
 import type { CommentRules } from "./directives.ts"

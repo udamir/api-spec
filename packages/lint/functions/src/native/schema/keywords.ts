@@ -2,7 +2,7 @@
 // `no-mixed-number-range-constraints` (Redocly CLI 2.87.0, MIT). Native behaviour is Redocly's; the Redocly profile
 // adds the `x-webhooks` vendor facet where Redocly has it.
 
-import type { FormatFamily, NativeRule } from "@aspec/lint-core"
+import type { FormatFamily, NativeRule } from "@api-spec/lint-core"
 import {
   hasVendorFacet,
   noOptions,

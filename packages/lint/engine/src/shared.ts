@@ -1,7 +1,7 @@
 // Objects reachable more than once in a tree: the shared subtrees of a dereferenced document (and YAML aliases),
 // below which `given` matches are replayed instead of walked again (design P2, O4).
 
-import { getProp, isObjectLike } from "@aspec/lint-core"
+import { getProp, isObjectLike } from "@api-spec/lint-core"
 import { syncCrawl, type CrawlContext } from "json-crawl"
 import { localTokens } from "./tree/followed.ts"
 

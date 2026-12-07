@@ -1,4 +1,4 @@
-// The built-in kind trees by tree key (family and version, as `@aspec/lint-model`'s `treeKey` names them): which
+// The built-in kind trees by tree key (family and version, as `@api-spec/lint-model`'s `treeKey` names them): which
 // builder makes each, its id and its catalog version. Trees are built once per process, on first use; a key that names
 // a later minor (`openapi 3`, `asyncapi 2`, `arazzo 1`) shares the tree of the newest known one.
 

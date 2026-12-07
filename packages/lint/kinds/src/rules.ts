@@ -5,7 +5,7 @@
 
 import type { TreeNameSource, TreeRequiredSource, TreeTypeSource } from "./internal-types.ts"
 
-/** The API families of the built-in kind trees (the literals of `@aspec/lint-core`'s `FormatFamily`). */
+/** The API families of the built-in kind trees (the literals of `@api-spec/lint-core`'s `FormatFamily`). */
 export type FormatFamily = "openapi" | "asyncapi" | "protoapi" | "json-schema" | "arazzo" | "unknown"
 
 export type { TreeNameSource, TreeRequiredSource, TreeTypeSource } from "./internal-types.ts"

@@ -5,7 +5,7 @@
 // and so is the outcome of the chain from it while no reference of the walk is in progress (its clean outcome), shared
 // by every chain that ends alike: a chain of n references costs O(n) over all its members, not O(n²).
 
-import { isObjectLike, type JsonPath } from "@aspec/lint-core"
+import { isObjectLike, type JsonPath } from "@api-spec/lint-core"
 import { pointerLocation, referenceLoops } from "./locate.ts"
 import { isRefNode, localTokens, step } from "./pointer.ts"
 import type { StemGraph } from "./stem.ts"

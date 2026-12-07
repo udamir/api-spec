@@ -8,7 +8,7 @@
 
 import { readdir, readFile } from "node:fs/promises"
 import { basename, join } from "node:path"
-import { codePointCompare, AspecLintError } from "@aspec/lint-core"
+import { codePointCompare, AspecLintError } from "@api-spec/lint-core"
 
 const DEFAULT_RULESET_FILE = /^\.?spectral\.(?:ya?ml|json|[cm]?js|[cm]?ts)$/
 const NATIVE_CONFIG_FILE = /^\.?aspec-lint\.(?:ya?ml|json)$/

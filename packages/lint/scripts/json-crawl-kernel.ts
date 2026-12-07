@@ -10,8 +10,8 @@
 // crawler reads it before the next hook call).
 
 import { syncCrawl, type CrawlContext, type CrawlFollow, type CrawlHookResponse } from "json-crawl"
-import type { Compiler, Frame, TreeRunInput, Walker, WalkKernel } from "@aspec/lint-engine/tree"
-import { programFor, TreeRun } from "@aspec/lint-engine/tree"
+import type { Compiler, Frame, TreeRunInput, Walker, WalkKernel } from "@api-spec/lint-engine/tree"
+import { programFor, TreeRun } from "@api-spec/lint-engine/tree"
 
 type State = Compiler["root"]
 

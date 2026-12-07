@@ -1,7 +1,7 @@
 // Shared support of the native API rules (C4b): the request's profile, facets and options, references in the bundle
 // (Redocly's `resolve`), the operations of a path item and the places of written `$ref`s (files and pointers).
 
-import { fromPointer, getPath, getProp, getString, isObject, isObjectLike, type JsonPath } from "@aspec/lint-core"
+import { fromPointer, getPath, getProp, getString, isObject, isObjectLike, type JsonPath } from "@api-spec/lint-core"
 import type { NativeRuleRequest } from "./types.ts"
 
 export const isRedocly = (request: NativeRuleRequest): boolean => request.profile === "redocly"

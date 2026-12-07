@@ -3,7 +3,7 @@
 // behaviour: the Spectral OWASP ruleset's name patterns over every parameter of OpenAPI 2.0 and 3.x (Spectral: those
 // below `paths`; vacuum: 3.x parameters, `id` suffixes without case).
 
-import { getProp, getString, type JsonPath, type NodeView } from "@aspec/lint-core"
+import { getProp, getString, type JsonPath, type NodeView } from "@api-spec/lint-core"
 import { quote } from "../messages.ts"
 import { BOOLEAN, deref, documentOf, hasType, isOas3, packRule, PATTERN, port, regex } from "./support.ts"
 

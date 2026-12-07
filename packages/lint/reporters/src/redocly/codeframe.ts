@@ -2,7 +2,7 @@
 // marked (red when coloured, a `^` underline line otherwise), long spans cut to their last line, every line dedented
 // by the smallest indentation and cut at 150 characters.
 
-import { itemAt } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
 
 import type { Loc } from "./problem.ts"
 import type { Palette, Style } from "./colors.ts"

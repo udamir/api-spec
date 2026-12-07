@@ -3,10 +3,10 @@
 // open objects; facets `media-type`, `parameter`, `header`, `message`; `message-custom-format` has no native check).
 // The Redocly profile is `no-invalid-media-type-examples` (facet `media-type`) and `no-invalid-parameter-examples`
 // (facet `parameter`) of Redocly CLI 2.87.0 (MIT): their items, closed objects unless `allowAdditionalProperties`,
-// Redocly's wording, `from` the media type or parameter. The items and their validation are `@aspec/jv/examples`'.
+// Redocly's wording, `from` the media type or parameter. The items and their validation are `@api-spec/jv/examples`'.
 
-import type { NativeRule } from "@aspec/lint-core"
-import type { ExampleValidator, Scope } from "@aspec/jv/examples"
+import type { NativeRule } from "@api-spec/lint-core"
+import type { ExampleValidator, Scope } from "@api-spec/jv/examples"
 import {
   booleanOptions,
   hasFacet,

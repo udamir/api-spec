@@ -2,8 +2,8 @@
 // v1beta1, one per `modules` entry for v2) gets the protoapi ruleset of its lint section.
 
 import { resolve } from "node:path"
-import { AspecLintError, errorMessage, type Ruleset } from "@aspec/lint-core"
-import { readBufYaml, type BufLintConfig } from "@aspec/lint-adapters"
+import { AspecLintError, errorMessage, type Ruleset } from "@api-spec/lint-core"
+import { readBufYaml, type BufLintConfig } from "@api-spec/lint-adapters"
 import { rulesetsModule } from "./builtins.ts"
 import { defaultIO, type LoaderIO } from "./io.ts"
 

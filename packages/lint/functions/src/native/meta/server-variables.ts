@@ -5,7 +5,7 @@
 // root servers, at the document, reported at `servers`), as the alias the setting was written as names. A class L
 // tree rule.
 
-import { getProp, isObject, type NativeRule, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { getProp, isObject, type NativeRule, type NodeView, type RuleContext } from "@api-spec/lint-core"
 import { objectPort, xWebhookServers, type ObjectCheck, type Problem } from "./operations.ts"
 import {
   API,

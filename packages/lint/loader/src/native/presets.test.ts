@@ -1,4 +1,4 @@
-import type { Ruleset } from "@aspec/lint-core"
+import type { Ruleset } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import type { LoaderIO } from "../io.ts"
 import { loadRuleset } from "../load.ts"

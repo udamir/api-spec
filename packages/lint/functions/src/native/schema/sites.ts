@@ -10,8 +10,8 @@ import {
   type JsonPath,
   type ModelNode,
   type NativeRuleContext,
-} from "@aspec/lint-core"
-import { buildModel, detectFormats, nodesOfKinds, type Model } from "@aspec/lint-model"
+} from "@api-spec/lint-core"
+import { buildModel, detectFormats, nodesOfKinds, type Model } from "@api-spec/lint-model"
 
 /** Redocly's spec versions (`specVersion`), as the rules distinguish them; null for other formats. */
 export type SpecVersion = "oas2" | "oas3_0" | "oas3_1" | "oas3_2" | "async2" | "async3"

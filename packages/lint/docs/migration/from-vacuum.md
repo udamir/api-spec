@@ -4,7 +4,7 @@ aspec lint reads vacuum 0.43.0 rulesets: `extends` of vacuum's sets (`vacuum:oas
 
 ## Drop-in: keep your ruleset
 
-1. Install: `npm install --save-dev aspec`.
+1. Install: `npm install --save-dev @api-spec/cli`.
 2. Give the ruleset with `--ruleset` (aspec lint never looks for a vacuum ruleset on its own, D-58):
 
    ```bash
@@ -68,7 +68,7 @@ jobs:
         with:
           path: node_modules/.cache/aspec/lint
           key: aspec-lint-${{ github.head_ref || github.ref_name }}
-      - run: npm install --save-dev aspec
+      - run: npm install --save-dev @api-spec/cli
       # was: vacuum lint -r ruleset.yaml --ignore-file vacuum-ignore.yaml openapi.yaml
       - run: npx aspec lint openapi.yaml --format github-actions   # aspec-lint.yaml from `aspec lint migrate --write`
 ```

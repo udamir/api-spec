@@ -1,6 +1,6 @@
 // Converts buf's lint tests (bufbuild/buf v1.75.0, private/bufpkg/bufcheck/lint_test.go and testdata/lint, Apache-2.0)
 // into fast-lint fixtures (design 10 §10.4, `type: "lint"`, `match: "exact"`) for the buf lint functions of
-// @aspec/lint-functions. Each fixture holds the module's ProtoAPI document as @aspec/lint-adapters builds it (document,
+// @api-spec/lint-functions. Each fixture holds the module's ProtoAPI document as @api-spec/lint-adapters builds it (document,
 // source-map entries of the module's own files, own files, comment directives), the active rules and options of its
 // `buf.yaml`, and buf's expected annotations (1-based, end column exclusive, as `NewFileAnnotation` records them).
 //
@@ -186,7 +186,7 @@ const notice = (meta: ReturnType<typeof source>): string =>
     "",
     `The fixtures in this folder are converted from the lint tests of buf (${meta.repository}), ${meta.ref} (commit ${meta.commit}): \`${TEST_FILE}\` and \`${BUFCHECK}/testdata/lint\`. buf is licensed under the ${meta.licence} licence, Copyright 2020-2026 Buf Technologies, Inc. Each fixture names its test function and directory under \`source\`; the \`.proto\` texts under \`documents\` are copies of the testdata files, and \`expect\` holds the annotations of the test.`,
     "",
-    "The ProtoAPI documents under `protoapi` are built from those files by @aspec/lint-adapters (protoapi). Regenerate with `node --conditions=source scripts/convert/functions-buf-lint.ts`.",
+    "The ProtoAPI documents under `protoapi` are built from those files by @api-spec/lint-adapters (protoapi). Regenerate with `node --conditions=source scripts/convert/functions-buf-lint.ts`.",
     "",
   ].join("\n")
 

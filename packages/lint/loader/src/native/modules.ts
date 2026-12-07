@@ -1,6 +1,6 @@
 // Rules of `aspec-lint.yaml` defined in JavaScript or TypeScript modules (`rules: { name: { module: ./rules.ts } }`):
-// tree rules written with `defineRule` (the rule API of `@aspec/lint/rule`), such as the TypeScript `aspec lint convert
-// --emit ts` writes. A module is imported once (through the module hook, so `@aspec/lint/rule`, `@aspec/lint/compat`
+// tree rules written with `defineRule` (the rule API of `@api-spec/lint/rule`), such as the TypeScript `aspec lint convert
+// --emit ts` writes. A module is imported once (through the module hook, so `@api-spec/lint/rule`, `@api-spec/lint/compat`
 // and Spectral's packages resolve to the running linter); its default export is a definition or a list of them, and the
 // definition whose `id` is the rule's name becomes a native rule of the IR that runs on the tree engine.
 
@@ -13,9 +13,9 @@ import {
   type NativeRule,
   type Options,
   type RuleDefinition,
-} from "@aspec/lint-core"
-import { FAMILY_FORMATS } from "@aspec/lint-functions/assert"
-import { aas2, aas3, arazzo1_0, oas2, oas3, oas3_0, oas3_1, oas3_2 } from "@aspec/lint-model"
+} from "@api-spec/lint-core"
+import { FAMILY_FORMATS } from "@api-spec/lint-functions/assert"
+import { aas2, aas3, arazzo1_0, oas2, oas3, oas3_0, oas3_1, oas3_2 } from "@api-spec/lint-model"
 import type { RulesetValidationError } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
 import { errorAt, type Operation } from "./collect.ts"

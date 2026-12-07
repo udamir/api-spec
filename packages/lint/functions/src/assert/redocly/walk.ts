@@ -3,7 +3,12 @@
 // those member types between a node and its child (the `where` chain). Each typed node has Redocly's context: the
 // value (a `$ref` followed), the value as written at its site, both locations and the key at the site.
 
-import { isPlainObject as isJsonObject, type JsonPath, type ModelNode, type WrittenReference } from "@aspec/lint-core"
+import {
+  isPlainObject as isJsonObject,
+  type JsonPath,
+  type ModelNode,
+  type WrittenReference,
+} from "@api-spec/lint-core"
 import { Location, pathPointer, pointerPath, type LocationSource } from "./location.ts"
 import { positionOf, TYPE_TABLES, typeOfKind, type RedoclyVersion, type TypePosition } from "./positions.ts"
 import type { AssertionContext, Resolved } from "./types.ts"

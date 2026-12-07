@@ -1,4 +1,4 @@
-import { isUnder } from "@aspec/lint-functions"
+import { isUnder } from "@api-spec/lint-functions"
 import { describe, expect, it } from "vite-plus/test"
 import { fileOfPath, kept } from "./ignore.ts"
 

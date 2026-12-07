@@ -1,5 +1,5 @@
 {
-  "name": "@aspec/lint-core",
+  "name": "@api-spec/lint-core",
   "version": "0.1.0",
   "private": true,
   "description": "Shared types and helpers of fast-lint: results, ranges, JSON paths, the compiled ruleset",
@@ -14,8 +14,8 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@aspec/jv": "workspace:*",
-    "@aspec/lint-kinds": "workspace:*"
+    "@api-spec/jv": "workspace:*",
+    "@api-spec/lint-kinds": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

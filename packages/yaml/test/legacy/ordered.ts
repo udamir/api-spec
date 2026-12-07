@@ -1,5 +1,5 @@
-// e0d0fb4 copy (test oracle): `@stoplight/yaml` semantics over yaml-ast-parser's tree, as @aspec/lint's adapters
-// implemented them before @aspec/yaml; the locator reports offsets instead of line ranges.
+// e0d0fb4 copy (test oracle): `@stoplight/yaml` semantics over yaml-ast-parser's tree, as @api-spec/lint's adapters
+// implemented them before @api-spec/yaml; the locator reports offsets instead of line ranges.
 
 // Plain objects that remember the key order of Spectral's ordered-object proxies (`@stoplight/ordered-object-literal`)
 // where it differs from `Object.keys`: array-index keys stay in source order, and a repeated key moves to the end.

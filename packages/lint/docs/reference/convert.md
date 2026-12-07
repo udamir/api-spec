@@ -1,11 +1,11 @@
-# `@aspec/lint/convert`: the converter as a library
+# `@api-spec/lint/convert`: the converter as a library
 
 `aspec lint convert` from JavaScript: turn the custom rules of a Spectral, Redocly, vacuum or ESLint (graphql-eslint) configuration into native rules of `aspec-lint.yaml` (declarative rules, or tree rules of a TypeScript module), and verify that the converted configuration gives the same results. **Product surface** under semver from 1.0 ([stability](stability.md)). What converts to what, the fidelity levels and the report are described in the guide [`aspec lint convert`](../migration/convert.md); this page is the API.
 
 Exports `convert`, `verify`; types `ConvertOptions`, `VerifyOptions`, `ConvertResult`, `ConvertRun`, `ConvertDialect`, `RuleConversion`, `Fidelity`, `Route`, `MutationTarget`, `Verification`, `VerificationCorpus`, `RuleVerification`, `Difference`, `Side`, and the library types their signatures use: `Result`, `LintResult`, `RelatedLocation`, `Range`, `Position`, `JsonPath`, `Segment`, `SeverityNumber`, `Suggestion`, `RulesetInput`, `LoadedRuleset` (27 symbols; the same declarations as [the library's](library.md)).
 
 ```ts
-import { convert, verify } from "@aspec/lint/convert"
+import { convert, verify } from "@api-spec/lint/convert"
 
 // convert .spectral.yaml, emit TypeScript tree rules, verify on the repository's documents
 const run = await convert({ file: ".spectral.yaml", emit: "ts", documents: ["specs/api.yaml"] })
@@ -81,4 +81,4 @@ Lints the documents (and generated mutations of them) with both configurations a
 
 ## The TypeScript output
 
-With `emit: "ts"` the module imports `defineRule` and `PathTree` from [`@aspec/lint/rule`](rule.md) and the converter helpers `hosted` and `spectralKernel` from [`@aspec/lint/compat`](compat.md#the-converter-helpers); both are frozen, so a converted module written by 1.x keeps compiling and running on every later 1.x.
+With `emit: "ts"` the module imports `defineRule` and `PathTree` from [`@api-spec/lint/rule`](rule.md) and the converter helpers `hosted` and `spectralKernel` from [`@api-spec/lint/compat`](compat.md#the-converter-helpers); both are frozen, so a converted module written by 1.x keeps compiling and running on every later 1.x.

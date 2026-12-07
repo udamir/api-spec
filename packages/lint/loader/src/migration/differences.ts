@@ -2,8 +2,8 @@
 // message (aspec lint's wording, D-75), the behaviour the native rule takes where the vendors differ (kept by options
 // where the native rule has them), where results are reported, and the format versions the native rule also checks.
 
-import type { CatalogRule, Version } from "@aspec/lint-rulesets"
-import type { NativeRuleImplementation } from "@aspec/lint-functions/native"
+import type { CatalogRule, Version } from "@api-spec/lint-rulesets"
+import type { NativeRuleImplementation } from "@api-spec/lint-functions/native"
 import type { MigrationDialect } from "./types.ts"
 
 /** Alias match classes whose checks are the same as the catalog rule's (design 14 §14.2). */

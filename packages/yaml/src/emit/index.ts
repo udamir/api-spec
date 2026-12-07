@@ -1,4 +1,4 @@
-// `@aspec/yaml/emit`: the YAML writer alone, without the parser in its module graph.
+// `@api-spec/yaml/emit`: the YAML writer alone, without the parser in its module graph.
 
 export type { FlowStyle, Path, ScalarOptions, StringifyOptions, YamlComment } from "./options.ts"
 export { yamlKey, yamlScalar } from "./scalar.ts"

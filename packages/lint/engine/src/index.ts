@@ -1,4 +1,4 @@
-// Public API of @aspec/lint-engine: runs a compiled ruleset on one bundled document and returns Spectral's results.
+// Public API of @api-spec/lint-engine: runs a compiled ruleset on one bundled document and returns Spectral's results.
 
 export { lint } from "./lint.ts"
 export { lintDocument, parsedDocument } from "./embed.ts"

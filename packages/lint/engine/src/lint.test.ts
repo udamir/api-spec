@@ -1,5 +1,5 @@
-import { AspecLintError, range, type LintResult } from "@aspec/lint-core"
-import { protoapi } from "@aspec/lint-model"
+import { AspecLintError, range, type LintResult } from "@api-spec/lint-core"
+import { protoapi } from "@api-spec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import {
   always,

@@ -1,5 +1,5 @@
-import type { ProtoDocument } from "@aspec/lint-adapters"
-import type { Rule, Ruleset } from "@aspec/lint-core"
+import type { ProtoDocument } from "@api-spec/lint-adapters"
+import type { Rule, Ruleset } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import {
   asLoaded,
@@ -15,7 +15,7 @@ import {
 } from "./builtin.ts"
 
 describe("built-in rulesets", () => {
-  it("imports @aspec/lint-rulesets once", async () => {
+  it("imports @api-spec/lint-rulesets once", async () => {
     expect(rulesetsModule()).toBe(rulesetsModule())
     expect(await builtinRuleset("spectral:oas")).toBe((await rulesetsModule()).builtinRulesets["spectral:oas"])
     expect(await builtinRuleset("fast-lint:all")).toBe(await builtinRuleset("aspec:all"))

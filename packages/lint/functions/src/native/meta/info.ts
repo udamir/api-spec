@@ -4,7 +4,7 @@
 // license, `identifier` accepted in 3.1+). info-contact and info-license are class L tree rules, license-url class C
 // (the document's version).
 
-import { getProp, isObject, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { getProp, isObject, type NodeView, type RuleContext } from "@api-spec/lint-core"
 import type { Problem } from "./operations.ts"
 import {
   API,

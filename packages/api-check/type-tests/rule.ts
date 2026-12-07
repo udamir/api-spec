@@ -1,4 +1,4 @@
-// Type tests of `@aspec/lint/rule` (design chapter 16 §16.4.8): what `defineRule` infers and what it must keep
+// Type tests of `@api-spec/lint/rule` (design chapter 16 §16.4.8): what `defineRule` infers and what it must keep
 // rejecting. Compiled against the packed package with the lowest and the current supported TypeScript.
 
 import { expectTypeOf } from "expect-type"
@@ -15,7 +15,7 @@ import {
   type FileLocation,
   type RuleLocations,
   type Severity,
-} from "@aspec/lint/rule"
+} from "@api-spec/lint/rule"
 
 // options are inferred from `options.defaults`, the state from `create`
 const counter = defineRule({
@@ -147,8 +147,8 @@ defineRule({
 })
 // @ts-expect-error a rule needs an id
 defineRule({ severity: "warn" })
-// @ts-expect-error result types are not part of the rule API (they are `@aspec/lint`'s)
-import type { LintResult } from "@aspec/lint/rule"
+// @ts-expect-error result types are not part of the rule API (they are `@api-spec/lint`'s)
+import type { LintResult } from "@api-spec/lint/rule"
 // @ts-expect-error the IR is internal
-import type { TreeRule } from "@aspec/lint/rule"
+import type { TreeRule } from "@api-spec/lint/rule"
 export type Unused = [LintResult, TreeRule]

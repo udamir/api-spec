@@ -4,7 +4,7 @@ aspec lint's `lint` command is Spectral CLI 6.17.1's `lint` command: the same op
 
 ## Drop-in: keep your ruleset
 
-1. Install the command line: `npm install --save-dev aspec` (or run it with `npx -p aspec aspec lint`).
+1. Install the command line: `npm install --save-dev @api-spec/cli` (or run it with `npx -p @api-spec/cli aspec lint`).
 2. Replace `spectral` with `aspec lint` in your scripts:
 
    ```bash
@@ -17,7 +17,7 @@ aspec lint's `lint` command is Spectral CLI 6.17.1's `lint` command: the same op
 ### Rulesets and custom functions
 
 - **YAML and JSON rulesets** go through Spectral's migrator: `extends` (built-in names, files, npm packages), `formats`, `aliases` (scoped too), `overrides` with file and `#pointer` patterns, `except`, `functions` and `functionsDir`, `parserOptions`, and Spectral's validation messages.
-- **JavaScript and TypeScript rulesets** (`.spectral.js`, `.spectral.ts`, rulesets from npm) are imported as they are. Their `@stoplight/spectral-functions`, `@stoplight/spectral-formats`, `@stoplight/spectral-rulesets`, `@stoplight/spectral-core` (`createRulesetFunction`), `@stoplight/types` and `@stoplight/json-ref-resolver` imports are served by aspec lint's compatibility facades through a Node module hook (`@aspec/lint-compat`), so you do not install Spectral; other npm modules resolve from the ruleset's own location. TypeScript is stripped by Node (≥ 22.18).
+- **JavaScript and TypeScript rulesets** (`.spectral.js`, `.spectral.ts`, rulesets from npm) are imported as they are. Their `@stoplight/spectral-functions`, `@stoplight/spectral-formats`, `@stoplight/spectral-rulesets`, `@stoplight/spectral-core` (`createRulesetFunction`), `@stoplight/types` and `@stoplight/json-ref-resolver` imports are served by aspec lint's compatibility facades through a Node module hook (`@api-spec/lint-compat`), so you do not install Spectral; other npm modules resolve from the ruleset's own location. TypeScript is stripped by Node (≥ 22.18).
 - **Custom functions** (in `functions/`, or imported by a JavaScript ruleset) run unchanged: CommonJS or ES modules, synchronous or `async`, with Spectral's function context (`document`, `documentInventory.resolved`, `path`, `rule`). Functions that read Spectral internals beyond that (`document.parserResult`, `documentInventory.graph`) do not get them.
 - **Remote rulesets**: a `https:` ruleset or `extends` entry is read only from hosts the library's `allowRemote` lists, and only as YAML or JSON; remote JavaScript is never run (D-33).
 
@@ -88,7 +88,7 @@ jobs:
         with:
           path: node_modules/.cache/aspec/lint
           key: aspec-lint-${{ github.head_ref || github.ref_name }}
-      - run: npm install --save-dev aspec
+      - run: npm install --save-dev @api-spec/cli
       # was: npx spectral lint "specs/**/*.yaml" --format github-actions
       - run: npx aspec lint "specs/**/*.yaml" --format github-actions --format sarif --output.sarif aspec-lint.sarif
       - uses: github/codeql-action/upload-sarif@v3

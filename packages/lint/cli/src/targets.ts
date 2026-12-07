@@ -4,7 +4,7 @@
 
 import { stat } from "node:fs/promises"
 import { normalize, resolve } from "node:path"
-import { textCollator } from "@aspec/lint-core"
+import { textCollator } from "@api-spec/lint-core"
 import { globFiles } from "./glob.ts"
 
 export interface Targets {

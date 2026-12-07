@@ -1,4 +1,4 @@
-// Public types of `@aspec/jv/examples`, the example-validation engine. Types only: no runtime code lives here.
+// Public types of `@api-spec/jv/examples`, the example-validation engine. Types only: no runtime code lives here.
 
 import type { JsonPath, Segment } from "../base.ts"
 import type { Scope } from "../types.ts"

@@ -1,12 +1,12 @@
-@aspec/yaml
+@api-spec/yaml
 
 This product includes software ported from yaml-ast-parser (https://github.com/stoplightio/yaml-ast-parser), Copyright 2015 (c) MuleSoft, Inc., and from @stoplight/yaml (https://github.com/stoplightio/yaml), Copyright 2018 Stoplight, Inc., licensed under the Apache License 2.0.
 
 Third-party code in this product
 
-Each entry names the project and version, its licence and copyright holder, what @aspec/yaml took from it, and the files it went into. "Ported" means rewritten in TypeScript after the original so that it behaves the same; "copied" means taken verbatim (regular expressions, tables). None of these projects is a runtime dependency: @aspec/yaml has no runtime dependencies.
+Each entry names the project and version, its licence and copyright holder, what @api-spec/yaml took from it, and the files it went into. "Ported" means rewritten in TypeScript after the original so that it behaves the same; "copied" means taken verbatim (regular expressions, tables). None of these projects is a runtime dependency: @api-spec/yaml has no runtime dependencies.
 
-Modifications to Apache-2.0 sources: every Apache-2.0 work listed below was modified. It was translated to TypeScript and restructured into @aspec/yaml's modules: the recursive descent of the loader became state machines on an explicit stack, the recursive data walk and locator became loops over explicit stacks, and the syntax tree has one node class. The original files are not distributed. Neither work ships a NOTICE file. The Apache License 2.0 is at https://www.apache.org/licenses/LICENSE-2.0; its text is in LICENSE-APACHE-2.0.
+Modifications to Apache-2.0 sources: every Apache-2.0 work listed below was modified. It was translated to TypeScript and restructured into @api-spec/yaml's modules: the recursive descent of the loader became state machines on an explicit stack, the recursive data walk and locator became loops over explicit stacks, and the syntax tree has one node class. The original files are not distributed. Neither work ships a NOTICE file. The Apache License 2.0 is at https://www.apache.org/licenses/LICENSE-2.0; its text is in LICENSE-APACHE-2.0.
 
 Apache License 2.0
 

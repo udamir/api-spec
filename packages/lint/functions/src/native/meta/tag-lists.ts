@@ -1,6 +1,6 @@
 // Tag lists: the document's root tag list and a tag's name.
 
-import { getProp, getString } from "@aspec/lint-core"
+import { getProp, getString } from "@api-spec/lint-core"
 import { followLocal, type SpecVersion } from "./support.ts"
 
 /** A tag's name for comparison (lower-cased with `ignoreCase`); undefined without a string name. */

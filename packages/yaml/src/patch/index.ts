@@ -57,9 +57,9 @@ const checked = (
   edits: unknown,
   options: StringifyOptions | undefined,
 ): { styles: Styles; order: KeyOrder | undefined } => {
-  if (typeof text !== "string") throw new TypeError("@aspec/yaml: patch takes a text")
-  if (!Array.isArray(edits)) throw new TypeError("@aspec/yaml: patch takes an array of edits")
+  if (typeof text !== "string") throw new TypeError("@api-spec/yaml: patch takes a text")
+  if (!Array.isArray(edits)) throw new TypeError("@api-spec/yaml: patch takes an array of edits")
   if (options?.comments !== undefined)
-    throw new TypeError("@aspec/yaml: patch keeps the text's comments: it takes no comments option")
+    throw new TypeError("@api-spec/yaml: patch keeps the text's comments: it takes no comments option")
   return { styles: resolve(options ?? {}), order: keysOption(options?.keys) }
 }

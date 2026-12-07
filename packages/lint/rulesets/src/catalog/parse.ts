@@ -1,7 +1,7 @@
 // The catalog data (`data/*.json`, generated from the design's inventory by `scripts/catalog/generate.ts`) read into
 // the typed catalog: every member checked, absent optional members given their defaults.
 
-import { itemAt } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
 import {
   boolean,
   fail,

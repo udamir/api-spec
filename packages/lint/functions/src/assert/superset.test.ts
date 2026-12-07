@@ -11,7 +11,7 @@ import type {
   Report,
   RuleContext,
   Visitor,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { run } from "../../test/assert-support.ts"
 import { compileCheck } from "./compile.ts"

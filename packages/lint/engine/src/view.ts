@@ -1,8 +1,8 @@
 // The function context's views in compat mode: Spectral's `IDocument` and `IDocumentInventory` of the entry document,
 // whose unresolved tree is the entry as written and whose resolved tree is the dereferenced bundle.
 
-import type { AssociatedItem, DocumentView, Format, InventoryView, JsonPath } from "@aspec/lint-core"
-import type { Inventory } from "@aspec/lint-resolver"
+import type { AssociatedItem, DocumentView, Format, InventoryView, JsonPath } from "@api-spec/lint-core"
+import type { Inventory } from "@api-spec/lint-resolver"
 import { closestPath } from "./print.ts"
 
 export interface ViewInput {

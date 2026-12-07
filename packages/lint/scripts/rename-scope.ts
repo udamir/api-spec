@@ -1,9 +1,9 @@
-// Renames the npm names of the linter's packages everywhere (package names, imports, docs, scope.json).
+// Renames the npm scope of the monorepo's packages everywhere (package names, imports, docs, scope.json).
 //
-// The published packages are `<scope>/lint` (the linter's facade) and `<scope>/jv` (the JSON validator); the
-// private workspace packages under `packages/lint/` are `<scope>/lint-<name>`. The scope is recorded once, in
-// `scope.json`; this script rewrites every package name of the current scope in the tracked text files of
-// `packages/` and then updates `scope.json`.
+// Every workspace package is `<scope>/<name>`: the published `<scope>/cli`, `<scope>/lint`, `<scope>/jv` and
+// `<scope>/yaml`, the private `<scope>/api-check` and the linter's private packages `<scope>/lint-<name>` under
+// `packages/lint/`. The scope is recorded once, in `scope.json`; this script rewrites every package name of the
+// current scope in the tracked text files of the repository and then updates `scope.json`.
 //
 // From the legacy scope `@fast-lint` (fast-lint before it moved into the aspec monorepo) the names are mapped:
 // `@fast-lint/validator` → `<scope>/jv`, `@fast-lint/<name>` → `<scope>/lint-<name>`, and the library's bare name
@@ -18,7 +18,7 @@ import { join, resolve } from "node:path"
 const LINT_ROOT = resolve(import.meta.dirname, "..")
 const ROOT = resolve(LINT_ROOT, "../..")
 const LEGACY = "@fast-lint"
-const TEXT = /\.(ts|mts|json|md|yaml|yml|mjs)$/
+const TEXT = /(\.(ts|mts|json|md|yaml|yml|mjs|snap)|(^|\/)NOTICE)$/
 
 type Rewrite = (text: string, file: string) => string
 
@@ -50,9 +50,9 @@ const legacyRewrites = (next: string): Rewrite[] => [
       : text,
 ]
 
-/** A scope rename: `<current>/lint…` and `<current>/jv` to the new scope. */
+/** A scope rename: every `<current>/<name>` to the new scope. */
 const scopeRewrites = (current: string, next: string): Rewrite[] => [
-  (text) => text.replace(new RegExp(`${escapeRegExp(current)}(\\\\?/)(lint|jv)`, "g"), `${next}$1$2`),
+  (text) => text.replace(new RegExp(`${escapeRegExp(current)}(\\\\?/)([a-z])`, "g"), `${next}$1$2`),
 ]
 
 const next = process.argv[2]
@@ -63,7 +63,7 @@ if (next === undefined || !/^@[a-z0-9][a-z0-9-._]*$/.test(next)) {
 const scopeFile = join(LINT_ROOT, "scope.json")
 const current = (JSON.parse(readFileSync(scopeFile, "utf8")) as { scope: string }).scope
 const rewrites = current === LEGACY ? legacyRewrites(next) : scopeRewrites(current, next)
-const files = execFileSync("git", ["ls-files", "packages"], { cwd: ROOT, encoding: "utf8" })
+const files = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" })
   .split("\n")
   .filter((file) => TEXT.test(file) && !file.endsWith("scope.json") && !file.endsWith("rename-scope.ts"))
 let changed = 0

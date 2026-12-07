@@ -1,5 +1,5 @@
 {
-  "@aspec/lint/rule": {
+  "@api-spec/lint/rule": {
     "definitions": [
       {
         "id": "consumer-summary-length",
@@ -34,7 +34,7 @@
       }
     ]
   },
-  "@aspec/lint/kinds": {
+  "@api-spec/lint/kinds": {
     "family": "overlay",
     "detects": true,
     "duplicate": "registerKinds: the family \"overlay\" or prefix \"ovl\" is taken",
@@ -43,7 +43,7 @@
       "overlay-remove-targets 0 /actions/1/remove An action removes a node"
     ]
   },
-  "@aspec/jv": {
+  "@api-spec/jv": {
     "standalone": [
       {
         "message": "\"name\" property type must be string",
@@ -98,7 +98,7 @@
       }
     ]
   },
-  "@aspec/lint": [
+  "@api-spec/lint": [
     "no-empty-servers 1 /servers",
     "info-contact 1 /info/contact",
     "info-license 1 /info/license",

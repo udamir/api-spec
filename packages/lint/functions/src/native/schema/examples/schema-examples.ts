@@ -3,10 +3,10 @@
 // Spectral's messages; facets `example`, `examples`, `default`, `payload-examples`, `payload-default`. The Redocly
 // profile is `no-invalid-schema-examples` (Redocly CLI 2.87.0, MIT): `example` and `examples` items, no `default`,
 // closed objects unless `allowAdditionalProperties`, its wording, `from` the schema. The items and their validation
-// are `@aspec/jv/examples`'; the rule selects the native items by facet.
+// are `@api-spec/jv/examples`'; the rule selects the native items by facet.
 
-import type { JsonPath, NativeRule } from "@aspec/lint-core"
-import type { ExampleItem, ExampleValidator } from "@aspec/jv/examples"
+import type { JsonPath, NativeRule } from "@api-spec/lint-core"
+import type { ExampleItem, ExampleValidator } from "@api-spec/jv/examples"
 import {
   booleanOptions,
   hasFacet,

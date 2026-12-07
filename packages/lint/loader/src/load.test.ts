@@ -1,7 +1,7 @@
 /* oxlint-disable unicorn/no-thenable -- Spectral rule definitions have a `then` member */
-import type { Format, Ruleset, SpectralRule } from "@aspec/lint-core"
-import { coreFunctions } from "@aspec/lint-functions"
-import { oas3, oas3_1 } from "@aspec/lint-model"
+import type { Format, Ruleset, SpectralRule } from "@api-spec/lint-core"
+import { coreFunctions } from "@api-spec/lint-functions"
+import { oas3, oas3_1 } from "@api-spec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import type { LoaderIO } from "./io.ts"
 import { loadRuleset, type LoadOptions } from "./load.ts"
@@ -280,7 +280,7 @@ describe("loadRuleset: the migrator's corners", () => {
 
 const extend = (name: string) => loadRuleset("/r.yaml", { io: memory({ "/r.yaml": `extends: [[${name}, all]]\n` }) })
 
-describe("loadRuleset: built-in rulesets of @aspec/lint-rulesets", () => {
+describe("loadRuleset: built-in rulesets of @api-spec/lint-rulesets", () => {
   it("extends spectral:oas", async () => {
     const loaded = await loadRuleset("/r.yaml", {
       io: memory({ "/r.yaml": "extends: [[spectral:oas, off]]\nrules:\n  info-contact: error\n" }),
@@ -340,7 +340,7 @@ describe("loadRuleset: JavaScript rulesets", () => {
       { modules: { "/r/.spectral.js": definition }, ignoreRuleProperties: ["rpcGuidelineCode"] },
     )
     expect(Object.keys(loaded.ruleset.rules)).toEqual(["a"])
-    const wrapped = { [Symbol.for("@aspec/lint-compat.ruleset-definition")]: definition }
+    const wrapped = { [Symbol.for("@api-spec/lint-compat.ruleset-definition")]: definition }
     await expect(load("/r/w.js", {}, { modules: { "/r/w.js": wrapped } })).rejects.toThrow()
     const ok = await load(
       "/r/w.js",

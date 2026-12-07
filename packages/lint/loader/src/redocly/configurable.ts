@@ -1,10 +1,10 @@
 // Redocly's configurable rules (`rule/<name>` in a version's rules, design 13 §13.4) compiled to native rules by the
-// Redocly dialect of `@aspec/lint-functions/assert`: one IR rule per id and definition, limited to the spec versions
+// Redocly dialect of `@api-spec/lint-functions/assert`: one IR rule per id and definition, limited to the spec versions
 // the definition is configured for (`rule/x#2` when versions configure one id differently), with the plugins'
 // assertion functions in the order Redocly registers them. Arazzo rules (`arazzo1Rules`, `arazzo1_1Rules`) run on the Arazzo kinds (C9).
 
-import type { Format, Rule } from "@aspec/lint-core"
-import { redoclyRule, type RedoclyCustomFunction, type RedoclyVersion } from "@aspec/lint-functions/assert"
+import type { Format, Rule } from "@api-spec/lint-core"
+import { redoclyRule, type RedoclyCustomFunction, type RedoclyVersion } from "@api-spec/lint-functions/assert"
 import type { ConfigurableRule } from "./cells.ts"
 import type { RedoclyPlugin } from "./plugins.ts"
 

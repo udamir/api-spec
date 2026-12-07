@@ -2,7 +2,7 @@
 // have unique names (and `in`), resolvable references, `in` on all or none of them (none for a workflow step, all for
 // an operation step), and valid runtime expressions as values.
 
-import type { FunctionResult, JsonPath, RuleFunction } from "@aspec/lint-core"
+import type { FunctionResult, JsonPath, RuleFunction } from "@api-spec/lint-core"
 import { getAllParameters, type Entry } from "./combine.ts"
 import { has, list, member, show, text, truthy } from "./js.ts"
 import { arazzoRuntimeExpressionValidation } from "./runtime-expression.ts"

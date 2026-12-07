@@ -1,5 +1,5 @@
-import type { Rule } from "@aspec/lint-core"
-import { loadCatalog } from "@aspec/lint-rulesets"
+import type { Rule } from "@api-spec/lint-core"
+import { loadCatalog } from "@api-spec/lint-rulesets"
 import { describe, expect, it } from "vite-plus/test"
 import { irView } from "./ir.ts"
 

@@ -2,7 +2,7 @@
 // selection, written in its ids and severities (so its settings carry the vendor's profile and display ids, and select
 // the vendor's vendor-only cells); `aspec:recommended` and `aspec:all` are native selections by canonical id.
 
-import { AspecLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@api-spec/lint-core"
 import type { RuleTarget } from "./aliases.ts"
 import { targetSetting, targetSettings } from "./cells.ts"
 import type {

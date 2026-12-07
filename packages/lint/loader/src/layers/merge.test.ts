@@ -1,4 +1,4 @@
-import { loadCatalog, type Catalog, type CellSetting, type Setting, type Version } from "@aspec/lint-rulesets"
+import { loadCatalog, type Catalog, type CellSetting, type Setting, type Version } from "@api-spec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import { isConflict, mergeViews, type NamedView } from "./merge.ts"
 import type { LayerView } from "./types.ts"

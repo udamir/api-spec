@@ -2,8 +2,8 @@
 // when a provider's tree makes a document of no ruleset format recognized.
 
 import { afterEach, describe, expect, it } from "vite-plus/test"
-import { defineRule, type RuleDefinition } from "@aspec/lint-core"
-import { builtinTree, clearKinds, registerKinds, type KindsProvider } from "@aspec/lint-kinds"
+import { defineRule, type RuleDefinition } from "@api-spec/lint-core"
+import { builtinTree, clearKinds, registerKinds, type KindsProvider } from "@api-spec/lint-kinds"
 import { nativeRule } from "../test/memory.ts"
 import { documentTree, providedFor } from "./kind-tree.ts"
 

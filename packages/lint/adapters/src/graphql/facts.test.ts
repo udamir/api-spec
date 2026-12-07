@@ -1,7 +1,7 @@
 // The source facts of a GraphQL document (stage TG): the syntax tree indexed by kind, parents, GraphAPI paths and
 // ranges, graphql-js's SDL validation on demand, and the tolerant conversion they survive.
 
-import type { GqlNamed, GqlNode, GraphqlFacts } from "@aspec/lint-core"
+import type { GqlNamed, GqlNode, GraphqlFacts } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { parse, type DocumentNode } from "graphql/index.js"
 import { parseGraphql } from "./document.ts"

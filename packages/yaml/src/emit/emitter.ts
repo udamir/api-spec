@@ -102,7 +102,7 @@ const pointer = (stack: readonly Frame[], depth: number): string => {
 const remember = (ancestors: Set<object>, stack: readonly Frame[], depth: number): void => {
   const value = frameAt(stack, depth).value
   if (ancestors.has(value))
-    throw new TypeError(`@aspec/yaml: stringify met a value that contains itself at ${pointer(stack, depth)}`)
+    throw new TypeError(`@api-spec/yaml: stringify met a value that contains itself at ${pointer(stack, depth)}`)
   ancestors.add(value)
 }
 
@@ -110,7 +110,7 @@ const remember = (ancestors: Set<object>, stack: readonly Frame[], depth: number
 export const primitiveText = (value: unknown): string => {
   if (typeof value === "number") return numberText(value)
   if (typeof value === "boolean") return value ? "true" : "false"
-  if (typeof value === "bigint") throw new TypeError("@aspec/yaml: stringify cannot write a BigInt")
+  if (typeof value === "bigint") throw new TypeError("@api-spec/yaml: stringify cannot write a BigInt")
   return "null"
 }
 

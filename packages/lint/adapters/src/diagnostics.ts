@@ -1,7 +1,7 @@
 // Parser diagnostics as Spectral reports them: `formatParserDiagnostics` and `getDiagnosticErrorMessage` of
 // spectral-core (code `parser`, prettified message, `source` only when the document has one).
 
-import type { JsonPath, LintResult, Range, Segment, SeverityNumber } from "@aspec/lint-core"
+import type { JsonPath, LintResult, Range, Segment, SeverityNumber } from "@api-spec/lint-core"
 
 /** A diagnostic of a parser before Spectral's formatting. */
 export interface RawDiagnostic {

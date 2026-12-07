@@ -1,7 +1,7 @@
 // Rules of `aspec-lint.yaml` defined in modules (`module:`): the module's definition of the rule's name as a tree rule,
 // with the configuration's severity and options, each module imported once; errors at the definition.
 
-import type { NativeRule, RuleDefinition } from "@aspec/lint-core"
+import type { NativeRule, RuleDefinition } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import type { LoaderIO } from "../io.ts"
 import { loadRuleset } from "../load.ts"

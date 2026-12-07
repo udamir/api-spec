@@ -4,7 +4,7 @@
 // the API's paths; `allowEmptyRequirement: false` also reports an empty requirement `{}` (anonymous access), as
 // vacuum's `owasp-protection-global-unsafe-strict` does.
 
-import { getProp, isObject, type JsonPath, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { getProp, isObject, type JsonPath, type NodeView, type RuleContext } from "@api-spec/lint-core"
 import {
   BOOLEAN,
   documentOf,

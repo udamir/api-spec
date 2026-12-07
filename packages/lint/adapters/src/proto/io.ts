@@ -2,7 +2,7 @@
 
 import { readdir, readFile } from "node:fs/promises"
 import { dirname, isAbsolute, join, normalize, relative, sep } from "node:path"
-import { codePointCompare } from "@aspec/lint-core"
+import { codePointCompare } from "@api-spec/lint-core"
 
 export interface DirEntry {
   readonly name: string

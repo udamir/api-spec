@@ -1,7 +1,7 @@
 // Parser for JSONPath filter expressions, following jsep 1.6 as nimma 0.2.3 configures it (`@` identifiers, `void`,
 // `in`, `~=`, regular expression literals, the conditional operator). Compound expressions and `this` are rejected.
 
-import { errorMessage } from "@aspec/lint-core"
+import { errorMessage } from "@api-spec/lint-core"
 import { regExpEnd } from "./scan.ts"
 import type { ExprNode } from "./types.ts"
 

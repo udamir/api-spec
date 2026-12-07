@@ -1,4 +1,4 @@
-// The few @aspec/lint-core helpers the e0d0fb4 YAML walk and locator used (test oracle only).
+// The few @api-spec/lint-core helpers the e0d0fb4 YAML walk and locator used (test oracle only).
 
 export type Segment = string | number
 export type JsonPath = Segment[]

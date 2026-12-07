@@ -4,7 +4,7 @@
 // once: the native rule for the document, the cell for `x-webhooks`. The checks still see the whole document, so a
 // result in `x-webhooks` that depends on the rest (a duplicate `operationId`) stays as before.
 
-import type { NativeRule } from "@aspec/lint-core"
+import type { NativeRule } from "@api-spec/lint-core"
 import type { NativeRuleRequest } from "./types.ts"
 import { portBelow } from "./vendor-facet-tree.ts"
 

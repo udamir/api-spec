@@ -1,7 +1,7 @@
 // A third-party rule module: a kind rule with options and messages, a collector and a path rule, written against
-// `@aspec/lint/rule` only (design chapter 16 §16.4).
+// `@api-spec/lint/rule` only (design chapter 16 §16.4).
 
-import { defineRule, type JsonPath } from "@aspec/lint/rule"
+import { defineRule, type JsonPath } from "@api-spec/lint/rule"
 
 export const summaryLength = defineRule({
   id: "consumer-summary-length",

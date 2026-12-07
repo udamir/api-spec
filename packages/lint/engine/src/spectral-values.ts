@@ -4,8 +4,8 @@
 // function receives the identical object Spectral's runner gives it. A filter of such a rule runs on the bundle's
 // object while no member it reads is a `$ref` (the followed walk's values are the bundle's), else on that value.
 
-import { getProp, itemAt, type JsonPath, type NodeView, type Segment } from "@aspec/lint-core"
-import { filterMember, NeedsValue, type FilterProgram, type FilterScope } from "@aspec/lint-query"
+import { getProp, itemAt, type JsonPath, type NodeView, type Segment } from "@api-spec/lint-core"
+import { filterMember, NeedsValue, type FilterProgram, type FilterScope } from "@api-spec/lint-query"
 import { dirtyObjects, isRefNode, type RefSite } from "./tree/followed.ts"
 
 /** The run's resolved tree, and whether resolved rules follow references (a dereferenced document). */

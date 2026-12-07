@@ -3,7 +3,7 @@
 // `source#pointer`, except a local reference to one of its own ancestors, which json-ref-resolver leaves out.
 // Definitions hoisted by the bundle count as referenced.
 
-import { isPathPrefix, toPointer, type JsonPath } from "@aspec/lint-core"
+import { isPathPrefix, toPointer, type JsonPath } from "@api-spec/lint-core"
 import type { ExternalRefs } from "./ref-map.ts"
 import { parseRef, type Site } from "api-ref-bundler"
 import type { BundleState } from "./bundle.ts"

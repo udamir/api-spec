@@ -6,8 +6,8 @@
 
 import { access } from "node:fs/promises"
 import { relative } from "node:path"
-import { itemAt } from "@aspec/lint-core"
-import type { ConvertRun, RuleConversion } from "@aspec/lint-library/convert"
+import { itemAt } from "@api-spec/lint-core"
+import type { ConvertRun, RuleConversion } from "@api-spec/lint-library/convert"
 import type { ConvertCommand } from "./convert-args.ts"
 import { CliError, fail } from "./failure.ts"
 import type { CliIO } from "./io.ts"
@@ -128,7 +128,7 @@ export const convertCommand = async (command: ConvertCommand, io: CliIO): Promis
     const { files } = await listTargets(command.documents, false, io.cwd)
     if (command.documents.length > 0 && files.length === 0)
       throw new CliError("No files found to verify with. Please check your file path and try again\n")
-    const { convertAndVerify } = await import("@aspec/lint-library/convert")
+    const { convertAndVerify } = await import("@api-spec/lint-library/convert")
     const run = await convertAndVerify({
       cwd: io.cwd,
       ...(command.file === undefined ? {} : { file: command.file }),

@@ -5,7 +5,7 @@
 
 export const FACADE_SCHEME = "fast-lint-compat:"
 
-const REGISTRY = Symbol.for("@aspec/lint-compat.facades")
+const REGISTRY = Symbol.for("@api-spec/lint-compat.facades")
 
 type Members = Readonly<Record<string, unknown>>
 

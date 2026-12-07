@@ -34,7 +34,7 @@ const withComments = (body: string, note: Note, container: boolean): string => {
 /** `value` as a document: the writer behind `stringify` and `patch` (`note`: the root's note). */
 export const write = (value: unknown, styles: Styles, note: Note | undefined, order: KeyOrder | undefined): string => {
   const root = toData(value, "")
-  if (skipped(root)) throw new TypeError(`@aspec/yaml: stringify cannot write ${typeof root}`)
+  if (skipped(root)) throw new TypeError(`@api-spec/yaml: stringify cannot write ${typeof root}`)
   const container = typeof root === "object" && root !== null
   if (!container) {
     const text =
@@ -48,7 +48,7 @@ export const write = (value: unknown, styles: Styles, note: Note | undefined, or
 /** The `keys` option, checked. */
 export const keysOption = (keys: KeyOrder | undefined): KeyOrder | undefined => {
   if (keys === undefined || typeof keys === "function") return keys
-  throw new TypeError(`@aspec/yaml: invalid option keys: ${typeof keys}`)
+  throw new TypeError(`@api-spec/yaml: invalid option keys: ${typeof keys}`)
 }
 
 /**

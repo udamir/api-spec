@@ -1,7 +1,7 @@
-// `@aspec/lint-functions/arazzo`: the Arazzo functions of @stoplight/spectral-rulesets 1.23.1 (`src/arazzo/functions`),
+// `@api-spec/lint-functions/arazzo`: the Arazzo functions of @stoplight/spectral-rulesets 1.23.1 (`src/arazzo/functions`),
 // a separate entry so that only a lint with `spectral:arazzo` loads them.
 
-import type { RuleFunction } from "@aspec/lint-core"
+import type { RuleFunction } from "@api-spec/lint-core"
 import { arazzoStepFailureActionsValidation, arazzoStepSuccessActionsValidation } from "./actions.ts"
 import { arazzoStepOutputNamesValidation, arazzoWorkflowOutputNamesValidation } from "./outputs.ts"
 import { arazzoStepParametersValidation } from "./parameters.ts"

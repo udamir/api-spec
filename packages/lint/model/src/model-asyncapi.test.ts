@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 import { at, fixture, listing } from "../test/load.ts"
-import { isJsonSchemaFormat } from "@aspec/lint-kinds"
+import { isJsonSchemaFormat } from "@api-spec/lint-kinds"
 import { buildModel } from "./model.ts"
 
 const v2 = (version: string): ReturnType<typeof buildModel> =>

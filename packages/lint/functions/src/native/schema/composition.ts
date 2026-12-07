@@ -3,8 +3,8 @@
 // nullable `oneOf` with a nullable member, and `oneOf` members that can match the same value. Native behaviour is
 // Redocly's; the Redocly profile adds its `x-webhooks` vendor facet.
 
-import { getProp, isPlainObject, type JsonObject, type NativeRule } from "@aspec/lint-core"
-import { equal } from "@aspec/jv"
+import { getProp, isPlainObject, type JsonObject, type NativeRule } from "@api-spec/lint-core"
+import { equal } from "@api-spec/jv"
 import { allowsNull, overlapReason, type Overlap } from "./composition-overlap.ts"
 import { hasVendorFacet, noOptions, PLAIN, type NativeRuleImplementation } from "./implementation.ts"
 import { isRef, resolveRef } from "./resolve.ts"

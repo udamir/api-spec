@@ -9,9 +9,9 @@ import {
   type JsonPath,
   type Options,
   type RuleFunction,
-} from "@aspec/lint-core"
-import { runTree, Sink, treeRule } from "@aspec/lint-engine/tree"
-import { builtinTree } from "@aspec/lint-kinds"
+} from "@api-spec/lint-core"
+import { runTree, Sink, treeRule } from "@api-spec/lint-engine/tree"
+import { builtinTree } from "@api-spec/lint-kinds"
 import { expect } from "vite-plus/test"
 import { BUF_LINT_RULES } from "../../src/proto/table.ts"
 import { BUF_TREE_RULES } from "../../src/proto/tree/index.ts"

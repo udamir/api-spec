@@ -1,6 +1,6 @@
 // Public types of the adapters. Types only.
 
-import type { ParsedDocument } from "@aspec/lint-core"
+import type { ParsedDocument } from "@api-spec/lint-core"
 
 /** Which Spectral parser a text document reproduces. */
 export type SpectralParser = "yaml" | "json"

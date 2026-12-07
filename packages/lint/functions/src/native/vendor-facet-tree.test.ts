@@ -1,5 +1,5 @@
-import type { ExampleValidator } from "@aspec/jv/examples"
-import type { NodeView, Report, RuleContext } from "@aspec/lint-core"
+import type { ExampleValidator } from "@api-spec/jv/examples"
+import type { NodeView, Report, RuleContext } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { portBelow } from "./vendor-facet-tree.ts"
 

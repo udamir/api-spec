@@ -1,7 +1,7 @@
 // graphql-eslint's Relay rules on connections, `PageInfo` and pagination arguments (design chapter 16 §16.6.7, class
 // C): `relay-connection-types`, `relay-page-info` and `relay-arguments`; the referenced types come from the schema view.
 
-import type { GqlField, GqlInputValue, GqlType, GqlTypeDefinition, GraphqlFacts } from "@aspec/lint-core"
+import type { GqlField, GqlInputValue, GqlType, GqlTypeDefinition, GraphqlFacts } from "@api-spec/lint-core"
 import { quote } from "../messages.ts"
 import { FIRST_CHARACTER, nodeRange } from "./locations.ts"
 import { capitalized, displayNodeName, nameOf, namedType } from "./names.ts"

@@ -1,6 +1,6 @@
 # GraphQL parity data (stage TG)
 
-Test data and oracle for porting graphql-eslint's schema rules to aspec lint (design chapter 16, §16.6.7, stage TG). Nothing here is a rule: the rules are `@aspec/lint-functions/graphql` (`functions/src/native/graphql/`). This package pins the oracle, holds graphql-eslint's own rule tests converted to fixtures, the oracle's results on a corpus of public GraphQL schemas, the rule inventory with the mapping, and the parity runner that compares aspec lint with them.
+Test data and oracle for porting graphql-eslint's schema rules to aspec lint (design chapter 16, §16.6.7, stage TG). Nothing here is a rule: the rules are `@api-spec/lint-functions/graphql` (`functions/src/native/graphql/`). This package pins the oracle, holds graphql-eslint's own rule tests converted to fixtures, the oracle's results on a corpus of public GraphQL schemas, the rule inventory with the mapping, and the parity runner that compares aspec lint with them.
 
 ## Contents
 
@@ -24,7 +24,7 @@ Scripts (in `packages/lint/scripts/convert/`, run with Node from `packages/lint`
 - `graphql-eslint-corpus.ts`: writes `fixtures/corpus/`.
 - `graphql-eslint-shared.ts`: the oracle (graphql-eslint under ESLint's `Linter` with a flat config, `NODE_ENV=test` so graphql-eslint does not cache the first graphql-config for the process, unused disable directives not reported, as in its RuleTester).
 
-Tests: `pnpm --filter @aspec/lint-graphql-parity test` (the package's own vitest root; `packages/lint/vite.config.ts` does not include it), also run as `pnpm test:graphql` by `@aspec/lint`'s `verify` and `test:parity`. It runs in full in the default `pnpm verify`, not only with `FAST_LINT_FULL=1`: it has no sample size (all 371 cases and the whole corpus) and takes about 5 s. The sources (graphql-eslint's checkout and the corpus schemas) are read from the test corpus, `FAST_LINT_TEST_CORPUS` (default `../fast-linter-test-corpus` next to the monorepo), pinned in its `SOURCES.tsv`.
+Tests: `pnpm --filter @api-spec/lint-graphql-parity test` (the package's own vitest root; `packages/lint/vite.config.ts` does not include it), also run as `pnpm test:graphql` by `@api-spec/lint`'s `verify` and `test:parity`. It runs in full in the default `pnpm verify`, not only with `FAST_LINT_FULL=1`: it has no sample size (all 371 cases and the whole corpus) and takes about 5 s. The sources (graphql-eslint's checkout and the corpus schemas) are read from the test corpus, `FAST_LINT_TEST_CORPUS` (default `../fast-linter-test-corpus` next to the monorepo), pinned in its `SOURCES.tsv`.
 
 ## The oracle
 
@@ -130,4 +130,4 @@ Results at stage TG: the corpus differential is identical on all seven schemas (
 | the case is linted against a separate schema (`graphQLConfig.schema` is other SDL); aspec lint lints the file as its own schema | 7 |
 | ESLint's inline `# eslint-disable` comments are not read | 1 |
 
-Run: `pnpm --filter @aspec/lint-graphql-parity test` (the package's own vitest root; `vite.config.ts` resolves the workspace packages' sources).
+Run: `pnpm --filter @api-spec/lint-graphql-parity test` (the package's own vitest root; `vite.config.ts` resolves the workspace packages' sources).

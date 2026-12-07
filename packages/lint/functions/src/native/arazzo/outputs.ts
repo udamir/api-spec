@@ -3,7 +3,7 @@
 // are checked when the walk ends, against the outputs of every workflow and the steps of the referencing workflow (a
 // reusable object in components against the steps of every workflow).
 
-import type { JsonPath } from "@aspec/lint-core"
+import type { JsonPath } from "@api-spec/lint-core"
 import { noMatch, notDefined, quote } from "../messages.ts"
 import { isRuntimeExpression } from "./expressions.ts"
 import { arazzoRule, entriesOf, member, say, type Out, type Visit } from "./support.ts"

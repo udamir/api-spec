@@ -6,7 +6,7 @@
 // container of the walk); a pointer through a `$ref` object's own members gives that raw value (not dereferenced);
 // any other `$ref` (external, malformed, missing) stays as written.
 
-import { isObjectLike, type Segment } from "@aspec/lint-core"
+import { isObjectLike, type Segment } from "@api-spec/lint-core"
 import { isPrefix, keptAt, Links, type Followed, type Link, type RefObject } from "./links.ts"
 import { isRefNode, localTokens, step } from "./pointer.ts"
 import { StemGraph } from "./stem.ts"

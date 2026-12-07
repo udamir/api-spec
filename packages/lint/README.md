@@ -1,10 +1,11 @@
-# aspec lint (`@aspec/lint`)
+# aspec lint (`@api-spec/lint`)
 
-> Formerly **fast-lint**. The linter moved into the aspec monorepo as `@aspec/lint`; its command is `aspec lint` of the `aspec` package. Old names keep working: `fast-lint.yaml` (after `aspec-lint.yaml` and the `lint:` section of `aspec.yaml`), the `fast-lint:*` presets, `// fast-lint:ignore`, the `FAST_LINT_*` environment variables. What changed is listed in [Migrating from fast-lint](docs/migration/README.md#from-fast-lint).
+> Formerly **fast-lint**. The linter moved into the aspec monorepo as `@api-spec/lint`; its command is `aspec lint` of the `@api-spec/cli` package. Old names keep working: `fast-lint.yaml` (after `aspec-lint.yaml` and the `lint:` section of `aspec.yaml`), the `fast-lint:*` presets, `// fast-lint:ignore`, the `FAST_LINT_*` environment variables. What changed is listed in [Migrating from fast-lint](docs/migration/README.md#from-fast-lint).
 
 A fast linter for OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, Arazzo 1.0–1.1 and Protocol Buffers (`.proto` modules and buf images, through ProtoAPI) that runs Spectral rulesets unchanged, reads `redocly.yaml` (Redocly's rules, presets, configurable rules and `.redocly.lint-ignore.yaml`) and vacuum rulesets with their ignore files and `x-lint-ignore`, and accepts buf lint's rule IDs, categories, `buf.yaml` and ignore comments.
 
 ```bash
+npm install --global @api-spec/cli              # the aspec command; the library alone: npm install @api-spec/lint
 aspec lint openapi.yaml                         # aspec:recommended, or the aspec-lint.yaml / .spectral.yaml / redocly.yaml found
 aspec lint explain operation-tags               # a rule: its vendor ids, presets, options and your configuration's setting
 aspec lint --ruleset .spectral.yaml --format sarif --output report.sarif specs/*.yaml
@@ -31,21 +32,21 @@ Spectral, Redocly and vacuum configurations run unchanged: `aspec lint` reads `.
 
 ## API
 
-`@aspec/lint` is also a library. Its public entries, and what each promises under semver (the rule API is frozen from 1.0):
+`@api-spec/lint` is also a library. Its public entries, and what each promises under semver (the rule API is frozen from 1.0):
 
 | Entry | What | Class | Reference |
 |---|---|---|---|
-| `@aspec/lint` | `lint`, `createLinter`, `loadRuleset`, `explain`, `AspecLintError`, the result types | product | [library](docs/reference/library.md) |
-| `@aspec/lint/embed` | lint documents a host has parsed, without Node APIs (browsers, workers) | product | [library](docs/reference/library.md#aspeclintembed) |
-| `@aspec/lint/rule` | `defineRule`: rules in TypeScript or JavaScript, the node view, the rule context, the report contract | frozen | [rule](docs/reference/rule.md) |
-| `@aspec/lint/kinds` | `defineKinds`, `registerKinds`: kind-tree providers for third-party formats | frozen | [kinds](docs/reference/kinds.md) |
-| `@aspec/lint/convert` | `convert`, `verify`: the converter of `aspec lint convert` | product | [convert](docs/reference/convert.md) |
-| `@aspec/lint/reporters`, `@aspec/lint/reporters/redocly` | Spectral's and Redocly CLI's output formats | product | [formats](docs/reference/formats.md) |
-| `@aspec/lint/compat` | Spectral's API for JavaScript rulesets and custom functions; the converter helpers `hosted`, `spectralKernel` | follows Spectral; helpers frozen | [compat](docs/reference/compat.md) |
-| `@aspec/lint/cli` | the `aspec` package's command module | internal | – |
+| `@api-spec/lint` | `lint`, `createLinter`, `loadRuleset`, `explain`, `AspecLintError`, the result types | product | [library](docs/reference/library.md) |
+| `@api-spec/lint/embed` | lint documents a host has parsed, without Node APIs (browsers, workers) | product | [library](docs/reference/library.md#api-speclintembed) |
+| `@api-spec/lint/rule` | `defineRule`: rules in TypeScript or JavaScript, the node view, the rule context, the report contract | frozen | [rule](docs/reference/rule.md) |
+| `@api-spec/lint/kinds` | `defineKinds`, `registerKinds`: kind-tree providers for third-party formats | frozen | [kinds](docs/reference/kinds.md) |
+| `@api-spec/lint/convert` | `convert`, `verify`: the converter of `aspec lint convert` | product | [convert](docs/reference/convert.md) |
+| `@api-spec/lint/reporters`, `@api-spec/lint/reporters/redocly` | Spectral's and Redocly CLI's output formats | product | [formats](docs/reference/formats.md) |
+| `@api-spec/lint/compat` | Spectral's API for JavaScript rulesets and custom functions; the converter helpers `hosted`, `spectralKernel` | follows Spectral; helpers frozen | [compat](docs/reference/compat.md) |
+| `@api-spec/lint/cli` | the `@api-spec/cli` package's command module | internal | – |
 
 ```ts
-import { lint } from "@aspec/lint"
+import { lint } from "@api-spec/lint"
 
 const results = await lint("openapi.yaml", { ruleset: "aspec:recommended" })
 for (const { code, severity, source, pointer, message } of results) console.log(code, severity, source, pointer, message)

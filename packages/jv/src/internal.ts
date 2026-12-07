@@ -1,14 +1,14 @@
 /**
- * `@aspec/jv/internal`: internal, no compatibility guarantee. The Spectral-kernel helpers `@aspec/lint` runs its
+ * `@api-spec/jv/internal`: internal, no compatibility guarantee. The Spectral-kernel helpers `@api-spec/lint` runs its
  * Spectral functions with (dialect detection, Spectral's result wording, the kernels of `oasExample`, `oasSchema` and
  * the AsyncAPI example functions, Redocly's wording of one Ajv error). Not covered by semver: any release may change
- * or remove them; `@aspec/lint` depends on the exact version of `@aspec/jv` it was built with. Use `@aspec/jv` and
- * `@aspec/jv/examples` instead.
+ * or remove them; `@api-spec/lint` depends on the exact version of `@api-spec/jv` it was built with. Use `@api-spec/jv` and
+ * `@api-spec/jv/examples` instead.
  *
  * @packageDocumentation
  */
 
-// The public types the helpers' signatures use (the same declarations as in `@aspec/jv` and `@aspec/jv/examples`).
+// The public types the helpers' signatures use (the same declarations as in `@api-spec/jv` and `@api-spec/jv/examples`).
 export type {
   AjvError,
   CheckOptions,

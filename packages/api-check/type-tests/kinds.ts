@@ -1,4 +1,4 @@
-// Type tests of `@aspec/lint/kinds`: the kind-tree provider contract (design chapter 16 §16.3.6, §16.4.8).
+// Type tests of `@api-spec/lint/kinds`: the kind-tree provider contract (design chapter 16 §16.3.6, §16.4.8).
 
 import { expectTypeOf } from "expect-type"
 import {
@@ -14,8 +14,8 @@ import {
   type RequiredSource,
   type ScopeOp,
   type TypeSource,
-} from "@aspec/lint/kinds"
-import type { Family as RuleFamily } from "@aspec/lint/rule"
+} from "@api-spec/lint/kinds"
+import type { Family as RuleFamily } from "@api-spec/lint/rule"
 
 const root: KindNode = {
   kind: "ovl:Document",
@@ -48,7 +48,7 @@ expectTypeOf(overlay).toEqualTypeOf<KindsProvider>()
 expectTypeOf(registerKinds).parameter(0).toEqualTypeOf<KindsProvider>()
 expectTypeOf(registerKinds).returns.toEqualTypeOf<void>()
 
-// `family` is the open `Family` set of `@aspec/lint/rule` (one declaration)
+// `family` is the open `Family` set of `@api-spec/lint/rule` (one declaration)
 expectTypeOf<KindsProvider["family"]>().toEqualTypeOf<Family>()
 expectTypeOf<Family>().toEqualTypeOf<RuleFamily>()
 expectTypeOf<KindNode>().toExtend<KindMeta>()

@@ -1,5 +1,5 @@
 {
-  "name": "@aspec/lint-loader",
+  "name": "@api-spec/lint-loader",
   "version": "0.1.0",
   "private": true,
   "description": "Ruleset loading: Spectral rulesets, declarative rules, TypeScript rules, buf.yaml",
@@ -14,19 +14,19 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@aspec/lint-core": "workspace:*",
-    "@aspec/lint-functions": "workspace:*",
-    "@aspec/lint-rulesets": "workspace:*",
-    "@aspec/lint-model": "workspace:*",
-    "@aspec/lint-adapters": "workspace:*",
-    "@aspec/jv": "workspace:*",
-    "@aspec/lint-compat": "workspace:*"
+    "@api-spec/lint-core": "workspace:*",
+    "@api-spec/lint-functions": "workspace:*",
+    "@api-spec/lint-rulesets": "workspace:*",
+    "@api-spec/lint-model": "workspace:*",
+    "@api-spec/lint-adapters": "workspace:*",
+    "@api-spec/jv": "workspace:*",
+    "@api-spec/lint-compat": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"
   },
   "devDependencies": {
-    "@aspec/lint-engine": "workspace:*",
-    "@aspec/lint-resolver": "workspace:*"
+    "@api-spec/lint-engine": "workspace:*",
+    "@api-spec/lint-resolver": "workspace:*"
   }
 }

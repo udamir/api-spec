@@ -2,7 +2,7 @@
 // named types by name (the last definition wins, as graphql-js builds it), their kinds, merged fields (definition and
 // extensions), root types and implementations; read from the adapter's syntax tree, once per document.
 
-import type { GqlField, GqlNode, GqlTypeDefinition, GraphqlFacts } from "@aspec/lint-core"
+import type { GqlField, GqlNode, GqlTypeDefinition, GraphqlFacts } from "@api-spec/lint-core"
 import { nameOf, typeName } from "./names.ts"
 import { interfacesOf, isTypeNode, outputFieldsOf } from "./nodes.ts"
 

@@ -14,7 +14,7 @@ import type {
   GqlTypeDefinition,
   GqlValue,
   GraphqlFacts,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 
 /** A member of an object (undefined for anything else). */
 export const member = (value: unknown, key: string): unknown =>

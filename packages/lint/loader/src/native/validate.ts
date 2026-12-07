@@ -1,8 +1,8 @@
 // Validation of a `aspec-lint.yaml` (or a rule file it extends) against the JSON Schema of the format, by
-// `@aspec/jv`: one `RulesetValidationError` per offending value, with its path, the file and the range.
+// `@api-spec/jv`: one `RulesetValidationError` per offending value, with its path, the file and the range.
 
-import { fromPointer, getProp, type JsonPath } from "@aspec/lint-core"
-import { SchemaValidator, type AjvError } from "@aspec/jv"
+import { fromPointer, getProp, type JsonPath } from "@api-spec/lint-core"
+import { SchemaValidator, type AjvError } from "@api-spec/jv"
 import { located, RulesetValidationError, type RulesetValidationErrorCode, type SourceContext } from "../errors.ts"
 import { CONFIG_SCHEMA, RULES_FILE_SCHEMA } from "./schema.ts"
 

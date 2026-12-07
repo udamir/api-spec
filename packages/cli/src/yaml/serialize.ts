@@ -1,5 +1,5 @@
 /**
- * The canonical serializer: `@aspec/yaml`'s `stringify` with pinned options. UTF-8, LF, 2-space indentation,
+ * The canonical serializer: `@api-spec/yaml`'s `stringify` with pinned options. UTF-8, LF, 2-space indentation,
  * sequences indented under their key, no line wrapping, one final newline, no blank lines, no document markers.
  *
  * Style rule (one stable rule, the writer's): every non-empty collection is block style; empty collections are `{}`
@@ -10,14 +10,14 @@
  * the first line starts with a space). An object met twice is written twice, never as an anchor and alias.
  * The serializer writes keys in the order of the value: ordering is the planner's job (`normalize`).
  */
-import { stringify, type StringifyOptions, type YamlComment as PlacedComment } from '@aspec/yaml';
+import { stringify, type StringifyOptions, type YamlComment as PlacedComment } from '@api-spec/yaml';
 import type { Json } from '../util/index.ts';
 import { withHeader } from './header.ts';
 
 export type { PlacedComment };
 
 /** The writer and its version: the canonical bytes are qualified against exactly this version. */
-export const SERIALIZER_ID = '@aspec/yaml@1.0.0-rc.1';
+export const SERIALIZER_ID = '@api-spec/yaml@1.0.0-rc.1';
 
 /** The writer's styles for every file aspec writes (the rest are the writer's defaults). */
 export const SERIALIZER_OPTIONS = { quote: 'single' } as const satisfies StringifyOptions;
@@ -25,7 +25,7 @@ export const SERIALIZER_OPTIONS = { quote: 'single' } as const satisfies Stringi
 export interface SerializeOptions {
   /** Prepend the generated-file header */
   readonly header?: boolean;
-  /** Comments to write at their nodes (by data path), as `@aspec/yaml`'s `parseDocument` reads them */
+  /** Comments to write at their nodes (by data path), as `@api-spec/yaml`'s `parseDocument` reads them */
   readonly comments?: readonly PlacedComment[];
 }
 

@@ -5,7 +5,7 @@
 // definition with `from` its referencing site. Redocly 2.87.0 `rules/common/path-params-defined.ts` (MIT, see NOTICE);
 // spectral-rulesets 1.23.1 `oasPathParam` (Apache-2.0, see NOTICE).
 
-import { getArray, getProp, isObjectLike, type JsonPath } from "@aspec/lint-core"
+import { getArray, getProp, isObjectLike, type JsonPath } from "@api-spec/lint-core"
 import { notUnique, quote } from "../messages.ts"
 import { facetOn, keysOf, pathItemOperations, printed, resolved, resolveRef } from "./support.ts"
 import type { NativeRuleRequest, Reports } from "./types.ts"

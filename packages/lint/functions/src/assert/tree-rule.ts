@@ -3,7 +3,7 @@
 // node view (`view.ts`); `definedAt` reports after the walk. Positions of one rule are merged into one path tree per
 // API type that runs every matching position (`mergeTrees`).
 
-import { isPlainObject, type NodeView, type PathTree, type RuleContext, type RuleDefinition } from "@aspec/lint-core"
+import { isPlainObject, type NodeView, type PathTree, type RuleContext, type RuleDefinition } from "@api-spec/lint-core"
 import { failuresOf, passes } from "./compile.ts"
 import { mergeTrees, parsePattern, patternTree } from "./patterns.ts"
 import { definedFailures } from "./structure.ts"

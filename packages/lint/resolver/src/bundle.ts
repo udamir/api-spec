@@ -11,7 +11,7 @@ import {
   type LintResult,
   type ParsedDocument,
   type UnresolvedReference,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { type Bundler, type BundlerOptions, createBundler, type ReferenceGraph } from "api-ref-bundler"
 import { createLoader, type Loader } from "./loader.ts"
 import { childOf } from "./paths.ts"

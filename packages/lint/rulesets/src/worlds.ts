@@ -1,4 +1,4 @@
-// The format sets `@aspec/lint-model` detects for the documents the built-in rulesets know, and the empty set
+// The format sets `@api-spec/lint-model` detects for the documents the built-in rulesets know, and the empty set
 // (no format recognized). Scoped aliases are compiled over them (`givenTargets`).
 
 import {
@@ -20,7 +20,7 @@ import {
   oas3_1,
   oas3_2,
   protoapi,
-} from "@aspec/lint-model"
+} from "@api-spec/lint-model"
 import type { FormatWorlds } from "./aliases.ts"
 
 /** Detected format sets: `swagger: 2.0`, `openapi: 3.0.x … 3.2.x` and later 3.x, AsyncAPI 2.0–2.6 and later 2.x, 3.0, 3.1 and later 3.x, Arazzo 1.0, ProtoAPI. */

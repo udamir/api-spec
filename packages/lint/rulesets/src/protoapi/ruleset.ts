@@ -1,10 +1,10 @@
 // aspec:protoapi: buf lint's rules (buf v1.75.0) over ProtoAPI documents, one rule per buf rule ID with the
-// functions of @aspec/lint-functions (`src/proto`). Rules are named `protoapi-<id in kebab case>` and carry the buf ID as
+// functions of @api-spec/lint-functions (`src/proto`). Rules are named `protoapi-<id in kebab case>` and carry the buf ID as
 // an alias (comment ignores and `ignore_only` name it), the categories of the config version, and buf's defaults.
 
-import { defineRule, type NativeRule, type NativeRuleContext, type Rule } from "@aspec/lint-core"
-import { BUF_LINT_RULES, BUF_TREE_RULES, runBufFunction, type BufRuleSpec } from "@aspec/lint-functions"
-import { protoapi } from "@aspec/lint-model"
+import { defineRule, type NativeRule, type NativeRuleContext, type Rule } from "@api-spec/lint-core"
+import { BUF_LINT_RULES, BUF_TREE_RULES, runBufFunction, type BufRuleSpec } from "@api-spec/lint-functions"
+import { protoapi } from "@api-spec/lint-model"
 import type { BuiltinRuleset } from "../types.ts"
 import { bufOptions, type BufLintConfig, DEFAULT_BUF_CONFIG, ignoreOnlyByRule, selectedRules } from "./config.ts"
 import { kept } from "./ignore.ts"

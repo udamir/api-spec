@@ -2,8 +2,8 @@
 // query automaton; the same results as `engine: "fallback"` (every rule on the automaton).
 
 import { describe, expect, it } from "vite-plus/test"
-import type { FunctionContext, LintResult } from "@aspec/lint-core"
-import { aas3, oas3, protoapi } from "@aspec/lint-model"
+import type { FunctionContext, LintResult } from "@api-spec/lint-core"
+import { aas3, oas3, protoapi } from "@api-spec/lint-model"
 import { always, brief, fn, memoryBundle, memoryDocument, ruleset, spectralRule, thenClause } from "../test/memory.ts"
 import { lint } from "./lint.ts"
 import { planFor } from "./plan.ts"

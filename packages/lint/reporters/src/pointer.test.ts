@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import type { JsonPath } from "@aspec/lint-core"
+import type { JsonPath } from "@api-spec/lint-core"
 
 import { formatterRequire } from "../test/oracle.ts"
 import { escapedPointer } from "./pointer.ts"

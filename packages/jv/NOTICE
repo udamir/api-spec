@@ -1,4 +1,4 @@
-@aspec/jv
+@api-spec/jv
 
 This product includes software ported from Spectral (https://github.com/stoplightio/spectral), Copyright 2018 Stoplight, Inc., licensed under the Apache License 2.0, from better-ajv-errors (https://github.com/stoplightio/better-ajv-errors), Copyright 2018 Atlassian Pty Ltd, licensed under the Apache License 2.0, and from AsyncAPI's parser-js (https://github.com/asyncapi/parser-js), Copyright 2016-2025 AsyncAPI Initiative, licensed under the Apache License 2.0.
 
@@ -6,9 +6,9 @@ This product includes software developed at AsyncAPI Initiative (http://www.asyn
 
 Third-party code in this product
 
-Each entry names the project and version, its licence and copyright holder, what @aspec/jv took from it, and the files it went into. "Ported" means rewritten in TypeScript after the original so that it behaves the same; "copied" means taken verbatim (data, regular expressions, JSON Schema documents); "behaviour reproduced" means @aspec/jv implements the same observable behaviour, written against the original and tested against it. None of these projects is a runtime dependency: @aspec/jv has no runtime dependencies.
+Each entry names the project and version, its licence and copyright holder, what @api-spec/jv took from it, and the files it went into. "Ported" means rewritten in TypeScript after the original so that it behaves the same; "copied" means taken verbatim (data, regular expressions, JSON Schema documents); "behaviour reproduced" means @api-spec/jv implements the same observable behaviour, written against the original and tested against it. None of these projects is a runtime dependency: @api-spec/jv has no runtime dependencies.
 
-Modifications to Apache-2.0 sources: every Apache-2.0 work listed below was modified. It was translated to TypeScript and restructured into @aspec/jv's modules and data structures (schemas prepared once into node graphs and interpreted, no code generation, no Node API), and changed where an entry says so. The original files are not distributed. None of the Stoplight works listed ships a NOTICE file. The Apache License 2.0 is at https://www.apache.org/licenses/LICENSE-2.0; its text is in LICENSE-APACHE-2.0.
+Modifications to Apache-2.0 sources: every Apache-2.0 work listed below was modified. It was translated to TypeScript and restructured into @api-spec/jv's modules and data structures (schemas prepared once into node graphs and interpreted, no code generation, no Node API), and changed where an entry says so. The original files are not distributed. None of the Stoplight works listed ships a NOTICE file. The Apache License 2.0 is at https://www.apache.org/licenses/LICENSE-2.0; its text is in LICENSE-APACHE-2.0.
 
 Apache License 2.0
 

@@ -5,7 +5,7 @@
 // runs on the tree engine. `unique` and `definedAt` keep their values in the rule's per-document state, so the rule is
 // a collector; `definedAt` reports after the walk.
 
-import { isPlainObject, type Format, type JsonPath, type NativeRule, type SeverityOrOff } from "@aspec/lint-core"
+import { isPlainObject, type Format, type JsonPath, type NativeRule, type SeverityOrOff } from "@api-spec/lint-core"
 import { compileCheck, failuresOf, passes } from "./compile.ts"
 import { definedFailures } from "./structure.ts"
 import { kindList, pathTargets, treeDefinition, type CheckCompiler } from "./tree-rule.ts"

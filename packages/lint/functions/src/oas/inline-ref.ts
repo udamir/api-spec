@@ -1,7 +1,7 @@
 // @stoplight/json's `resolveInlineRef` (value only): reads a `#` pointer in a document, following the local
 // `$ref`s met on the way (a reference's `summary`/`description` override the target's), stopping at cycles.
 
-import { isPlainObject, itemAt } from "@aspec/lint-core"
+import { isPlainObject, itemAt } from "@api-spec/lint-core"
 import { pointerToPath } from "../pointer.ts"
 
 const isRef = (value: unknown): value is Readonly<Record<string, unknown>> => isPlainObject(value) && "$ref" in value

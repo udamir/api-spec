@@ -12,8 +12,8 @@ import {
   type ParentView,
   type Scope,
   type Segment,
-} from "@aspec/lint-core"
-import { canonicalProperty, type PropertyContext, type PropertyNode, type PropertyRule } from "@aspec/lint-kinds"
+} from "@api-spec/lint-core"
+import { canonicalProperty, type PropertyContext, type PropertyNode, type PropertyRule } from "@api-spec/lint-kinds"
 import type { State } from "./state.ts"
 
 /** What frames read from their run. */

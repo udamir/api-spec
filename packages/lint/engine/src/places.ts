@@ -11,8 +11,8 @@ import {
   type Range,
   type RelatedLocation,
   type RuleLocations,
-} from "@aspec/lint-core"
-import type { Bundle, Inventory } from "@aspec/lint-resolver"
+} from "@api-spec/lint-core"
+import type { Bundle, Inventory } from "@api-spec/lint-resolver"
 import { closestPath, decodePath } from "./print.ts"
 import type { RawPlace, Tree } from "./sink.ts"
 

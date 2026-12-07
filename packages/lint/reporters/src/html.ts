@@ -1,6 +1,6 @@
 // Spectral's `html` format: its lodash templates rendered directly.
 
-import type { LintResult } from "@aspec/lint-core"
+import type { LintResult } from "@api-spec/lint-core"
 
 import {
   groupBySource,

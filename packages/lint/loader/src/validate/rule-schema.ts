@@ -1,7 +1,7 @@
 // spectral-core's rule schema (meta/rule.schema.json, shared.json, js-extensions.json): the errors Ajv reports for a
 // rule definition, a `given`, a `then` and a list of formats, in Ajv's order.
 
-import { SchemaValidator } from "@aspec/jv"
+import { SchemaValidator } from "@api-spec/jv"
 import { aliasErrors, functionErrors } from "./runtime.ts"
 import {
   checkAdditional,

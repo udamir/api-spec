@@ -3,9 +3,9 @@
 // load them. Locations through the SDL's AST (`locations.ts`); a syntax error is a `parser` diagnostic, a schema
 // gqlapi cannot build a `graphapi-build` diagnostic, and the document is then an empty GraphAPI document.
 
-import { errorMessage, getArray, getProp, toPointer } from "@aspec/lint-core"
-import type { JsonPath, LintResult, Location, ParsedDocument, Range } from "@aspec/lint-core"
-import type { GraphqlFacts } from "@aspec/lint-core"
+import { errorMessage, getArray, getProp, toPointer } from "@api-spec/lint-core"
+import type { JsonPath, LintResult, Location, ParsedDocument, Range } from "@api-spec/lint-core"
+import type { GraphqlFacts } from "@api-spec/lint-core"
 import type * as Gqlapi from "gqlapi"
 import type * as Graphql from "graphql"
 import type { DocumentNode, GraphQLSchema } from "graphql"

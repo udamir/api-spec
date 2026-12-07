@@ -1,6 +1,6 @@
 // wrap-ansi 7.0.0 in the mode cliui uses (`hard: true`, default `trim` and `wordWrap`).
 
-import { itemAt } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
 
 import { stringWidth } from "./ansi.ts"
 

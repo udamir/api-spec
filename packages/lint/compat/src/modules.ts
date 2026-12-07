@@ -1,6 +1,6 @@
 // The facade modules by the specifier they replace.
 
-import { coreFunctions } from "@aspec/lint-functions"
+import { coreFunctions } from "@api-spec/lint-functions"
 import {
   aas2,
   aas2_0,
@@ -30,7 +30,7 @@ import {
   oas3_0,
   oas3_1,
   oas3_2,
-} from "@aspec/lint-model"
+} from "@api-spec/lint-model"
 import { spectralCore } from "./core.ts"
 import { spectralParsers } from "./parsers.ts"
 import { spectralRulesets } from "./rulesets.ts"
@@ -69,7 +69,7 @@ export const spectralFormats = {
   arazzo1_0,
 }
 
-/** `@stoplight/spectral-functions` 1.11.1: the 13 core functions of `@aspec/lint-functions`. */
+/** `@stoplight/spectral-functions` 1.11.1: the 13 core functions of `@api-spec/lint-functions`. */
 export const spectralFunctions: Readonly<Record<string, unknown>> = coreFunctions
 
 /** Every facade by the specifier the hook maps to it. */

@@ -1,6 +1,6 @@
 // Test support: fixture documents and a compact listing of model nodes.
 
-import type { ModelNode } from "@aspec/lint-core"
+import type { ModelNode } from "@api-spec/lint-core"
 import { parse } from "@stoplight/yaml"
 import { readFileSync } from "node:fs"
 import type { Model } from "../src/model.ts"

@@ -1,4 +1,4 @@
-import type { FunctionContext, RuleFunction } from "@aspec/lint-core"
+import type { FunctionContext, RuleFunction } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { lazyFunction } from "./lazy.ts"
 

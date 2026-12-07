@@ -12,7 +12,7 @@ import {
   type NativeRule,
   type NodeView,
   type RuleDefinition,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { noOptions, portRule, type NativeRuleImplementation, PLAIN } from "../schema/implementation.ts"
 import { isRef, resolveRef } from "../schema/resolve.ts"
 import { specVersionIn } from "../schema/sites.ts"

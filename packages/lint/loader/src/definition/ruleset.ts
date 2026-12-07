@@ -1,14 +1,14 @@
 // spectral-core's `Ruleset` (ruleset/ruleset.ts): a definition validated, its extensions compiled in order, its rules
 // merged into the extended ones with the `extends` modes, formats and documentation URLs as Spectral assigns them.
 
-import { isPlainObject, setOwn, type Format, type Ruleset } from "@aspec/lint-core"
+import { isPlainObject, setOwn, type Format, type Ruleset } from "@api-spec/lint-core"
 import type { SourceContext } from "../errors.ts"
 import { assertValidRuleset } from "../validate/index.ts"
 import { isSimpleAlias, type AliasMap } from "./alias.ts"
 import { extensionsOf, mergeRule } from "./merge.ts"
 import { formatList, isEnabled, RuleState, type ExtendsMode, type RuleOwner } from "./rule.ts"
 
-/** A ruleset that is already compiled (a built-in ruleset of `@aspec/lint-rulesets`) used as an extension. */
+/** A ruleset that is already compiled (a built-in ruleset of `@api-spec/lint-rulesets`) used as an extension. */
 export class CompiledInput {
   readonly ruleset: Ruleset
   readonly name: string

@@ -1,4 +1,4 @@
-// `@aspec/lint/embed`: the embedding API without Node APIs (no file system, no ruleset files), for hosts that lint
+// `@api-spec/lint/embed`: the embedding API without Node APIs (no file system, no ruleset files), for hosts that lint
 // documents they have parsed, in a worker or a browser. Product surface under semver (design chapter 16 §16.4.8).
 
 export {
@@ -10,7 +10,7 @@ export {
   referencedPointers,
   resultsUnder,
   summarize,
-} from "@aspec/lint-library/embed"
+} from "@api-spec/lint-library/embed"
 export type {
   Counts,
   EmbedOptions,
@@ -23,7 +23,7 @@ export type {
   OperationReport,
   Result,
   SeverityCounts,
-} from "@aspec/lint-library/embed"
+} from "@api-spec/lint-library/embed"
 export type {
   AbortSignalLike,
   JsonPath,
@@ -36,5 +36,5 @@ export type {
   SeverityNumber,
   Suggestion,
   SuppressionDirective,
-} from "@aspec/lint-core"
-export type { LoadedRuleset } from "@aspec/lint-loader"
+} from "@api-spec/lint-core"
+export type { LoadedRuleset } from "@api-spec/lint-loader"

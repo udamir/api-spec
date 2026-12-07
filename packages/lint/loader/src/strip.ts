@@ -3,7 +3,7 @@
 // (azure-openapi-validator `deleteRulesPropertiesInPayloadNotValidForSpectralRules`). The definitions are copied, the
 // modules' own objects are left as they are.
 
-import { isObject, isPlainObject, objectFromEntries } from "@aspec/lint-core"
+import { isObject, isPlainObject, objectFromEntries } from "@api-spec/lint-core"
 
 type Copies = Map<object, unknown>
 

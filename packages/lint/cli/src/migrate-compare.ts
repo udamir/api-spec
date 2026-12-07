@@ -3,8 +3,8 @@
 // compared as the converter's verifier compares them (file, code, severity, path, message, range, related, from).
 
 import { readFile } from "node:fs/promises"
-import { loadRuleset, loadVendorFiles, type LoadedRuleset, type MigrationResult } from "@aspec/lint-loader"
-import type { Result } from "@aspec/lint-library"
+import { loadRuleset, loadVendorFiles, type LoadedRuleset, type MigrationResult } from "@api-spec/lint-loader"
+import type { Result } from "@api-spec/lint-library"
 import { CliError } from "./failure.ts"
 import type { CliIO } from "./io.ts"
 import { listTargets } from "./targets.ts"
@@ -57,12 +57,12 @@ export interface Comparison {
 
 /**
  * Lints the documents with both configurations and reports how the results differ: the converter's verifier
- * (`@aspec/lint/convert`, design chapter 16 §16.7.5), on the documents only.
+ * (`@api-spec/lint/convert`, design chapter 16 §16.7.5), on the documents only.
  */
 export const compareMigration = async (result: MigrationResult, command: Comparison, io: CliIO): Promise<void> => {
   const { files } = await listTargets(command.documents, false, io.cwd)
   if (files.length === 0) throw new CliError("No files found to compare. Please check your file path and try again\n")
-  const { verify } = await import("@aspec/lint-library/convert")
+  const { verify } = await import("@api-spec/lint-library/convert")
   const original = await originalOf(result)
   const ignoreFiles = command.ignoreFiles === undefined ? {} : { ignoreFiles: command.ignoreFiles }
   const verification = await verify(

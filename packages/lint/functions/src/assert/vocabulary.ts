@@ -2,7 +2,7 @@
 // names, the assertion keywords and their classes. The loader's JSON Schema of `fast-lint.yaml` and the compiler share
 // these lists, so a word is defined once.
 
-import type { Format, FormatFamily } from "@aspec/lint-core"
+import type { Format, FormatFamily } from "@api-spec/lint-core"
 import {
   aas2,
   aas2_0,
@@ -22,9 +22,9 @@ import {
   graphapi,
   oas3_2,
   protoapi,
-} from "@aspec/lint-model"
+} from "@api-spec/lint-model"
 
-/** Canonical kinds of `@aspec/lint-model` (04 §4.1). */
+/** Canonical kinds of `@api-spec/lint-model` (04 §4.1). */
 export const CANONICAL_KINDS = [
   "Api",
   "Service",
@@ -237,7 +237,7 @@ export const FAMILY_FORMATS: Readonly<Record<string, readonly Format[]>> = {
 /** Casings of Spectral's `casing` function. */
 export const CASINGS = ["flat", "camel", "pascal", "kebab", "cobol", "snake", "macro"] as const
 
-/** String formats of the `format` assertion (ajv-formats "full", as `@aspec/jv` checks them). */
+/** String formats of the `format` assertion (ajv-formats "full", as `@api-spec/jv` checks them). */
 export const STRING_FORMATS = [
   "date",
   "time",

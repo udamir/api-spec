@@ -2,7 +2,7 @@
 // `spec-components-invalid-map-name` (the component maps, reported where each component is defined) and the checks of
 // each object of their kinds once (`../spec.ts`). Redocly 2.87.0 `rules/oas3/spec-*.ts` (MIT, see NOTICE).
 
-import { defineRule } from "@aspec/lint-core"
+import { defineRule } from "@api-spec/lint-core"
 import {
   additionalOperationsCheck,
   defaultMappingCheck,

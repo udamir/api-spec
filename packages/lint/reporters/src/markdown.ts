@@ -1,6 +1,6 @@
 // The `markdown` format (Spectral's; its padding only with `spectralCompat`).
 
-import { itemAt, printDotPath, type LintResult } from "@aspec/lint-core"
+import { itemAt, printDotPath, type LintResult } from "@api-spec/lint-core"
 
 import { groupBySource } from "./group.ts"
 import { documentationLink } from "./rules.ts"

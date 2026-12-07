@@ -1,7 +1,7 @@
 // IMPORT_USED as a collector on the walk of the ProtoAPI tree (stage T6): the files, the declarations and what each
 // linted file's elements refer to are collected at their kind nodes; the imports are checked after the walk.
 
-import { getObject, getString, type NodeView, type RuleContext, type Visitor } from "@aspec/lint-core"
+import { getObject, getString, type NodeView, type RuleContext, type Visitor } from "@api-spec/lint-core"
 import { importUsed } from "../imports.ts"
 import { refName } from "../model.ts"
 import {

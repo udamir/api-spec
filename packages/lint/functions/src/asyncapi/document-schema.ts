@@ -10,8 +10,8 @@ import {
   type FunctionResult,
   type JsonPath,
   type RuleFunction,
-} from "@aspec/lint-core"
-import { SchemaValidator, type AjvError } from "@aspec/jv"
+} from "@api-spec/lint-core"
+import { SchemaValidator, type AjvError } from "@api-spec/jv"
 import { validateWith } from "../core/schema.ts"
 import { ANY_INPUT, checked, defineFunction } from "../define/define.ts"
 import { copyOfSchema, selectAsyncApiSchema, withoutMetaSchemas, type AsyncApiSpecs } from "./specs.ts"

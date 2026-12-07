@@ -1,7 +1,7 @@
 // The vendor-facet restriction (`vendor-facet.ts`) for the tree ports of native rules (design chapter 16 §16.8.3, stage
 // T1): every visitor and `finalize` of a port gets a context whose reports outside `x-webhooks` are dropped.
 
-import type { ExampleValidator } from "@aspec/jv/examples"
+import type { ExampleValidator } from "@api-spec/jv/examples"
 import type {
   ExamplesOptions,
   JsonPath,
@@ -12,7 +12,7 @@ import type {
   RuleContext,
   RuleDefinition,
   Visitor,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 
 const FACET = "x-webhooks"
 const NO_PATH: JsonPath = []

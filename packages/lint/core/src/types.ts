@@ -1,4 +1,4 @@
-// Shared contracts of every `@aspec/lint` package. Types only: no runtime code lives in this file.
+// Shared contracts of every `@api-spec/lint` package. Types only: no runtime code lives in this file.
 
 import type { AdapterFacts } from "./graphql-types.ts"
 
@@ -71,7 +71,7 @@ export type Suggestion = string | number | boolean | null
 
 /**
  * One lint result. The members up to `range` are Spectral's `IRuleResult`, so Spectral's formatters and consumers
- * read these results unchanged; the optional members after it carry `@aspec/lint` metadata. New optional members are
+ * read these results unchanged; the optional members after it carry `@api-spec/lint` metadata. New optional members are
  * minor (extension point, design §16.4.8).
  */
 export interface LintResult {
@@ -120,7 +120,7 @@ export interface RelatedLocation {
 
 /**
  * A document format: a predicate on the document data with a display name. This is Spectral's `Format` shape, so
- * formats exported by `@aspec/lint-compat` can be passed wherever Spectral expects one.
+ * formats exported by `@api-spec/lint-compat` can be passed wherever Spectral expects one.
  */
 export type Format = ((document: unknown, source?: string | null) => boolean) & { readonly displayName: string }
 

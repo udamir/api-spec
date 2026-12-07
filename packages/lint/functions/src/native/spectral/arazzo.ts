@@ -3,7 +3,7 @@
 // `step-stepId` and `step-operationPath`. Like Spectral's, they run on Arazzo 1.0 documents.
 
 import type { NativeRuleRequest } from "../types.ts"
-import { arazzo1_0 } from "@aspec/lint-model"
+import { arazzo1_0 } from "@api-spec/lint-model"
 import { missing } from "../messages.ts"
 import type { Place } from "./resolved.ts"
 import { documentRule, fieldOf, implementation, optionsOf, regExpOption, requireTruthy, type Run } from "./support.ts"

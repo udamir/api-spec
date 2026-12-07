@@ -4,8 +4,8 @@
 // `oas3_2-no-deprecated-xml-attribute` (spectral-rulesets 1.23.1, Apache-2.0). Same results as Spectral's rules, with
 // fast-lint's wording; none has options.
 
-import { isObject, isObjectLike, type Format } from "@aspec/lint-core"
-import { oas2, oas3, oas3_1, oas3_2 } from "@aspec/lint-model"
+import { isObject, isObjectLike, type Format } from "@api-spec/lint-core"
+import { oas2, oas3, oas3_1, oas3_2 } from "@api-spec/lint-model"
 import type { NativeRuleImplementation } from "../types.ts"
 import { notAllowed } from "../messages.ts"
 import { member, members, type Place } from "./resolved.ts"

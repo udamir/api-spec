@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import type { LoadedRuleset } from "@aspec/lint-loader"
+import type { LoadedRuleset } from "@api-spec/lint-loader"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { asLoaded } from "./builtin.ts"
 import { loadRuleset, rulesetModules } from "./cache.ts"

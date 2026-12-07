@@ -2,7 +2,7 @@
 // where the value is written, so results point at the written member (`operationId`, `info/title`, `x-sunset`) or, for
 // a value named by a key, at the node.
 
-import { getPath, isObject, type JsonPath, type ModelNode, type Segment } from "@aspec/lint-core"
+import { getPath, isObject, type JsonPath, type ModelNode, type Segment } from "@api-spec/lint-core"
 import type { Subject } from "./types.ts"
 
 const NAME_MEMBERS: readonly JsonPath[] = [["operationId"], ["name"], ["messageId"], ["title"]]

@@ -3,7 +3,7 @@
 // `array-parameter-serialization`, `spec-no-invalid-parameter-combinations` and `spec-querystring-parameters` (each
 // object once). The checks are `../parameters.ts`'.
 
-import { defineRule, getProp } from "@aspec/lint-core"
+import { defineRule, getProp } from "@api-spec/lint-core"
 import { arrayProblem, combinations, querystring, unprefixed } from "../parameters.ts"
 import { oasVersion } from "../support.ts"
 import type { NativeRuleImplementation } from "../types.ts"

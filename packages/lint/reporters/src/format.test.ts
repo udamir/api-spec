@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import type { SeverityNumber } from "@aspec/lint-core"
+import type { SeverityNumber } from "@api-spec/lint-core"
 
 import { result } from "../test/cases.ts"
 import { FORMAT_NAMES, formatResults, isFormatName } from "./index.ts"

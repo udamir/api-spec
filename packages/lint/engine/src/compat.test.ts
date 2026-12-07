@@ -1,4 +1,4 @@
-import type { FunctionContext, JsonPath } from "@aspec/lint-core"
+import type { FunctionContext, JsonPath } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import {
   always,

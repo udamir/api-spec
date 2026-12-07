@@ -9,7 +9,7 @@ import { basename, join, relative } from "node:path"
 
 import { describe, expect, it } from "vite-plus/test"
 
-import type { LintResult } from "@aspec/lint-core"
+import type { LintResult } from "@api-spec/lint-core"
 
 import {
   formatRedocly,

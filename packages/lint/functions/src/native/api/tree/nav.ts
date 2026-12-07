@@ -2,7 +2,7 @@
 // and its parents (`parent(kind)`), whose chain passes through `$ref` sites; the node view and its parents (and the
 // model nodes of the `x-webhooks` replay) are `Place`s.
 
-import { getString, isPathPrefix, type JsonPath, type Segment } from "@aspec/lint-core"
+import { getString, isPathPrefix, type JsonPath, type Segment } from "@api-spec/lint-core"
 
 /** A kind node as the node view and its parent chain show it. */
 export interface Place {

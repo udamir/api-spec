@@ -10,10 +10,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
-import { parseDocument } from "@aspec/lint-adapters"
-import { defineRule, isObjectLike, toPointer, type JsonPath, type NodeView, type PathTree } from "@aspec/lint-core"
-import { runTree, Sink, treeRule } from "@aspec/lint-engine/tree"
-import { bundle, createInventory, type Bundle } from "@aspec/lint-resolver"
+import { parseDocument } from "@api-spec/lint-adapters"
+import { defineRule, isObjectLike, toPointer, type JsonPath, type NodeView, type PathTree } from "@api-spec/lint-core"
+import { runTree, Sink, treeRule } from "@api-spec/lint-engine/tree"
+import { bundle, createInventory, type Bundle } from "@api-spec/lint-resolver"
 import { generatedDocuments } from "../test-support/followed-documents.ts"
 
 const GH = resolve(import.meta.dirname, "../../../..")

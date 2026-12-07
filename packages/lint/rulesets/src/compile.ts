@@ -1,5 +1,5 @@
 // Compiles a Spectral-style ruleset definition (rules with `given` aliases, functions named) into the ruleset IR of
-// @aspec/lint-core, as spectral-core 1.24.1's `Ruleset` and `Rule` build a ruleset that nothing extends: rule formats
+// @api-spec/lint-core, as spectral-core 1.24.1's `Ruleset` and `Rule` build a ruleset that nothing extends: rule formats
 // default to the ruleset's, severities to warn, `recommended` and `resolved` to true, documentation URLs to the
 // ruleset's with `#<rule>`; non-recommended rules are disabled (Spectral's `recommended` severity of a ruleset).
 
@@ -10,7 +10,7 @@ import {
   type RuleFunction,
   type SpectralRule,
   type ThenClause,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { type Aliases, type FormatWorlds, givenTargets } from "./aliases.ts"
 import type { BuiltinRuleset, RuleDefinition, RulesetDefinition, ThenDefinition } from "./types.ts"
 

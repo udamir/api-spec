@@ -1,9 +1,9 @@
 // From parsed arguments to what to do: help, version, a usage error, or a lint with its settings. The checks of
 // Spectral CLI's `lint` command (documents, formats and outputs) are reproduced with its messages.
 
-import { itemAt } from "@aspec/lint-core"
-import { isFormatName } from "@aspec/lint-reporters"
-import { isCompatMode, isEngine, type CompatMode, type EngineChoice } from "@aspec/lint-library"
+import { itemAt } from "@api-spec/lint-core"
+import { isFormatName } from "@api-spec/lint-reporters"
+import { isCompatMode, isEngine, type CompatMode, type EngineChoice } from "@api-spec/lint-library"
 import { invalidChoices, list, parseArgs, type ParsedArgs, type Value } from "./args.ts"
 import {
   CONFIG_OPTIONS,

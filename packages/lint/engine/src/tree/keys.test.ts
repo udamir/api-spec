@@ -1,7 +1,14 @@
 // Path-tree keys are escaped (design chapter 16 §16.4.1): `~1` is `/`, `~0` is `~`, `~2` a literal `*`; a key ending in
 // an unescaped `*` is a prefix, `/*` any key, `/**` any depth below.
 
-import { defineRule, escapePathKey, toPointer, unescapePathKey, type NodeView, type PathTree } from "@aspec/lint-core"
+import {
+  defineRule,
+  escapePathKey,
+  toPointer,
+  unescapePathKey,
+  type NodeView,
+  type PathTree,
+} from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { Sink } from "../sink.ts"
 import { treeRule } from "./rules.ts"

@@ -1,6 +1,6 @@
-// Public types of @aspec/lint-rulesets: rule definitions as Spectral writes them, and the built-in rulesets. Types only.
+// Public types of @api-spec/lint-rulesets: rule definitions as Spectral writes them, and the built-in rulesets. Types only.
 
-import type { Format, Ruleset, SeverityOrOff } from "@aspec/lint-core"
+import type { Format, Ruleset, SeverityOrOff } from "@api-spec/lint-core"
 
 /** Spectral's severity names, or a severity value. */
 export type SeverityDefinition = "error" | "warn" | "info" | "hint" | "off" | SeverityOrOff
@@ -50,7 +50,7 @@ export interface RulesetDefinition {
 }
 
 /**
- * A built-in ruleset: the compiled IR of `@aspec/lint-core` (`Ruleset`, what the engine runs) plus what the IR does not
+ * A built-in ruleset: the compiled IR of `@api-spec/lint-core` (`Ruleset`, what the engine runs) plus what the IR does not
  * carry and a loader needs to extend it as Spectral does: the name, the ruleset's `documentationUrl`, its `aliases`
  * (available to rulesets that extend it) and, for the Spectral rulesets, its source `definition`.
  */

@@ -1,7 +1,7 @@
 // The buf lint structure and rpc rules as kind visitors of the ProtoAPI tree (stage T6); RPC_REQUEST_RESPONSE_UNIQUE
 // is a collector of the linted methods that compares them after the walk.
 
-import { getObject, getProp, getString, isObject, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { getObject, getProp, getString, isObject, type NodeView, type RuleContext } from "@api-spec/lint-core"
 import { refName, type ProtoMethod } from "../model.ts"
 import { checkRequestResponseUnique, standardNameMessage, streamingMessage, streams } from "../rpc.ts"
 import { allowAliasMessage, firstValueMessage, requiredMessage } from "../structure.ts"

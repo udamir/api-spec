@@ -1,5 +1,5 @@
 {
-  "name": "@aspec/lint-rulesets",
+  "name": "@api-spec/lint-rulesets",
   "version": "0.1.0",
   "private": true,
   "description": "Built-in rulesets: aspec:recommended, aspec:all, spectral:oas, spectral:asyncapi, spectral:arazzo, aspec:protoapi (buf lint), over the unified rule catalog",
@@ -15,14 +15,14 @@
   },
   "dependencies": {
     "@asyncapi/specs": "6.11.1",
-    "@aspec/lint-core": "workspace:*",
-    "@aspec/lint-functions": "workspace:*",
-    "@aspec/lint-model": "workspace:*"
+    "@api-spec/lint-core": "workspace:*",
+    "@api-spec/lint-functions": "workspace:*",
+    "@api-spec/lint-model": "workspace:*"
   },
   "devDependencies": {
-    "@aspec/lint-adapters": "workspace:*",
-    "@aspec/lint-engine": "workspace:*",
-    "@aspec/lint-resolver": "workspace:*"
+    "@api-spec/lint-adapters": "workspace:*",
+    "@api-spec/lint-engine": "workspace:*",
+    "@api-spec/lint-resolver": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

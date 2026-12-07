@@ -8,7 +8,7 @@ import {
   type FormatFamily,
   type NativeRule,
   type RuleDefinition,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 
 import type { NativeRuleImplementation as Shared, NativeRuleRequest } from "../types.ts"
 

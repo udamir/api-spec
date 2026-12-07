@@ -91,7 +91,7 @@ describe('aspec lint', () => {
     let loaded = 0;
     const load = (): Promise<LintModule> => {
       loaded += 1;
-      return import('@aspec/lint/cli');
+      return import('@api-spec/lint/cli');
     };
     const env = {
       cwd,

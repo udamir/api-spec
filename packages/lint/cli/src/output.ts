@@ -3,9 +3,9 @@
 // Redocly dialect (D-54) as `redocly lint` writes them instead (`redocly.ts`); the exit status is D-41's in both.
 
 import { resolve } from "node:path"
-import type { LintResult, SeverityNumber } from "@aspec/lint-core"
-import { formatResults, isFormatName, type FormatOptions, type RuleMeta } from "@aspec/lint-reporters"
-import type { RuleInfo } from "@aspec/lint-library"
+import type { LintResult, SeverityNumber } from "@api-spec/lint-core"
+import { formatResults, isFormatName, type FormatOptions, type RuleMeta } from "@api-spec/lint-reporters"
+import type { RuleInfo } from "@api-spec/lint-library"
 import type { LintSettings } from "./command.ts"
 import type { CliIO } from "./io.ts"
 import type { FailSeverity } from "./options.ts"
@@ -81,7 +81,7 @@ const formatOptions = (outcome: Outcome, settings: LintSettings, io: CliIO, toSt
 const outputsOf = (settings: LintSettings, redocly: boolean): (readonly [CliFormat, string])[] =>
   settings.outputs.map(([format, target]) => [redocly && settings.defaultFormat ? "codeframe" : format, target])
 
-/** A format written by `@aspec/lint-reporters/redocly`: Redocly's names in its dialect, Redocly-only names always. */
+/** A format written by `@api-spec/lint-reporters/redocly`: Redocly's names in its dialect, Redocly-only names always. */
 const isRedoclyOutput = (format: CliFormat, redocly: boolean): format is RedoclyFormatName =>
   isRedoclyFormat(format) && (redocly || !isFormatName(format))
 

@@ -2,7 +2,7 @@
 // allocates nothing; reports become raw results of the existing pipeline (origin mapping, ranges, suppressions, dedupe
 // and sort happen there, as for native rules).
 
-import type { ExampleValidator } from "@aspec/jv/examples"
+import type { ExampleValidator } from "@api-spec/jv/examples"
 import {
   SEVERITY,
   type AdapterFacts,
@@ -14,7 +14,7 @@ import {
   type Report,
   type ReportPlace,
   type RuleContext,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import type { RawExtras, RawPlace, Sink, Tree } from "../sink.ts"
 import type { Frame } from "./frame.ts"
 import type { RuleRt } from "./rules.ts"

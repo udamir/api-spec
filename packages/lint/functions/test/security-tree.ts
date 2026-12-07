@@ -2,10 +2,10 @@
 // on the tree engine, alone or with others in one walk; the reports are listed as `pointer message` (`^` marks a report
 // on the key), sorted.
 
-import { toPointer } from "@aspec/lint-core"
-import { adaptNative, runTree, Sink } from "@aspec/lint-engine/tree"
-import { builtinTree } from "@aspec/lint-kinds"
-import { detectFormats, treeKey } from "@aspec/lint-model"
+import { toPointer } from "@api-spec/lint-core"
+import { adaptNative, runTree, Sink } from "@api-spec/lint-engine/tree"
+import { builtinTree } from "@api-spec/lint-kinds"
+import { detectFormats, treeKey } from "@api-spec/lint-model"
 import { expect } from "vite-plus/test"
 import { securityRules } from "../src/native/security/registry.ts"
 import type { NativeRuleImplementation } from "../src/native/types.ts"

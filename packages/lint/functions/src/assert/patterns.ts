@@ -12,7 +12,7 @@ import {
   type JsonPath,
   type PathTree,
   type Segment,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { AssertionDefinitionError } from "./types.ts"
 
 /** One alternative of a segment: a name, or a prefix of string keys. */

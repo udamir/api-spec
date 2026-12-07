@@ -1,15 +1,15 @@
-# `@aspec/lint/compat`: Spectral's API and the converter helpers
+# `@api-spec/lint/compat`: Spectral's API and the converter helpers
 
 Two things in one entry ([stability](stability.md)):
 
 1. **Spectral's API, reproduced**: the `@stoplight/spectral-*` and `@stoplight/types` facades that JavaScript and TypeScript rulesets and custom functions import. Their shape **follows Spectral 6's API** (the packages Spectral CLI 6.17.1 ships): aspec lint promises what Spectral promises for these members and adds no guarantee of its own beyond it; a member Spectral changes in a way rulesets notice is followed in a major version of aspec lint.
-2. **The converter helpers** `hosted` and `spectralKernel` with their types `HostedFunction`, `SpectralThen`, `SpectralRuleInfo`, `SpectralCoreFunction`: **frozen** from 1.0, like `@aspec/lint/rule`, because `aspec lint convert --emit ts` writes calls to them into users' repositories.
+2. **The converter helpers** `hosted` and `spectralKernel` with their types `HostedFunction`, `SpectralThen`, `SpectralRuleInfo`, `SpectralCoreFunction`: **frozen** from 1.0, like `@api-spec/lint/rule`, because `aspec lint convert --emit ts` writes calls to them into users' repositories.
 
 Exports (46 symbols):
 
 - the Spectral facades (21): `Spectral`, `Document`, `Ruleset`, `RulesetValidationError`, `Formats`, `createRulesetFunction`, `spectralCore`, `spectralFunctions`, `spectralFormats`, `spectralRulesets`, `spectralParsers`, `spectralRuntime`, `stoplightTypes`, `Json`, `Yaml`, `spectralModules`, `installSpectralHooks`; types `RulesetFunctionSpec`, `RulesetFunctionImplementation`, `InstallOptions`, `Format` (Spectral's name);
 - the converter helpers (6, frozen): `hosted`, `spectralKernel`; types `HostedFunction`, `SpectralThen`, `SpectralRuleInfo`, `SpectralCoreFunction`;
-- the rule types the helpers' `Visitor` names (19): `Visitor`, `NodeView`, `ParentView`, `RefView`, `RuleContext`, `Report`, `ReportPlace`, `ExamplesOptions`, `FileLocation`, `Options`, `Profile`, `Family`, `Scope`, `Severity`, `JsonPath`, `Segment`, `Range`, `Position`, `Suggestion`: the same declarations `@aspec/lint/rule` exports (frozen there), re-exported so the helpers' signatures name only exported types.
+- the rule types the helpers' `Visitor` names (19): `Visitor`, `NodeView`, `ParentView`, `RefView`, `RuleContext`, `Report`, `ReportPlace`, `ExamplesOptions`, `FileLocation`, `Options`, `Profile`, `Family`, `Scope`, `Severity`, `JsonPath`, `Segment`, `Range`, `Position`, `Suggestion`: the same declarations `@api-spec/lint/rule` exports (frozen there), re-exported so the helpers' signatures name only exported types.
 
 ## You rarely import this entry
 
@@ -25,13 +25,13 @@ export default createRulesetFunction(
 )
 ```
 
-The specifiers served are `@stoplight/spectral-core`, `-functions`, `-formats`, `-rulesets`, `-parsers`, `-runtime` and `@stoplight/types`; a rule module also gets `@aspec/lint/rule` and `@aspec/lint/compat` from the running linter. Nothing needs to be installed beside the ruleset.
+The specifiers served are `@stoplight/spectral-core`, `-functions`, `-formats`, `-rulesets`, `-parsers`, `-runtime` and `@stoplight/types`; a rule module also gets `@api-spec/lint/rule` and `@api-spec/lint/compat` from the running linter. Nothing needs to be installed beside the ruleset.
 
 ## What follows Spectral
 
 | Export | Spectral package | Notes |
 |---|---|---|
-| `spectralCore`, `Spectral`, `Document`, `Ruleset`, `RulesetValidationError`, `Formats`, `createRulesetFunction` | `@stoplight/spectral-core` | `createRulesetFunction` validates input and options with any JSON Schema as spectral-core configures Ajv (draft 7, allErrors, formats, ajv-errors), interpreted by `@aspec/jv`. `Ruleset` holds a definition (aspec lint compiles it with Spectral's semantics). `Spectral` has `setRuleset`; its `run` rejects and points to `lint`/`lintDocument` ([library](library.md)) |
+| `spectralCore`, `Spectral`, `Document`, `Ruleset`, `RulesetValidationError`, `Formats`, `createRulesetFunction` | `@stoplight/spectral-core` | `createRulesetFunction` validates input and options with any JSON Schema as spectral-core configures Ajv (draft 7, allErrors, formats, ajv-errors), interpreted by `@api-spec/jv`. `Ruleset` holds a definition (aspec lint compiles it with Spectral's semantics). `Spectral` has `setRuleset`; its `run` rejects and points to `lint`/`lintDocument` ([library](library.md)) |
 | `spectralFunctions` | `@stoplight/spectral-functions` 1.11.1 | the 13 core functions |
 | `spectralFormats` | `@stoplight/spectral-formats` 1.9.0 | every format under its Spectral name, `extractDraftVersion`, `detectDialect` |
 | `spectralRulesets` | `@stoplight/spectral-rulesets` | `oas`, `asyncapi`, `arazzo` as Spectral definitions, one object per process (a ruleset may extend, read and change them) |
@@ -48,8 +48,8 @@ The API report of this entry lists 24 names its signatures use but it does not e
 The TypeScript `aspec lint convert --emit ts` writes runs each converted Spectral rule as a tree rule ([rule](rule.md)): Spectral's core functions through `spectralKernel`, the ruleset's own functions through `hosted`, called as Spectral's runner calls them.
 
 ```ts
-import { hosted, spectralKernel } from "@aspec/lint/compat"
-import { defineRule, type PathTree } from "@aspec/lint/rule"
+import { hosted, spectralKernel } from "@api-spec/lint/compat"
+import { defineRule, type PathTree } from "@api-spec/lint/rule"
 
 const versionOne = (input: string): { message: string }[] => (input.startsWith("1.") ? [] : [{ message: "Version must be 1.x" }])
 
@@ -101,4 +101,4 @@ export default [operationDescribed, infoVersion]
 
 `SpectralThen` and `SpectralRuleInfo` are **Extension point** (options object: new optional fields are minor). `SpectralCoreFunction` is an accepted input: a new core function name is minor.
 
-The converter helpers stay in `/compat` (not `/rule`): they host Spectral functions, so they belong with the facades, and `@aspec/lint/rule` stays small.
+The converter helpers stay in `/compat` (not `/rule`): they host Spectral functions, so they belong with the facades, and `@api-spec/lint/rule` stays small.

@@ -13,7 +13,7 @@ import {
   type ParentView,
   type RuleContext,
   type RuleDefinition,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { portRule } from "./implementation.ts"
 import {
   specVersionIn,

@@ -2,8 +2,8 @@
 // services have a leading comment with a non-empty line that does not start with an excluded prefix. ProtoAPI's
 // `description` is the leading and the trailing comment without tag lines, AIP prefixes and directive lines.
 
-import { getString } from "@aspec/lint-core"
-import type { RuleFunction } from "@aspec/lint-core"
+import { getString } from "@api-spec/lint-core"
+import type { RuleFunction } from "@api-spec/lint-core"
 import type { ProtoElement, ProtoIndex } from "./model.ts"
 import { bufFunction, owned, quote, report } from "./rule.ts"
 

@@ -1,9 +1,9 @@
 // The catalog's native implementations (roadmap C4, C11): the provider over the native rule ports (the `native` entry
-// of `@aspec/lint-functions`: Redocly- and native-profile cells), and parser-js's rules. The entry is imported on the
+// of `@api-spec/lint-functions`: Redocly- and native-profile cells), and parser-js's rules. The entry is imported on the
 // first call of `loadNativeImplementations`, so a lint with Spectral rulesets only never loads it.
 
-import type { FormatFamily } from "@aspec/lint-core"
-import type { NativeRuleImplementation, NativeSchemas } from "@aspec/lint-functions/native"
+import type { FormatFamily } from "@api-spec/lint-core"
+import type { NativeRuleImplementation, NativeSchemas } from "@api-spec/lint-functions/native"
 import { loadArazzoSchemas } from "./arazzo/ruleset.ts"
 import { asyncApiParserImplementation } from "./asyncapi-parser/ruleset.ts"
 import { loadAsyncApiSpecs } from "./schemas.ts"
@@ -78,7 +78,7 @@ let withGraphql: Promise<readonly ImplementationProvider[]> | undefined
 
 /** The GraphQL rules (graphql-eslint's schema rules, stage TG), their own entry imported on the first call. */
 export const loadGraphqlImplementation = (): Promise<ImplementationProvider> => {
-  graphqlLoading ??= import("@aspec/lint-functions/graphql").then(({ graphqlRules }) =>
+  graphqlLoading ??= import("@api-spec/lint-functions/graphql").then(({ graphqlRules }) =>
     nativeImplementation(
       Object.fromEntries(Object.entries(graphqlRules).map(([id, implementation]) => [id, [implementation]])),
     ),
@@ -88,7 +88,7 @@ export const loadGraphqlImplementation = (): Promise<ImplementationProvider> => 
 
 /** The native rule ports of the API catalog and parser-js's rules (imported on the first call). */
 const loadApiImplementations = (): Promise<readonly ImplementationProvider[]> => {
-  loading ??= import("@aspec/lint-functions/native").then(({ nativeRules }) => [
+  loading ??= import("@api-spec/lint-functions/native").then(({ nativeRules }) => [
     nativeImplementation(nativeRules),
     unlessPorted(nativeRules, asyncApiParserImplementation()),
   ])

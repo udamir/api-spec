@@ -1,10 +1,10 @@
 // The contract between the native rule ports of the unified catalog (design 14 §14.2–14.3, chapter 13 F3) and the
-// catalog's native provider (`@aspec/lint-rulesets`): a catalog rule's native implementation builds the IR rule for one
+// catalog's native provider (`@api-spec/lint-rulesets`): a catalog rule's native implementation builds the IR rule for one
 // request (a profile, the setting's options, the facets of its cells and the id it was written as); the catalog
 // compiler then sets the IR rule's name, code, canonical id, severity, formats and locations. Shared by every group
 // (`meta`, `api`, `schema`, `asyncapi`). Types and the vendor-facet test only.
 
-import type { FormatFamily, NativeRule } from "@aspec/lint-core"
+import type { FormatFamily, NativeRule } from "@api-spec/lint-core"
 import type { ArazzoDocumentSchemas } from "../arazzo/document-schema.ts"
 import type { AsyncApiSpecs } from "../asyncapi/specs.ts"
 
@@ -32,7 +32,7 @@ export interface NativeRuleRequest {
    */
   readonly alias?: string | null
   /**
-   * The document schemas the host loads on first use (`@aspec/lint-rulesets`' loaders): the ports of Spectral's
+   * The document schemas the host loads on first use (`@api-spec/lint-rulesets`' loaders): the ports of Spectral's
    * document-schema checks (stage T3) need them. Absent: those ports report that they cannot run.
    */
   readonly schemas?: NativeSchemas

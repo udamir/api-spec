@@ -9,7 +9,7 @@
 // `node.ref()`, resolved or not). `server-security-defined` is the `asyncapi` group's rule; `serverSecurityDefined`
 // here is the scheme part of server lists that `operation-security-defined`'s checks share, kept for its unit tests.
 
-import { getProp, isObject, type NativeRule, type NodeView, type RuleContext, type Visitor } from "@aspec/lint-core"
+import { getProp, isObject, type NativeRule, type NodeView, type RuleContext, type Visitor } from "@api-spec/lint-core"
 import { below, xWebhookSecurity, type Problem } from "./operations.ts"
 import {
   ASYNC3_HOLDERS,

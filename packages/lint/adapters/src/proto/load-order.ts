@@ -3,8 +3,8 @@
 // that emits nothing (a bundled file whose declarations are not referenced) is not in the document but is still part
 // of the order, so its imports are read from its text.
 
-import { getArray, getObject } from "@aspec/lint-core"
-import type { JsonObject } from "@aspec/lint-core"
+import { getArray, getObject } from "@api-spec/lint-core"
+import type { JsonObject } from "@api-spec/lint-core"
 
 /** The import paths of a `.proto` text, in order; undefined when the file is not part of the build. */
 export type ImportsOf = (file: string) => readonly string[] | undefined

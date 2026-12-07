@@ -2,7 +2,7 @@
 // `allowedValues`; OpenAPI 2.0's `consumes`/`produces` lists and OpenAPI 3.x's `content` keys. Redocly 2.87.0
 // `utils/validate-mime-type.ts` (MIT, see NOTICE).
 
-import { getProp } from "@aspec/lint-core"
+import { getProp } from "@api-spec/lint-core"
 import { quote, quoteList } from "../messages.ts"
 import { isRedocly, keysOf, stringsOption } from "./support.ts"
 import type { NativeRuleRequest, Reports } from "./types.ts"

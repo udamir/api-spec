@@ -10,7 +10,7 @@ import {
   type JsonPath,
   type LocationOverride,
   type SeverityOrOff,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { items, members } from "../values.ts"
 import { mergeRulesets } from "./merge.ts"
 import { spectralSeverity } from "./rule.ts"

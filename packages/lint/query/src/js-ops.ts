@@ -1,7 +1,7 @@
 // JavaScript operator semantics over JSON values, without eval: what nimma's generated filter code and expr-eval do
 // natively. Property reads see own members only, plus `length`, string indexes and `constructor.name`.
 
-import { hasOwn, isObjectLike } from "@aspec/lint-core"
+import { hasOwn, isObjectLike } from "@api-spec/lint-core"
 
 /** `ToPrimitive` for JSON values: containers become their string form, as `String()` does. */
 export const toPrimitive = (value: unknown): unknown => {

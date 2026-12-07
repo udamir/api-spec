@@ -1,4 +1,4 @@
-// `@aspec/lint-functions/graphql`: graphql-eslint's schema rules ported to the tree engine (design chapter 16 §16.6.7,
+// `@api-spec/lint-functions/graphql`: graphql-eslint's schema rules ported to the tree engine (design chapter 16 §16.6.7,
 // stage TG), by canonical id: 22 of the plugin's own rules and the 11 graphql-js validations it wraps. A separate entry
 // from the other native rules, loaded only when a configuration selects a GraphQL rule for a GraphAPI document.
 

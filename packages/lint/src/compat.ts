@@ -1,10 +1,10 @@
-// `@aspec/lint/compat`: the `@stoplight/spectral-*` and `@stoplight/types` facades that custom functions and JavaScript
+// `@api-spec/lint/compat`: the `@stoplight/spectral-*` and `@stoplight/types` facades that custom functions and JavaScript
 // rulesets import (the module hook maps their imports to these), the hook itself, and the converter helpers `hosted` and
 // `spectralKernel` that the TypeScript `aspec lint convert --emit ts` writes calls (design chapter 16 §16.4.8, §16.7.3).
 //
 // Stability: the facades follow Spectral 6's API, which they reproduce; nothing of our own is promised beyond it. The
 // converter helpers `hosted`, `spectralKernel` and their types `HostedFunction`, `SpectralThen`, `SpectralRuleInfo`,
-// `SpectralCoreFunction` are frozen (semver from 1.0); the visitor they return is `@aspec/lint/rule`'s `Visitor`,
+// `SpectralCoreFunction` are frozen (semver from 1.0); the visitor they return is `@api-spec/lint/rule`'s `Visitor`,
 // re-exported here with the rule types it names (the same declarations as `/rule`'s). `Format`, `JsonPath` and
 // `Segment` are exported under the names Spectral's packages give them. Left unexported on purpose (API reports list
 // them as forgotten exports): the facade's own shapes of Spectral types that Spectral names differently (`Parser`,
@@ -41,7 +41,7 @@ export {
   type SpectralCoreFunction,
   type SpectralRuleInfo,
   type SpectralThen,
-} from "@aspec/lint-compat"
+} from "@api-spec/lint-compat"
 export type {
   ExamplesOptions,
   Family,
@@ -63,4 +63,4 @@ export type {
   Severity,
   Suggestion,
   Visitor,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"

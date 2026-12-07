@@ -3,7 +3,7 @@
 // site is circular, and the dereference keeps it as written, when its location lies under a pointer reachable from
 // its target. Built once per document from every `$ref` site, on the first question.
 
-import { itemAt } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
 
 /** The length of the common prefix of two token lists. */
 const commonPrefix = (a: readonly string[], b: readonly string[]): number => {

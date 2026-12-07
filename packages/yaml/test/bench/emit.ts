@@ -1,6 +1,6 @@
 // The writer comparison: every (writer, kind, input) cell in fresh processes, interleaved, the order reversed every
 // round, the load average recorded per round.
-//   node test/bench/emit.ts [rounds] [kind...]      (after `pnpm build`: `@aspec/yaml` is measured from dist)
+//   node test/bench/emit.ts [rounds] [kind...]      (after `pnpm build`: `@api-spec/yaml` is measured from dist)
 // Prints a Markdown table (median ms per iteration, ns per call, MB allocated per iteration, GC share).
 
 import { execFileSync } from "node:child_process"
@@ -12,10 +12,10 @@ const rounds = Number(process.argv[2] ?? 3)
 const kinds = process.argv.slice(3)
 
 const CELLS: readonly (readonly [string, string, string])[] = [
-  ...["@aspec/yaml", "viewer yamlString", "yaml 2.9.1", "js-yaml 4.3.2"].flatMap((writer) =>
+  ...["@api-spec/yaml", "viewer yamlString", "yaml 2.9.1", "js-yaml 4.3.2"].flatMap((writer) =>
     ["scalar", "key"].map((kind) => [writer, kind, "stripe"] as const),
   ),
-  ...["@aspec/yaml", "yaml 2.9.1", "js-yaml 4.3.2", "JSON.stringify"].flatMap((writer) =>
+  ...["@api-spec/yaml", "yaml 2.9.1", "js-yaml 4.3.2", "JSON.stringify"].flatMap((writer) =>
     ["stripe", "corpus"].map((input) => [writer, "document", input] as const),
   ),
 ].filter(([, kind]) => kinds.length === 0 || kinds.includes(kind))

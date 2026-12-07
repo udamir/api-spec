@@ -1,7 +1,7 @@
 // Shared by the chunk tests: a small module whose own files import each other, a bundled file and an own copy of a
 // bundled file, and the comparison of a chunked build with one build.
 
-import { codePointCompare } from "@aspec/lint-core"
+import { codePointCompare } from "@api-spec/lint-core"
 import { expect } from "vite-plus/test"
 import { buildChunk } from "../src/proto/chunk.ts"
 import type { ProtoDocument } from "../src/proto/document.ts"

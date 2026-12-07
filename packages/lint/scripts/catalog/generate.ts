@@ -1,5 +1,5 @@
 // Brings the unified rule catalog into the repository (design 14 §14.2, §14.6; roadmap stage C0): reads the design's
-// generated inventory `catalog/unified-rules.yaml` and writes the catalog data of `@aspec/lint-rulesets`
+// generated inventory `catalog/unified-rules.yaml` and writes the catalog data of `@api-spec/lint-rulesets`
 // (`packages/rulesets/src/catalog/data/{api,proto}.json`, and `spectral-presets.json`, the `spectral:*` presets
 // compiled from `api.json`, see `spectral-presets.ts`) and the pinned vendor rule lists the coverage check reads
 // (`packages/rulesets/test/fixtures/catalog/vendor-rules.json`).

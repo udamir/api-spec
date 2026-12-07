@@ -4,13 +4,13 @@
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import type { Rule } from "@aspec/lint-core"
+import type { Rule } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { NATIVE_WORDING } from "../src/catalog/native-wording.ts"
 import { checkCatalog } from "../../scripts/catalog/coverage.ts"
 import { DATA_DIR, serialize } from "../../scripts/catalog/generate.ts"
 import { PRESETS_FILE, spectralPresetsData } from "../../scripts/catalog/spectral-presets.ts"
-import { aas2, aas2_0, aas2_6, aas3, aas3_0, aas3_1, oas2, oas3, oas3_0, oas3_1, oas3_2 } from "@aspec/lint-model"
+import { aas2, aas2_0, aas2_6, aas3, aas3_0, aas3_1, oas2, oas3, oas3_0, oas3_1, oas3_2 } from "@api-spec/lint-model"
 import {
   builtinRulesets,
   compileCatalog,

@@ -3,7 +3,7 @@
 // without one is `error`, as Redocly's `getRuleSettings`), its options and message, the Redocly profile and the
 // Redocly id as display id. Settings the file (or the API block) writes itself are explicit, the rest preset (D-55).
 
-import { isPlainObject } from "@aspec/lint-core"
+import { isPlainObject } from "@api-spec/lint-core"
 import {
   cellKey,
   resolveRuleId,
@@ -12,7 +12,7 @@ import {
   type Catalog,
   type CellSetting,
   type Setting,
-} from "@aspec/lint-rulesets"
+} from "@api-spec/lint-rulesets"
 import { LINTED_VERSIONS, names, rulesFor, type Governance, type LintedVersion, type RuleValue } from "./governance.ts"
 
 const SEVERITIES: ReadonlySet<string> = new Set(["error", "warn", "off"])

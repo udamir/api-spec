@@ -1,7 +1,7 @@
 // spectral-rulesets' `oasDiscriminator`, `typedEnum` and `refSiblings`.
 
-import type { Format, FunctionResult, JsonPath } from "@aspec/lint-core"
-import { oas2, oas3_0 } from "@aspec/lint-model"
+import type { Format, FunctionResult, JsonPath } from "@api-spec/lint-core"
+import { oas2, oas3_0 } from "@api-spec/lint-model"
 import { ANY_INPUT, checked, defineFunction, PATH_INDEPENDENT } from "../define/define.ts"
 import { printValue } from "../print.ts"
 import { isObjectLoose, read } from "./operations.ts"

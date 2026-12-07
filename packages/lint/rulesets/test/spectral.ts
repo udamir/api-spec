@@ -1,7 +1,7 @@
 // Test support: Spectral 6.17.1 (spectral-core 1.24.1, spectral-rulesets 1.23.1) as the oracle for the built-in
 // rulesets: its ruleset definitions, the function objects behind them by fast-lint function name, and its formats.
 
-import type { Format } from "@aspec/lint-core"
+import type { Format } from "@api-spec/lint-core"
 import { createRequire } from "node:module"
 
 const require = createRequire(import.meta.url)

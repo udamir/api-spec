@@ -9,7 +9,7 @@ import {
   type NativePlace,
   type NativeReport,
   type Suggestion,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import type { RawExtras, RawPlace } from "./sink.ts"
 
 const EMPTY: JsonPath = []

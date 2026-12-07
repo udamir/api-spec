@@ -306,7 +306,7 @@ describe('E-20 git driver integration and latency', () => {
   it('TC-E20-13 node_modules moved: git doctor reports the stale path', async () => {
     const d = tempDir();
     tmpRoots.push(d);
-    const nm = join(d, 'project', 'node_modules', '@aspec', 'aspec', 'dist');
+    const nm = join(d, 'project', 'node_modules', '@api-spec', 'cli', 'dist');
     mkdirSync(nm, { recursive: true });
     copyFileSync(driver, join(nm, 'aspec-merge-file.mjs'));
     const s = await repo(undefined, { driverPath: join(nm, 'aspec-merge-file.mjs') });

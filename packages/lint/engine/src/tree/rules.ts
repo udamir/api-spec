@@ -8,7 +8,7 @@ import {
   type RuleDefinition,
   type TreeRule,
   type Visitor,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 
 /** A rule in one program: its IR, its index (rule order) and the kind ids of its `once` set. */
 export interface RuleRt {

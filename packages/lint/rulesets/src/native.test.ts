@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
-import type { NativeRule } from "@aspec/lint-core"
-import type { NativeRuleImplementation, NativeRuleRequest } from "@aspec/lint-functions/native"
+import type { NativeRule } from "@api-spec/lint-core"
+import type { NativeRuleImplementation, NativeRuleRequest } from "@api-spec/lint-functions/native"
 import { explicitSettings } from "./catalog/cells.ts"
 import { loadCatalog } from "./catalog/load.ts"
 import type { Dialect, ImplementationRequest, Version } from "./catalog/types.ts"

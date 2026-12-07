@@ -1,4 +1,4 @@
-# @aspec/lint-core
+# @api-spec/lint-core
 
 Shared types and helpers of every aspec lint package. No runtime dependencies; runs in Node and browsers.
 

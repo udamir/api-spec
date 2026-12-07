@@ -2,7 +2,7 @@
 // `no-scalar-result-type-on-mutation`, `require-field-of-type-query-in-mutation-result` and
 // `require-nullable-result-in-root`. The context rules read the referenced type from the schema view.
 
-import type { GqlNode, GqlTypeDefinition, GraphqlFacts } from "@aspec/lint-core"
+import type { GqlNode, GqlTypeDefinition, GraphqlFacts } from "@api-spec/lint-core"
 import { quote } from "../messages.ts"
 import { nodeRange } from "./locations.ts"
 import { capitalized, displayNodeName, getNodeName, nameOf, namedType, typeName } from "./names.ts"

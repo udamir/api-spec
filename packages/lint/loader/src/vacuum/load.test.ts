@@ -1,7 +1,7 @@
 // vacuum rulesets through the loader's entry points: `loadRuleset` tells a vacuum ruleset by its `extends`, and
 // `aspec-lint.yaml` imports one with `dialect: vacuum`.
 
-import { loadCatalog, type Catalog } from "@aspec/lint-rulesets"
+import { loadCatalog, type Catalog } from "@api-spec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import type { LoaderIO } from "../io.ts"
 import { LayeredRuleset } from "../layers/loaded.ts"

@@ -1,7 +1,7 @@
 // Types of imported ignore files (design 13 F8, 14 §14.5): a vendor's file of accepted problems, read into exact-pointer
-// suppressions of `@aspec/lint-core` whose rule names are alias-aware. Types only.
+// suppressions of `@api-spec/lint-core` whose rule names are alias-aware. Types only.
 
-import type { ExactSuppression, JsonPath } from "@aspec/lint-core"
+import type { ExactSuppression, JsonPath } from "@api-spec/lint-core"
 
 /**
  * The ignore file formats fast-lint reads: Redocly's `.redocly.lint-ignore.yaml` and vacuum's `--ignore-file` (rule id

@@ -1,6 +1,6 @@
 // Spectral's `length`: the length of a string, array or object, or a number, between `min` and `max`.
 
-import { isPlainObject, type FunctionResult } from "@aspec/lint-core"
+import { isPlainObject, type FunctionResult } from "@api-spec/lint-core"
 import { checked, defineFunction, PATH_INDEPENDENT } from "../define/define.ts"
 import { printValue } from "../print.ts"
 import { OPTION_SCHEMAS } from "./option-schemas.ts"

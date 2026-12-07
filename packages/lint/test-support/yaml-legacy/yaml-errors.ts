@@ -1,8 +1,8 @@
 // `transformErrors` of `@stoplight/yaml`: syntax errors of yaml-ast-parser as diagnostics, with its merging of a run
 // of "missed comma" errors into "invalid mixed usage of block and flow styles".
 
-import { itemAt } from "@aspec/lint-core"
-import type { Range } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
+import type { Range } from "@api-spec/lint-core"
 import type { RawDiagnostic } from "../../adapters/src/diagnostics.ts"
 import type { LineIndex } from "../../adapters/src/lines.ts"
 import type { YamlError } from "./yaml-ast.ts"

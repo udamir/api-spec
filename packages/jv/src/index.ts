@@ -1,5 +1,5 @@
 /**
- * `@aspec/jv`: an interpreting JSON Schema validator with Ajv-identical errors and Spectral's messages. The frozen
+ * `@api-spec/jv`: an interpreting JSON Schema validator with Ajv-identical errors and Spectral's messages. The frozen
  * public API (semver): standalone schemas (`SchemaValidator`), the schemas of one document (`DocumentValidator`),
  * better-ajv-errors' wording (`betterAjvErrors`) and JSON equality (`equal`).
  *

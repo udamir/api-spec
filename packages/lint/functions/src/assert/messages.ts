@@ -2,7 +2,7 @@
 // core functions do, `#{{print("value")}}` prints the value at the result path; a value the document does not hold at
 // that path (a key, a normalized canonical value) is printed into the message.
 
-import type { JsonPath } from "@aspec/lint-core"
+import type { JsonPath } from "@api-spec/lint-core"
 import { printValue } from "../print.ts"
 import type { Failure, Subject } from "./types.ts"
 

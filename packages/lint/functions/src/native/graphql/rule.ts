@@ -12,7 +12,7 @@ import {
   type NativeRule,
   type Range,
   type RuleDefinition,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 
 /** What a GraphQL rule's check gets: the facts, its options, the profile's wording and a report. */

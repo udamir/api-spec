@@ -6,7 +6,7 @@
 
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { messageStyleProblems } from "@aspec/lint-functions/native"
+import { messageStyleProblems } from "@api-spec/lint-functions/native"
 import { describe, expect, it } from "vite-plus/test"
 import { arazzoRuleset } from "../src/arazzo/ruleset.ts"
 import { compileCatalog, explicitSettings, spectralImplementation } from "../src/catalog/index.ts"

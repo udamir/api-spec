@@ -1,12 +1,12 @@
-// `@aspec/lint/convert`: the converter from Spectral, Redocly, vacuum and ESLint (graphql-eslint) configurations to
+// `@api-spec/lint/convert`: the converter from Spectral, Redocly, vacuum and ESLint (graphql-eslint) configurations to
 // native tree rules (`aspec lint convert`, design chapter 16 §16.7): `convert` writes an `aspec-lint.yaml` with each
 // custom rule converted where the conversion is exact (or approximate, on request) and verifies it on documents (given
 // none: the configuration's `apis`, else built-in samples);
 // `verify` compares the results of two configurations on documents and generated mutations.
 
-export { convertAndVerify as convert, verify } from "@aspec/lint-library/convert"
-export type { Result, RulesetInput } from "@aspec/lint-library"
-export type { LoadedRuleset } from "@aspec/lint-loader"
+export { convertAndVerify as convert, verify } from "@api-spec/lint-library/convert"
+export type { Result, RulesetInput } from "@api-spec/lint-library"
+export type { LoadedRuleset } from "@api-spec/lint-loader"
 export type {
   JsonPath,
   LintResult,
@@ -16,7 +16,7 @@ export type {
   Segment,
   SeverityNumber,
   Suggestion,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 export type {
   ConvertDialect,
   ConvertOptions,
@@ -32,4 +32,4 @@ export type {
   Verification,
   VerificationCorpus,
   VerifyOptions,
-} from "@aspec/lint-library/convert"
+} from "@api-spec/lint-library/convert"

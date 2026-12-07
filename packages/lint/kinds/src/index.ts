@@ -1,7 +1,7 @@
-// `@aspec/lint-kinds`: the kind trees (design chapter 16 §16.3, "structure trees" there) of OpenAPI 2.0–3.2,
+// `@api-spec/lint-kinds`: the kind trees (design chapter 16 §16.3, "structure trees" there) of OpenAPI 2.0–3.2,
 // AsyncAPI 2.0–3.1, Arazzo 1.0–1.1, ProtoAPI 0.x (emitted from the kind-tree builders, which the model crawls too) and
 // GraphAPI (written by hand); canonical properties; the provider contract for third-party formats. Internal to
-// `@aspec/lint` except the provider contract, which `@aspec/lint/kinds` re-exports. Depends on no other lint package.
+// `@api-spec/lint` except the provider contract, which `@api-spec/lint/kinds` re-exports. Depends on no other lint package.
 
 export type * from "./types.ts"
 export type * from "./internal-types.ts"

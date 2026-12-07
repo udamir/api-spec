@@ -2,7 +2,7 @@
 // the same name, Redocly CLI 2.87.0, MIT). Natively the members count when present (Redocly tests truthiness);
 // `requireOne: true` (Spectral's `oas3-examples-value-or-externalValue` pins it) also reports an example with neither.
 
-import type { NativeRule } from "@aspec/lint-core"
+import type { NativeRule } from "@api-spec/lint-core"
 import { booleanOptions, type NativeRuleImplementation, PLAIN } from "./implementation.ts"
 import type { Checked } from "./sites.ts"
 import { siteRule } from "./tree-sites.ts"

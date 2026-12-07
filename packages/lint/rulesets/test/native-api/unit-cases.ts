@@ -4,10 +4,10 @@
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import type { JsonPath } from "@aspec/lint-core"
-import { parseDocument } from "@aspec/lint-adapters"
-import { lint } from "@aspec/lint-engine"
-import { bundle } from "@aspec/lint-resolver"
+import type { JsonPath } from "@api-spec/lint-core"
+import { parseDocument } from "@api-spec/lint-adapters"
+import { lint } from "@api-spec/lint-engine"
+import { bundle } from "@api-spec/lint-resolver"
 import { compare, compileRedocly, problemKey, type Comparison, type Problem, type RedoclyRules } from "./harness.ts"
 
 export interface UnitCase {

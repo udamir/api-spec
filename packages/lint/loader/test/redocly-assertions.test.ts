@@ -6,7 +6,7 @@
 
 import { readFileSync } from "node:fs"
 import { join, sep } from "node:path"
-import type { LintResult } from "@aspec/lint-core"
+import type { LintResult } from "@api-spec/lint-core"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { loadRuleset } from "../src/index.ts"
 import { FIXTURES, lintText, materialize, removeDirectory } from "./support/fixtures.ts"

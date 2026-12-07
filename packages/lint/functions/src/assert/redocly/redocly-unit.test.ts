@@ -1,7 +1,7 @@
 // Redocly CLI 2.87.0's unit tests of its assertions (`rules/common/assertions/__tests__/{asserts,utils,index}.test.ts`,
 // recorded by `scripts/convert/redocly-assertion-tests.ts`): every call of an assertion function or helper replayed on
 // the port with the block's expectation. The tests of Redocly's visitor structures are counted, not replayed (the
-// port has no visitors; their `where` semantics are covered by the end-to-end cases in `@aspec/lint-loader`).
+// port has no visitors; their `where` semantics are covered by the end-to-end cases in `@api-spec/lint-loader`).
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"

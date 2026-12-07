@@ -1,7 +1,7 @@
 // graphql-eslint's `@deprecated` rules (design chapter 16 §16.6.7, class L): `require-deprecation-reason` and
 // `require-deprecation-date` (the deletion date compared with the day of the run, as graphql-eslint does).
 
-import type { GqlDirective, GqlNode, GraphqlFacts } from "@aspec/lint-core"
+import type { GqlDirective, GqlNode, GraphqlFacts } from "@api-spec/lint-core"
 import { quote } from "../messages.ts"
 import { nodeRange } from "./locations.ts"
 import { capitalized, getNodeName, valueOf } from "./names.ts"

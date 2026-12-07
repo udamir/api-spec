@@ -2,8 +2,8 @@
 // (Redocly CLI 2.87.0, MIT) over every Schema node. Native behaviour is Redocly's (chapter 15: `const` checked,
 // `checkConst: true`); the Redocly profile adds its `x-webhooks` vendor facet.
 
-import { isPlainObject, type NativeRule } from "@aspec/lint-core"
-import { equal } from "@aspec/jv"
+import { isPlainObject, type NativeRule } from "@api-spec/lint-core"
+import { equal } from "@api-spec/jv"
 import { booleanOptions, hasVendorFacet, noOptions, type NativeRuleImplementation, PLAIN } from "./implementation.ts"
 import type { Checked } from "./sites.ts"
 import { siteRule } from "./tree-sites.ts"

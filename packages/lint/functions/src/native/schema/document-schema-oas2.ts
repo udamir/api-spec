@@ -1,6 +1,6 @@
 // Redocly's OpenAPI 2.0 type tree (Redocly CLI 2.87.0 `packages/core/src/types/oas2.ts`, MIT, see NOTICE).
 
-import { getProp } from "@aspec/lint-core"
+import { getProp } from "@api-spec/lint-core"
 import { OAS2_SCHEMA_TYPES } from "./document-schema-oas2-schema.ts"
 import { byMember, listOf, mapOf, type NodeType } from "./document-schema-types.ts"
 

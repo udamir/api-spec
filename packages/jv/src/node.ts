@@ -179,7 +179,7 @@ export class ObjKw {
 }
 
 /**
- * A prepared schema node: an opaque handle of `@aspec/jv`'s public API (`DocumentValidator.nodeAt` returns it,
+ * A prepared schema node: an opaque handle of `@api-spec/jv`'s public API (`DocumentValidator.nodeAt` returns it,
  * `check` and `results` take it). Its members and constructor are internal (stripped from the published types).
  */
 export class SNode {

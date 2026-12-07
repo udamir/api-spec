@@ -4,7 +4,7 @@
 // `rules/oas3/operation-4xx-problem-details-rfc7807.ts`, `rules/common/response-contains-header.ts`,
 // `rules/oas{2,3}/response-contains-property.ts` (MIT, see NOTICE).
 
-import { getProp, isObject, isPlainObject, type JsonPath } from "@aspec/lint-core"
+import { getProp, isObject, isPlainObject, type JsonPath } from "@api-spec/lint-core"
 import { empty, missing, quote } from "../messages.ts"
 import { resolveSchema, schemaHasProperty } from "./schemas.ts"
 import { isRedocly, keysOf, option, resolveRef, worded } from "./support.ts"

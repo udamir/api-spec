@@ -1,8 +1,8 @@
 // Spectral 6.17.1's Arazzo functions (@stoplight/spectral-rulesets 1.23.1 `dist/arazzo/functions`) as the oracle of
-// fast-lint's `@aspec/lint-functions/arazzo`, and the differential call: both on the same input, options and context.
+// fast-lint's `@api-spec/lint-functions/arazzo`, and the differential call: both on the same input, options and context.
 
 import { createRequire } from "node:module"
-import type { RuleFunction } from "@aspec/lint-core"
+import type { RuleFunction } from "@api-spec/lint-core"
 import * as mine from "../src/arazzo/index.ts"
 import { outcome, spectralContext, toContext, type CaseContext, type Js } from "./oracle.ts"
 

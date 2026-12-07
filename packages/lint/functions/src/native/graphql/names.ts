@@ -1,7 +1,7 @@
 // How graphql-eslint names nodes in its messages (`displayNodeName`, `getNodeName`), and the syntax-tree helpers the
 // GraphQL rules share: type names, values, kinds (design chapter 16 §16.6.7).
 
-import type { GqlName, GqlNode, GqlObjectField, GqlType, GqlValue, GraphqlFacts } from "@aspec/lint-core"
+import type { GqlName, GqlNode, GqlObjectField, GqlType, GqlValue, GraphqlFacts } from "@api-spec/lint-core"
 import { isName, isValue, listOf, member, parentOf } from "./nodes.ts"
 
 const isObjectField = (value: unknown): value is GqlObjectField => isValue(member(value, "value"))

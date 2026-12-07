@@ -1,4 +1,4 @@
-// Type tests of the library entries `@aspec/lint` and `@aspec/lint/embed` (design chapter 16 §16.4.8, product surface):
+// Type tests of the library entries `@api-spec/lint` and `@api-spec/lint/embed` (design chapter 16 §16.4.8, product surface):
 // the inputs and options `lint` accepts, the result types, and the internals that must stay out of reach.
 
 import { expectTypeOf } from "expect-type"
@@ -13,9 +13,9 @@ import {
   type LoadedRuleset,
   type Result,
   type SeverityNumber,
-} from "@aspec/lint"
-import { lintDocument, type EmbedReport, type HostDocument } from "@aspec/lint/embed"
-import { formatResults } from "@aspec/lint/reporters"
+} from "@api-spec/lint"
+import { lintDocument, type EmbedReport, type HostDocument } from "@api-spec/lint/embed"
+import { formatResults } from "@api-spec/lint/reporters"
 
 export const run = async (): Promise<void> => {
   const results = await lint({ text: "openapi: 3.1.0", source: "api.yaml" }, { ruleset: "aspec:recommended" })
@@ -45,8 +45,8 @@ export const run = async (): Promise<void> => {
   void engine
 }
 
-// @ts-expect-error the embedding functions are exported by `@aspec/lint/embed` only
-import { lintOperation } from "@aspec/lint"
+// @ts-expect-error the embedding functions are exported by `@api-spec/lint/embed` only
+import { lintOperation } from "@api-spec/lint"
 // @ts-expect-error the fast-lint alias of the error class is gone
-import { FastLintError } from "@aspec/lint"
+import { FastLintError } from "@api-spec/lint"
 export const unused = [lintOperation, FastLintError]

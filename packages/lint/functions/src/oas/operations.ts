@@ -1,6 +1,6 @@
 // Helpers of spectral-rulesets' OpenAPI functions: `getAllOperations` and the loose object test (arrays included).
 
-import { isPlainObject } from "@aspec/lint-core"
+import { isPlainObject } from "@api-spec/lint-core"
 
 const OPERATION_KEYS: ReadonlySet<string> = new Set([
   "get",

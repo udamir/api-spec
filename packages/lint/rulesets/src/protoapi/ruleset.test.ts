@@ -5,8 +5,8 @@ import {
   type NativeReport,
   type NativeRule,
   type NativeRuleContext,
-} from "@aspec/lint-core"
-import { protoapi } from "@aspec/lint-model"
+} from "@api-spec/lint-core"
+import { protoapi } from "@api-spec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { protoapiRuleName, protoapiRulesetFor } from "./ruleset.ts"
 

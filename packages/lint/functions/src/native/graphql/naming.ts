@@ -2,7 +2,7 @@
 // certified selector subset (`selectors.ts`; any other selector is rejected at load), each node's name checked against
 // its style, prefixes, suffixes and patterns, and leading or trailing underscores of every name in the document.
 
-import { isPlainObject, type GqlName, type GqlNamed, type GqlNode, type GraphqlFacts } from "@aspec/lint-core"
+import { isPlainObject, type GqlName, type GqlNamed, type GqlNode, type GraphqlFacts } from "@api-spec/lint-core"
 import { quote } from "../messages.ts"
 import { nodeRange } from "./locations.ts"
 import { capitalized, displayNodeName } from "./names.ts"

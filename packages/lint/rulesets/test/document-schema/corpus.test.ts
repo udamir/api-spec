@@ -7,8 +7,8 @@ import { readFileSync, writeFileSync, mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import type { LintResult, Ruleset } from "@aspec/lint-core"
-import { parseDocument } from "@aspec/lint-adapters"
+import type { LintResult, Ruleset } from "@api-spec/lint-core"
+import { parseDocument } from "@api-spec/lint-adapters"
 import { CORPUS, corpusDocuments, FULL } from "../corpus.ts"
 import {
   compiled,

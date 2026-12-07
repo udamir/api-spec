@@ -12,8 +12,8 @@ import {
   type NodeView,
   type RuleContext,
   type RuleDefinition,
-} from "@aspec/lint-core"
-import { holdsExamples, type ExampleValidator, type ExampleValidatorOptions } from "@aspec/jv/examples"
+} from "@api-spec/lint-core"
+import { holdsExamples, type ExampleValidator, type ExampleValidatorOptions } from "@api-spec/jv/examples"
 import { portRule } from "../implementation.ts"
 import { specVersionIn, xWebhookNodes, type SpecVersion, type XWebhookNode } from "../sites.ts"
 import { documentOf } from "../tree-sites.ts"

@@ -3,8 +3,8 @@
 // own functions are imported from their modules and run by `hosted`, as Spectral's runner calls them. aspec-lint.yaml
 // enables each rule by its name (`module: ./aspec-lint.rules.ts`).
 
-import { hosted, spectralKernel } from "@aspec/lint/compat"
-import { defineRule, type PathTree } from "@aspec/lint/rule"
+import { hosted, spectralKernel } from "@api-spec/lint/compat"
+import { defineRule, type PathTree } from "@api-spec/lint/rule"
 import { default as __fn0 } from "./converted-functions/version-one.js"
 
 const operationDescribedInfo = { name: "operation-described", message: "{{property}}: {{error}}", description: "Operations have a description and a summary", severity: "warn", formats: ["oas3"] } as const

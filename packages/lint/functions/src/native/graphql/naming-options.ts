@@ -2,7 +2,7 @@
 // with a style or a convention object; regular expressions as `RegExp`s, `"/…/flags"` strings or `{ $regexp }` (the form
 // JSON and YAML configurations can write, as the converted graphql-eslint tests do).
 
-import { isPlainObject } from "@aspec/lint-core"
+import { isPlainObject } from "@api-spec/lint-core"
 import { invalidOption, isStrings } from "./rule.ts"
 import { TYPE_DEFINITIONS } from "./schema.ts"
 import { compileSelector, type Selector } from "./selectors.ts"

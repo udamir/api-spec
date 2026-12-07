@@ -1,11 +1,11 @@
-// The adapters' YAML path over @stoplight/yaml-ast-parser as of e0d0fb4 (before @aspec/yaml): the oracle of
+// The adapters' YAML path over @stoplight/yaml-ast-parser as of e0d0fb4 (before @api-spec/yaml): the oracle of
 // the differential tests of the new parser (test code only).
 
 // YAML documents as Spectral's `Yaml` parser (`@stoplight/spectral-parsers` → `@stoplight/yaml` `parseWithPointers`
 // with `mergeKeys` and duplicate keys reported) produces them. JSON text takes a fast path with identical results.
 
-import { getPath } from "@aspec/lint-core"
-import type { JsonPath, Location } from "@aspec/lint-core"
+import { getPath } from "@api-spec/lint-core"
+import type { JsonPath, Location } from "@api-spec/lint-core"
 import { load } from "@stoplight/yaml-ast-parser"
 import { toParserResult } from "../../adapters/src/diagnostics.ts"
 import type { RawDiagnostic } from "../../adapters/src/diagnostics.ts"

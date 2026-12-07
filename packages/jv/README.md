@@ -1,4 +1,4 @@
-# @aspec/jv
+# @api-spec/jv
 
 Interpreting JSON Schema validator with Ajv-identical errors and Spectral messages (design 02 §2.8, 06 P1). Schemas are prepared once into node graphs, without code generation, and validated by an interpreter that reproduces what Spectral 6.17.1 gets from Ajv 8.20.0 (with ajv-formats 2.1.1 and @stoplight/better-ajv-errors 1.0.3): the same verdicts, the same Ajv error objects, the same compile errors and the same Spectral messages.
 
@@ -8,15 +8,15 @@ Dialects: draft 4, 6, 7, 2019-09 and 2020-12, selected as Spectral's `schema` fu
 
 | Entry | Contents | Compatibility |
 |---|---|---|
-| `@aspec/jv` | Schema validation: `SchemaValidator`, `DocumentValidator`, `betterAjvErrors`, `equal` and their types (below) | public, semver (frozen at 1.0) |
-| `@aspec/jv/examples` | The example-validation engine ([below](#example-validation-aspecjvexamples)) | public, semver (frozen at 1.0) |
-| `@aspec/jv/internal` | The Spectral-kernel helpers `@aspec/lint` runs its Spectral functions with ([below](#internal-no-compatibility-guarantee-aspecjvinternal)) | **internal: no compatibility guarantee** |
+| `@api-spec/jv` | Schema validation: `SchemaValidator`, `DocumentValidator`, `betterAjvErrors`, `equal` and their types (below) | public, semver (frozen at 1.0) |
+| `@api-spec/jv/examples` | The example-validation engine ([below](#example-validation-api-specjvexamples)) | public, semver (frozen at 1.0) |
+| `@api-spec/jv/internal` | The Spectral-kernel helpers `@api-spec/lint` runs its Spectral functions with ([below](#internal-no-compatibility-guarantee-api-specjvinternal)) | **internal: no compatibility guarantee** |
 
 `SchemaNode` (what `nodeAt` returns) and `PreparedSchema` (what `prepare` returns) are opaque handles: they have no public members, cannot be constructed and are only passed back to the validator that made them.
 
-Extension points (what a host supplies to adapt the validator, part of the frozen API): `SchemaValidatorOptions.schemas` (schemas known by key, as `ajv.addSchema`), `SchemaFunctionOptions.prepareResults` (Spectral's hook on the Ajv errors before they are worded), `DocumentValidatorOptions.overlay` (a changed view of the document without copying it), and in `@aspec/jv/examples` `ExampleValidatorOptions.schemas` (the schema positions a host's own walk found).
+Extension points (what a host supplies to adapt the validator, part of the frozen API): `SchemaValidatorOptions.schemas` (schemas known by key, as `ajv.addSchema`), `SchemaFunctionOptions.prepareResults` (Spectral's hook on the Ajv errors before they are worded), `DocumentValidatorOptions.overlay` (a changed view of the document without copying it), and in `@api-spec/jv/examples` `ExampleValidatorOptions.schemas` (the schema positions a host's own walk found).
 
-## `@aspec/jv`
+## `@api-spec/jv`
 
 | Export | Semantics |
 |---|---|
@@ -32,14 +32,14 @@ Extension points (what a host supplies to adapt the validator, part of the froze
 | `equal(a, b)` | fast-deep-equal on JSON values, as Ajv's `const`, `enum` and `uniqueItems` use it. |
 | Types | `AjvError`, `CompileIssue`, `CheckResult`, `CheckOptions`, `Scope` (`"request" \| "response" \| null`), `Segment`, `DialectName`, `DocumentValidatorOptions`, `SchemaFunctionOptions`, `SchemaResult`, `SchemaValidatorOptions`, `StandaloneCheck`, `PreparedSchema` and `SchemaNode` (opaque handles), `BetterError`. |
 
-Dialect detection (`detectDialect`) is not public: `SchemaValidator` applies it for `dialect: "auto"` (or none), and its answer is spectral-formats' (an Ajv instance name, not a `DialectName`); it is in `@aspec/jv/internal`.
+Dialect detection (`detectDialect`) is not public: `SchemaValidator` applies it for `dialect: "auto"` (or none), and its answer is spectral-formats' (an Ajv instance name, not a `DialectName`); it is in `@api-spec/jv/internal`.
 
-## Example validation: `@aspec/jv/examples`
+## Example validation: `@api-spec/jv/examples`
 
-The example engine: example values of OpenAPI 2.0–3.2, AsyncAPI 2.x/3.x, Arazzo 1.x and GraphAPI 1.0 documents validated against their schemas with the semantics of Spectral, Redocly CLI or aspec lint's native rules, on one validator per document. It has no runtime dependency, no Node built-in and no dependency on the linter (`@aspec/lint` uses it; viewers, diff tools and CLIs can use it alone; it runs in browsers and workers). The root entry stays lean: hosts that only validate schemas never load it.
+The example engine: example values of OpenAPI 2.0–3.2, AsyncAPI 2.x/3.x, Arazzo 1.x and GraphAPI 1.0 documents validated against their schemas with the semantics of Spectral, Redocly CLI or aspec lint's native rules, on one validator per document. It has no runtime dependency, no Node built-in and no dependency on the linter (`@api-spec/lint` uses it; viewers, diff tools and CLIs can use it alone; it runs in browsers and workers). The root entry stays lean: hosts that only validate schemas never load it.
 
 ```ts
-import { exampleSites, exampleValidator, validateExample } from "@aspec/jv/examples"
+import { exampleSites, exampleValidator, validateExample } from "@api-spec/jv/examples"
 
 const validator = exampleValidator(bundle, { semantics: "native", version: "oas3_1" })
 for (const site of exampleSites(bundle, "oas3_1"))
@@ -68,11 +68,11 @@ The three semantics, each byte-identical to the rules it reproduces (aspec lint'
 
 Arazzo inputs (workflow and component `inputs`: `examples` items and `default`, JSON Schema 2020-12) and GraphAPI defaults (arguments and input fields against their types: built-in scalars as JSON types, `Int` 32-bit, custom scalars any value, enums by value name, input objects closed with non-null fields without a default required, a list also accepting one item, `null` where the type is nullable) have no vendor rule: every semantics validates them with the native items. ProtoAPI has no examples to validate (the protobuf build checks defaults).
 
-In `@aspec/lint`, tree rules get the document's validator from their rule context (`ctx.examples(options)`, one per document, semantics, version and `closed`, shared by every rule of the run).
+In `@api-spec/lint`, tree rules get the document's validator from their rule context (`ctx.examples(options)`, one per document, semantics, version and `closed`, shared by every rule of the run).
 
-## Internal (no compatibility guarantee): `@aspec/jv/internal`
+## Internal (no compatibility guarantee): `@api-spec/jv/internal`
 
-**internal: no compatibility guarantee.** The Spectral-kernel helpers `@aspec/lint` runs its Spectral functions with. They are not covered by semver: any release, a patch included, may change or remove them. `@aspec/lint` depends on the exact version of `@aspec/jv` it was built with (pnpm's `workspace:*` writes that version on publish), so the two always match; other consumers should use `@aspec/jv` and `@aspec/jv/examples`. The entry's API report is still reviewed (`packages/api-check/reports/jv/internal.api.md`), so every change is visible.
+**internal: no compatibility guarantee.** The Spectral-kernel helpers `@api-spec/lint` runs its Spectral functions with. They are not covered by semver: any release, a patch included, may change or remove them. `@api-spec/lint` depends on the exact version of `@api-spec/jv` it was built with (pnpm's `workspace:*` writes that version on publish), so the two always match; other consumers should use `@api-spec/jv` and `@api-spec/jv/examples`. The entry's API report is still reviewed (`packages/api-check/reports/jv/internal.api.md`), so every change is visible.
 
 | Export | What it is |
 |---|---|
@@ -89,7 +89,7 @@ In `@aspec/lint`, tree rules get the document's validator from their rule contex
 - `schema`: one `SchemaValidator` per document; `validator.results(targetVal, context.path, { ...options, resolved: rule.resolved })`.
 - `oasExample`, `oasSchema` on document schemas: one `DocumentValidator` per document and dialect; map the resolved-tree path of the schema to its raw pointer by following local `$ref`s before each step; `results(node, value, path, { scope })` per example value. Rule-supplied schemas (`oasSchema` with options) go through `SchemaValidator` with `prepareResults: (errors) => rewriteNullable(schema, errors)` for OpenAPI 2.0/3.0 (and the OpenAPI 2.0 `x-nullable` rewrite of the schema copy).
 - `asyncApiDocumentSchema`: `SchemaValidator.results` with `allErrors: true` and the function's own `prepareResults` and `filterRefErrors` (they belong to the functions package); references to `http://json-schema.org/draft-07/schema` and draft-04 resolve to the instance's meta-schemas, as in Spectral. Prepared schemas are cached by `$id`, so the AsyncAPI schema is prepared once per validator.
-- `asyncApiPayloadValidation`: `new SchemaValidator({ unicodeRegExp: true, schemas: { [version]: payloadSchema } })` and `plainResults` (`@aspec/jv/internal`).
+- `asyncApiPayloadValidation`: `new SchemaValidator({ unicodeRegExp: true, schemas: { [version]: payloadSchema } })` and `plainResults` (`@api-spec/jv/internal`).
 - `asyncApi2MessageExamplesValidation`: `SchemaValidator.results` with `allErrors: true`.
 - `oasDocumentSchema`: `SchemaValidator.check` with `allErrors: true` and `unicodeRegExp: true`, the referenced schemas passed as `schemas`; the results equal those of Spectral's precompiled validators (ajv-errors `errorMessage`, run-time evaluated properties of the 3.1/3.2 schemas).
 
@@ -131,4 +131,4 @@ Every schema is interpreted: no keyword, dialect or `errorMessage` value is hand
 - `functions/test/document-schema.differential.test.ts`: `oasDocumentSchema` on generated OpenAPI 2.0, 3.0, 3.1 and 3.2 documents against Spectral's precompiled validators (5,000 documents per version with `FAST_LINT_FULL=1`, 0 differences).
 - `test/oas-examples.corpus.test.ts`: every example check of Spectral's `oasExample` (each schema object and scope once) on the corpus documents (`FAST_LINT_CORPUS`; 8 documents by default, all 54 OpenAPI documents with `FAST_LINT_FULL=1`: 18,554 checks, 18,811 values, 1,457 with results, 0 differences; Spectral 8.2 s, `DocumentValidator` 0.56 s including setup).
 - `test/asyncapi.corpus.test.ts`: the AsyncAPI document schema checks (resolved and unresolved) and message example checks of the 19 AsyncAPI corpus documents against Spectral's `schema` function, and each message through the example engine's kernel against `asyncApi2MessageExamplesValidation` (40 checks, 0 differences).
-- `src/examples/*.test.ts`: the example engine on its own, no linter: the `oasExample` kernel against spectral-rulesets 1.23.1 on OpenAPI 2.0, 3.0, 3.1 and 3.2 documents (in place and through Spectral's copies), the AsyncAPI kernels against spectral-rulesets, every site kind and semantics through the validator, the built-in site table, the Redocly view against the Redocly copy; `test/oas-examples.corpus.test.ts` also runs every corpus check through the kernel (18,554 checks, 0 differences). `packages/lint/scripts/browser-examples.ts` bundles `@aspec/jv/examples` for the browser (no Node built-in, no linter package) and validates a document's examples in headless Chromium with each semantics, results identical to Node.
+- `src/examples/*.test.ts`: the example engine on its own, no linter: the `oasExample` kernel against spectral-rulesets 1.23.1 on OpenAPI 2.0, 3.0, 3.1 and 3.2 documents (in place and through Spectral's copies), the AsyncAPI kernels against spectral-rulesets, every site kind and semantics through the validator, the built-in site table, the Redocly view against the Redocly copy; `test/oas-examples.corpus.test.ts` also runs every corpus check through the kernel (18,554 checks, 0 differences). `packages/lint/scripts/browser-examples.ts` bundles `@api-spec/jv/examples` for the browser (no Node built-in, no linter package) and validates a document's examples in headless Chromium with each semantics, results identical to Node.

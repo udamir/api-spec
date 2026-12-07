@@ -1,7 +1,7 @@
 // A ProtoAPI build as a ParsedDocument: locations through the build's source map (0-based, exclusive end), build
 // issues as diagnostics, the module's own files (review Q21) and comment directives.
 
-import { codePointCompare, escapePointerToken, getObject, itemAt, toPointer } from "@aspec/lint-core"
+import { codePointCompare, escapePointerToken, getObject, itemAt, toPointer } from "@api-spec/lint-core"
 import type {
   JsonPath,
   Segment,
@@ -11,7 +11,7 @@ import type {
   Range,
   SeverityNumber,
   SuppressionDirective,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import type { BuildIssue, BuildIssueCode, Location as ProtoLocation, SourceMap } from "protoapi"
 import type { BufLintConfig } from "./buf-config.ts"
 import { pointerPath } from "./directives.ts"

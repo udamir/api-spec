@@ -1,8 +1,8 @@
 // Location conventions beyond Spectral's (design 13 F1, F2, F4–F7): missing members kept in result paths, key ranges,
 // the `$ref` as written, the bundle in the native context, related locations, unresolved references per site.
 
-import { range, type JsonPath, type LintResult, type NativeRule, type ParsedDocument } from "@aspec/lint-core"
-import { oas3 } from "@aspec/lint-model"
+import { range, type JsonPath, type LintResult, type NativeRule, type ParsedDocument } from "@api-spec/lint-core"
+import { oas3 } from "@api-spec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { memoryBundle, memoryDocument, nativeRule, ruleset, spectralRule, thenClause, truthy } from "../test/memory.ts"
 import { lintDocument } from "./embed.ts"

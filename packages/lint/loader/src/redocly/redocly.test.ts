@@ -1,7 +1,7 @@
 // The `redocly.yaml` front end. The `resolveConfig` and `mergeExtends` cases are Redocly CLI 2.87.0's
 // (`packages/core/src/config/__tests__/config-resolvers.test.ts`, `utils.test.ts`, MIT) with their fixtures inline.
 
-import { loadCatalog, type Catalog } from "@aspec/lint-rulesets"
+import { loadCatalog, type Catalog } from "@api-spec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import { defaultIO, type LoaderIO } from "../io.ts"
 import { mergeExtends, names, rulesFor, sectionsOf, type Governance } from "./governance.ts"

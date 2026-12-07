@@ -2,7 +2,7 @@
 // `absolutePointer`, the shape Redocly's assertion functions and plugin assertion functions work with. The Redocly
 // dialect places locations in the bundle (the source is the document) and turns them into paths when it reports.
 
-import type { JsonPath } from "@aspec/lint-core"
+import type { JsonPath } from "@api-spec/lint-core"
 
 /** What a location names as its source: Redocly's `Source` has `absoluteRef`. */
 export interface LocationSource {

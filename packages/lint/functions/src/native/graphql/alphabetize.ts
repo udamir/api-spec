@@ -4,7 +4,7 @@
 // does, with its `groups`. Operation options (`selections`, `variables`, the `Field` arguments) have nothing to check
 // in a schema.
 
-import type { GqlNode } from "@aspec/lint-core"
+import type { GqlNode } from "@api-spec/lint-core"
 import { quote } from "../messages.ts"
 import { nodeRange } from "./locations.ts"
 import { displayNodeName, lowerWords, nameOf } from "./names.ts"

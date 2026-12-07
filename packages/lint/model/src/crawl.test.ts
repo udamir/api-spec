@@ -1,4 +1,4 @@
-import type { ModelNode } from "@aspec/lint-core"
+import type { ModelNode } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { at, listing } from "../test/load.ts"
 import { applyScope } from "./crawl.ts"
@@ -6,7 +6,7 @@ import { arazzo1_0, jsonSchemaLoose, oas3_1 } from "./formats.ts"
 import { buildModel } from "./model.ts"
 import { Node } from "./node.ts"
 import { internals } from "./registry.ts"
-import { SCOPE_OP } from "@aspec/lint-kinds"
+import { SCOPE_OP } from "@api-spec/lint-kinds"
 import { treeFor, treeKey } from "./trees.ts"
 
 describe("scope operations", () => {

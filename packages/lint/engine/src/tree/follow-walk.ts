@@ -3,9 +3,9 @@
 // followed targets. One per walk that follows references; the walker consults it at `$ref` objects of states with
 // `follow` positions, the kernel when it visits and closes a followed target.
 
-import type { JsonPath, Segment } from "@aspec/lint-core"
+import type { JsonPath, Segment } from "@api-spec/lint-core"
 import type { Frame } from "./frame.ts"
-import { isObjectLike } from "@aspec/lint-core"
+import { isObjectLike } from "@api-spec/lint-core"
 import { isRefNode, References, type Chain, type ReferenceHost, type RefSite } from "./followed.ts"
 import { Recorder, Recordings, writtenOf, type Call, type Entry, type RecordAt } from "./record.ts"
 import type { Bound } from "./rules.ts"

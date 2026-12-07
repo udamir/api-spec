@@ -1,7 +1,7 @@
 import { defineConfig } from "vite-plus"
 
 /**
- * `@aspec/jv`: oxfmt, oxlint (type-aware, with type check), vitest and the build, with the linter's gates
+ * `@api-spec/jv`: oxfmt, oxlint (type-aware, with type check), vitest and the build, with the linter's gates
  * (cyclomatic complexity <= 10 per function, nesting <= 4, functions <= 60 lines, files <= 400 lines, no `any`,
  * no non-null assertions, no floating promises, 100 % coverage of `src`). Ajv and Spectral are the test oracle only.
  */

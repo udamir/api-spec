@@ -1,4 +1,4 @@
-import type { Rule } from "@aspec/lint-core"
+import type { Rule } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { resolveRuleId } from "./aliases.ts"
 import { explicitSettings, plainFacet, targetCells, twinAliasOf, vendorFacetOf } from "./cells.ts"

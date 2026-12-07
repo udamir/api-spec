@@ -1,4 +1,4 @@
-// The functions the built-in rulesets name: @aspec/lint-functions' registries, and the document-schema functions
+// The functions the built-in rulesets name: @api-spec/lint-functions' registries, and the document-schema functions
 // (`createDocumentSchemaFunctions`' three factories) built over the rulesets' schemas on first use.
 
 import {
@@ -9,7 +9,7 @@ import {
   createOasDocumentSchema,
   oasFunctions,
   sharedFunctions,
-} from "@aspec/lint-functions"
+} from "@api-spec/lint-functions"
 import type { FunctionRegistry } from "./compile.ts"
 import { lazyFunction } from "./lazy.ts"
 import { loadAsyncApiSpecs, loadOasSchemas } from "./schemas.ts"

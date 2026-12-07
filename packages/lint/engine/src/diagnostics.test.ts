@@ -1,4 +1,4 @@
-import { range, type LintResult } from "@aspec/lint-core"
+import { range, type LintResult } from "@api-spec/lint-core"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"

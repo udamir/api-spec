@@ -66,9 +66,9 @@ describe('serializeYaml', () => {
     expect(serializeYaml({ a: 1 }, { header: true })).toBe(`${GENERATED_HEADER}\na: 1\n`);
     expect(serializeYaml(null)).toBe('null\n');
     expect(serializeYaml({})).toBe('{}\n');
-    const manifest = readFileSync(new URL(import.meta.resolve('@aspec/yaml/package.json')), 'utf8');
+    const manifest = readFileSync(new URL(import.meta.resolve('@api-spec/yaml/package.json')), 'utf8');
     const version = /"version": "([^"]+)"/.exec(manifest)?.[1];
-    expect(SERIALIZER_ID).toBe(`@aspec/yaml@${version ?? '?'}`);
+    expect(SERIALIZER_ID).toBe(`@api-spec/yaml@${version ?? '?'}`);
   });
 
   it('round-trips and is byte-stable for any JSON value', () => {
@@ -101,7 +101,7 @@ describe('serializeYaml', () => {
 });
 
 describe('the YAML library', () => {
-  it('is @aspec/yaml only: no source module imports yaml (it is a devDependency of the test oracles)', () => {
+  it('is @api-spec/yaml only: no source module imports yaml (it is a devDependency of the test oracles)', () => {
     const root = new URL('../', import.meta.url);
     const sources = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.ts'));
     const importers = sources.filter((file) =>

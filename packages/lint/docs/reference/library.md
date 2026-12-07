@@ -1,18 +1,18 @@
-# The library: `@aspec/lint` and `@aspec/lint/embed`
+# The library: `@api-spec/lint` and `@api-spec/lint/embed`
 
-Lint from JavaScript: files, text and protobuf modules with any configuration aspec lint reads (`@aspec/lint`), or documents a host has already parsed, without Node APIs (`@aspec/lint/embed`). Both entries are **product surface** under semver from 1.0 ([stability](stability.md)): a removed or incompatibly changed export needs a major version, a new export or optional field a minor one. The command line is `aspec lint` of the `aspec` package; it is not an API.
+Lint from JavaScript: files, text and protobuf modules with any configuration aspec lint reads (`@api-spec/lint`), or documents a host has already parsed, without Node APIs (`@api-spec/lint/embed`). Both entries are **product surface** under semver from 1.0 ([stability](stability.md)): a removed or incompatibly changed export needs a major version, a new export or optional field a minor one. The command line is `aspec lint` of the `@api-spec/cli` package; it is not an API.
 
 | Entry | Exports |
 |---|---|
-| `@aspec/lint` | `lint`, `createLinter`, `loadRuleset`, `explain`, `AspecLintError`, `VERSION`, `DEFAULT_RULESET`; types `LintInput`, `LintOptions`, `Linter`, `Result`, `LintResult`, `RelatedLocation`, `Location`, `Range`, `Position`, `JsonPath`, `Segment`, `SeverityNumber`, `Suggestion`, `RulesetInput`, `LoadedRuleset`, `LoadOptions`, `CompatMode`, `RuleInfo`, `SuppressionReport`, `UnusedSuppression`, `LintedResults`, `GeneratedIgnoreFile`, `Explanation`, `RuleExplanation`, `RuleOption`, `RuleConfigurationSource`, `ErrorCode`, `AbortSignalLike`, `TextEncoding` (36 symbols) |
-| `@aspec/lint/embed` | `lintDocument`, `lintOperation`, `operationEntries`, `operationMap`, `referencedPointers`, `countResults`, `resultsUnder`, `summarize`; types `HostDocument`, `EmbedOptions`, `EmbedReport`, `OperationOptions`, `OperationReport`, `OperationEntry`, `EntryMap`, `LintSummary`, `Counts`, `SeverityCounts`, `SuppressionDirective`, `LoadedRuleset`, `AbortSignalLike` and the result types (31 symbols) |
+| `@api-spec/lint` | `lint`, `createLinter`, `loadRuleset`, `explain`, `AspecLintError`, `VERSION`, `DEFAULT_RULESET`; types `LintInput`, `LintOptions`, `Linter`, `Result`, `LintResult`, `RelatedLocation`, `Location`, `Range`, `Position`, `JsonPath`, `Segment`, `SeverityNumber`, `Suggestion`, `RulesetInput`, `LoadedRuleset`, `LoadOptions`, `CompatMode`, `RuleInfo`, `SuppressionReport`, `UnusedSuppression`, `LintedResults`, `GeneratedIgnoreFile`, `Explanation`, `RuleExplanation`, `RuleOption`, `RuleConfigurationSource`, `ErrorCode`, `AbortSignalLike`, `TextEncoding` (36 symbols) |
+| `@api-spec/lint/embed` | `lintDocument`, `lintOperation`, `operationEntries`, `operationMap`, `referencedPointers`, `countResults`, `resultsUnder`, `summarize`; types `HostDocument`, `EmbedOptions`, `EmbedReport`, `OperationOptions`, `OperationReport`, `OperationEntry`, `EntryMap`, `LintSummary`, `Counts`, `SeverityCounts`, `SuppressionDirective`, `LoadedRuleset`, `AbortSignalLike` and the result types (31 symbols) |
 
-The published declarations need neither Node's nor the DOM's types (`AbortSignalLike` and `TextEncoding` are declared here), so both entries type-check on TypeScript 5.4 and later without `@types/node`. Node ≥ 22.18 runs `@aspec/lint`; `@aspec/lint/embed` runs in browsers and workers too.
+The published declarations need neither Node's nor the DOM's types (`AbortSignalLike` and `TextEncoding` are declared here), so both entries type-check on TypeScript 5.4 and later without `@types/node`. Node ≥ 22.18 runs `@api-spec/lint`; `@api-spec/lint/embed` runs in browsers and workers too.
 
-## `@aspec/lint`
+## `@api-spec/lint`
 
 ```ts
-import { createLinter, explain, lint, loadRuleset, type Result } from "@aspec/lint"
+import { createLinter, explain, lint, loadRuleset, type Result } from "@api-spec/lint"
 
 // one document with the configuration found in the working directory (else aspec:recommended)
 const results: Result[] = await lint("openapi.yaml")
@@ -120,18 +120,18 @@ console.log(explanation.rules.map((rule) => `${rule.id}: ${rule.summary}`))
 | `suggest` | values the problem's value may have been meant as |
 | `canonical` | the canonical id of the catalog rule, when it differs from `code` (baselines and suppressions match by it) |
 
-`LintResult` is `Result` without `pointer` (what `@aspec/lint/reporters` takes); `Location` is `{ source, range }`.
+`LintResult` is `Result` without `pointer` (what `@api-spec/lint/reporters` takes); `Location` is `{ source, range }`.
 
 ### `explain`
 
 `Explanation` (`query`, `rules`, `custom`), `RuleExplanation` (`id`, `summary`, `category`, `versions`, `options`, `writtenAs`, `nativeOptions`, `configuration`, `documentation`), `RuleOption` (`name`, `default`, `expected`) and `RuleConfigurationSource` (`kind`: `default`, `builtin` or `files`; `sources`) are the public view of what `aspec lint explain` prints; the command's richer catalog data stays internal. **Extension point** (sealed engine interface: new members are minor; the string sets `category`, `versions`, `writtenAs` are open: new values are minor).
 
-## `@aspec/lint/embed`
+## `@api-spec/lint/embed`
 
 For hosts that parsed (and bundled) the document themselves: an editor, a viewer, a diff tool, a worker. No file system: references to other documents are not read (they are reported as `invalid-ref`), and configuration files are not read (the ruleset is a built-in name or a `LoadedRuleset` loaded elsewhere).
 
 ```ts
-import { lintDocument, lintOperation, type HostDocument } from "@aspec/lint/embed"
+import { lintDocument, lintOperation, type HostDocument } from "@api-spec/lint/embed"
 
 const host: HostDocument = { data: { openapi: "3.1.0", info: { title: "Pets", version: "1" }, paths: {} }, source: "pets.json" }
 const report = await lintDocument(host, { ruleset: "aspec:recommended" })

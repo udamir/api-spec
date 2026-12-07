@@ -30,13 +30,13 @@ export function isBuildStale(): boolean {
 }
 
 /**
- * `@aspec/yaml` (the CLI's YAML reader, also `@aspec/lint`'s), `@aspec/jv` and `@aspec/lint` (for `aspec lint`), which
+ * `@api-spec/yaml` (the CLI's YAML reader, also `@api-spec/lint`'s), `@api-spec/jv` and `@api-spec/lint` (for `aspec lint`), which
  * the built CLI imports from their `dist`, as a user installs them, in dependency order. Each builds in about a second,
  * so they are always rebuilt rather than checked for staleness.
  */
 const WORKSPACE_PACKAGES = ['yaml', 'jv', 'lint'].map((name) => join(PACKAGE, '..', name));
 
-/** Builds `@aspec/yaml`, `@aspec/jv` and `@aspec/lint`, then the CLI when it is stale. */
+/** Builds `@api-spec/yaml`, `@api-spec/jv` and `@api-spec/lint`, then the CLI when it is stale. */
 export default function setup(): void {
   for (const dir of WORKSPACE_PACKAGES)
     execFileSync('pnpm', ['exec', 'vp', 'pack'], { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });

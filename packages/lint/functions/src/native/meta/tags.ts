@@ -6,7 +6,7 @@
 // class C (the document's version and tag list); Redocly's no-duplicated-tag-names (one name set for the document,
 // reported after the walk, class X) a collector.
 
-import { getProp, getString, type JsonPath, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { getProp, getString, type JsonPath, type NodeView, type RuleContext } from "@api-spec/lint-core"
 import { rootTagsOf, tagName } from "./tag-lists.ts"
 import {
   API,

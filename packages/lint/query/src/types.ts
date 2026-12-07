@@ -1,6 +1,6 @@
 // Types shared by the modules of the query package. Types only: no runtime code lives in this file.
 
-import type { JsonPath, Segment } from "@aspec/lint-core"
+import type { JsonPath, Segment } from "@api-spec/lint-core"
 import type { ZonePlan } from "./zones.ts"
 
 /** Node of a filter or template expression (a jsep-shaped subset of JavaScript expressions). */

@@ -1,5 +1,5 @@
-import { AspecLintError, type NativeRule } from "@aspec/lint-core"
-import type { NativeRuleImplementation } from "@aspec/lint-functions/native"
+import { AspecLintError, type NativeRule } from "@api-spec/lint-core"
+import type { NativeRuleImplementation } from "@api-spec/lint-functions/native"
 import { describe, expect, it } from "vite-plus/test"
 import { nativeOptions, optionsOf } from "./native-options.ts"
 

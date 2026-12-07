@@ -1,4 +1,4 @@
-import { ALL_FORMATS, arazzo1, arazzo1_1 } from "@aspec/lint-model"
+import { ALL_FORMATS, arazzo1, arazzo1_1 } from "@api-spec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { run, type RunOptions } from "../../../test/native-c4c-support.ts"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../schema/implementation.ts"

@@ -5,7 +5,7 @@
 // Redocly's `x-webhooks` facet the operations of the 3.0 `x-webhooks` model are collected in `finalize` first (the port
 // owns the facet: no generic replay). Redocly 2.87.0 `rules/common/operation-operationId*.ts` (MIT, see NOTICE).
 
-import { defineRule, getProp, isObject, type JsonPath, type ModelNode, type RuleContext } from "@aspec/lint-core"
+import { defineRule, getProp, isObject, type JsonPath, type ModelNode, type RuleContext } from "@api-spec/lint-core"
 import { missing, notUnique, quote } from "../../messages.ts"
 import { asyncApiMajor, isRedocly, keysOf, located, oasVersion, pathItemOperations, printed } from "../support.ts"
 import type { NativeRuleImplementation } from "../types.ts"

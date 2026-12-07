@@ -1,7 +1,7 @@
 // The Redocly dialect (D-54, design 13 §13.6): Redocly CLI 2.87.0's `redocly lint` formats, byte for byte, over fast-lint
-// results. A separate entry (`@aspec/lint-reporters/redocly`), loaded only when a Redocly format is written.
+// results. A separate entry (`@api-spec/lint-reporters/redocly`), loaded only when a Redocly format is written.
 
-import type { LintResult } from "@aspec/lint-core"
+import type { LintResult } from "@api-spec/lint-core"
 
 import { paletteOf } from "./colors.ts"
 import { codeclimate, githubActions, json } from "./machine.ts"

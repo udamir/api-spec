@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 import { at, fixture, protoFixture } from "../test/load.ts"
 import { buildModel } from "./model.ts"
-import { protoFieldType, schemaType } from "@aspec/lint-kinds"
+import { protoFieldType, schemaType } from "@api-spec/lint-kinds"
 
 const oas2 = buildModel(fixture("oas2.yaml"))
 const oas30 = buildModel(fixture("oas30.yaml"))

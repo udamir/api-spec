@@ -5,7 +5,7 @@
 // type out, a severity name gives the type's results that severity: Redocly's `forceSeverity`), `strategy: title`.
 // Redocly 2.87.0 `rules/oas3/component-name-unique.ts` (MIT, see NOTICE).
 
-import { getProp, getString, SEVERITY, type JsonPath, type Severity, type WrittenReference } from "@aspec/lint-core"
+import { getProp, getString, SEVERITY, type JsonPath, type Severity, type WrittenReference } from "@api-spec/lint-core"
 import { quote } from "../messages.ts"
 import { isRedocly, keysOf, option, placePath, refPlace as target, resolveRef, type Place } from "./support.ts"
 import type { NativeRuleRequest } from "./types.ts"

@@ -2,7 +2,7 @@
 // the design 13 PoC): every name in `required` is a property of the schema, of its `allOf` branches, of every
 // `anyOf`/`oneOf` branch, or of the composition root the schema is a branch of.
 
-import { isPlainObject, type JsonObject, type NativeRule } from "@aspec/lint-core"
+import { isPlainObject, type JsonObject, type NativeRule } from "@api-spec/lint-core"
 import { hasVendorFacet, noOptions, type NativeRuleImplementation, PLAIN } from "./implementation.ts"
 import { isComposedRef, isRef, resolveRef } from "./resolve.ts"
 import type { Above, Checked } from "./sites.ts"

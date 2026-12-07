@@ -2,7 +2,7 @@
 // spectral:asyncapi rules for AsyncAPI 3.x.
 // From @stoplight/spectral-rulesets 1.23.1 (Apache-2.0, Copyright 2018 Stoplight, Inc.); see the package README.
 
-import { aas3 } from "@aspec/lint-model"
+import { aas3 } from "@api-spec/lint-model"
 import type { RuleDefinitions } from "../types.ts"
 
 export const ASYNCAPI_V3_RULES: RuleDefinitions = {

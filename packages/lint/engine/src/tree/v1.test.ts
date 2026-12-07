@@ -2,8 +2,8 @@
 // "tree"` and `"auto"`.
 
 import { describe, expect, it } from "vite-plus/test"
-import { defineRule, type LintResult, type ModelNode, type NativeRule, type NodeView } from "@aspec/lint-core"
-import { oas3 } from "@aspec/lint-model"
+import { defineRule, type LintResult, type ModelNode, type NativeRule, type NodeView } from "@api-spec/lint-core"
+import { oas3 } from "@api-spec/lint-model"
 import { memoryBundle, memoryDocument, nativeRule, ruleset } from "../../test/memory.ts"
 import { lint } from "../lint.ts"
 import type { LintOptions } from "../types.ts"

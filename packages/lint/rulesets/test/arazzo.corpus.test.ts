@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { createDeterministicResolver } from "../../test-support/spectral-resolver.ts"
-import type { Ruleset } from "@aspec/lint-core"
+import type { Ruleset } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { builtinRulesets } from "../src/index.ts"
 import { type Comparable, engineRun } from "./corpus.ts"

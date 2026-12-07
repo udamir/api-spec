@@ -1,10 +1,10 @@
 // Positions as Redocly CLI 2.87.0 prints them (`format/codeframes.ts` `getLineColLocation`): the text parsed with
-// yaml-ast-parser (JSON too; here `@aspec/yaml`, which gives its tree), the node of a pointer found as
+// yaml-ast-parser (JSON too; here `@api-spec/yaml`, which gives its tree), the node of a pointer found as
 // `getAstNodeByPointer` finds it (the deepest existing node; with `reportOnKey` the key of its mapping), and its start
 // and end offsets as 1-based lines and columns.
 
-import { itemAt, type JsonPath } from "@aspec/lint-core"
-import { KIND, load, type YamlNode } from "@aspec/yaml/spectral"
+import { itemAt, type JsonPath } from "@api-spec/lint-core"
+import { KIND, load, type YamlNode } from "@api-spec/yaml/spectral"
 
 const nodeOf = (value: unknown): YamlNode | undefined =>
   typeof value === "object" && value !== null ? value : undefined

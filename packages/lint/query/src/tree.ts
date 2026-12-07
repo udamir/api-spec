@@ -7,7 +7,7 @@
 // evidence, not reasoning: the query corpus and randomized expressions compare the compiled trees with the automaton
 // (`scripts/certify.ts`), and an expression class enters the subset only with zero differences there.
 
-import { escapePathKey, type PathNode, type PathTree, type Segment } from "@aspec/lint-core"
+import { escapePathKey, type PathNode, type PathTree, type Segment } from "@api-spec/lint-core"
 import type { FilterProgram, PathExpression, Step } from "./types.ts"
 
 /** Why an expression is not certified (it stays on the fallback route). */

@@ -2,11 +2,11 @@
  * Strict YAML parse with ranges. A file must be one YAML 1.2 document within the JSON data model:
  * syntax errors and extra documents are IN-001, repeated keys IN-002 (the first definition is kept), aliases, anchors,
  * tags outside the core schema, non-string or complex keys, non-finite numbers, inexact integers and excessive nesting
- * IN-003, conflict markers IN-004 (checked first, on the text). The reading is `@aspec/yaml`'s `parseDocument` in its
+ * IN-003, conflict markers IN-004 (checked first, on the text). The reading is `@api-spec/yaml`'s `parseDocument` in its
  * JSON model (yaml 2's typing of the core schema, the findings and ranges the CLI had on yaml 2.9.1); every node's
  * range by pointer is looked up in the document when it is asked for.
  */
-import { parseDocument, type Span, type YamlDocument, type YamlIssue } from '@aspec/yaml';
+import { parseDocument, type Span, type YamlDocument, type YamlIssue } from '@api-spec/yaml';
 import { CORE_REGISTRY, createFinding, type Finding, type RelatedLocation, type SourceRange } from '../report/index.ts';
 import {
   childPointer,
@@ -20,7 +20,7 @@ import {
 } from '../util/index.ts';
 import { hasHeader } from './header.ts';
 
-/** Deepest collection nesting a file may have (`@aspec/yaml`'s JSON model limit). */
+/** Deepest collection nesting a file may have (`@api-spec/yaml`'s JSON model limit). */
 export const MAX_YAML_DEPTH = 256;
 
 export interface ParseOptions {

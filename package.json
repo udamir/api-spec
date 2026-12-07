@@ -1,9 +1,9 @@
 {
-  "name": "aspec-poc",
+  "name": "api-spec",
   "version": "0.0.0-poc",
   "private": true,
   "type": "module",
-  "description": "ASpec CLI - proof of concept (design v1.8)",
+  "description": "api-spec: the ASpec CLI (@api-spec/cli) and its packages; the root holds the ASpec proof of concept (design v1.8)",
   "bin": {
     "aspec": "dist/aspec.mjs"
   },
@@ -16,9 +16,9 @@
     "test": "vitest run",
     "poc": "tsx poc/run.ts",
     "aspec": "tsx src/cli/main.ts",
-    "verify": "pnpm --filter @aspec/jv --filter @aspec/yaml --filter @aspec/lint --filter aspec --filter @aspec/api-check run verify && pnpm --filter @aspec/lint run bench:check",
-    "verify:parity": "pnpm --filter @aspec/jv --filter @aspec/yaml --filter @aspec/lint run test:parity",
-    "test:load": "pnpm --filter aspec run test:load"
+    "verify": "pnpm --filter @api-spec/jv --filter @api-spec/yaml --filter @api-spec/lint --filter @api-spec/cli --filter @api-spec/api-check run verify && pnpm --filter @api-spec/lint run bench:check",
+    "verify:parity": "pnpm --filter @api-spec/jv --filter @api-spec/yaml --filter @api-spec/lint run test:parity",
+    "test:load": "pnpm --filter @api-spec/cli run test:load"
   },
   "dependencies": {
     "@redocly/openapi-core": "2.54.3",

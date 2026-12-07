@@ -3,7 +3,7 @@
 // `no-x-security-scheme-name-without-openapi`, `x-security-scheme-name-reference` and
 // `x-security-scheme-required-values`. Off in every Redocly preset and not in `aspec:recommended`.
 
-import { isPlainObject, type JsonPath } from "@aspec/lint-core"
+import { isPlainObject, type JsonPath } from "@api-spec/lint-core"
 import { quote, quoteList } from "../messages.ts"
 import { arazzoRule, itemsOf, member, say, text, type Out, type Visit } from "./support.ts"
 

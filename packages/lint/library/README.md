@@ -1,11 +1,11 @@
 # aspec lint
 
-The aspec lint library: lint OpenAPI, AsyncAPI and protobuf APIs with Spectral rulesets, `buf.yaml` or the built-in rulesets, with Spectral 6.17.1's results; and the embedding API for hosts that have parsed the document themselves (design 02 §2.3, §2.11, §2.12). The `aspec lint` command is in `@aspec/lint-cli` (section [Command line](#command-line) below).
+The aspec lint library: lint OpenAPI, AsyncAPI and protobuf APIs with Spectral rulesets, `buf.yaml` or the built-in rulesets, with Spectral 6.17.1's results; and the embedding API for hosts that have parsed the document themselves (design 02 §2.3, §2.11, §2.12). The `aspec lint` command is in `@api-spec/lint-cli` (section [Command line](#command-line) below).
 
 ## Library
 
 ```ts
-import { lint, createLinter } from "@aspec/lint-library"
+import { lint, createLinter } from "@api-spec/lint-library"
 
 const results = await lint("specs/openapi.yaml") // discovered .spectral.* file, else spectral:oas
 const linter = createLinter({ ruleset: ".spectral.yaml", cwd: process.cwd() })
@@ -20,8 +20,8 @@ for await (const results of many.lintFiles(files)) report(results) // input orde
 | `lint(input, options?): Promise<Result[]>` | Lints every API unit of the input and returns the results in unit order, each unit's in Spectral's order. |
 | `createLinter(options?): Linter` | A linter that loads its ruleset once: `lint(input)`, `lintFiles(inputs)` (below), `ruleset()` (the given or discovered `LoadedRuleset`, undefined when there is none; rejects as the loader does), `rules()` (the `RuleInfo` of every ruleset used so far, the given or discovered one first). |
 | `defaultRulesetNotes(compat, rules)` | The compat notes of the built-in presets a run without configuration used (`rules`: `Linter.rules()`): under `redocly`, `native` and `vacuum`, the rules the mode could not change. A built-in ruleset given by name (`--ruleset spectral:oas`) carries its notes in `LoadedRuleset.notes`. |
-| `redoclyApiAlias(configFile, document)`, `redoclyLocator(text)` | For the Redocly dialect of the command line: the `apis.<alias>` of a `redocly.yaml` whose `root` is the document, and Redocly's positions in a text (`@aspec/lint-adapters`). |
-| `loadRuleset(file, options?)`, `clearRulesetCache()` | `@aspec/lint-loader`'s `loadRuleset` with the in-process ruleset cache (below). |
+| `redoclyApiAlias(configFile, document)`, `redoclyLocator(text)` | For the Redocly dialect of the command line: the `apis.<alias>` of a `redocly.yaml` whose `root` is the document, and Redocly's positions in a text (`@api-spec/lint-adapters`). |
+| `loadRuleset(file, options?)`, `clearRulesetCache()` | `@api-spec/lint-loader`'s `loadRuleset` with the in-process ruleset cache (below). |
 | `lintDocument`, `lintOperation`, `summarize`, `resultsUnder`, `countResults`, `operationEntries`, `operationMap`, `referencedPointers` | the embedding API (below) |
 | `VERSION` | the package version |
 | `AspecLintError` | the error type (`code`: `ruleset-not-found`, `ruleset-invalid`, `document-unreadable`, `aborted`, …) |
@@ -32,16 +32,16 @@ for await (const results of many.lintFiles(files)) report(results) // input orde
 | Input | Units |
 |---|---|
 | a path to a JSON or YAML file (`string` or `{ file }`) | one unit: the entry document; every file it references is bundled into it first |
-| a `.proto` file, a `buf.yaml` / `buf.work.yaml`, or a directory | the protobuf modules of the file or directory (`@aspec/lint-adapters` `loadProtoModules`), one unit per module |
+| a `.proto` file, a `buf.yaml` / `buf.work.yaml`, or a directory | the protobuf modules of the file or directory (`@api-spec/lint-adapters` `loadProtoModules`), one unit per module |
 | `{ proto: paths }` | `.proto` files, directories and buf configuration files grouped into their modules (the command line passes every `.proto` target at once, so a module is linted once) |
 | `{ text, source? }` | one document parsed with Spectral's parser choice; without `source` references to files are not read |
-| `{ document }` | a `ParsedDocument` of `@aspec/lint-adapters` (a `TextDocument` or a `ProtoDocument`) |
+| `{ document }` | a `ParsedDocument` of `@api-spec/lint-adapters` (a `TextDocument` or a `ProtoDocument`) |
 
 Relative paths resolve against `options.cwd` (default `process.cwd()`). A path that cannot be read rejects with `AspecLintError("document-unreadable")`.
 
 ### Bundle first, results at their origin
 
-A multi-file OpenAPI or AsyncAPI document is always bundled into one document first (`@aspec/lint-resolver`, design 02 §2.3); a protobuf module is one document already. Results are mapped back to the file and path where the node is written: a problem in `schemas/pet.yaml` has `source` `…/schemas/pet.yaml` and a `path` in that file. File references are read only inside `options.root` (default: the entry's directory) and remote references only from `options.allowRemote` hosts (DECISIONS D-06).
+A multi-file OpenAPI or AsyncAPI document is always bundled into one document first (`@api-spec/lint-resolver`, design 02 §2.3); a protobuf module is one document already. Results are mapped back to the file and path where the node is written: a problem in `schemas/pet.yaml` has `source` `…/schemas/pet.yaml` and a `path` in that file. File references are read only inside `options.root` (default: the entry's directory) and remote references only from `options.allowRemote` hosts (DECISIONS D-06).
 
 ### Results (`Result`)
 
@@ -60,7 +60,7 @@ Spectral's `IRuleResult` (`code`, `message`, `path`, `severity`, `source`, `rang
 | `root`, `allowRemote` | entry directory, none | reference policy (D-06) |
 | `references` | `"follow"` | `"ignore"`: `$ref`s are plain data and no other file is read (Spectral with a no-op resolver) |
 | `signal` | none | an aborted run rejects with `AspecLintError("aborted")` |
-| `loader` | `{}` | `@aspec/lint-loader` options for ruleset files (`allowRemote` for remote rulesets, D-33; `ignoreRuleProperties`; `io`) |
+| `loader` | `{}` | `@api-spec/lint-loader` options for ruleset files (`allowRemote` for remote rulesets, D-33; `ignoreRuleProperties`; `io`) |
 | `cache` | none | cache directory: results of JSON and YAML documents read from files are kept in `<cache>/<version>/results` and reused while nothing they depend on changed ([Result cache](#result-cache)) |
 | `compat` | `"auto"` | the vendor profile of rules built from the unified catalog (D-54): `auto` keeps each rule's profile as its configuration chose, `spectral`/`redocly`/`native` override it where the rule has that implementation (and `spectral`/`redocly` make that vendor's rule id the result code), `vacuum` only makes vacuum's ids the result codes. It applies to the built-in `spectral:*` presets wherever they are used (a built-in name, the default ruleset, `extends` in a ruleset file, whose own `rules` still override them by Spectral's names; `loader.builtins`, when given, wins): `spectral` changes no result, `vacuum` gives vacuum's ids where a rule has one, and under `redocly`/`native` a rule without such an implementation keeps Spectral's (all of them until the native ports, C4); part of the result cache key; an unknown mode throws `AspecLintError("unsupported-input")`. `COMPAT_MODES` and `isCompatMode` list and check the modes |
 | `engine` | `"model"` | the engine of native rules (design chapter 16, stage T0): `model` crawls the model; `tree` runs them through the v1 adapter on the tree engine's walk (identical results); `auto` picks the tree engine for tree rules and the model for v1 rules (today the model); part of the result cache key unless `model`; an unknown engine throws `AspecLintError("unsupported-input")`. `ENGINES` and `isEngine` list and check them |
@@ -76,7 +76,7 @@ Protobuf modules without a given ruleset always use their own `buf.yaml` lint se
 
 ### Ignore files
 
-A linter reads Redocly's `.redocly.lint-ignore.yaml` (design 13 F8, 14 §14.5; stage C8) as Redocly CLI 2.87.0 finds it: next to every `redocly.yaml` the configuration was built from (the given or discovered file, or one an `aspec-lint.yaml` imports), else (unless `discover: false`) in `cwd`; the ignore files an `aspec-lint.yaml` names (`ignoreFiles`, `LoadedRuleset.ignoreFiles`) replace that, and the `ignoreFiles` option replaces both. Each entry suppresses the results of its rule at exactly its file and pointer (Redocly's match on a problem's first location; the Redocly and native profiles keep a missing member in the pointer, F1, so entries for "missing field" problems match; a Spectral-profile result is at the closest node and does not), whatever display id or profile the rule runs under: a Redocly id names its catalog rules by canonical id too (`@aspec/lint-loader`, "Ignore files"). Results below an entry's pointer stay. On the corpus a Redocly-generated file for `recommended` suppresses exactly the aspec lint results Redocly reported (Redocly profile: 15,667 of 15,675; the 8 others are results Redocly does not report, D-06 and example checks), and the same file under the native profile through canonical ids suppresses every result of the rules whose native check is Redocly's.
+A linter reads Redocly's `.redocly.lint-ignore.yaml` (design 13 F8, 14 §14.5; stage C8) as Redocly CLI 2.87.0 finds it: next to every `redocly.yaml` the configuration was built from (the given or discovered file, or one an `aspec-lint.yaml` imports), else (unless `discover: false`) in `cwd`; the ignore files an `aspec-lint.yaml` names (`ignoreFiles`, `LoadedRuleset.ignoreFiles`) replace that, and the `ignoreFiles` option replaces both. Each entry suppresses the results of its rule at exactly its file and pointer (Redocly's match on a problem's first location; the Redocly and native profiles keep a missing member in the pointer, F1, so entries for "missing field" problems match; a Spectral-profile result is at the closest node and does not), whatever display id or profile the rule runs under: a Redocly id names its catalog rules by canonical id too (`@api-spec/lint-loader`, "Ignore files"). Results below an entry's pointer stay. On the corpus a Redocly-generated file for `recommended` suppresses exactly the aspec lint results Redocly reported (Redocly profile: 15,667 of 15,675; the 8 others are results Redocly does not report, D-06 and example checks), and the same file under the native profile through canonical ids suppresses every result of the rules whose native check is Redocly's.
 
 `linter.suppressions()` gives `SuppressionReport`: the files read, their distinct entries, the results suppressed so far (Redocly's "explicitly ignored"), the entries that suppressed nothing among the files linted so far (entry documents and the files of their results; a referenced file with no result at all does not count as linted) and notes for what could not be read. `linter.generateIgnoreFile([{ document, results }])` writes Redocly's `--generate-ignore-file` result to the first ignore file path (else `cwd`): the file's entries with each linted document's own entries replaced by its results at their file, result code and pointer; lint with `applyIgnoreFiles: false` first, so entries already there are written again. Cached and worker runs carry what they suppressed, so the report is the same with the result cache and worker processes. There is no other baseline format yet (design 05 §5.3 fingerprints are not built).
 
@@ -115,14 +115,14 @@ There is one entry file per document, ruleset and options (an edit replaces it, 
 
 Processes, not threads: the threads of one process share V8's platform threads (garbage collection, optimizing compiles) and slow each other down (the GitHub description took 542 ms in one of two worker threads and 1,164 ms in one of fourteen); separate processes do not. A process costs a little more to start than a thread: with `aspec:recommended` and the compile cache, two workers add 63 ms to a run of 48 tiny documents (two threads: 62 ms, thanks to the early start) and about 130 ms of CPU each (threads: 110 ms); without the compile cache 95 ms. Each worker also runs cold code, so the `"auto"` rule counts bytes, not documents: 48 documents of 1 MB in all are linted fastest in one thread, 5 documents of 4.9 MB fastest in 4-5 workers.
 
-One protobuf module is one unit, but a large one (several MiB of `.proto` files) is built in up to `workers` threads (`"auto"`: every core, at most 8) and merged into the document one build gives (`@aspec/lint-adapters`, "Large modules"); the rules then run in the calling thread. googleapis (7,466 files): 3.3 s with `--workers auto` against 9.9 s in one thread. These stay threads: building the chunks in processes was no faster (googleapis 4.0-4.4 s against 3.9-4.2 s on a loaded machine, outputs identical) and held about twice the memory, since every chunk's document is copied through the IPC channel instead of its source map being transferred.
+One protobuf module is one unit, but a large one (several MiB of `.proto` files) is built in up to `workers` threads (`"auto"`: every core, at most 8) and merged into the document one build gives (`@api-spec/lint-adapters`, "Large modules"); the rules then run in the calling thread. googleapis (7,466 files): 3.3 s with `--workers auto` against 9.9 s in one thread. These stay threads: building the chunks in processes was no faster (googleapis 4.0-4.4 s against 3.9-4.2 s on a loaded machine, outputs identical) and held about twice the memory, since every chunk's document is copied through the IPC channel instead of its source map being transferred.
 
 ## Embedding API (design 02 §2.12)
 
-For hosts that have already parsed (and bundled) the document: a viewer in its worker, an editor, a portal. Import `@aspec/lint/embed` for the embedding API alone: no file system access, no Node built-in on its import path (`pnpm check:arch`), and no ruleset files (built-in or compiled rulesets only). `node scripts/browser-embed.ts` bundles it for the browser and lints a document in headless Chromium.
+For hosts that have already parsed (and bundled) the document: a viewer in its worker, an editor, a portal. Import `@api-spec/lint/embed` for the embedding API alone: no file system access, no Node built-in on its import path (`pnpm check:arch`), and no ruleset files (built-in or compiled rulesets only). `node scripts/browser-embed.ts` bundles it for the browser and lints a document in headless Chromium.
 
 ```ts
-import { lintDocument, lintOperation } from "@aspec/lint-library/embed"
+import { lintDocument, lintOperation } from "@api-spec/lint-library/embed"
 
 const report = await lintDocument({ data, source: "api.yaml", locate }, { signal })
 report.summary.document.bySeverity           // overview: { error, warn, info, hint }
@@ -138,14 +138,14 @@ const one = await lintOperation(input, "/paths/~1pets/get", { results: report.re
 | `lintOperation(input, pointer, options?: OperationOptions): Promise<OperationReport>` | The single-operation view: the results under the operation and under every definition it references, transitively (`pointers`), with their `counts`. Document-scope rules need the whole document, so it never lints a slice: it uses `options.results` (a full lint of the same version: CI, a cached run) when given, else lints the whole document. |
 | `summarize(results, entries): LintSummary` | `document` totals, counts per entry (`entries`: entry id → pointers; each result counts for the entry with the longest pointer prefix of its own, the first listed on ties; every entry appears, also without results), `outside` counts and `outsideResults` (results under no entry: `/tags`, path-level parameters, unreferenced components). |
 | `resultsUnder(results, pointers)`, `countResults(results)` | the results at or below one of the pointers; `Counts` (`total`, `bySeverity`, `byRule`) |
-| `operationEntries(data)`, `operationMap(operations)` | the operations of an OpenAPI, AsyncAPI or ProtoAPI document (`@aspec/lint-model` canonical `Operation`: callbacks and webhooks included; id and pointer, `name`, `method`, `path`), and the default entry map (one entry per operation, by pointer) |
+| `operationEntries(data)`, `operationMap(operations)` | the operations of an OpenAPI, AsyncAPI or ProtoAPI document (`@api-spec/lint-model` canonical `Operation`: callbacks and webhooks included; id and pointer, `name`, `method`, `path`), and the default entry map (one entry per operation, by pointer) |
 | `referencedPointers(data, pointer)` | the pointer and the pointers of the local definitions it references, transitively |
 
 `EmbedOptions`: `ruleset` (a compiled `Ruleset`, a `LoadedRuleset` (`forSource(source)` is applied) or a built-in name; default `aspec:recommended`, a protobuf document `aspec:protoapi`), `entries` (default: `operationMap(operations)`), `ignoreUnknownFormat`, `signal` (the run yields to the host's event loop between stages and rejects once aborted). Without `source`, results on the resolved tree that cross a reference keep the resolved path, as Spectral reports them for source-less documents; pass a `source` to have them reported where they are written. The host supplies parser diagnostics if it wants parser-level results.
 
 ## Command line
 
-`@aspec/lint-cli` provides the `aspec lint` command (bin `dist/main.mjs`; from source: `pnpm aspec lint <files>` or `node --conditions=source cli/src/main.ts lint <files>`, Node ≥ 22.18 strips the types). It is Spectral CLI 6.17.1's `lint` command.
+`@api-spec/lint-cli` provides the `aspec lint` command (bin `dist/main.mjs`; from source: `pnpm aspec lint <files>` or `node --conditions=source cli/src/main.ts lint <files>`, Node ≥ 22.18 strips the types). It is Spectral CLI 6.17.1's `lint` command.
 
 ```text
 aspec lint [documents..] [options]
@@ -223,7 +223,7 @@ Measured with `node scripts/bench-startup.ts`: Apple M5 Pro, Node 26.13, from `d
 | `extends: [[spectral:oas, all]]` | 74 ms | 56 ms | 82 ms |
 | `extends: spectral:oas` (OpenAPI 3.1) | 74 ms | 55 ms | 82 ms |
 
-Startup to the first document is about 20 ms after Node's own start; the document-schema rules (`oas2-schema`, `oas3-schema`) are checked by the validator's interpreter, including ajv-errors' `errorMessage`, so no built-in rule loads Ajv (D-13, D-31; before: 125 ms warm and 135 ms without the cache for `spectral:oas`). Without a JavaScript ruleset nothing of `@aspec/lint-compat`, Ajv, nimma or lodash is loaded at startup. The cross-tool comparison is in [`BENCHMARK.md`](../../BENCHMARK.md).
+Startup to the first document is about 20 ms after Node's own start; the document-schema rules (`oas2-schema`, `oas3-schema`) are checked by the validator's interpreter, including ajv-errors' `errorMessage`, so no built-in rule loads Ajv (D-13, D-31; before: 125 ms warm and 135 ms without the cache for `spectral:oas`). Without a JavaScript ruleset nothing of `@api-spec/lint-compat`, Ajv, nimma or lodash is loaded at startup. The cross-tool comparison is in [`BENCHMARK.md`](../../BENCHMARK.md).
 
 ## Spectral CLI harness
 

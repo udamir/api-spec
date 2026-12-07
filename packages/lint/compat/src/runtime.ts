@@ -11,8 +11,8 @@ import {
   printDotPath,
   unescapePointerToken,
   type JsonPath,
-} from "@aspec/lint-core"
-import { printValue } from "@aspec/lint-functions"
+} from "@api-spec/lint-core"
+import { printValue } from "@api-spec/lint-functions"
 
 export const PrintStyle = Object.freeze({ Dot: "dot", Pointer: "pointer", EscapedPointer: "escapedPointer" })
 
@@ -97,7 +97,7 @@ export const DEFAULT_REQUEST_OPTIONS = Object.freeze({})
 
 /**
  * The text encodings Node reads files with (Node's `BufferEncoding`, written out so that the published types need no
- * `@types/node`: rule modules that import `@aspec/lint/compat` compile without it).
+ * `@types/node`: rule modules that import `@api-spec/lint/compat` compile without it).
  */
 export type TextEncoding =
   | "ascii"

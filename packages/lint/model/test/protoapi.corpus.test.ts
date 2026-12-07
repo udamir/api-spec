@@ -1,7 +1,7 @@
-// ProtoAPI documents built with protoapi (installed for @aspec/lint-adapters): the vendored fixture is what protoapi
+// ProtoAPI documents built with protoapi (installed for @api-spec/lint-adapters): the vendored fixture is what protoapi
 // builds from its .proto source, and the model crawls the documents protoapi builds from buf's lint test modules.
 
-import { getPath } from "@aspec/lint-core"
+import { getPath } from "@api-spec/lint-core"
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join, relative } from "node:path"

@@ -9,8 +9,8 @@ import {
   type ParserOptions,
   type ParsedDocument,
   type SeverityOrOff,
-} from "@aspec/lint-core"
-import type { Bundle } from "@aspec/lint-resolver"
+} from "@api-spec/lint-core"
+import type { Bundle } from "@api-spec/lint-resolver"
 import { appendAll } from "./too-deep.ts"
 
 const severityOf = (diagnostic: LintResult, options: ParserOptions): SeverityOrOff | undefined => {

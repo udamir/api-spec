@@ -4,8 +4,8 @@
 
 import { stat } from "node:fs/promises"
 import { isAbsolute, resolve } from "node:path"
-import { itemAt, type LintResult } from "@aspec/lint-core"
-import { configReport, createLinter, VERSION, type Linter } from "@aspec/lint-library"
+import { itemAt, type LintResult } from "@api-spec/lint-core"
+import { configReport, createLinter, VERSION, type Linter } from "@api-spec/lint-library"
 import { resultCacheBase } from "./cache-dir.ts"
 import { commandOf, type Command, type LintSettings } from "./command.ts"
 import { configJson, configText } from "./config.ts"

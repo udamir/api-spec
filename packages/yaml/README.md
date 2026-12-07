@@ -1,13 +1,13 @@
-# @aspec/yaml
+# @api-spec/yaml
 
-A YAML library without a depth limit, no runtime dependencies and no Node built-ins (it runs in browsers and workers). Its public API: `parse` reads YAML 1.2 (the whole of the 1.2.2 specification: every production, every numbered example and every case of the YAML test suite) as plain data, about 2× faster than js-yaml, with aliases as shared objects (no alias limit) and, with `maps: true`, keys of any kind; `stringify` writes a value as a YAML document, `yamlScalar` and `yamlKey` give the text of one scalar or key exactly as `stringify` writes it, in every YAML scalar style, and whatever the style the text reads back as the same value in every YAML 1.1 and 1.2 reader. `parseDocument` reads a document with its errors and warnings (stable codes, spans), the span of any node by path and its comments, and with `jsonModel: true` as aspec's CLI reads its files. `patch` edits a YAML text by path and keeps its comments. The package also carries the YAML parser of [aspec lint](https://github.com/udamir/api-spec/tree/HEAD/packages/lint), which reads YAML exactly as Spectral and Redocly CLI read it, as the internal entry `@aspec/yaml/spectral` ([below](#the-spectral-reader-internal)).
+A YAML library without a depth limit, no runtime dependencies and no Node built-ins (it runs in browsers and workers). Its public API: `parse` reads YAML 1.2 (the whole of the 1.2.2 specification: every production, every numbered example and every case of the YAML test suite) as plain data, about 2× faster than js-yaml, with aliases as shared objects (no alias limit) and, with `maps: true`, keys of any kind; `stringify` writes a value as a YAML document, `yamlScalar` and `yamlKey` give the text of one scalar or key exactly as `stringify` writes it, in every YAML scalar style, and whatever the style the text reads back as the same value in every YAML 1.1 and 1.2 reader. `parseDocument` reads a document with its errors and warnings (stable codes, spans), the span of any node by path and its comments, and with `jsonModel: true` as aspec's CLI reads its files. `patch` edits a YAML text by path and keeps its comments. The package also carries the YAML parser of [aspec lint](https://github.com/udamir/api-spec/tree/HEAD/packages/lint), which reads YAML exactly as Spectral and Redocly CLI read it, as the internal entry `@api-spec/yaml/spectral` ([below](#the-spectral-reader-internal)).
 
 ```sh
-npm install @aspec/yaml
+npm install @api-spec/yaml
 ```
 
 ```ts
-import { parse, stringify, yamlKey, yamlScalar } from "@aspec/yaml" // or "@aspec/yaml/emit": the writer alone
+import { parse, stringify, yamlKey, yamlScalar } from "@api-spec/yaml" // or "@api-spec/yaml/emit": the writer alone
 
 parse("a: &x [1, 0x1F, yes]\nb: *x") // { a: [1, 31, "yes"], b: <the same array> }; throws YamlSyntaxError
 parse("? [a, b]\n: c\n1: d", { maps: true }) // Map { ["a", "b"] => "c", 1 => "d" }
@@ -56,7 +56,7 @@ Performance (Node 26, fresh processes, interleaved, medians of 3 rounds, load av
 ## Reading a document
 
 ```ts
-import { parseDocument } from "@aspec/yaml"
+import { parseDocument } from "@api-spec/yaml"
 
 const doc = parseDocument("a: 1\nb: *x\n# end\n", { jsonModel: true, duplicateKeys: "first", comments: true })
 doc.data // { a: 1, b: null }
@@ -80,7 +80,7 @@ The JSON model gives the findings, values, ranges and comments of aspec's CLI (`
 ## Editing a document
 
 ```ts
-import { patch } from "@aspec/yaml"
+import { patch } from "@api-spec/yaml"
 
 const result = patch("# pets\nname: Pets # the title\ntags: [a]\n", [
   { op: "set", path: ["name"], value: "Pet store" },
@@ -112,7 +112,7 @@ result.ok && result.text
 | `ScalarOptions`, `StringifyOptions`, `FlowStyle`, `Path`, `YamlComment` | the options (below) |
 | `YamlSyntaxError`, `Span` | what `parse` throws: a `SyntaxError` with a stable `code` and the `span` (offsets, 1-based lines and columns) of the offending text; the message ends with the line and column |
 
-`@aspec/yaml/emit` exports the same three functions and types with no parser module in its graph, so a page that only writes YAML never loads a parser whatever its bundler does: 5.5 KB minified and gzipped for all three (2.8 KB for `yamlScalar` and `yamlKey`).
+`@api-spec/yaml/emit` exports the same three functions and types with no parser module in its graph, so a page that only writes YAML never loads a parser whatever its bundler does: 5.5 KB minified and gzipped for all three (2.8 KB for `yamlScalar` and `yamlKey`).
 
 ### Options
 
@@ -149,7 +149,7 @@ Checked by the tests: every style and fallback with exact texts, at the top leve
 
 Node 26, fresh processes, interleaved, medians of 3 rounds, load average 4 ([BENCHMARK.md](BENCHMARK.md#writer)):
 
-| Work | `@aspec/yaml` | api-doc-viewer's `yamlString` | js-yaml 4.3.2 `dump` | yaml 2.9.1 `stringify` | `JSON.stringify(v, null, 2)` |
+| Work | `@api-spec/yaml` | api-doc-viewer's `yamlString` | js-yaml 4.3.2 `dump` | yaml 2.9.1 `stringify` | `JSON.stringify(v, null, 2)` |
 |---|---|---|---|---|---|
 | a scalar (49,179 strings of Stripe's description) | 97 ns | 96 ns | 324 ns | 1,189 ns | |
 | a key (70,145 keys) | 21 ns | 29 ns | 193 ns | 1,057 ns | |
@@ -158,10 +158,10 @@ Node 26, fresh processes, interleaved, medians of 3 rounds, load average 4 ([BEN
 
 ## The Spectral reader (internal)
 
-`@aspec/yaml/spectral` is the YAML parser of aspec lint: it reads YAML (and JSON) exactly as [Spectral](https://github.com/stoplightio/spectral) and [Redocly CLI](https://github.com/Redocly/redocly-cli) read it, without a depth limit. It is **internal**: made for `@aspec/lint`, which depends on the exact version; it has no compatibility guarantee and may change or move in any release. It gives the syntax tree, positions and error messages of `@stoplight/yaml-ast-parser` 0.0.50 and the data, key order, locations and diagnostics of `@stoplight/yaml` 4.3.0 (as Spectral 6.17.1 calls it: merge keys applied, duplicate keys reported), byte for byte, from a non-recursive implementation: no input makes it overflow the stack. It was the package root in 1.0.0-rc.1.
+`@api-spec/yaml/spectral` is the YAML parser of aspec lint: it reads YAML (and JSON) exactly as [Spectral](https://github.com/stoplightio/spectral) and [Redocly CLI](https://github.com/Redocly/redocly-cli) read it, without a depth limit. It is **internal**: made for `@api-spec/lint`, which depends on the exact version; it has no compatibility guarantee and may change or move in any release. It gives the syntax tree, positions and error messages of `@stoplight/yaml-ast-parser` 0.0.50 and the data, key order, locations and diagnostics of `@stoplight/yaml` 4.3.0 (as Spectral 6.17.1 calls it: merge keys applied, duplicate keys reported), byte for byte, from a non-recursive implementation: no input makes it overflow the stack. It was the package root in 1.0.0-rc.1.
 
 ```ts
-import { load, parse } from "@aspec/yaml/spectral"
+import { load, parse } from "@api-spec/yaml/spectral"
 
 const doc = parse("openapi: 3.1.0\ninfo:\n  title: Pets\n  title: Pets 2\n")
 doc.data // { openapi: "3.1.0", info: { title: "Pets 2" } }

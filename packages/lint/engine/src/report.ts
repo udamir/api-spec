@@ -16,7 +16,7 @@ import {
   type RuleLocations,
   type Segment,
   type SeverityOrOff,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import {
   keyRange,
   locateInFile,

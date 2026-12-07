@@ -1,4 +1,4 @@
-import { loadCatalog } from "@aspec/lint-rulesets"
+import { loadCatalog } from "@api-spec/lint-rulesets"
 import { describe, expect, it } from "vite-plus/test"
 import { parseIgnoreFile } from "./index.ts"
 import { isVacuumIgnore, vacuumEntries, vacuumPath } from "./vacuum.ts"

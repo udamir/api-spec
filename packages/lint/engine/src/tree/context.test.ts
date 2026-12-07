@@ -1,8 +1,8 @@
 // The node view, the rule context, reports into the sink and the fail-safe of rule stages.
 
 import { describe, expect, it } from "vite-plus/test"
-import { defineRule, toPointer, type NodeView, type PathTree, type TreeRule } from "@aspec/lint-core"
-import { builtinTree } from "@aspec/lint-kinds"
+import { defineRule, toPointer, type NodeView, type PathTree, type TreeRule } from "@api-spec/lint-core"
+import { builtinTree } from "@api-spec/lint-kinds"
 import { results, runRules } from "../../test/tree.ts"
 import { Sink } from "../sink.ts"
 import { STATE_LIMIT } from "./compile.ts"

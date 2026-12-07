@@ -125,12 +125,12 @@ export function yamlScalar(value: string | number | boolean | null, options?: Sc
   if (typeof value === "number") return numberText(value)
   if (typeof value === "boolean") return value ? "true" : "false"
   if (value === null) return "null"
-  throw new TypeError(`@aspec/yaml: yamlScalar takes a string, a number, a boolean or null, not ${typeof value}`)
+  throw new TypeError(`@api-spec/yaml: yamlScalar takes a string, a number, a boolean or null, not ${typeof value}`)
 }
 
 /** The text of a mapping key (without the colon) as `stringify` writes it, in the `key` style of the options. */
 export function yamlKey(key: string, options?: ScalarOptions): string {
-  if (typeof key !== "string") throw new TypeError(`@aspec/yaml: yamlKey takes a string, not ${typeof key}`)
+  if (typeof key !== "string") throw new TypeError(`@api-spec/yaml: yamlKey takes a string, not ${typeof key}`)
   if (options === undefined) return keyText(key, DEFAULTS)
   if (plainAsked(options, options.key)) {
     const kind = classify(key)

@@ -3,8 +3,8 @@
 // `preserveKeyOrder: true`, comments allowed, no trailing commas). Used only for text that `JSON.parse` rejects; the
 // tree keeps their quirks (a property left without a value stays the current node, so later ranges can be lost).
 
-import { itemAt } from "@aspec/lint-core"
-import type { Range, SeverityNumber } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
+import type { Range, SeverityNumber } from "@api-spec/lint-core"
 import type { RawDiagnostic } from "./diagnostics.ts"
 import { SCAN_ERROR, TOKEN, JsoncScanner } from "./jsonc-scanner.ts"
 import { JsoncTree } from "./jsonc-tree.ts"

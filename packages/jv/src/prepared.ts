@@ -21,7 +21,7 @@ export interface PreparationIssues {
 }
 
 /**
- * A schema prepared by `SchemaValidator.prepare`: an opaque handle of `@aspec/jv`'s public API (the validator caches
+ * A schema prepared by `SchemaValidator.prepare`: an opaque handle of `@api-spec/jv`'s public API (the validator caches
  * it and validates with it). Its members and constructor are internal (stripped from the published types).
  */
 export class PreparedSchema {

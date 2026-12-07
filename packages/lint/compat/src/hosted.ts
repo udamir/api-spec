@@ -20,10 +20,10 @@ import {
   type RuleContext,
   type RuleView,
   type Visitor,
-} from "@aspec/lint-core"
-import { failedMessage, FunctionFailure, resolvedValues, resultParts, threwMessage } from "@aspec/lint-engine"
-import { coreFunctions } from "@aspec/lint-functions"
-import { selectField } from "@aspec/lint-query"
+} from "@api-spec/lint-core"
+import { failedMessage, FunctionFailure, resolvedValues, resultParts, threwMessage } from "@api-spec/lint-engine"
+import { coreFunctions } from "@api-spec/lint-functions"
+import { selectField } from "@api-spec/lint-query"
 import { spectralFormats } from "./modules.ts"
 
 /**

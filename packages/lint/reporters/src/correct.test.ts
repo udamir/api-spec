@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vite-plus/test"
 
-import { itemAt, type LintResult } from "@aspec/lint-core"
+import { itemAt, type LintResult } from "@api-spec/lint-core"
 
 import { CASES, result } from "../test/cases.ts"
 import { parseXml, type XmlElement } from "../test/xml.ts"

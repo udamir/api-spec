@@ -4,7 +4,7 @@
 // the name is the id the setting was written as (the display id unless `compat` changed it), with `#2`, `#3`, ... for
 // further rules of the same name. A vendor rule implementing a setting written in its vendor's ids keeps its own id.
 
-import { setOwn, type Format, type ParserOptions, type Rule, type RuleLocations } from "@aspec/lint-core"
+import { setOwn, type Format, type ParserOptions, type Rule, type RuleLocations } from "@api-spec/lint-core"
 import { cellKey, plainFacet, twinAliasOf, vendorFacetOf } from "./cells.ts"
 import { VENDOR_PROFILES } from "./profiles.ts"
 import type {

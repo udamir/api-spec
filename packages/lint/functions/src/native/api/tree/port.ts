@@ -2,7 +2,7 @@
 // a `defineRule` definition per request) and the metadata the catalog compiles it with. With Redocly's `x-webhooks`
 // facet the port also runs on the 3.0 `x-webhooks` (`x-webhooks.ts`).
 
-import type { FormatFamily, RuleDefinition } from "@aspec/lint-core"
+import type { FormatFamily, RuleDefinition } from "@api-spec/lint-core"
 import {
   hasVendorFacet,
   type NativeProfile,

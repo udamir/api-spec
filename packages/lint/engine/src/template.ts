@@ -1,8 +1,8 @@
 // Spectral's message templates: `{{name}}` placeholders and `#{{expression}}` evaluated with Spectral's rewriting
 // (spectral-core `Replacer` with the runner's `print` function).
 
-import type { Segment } from "@aspec/lint-core"
-import { compileTemplateExpression } from "@aspec/lint-query"
+import type { Segment } from "@api-spec/lint-core"
+import { compileTemplateExpression } from "@api-spec/lint-query"
 import { printValue } from "./print.ts"
 
 /** Spectral's `MessageVars`. */

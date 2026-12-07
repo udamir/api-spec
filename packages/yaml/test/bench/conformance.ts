@@ -44,8 +44,8 @@ const rootParse = (text: string): Outcome => {
 
 /** Each parser as the suite sees it: its data, and whether it reported an error (a throw counts as one). */
 const RUNS: Record<string, (text: string) => Outcome> = {
-  "@aspec/yaml parse": rootParse,
-  "@aspec/yaml/spectral (internal)": (text) => {
+  "@api-spec/yaml parse": rootParse,
+  "@api-spec/yaml/spectral (internal)": (text) => {
     const doc = parse(text)
     return {
       data: doc.data,
@@ -110,7 +110,7 @@ const DEPTHS = [500, 1_000, 2_000, 5_000, 10_000, 100_000, 1_000_000]
 const depths = (): void => {
   console.log("\n### Deepest flow sequence read (`[[[...]]]`, fresh process each, default stack)\n")
   console.log("| Parser | Reads | Fails at |\n|---|---|---|")
-  for (const name of [...Object.keys(RUNS), "tree: @aspec/yaml load"]) {
+  for (const name of [...Object.keys(RUNS), "tree: @api-spec/yaml load"]) {
     let deepest = 0
     let failure = ""
     for (const depth of DEPTHS) {

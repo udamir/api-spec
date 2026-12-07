@@ -4,7 +4,7 @@
 // (dangling `$ref`s), and the source facts list it, so `known-type-names` reports it while every other rule still sees
 // the schema. Uses the graphql-js module the adapter loaded (`visit`, `Kind`).
 
-import { isPlainObject } from "@aspec/lint-core"
+import { isPlainObject } from "@api-spec/lint-core"
 import type * as Graphql from "graphql"
 import type { DefinitionNode, DocumentNode, OperationTypeNode } from "graphql"
 import type { RootGroups } from "./facts.ts"

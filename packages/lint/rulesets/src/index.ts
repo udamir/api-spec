@@ -1,4 +1,4 @@
-// Public API of @aspec/lint-rulesets: the built-in rulesets as compiled IR (`spectral:oas`, `spectral:asyncapi` and
+// Public API of @api-spec/lint-rulesets: the built-in rulesets as compiled IR (`spectral:oas`, `spectral:asyncapi` and
 // `spectral:arazzo` as presets over the unified catalog, `aspec:protoapi`), the Spectral implementations and the
 // definitions behind them, the `buf.yaml` configuration of the protoapi ruleset, and the unified rule catalog (its
 // data loaded on first use).

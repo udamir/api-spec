@@ -1,4 +1,4 @@
-// Test support for the native rules of stage C4c (`@aspec/lint-functions` `native/schema`, `native/asyncapi`): rulesets
+// Test support for the native rules of stage C4c (`@api-spec/lint-functions` `native/schema`, `native/asyncapi`): rulesets
 // compiled from Redocly or canonical rule settings through the catalog with its native implementations
 // (`loadNativeImplementations`, the wired path), linting through the engine, and Redocly CLI 2.87.0 as the oracle.
 
@@ -7,11 +7,11 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import type { LintResult, Ruleset } from "@aspec/lint-core"
-import { lint, type LintOptions } from "@aspec/lint-engine"
-import { parseDocument } from "@aspec/lint-adapters"
-import { bundle } from "@aspec/lint-resolver"
-import { NATIVE_GROUPS, type NativeRuleImplementation } from "@aspec/lint-functions/native"
+import type { LintResult, Ruleset } from "@api-spec/lint-core"
+import { lint, type LintOptions } from "@api-spec/lint-engine"
+import { parseDocument } from "@api-spec/lint-adapters"
+import { bundle } from "@api-spec/lint-resolver"
+import { NATIVE_GROUPS, type NativeRuleImplementation } from "@api-spec/lint-functions/native"
 import {
   compileCatalog,
   explicitSettings,

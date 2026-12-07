@@ -6,10 +6,10 @@
 
 import { access, writeFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
-import { coreFunctions } from "@aspec/lint-functions"
-import type { Rule } from "@aspec/lint-core"
-import { loadCatalog, spectralImplementation } from "@aspec/lint-rulesets"
-import { AspecLintError, isPlainObject } from "@aspec/lint-core"
+import { coreFunctions } from "@api-spec/lint-functions"
+import type { Rule } from "@api-spec/lint-core"
+import { loadCatalog, spectralImplementation } from "@api-spec/lint-rulesets"
+import { AspecLintError, isPlainObject } from "@api-spec/lint-core"
 import { defaultBuiltins } from "../builtins.ts"
 import type { LoadedRuleset } from "../definition/compile.ts"
 import { defaultIO, type LoaderIO } from "../io.ts"
@@ -91,7 +91,7 @@ const nativeContext = async (
 ): Promise<NativeContext> => {
   const builtins = options.builtins ?? (await defaultBuiltins())
   const catalog = options.catalog ?? (await loadCatalog())
-  const { nativeRules } = await import("@aspec/lint-functions/native")
+  const { nativeRules } = await import("@api-spec/lint-functions/native")
   return {
     rules: catalog.rules,
     providers: [spectralImplementation(builtins), ...(await implementationsOf(options))],
@@ -195,7 +195,7 @@ const migrateFromEslint = async (
   options: MigrateOptions,
 ): Promise<MigrationResult> => {
   const catalog = options.loader?.catalog ?? (await loadCatalog())
-  const { graphqlRules } = await import("@aspec/lint-functions/graphql")
+  const { graphqlRules } = await import("@api-spec/lint-functions/graphql")
   const result = await migrateEslint({ cwd, sources, io, check: graphqlSettingCheck(catalog, graphqlRules) })
   if (options.write === true) await writeConfig(result.file, result.text, options.overwrite === true)
   return { ...result, written: options.write === true }

@@ -1,7 +1,7 @@
 // `leave` visitors (post-order) and scoped collectors (one state per owner node), design chapter 16 §16.4.2, §16.4.5.
 
 import { describe, expect, it } from "vite-plus/test"
-import { defineRule, toPointer, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { defineRule, toPointer, type NodeView, type RuleContext } from "@api-spec/lint-core"
 import { runRules } from "../../test/tree.ts"
 import { treeRule } from "./rules.ts"
 

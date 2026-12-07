@@ -1,8 +1,8 @@
 // The `@stoplight/spectral-core` facade: what rulesets and custom functions use from spectral-core 1.24.1
 // (`createRulesetFunction`, `RulesetValidationError`, `getDiagnosticSeverity`, `DEFAULT_PARSER_OPTIONS`, `Formats`),
-// `Ruleset` and `Document` as thin holders, and a `Spectral` class whose `run` points to `@aspec/lint`'s lint API.
+// `Ruleset` and `Document` as thin holders, and a `Spectral` class whose `run` points to `@api-spec/lint`'s lint API.
 
-import { AspecLintError, toSeverity, type JsonPath, type SeverityOrOff } from "@aspec/lint-core"
+import { AspecLintError, toSeverity, type JsonPath, type SeverityOrOff } from "@api-spec/lint-core"
 import { createRulesetFunction } from "./create-function.ts"
 import { Yaml, type Parser, type ParserResult } from "./parsers.ts"
 
@@ -35,8 +35,8 @@ export class Formats<T extends { readonly displayName?: string | undefined; read
   }
 }
 
-/** The key under which a `Ruleset` keeps its definition; `@aspec/lint-loader` compiles that definition. */
-export const RULESET_DEFINITION = Symbol.for("@aspec/lint-compat.ruleset-definition")
+/** The key under which a `Ruleset` keeps its definition; `@api-spec/lint-loader` compiles that definition. */
+export const RULESET_DEFINITION = Symbol.for("@api-spec/lint-compat.ruleset-definition")
 
 /**
  * spectral-core `Ruleset` as a holder of its definition: a ruleset module may export `new Ruleset(definition)`, and
@@ -98,7 +98,7 @@ export class Document {
   }
 }
 
-/** spectral-core `Spectral`: rulesets can be set; linting goes through `@aspec/lint`'s own API. */
+/** spectral-core `Spectral`: rulesets can be set; linting goes through `@api-spec/lint`'s own API. */
 export class Spectral {
   /** The ruleset `setRuleset` set (`null` before). */
   ruleset: unknown = null
@@ -108,12 +108,12 @@ export class Spectral {
     this.ruleset = ruleset
   }
 
-  /** Rejects with `AspecLintError("unsupported-input")`: lint with `@aspec/lint`'s `lint()` or `lintDocument()`. */
+  /** Rejects with `AspecLintError("unsupported-input")`: lint with `@api-spec/lint`'s `lint()` or `lintDocument()`. */
   run(_document: unknown): Promise<never> {
     return Promise.reject(
       new AspecLintError(
         "unsupported-input",
-        "Spectral#run is not provided by @aspec/lint/compat: lint with @aspec/lint's lint() or @aspec/lint/embed's lintDocument()",
+        "Spectral#run is not provided by @api-spec/lint/compat: lint with @api-spec/lint's lint() or @api-spec/lint/embed's lintDocument()",
       ),
     )
   }

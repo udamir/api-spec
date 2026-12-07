@@ -1,6 +1,6 @@
 // Redocly's human-readable formats: `codeframe` (the default), `stylish`, `markdown` and `summary`.
 
-import { itemAt } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
 
 import { codeframe as frameOf } from "./codeframe.ts"
 import type { Palette } from "./colors.ts"

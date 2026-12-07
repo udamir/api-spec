@@ -67,6 +67,6 @@ for (const budget of BUDGETS) {
 }
 console.log(rows.join("\n"))
 if (over > 0) {
-  console.error(`@aspec/yaml: ${over} import set(s) over the size budget`)
+  console.error(`@api-spec/yaml: ${over} import set(s) over the size budget`)
   process.exitCode = 1
 }

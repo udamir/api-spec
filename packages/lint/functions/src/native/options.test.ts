@@ -1,7 +1,7 @@
 // Every native rule's options are declared (`defaults`: names, native defaults, types), validated (an undeclared
 // option natively, a value of the wrong type under every profile) and read only when declared.
 
-import { AspecLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { nativeRules } from "./index.ts"
 import type { NativeRuleImplementation, NativeRuleRequest } from "./types.ts"

@@ -1,6 +1,6 @@
 // The `$ref` as written (design 13 F4), unresolved references per site (F7) and key locations through the bundle.
 
-import { range, type JsonPath, type ParsedDocument } from "@aspec/lint-core"
+import { range, type JsonPath, type ParsedDocument } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { memoryDocument, memoryFiles } from "../test/memory.ts"
 import { bundle } from "./bundle.ts"

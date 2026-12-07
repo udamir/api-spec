@@ -1,6 +1,6 @@
 // Results with their JSON Pointer, grouped by pointer.
 
-import { toPointer, type LintResult } from "@aspec/lint-core"
+import { toPointer, type LintResult } from "@api-spec/lint-core"
 import type { Result } from "./types.ts"
 
 /** The results with `pointer` added (the pointer of `path` in the result's own source). */

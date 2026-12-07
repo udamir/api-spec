@@ -18,7 +18,7 @@ import {
   type NodeView,
   type RuleContext,
   type RuleDefinition,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { notAllowed, quote, unresolved } from "../../messages.ts"
 import {
   inExample,

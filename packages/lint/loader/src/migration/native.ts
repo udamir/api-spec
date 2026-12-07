@@ -4,9 +4,15 @@
 // chapter 15 pins and the options it wrote, those that differ from the native defaults); what still changes is listed.
 // Every other rule stays with the vendor file the configuration keeps importing.
 
-import { isPlainObject, type SpectralRule } from "@aspec/lint-core"
-import type { CatalogRule, ImplementationProvider, ImplementationRequest, Setting, Version } from "@aspec/lint-rulesets"
-import type { NativeRuleImplementation } from "@aspec/lint-functions/native"
+import { isPlainObject, type SpectralRule } from "@api-spec/lint-core"
+import type {
+  CatalogRule,
+  ImplementationProvider,
+  ImplementationRequest,
+  Setting,
+  Version,
+} from "@api-spec/lint-rulesets"
+import type { NativeRuleImplementation } from "@api-spec/lint-functions/native"
 import type { ReportRule, ReportSetting } from "../layers/report.ts"
 import { differencesOf } from "./differences.ts"
 import type { MigrationDialect, RuleMigration } from "./types.ts"

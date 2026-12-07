@@ -1,7 +1,7 @@
 // The locators continue each lookup from the nodes of the segments the last path shares: any order of lookups gives
 // what a fresh document gives for each path.
 
-import type { JsonPath } from "@aspec/lint-core"
+import type { JsonPath } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { parseDocument } from "./document.ts"
 

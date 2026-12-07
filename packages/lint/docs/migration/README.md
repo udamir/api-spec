@@ -80,8 +80,8 @@ aspec lint is fast-lint under its new name, moved into the aspec monorepo: same 
 
 | fast-lint | aspec lint | The old name |
 |---|---|---|
-| `fast-lint lint …`, `fast-lint explain`, `fast-lint migrate`, `fast-lint config print` | `aspec lint …`, `aspec lint explain`, `aspec lint migrate`, `aspec lint config print` (the `aspec` package) | no `fast-lint` command is shipped |
-| library `fast-lint` (`fast-lint/embed`) | `@aspec/lint` (`@aspec/lint/embed`); the JSON Schema validator is `@aspec/jv` | – |
+| `fast-lint lint …`, `fast-lint explain`, `fast-lint migrate`, `fast-lint config print` | `aspec lint …`, `aspec lint explain`, `aspec lint migrate`, `aspec lint config print` (the `@api-spec/cli` package) | no `fast-lint` command is shipped |
+| library `fast-lint` (`fast-lint/embed`) | `@api-spec/lint` (`@api-spec/lint/embed`); the JSON Schema validator is `@api-spec/jv` | – |
 | `fast-lint.yaml` (`.fast-lint.yaml`, `.yml`, `.json`) | `aspec-lint.yaml` (same variants), or a `lint:` section of `aspec.yaml` (inline, or `lint: { config: ./aspec-lint.yaml }`); `aspec lint migrate` writes `aspec-lint.yaml` | still discovered, after `aspec-lint.yaml` and `aspec.yaml`; `aspec-lint.yaml` together with a `lint:` section is a configuration error |
 | presets `fast-lint:recommended`, `fast-lint:all`, `fast-lint:protoapi` | `aspec:recommended`, `aspec:all`, `aspec:protoapi` | accepted as aliases (in `--ruleset`, `extends`, Spectral rulesets) |
 | `// fast-lint:ignore <rule>` in `.proto` files | `// aspec:ignore <rule>` | honoured |

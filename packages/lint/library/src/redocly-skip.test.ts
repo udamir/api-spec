@@ -1,4 +1,4 @@
-import type { JsonPath, LintResult } from "@aspec/lint-core"
+import type { JsonPath, LintResult } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { skippedNodes, withoutSkipped } from "./redocly-skip.ts"
 

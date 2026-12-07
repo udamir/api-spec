@@ -1,4 +1,4 @@
-# `@aspec/yaml`: analysis of the parser it replaces
+# `@api-spec/yaml`: analysis of the parser it replaces
 
 Written from the 2026-12-06 analysis that built 1.0.0-rc.1 (commits `0bdbf76` … `f7a943f` on `feature/lint`). The
 universal API plan is in `docs/universal-design.md`; the numbers are in `BENCHMARK.md`.
@@ -29,7 +29,7 @@ scalar loops.
 - No recursion anywhere: the yaml-ast-parser loader runs as state machines on a pooled frame stack; the walk and the
   locator are rebuilt as loops.
 - A memo per alias (shared identity, linear time); `AliasCycleError` for self-expanding aliases; key-order stamps.
-- No runtime dependencies; published as `@aspec/yaml` alongside `@aspec/lint` and `@aspec/jv`.
+- No runtime dependencies; published as `@api-spec/yaml` alongside `@api-spec/lint` and `@api-spec/jv`.
 
 ## Parity
 
@@ -48,7 +48,7 @@ scalar loops.
 
 - **Strict mode for the CLI** (`packages/cli/src/yaml`): not now. aspec's strict parser is a different grammar (YAML 1.2
   via `yaml`, JSON data model, findings IN-001 … IN-004), so swapping it in 1.0.0-rc.1 would change findings and ranges.
-  The owner decided that the CLI moves to `@aspec/yaml`; that needs the YAML 1.2 scanner and a strict mode
+  The owner decided that the CLI moves to `@api-spec/yaml`; that needs the YAML 1.2 scanner and a strict mode
   (`docs/universal-design.md`, stages S2, S4 and S7).
 - **`fastemit`, `serialize`, `edit`** (CLI and the root prototype): not moved as code; they depend on `yaml`'s document
   model and on aspec's canonical key order. The universal plan's `stringify` and `patch` cover these needs.

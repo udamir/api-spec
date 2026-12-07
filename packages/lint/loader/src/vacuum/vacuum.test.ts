@@ -1,7 +1,7 @@
 // The vacuum ruleset front end. The rule set cases are vacuum 0.43.0's `rulesets/rulesets_test.go` (MIT) with their
 // rulesets inline: the rules vacuum builds from a ruleset, by id and severity.
 
-import { loadCatalog, loadNativeImplementations, type Catalog } from "@aspec/lint-rulesets"
+import { loadCatalog, loadNativeImplementations, type Catalog } from "@api-spec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import { defaultIO, type LoaderIO } from "../io.ts"
 import { isVacuumRuleset } from "./detect.ts"

@@ -1,7 +1,7 @@
 // Naming helpers (04 §4.3, R-48): casing detection with Spectral's casing patterns and name conversion between
 // conventions. ASCII only and locale-independent: only A–Z and a–z change case; other characters are kept as written.
 
-import type { FormatFamily } from "@aspec/lint-core"
+import type { FormatFamily } from "@api-spec/lint-core"
 
 export type Casing = "flat" | "camel" | "pascal" | "kebab" | "cobol" | "snake" | "macro"
 

@@ -3,8 +3,8 @@
 // aspec lint's; a rule whose function is not one of Spectral's core functions (vacuum's built-in Go functions, or
 // JavaScript functions given with `--functions`) is left out with a note; vacuum defaults a rule to `resolved: true`.
 
-import { getProp, isPlainObject, objectFromEntries, type Format, type Rule } from "@aspec/lint-core"
-import { coreFunctions } from "@aspec/lint-functions"
+import { getProp, isPlainObject, objectFromEntries, type Format, type Rule } from "@api-spec/lint-core"
+import { coreFunctions } from "@api-spec/lint-functions"
 import { compileRuleset } from "../definition/compile.ts"
 import { formatsNamed } from "../migrate/formats.ts"
 import { migrateRules } from "../migrate/rules.ts"

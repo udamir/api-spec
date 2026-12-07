@@ -1,12 +1,12 @@
-// `@aspec/lint`: lint files and text of OpenAPI, AsyncAPI, Arazzo, GraphQL schemas and protobuf modules with
+// `@api-spec/lint`: lint files and text of OpenAPI, AsyncAPI, Arazzo, GraphQL schemas and protobuf modules with
 // `aspec-lint.yaml`, Spectral, Redocly and vacuum configurations, `buf.yaml` or the built-in rulesets. Product surface
 // under semver (design chapter 16 §16.4.8): `lint`, `createLinter`, `loadRuleset`, `explain` and their types. The
-// command line is `aspec lint` of the `aspec` package; hosts that parsed the document use `@aspec/lint/embed`.
+// command line is `aspec lint` of the `@api-spec/cli` package; hosts that parsed the document use `@api-spec/lint/embed`.
 
-import { explain as explainRule, type LintOptions } from "@aspec/lint-library"
+import { explain as explainRule, type LintOptions } from "@api-spec/lint-library"
 import type { Explanation } from "./explain-types.ts"
 
-export { AspecLintError, type ErrorCode } from "@aspec/lint-core"
+export { AspecLintError, type ErrorCode } from "@api-spec/lint-core"
 export type {
   AbortSignalLike,
   JsonPath,
@@ -19,10 +19,10 @@ export type {
   SeverityNumber,
   Suggestion,
   TextEncoding,
-} from "@aspec/lint-core"
-export type { LoadedRuleset, LoadOptions } from "@aspec/lint-loader"
-export type { CompatMode } from "@aspec/lint-rulesets"
-export { createLinter, DEFAULT_RULESET, lint, loadRuleset, VERSION } from "@aspec/lint-library"
+} from "@api-spec/lint-core"
+export type { LoadedRuleset, LoadOptions } from "@api-spec/lint-loader"
+export type { CompatMode } from "@api-spec/lint-rulesets"
+export { createLinter, DEFAULT_RULESET, lint, loadRuleset, VERSION } from "@api-spec/lint-library"
 export type {
   GeneratedIgnoreFile,
   LintedResults,
@@ -34,7 +34,7 @@ export type {
   RulesetInput,
   SuppressionReport,
   UnusedSuppression,
-} from "@aspec/lint-library"
+} from "@api-spec/lint-library"
 export type { Explanation, RuleConfigurationSource, RuleExplanation, RuleOption } from "./explain-types.ts"
 
 /**

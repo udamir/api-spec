@@ -3,7 +3,7 @@
  * dash), with the comment lines right above it at the same indentation, up to the line before its next sibling (or
  * the end of its parent). These are the "smallest canonical YAML blocks" conflict markers surround.
  */
-import { parseDocument, type YamlDocument } from '@aspec/yaml';
+import { parseDocument, type YamlDocument } from '@api-spec/yaml';
 import { ROOT_CONTEXTS, type RootKind } from '../oas/index.ts';
 import { isJsonArray, zip, type Json } from '../util/index.ts';
 import { readCanonical, type LineNode } from './canonical.ts';
@@ -151,7 +151,7 @@ function canonicalBlocks(top: Level, offset: number): BlockLookup {
 /**
  * The blocks of a canonical text of `value` (`header`: the text starts with the generated-file header line). A text
  * without comments is read by the linear canonical reader and its blocks found on demand; one with comments is parsed
- * by `@aspec/yaml`'s `parseDocument`, whose spans give every entry's first line (the comment lines above it are
+ * by `@api-spec/yaml`'s `parseDocument`, whose spans give every entry's first line (the comment lines above it are
  * found on the text).
  */
 export function blockMap(text: string, value: Json, root: RootKind, header: boolean): BlockMap {

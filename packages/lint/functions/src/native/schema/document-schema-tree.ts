@@ -15,7 +15,7 @@ import {
   type PathTree,
   type RuleContext,
   type RuleDefinition,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { quote } from "../messages.ts"
 import { isRefLoop } from "./document-schema-refs.ts"
 import { versionOf, type TreeVersion } from "./document-schema-trees.ts"

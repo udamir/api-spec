@@ -5,8 +5,8 @@
 import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
-import { parseDocument } from "@aspec/lint-adapters"
-import { getProp, getString, isObject } from "@aspec/lint-core"
+import { parseDocument } from "@api-spec/lint-adapters"
+import { getProp, getString, isObject } from "@api-spec/lint-core"
 import { SAMPLES } from "./samples.ts"
 import type { ConvertResult, VerificationCorpus } from "./types.ts"
 

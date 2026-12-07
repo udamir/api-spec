@@ -1,7 +1,7 @@
 // Spectral's message template expressions (`#{{...}}`): its blocklist and rewriting, then a subset of expr-eval's
 // grammar (the parser Spectral evaluates them with), evaluated without eval.
 
-import { itemAt } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
 import { BINARY, member } from "./js-ops.ts"
 import type { ExprNode } from "./types.ts"
 

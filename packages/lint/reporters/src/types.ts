@@ -1,6 +1,6 @@
 // Public types of the reporters. Types only.
 
-import type { SeverityNumber } from "@aspec/lint-core"
+import type { SeverityNumber } from "@api-spec/lint-core"
 
 /** The output formats, with Spectral CLI's names (`--format`). `gitlab` is an alias of `code-climate`. */
 export type FormatName =

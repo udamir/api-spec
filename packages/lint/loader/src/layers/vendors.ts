@@ -2,8 +2,8 @@
 // own tool's semantics into a layer, the layers merged without an order (a cell several files set differently runs
 // the native rule once at the stricter severity).
 
-import { itemAt, type Ruleset } from "@aspec/lint-core"
-import { dialectOfFile, type Catalog, type CompatMode, type ImplementationProvider } from "@aspec/lint-rulesets"
+import { itemAt, type Ruleset } from "@api-spec/lint-core"
+import { dialectOfFile, type Catalog, type CompatMode, type ImplementationProvider } from "@api-spec/lint-rulesets"
 import type { LoadedRuleset } from "../definition/compile.ts"
 import type { LoaderIO } from "../io.ts"
 import { readChecked, redoclyLayer } from "../redocly/index.ts"

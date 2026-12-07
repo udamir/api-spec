@@ -5,7 +5,7 @@
 // method): Redocly's `Paths > Responses` and, with `validateWebhooks`, `WebhooksMap > Responses`. The checks are
 // `../operation-checks.ts`'. Redocly 2.87.0 `rules/common/operation-4xx-response.ts` (MIT, see NOTICE).
 
-import { defineRule, getProp, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { defineRule, getProp, type NodeView, type RuleContext } from "@api-spec/lint-core"
 import {
   hasRedoclySuccess,
   NATIVE_CODES,

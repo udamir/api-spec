@@ -42,7 +42,7 @@ export class Note {
 export type Field = "before" | "lead" | "after" | "trail"
 
 const fail = (what: string): never => {
-  throw new TypeError(`@aspec/yaml: invalid option comments: ${what}`)
+  throw new TypeError(`@api-spec/yaml: invalid option comments: ${what}`)
 }
 
 /** The note of `path` under `root`. */
@@ -121,7 +121,7 @@ export const isBlock = (text: string): boolean => {
 
 /** `own` keys in the order `listed` asks for: listed keys that are own first, the others after in their order. */
 export const ordered = (own: readonly string[], listed: unknown): readonly string[] => {
-  if (!Array.isArray(listed)) throw new TypeError("@aspec/yaml: the keys option must return an array of keys")
+  if (!Array.isArray(listed)) throw new TypeError("@api-spec/yaml: the keys option must return an array of keys")
   if (listed.length === 0) return own
   const present = new Set(own)
   const out: string[] = []

@@ -4,7 +4,7 @@
 // the Redocly profile both halves are Redocly's `operation-tag-defined` (`missing`: no tags, `undeclared`). Class L
 // tree rules: the check of the visited operation; Redocly's `null` operations of path items at the path item.
 
-import { getProp, isObject, type NativeRule } from "@aspec/lint-core"
+import { getProp, isObject, type NativeRule } from "@api-spec/lint-core"
 import { objectPort, xWebhookOperationObjects, type ObjectCheck } from "./operations.ts"
 import { implementation, isRedocly, nativeRule, OPENAPI, REDOCLY_DOCS, resolveOptions } from "./support.ts"
 import type { NativeRuleRequest } from "./types.ts"

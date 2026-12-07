@@ -2,6 +2,6 @@
   "name": "aspec-api-consumer",
   "version": "0.0.0",
   "private": true,
-  "description": "A third-party package written against the public API of @aspec/lint and @aspec/jv, installed from the packed tarballs",
+  "description": "A third-party package written against the public API of @api-spec/lint and @api-spec/jv, installed from the packed tarballs",
   "type": "module"
 }

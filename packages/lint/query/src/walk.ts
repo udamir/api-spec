@@ -1,7 +1,7 @@
 // One walk of a document through the automaton: pre-order, document order (array indexes, then `for...in` order of
 // own keys, which is `Object.keys` order), pruned where no expression can match below.
 
-import { isObject, isObjectLike, itemAt, type JsonObject, type JsonPath, type Segment } from "@aspec/lint-core"
+import { isObject, isObjectLike, itemAt, type JsonObject, type JsonPath, type Segment } from "@api-spec/lint-core"
 import type { Accept, DynamicStep, State } from "./automaton.ts"
 import { plusPath } from "./field-path.ts"
 import { member } from "./js-ops.ts"

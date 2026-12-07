@@ -2,7 +2,7 @@
 // `unique-enum-value-names`, `require-nullable-fields-with-oneof`, `require-type-pattern-with-oneof` and
 // `strict-id-in-types`, each over the definitions and extensions graphql-eslint visits.
 
-import type { GqlField, GqlTypeDefinition } from "@aspec/lint-core"
+import type { GqlField, GqlTypeDefinition } from "@api-spec/lint-core"
 import { quote } from "../messages.ts"
 import { nodeRange } from "./locations.ts"
 import { capitalized, displayNodeName, englishJoin, getNodeName, nameOf } from "./names.ts"

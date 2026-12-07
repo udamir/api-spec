@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { readFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { parseYaml } from "@aspec/lint-adapters"
+import { parseYaml } from "@api-spec/lint-adapters"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
 import { isProtoPath, MAX_PROTO_WORKERS, protoUnits, protoWorkers, readInput, readText, unitOf } from "./input.ts"
 import { discoverChoice, loadChoice, rulesetFor } from "./select.ts"

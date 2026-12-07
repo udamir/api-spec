@@ -5,7 +5,7 @@ import { at } from "../test/load.ts"
 import { inputFields, outputFields, typeOf } from "./helpers.ts"
 import { buildModel } from "./model.ts"
 import { Node } from "./node.ts"
-import { openapi3Tree } from "@aspec/lint-kinds"
+import { openapi3Tree } from "@api-spec/lint-kinds"
 
 describe("malformed OpenAPI documents", () => {
   const model = buildModel({

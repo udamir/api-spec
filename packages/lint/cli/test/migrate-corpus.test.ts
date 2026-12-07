@@ -5,7 +5,7 @@
 
 import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
-import type { LoadOptions } from "@aspec/lint-loader"
+import type { LoadOptions } from "@api-spec/lint-loader"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { CORPUS, installCorpusHooks } from "../../loader/test/support/corpus-hooks.ts"
 import { documentText, FIXTURES, loadBases, loadSuite } from "../../loader/test/support/fixtures.ts"

@@ -1,5 +1,5 @@
 {
-  "name": "@aspec/lint-adapters",
+  "name": "@api-spec/lint-adapters",
   "version": "0.1.0",
   "private": true,
   "description": "Parsers: JSON and YAML with Spectral-identical diagnostics and ranges, .proto modules and buf images",
@@ -14,8 +14,8 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@aspec/lint-core": "workspace:*",
-    "@aspec/yaml": "workspace:*",
+    "@api-spec/lint-core": "workspace:*",
+    "@api-spec/yaml": "workspace:*",
     "gqlapi": "0.6.0",
     "graphql": "16.15.0",
     "protoapi": "0.1.0"

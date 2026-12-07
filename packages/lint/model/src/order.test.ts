@@ -1,4 +1,4 @@
-import type { ModelNode } from "@aspec/lint-core"
+import type { ModelNode } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { buildModel } from "./model.ts"
 import { firstOfKinds, nodesOfKinds } from "./order.ts"

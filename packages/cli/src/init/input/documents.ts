@@ -5,7 +5,7 @@
  */
 import type { Finding } from '../../report/index.ts';
 import { isRepoPath, type FileStore } from '../../store/index.ts';
-import { parse } from '@aspec/yaml';
+import { parse } from '@api-spec/yaml';
 import { isJson, type Json } from '../../util/index.ts';
 import { parseYaml, parseYamlBytes, type ParsedYaml } from '../../yaml/index.ts';
 

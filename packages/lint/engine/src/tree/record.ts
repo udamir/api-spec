@@ -7,7 +7,7 @@
 // Recordings nest: a target followed inside another is stored once, in its own recording, and linked from the outer
 // one. This is the dereference's memo (one output object per target) expressed as states.
 
-import type { JsonPath, Segment } from "@aspec/lint-core"
+import type { JsonPath, Segment } from "@api-spec/lint-core"
 import type { Bound } from "./rules.ts"
 import type { State } from "./state.ts"
 

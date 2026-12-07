@@ -2,8 +2,8 @@
 // and label, in the same order.
 
 import { describe, expect, it } from "vite-plus/test"
-import { toPointer } from "@aspec/lint-core"
-import { buildModel, detectFormats } from "@aspec/lint-model"
+import { toPointer } from "@api-spec/lint-core"
+import { buildModel, detectFormats } from "@api-spec/lint-model"
 import { modelFixture, treeOf } from "../../test/tree.ts"
 import { nodesOf } from "./run.ts"
 

@@ -13,7 +13,7 @@ import {
   type Segment,
   type Suggestion,
   type SeverityNumber,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 
 /** The tree a raw path belongs to: the compat trees, or a model crawled over the raw or the resolved tree. */
 export type Tree = "resolved" | "unresolved" | "model-raw" | "model-resolved"
@@ -84,7 +84,7 @@ export const failedMessage = (functionName: string, error: unknown): string =>
   `Function "${functionName}" failed: ${errorMessage(error)}`
 
 /**
- * A failure of a Spectral function a tree rule hosts (`@aspec/lint-compat`'s `hosted` and `spectralKernel`), worded as
+ * A failure of a Spectral function a tree rule hosts (`@api-spec/lint-compat`'s `hosted` and `spectralKernel`), worded as
  * Spectral's runner words it (`threwMessage`, `failedMessage`): the tree route reports its message as it is, at the
  * function's lint target (`path`, a path of the walked tree), not as the failure of the visitor that called it.
  */

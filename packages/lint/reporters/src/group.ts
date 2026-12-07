@@ -1,6 +1,6 @@
 // Grouping, severity names and summaries, as spectral-formatters' `utils` compute them.
 
-import type { LintResult, SeverityNumber } from "@aspec/lint-core"
+import type { LintResult, SeverityNumber } from "@api-spec/lint-core"
 
 /** Results of one source, in input order. */
 export interface SourceGroup {

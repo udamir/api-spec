@@ -2,7 +2,7 @@
 // one module whose import roots come from the `package` of each file (buf's PACKAGE_DIRECTORY_MATCH, as in H5).
 
 import { dirname, join, resolve, sep } from "node:path"
-import { codePointCompare, itemAt } from "@aspec/lint-core"
+import { codePointCompare, itemAt } from "@api-spec/lint-core"
 import { readBufWorkYaml, readBufYaml, readLintConfig } from "./buf-config.ts"
 import type { BufLintConfig, BufModuleConfig } from "./buf-config.ts"
 import { ancestors, isDirectory, isInside, listProtoFiles, nodeProtoIO, tryReadFile } from "./io.ts"

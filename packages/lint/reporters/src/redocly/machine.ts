@@ -1,6 +1,6 @@
 // Redocly's machine-readable formats: `json` (`{ totals, version, problems }`), `codeclimate` and `github-actions`.
 
-import type { Suggestion } from "@aspec/lint-core"
+import type { Suggestion } from "@api-spec/lint-core"
 
 import { keyOrder, type ProblemKey } from "./order.ts"
 import { isAbsoluteUrl, nodeRelative, type Place, type Problem } from "./problem.ts"

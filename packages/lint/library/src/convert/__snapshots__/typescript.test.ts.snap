@@ -6,8 +6,8 @@ exports[`convert --emit ts > writes Spectral rules as defineRule modules, verifi
 // own functions are imported from their modules and run by \`hosted\`, as Spectral's runner calls them. aspec-lint.yaml
 // enables each rule by its name (\`module: ./aspec-lint.rules.ts\`).
 
-import { hosted, spectralKernel } from "@aspec/lint/compat"
-import { defineRule, type PathTree } from "@aspec/lint/rule"
+import { hosted, spectralKernel } from "@api-spec/lint/compat"
+import { defineRule, type PathTree } from "@api-spec/lint/rule"
 import __fnModule0 from "./functions/short.js"
 import { default as __fn1 } from "./functions/named.js"
 import __fnModule2 from "./functions/member.js"

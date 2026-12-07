@@ -13,7 +13,7 @@ import {
   type NodeView,
   type RuleContext,
   type RuleDefinition,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { portRule } from "./implementation.ts"
 import { isRef, resolveRef } from "./resolve.ts"
 import { documentOf } from "./tree-sites.ts"

@@ -4,7 +4,7 @@
 // `values`, arguments `args`), with their descriptions, directive usages and type references. A type's own range is its
 // definition's; members added by `extend` are located in the extension.
 
-import { LineMap, toPointer, type JsonPath, type Range } from "@aspec/lint-core"
+import { LineMap, toPointer, type JsonPath, type Range } from "@api-spec/lint-core"
 import type {
   ASTNode,
   DefinitionNode,

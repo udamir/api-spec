@@ -6,7 +6,7 @@ import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
-import { coreFunctions } from "@aspec/lint-functions"
+import { coreFunctions } from "@api-spec/lint-functions"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { emitModule, identifierOf, specifierOf } from "./emit-ts.ts"
 import { indexScopeModules, isAsyncFunction, provenanceOf, type Provenance } from "./provenance.ts"
@@ -57,7 +57,7 @@ describe("emitModule", () => {
     ])
     expect(text).toContain('import { "x-y" as __fn0 } from "./a.mjs"\nimport __fnModule1 from "./b.js"\n')
     expect(text).toContain('const a = [__fn0, __fnModule1["z-1"], __fn0, ]')
-    expect(text).not.toContain("@aspec/lint/compat")
+    expect(text).not.toContain("@api-spec/lint/compat")
   })
 })
 
@@ -127,7 +127,7 @@ describe("provenanceOf", () => {
   })
 
   it("finds exports of the ES modules the module hook loaded, each read once", async () => {
-    const key = Symbol.for("@aspec/lint-compat.scope-modules")
+    const key = Symbol.for("@api-spec/lint-compat.scope-modules")
     const before: unknown = Reflect.get(globalThis, key)
     writeFileSync(join(dir, "hooked.mjs"), "export const h = () => []\n")
     const url = pathToFileURL(join(dir, "hooked.mjs")).href

@@ -1,6 +1,6 @@
-# @aspec/lint-resolver
+# @api-spec/lint-resolver
 
-Bundling of multi-file APIs into one document with a bundle source map, Spectral's resolved tree (cut-mode dereference), the two-phase origin mapping and the Spectral-shaped inventory views, on api-ref-bundler 1.1.0 (design 02 §2.3 "Bundling", §2.5, 06 P3 and P11). No Node API: paths are POSIX paths resolved as `path.posix.resolve` resolves them (`src/paths.ts`, against `process.cwd()` when there is a `process`, else `/`), so the package runs in browsers (the `@aspec/lint/embed` entry).
+Bundling of multi-file APIs into one document with a bundle source map, Spectral's resolved tree (cut-mode dereference), the two-phase origin mapping and the Spectral-shaped inventory views, on api-ref-bundler 1.1.0 (design 02 §2.3 "Bundling", §2.5, 06 P3 and P11). No Node API: paths are POSIX paths resolved as `path.posix.resolve` resolves them (`src/paths.ts`, against `process.cwd()` when there is a `process`, else `/`), so the package runs in browsers (the `@api-spec/lint/embed` entry).
 
 ## Exports
 

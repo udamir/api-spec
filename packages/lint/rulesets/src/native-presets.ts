@@ -5,7 +5,7 @@
 // keeps the rules a mode leaves out), so a setting naming any catalog rule finds it. Compiled on first use: the catalog
 // data and the native rule ports are imported then (`builtins.ts`), never on the path of the `spectral:*` presets.
 
-import { setOwn, type Rule, type Ruleset } from "@aspec/lint-core"
+import { setOwn, type Rule, type Ruleset } from "@api-spec/lint-core"
 import { applyCompat } from "./catalog/compat.ts"
 import { compileCatalog } from "./catalog/compile.ts"
 import { graphqlPresetOf, presetSettings } from "./catalog/presets.ts"

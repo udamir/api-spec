@@ -1,4 +1,4 @@
-// Type tests of `@aspec/jv`, `@aspec/jv/examples` and the unsupported `@aspec/jv/internal`.
+// Type tests of `@api-spec/jv`, `@api-spec/jv/examples` and the unsupported `@api-spec/jv/internal`.
 
 import { expectTypeOf } from "expect-type"
 import {
@@ -16,7 +16,7 @@ import {
   type SchemaResult,
   type Scope,
   type Segment,
-} from "@aspec/jv"
+} from "@api-spec/jv"
 import {
   exampleSites,
   exampleValidator,
@@ -30,16 +30,16 @@ import {
   type SchemaPosition,
   type Scope as ExampleScope,
   type Semantics,
-} from "@aspec/jv/examples"
-import { oasExampleResults, schemaResults, standaloneHost, type SpectralHost } from "@aspec/jv/internal"
-// @ts-expect-error the Spectral-kernel helpers are not part of `@aspec/jv`
-import { issueResults } from "@aspec/jv"
-// @ts-expect-error nor of `@aspec/jv/examples`
-import { oasSchemaResults } from "@aspec/jv/examples"
-// @ts-expect-error dialect detection is not public (it is in `@aspec/jv/internal`)
-import { detectDialect } from "@aspec/jv"
+} from "@api-spec/jv/examples"
+import { oasExampleResults, schemaResults, standaloneHost, type SpectralHost } from "@api-spec/jv/internal"
+// @ts-expect-error the Spectral-kernel helpers are not part of `@api-spec/jv`
+import { issueResults } from "@api-spec/jv"
+// @ts-expect-error nor of `@api-spec/jv/examples`
+import { oasSchemaResults } from "@api-spec/jv/examples"
+// @ts-expect-error dialect detection is not public (it is in `@api-spec/jv/internal`)
+import { detectDialect } from "@api-spec/jv"
 
-// `@aspec/jv`: standalone schemas
+// `@api-spec/jv`: standalone schemas
 const validator = new SchemaValidator()
 expectTypeOf(validator.check({ type: "string" }, 1)).toEqualTypeOf<CheckResult>()
 expectTypeOf(validator.results(1, [], { schema: { type: "string" } })).toEqualTypeOf<SchemaResult[]>()
@@ -50,7 +50,7 @@ expectTypeOf(equal).toEqualTypeOf<(a: unknown, b: unknown) => boolean>()
 expectTypeOf<Segment>().toEqualTypeOf<string | number>()
 expectTypeOf<SchemaResult["path"]>().toEqualTypeOf<Segment[]>()
 
-// `@aspec/jv`: the schemas of a document
+// `@api-spec/jv`: the schemas of a document
 const document = new DocumentValidator({ openapi: "3.1.0" }, { dialect: "draft2020-12" })
 const node = document.nodeAt("/components/schemas/Pet")
 expectTypeOf(node).toEqualTypeOf<SchemaNode | undefined>()
@@ -65,7 +65,7 @@ expectTypeOf<Scope>().toEqualTypeOf<"request" | "response" | null>()
 expectTypeOf<ExampleScope>().toEqualTypeOf<Scope>()
 expectTypeOf<CheckOptions["scope"]>().toEqualTypeOf<Scope | undefined>()
 
-// `@aspec/jv/examples`
+// `@api-spec/jv/examples`
 expectTypeOf<Semantics>().toEqualTypeOf<"native" | "redocly" | "spectral">()
 const examples = exampleValidator({ openapi: "3.1.0" }, { semantics: "native", version: "oas3_1" })
 expectTypeOf(examples.validateSite("oas:MediaType", {}, [], "request")).toEqualTypeOf<readonly ExampleResult[]>()
@@ -80,7 +80,7 @@ expectTypeOf(holdsExamples("oas:Parameter", {})).toEqualTypeOf<boolean>()
 expectTypeOf<JsonPath>().toEqualTypeOf<readonly Segment[]>()
 expectTypeOf<ExampleSite["scope"]>().toEqualTypeOf<Scope>()
 
-// `@aspec/jv/internal` (no compatibility guarantee): reachable, typed
+// `@api-spec/jv/internal` (no compatibility guarantee): reachable, typed
 expectTypeOf(schemaResults([], [], 1)).toEqualTypeOf<SchemaResult[]>()
 expectTypeOf(standaloneHost()).toEqualTypeOf<SpectralHost>()
 expectTypeOf(oasExampleResults).returns.toEqualTypeOf<SchemaResult[] | undefined>()

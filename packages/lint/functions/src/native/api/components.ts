@@ -3,7 +3,7 @@
 // registers, used by references at typed positions and discriminator mappings, schemas extending a discriminator
 // exempt). Redocly 2.87.0 `rules/oas3/no-unused-components.ts` (MIT, see NOTICE).
 
-import { escapePointerToken, getPath, getProp, getString, type JsonPath } from "@aspec/lint-core"
+import { escapePointerToken, getPath, getProp, getString, type JsonPath } from "@api-spec/lint-core"
 import { unused } from "../messages.ts"
 import { asyncApiMajor, facetOn, keysOf, oasVersion, refTarget, resolveRef } from "./support.ts"
 import { xWebhooksModel } from "./tree/x-webhooks.ts"

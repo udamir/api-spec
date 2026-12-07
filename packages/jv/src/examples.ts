@@ -1,5 +1,5 @@
 /**
- * `@aspec/jv/examples`: the example-validation engine. Example values of OpenAPI, AsyncAPI, Arazzo and GraphAPI
+ * `@api-spec/jv/examples`: the example-validation engine. Example values of OpenAPI, AsyncAPI, Arazzo and GraphAPI
  * documents validated against their schemas with Spectral's, Redocly's or aspec lint's native semantics, on one shared
  * validator per document, memoized per source location. No runtime dependency, no Node built-in. Frozen public API
  * (semver).

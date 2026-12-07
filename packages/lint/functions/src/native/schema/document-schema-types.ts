@@ -2,7 +2,7 @@
 // types with their declared properties, catch-all and item types, required members, and the scalar schemas of their
 // fields; `normalizeTypes` links the type names of one version's tree to its types, as Redocly's does.
 
-import { isPlainObject } from "@aspec/lint-core"
+import { isPlainObject } from "@api-spec/lint-core"
 
 /** The JSON types a scalar field can name. */
 export type ScalarTypeName = "string" | "boolean" | "number" | "integer" | "object" | "array"

@@ -1,11 +1,11 @@
 import { defineConfig } from "vite-plus"
 
-/** The private workspace packages under `packages/lint/` (bundled into `@aspec/lint`). */
+/** The private workspace packages under `packages/lint/` (bundled into `@api-spec/lint`). */
 const PACKAGES =
   "{adapters,cli,compat,core,engine,functions,kinds,library,loader,model,query,reporters,resolver,rulesets}"
 
 /**
- * One config for the linter (`@aspec/lint` and its private workspace packages): oxfmt, oxlint (type-aware, with type
+ * One config for the linter (`@api-spec/lint` and its private workspace packages): oxfmt, oxlint (type-aware, with type
  * check), vitest and the one `vp pack` build. Quality gates: cyclomatic complexity <= 10 per function, nesting <= 4,
  * functions <= 60 lines, files <= 400 lines, no `any`, no non-null assertions, no floating promises, 100 % coverage of
  * `<package>/src` and of `src` (the facade's entries).
@@ -98,7 +98,7 @@ export default defineConfig({
       thresholds: { lines: 100, functions: 100, statements: 100, branches: 100 },
     },
   },
-  // One build: the entries of `@aspec/lint` and the process entries its code starts (pool workers, protobuf chunk
+  // One build: the entries of `@api-spec/lint` and the process entries its code starts (pool workers, protobuf chunk
   // workers, the module hook's loader thread), each next to the chunks that load it; the private workspace packages
   // are bundled, shared code split into chunks loaded on first use.
   pack: {
@@ -123,7 +123,7 @@ export default defineConfig({
     sourcemap: true,
     clean: true,
     fixedExtension: true,
-    deps: { alwaysBundle: [/^@aspec\/lint-/] },
+    deps: { alwaysBundle: [/^@api-spec\/lint-/] },
     inputOptions: { resolve: { conditionNames: ["source", "import", "default"] } },
   },
 })

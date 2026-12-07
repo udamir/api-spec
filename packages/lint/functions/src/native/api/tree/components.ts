@@ -18,7 +18,7 @@ import {
   type RuleContext,
   type RuleDefinition,
   type WrittenReference,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import {
   markMapping,
   markReference,

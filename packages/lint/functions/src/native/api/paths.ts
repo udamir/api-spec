@@ -5,7 +5,7 @@
 // 2.87.0 `rules/common/{no-identical-paths,path-declaration-must-exist,no-path-trailing-slash,path-not-include-query,
 // no-http-verbs-in-paths,paths-kebab-case,path-segment-plural,path-http-verbs-order}.ts` (MIT, see NOTICE).
 
-import { AspecLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@api-spec/lint-core"
 import { notCase, quote } from "../messages.ts"
 import { isSingular } from "./pluralize.ts"
 import { isRedocly, keysOf, option, stringsOption, worded } from "./support.ts"

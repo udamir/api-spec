@@ -10,7 +10,7 @@ import type {
   ReadFile,
   UnresolvedReference,
   WrittenReference,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import type { EntryDereference } from "./ref-map.ts"
 
 /** How `bundle` reads, parses and confines the documents an entry document references. */

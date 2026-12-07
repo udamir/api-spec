@@ -1,5 +1,5 @@
-import type { Rule } from "@aspec/lint-core"
-import { aas2, oas2, oas3, oas3_0, oas3_1, oas3_2 } from "@aspec/lint-model"
+import type { Rule } from "@api-spec/lint-core"
+import { aas2, oas2, oas3, oas3_0, oas3_1, oas3_2 } from "@api-spec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { fixtureCatalog, fixtureRulesets } from "../../test/catalog-fixture.ts"
 import { explicitSettings } from "./cells.ts"

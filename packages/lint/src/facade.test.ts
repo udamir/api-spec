@@ -1,20 +1,20 @@
-// The entries of `@aspec/lint` re-export a curated part of the linter's private workspace packages (design chapter 16
+// The entries of `@api-spec/lint` re-export a curated part of the linter's private workspace packages (design chapter 16
 // §16.4.8): each value is the package's own (the build bundles one copy), and each entry exports exactly its list.
 
-import * as compat from "@aspec/lint-compat"
-import * as core from "@aspec/lint-core"
-import * as kinds from "@aspec/lint-kinds"
-import * as library from "@aspec/lint-library"
-import * as embedding from "@aspec/lint-library/embed"
-import * as reporters from "@aspec/lint-reporters"
-import * as redocly from "@aspec/lint-reporters/redocly"
-import * as cli from "@aspec/lint-cli"
+import * as compat from "@api-spec/lint-compat"
+import * as core from "@api-spec/lint-core"
+import * as kinds from "@api-spec/lint-kinds"
+import * as library from "@api-spec/lint-library"
+import * as embedding from "@api-spec/lint-library/embed"
+import * as reporters from "@api-spec/lint-reporters"
+import * as redocly from "@api-spec/lint-reporters/redocly"
+import * as cli from "@api-spec/lint-cli"
 import { describe, expect, it } from "vite-plus/test"
 
 const pick = (module: object, names: readonly string[]): Record<string, unknown> =>
   Object.fromEntries(names.map((name) => [name, Reflect.get(module, name)]))
 
-describe("@aspec/lint entries", () => {
+describe("@api-spec/lint entries", () => {
   it("re-export the curated library, embedding API, reporters and command group", async () => {
     const index = await import("./index.ts")
     expect(Object.keys(index).sort()).toEqual([
@@ -68,7 +68,7 @@ describe("@aspec/lint entries", () => {
   it("expose the converter and its verifier from /convert", async () => {
     const entry = await import("./convert.ts")
     expect(Object.keys(entry).sort()).toEqual(["convert", "verify"])
-    const converter = await import("@aspec/lint-library/convert")
+    const converter = await import("@api-spec/lint-library/convert")
     expect(entry.convert).toBe(converter.convertAndVerify)
     expect(entry.verify).toBe(converter.verify)
   })

@@ -2,10 +2,10 @@
 // (`NativeRule.tree`) run on the tree engine, its reports listed as `pointer message` (`^` marks a report on the key),
 // sorted. The implementations are the registry's.
 
-import { toPointer, type JsonPath } from "@aspec/lint-core"
-import { adaptNative, runTree, Sink } from "@aspec/lint-engine/tree"
-import { builtinTree } from "@aspec/lint-kinds"
-import { detectFormats, treeKey } from "@aspec/lint-model"
+import { toPointer, type JsonPath } from "@api-spec/lint-core"
+import { adaptNative, runTree, Sink } from "@api-spec/lint-engine/tree"
+import { builtinTree } from "@api-spec/lint-kinds"
+import { detectFormats, treeKey } from "@api-spec/lint-model"
 import { metaRules } from "../src/native/meta/registry.ts"
 import type { NativeRuleImplementation } from "../src/native/types.ts"
 import { assertNativeStyle } from "./message-style.ts"

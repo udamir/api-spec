@@ -1,10 +1,10 @@
-// Smoke test of `@aspec/jv/examples` as a viewer uses it: bundles the entry for the browser with the workspace's
+// Smoke test of `@api-spec/jv/examples` as a viewer uses it: bundles the entry for the browser with the workspace's
 // bundler (one file, any Node built-in import fails the build), loads the bundle in headless Chromium (Playwright's
 // Chromium, or the installed Google Chrome), validates the examples of an OpenAPI 3.1 document with each semantics
 // (the built-in site table, `validateSite`) and one example with `validateExample`, and compares the results with
-// the same calls in Node. `@aspec/jv` has no dependency on the linter: the bundle holds no lint package.
+// the same calls in Node. `@api-spec/jv` has no dependency on the linter: the bundle holds no lint package.
 //
-// Usage: pnpm --filter @aspec/jv build && node scripts/browser-examples.ts [--source]   (--source: the TypeScript)
+// Usage: pnpm --filter @api-spec/jv build && node scripts/browser-examples.ts [--source]   (--source: the TypeScript)
 
 import { createServer } from "node:http"
 import { builtinModules, createRequire } from "node:module"
@@ -57,7 +57,7 @@ const DOCUMENT = {
   },
 }
 
-const ENTRY = `import { exampleSites, exampleValidator, validateExample } from "@aspec/jv/examples"
+const ENTRY = `import { exampleSites, exampleValidator, validateExample } from "@api-spec/jv/examples"
 export const run = (root) => {
   const out = {}
   for (const semantics of ["spectral", "native", "redocly"]) {
@@ -79,7 +79,8 @@ const standalone = {
   resolveId(id: string, importer: string | undefined): void {
     if (BUILTINS.has(id) || id.startsWith("node:"))
       throw new Error(`Node built-in '${id}' imported by ${importer ?? "the entry"}`)
-    if (id.startsWith("@aspec/lint")) throw new Error(`linter package '${id}' imported by ${importer ?? "the entry"}`)
+    if (id.startsWith("@api-spec/lint"))
+      throw new Error(`linter package '${id}' imported by ${importer ?? "the entry"}`)
   },
 }
 
@@ -92,7 +93,7 @@ const bundle = async (): Promise<string> => {
     root: JV,
     plugins: [standalone],
     resolve: {
-      alias: { "@aspec/jv/examples": join(JV, source ? "src/examples.ts" : "dist/examples.mjs") },
+      alias: { "@api-spec/jv/examples": join(JV, source ? "src/examples.ts" : "dist/examples.mjs") },
       conditions: [...(source ? ["source"] : []), "browser", "module", "import", "default"],
     },
     build: {

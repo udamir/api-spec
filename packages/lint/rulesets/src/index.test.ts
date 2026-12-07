@@ -1,5 +1,5 @@
-import { ALL_FORMATS, detectFormats } from "@aspec/lint-model"
-import { asyncApiFunctions, coreFunctions, oasFunctions, sharedFunctions } from "@aspec/lint-functions"
+import { ALL_FORMATS, detectFormats } from "@api-spec/lint-model"
+import { asyncApiFunctions, coreFunctions, oasFunctions, sharedFunctions } from "@api-spec/lint-functions"
 import { describe, expect, it } from "vite-plus/test"
 import {
   asyncApiRuleset,
@@ -69,7 +69,7 @@ describe("FORMAT_WORLDS", () => {
     {},
   ]
 
-  it("are the format sets @aspec/lint-model detects", () => {
+  it("are the format sets @api-spec/lint-model detects", () => {
     expect(samples.map((sample) => [...detectFormats(sample, ALL_FORMATS)])).toEqual(FORMAT_WORLDS)
   })
 })

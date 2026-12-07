@@ -1,8 +1,8 @@
 // Type checks and keyword predicates shared by the error-collecting and the boolean validator, with Ajv 8 semantics
 // under Spectral's options (`strict: true`, so numbers must be finite; regular expressions with the `u` flag).
 
-import { escapePointerToken, isObject, isObjectLike, itemAt } from "@aspec/lint-core"
-import { equal } from "@aspec/jv"
+import { escapePointerToken, isObject, isObjectLike, itemAt } from "@api-spec/lint-core"
+import { equal } from "@api-spec/jv"
 import type { LiteNode, LiteSchema } from "./types.ts"
 
 const TYPE_CHECKS: ReadonlyMap<string, (data: unknown) => boolean> = new Map([

@@ -5,7 +5,7 @@
 // `FieldDefinition[parent.name.value=Query]`, `FieldDefinition[gqlType.gqlType.name.value=Boolean]` and the comma lists
 // graphql-eslint documents. Any other selector (combinators, pseudo-classes, wildcards) is rejected at load.
 
-import { AspecLintError, type GqlNode, type GraphqlFacts } from "@aspec/lint-core"
+import { AspecLintError, type GqlNode, type GraphqlFacts } from "@api-spec/lint-core"
 import { isNode, member } from "./nodes.ts"
 
 interface Attribute {

@@ -2,7 +2,7 @@
 // packed source map's buffers transferred; a failure posts `{ error }`.
 
 import { parentPort, workerData } from "node:worker_threads"
-import { errorMessage } from "@aspec/lint-core"
+import { errorMessage } from "@api-spec/lint-core"
 import { buildChunk } from "./chunk.ts"
 import type { ChunkInput } from "./chunk.ts"
 

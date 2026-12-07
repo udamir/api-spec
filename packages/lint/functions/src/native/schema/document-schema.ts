@@ -7,7 +7,7 @@
 // official JSON Schemas (`validator: json-schema`, the native default) are Spectral's implementation, which the
 // catalog runs beside this rule (`SPECTRAL_VARIANTS`).
 
-import { AspecLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@api-spec/lint-core"
 import { portRule, type NativeRuleImplementation, type NativeRuleRequest } from "./implementation.ts"
 import type { Settings } from "./document-schema-check.ts"
 import { documentSchemaTree } from "./document-schema-tree.ts"

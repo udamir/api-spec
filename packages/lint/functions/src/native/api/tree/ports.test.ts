@@ -1,7 +1,7 @@
 // Places and branches of the ports the rule tests do not reach.
-import { Sink, adaptNative, runTree } from "@aspec/lint-engine/tree"
-import { builtinTree } from "@aspec/lint-kinds"
-import { detectFormats, treeKey } from "@aspec/lint-model"
+import { Sink, adaptNative, runTree } from "@api-spec/lint-engine/tree"
+import { builtinTree } from "@api-spec/lint-kinds"
+import { detectFormats, treeKey } from "@api-spec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { openapi, runBoth, runNative } from "../../../../test/native-api-support.ts"
 import { API_RULES } from "../registry.ts"

@@ -3,7 +3,7 @@
 // `spec-discriminator-defaultMapping`, `spec-no-invalid-additionalOperations`, `spec-no-invalid-encoding-combinations`,
 // `spec-no-invalid-tag-parents`, `spec-example-values`. Redocly 2.87.0 `rules/oas3/spec-*.ts` (MIT, see NOTICE).
 
-import { getArray, getProp, getString, hasOwn, isObject, isObjectLike, type JsonPath } from "@aspec/lint-core"
+import { getArray, getProp, getString, hasOwn, isObject, isObjectLike, type JsonPath } from "@api-spec/lint-core"
 import { noMatch, notAllowed, notDefined, quote } from "../messages.ts"
 import { isRedocly, keysOf, oasVersion, printed, refTarget, resolveRef, worded } from "./support.ts"
 import type { NativeRuleRequest, Reports } from "./types.ts"

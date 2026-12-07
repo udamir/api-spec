@@ -1,5 +1,5 @@
-// e0d0fb4 copy (test oracle): `@stoplight/yaml` semantics over yaml-ast-parser's tree, as @aspec/lint's adapters
-// implemented them before @aspec/yaml; the locator reports offsets instead of line ranges.
+// e0d0fb4 copy (test oracle): `@stoplight/yaml` semantics over yaml-ast-parser's tree, as @api-spec/lint's adapters
+// implemented them before @api-spec/yaml; the locator reports offsets instead of line ranges.
 
 // The parts of `@stoplight/yaml-ast-parser`'s AST this package reads, and the scalar rules of its
 // `scalarInference` module (ported: `determineScalarType`, `parseYamlBoolean`, `parseYamlBigInteger`, `parseYamlFloat`).

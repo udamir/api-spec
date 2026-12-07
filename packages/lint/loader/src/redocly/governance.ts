@@ -3,8 +3,8 @@
 // (`assignConfig`); the common `rules` overwrite a version section's value only for the rules that section already
 // lists (`assignOnlyExistingConfig`); one spec version reads `{ ...rules, ...<version>Rules }`.
 
-import { isPlainObject } from "@aspec/lint-core"
-import type { Version } from "@aspec/lint-rulesets"
+import { isPlainObject } from "@api-spec/lint-core"
+import type { Version } from "@api-spec/lint-rulesets"
 
 /** A rule's value: a severity (`error`, `warn`, `off`) or `{ severity?, message?, ...options }`. */
 export type RuleValue = string | Readonly<Record<string, unknown>>

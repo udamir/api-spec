@@ -4,7 +4,7 @@
 // one of `requiredOneOf`, and each scalar member of its schema's JSON type, value, item type, pattern and lower bound.
 // Messages by profile (`document-schema-messages.ts`).
 
-import { isPlainObject, type JsonPath } from "@aspec/lint-core"
+import { isPlainObject, type JsonPath } from "@api-spec/lint-core"
 import { suggestionsFor } from "../suggest.ts"
 import type { StructMessages } from "./document-schema-messages.ts"
 import {

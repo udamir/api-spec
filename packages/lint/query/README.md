@@ -1,4 +1,4 @@
-# @aspec/lint-query
+# @api-spec/lint-query
 
 Spectral's JSONPath dialect, matched for many expressions in one walk of a document, with the semantics of nimma 0.2.3 as Spectral 6.17.1 runs it (nimma with its jsonpath-plus fallback). Also Spectral's `then.field` targets and the expressions of its `#{{...}}` message templates. No eval, no code generation, no runtime dependency on nimma, jsonpath-plus, lodash or expr-eval.
 

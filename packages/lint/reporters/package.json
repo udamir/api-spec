@@ -1,5 +1,5 @@
 {
-  "name": "@aspec/lint-reporters",
+  "name": "@api-spec/lint-reporters",
   "version": "0.1.0",
   "private": true,
   "description": "Output formats: stylish, JSON, SARIF, JUnit, GitHub, GitLab, Markdown and Spectral's formats",
@@ -19,7 +19,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@aspec/lint-core": "workspace:*"
+    "@api-spec/lint-core": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

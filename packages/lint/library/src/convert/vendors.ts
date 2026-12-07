@@ -3,9 +3,9 @@
 // graphql-eslint (catalog ids with graphql-eslint's options; settings aspec lint cannot run are dropped).
 
 import { relative } from "node:path"
-import { isPlainObject, type NativeRule } from "@aspec/lint-core"
-import { redoclySource } from "@aspec/lint-functions/assert"
-import type { MigrationResult, ReportRule, RuleMigration } from "@aspec/lint-loader"
+import { isPlainObject, type NativeRule } from "@api-spec/lint-core"
+import { redoclySource } from "@api-spec/lint-functions/assert"
+import type { MigrationResult, ReportRule, RuleMigration } from "@api-spec/lint-loader"
 import type { ConvertResult, RuleConversion } from "./types.ts"
 
 /** A file as the report names it (relative to the working directory). */

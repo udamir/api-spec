@@ -2,7 +2,7 @@
 // themselves, and member assertions over an object subject (`or`, `xor` as Spectral's; `requireAll`,
 // `mutuallyExclusive`, `mutuallyRequired` from Redocly's assertion set). Spectral's messages where Spectral has the check.
 
-import { isObject } from "@aspec/lint-core"
+import { isObject } from "@api-spec/lint-core"
 import { fail, PROPERTY, quotedList } from "./messages.ts"
 import type { Assertion, Failure, Subject } from "./types.ts"
 import type { MEMBER_ASSERTIONS, PRESENCE_ASSERTIONS } from "./vocabulary.ts"

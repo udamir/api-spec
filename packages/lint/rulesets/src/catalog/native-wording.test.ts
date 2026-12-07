@@ -1,5 +1,5 @@
-import type { FunctionContext, Rule, RuleFunction } from "@aspec/lint-core"
-import { messageStyleProblems } from "@aspec/lint-functions/native"
+import type { FunctionContext, Rule, RuleFunction } from "@api-spec/lint-core"
+import { messageStyleProblems } from "@api-spec/lint-functions/native"
 import { describe, expect, it } from "vite-plus/test"
 import { loadCatalog } from "./load.ts"
 import { NATIVE_WORDING, nativeWorded, oneClause } from "./native-wording.ts"

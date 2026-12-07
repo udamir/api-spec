@@ -7,7 +7,7 @@ import {
   type Format,
   type JsonPath,
   type ParsedDocument,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { syncCrawl, type CrawlContext } from "json-crawl"
 
 export interface ViewOptions {

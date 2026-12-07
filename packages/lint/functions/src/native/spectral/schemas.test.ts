@@ -1,5 +1,5 @@
-import type { NativeRuleContext, NativeReport, ResolvedValues } from "@aspec/lint-core"
-import { aas2_6 } from "@aspec/lint-model"
+import type { NativeRuleContext, NativeReport, ResolvedValues } from "@api-spec/lint-core"
+import { aas2_6 } from "@api-spec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import type { NativeSchemas } from "../types.ts"
 import { documentSchemaPort, payloadSchemaPort } from "./schemas.ts"

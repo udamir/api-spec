@@ -1,5 +1,5 @@
-import { defineRule, getObject, isObject } from "@aspec/lint-core"
-import { graphapiKinds, kindsOf, type TreeNode, type EngineTree } from "@aspec/lint-kinds"
+import { defineRule, getObject, isObject } from "@api-spec/lint-core"
+import { graphapiKinds, kindsOf, type TreeNode, type EngineTree } from "@api-spec/lint-kinds"
 import { describe, expect, it } from "vite-plus/test"
 import { modelFixture, protoFixture, runRules, treeOf, walkLines } from "../../test/tree.ts"
 import { SCHEMA_POSITIONS } from "./examples.ts"

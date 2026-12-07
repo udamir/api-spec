@@ -3,8 +3,8 @@
 // on: `files/<path>/…`, or the `file` of the service, message, enum or extension at `services/<fqn>/…` and
 // `components/<kind>/<fqn>/…`.
 
-import { isUnder } from "@aspec/lint-functions"
-import { getProp, getString, type FunctionResult, type JsonPath } from "@aspec/lint-core"
+import { isUnder } from "@api-spec/lint-functions"
+import { getProp, getString, type FunctionResult, type JsonPath } from "@api-spec/lint-core"
 
 const ELEMENT_KINDS = new Set(["messages", "enums", "extensions"])
 

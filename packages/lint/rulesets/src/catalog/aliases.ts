@@ -3,7 +3,7 @@
 // through buf's, vacuum rulesets through vacuum's, api-linter configs through api-linter's; `aspec-lint.yaml` ids are
 // canonical ids first, then any vendor id that is unambiguous across vendors.
 
-import { AspecLintError } from "@aspec/lint-core"
+import { AspecLintError } from "@api-spec/lint-core"
 import { VENDORS } from "./parse.ts"
 import type { Catalog, CatalogAlias, CatalogRule, Dialect, Vendor } from "./types.ts"
 

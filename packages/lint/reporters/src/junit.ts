@@ -1,6 +1,6 @@
 // The `junit` format: Spectral's layout, valid XML by default; byte parity with Spectral with `spectralCompat`.
 
-import type { LintResult } from "@aspec/lint-core"
+import type { LintResult } from "@api-spec/lint-core"
 
 import { groupBySource, startColumn, startLine } from "./group.ts"
 import { stoplightExtname } from "./paths.ts"

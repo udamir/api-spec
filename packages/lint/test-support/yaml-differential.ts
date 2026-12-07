@@ -1,11 +1,11 @@
 // The document differential of the YAML parser: the adapters' `parseYaml` and `redoclyLocator` (over
-// `@aspec/lint-yaml`) against their e0d0fb4 versions over yaml-ast-parser (`yaml-legacy/`). Compared: the data (key
+// `@api-spec/lint-yaml`) against their e0d0fb4 versions over yaml-ast-parser (`yaml-legacy/`). Compared: the data (key
 // order and shared objects included: every object is numbered on first sight), every parser diagnostic as is, the
 // node count, `hasRefs`, the range and key range of every path of the data with `closest` false and true plus missing
 // children, the key order of every object, and Redocly's positions of every path with and without `onKey`.
 
 import { isDeepStrictEqual } from "node:util"
-import type { JsonPath } from "@aspec/lint-core"
+import type { JsonPath } from "@api-spec/lint-core"
 import { redoclyLocator } from "../adapters/src/redocly-locate.ts"
 import type { TextDocument } from "../adapters/src/types.ts"
 import { parseYaml } from "../adapters/src/yaml.ts"

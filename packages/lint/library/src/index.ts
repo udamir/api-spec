@@ -1,11 +1,11 @@
-// The library (`@aspec/lint-library`, internal: the published entries `.` and `/embed` re-export a curated part): lint
+// The library (`@api-spec/lint-library`, internal: the published entries `.` and `/embed` re-export a curated part): lint
 // files, text and parsed documents of OpenAPI, AsyncAPI, Arazzo, GraphQL and protobuf modules; the embedding API for
 // hosts that parsed the document; what the command group needs besides.
 
-export { AspecLintError, type ErrorCode, type LintResult, type Ruleset } from "@aspec/lint-core"
-export type { ConfigReport, LoadedRuleset, LoadOptions, ReportRule, ReportSetting } from "@aspec/lint-loader"
-export { redoclyLocator, type LineCol, type RedoclyLocate } from "@aspec/lint-adapters"
-export type { CompatMode } from "@aspec/lint-rulesets"
+export { AspecLintError, type ErrorCode, type LintResult, type Ruleset } from "@api-spec/lint-core"
+export type { ConfigReport, LoadedRuleset, LoadOptions, ReportRule, ReportSetting } from "@api-spec/lint-loader"
+export { redoclyLocator, type LineCol, type RedoclyLocate } from "@api-spec/lint-adapters"
+export type { CompatMode } from "@api-spec/lint-rulesets"
 export { asLoaded, DEFAULT_RULESET, defaultRulesetNotes } from "./builtin.ts"
 export { clearRulesetCache, loadRuleset } from "./cache.ts"
 export { COMPAT_MODES, isCompatMode } from "./compat.ts"

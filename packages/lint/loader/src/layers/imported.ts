@@ -3,7 +3,7 @@
 // would be the identity but for the layer machinery's catalog view of user rules named like catalog rules (their
 // versions, their formats), so the vendor file is not merged at all and lints exactly as when it is given itself.
 
-import type { Ruleset } from "@aspec/lint-core"
+import type { Ruleset } from "@api-spec/lint-core"
 import type { LoadedRuleset } from "../definition/compile.ts"
 
 const inners = new WeakMap<LoadedRuleset, LoadedRuleset>()

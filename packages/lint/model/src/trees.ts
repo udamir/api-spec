@@ -1,8 +1,8 @@
-// Picks the kind tree of a document from its detected formats. The trees are built by `@aspec/lint-kinds` (the one
+// Picks the kind tree of a document from its detected formats. The trees are built by `@api-spec/lint-kinds` (the one
 // source of the kind trees: its builders), once per process and version.
 
-import type { Format, FormatFamily } from "@aspec/lint-core"
-import { kindRuleFor, type KindRule } from "@aspec/lint-kinds"
+import type { Format, FormatFamily } from "@api-spec/lint-core"
+import { kindRuleFor, type KindRule } from "@api-spec/lint-kinds"
 import { ALL_FORMATS, arazzo1, arazzo1_1, detectFormats, familyOf, versionOf } from "./formats.ts"
 
 /** The tree key of formats: family and version, e.g. `openapi 3.1`. */

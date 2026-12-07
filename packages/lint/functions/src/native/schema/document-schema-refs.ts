@@ -7,7 +7,7 @@
 //
 // The resolution runs on an explicit stack (no recursion), so a chain of any length cannot overflow the stack.
 
-import { isPlainObject, itemAt, type JsonPath } from "@aspec/lint-core"
+import { isPlainObject, itemAt, type JsonPath } from "@api-spec/lint-core"
 
 /** A composed reference a resolution passed through, and where it is. */
 export interface Hop {

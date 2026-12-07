@@ -2,7 +2,7 @@
 // `edges` field of a connection type returns (with the extensions' fields, as graphql-eslint reads them from the
 // schema); each must have `node` and `cursor` fields, the `Edge` suffix and a `node` implementing `Node`.
 
-import type { GqlType, GqlTypeDefinition, GraphqlFacts } from "@aspec/lint-core"
+import type { GqlType, GqlTypeDefinition, GraphqlFacts } from "@api-spec/lint-core"
 import { quote } from "../messages.ts"
 import { nodeRange } from "./locations.ts"
 import { nameOf, namedType, typeName } from "./names.ts"

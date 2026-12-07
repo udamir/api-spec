@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import type { SeverityNumber } from "@aspec/lint-core"
+import type { SeverityNumber } from "@api-spec/lint-core"
 
 import { CASES, RULES } from "../test/cases.ts"
 import { spectralFormat, TOOL_URI, TOOL_VERSION } from "../test/oracle.ts"

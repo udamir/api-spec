@@ -2,7 +2,7 @@
 // PACKAGE_LOWER_SNAKE_CASE, PACKAGE_VERSION_SUFFIX, FILE_LOWER_SNAKE_CASE, SYNTAX_SPECIFIED. buf reports the first
 // three without a location when there is no `package` statement; those results point at the file.
 
-import type { JsonPath, Range, RuleFunction } from "@aspec/lint-core"
+import type { JsonPath, Range, RuleFunction } from "@api-spec/lint-core"
 import { toLowerSnakeCase } from "./casing.ts"
 import type { ProtoFile } from "./model.ts"
 import { bufFunction, dirOf, ownFileList, quote, report } from "./rule.ts"

@@ -1,4 +1,4 @@
-// The kind-tree provider contract (design chapter 16 §16.3.6, §16.4.8): what `@aspec/lint/kinds` publishes, frozen from
+// The kind-tree provider contract (design chapter 16 §16.3.6, §16.4.8): what `@api-spec/lint/kinds` publishes, frozen from
 // 1.0. Types only. The built-in trees use a superset of these types (`internal-types.ts`), which stays internal.
 //
 // A kind tree is a json-crawl rule set whose path keys are positions (`"/paths"`, `"/*"`, `"/x-*"`) and whose other

@@ -1,8 +1,8 @@
 // The plumbing shared by the buf lint functions: options, the files that are linted, result paths and buf's
 // message formatting. Each function takes the ProtoAPI document root as input (`given: "$"`).
 
-import { AspecLintError, getProp, isObject } from "@aspec/lint-core"
-import type { DocumentView, FunctionContext, FunctionResult, JsonPath, RuleFunction } from "@aspec/lint-core"
+import { AspecLintError, getProp, isObject } from "@api-spec/lint-core"
+import type { DocumentView, FunctionContext, FunctionResult, JsonPath, RuleFunction } from "@api-spec/lint-core"
 import { protoIndex } from "./model.ts"
 import type { ProtoElement, ProtoFile, ProtoIndex } from "./model.ts"
 

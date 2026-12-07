@@ -1,7 +1,7 @@
 // The buf lint file rules as `proto:File` visitors (stage T6), and the package rules, which compare files, as
 // collectors of the files they visit (in document order) that check them after the walk.
 
-import type { NodeView, RuleContext } from "@aspec/lint-core"
+import type { NodeView, RuleContext } from "@api-spec/lint-core"
 import {
   fileLowerSnakeCase,
   hasSyntax,

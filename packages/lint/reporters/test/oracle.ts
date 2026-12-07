@@ -2,7 +2,7 @@
 
 import { createRequire } from "node:module"
 
-import type { LintResult } from "@aspec/lint-core"
+import type { LintResult } from "@api-spec/lint-core"
 
 import type { FormatName, FormatOptions, RuleMeta } from "../src/types.ts"
 

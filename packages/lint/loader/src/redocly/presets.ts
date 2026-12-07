@@ -2,7 +2,7 @@
 // MIT, `config/*.ts`) as governance: the per-version severities are the catalog's Redocly preset rows, the common
 // `rules` and the presets' rule options are the few entries the rows do not hold.
 
-import type { Catalog, RedoclyPresetRow } from "@aspec/lint-rulesets"
+import type { Catalog, RedoclyPresetRow } from "@api-spec/lint-rulesets"
 import {
   LINTED_VERSIONS,
   VERSION_SECTIONS,

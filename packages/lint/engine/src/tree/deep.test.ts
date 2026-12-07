@@ -1,7 +1,7 @@
 // The followed walk and its reference decisions run without recursion: chains of references far deeper than any stack
 // are resolved, located and replayed to the end, the same way every time.
 
-import { defineRule } from "@aspec/lint-core"
+import { defineRule } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { CHAIN_SHAPES, chainDocument } from "../../../test-support/deep-chains.ts"
 import { Sink } from "../sink.ts"

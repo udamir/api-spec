@@ -1,7 +1,7 @@
 // spectral-core's runtime checks of the ruleset schema (`x-spectral-runtime`): a rule function must be a function
 // whose `validator` accepts the options, and an alias in a `given` must resolve (validators/function.ts, alias.ts).
 
-import { isPlainObject } from "@aspec/lint-core"
+import { isPlainObject } from "@api-spec/lint-core"
 import { resolveAlias, type AliasMap } from "../definition/alias.ts"
 import { RulesetValidationError, wrapErrors } from "../errors.ts"
 import { items, members } from "../values.ts"

@@ -1,5 +1,5 @@
 {
-  "name": "@aspec/lint-query",
+  "name": "@api-spec/lint-query",
   "version": "0.1.0",
   "private": true,
   "description": "One-pass JSONPath automaton with Spectral semantics",
@@ -14,7 +14,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@aspec/lint-core": "workspace:*"
+    "@api-spec/lint-core": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

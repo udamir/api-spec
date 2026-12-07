@@ -1,5 +1,5 @@
-// Public API of @aspec/lint-loader: Spectral rulesets (YAML, JSON, JavaScript, TypeScript), `fast-lint.yaml`,
-// `redocly.yaml` and `buf.yaml` loaded into the compiled ruleset IR of `@aspec/lint-core` (Spectral rulesets with
+// Public API of @api-spec/lint-loader: Spectral rulesets (YAML, JSON, JavaScript, TypeScript), `fast-lint.yaml`,
+// `redocly.yaml` and `buf.yaml` loaded into the compiled ruleset IR of `@api-spec/lint-core` (Spectral rulesets with
 // Spectral's semantics and validation errors), and configuration files found together merged as layers (D-55).
 
 export { loadBufRulesets, type BufModuleRuleset } from "./buf.ts"

@@ -1,4 +1,4 @@
-// Public types of the `@aspec/lint` library (entries `.` and `/embed`). Types only.
+// Public types of the `@api-spec/lint` library (entries `.` and `/embed`). Types only.
 
 import type {
   AbortSignalLike,
@@ -8,9 +8,9 @@ import type {
   ParsedDocument,
   SuppressionDirective,
   TextEncoding,
-} from "@aspec/lint-core"
-import type { LoadedRuleset, LoadOptions } from "@aspec/lint-loader"
-import type { CompatMode } from "@aspec/lint-rulesets"
+} from "@api-spec/lint-core"
+import type { LoadedRuleset, LoadOptions } from "@api-spec/lint-loader"
+import type { CompatMode } from "@api-spec/lint-rulesets"
 import type { EngineChoice } from "./engine-choice.ts"
 
 /** A lint result: Spectral's `IRuleResult` plus the JSON Pointer of `path` in the result's `source`. */
@@ -38,7 +38,7 @@ export type LintInput =
   | { readonly text: string; readonly source?: string | null }
 
 /**
- * A document parsed by `@aspec/lint-adapters`: an input of the library's own tools and tests (not exported by the
+ * A document parsed by `@api-spec/lint-adapters`: an input of the library's own tools and tests (not exported by the
  * public entries).
  */
 export interface ParsedInput {
@@ -81,18 +81,18 @@ export interface LintOptions {
   readonly references?: "follow" | "ignore"
   /** An aborted run rejects with `AspecLintError("aborted")`. */
   readonly signal?: AbortSignalLike
-  /** Options of `@aspec/lint-loader` for ruleset files (remote rulesets, ignored rule properties, IO). */
+  /** Options of `@api-spec/lint-loader` for ruleset files (remote rulesets, ignored rule properties, IO). */
   readonly loader?: LoadOptions
   /**
    * Result cache directory (the command line's cache directory): results of JSON and YAML documents read from files are
    * kept in `<cache>/<version>/results` and reused while the document, every file its bundle read or probed, the
-   * ruleset, the options, `@aspec/lint` and Node are unchanged. Absent: no result cache.
+   * ruleset, the options, `@api-spec/lint` and Node are unchanged. Absent: no result cache.
    */
   readonly cache?: string
   /**
    * Worker processes of `lintFiles` (default 1: every document in this thread). `"auto"`: one per mebibyte of entry
    * documents to lint, at most half the available parallelism; fewer than two means this thread. Also the threads that
-   * may build one large protobuf module (several MiB, `@aspec/lint-adapters` "Large modules"); `"auto"` there: every
+   * may build one large protobuf module (several MiB, `@api-spec/lint-adapters` "Large modules"); `"auto"` there: every
    * core, at most 8.
    */
   readonly workers?: number | "auto"
@@ -200,7 +200,7 @@ export interface RuleInfo {
 export interface Linter {
   /** Lints every document of the input; results in document order, each document's in Spectral's order. */
   lint(input: LintInput): Promise<Result[]>
-  /** @internal A document parsed by `@aspec/lint-adapters`. */
+  /** @internal A document parsed by `@api-spec/lint-adapters`. */
   lint(input: ParsedInput): Promise<Result[]>
   /**
    * Lints several inputs, in worker processes when `workers` allows: yields each input's results (as `lint` gives them)
@@ -208,7 +208,7 @@ export interface Linter {
    * `Array.fromAsync(linter.lintFiles(inputs))` collects them.
    */
   lintFiles(inputs: readonly LintInput[]): AsyncGenerator<Result[], void, undefined>
-  /** @internal Inputs that include documents parsed by `@aspec/lint-adapters` (linted in this thread). */
+  /** @internal Inputs that include documents parsed by `@api-spec/lint-adapters` (linted in this thread). */
   lintFiles(inputs: readonly AnyInput[]): AsyncGenerator<Result[], void, undefined>
   /**
    * The ruleset given or discovered (loaded on first call); undefined when there is none. Rejects as the loader does.

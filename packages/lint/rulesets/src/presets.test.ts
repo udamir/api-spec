@@ -1,4 +1,4 @@
-import type { NativeRule } from "@aspec/lint-core"
+import type { NativeRule } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { fixtureCatalog, fixtureRulesets } from "../test/catalog-fixture.ts"
 import type { ImplementationProvider } from "./catalog/types.ts"

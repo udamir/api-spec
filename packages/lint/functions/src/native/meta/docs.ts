@@ -4,7 +4,7 @@
 // OpenAPI only, its messages and locations, OpenAPI 3.0 `x-webhooks` under its vendor facet. Class L tree rules: the
 // check of the visited object.
 
-import { getProp, getString, type NativeRule } from "@aspec/lint-core"
+import { getProp, getString, type NativeRule } from "@api-spec/lint-core"
 import { objectPort, xWebhookOperationObjects, xWebhookParameters, type ObjectCheck } from "./operations.ts"
 import {
   API,

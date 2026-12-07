@@ -2,7 +2,7 @@
 // metadata, its origins (every vendor alias with its versions, facets and match class) and the presets that enable it
 // with their severities per format version; and the rules a written id names (a canonical id or any vendor's id).
 
-import { AspecLintError, type SeverityOrOff } from "@aspec/lint-core"
+import { AspecLintError, type SeverityOrOff } from "@api-spec/lint-core"
 import { aliasTable } from "./aliases.ts"
 import { VENDORS } from "./parse.ts"
 import { PRESET_NAMES, presetSettings } from "./presets.ts"

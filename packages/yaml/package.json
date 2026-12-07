@@ -1,5 +1,5 @@
 {
-  "name": "@aspec/yaml",
+  "name": "@api-spec/yaml",
   "version": "1.0.0-rc.1",
   "description": "A YAML library without a depth limit: a writer (stringify, and the text of single scalars and keys) whose output every YAML 1.1 and 1.2 reader reads back unchanged, in every scalar style, with no dependencies and no Node built-ins",
   "keywords": [

@@ -7,7 +7,7 @@
 // `security` covers, reported after the walk unless the document has a root `security`; its AsyncAPI half reads the
 // document at its root.
 
-import { getProp, isObject, type JsonPath, type NativeRule, type NodeView } from "@aspec/lint-core"
+import { getProp, isObject, type JsonPath, type NativeRule, type NodeView } from "@api-spec/lint-core"
 import { nullMethods } from "./operations.ts"
 import { unsecuredPaths } from "./security-required-async.ts"
 import {

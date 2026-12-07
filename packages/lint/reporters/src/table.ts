@@ -1,6 +1,6 @@
 // text-table 0.2.0 as Spectral's stylish formatter calls it: two-space separator, ANSI-free lengths.
 
-import { itemAt } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
 
 import { stripAnsi } from "./ansi.ts"
 

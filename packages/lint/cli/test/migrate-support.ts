@@ -4,8 +4,8 @@
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, relative } from "node:path"
-import { migrateConfiguration, type MigrateOptions, type MigrationResult } from "@aspec/lint-loader"
-import { createLinter, type LintOptions, type Result } from "@aspec/lint-library"
+import { migrateConfiguration, type MigrateOptions, type MigrationResult } from "@api-spec/lint-loader"
+import { createLinter, type LintOptions, type Result } from "@api-spec/lint-library"
 
 /** A fresh directory with the files. */
 export const writeTree = (files: Readonly<Record<string, string>>, prefix = "fast-lint-migrate-"): string => {

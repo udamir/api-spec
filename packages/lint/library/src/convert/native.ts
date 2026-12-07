@@ -4,8 +4,8 @@
 
 import { readFile } from "node:fs/promises"
 import { basename, relative } from "node:path"
-import type { Rule } from "@aspec/lint-core"
-import { loadBufRulesets, loadRuleset } from "@aspec/lint-loader"
+import type { Rule } from "@api-spec/lint-core"
+import { loadBufRulesets, loadRuleset } from "@api-spec/lint-loader"
 import type { ConvertResult, RuleConversion } from "./types.ts"
 
 /** The rules a configuration enables: an `aspec-lint.yaml`'s, or those of each module of a `buf.yaml`. */

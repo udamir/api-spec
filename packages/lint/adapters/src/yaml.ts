@@ -1,9 +1,9 @@
 // YAML documents as Spectral's `Yaml` parser (`@stoplight/spectral-parsers` → `@stoplight/yaml` `parseWithPointers`
 // with `mergeKeys` and duplicate keys reported) produces them. JSON text takes a fast path with identical results.
 
-import { getPath } from "@aspec/lint-core"
-import type { JsonPath, Location } from "@aspec/lint-core"
-import { parse } from "@aspec/yaml/spectral"
+import { getPath } from "@api-spec/lint-core"
+import type { JsonPath, Location } from "@api-spec/lint-core"
+import { parse } from "@api-spec/yaml/spectral"
 import { toParserResult } from "./diagnostics.ts"
 import type { RawDiagnostic } from "./diagnostics.ts"
 import { treeDocument, tryJsonParse } from "./json.ts"
@@ -69,7 +69,7 @@ const sortByLine = (diagnostics: RawDiagnostic[]): RawDiagnostic[] =>
 /**
  * yaml-ast-parser loops forever on a `\x`, `\u` or `\U` escape whose hex digits would run past the end of the text
  * (Spectral hangs on `a: "\uZ"`); the text was padded with line breaks so that it reported the escape instead
- * (review R-11). `@aspec/yaml` ends there without padding; the padding stays so that such texts keep their
+ * (review R-11). `@api-spec/yaml` ends there without padding; the padding stays so that such texts keep their
  * diagnostics (D-178).
  */
 const HEX_ESCAPE_AT_END = /\\[xuU]/

@@ -1,8 +1,8 @@
-// The facades of `@aspec/lint`'s own entries that rule modules import (the TypeScript `aspec lint convert --emit ts`
+// The facades of `@api-spec/lint`'s own entries that rule modules import (the TypeScript `aspec lint convert --emit ts`
 // writes, and rule modules `aspec-lint.yaml` names): the hook maps their imports to the running linter's modules, so a
-// module works where `@aspec/lint` is not installed beside it, and its helpers are the instance that lints.
+// module works where `@api-spec/lint` is not installed beside it, and its helpers are the instance that lints.
 
-import { defineRule } from "@aspec/lint-core"
+import { defineRule } from "@api-spec/lint-core"
 import { createRulesetFunction } from "./create-function.ts"
 import { Document, Formats, Ruleset, RulesetValidationError, Spectral, spectralCore } from "./core.ts"
 import { installSpectralHooks } from "./hook/install.ts"
@@ -13,7 +13,7 @@ import { spectralRulesets } from "./rulesets.ts"
 import { spectralRuntime } from "./runtime.ts"
 import { stoplightTypes } from "./stoplight-types.ts"
 
-/** `@aspec/lint/compat`'s members. */
+/** `@api-spec/lint/compat`'s members. */
 const compatEntry: Readonly<Record<string, unknown>> = {
   createRulesetFunction,
   Document,
@@ -36,8 +36,8 @@ const compatEntry: Readonly<Record<string, unknown>> = {
   Yaml,
 }
 
-/** The facades of `@aspec/lint/rule` and `@aspec/lint/compat`. */
+/** The facades of `@api-spec/lint/rule` and `@api-spec/lint/compat`. */
 export const lintModules: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
-  "@aspec/lint/rule": { defineRule },
-  "@aspec/lint/compat": compatEntry,
+  "@api-spec/lint/rule": { defineRule },
+  "@api-spec/lint/compat": compatEntry,
 }

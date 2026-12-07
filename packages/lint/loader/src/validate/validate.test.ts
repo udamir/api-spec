@@ -1,7 +1,7 @@
 /* oxlint-disable unicorn/no-thenable -- Spectral rule definitions have a `then` member */
 import { createRequire } from "node:module"
-import { coreFunctions } from "@aspec/lint-functions"
-import { oas2, oas3 } from "@aspec/lint-model"
+import { coreFunctions } from "@api-spec/lint-functions"
+import { oas2, oas3 } from "@api-spec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { RulesetValidationError } from "../errors.ts"
 import { assertValidRuleset } from "./index.ts"

@@ -1,15 +1,15 @@
 // spectral-rulesets' `oasSchema`: the `schema` function with the dialect of the OpenAPI version, OpenAPI 2.0's
 // `x-nullable` and `,null` in type errors of nullable schemas (OpenAPI 2.0 and 3.0).
 
-import { isPlainObject, type FunctionContext, type FunctionResult } from "@aspec/lint-core"
-import { oas2, oas3_0, oas3_1, oas3_2 } from "@aspec/lint-model"
-import type { DialectName } from "@aspec/jv"
+import { isPlainObject, type FunctionContext, type FunctionResult } from "@api-spec/lint-core"
+import { oas2, oas3_0, oas3_1, oas3_2 } from "@api-spec/lint-model"
+import type { DialectName } from "@api-spec/jv"
 import {
   extractDraftVersion,
   oasSchemaResults as oasSchemaKernel,
   type SpectralHost,
   type SpectralPlan,
-} from "@aspec/jv/internal"
+} from "@api-spec/jv/internal"
 import { OPTION_SCHEMAS } from "../core/option-schemas.ts"
 import { validatorOf } from "../core/schema.ts"
 import { ANY_INPUT, checked, defineFunction, invalidOptions, LAST_SEGMENT } from "../define/define.ts"

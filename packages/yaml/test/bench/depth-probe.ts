@@ -6,7 +6,7 @@ const [name = "", depthText = "1000"] = process.argv.slice(2)
 const depth = Number(depthText)
 const text = `${"[".repeat(depth)}x${"]".repeat(depth)}`
 try {
-  if (name === "tree: @aspec/yaml load") load(text)
+  if (name === "tree: @api-spec/yaml load") load(text)
   else RUNS[name]?.(text)
   console.log("ok")
 } catch (error) {

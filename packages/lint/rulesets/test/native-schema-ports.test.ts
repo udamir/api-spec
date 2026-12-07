@@ -1,5 +1,5 @@
 // The native ports of Spectral's checks with the official JSON Schemas (stage T3: `document-schema`'s AsyncAPI and
-// Arazzo cells, `payload-schema`; `@aspec/lint-functions/native` group `spectral`, `schemas.ts`) against the Spectral
+// Arazzo cells, `payload-schema`; `@api-spec/lint-functions/native` group `spectral`, `schemas.ts`) against the Spectral
 // rules they replace: both rules compiled under their canonical ids (the native profile, the native preset's way), once
 // with the ports and once without them (the Spectral rules with aspec lint's wording), and both lint the vendors' rule
 // tests (Spectral's asyncapi and Arazzo suites, parser-js's), the crafted documents of the native groups and the
@@ -9,11 +9,11 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
-import type { LintResult, Ruleset } from "@aspec/lint-core"
-import { parseDocument } from "@aspec/lint-adapters"
-import { lint } from "@aspec/lint-engine"
-import { nativeRules, type NativeRuleImplementation } from "@aspec/lint-functions/native"
-import { bundle } from "@aspec/lint-resolver"
+import type { LintResult, Ruleset } from "@api-spec/lint-core"
+import { parseDocument } from "@api-spec/lint-adapters"
+import { lint } from "@api-spec/lint-engine"
+import { nativeRules, type NativeRuleImplementation } from "@api-spec/lint-functions/native"
+import { bundle } from "@api-spec/lint-resolver"
 import { describe, expect, it } from "vite-plus/test"
 import { arazzoRuleset } from "../src/arazzo/ruleset.ts"
 import { asyncApiParserImplementation } from "../src/asyncapi-parser/ruleset.ts"

@@ -5,7 +5,7 @@
 // the expected fields). A case whose
 // result differs is listed with its cause in `parser-js-divergent.ts` (and DIVERGENCES.md).
 
-import type { Ruleset } from "@aspec/lint-core"
+import type { Ruleset } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import {
   asyncApiParserImplementation,

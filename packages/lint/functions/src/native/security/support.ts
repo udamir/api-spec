@@ -16,7 +16,7 @@ import {
   type NodeView,
   type RuleContext,
   type RuleDefinition,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { OPENAPI, resolveOptions, versionOf, type OptionCheck } from "../meta/support.ts"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 

@@ -1,7 +1,7 @@
 // spectral-rulesets' `oasOpParams`, `oasOpFormDataConsumeCheck`, `oasOpIdUnique` and `oasOpSuccessResponse`.
 
-import type { FunctionResult } from "@aspec/lint-core"
-import { oas3 } from "@aspec/lint-model"
+import type { FunctionResult } from "@api-spec/lint-core"
+import { oas3 } from "@api-spec/lint-model"
 import { checked, defineFunction } from "../define/define.ts"
 import { getAllOperations, isObjectLoose, read } from "./operations.ts"
 

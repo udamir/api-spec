@@ -1,11 +1,11 @@
 // oasExample's memo key: calls on the same node with the same key give the same results relative to `context.path`
 // (the engine answers repeats from its memo), whether the schema validates in place or as Spectral's copy.
 
-import type { FunctionResult, JsonPath } from "@aspec/lint-core"
+import type { FunctionResult, JsonPath } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { spectralContext, toContext } from "../../test/oracle.ts"
 import { oasExample } from "./example.ts"
-import { scopeKey } from "@aspec/jv/internal"
+import { scopeKey } from "@api-spec/jv/internal"
 
 const schema = {
   type: "object",

@@ -1,8 +1,8 @@
 // Native rules of the v1 API (`NativeRule`: `on`, `when`, `check`, `create`, `finalize`) as the engine runs them: on
 // the tree engine's walk through the v1 adapter (the model crawl is gone since stage T7).
 
-import type { ModelNode, NativeRule } from "@aspec/lint-core"
-import { oas3 } from "@aspec/lint-model"
+import type { ModelNode, NativeRule } from "@api-spec/lint-core"
+import { oas3 } from "@api-spec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import { brief, memoryBundle, memoryDocument, nativeRule, ruleset } from "../test/memory.ts"
 import { lint } from "./lint.ts"

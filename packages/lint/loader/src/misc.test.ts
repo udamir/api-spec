@@ -73,7 +73,7 @@ describe("io", () => {
     const file = join(directory, "text.txt")
     writeFileSync(file, "hello")
     expect(await defaultIO.readFile(file)).toBe("hello")
-    expect(defaultIO.resolvePackage("@aspec/lint-core", import.meta.dirname)).toContain("core")
+    expect(defaultIO.resolvePackage("@api-spec/lint-core", import.meta.dirname)).toContain("core")
     expect(defaultIO.resolvePackage("no-such-package-anywhere", directory)).toBeUndefined()
   })
 
@@ -97,7 +97,7 @@ describe("io", () => {
     }
   })
 
-  it("imports modules through @aspec/lint-compat", async () => {
+  it("imports modules through @api-spec/lint-compat", async () => {
     const file = join(directory, "module.cjs")
     writeFileSync(file, "module.exports = { rules: {} }\n")
     expect(await compatImporter(file)).toEqual({ rules: {} })

@@ -3,8 +3,8 @@
 // states on first use, memoized per (kind-tree position, path-tree positions), so recursive trees and `"/**"` stay
 // finite. Kind trees resolve exact-wins; path trees merge (json-crawl precedence per tree).
 
-import type { TreeRule } from "@aspec/lint-core"
-import { childPosition, type TreeNode, type EngineTree } from "@aspec/lint-kinds"
+import type { TreeRule } from "@api-spec/lint-core"
+import { childPosition, type TreeNode, type EngineTree } from "@api-spec/lint-kinds"
 import {
   childPositions,
   namedKeys,

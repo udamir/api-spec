@@ -1,8 +1,8 @@
 // A Spectral ruleset (`.spectral.*`, or one named in `import:`) as a layer: the ruleset as today's loader compiles it
 // (Spectral semantics, overrides per document), its rules seen as catalog cells by their Spectral ids.
 
-import type { Ruleset } from "@aspec/lint-core"
-import type { Catalog } from "@aspec/lint-rulesets"
+import type { Ruleset } from "@api-spec/lint-core"
+import type { Catalog } from "@api-spec/lint-rulesets"
 import type { LoadedRuleset } from "../definition/compile.ts"
 import { irView } from "./ir.ts"
 import type { Layer, LayerView } from "./types.ts"

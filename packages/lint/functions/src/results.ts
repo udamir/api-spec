@@ -1,6 +1,6 @@
 // Joining results of several validations; a part can be a promise (an asynchronous function's results).
 
-import type { FunctionResult } from "@aspec/lint-core"
+import type { FunctionResult } from "@api-spec/lint-core"
 
 export type Results = FunctionResult[] | Promise<FunctionResult[]>
 

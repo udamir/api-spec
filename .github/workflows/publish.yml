@@ -1,4 +1,4 @@
-# Publishes @aspec/jv, @aspec/yaml, @aspec/lint and aspec to npm with provenance (see RELEASING.md).
+# Publishes @api-spec/jv, @api-spec/yaml, @api-spec/lint and @api-spec/cli to npm with provenance (see RELEASING.md).
 #
 # Trigger: a published GitHub release (tag `v<version>`, the version of all three packages). A release marked as a
 # pre-release publishes under the dist-tag `next`, any other under `latest`. Manual runs (`workflow_dispatch`) are dry
@@ -13,7 +13,7 @@
 # `pnpm bench:check` and the startup benchmark with the corpora present.
 #
 # Authentication: npm trusted publishing (OIDC, `id-token: write`) when it is configured for this repository on
-# npmjs.com; otherwise the repository secret NPM_TOKEN (an npm automation token of an owner of the @aspec scope).
+# npmjs.com; otherwise the repository secret NPM_TOKEN (an npm automation token of an owner of the @api-spec scope).
 
 name: publish
 
@@ -85,25 +85,25 @@ jobs:
 
       - run: pnpm verify
 
-      # Publish order: jv and yaml first (lint depends on their exact versions), then lint, then aspec (depends on lint).
+      # Publish order: jv and yaml first (lint depends on their exact versions), then lint, then @api-spec/cli (depends on lint).
       # `workspace:*` dependencies are written as the exact version on publish. Each package's `prepublishOnly`
       # runs its own verify again on the published tree.
-      - name: Publish @aspec/jv
-        run: pnpm --filter @aspec/jv publish --provenance --access public --no-git-checks --tag "$DIST_TAG" $DRY_RUN
+      - name: Publish @api-spec/jv
+        run: pnpm --filter @api-spec/jv publish --provenance --access public --no-git-checks --tag "$DIST_TAG" $DRY_RUN
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: Publish @aspec/yaml
-        run: pnpm --filter @aspec/yaml publish --provenance --access public --no-git-checks --tag "$DIST_TAG" $DRY_RUN
+      - name: Publish @api-spec/yaml
+        run: pnpm --filter @api-spec/yaml publish --provenance --access public --no-git-checks --tag "$DIST_TAG" $DRY_RUN
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: Publish @aspec/lint
-        run: pnpm --filter @aspec/lint publish --provenance --access public --no-git-checks --tag "$DIST_TAG" $DRY_RUN
+      - name: Publish @api-spec/lint
+        run: pnpm --filter @api-spec/lint publish --provenance --access public --no-git-checks --tag "$DIST_TAG" $DRY_RUN
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: Publish aspec
-        run: pnpm --filter aspec publish --provenance --access public --no-git-checks --tag "$DIST_TAG" $DRY_RUN
+      - name: Publish @api-spec/cli
+        run: pnpm --filter @api-spec/cli publish --provenance --access public --no-git-checks --tag "$DIST_TAG" $DRY_RUN
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

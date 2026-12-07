@@ -3,7 +3,7 @@
 // reaches every object once, at its one path, so it needs no memo per (value, kind, scope)); where no kind node can be
 // (the walk does not descend there); and, for a program, the positions below which none of its targets can be.
 
-import type { TreeNode, EngineTree } from "@aspec/lint-kinds"
+import type { TreeNode, EngineTree } from "@api-spec/lint-kinds"
 
 /** The positions of a position's members: its path keys (`"/x-*": undefined` names no position). */
 export const memberPositions = (node: TreeNode): TreeNode[] => {

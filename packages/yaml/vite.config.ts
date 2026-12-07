@@ -1,7 +1,7 @@
 import { defineConfig } from "vite-plus"
 
 /**
- * `@aspec/yaml`: oxfmt, oxlint (type-aware, with type check), vitest and the build, with the linter's gates
+ * `@api-spec/yaml`: oxfmt, oxlint (type-aware, with type check), vitest and the build, with the linter's gates
  * (cyclomatic complexity <= 10 per function, nesting <= 4, functions <= 60 lines, files <= 400 lines, no `any`,
  * no non-null assertions, no floating promises, 100 % coverage of `src`). yaml-ast-parser and @stoplight/yaml are the test oracle only.
  */

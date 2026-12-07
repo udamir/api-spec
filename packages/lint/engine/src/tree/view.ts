@@ -10,7 +10,7 @@ import type {
   Scope,
   Segment,
   WrittenReference,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { scopeOf, throughReference, type Frame } from "./frame.ts"
 
 /** The `$ref` of the site being visited. */

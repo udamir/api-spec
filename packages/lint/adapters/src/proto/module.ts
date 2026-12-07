@@ -1,7 +1,7 @@
 // Building one ProtoAPI document per `.proto` module (the builder is loaded on first use, design P7).
 
 import { join } from "node:path"
-import { codePointCompare, AspecLintError } from "@aspec/lint-core"
+import { codePointCompare, AspecLintError } from "@api-spec/lint-core"
 import type { ImportsMode } from "protoapi"
 import { collectDirectives, directiveComments, stripDirectiveLines } from "./directives.ts"
 import type { CommentRules } from "./directives.ts"

@@ -2,7 +2,7 @@
 // 1.0's with AsyncAPI source descriptions, Selector Objects, expression types, action parameters and the 1.1 step
 // fields.
 
-import { isPlainObject } from "@aspec/lint-core"
+import { isPlainObject } from "@api-spec/lint-core"
 import { Arazzo1Types, byReference } from "./document-schema-arazzo.ts"
 import type { NodeType, PropType, ResolveTypeFn } from "./document-schema-types.ts"
 

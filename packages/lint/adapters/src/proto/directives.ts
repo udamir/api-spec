@@ -4,8 +4,8 @@
 // become suppressions of the element's ProtoAPI path, and are removed from `description` so that they do not count as
 // documentation (buf excludes them from its COMMENT rules the same way).
 
-import { getObject, getString, isObject, unescapePointerToken } from "@aspec/lint-core"
-import type { JsonObject, JsonPath, SuppressionDirective } from "@aspec/lint-core"
+import { getObject, getString, isObject, unescapePointerToken } from "@api-spec/lint-core"
+import type { JsonObject, JsonPath, SuppressionDirective } from "@api-spec/lint-core"
 
 export const BUF_PREFIX = "buf:lint:ignore"
 export const OWN_PREFIX = "aspec:ignore"

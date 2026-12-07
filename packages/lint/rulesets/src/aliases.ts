@@ -2,7 +2,7 @@
 // targets of the IR: for every format set a document can have, the targets that apply give the expressions Spectral's
 // `Rule#getGivenForFormats` gives for that set.
 
-import { AspecLintError, type Format, type GivenTarget } from "@aspec/lint-core"
+import { AspecLintError, type Format, type GivenTarget } from "@api-spec/lint-core"
 import type { AliasDefinition } from "./types.ts"
 
 export type Aliases = Readonly<Record<string, AliasDefinition>>
@@ -42,7 +42,7 @@ const resolveIn = (
 export const resolveAlias = (aliases: Aliases, expression: string, formats: ReadonlySet<Format> | null): string[] =>
   resolveIn(aliases, expression, formats, [])
 
-/** Every format set a document can be detected with (`@aspec/lint-model`'s detection), and the empty set. */
+/** Every format set a document can be detected with (`@api-spec/lint-model`'s detection), and the empty set. */
 export type FormatWorlds = readonly (readonly Format[])[]
 
 const sameList = (a: readonly string[], b: readonly string[]): boolean =>

@@ -1,4 +1,4 @@
-# `@aspec/lint/rule`: the tree-rule API
+# `@api-spec/lint/rule`: the tree-rule API
 
 Write lint rules in TypeScript or JavaScript: `defineRule`, the rule definition, the node view a visitor gets, the rule context, and the report contract (how a report becomes a result). **Frozen** from 1.0: removing or changing anything on this page needs a major version ([stability](stability.md)). The entry exports one value and 26 types: `defineRule`; `RuleDefinition`, `RuleContext`, `NodeView`, `ParentView`, `RefView`, `Report`, `ReportPlace`, `RuleLocations`, `FileLocation`, `ExamplesOptions`, `Visitor`, `NodeFilter`, `PathTree`, `PathNode`, `Messages`, `Options`, `Follow`, `Family`, `Scope`, `Profile`, `Severity`, `JsonPath`, `Segment`, `Range`, `Position`, `Suggestion`.
 
@@ -39,7 +39,7 @@ rules:
 
 ```ts
 // rules/operations.ts
-import { defineRule, type JsonPath } from "@aspec/lint/rule"
+import { defineRule, type JsonPath } from "@api-spec/lint/rule"
 
 // a kind rule with options and messages
 export const summaryLength = defineRule({
@@ -118,7 +118,7 @@ export const stepIds = defineRule({
 export default [summaryLength, uniqueOperationIds, serverUrls, stepIds]
 ```
 
-`aspec lint` imports each module once through its module hook: TypeScript runs without a build step, and `@aspec/lint/rule` and `@aspec/lint/compat` resolve to the running linter, so the module needs no installed `@aspec/lint` (install it as a dev dependency for the types). The configuration's `severity` replaces the definition's (`off` disables the rule) and its `options` are merged over `options.defaults` (the loader's [Rules from modules](../../loader/aspec-lint-yaml.md#rules-from-modules)). A library caller passes the configuration file as `ruleset` ([library](library.md)).
+`aspec lint` imports each module once through its module hook: TypeScript runs without a build step, and `@api-spec/lint/rule` and `@api-spec/lint/compat` resolve to the running linter, so the module needs no installed `@api-spec/lint` (install it as a dev dependency for the types). The configuration's `severity` replaces the definition's (`off` disables the rule) and its `options` are merged over `options.defaults` (the loader's [Rules from modules](../../loader/aspec-lint-yaml.md#rules-from-modules)). A library caller passes the configuration file as `ruleset` ([library](library.md)).
 
 ## `defineRule`
 
@@ -235,12 +235,12 @@ Under `follow: "resolved"`, at a local `$ref` the path continues into the target
 | `report(report)` | reports a problem ([reports](#reports-and-how-they-become-results)) |
 | `message(id, args?)` | the template `id` of the rule's `messages` in the run's profile (the native one when the profile has none), with `{name}` placeholders filled from `args` |
 | `sourceDocument(url)` | the parsed document an Arazzo source description's `url` names, when the host loaded it; undefined otherwise |
-| `examples(options)` | the document's example validator of `@aspec/jv/examples` for these options: one per (document, options), shared by every rule of the run and memoized per source location (a value reached from several sites is validated once). Always provided |
+| `examples(options)` | the document's example validator of `@api-spec/jv/examples` for these options: one per (document, options), shared by every rule of the run and memoized per source location (a value reached from several sites is validated once). Always provided |
 
-`ExamplesOptions` is an options object (**Extension point**, options object: new optional fields are minor): `semantics` (`native`, `redocly` or `spectral`: whose results and wording), `closed` (objects without `additionalProperties` are closed; default: Redocly's semantics closed, the others open), `version` (the specification version; default: the document's). The validator's API is `@aspec/jv/examples`' ([jv README](../../../jv/README.md#example-validation-aspecjvexamples)):
+`ExamplesOptions` is an options object (**Extension point**, options object: new optional fields are minor): `semantics` (`native`, `redocly` or `spectral`: whose results and wording), `closed` (objects without `additionalProperties` are closed; default: Redocly's semantics closed, the others open), `version` (the specification version; default: the document's). The validator's API is `@api-spec/jv/examples`' ([jv README](../../../jv/README.md#example-validation-api-specjvexamples)):
 
 ```ts
-import { defineRule } from "@aspec/lint/rule"
+import { defineRule } from "@api-spec/lint/rule"
 
 export const schemaExamples = defineRule({
   id: "schema-examples-valid",
@@ -335,8 +335,8 @@ A visitor, filter, `create` or `finalize` that throws does not fail the lint: th
 |---|---|
 | `Severity` | `"error" \| "warn" \| "info" \| "hint"`: the authored severity |
 | `Follow` | `"written" \| "resolved"` |
-| `Family` | `"openapi" \| "asyncapi" \| "arazzo" \| "graphapi" \| "protoapi" \| (string & {})`. **Extension point** (open string set: new families are minor; exhaustive switches are not promised). The same declaration as `@aspec/lint/kinds`' |
-| `Scope` | `"request" \| "response" \| null` (the same values as `@aspec/jv`'s `Scope`) |
+| `Family` | `"openapi" \| "asyncapi" \| "arazzo" \| "graphapi" \| "protoapi" \| (string & {})`. **Extension point** (open string set: new families are minor; exhaustive switches are not promised). The same declaration as `@api-spec/lint/kinds`' |
+| `Scope` | `"request" \| "response" \| null` (the same values as `@api-spec/jv`'s `Scope`) |
 | `Profile` | `"native" \| "redocly" \| "spectral"` |
 | `Options` | `Readonly<Record<string, unknown>>` |
 | `Messages` | `Readonly<Record<string, { readonly native: string; readonly redocly?: string; readonly spectral?: string }>>` |

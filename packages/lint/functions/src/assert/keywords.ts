@@ -1,7 +1,7 @@
 // One compiler per assertion keyword: checks the keyword's value (the loader's JSON Schema of `fast-lint.yaml` checks
 // it first; converters that build checks in memory get the same errors) and builds the native assertion.
 
-import { isPlainObject } from "@aspec/lint-core"
+import { isPlainObject } from "@api-spec/lint-core"
 import type { CasingOptions } from "../core/casing.ts"
 import { memberAssertion, presenceAssertion, type MemberKeyword, type PresenceKeyword } from "./basic.ts"
 import { formatAssertion, refAssertion, referencesAssertion, schemaAssertion, uniqueAssertion } from "./document.ts"

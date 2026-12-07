@@ -1,4 +1,4 @@
-# `@aspec/yaml` benchmark
+# `@api-spec/yaml` benchmark
 
 Measured on 2026-12-07 after the YAML 1.2.2 completeness work (commits `ecf8815` … `aec17b9` on `feature/lint`), on Node 26.13.1: every cell in a fresh process, interleaved, the order reversed every round, medians of 3 rounds. The machine was shared with other work (load average 2.8–4.7), so compare within a row. Earlier sections keep the dates of their own measurements.
 
@@ -14,7 +14,7 @@ Measured on 2026-12-07 after the YAML 1.2.2 completeness work (commits `ecf8815`
 |---|---|---|---|---|---|
 | `parse` | data (YAML 1.2.2) | 85 ms | 52 MB | 19.4 ms | none (1,000,000 levels in linear time) |
 | `parseDocument` with `jsonModel: true` | data, issues, every node's span | 148 ms | 64 MB | 32.1 ms | none |
-| `@aspec/yaml/spectral` (internal) | Spectral's data, tree and locations | 178 ms | 250 MB | 39.8 ms | none |
+| `@api-spec/yaml/spectral` (internal) | Spectral's data, tree and locations | 178 ms | 250 MB | 39.8 ms | none |
 | js-yaml 4.3.2 `load` | data | 165 ms | 229 MB | 34.6 ms | `maxDepth` 100 |
 | yaml 2.9.1 `parse` | data | 1,549 ms | 4.7 GB | 303 ms | fails at 1,000 |
 
@@ -24,8 +24,8 @@ Measured on 2026-12-07 after the YAML 1.2.2 completeness work (commits `ecf8815`
 
 | Reader | Valid | Invalid |
 |---|---|---|
-| `@aspec/yaml` `parse` | 306 / 308 (308 with `duplicateKeys`) | 94 / 94 |
-| `@aspec/yaml/spectral` (yaml-ast-parser's grammar, for Spectral parity) | 210 / 308 (2 throw) | 71 / 94 |
+| `@api-spec/yaml` `parse` | 306 / 308 (308 with `duplicateKeys`) | 94 / 94 |
+| `@api-spec/yaml/spectral` (yaml-ast-parser's grammar, for Spectral parity) | 210 / 308 (2 throw) | 71 / 94 |
 | js-yaml 4.3.2 | 258 / 308 | 81 / 94 |
 | yaml 2.9.1 | 285 / 308 | 93 / 94 |
 
@@ -60,7 +60,7 @@ Bundle (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `parse` 11.8 
 
 ## Against aspec's own strict parser (`packages/cli/src/yaml`)
 
-On parsing with ranges, `@aspec/yaml` took 414 ms against 2,037 ms for aspec's strict parser (built on `yaml`), 4.9× faster — but the strict parser is a different grammar with its own findings, so the numbers are not results-identical.
+On parsing with ranges, `@api-spec/yaml` took 414 ms against 2,037 ms for aspec's strict parser (built on `yaml`), 4.9× faster — but the strict parser is a different grammar with its own findings, so the numbers are not results-identical.
 
 ## YAML 1.2 scanner and events (internal)
 
@@ -114,7 +114,7 @@ Correctness (`test/parse/`):
 
 ## Document parse
 
-Measured on 2026-12-07 with `parseDocument` (a document with issues, spans by path and comments on the YAML 1.2 event parser; `src/document/`), after the YAML 1.2.2 completeness work, from source. Method: `test/document/bench.ts`, each cell in a fresh process, interleaved, the order reversed every round, median of 3 rounds of 5 timed passes (3 warm-up); load average 4.0–4.7. `json-model` is the read of aspec's CLI (`{ jsonModel: true, duplicateKeys: "first" }`: values, findings, every node's span kept for `locate`); `+ranges` adds the CLI's whole result, a range for every node by JSON Pointer through `locate` (the test's adapter, `test/document/cli.ts`); `cli` is the CLI's strict parse on yaml 2.9.1 with ranges (the CLI's frozen `test/support/yamlOracle.ts`, since its `parse.ts` reads with `@aspec/yaml`); `yaml` is yaml 2.9.1's `parseDocument` (nodes with ranges and comments, no data); `spectral` this package's Spectral reader (tree, data, locations).
+Measured on 2026-12-07 with `parseDocument` (a document with issues, spans by path and comments on the YAML 1.2 event parser; `src/document/`), after the YAML 1.2.2 completeness work, from source. Method: `test/document/bench.ts`, each cell in a fresh process, interleaved, the order reversed every round, median of 3 rounds of 5 timed passes (3 warm-up); load average 4.0–4.7. `json-model` is the read of aspec's CLI (`{ jsonModel: true, duplicateKeys: "first" }`: values, findings, every node's span kept for `locate`); `+ranges` adds the CLI's whole result, a range for every node by JSON Pointer through `locate` (the test's adapter, `test/document/cli.ts`); `cli` is the CLI's strict parse on yaml 2.9.1 with ranges (the CLI's frozen `test/support/yamlOracle.ts`, since its `parse.ts` reads with `@api-spec/yaml`); `yaml` is yaml 2.9.1's `parseDocument` (nodes with ranges and comments, no data); `spectral` this package's Spectral reader (tree, data, locations).
 
 | Input | `json-model` | `+ranges` | `comments` | `parse` (data) | CLI on yaml 2.9.1 | yaml `parseDocument` | Spectral reader |
 |---|---|---|---|---|---|---|---|
@@ -148,7 +148,7 @@ Not reproduced on purpose: yaml's recursion (it overflows the stack on deep inpu
 
 ## Writer
 
-Measured on 2026-12-07 with the writer (`stringify`, `yamlScalar`, `yamlKey`; `test/bench/emit.ts`): every (writer, work, input) cell in a fresh process, interleaved, the order reversed every round, medians of 3 rounds; `@aspec/yaml` measured from its build (`dist/emit.mjs`); load average 3.6–4.1, so compare within a row. An earlier separate A/B of `yamlScalar` against the viewer's `yamlString` (5 interleaved pairs at load 3–5) gave 3.7–4.1 against 3.9–4.2 ms per 49,179 strings.
+Measured on 2026-12-07 with the writer (`stringify`, `yamlScalar`, `yamlKey`; `test/bench/emit.ts`): every (writer, work, input) cell in a fresh process, interleaved, the order reversed every round, medians of 3 rounds; `@api-spec/yaml` measured from its build (`dist/emit.mjs`); load average 3.6–4.1, so compare within a row. An earlier separate A/B of `yamlScalar` against the viewer's `yamlString` (5 interleaved pairs at load 3–5) gave 3.7–4.1 against 3.9–4.2 ms per 49,179 strings.
 
 - Scalars: the 49,179 string values of Stripe's description (`3.6 MB`, read with yaml 2.9.1), 91 % of them plain; `yamlScalar(s, { quote: "double", multiline: "double" })` (the viewer's settings), the viewer's `yamlString` (api-doc-viewer branch `next`, copied into `test/bench/view-yaml-string.ts`), yaml 2.9.1 `stringify(s)` and js-yaml 4.3.2 `dump(s)` of the scalar alone.
 - Keys: its 70,145 keys, `yamlKey` against the same.
@@ -156,32 +156,32 @@ Measured on 2026-12-07 with the writer (`stringify`, `yamlScalar`, `yamlKey`; `t
 
 | Writer | Work | ms per pass | ns per call | Allocated per pass | GC share |
 |---|---|---|---|---|---|
-| `@aspec/yaml` `yamlScalar` | 49,179 scalars | 4.8 | 97 | 2.7 MB | 2 % |
+| `@api-spec/yaml` `yamlScalar` | 49,179 scalars | 4.8 | 97 | 2.7 MB | 2 % |
 | viewer `yamlString` | 49,179 scalars | 4.7 | 96 | 3.1 MB | 2 % |
 | js-yaml `dump` | 49,179 scalars | 15.9 | 324 | 28 MB | 1 % |
 | yaml `stringify` | 49,179 scalars | 58.5 | 1,189 | 193 MB | 1 % |
-| `@aspec/yaml` `yamlKey` | 70,145 keys | 1.4 | 21 | 0.2 MB | 0 % |
+| `@api-spec/yaml` `yamlKey` | 70,145 keys | 1.4 | 21 | 0.2 MB | 0 % |
 | viewer `yamlString` | 70,145 keys | 2.0 | 29 | 3.0 MB | 5 % |
 | js-yaml `dump` | 70,145 keys | 13.5 | 193 | 39 MB | 1 % |
 | yaml `stringify` | 70,145 keys | 74.2 | 1,057 | 274 MB | 1 % |
-| `@aspec/yaml` `stringify` | Stripe | 11.7 | | 19 MB | 7 % |
+| `@api-spec/yaml` `stringify` | Stripe | 11.7 | | 19 MB | 7 % |
 | js-yaml `dump` | Stripe | 53.4 | | 141 MB | 2 % |
 | yaml `stringify` | Stripe | 144.9 | | 385 MB | 5 % |
 | `JSON.stringify` | Stripe | 10.7 | | 11 MB | 5 % |
-| `@aspec/yaml` `stringify` | 49 documents | 94.4 | | 87 MB | 5 % |
+| `@api-spec/yaml` `stringify` | 49 documents | 94.4 | | 87 MB | 5 % |
 | js-yaml `dump` | 49 documents | 300.6 | | 669 MB | 2 % |
 | yaml `stringify` | 49 documents | 669.4 | | 1.7 GB | 5 % |
 | `JSON.stringify` | 49 documents | 48.4 | | 52 MB | 1 % |
 
 `yamlScalar` is as fast as the viewer's `yamlString` per scalar in this run (15 % faster in the earlier one; it also escapes U+0085, U+2028, U+2029, the C1 controls and U+FEFF, and writes plain the strings that read back unchanged, such as `/pets/{id}`), 3.3× faster than js-yaml and 12× faster than yaml; `yamlKey` 1.4× faster than `yamlString`; `stringify` is 3.2–4.6× faster than js-yaml, 7.1–12× faster than yaml, and within 1.1–2.0× of `JSON.stringify(v, null, 2)`, with 7–8× less allocation than js-yaml. What made the scalar path fast: one regular expression for the common plain ASCII string (the engine's scan is faster than a loop over the characters; the loop with a table handles the rest), and only the `string` and `quote` options read when the result is plain or quoted on one row (an options object is checked when first used).
 
-Bundle size (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `stringify`, `yamlScalar` and `yamlKey` from `@aspec/yaml/emit` 5.5 KB (with `Map`s); `yamlScalar` and `yamlKey` alone 2.8 KB. No parser module is in `/emit`'s graph (`check:arch`).
+Bundle size (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `stringify`, `yamlScalar` and `yamlKey` from `@api-spec/yaml/emit` 5.5 KB (with `Map`s); `yamlScalar` and `yamlKey` alone 2.8 KB. No parser module is in `/emit`'s graph (`check:arch`).
 
-Against aspec's canonical serializer (`packages/cli/src/yaml/serialize.ts`: yaml 2.9.1 with `SERIALIZER_OPTIONS` and `forcedQuote`), `stringify(v, { quote: "single" })` writes 43 of the 79 corpus documents byte-identically. The differences: yaml folds long double-quoted strings with line breaks over several rows (`@aspec/yaml` keeps them on one), and the CLI writes `e123` plain, which a YAML 1.1 reader reads as a float (`@aspec/yaml` quotes it). They matter for the CLI's byte-identity, not for the writer's correctness.
+Against aspec's canonical serializer (`packages/cli/src/yaml/serialize.ts`: yaml 2.9.1 with `SERIALIZER_OPTIONS` and `forcedQuote`), `stringify(v, { quote: "single" })` writes 43 of the 79 corpus documents byte-identically. The differences: yaml folds long double-quoted strings with line breaks over several rows (`@api-spec/yaml` keeps them on one), and the CLI writes `e123` plain, which a YAML 1.1 reader reads as a float (`@api-spec/yaml` quotes it). They matter for the CLI's byte-identity, not for the writer's correctness.
 
 ## Patch
 
-Measured on 2026-12-07 with `patch` (`src/patch/`), from source. Method: `test/patch/bench.ts`, each cell in a fresh process, interleaved, the order reversed every round, median of 3 rounds of 5 timed passes (3 warm-up); load average 3.8–4.4. Workloads: `fixtures` (aspec's CLI's 29 YAML fixtures, the size of its authored files: three edits each, a set, an insert and a delete, and every mapping in sorted key order, as `aspec migrate` edits a migration), `corpus` (the 49 YAML documents, one edit each), `stripe` (one edit). `patch` runs with the CLI's styles (`{ quote: "single" }`); `editYaml` is the CLI's `packages/cli/src/yaml/edit.ts` on yaml 2.9.1's document model (its strict check now reads with `@aspec/yaml`); `floor` is `parseDocument` with comments plus `stringify` of its data and comments, the target for one edit.
+Measured on 2026-12-07 with `patch` (`src/patch/`), from source. Method: `test/patch/bench.ts`, each cell in a fresh process, interleaved, the order reversed every round, median of 3 rounds of 5 timed passes (3 warm-up); load average 3.8–4.4. Workloads: `fixtures` (aspec's CLI's 29 YAML fixtures, the size of its authored files: three edits each, a set, an insert and a delete, and every mapping in sorted key order, as `aspec migrate` edits a migration), `corpus` (the 49 YAML documents, one edit each), `stripe` (one edit). `patch` runs with the CLI's styles (`{ quote: "single" }`); `editYaml` is the CLI's `packages/cli/src/yaml/edit.ts` on yaml 2.9.1's document model (its strict check now reads with `@api-spec/yaml`); `floor` is `parseDocument` with comments plus `stringify` of its data and comments, the target for one edit.
 
 | Workload | `patch` | CLI `editYaml` (yaml 2.9.1) | floor |
 |---|---|---|---|

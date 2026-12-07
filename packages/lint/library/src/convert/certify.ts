@@ -1,11 +1,11 @@
 // The `given` expressions of a Spectral ruleset's rules, certified for the tree route as the engine certifies them at
-// run time (`@aspec/lint-query` `certify`, design chapter 16 §16.6.2) but for every document a rule can run on: the
+// run time (`@api-spec/lint-query` `certify`, design chapter 16 §16.6.2) but for every document a rule can run on: the
 // runner group of a document (the `given`s of every active rule of the same tree that applies to its formats) decides
 // nimma's traversal zones, so an expression is certified only when it is in every group it can be part of.
 
-import type { AliasPick, Format, GivenTarget, SpectralRule } from "@aspec/lint-core"
-import { detectFormats } from "@aspec/lint-model"
-import { certify, QueryPlan, validateJsonPath, type Certified } from "@aspec/lint-query"
+import type { AliasPick, Format, GivenTarget, SpectralRule } from "@api-spec/lint-core"
+import { detectFormats } from "@api-spec/lint-model"
+import { certify, QueryPlan, validateJsonPath, type Certified } from "@api-spec/lint-query"
 
 type Formats = ReadonlySet<Format> | null
 

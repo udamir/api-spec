@@ -1,9 +1,13 @@
 // The `@stoplight/spectral-parsers` facade: `Yaml` and `Json` parsers and `parseYaml` / `parseJson` over
-// `@aspec/lint-adapters` (Spectral-identical data, diagnostics and ranges). The parser result has Spectral's `data`
+// `@api-spec/lint-adapters` (Spectral-identical data, diagnostics and ranges). The parser result has Spectral's `data`
 // and `diagnostics`; locations come from the adapters' document, not from an AST.
 
-import { parseJson as parseJsonDocument, parseYaml as parseYamlDocument, type TextDocument } from "@aspec/lint-adapters"
-import type { JsonPath, LintResult, Range } from "@aspec/lint-core"
+import {
+  parseJson as parseJsonDocument,
+  parseYaml as parseYamlDocument,
+  type TextDocument,
+} from "@api-spec/lint-adapters"
+import type { JsonPath, LintResult, Range } from "@api-spec/lint-core"
 
 /** What `parse` returns: the data and the parser diagnostics. */
 export interface ParserResult {
@@ -37,7 +41,7 @@ const locate = (result: ParserResult, path: JsonPath, closest: boolean): { reado
   return location === undefined ? undefined : { range: location.range }
 }
 
-/** Objects keep their key order already (`@aspec/lint-adapters` builds them in source order). */
+/** Objects keep their key order already (`@api-spec/lint-adapters` builds them in source order). */
 const trapAccess = <T extends object>(target: T): T => target
 
 /** spectral-parsers `Yaml`: YAML text with Spectral-identical data, diagnostics and ranges. */

@@ -5,8 +5,8 @@
 // (also those the declarative vocabulary lacks, such as `alphabetical` and `unreferencedReusableObject`), and so does a
 // custom function a loaded module exports. Filters stay with the YAML output (a `when` there).
 
-import type { Format, SeverityOrOff, SpectralRule, ThenClause } from "@aspec/lint-core"
-import type { Certified } from "@aspec/lint-query"
+import type { Format, SeverityOrOff, SpectralRule, ThenClause } from "@api-spec/lint-core"
+import type { Certified } from "@api-spec/lint-query"
 import type { Certification } from "./certify.ts"
 import type { MutationTarget } from "./mutate.ts"
 import { isAsyncFunction, provenanceOf, type Provenance } from "./provenance.ts"

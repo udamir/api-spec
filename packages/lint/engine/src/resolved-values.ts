@@ -8,7 +8,7 @@
 // document depth cannot overflow the stack. A path of the tree maps to the bundle path where the value is written
 // (`resolved-origin.ts`), which the result pipeline maps to the origin Spectral's mapping gives the resolved path.
 
-import { isObject, isObjectLike, setOwn, type JsonPath, type ResolvedValues } from "@aspec/lint-core"
+import { isObject, isObjectLike, setOwn, type JsonPath, type ResolvedValues } from "@api-spec/lint-core"
 import { originPath, targetOf } from "./resolved-origin.ts"
 import {
   documentSites,

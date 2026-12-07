@@ -10,7 +10,7 @@
 // items, what follows a reference's target) instead of recursion, in the same order, so neither nesting nor a chain of
 // references of any depth can overflow the stack.
 
-import { isPlainObject, itemAt, toPointer, type JsonPath } from "@aspec/lint-core"
+import { isPlainObject, itemAt, toPointer, type JsonPath } from "@api-spec/lint-core"
 import { resolveTreeRef, type Hop, type Target } from "./document-schema-refs.ts"
 import {
   isNamedType,

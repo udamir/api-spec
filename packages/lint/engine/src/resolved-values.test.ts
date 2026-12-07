@@ -5,10 +5,10 @@
 // (`inventory.origin(path, true)`). Crafted documents (cycles, chains, aliases, failed and external references, hoisted
 // definitions); the corpora are `scripts/check-resolved-values.ts`' (in `check:walk`).
 
-import type { JsonPath } from "@aspec/lint-core"
-import { parseDocument } from "@aspec/lint-adapters"
+import type { JsonPath } from "@api-spec/lint-core"
+import { parseDocument } from "@api-spec/lint-adapters"
 import { resolvedValues } from "./resolved-values.ts"
-import { bundle, createInventory, type Bundle, type InventoryOrigin } from "@aspec/lint-resolver"
+import { bundle, createInventory, type Bundle, type InventoryOrigin } from "@api-spec/lint-resolver"
 import { describe, expect, it } from "vite-plus/test"
 
 const ROOT = "/__resolved__"

@@ -6,7 +6,7 @@
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { loadCatalog, resolveRuleId, type Catalog } from "@aspec/lint-rulesets"
+import { loadCatalog, resolveRuleId, type Catalog } from "@api-spec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import type { LoaderIO } from "../src/io.ts"
 import { settingParts } from "../src/redocly/cells.ts"

@@ -4,9 +4,9 @@
 // "document"`) as their v1 form in a walk pruned to their kinds. A v1 rule that reads the kind index
 // (`NativeRuleContext.nodes`) gets it from one more walk of the tree (`tree/nodes.ts`).
 
-import type { AdapterFacts, BundleFacts, DocumentView, JsonPath, NativeRule } from "@aspec/lint-core"
-import type { EngineTree } from "@aspec/lint-kinds"
-import type { Bundle } from "@aspec/lint-resolver"
+import type { AdapterFacts, BundleFacts, DocumentView, JsonPath, NativeRule } from "@api-spec/lint-core"
+import type { EngineTree } from "@api-spec/lint-kinds"
+import type { Bundle } from "@api-spec/lint-resolver"
 import type { HostSites } from "./resolved-values.ts"
 import type { Sink, Tree } from "./sink.ts"
 import type { FollowOptions } from "./tree/follow-walk.ts"

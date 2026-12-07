@@ -1,4 +1,4 @@
-// Packs `@aspec/jv` and `@aspec/lint` as npm would publish them (`pnpm pack`: `files`, `publishConfig`, `workspace:`
+// Packs `@api-spec/jv` and `@api-spec/lint` as npm would publish them (`pnpm pack`: `files`, `publishConfig`, `workspace:`
 // versions replaced) and installs the tarballs into `.work/node_modules` the way a consumer gets them: each package
 // extracted, its runtime dependencies linked to the workspace's installed copies (no registry access, the exact
 // versions the workspace tests). Every other check reads the packages from there, never from the workspace sources.

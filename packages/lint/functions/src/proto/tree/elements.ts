@@ -1,7 +1,7 @@
 // The buf lint rules of single elements as kind visitors of the ProtoAPI tree (stage T6): naming, COMMENT_*,
 // structure and rpc rules. Each visits its kinds in document order and reports at the element, as its function does.
 
-import { getProp, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { getProp, type NodeView, type RuleContext } from "@api-spec/lint-core"
 import { toLowerSnakeCase, toPascalCase, toUpperSnakeCase } from "../casing.ts"
 import { commentMessage } from "../comments.ts"
 import {

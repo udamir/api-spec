@@ -1,4 +1,4 @@
-// `@aspec/lint-engine/tree`: the tree engine (design chapter 16 §16.5): compiler, walk kernel, node view, rule contexts
+// `@api-spec/lint-engine/tree`: the tree engine (design chapter 16 §16.5): compiler, walk kernel, node view, rule contexts
 // and the v1 adapter. Its own entry, so a run without native rules (Spectral rulesets on the automaton) does not load
 // it; the engine loads it for native rules (`tree-route.ts`), the gates, benches and rule tests import it.
 

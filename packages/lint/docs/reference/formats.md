@@ -1,11 +1,11 @@
-# Output formats: `@aspec/lint/reporters` and `@aspec/lint/reporters/redocly`
+# Output formats: `@api-spec/lint/reporters` and `@api-spec/lint/reporters/redocly`
 
-Turn results into the output formats of Spectral and of Redocly CLI, the same formatters `aspec lint --format` uses. Both entries are **product surface** under semver from 1.0 ([stability](stability.md)). They take `LintResult`s (a `Result` of the library entries is one: [library](library.md#results)) and re-export the result types they need, so they can be used without `@aspec/lint`'s main entry; they run anywhere (no Node APIs).
+Turn results into the output formats of Spectral and of Redocly CLI, the same formatters `aspec lint --format` uses. Both entries are **product surface** under semver from 1.0 ([stability](stability.md)). They take `LintResult`s (a `Result` of the library entries is one: [library](library.md#results)) and re-export the result types they need, so they can be used without `@api-spec/lint`'s main entry; they run anywhere (no Node APIs).
 
 ```ts
-import { lint, VERSION } from "@aspec/lint"
-import { formatResults } from "@aspec/lint/reporters"
-import { formatRedocly, redoclyTotals } from "@aspec/lint/reporters/redocly"
+import { lint, VERSION } from "@api-spec/lint"
+import { formatResults } from "@api-spec/lint/reporters"
+import { formatRedocly, redoclyTotals } from "@api-spec/lint/reporters/redocly"
 import { readFileSync } from "node:fs"
 
 const results = await lint("openapi.yaml")
@@ -18,7 +18,7 @@ process.stdout.write(`${sarif}\n${output}`)
 if (hidden !== "") process.stderr.write(hidden)
 ```
 
-## `@aspec/lint/reporters`: Spectral's formats
+## `@api-spec/lint/reporters`: Spectral's formats
 
 Exports `formatResults`, `FORMAT_NAMES`, `isFormatName`; types `FormatName`, `FormatOptions`, `RuleMeta` and the result types (`LintResult`, `RelatedLocation`, `Range`, `Position`, `JsonPath`, `Segment`, `SeverityNumber`, `Suggestion`).
 
@@ -43,7 +43,7 @@ Exports `formatResults`, `FORMAT_NAMES`, `isFormatName`; types `FormatName`, `Fo
 | `toolInformationUri` | omitted | SARIF `tool.driver.informationUri` |
 | `spectralCompat` | `false` | byte parity with Spectral's formatters (`@stoplight/spectral-formatters` 1.6.0), quirks included: unescaped sources in `junit` and `teamcity`, Spectral's names, partial workflow-command escaping, the `stylish` digit rewrite, `markdown`'s padding. Default: correct output (valid XML in `junit`, escaped `teamcity` and `github-actions` data) |
 
-## `@aspec/lint/reporters/redocly`: Redocly CLI's formats
+## `@api-spec/lint/reporters/redocly`: Redocly CLI's formats
 
 Exports `formatRedocly`, `REDOCLY_FORMAT_NAMES`, `isRedoclyFormatName`, `redoclyTotals`; types `RedoclyFormatName`, `RedoclyFormatOptions`, `RedoclyOutput`, `RedoclyPositions`, `RedoclyTotals` and the result types. The command line's progress lines (`validating …`, the summary line) are internal.
 

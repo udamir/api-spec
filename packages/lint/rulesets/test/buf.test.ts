@@ -6,11 +6,11 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { codePointCompare, escapePointerToken } from "@aspec/lint-core"
-import type { JsonPath, LintResult, Location, ParsedDocument, SuppressionDirective } from "@aspec/lint-core"
-import { lint } from "@aspec/lint-engine"
-import { bundle } from "@aspec/lint-resolver"
-import type { BufLintConfig as AdaptersBufLintConfig } from "@aspec/lint-adapters"
+import { codePointCompare, escapePointerToken } from "@api-spec/lint-core"
+import type { JsonPath, LintResult, Location, ParsedDocument, SuppressionDirective } from "@api-spec/lint-core"
+import { lint } from "@api-spec/lint-engine"
+import { bundle } from "@api-spec/lint-resolver"
+import type { BufLintConfig as AdaptersBufLintConfig } from "@api-spec/lint-adapters"
 import { describe, expect, it } from "vite-plus/test"
 import { type BufLintConfig, protoapiRulesetFor } from "../src/index.ts"
 

@@ -1,6 +1,6 @@
 // Small walks over JSON data shared by the bundle and the inventory.
 
-import { getProp, hasOwn, isObject, isObjectLike, type JsonPath, type Segment } from "@aspec/lint-core"
+import { getProp, hasOwn, isObject, isObjectLike, type JsonPath, type Segment } from "@api-spec/lint-core"
 
 /** An object with a string `$ref` member (json-ref-resolver's `hasRef`). */
 export const isRef = (value: unknown): value is object => isObject(value) && typeof getProp(value, "$ref") === "string"

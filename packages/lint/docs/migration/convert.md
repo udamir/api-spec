@@ -66,8 +66,8 @@ The file still imports the vendor file: the catalog rules it sets (`extends: spe
 With `--emit ts` (library: `emit: "ts"`) the Spectral rules are written as tree rules of one TypeScript module, `aspec-lint.rules.ts` beside `aspec-lint.yaml`, which names each of them (`rule: { module: ./aspec-lint.rules.ts }`, see [rules from modules](../../loader/aspec-lint-yaml.md#rules-from-modules)):
 
 ```ts
-import { hosted, spectralKernel } from "@aspec/lint/compat"
-import { defineRule, type PathTree } from "@aspec/lint/rule"
+import { hosted, spectralKernel } from "@api-spec/lint/compat"
+import { defineRule, type PathTree } from "@api-spec/lint/rule"
 import { default as __fn0 } from "./functions/x-internal.js"
 
 const operationIdsCamelInfo = { name: "operation-ids-camel", severity: "warn", formats: ["oas3"] } as const
@@ -91,7 +91,7 @@ Each rule is `defineRule` with a path tree per API type (each certified `given` 
 - **`spectralKernel(name, then, info)`** runs one of Spectral's core functions. Every core function converts, also those the declarative vocabulary lacks (`alphabetical`, `unreferencedReusableObject`, `typedEnum`, `schema` with `dialect` or `allErrors`), and a key match with a `field`.
 - **`hosted(fn, then, info)`** runs the ruleset's own function, imported from the module it comes from: a `functionsDir` function's file, or the module a JavaScript or TypeScript ruleset imports it from (found among the modules the ruleset loaded, by identity; a module of yours keeps its own imports, `@stoplight/spectral-*` included). A function no module exports (a closure built inside the ruleset), an `async` function (its results arrive after the walk) and options with values JavaScript source cannot write (functions, class instances) stay with the import.
 
-The module imports only the public entries `@aspec/lint/rule` and `@aspec/lint/compat` and compiles against them (`packages/api-check` type-checks a converted module with TypeScript 5.4 and 7.0); aspec lint loads it through its module hook, so it runs without a build step and without `@aspec/lint` installed beside it. Rules with a filter are still written as YAML (`when`), and Redocly configurable rules stay in the Redocly dialect. Fidelity is as for YAML: exact with formats whose versions the rule can name (a minor AsyncAPI format such as `aas2_6` is written as YAML), approximate without formats or from a vacuum ruleset.
+The module imports only the public entries `@api-spec/lint/rule` and `@api-spec/lint/compat` and compiles against them (`packages/api-check` type-checks a converted module with TypeScript 5.4 and 7.0); aspec lint loads it through its module hook, so it runs without a build step and without `@api-spec/lint` installed beside it. Rules with a filter are still written as YAML (`when`), and Redocly configurable rules stay in the Redocly dialect. Fidelity is as for YAML: exact with formats whose versions the rule can name (a minor AsyncAPI format such as `aas2_6` is written as YAML), approximate without formats or from a vacuum ruleset.
 
 ## The report
 

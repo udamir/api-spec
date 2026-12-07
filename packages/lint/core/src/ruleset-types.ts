@@ -1,6 +1,6 @@
 // The compiled ruleset every loader produces and the engine runs. Types only.
 
-import type { Scope } from "@aspec/lint-kinds"
+import type { Scope } from "@api-spec/lint-kinds"
 import type { FileLocation, RuleLocations, UnresolvedReference, WrittenReference } from "./location-types.ts"
 import type {
   Format,
@@ -200,8 +200,8 @@ export interface SpectralRule extends RuleBase {
 // Native rules: kind subscriptions over the model (declarative rules, TypeScript rules, built-in protoapi rules)
 // ---------------------------------------------------------------------------------------------------------------
 
-// `Scope` is declared once, with the kind trees (`@aspec/lint/rule` and `@aspec/lint/kinds` publish the same type).
-export type { Scope } from "@aspec/lint-kinds"
+// `Scope` is declared once, with the kind trees (`@api-spec/lint/rule` and `@api-spec/lint/kinds` publish the same type).
+export type { Scope } from "@api-spec/lint-kinds"
 
 /** A node of the model: a document node seen as an instance of a kind. */
 export interface ModelNode {
@@ -260,17 +260,17 @@ export interface NativeRuleContext {
   nodes(kind: string): readonly ModelNode[]
   /**
    * The data the model was built on: the bundle (`needs: "raw"`) or the resolved tree (`needs: "resolved"`).
-   * `document.data` is the entry as written (design 13 F5). Set by `@aspec/lint-engine`.
+   * `document.data` is the entry as written (design 13 F5). Set by `@api-spec/lint-engine`.
    */
   readonly root?: unknown
   /**
    * The `$ref` as written at a node (or path) of the model: the reference text before bundling and where it is
-   * written; undefined where no `$ref` is written (design 13 F4). Set by `@aspec/lint-engine`.
+   * written; undefined where no `$ref` is written (design 13 F4). Set by `@api-spec/lint-engine`.
    */
   writtenRef?(at: ModelNode | JsonPath): WrittenReference | undefined
-  /** The reference node a node was reached through (Redocly's `rawLocation`, F6). Set by `@aspec/lint-engine`. */
+  /** The reference node a node was reached through (Redocly's `rawLocation`, F6). Set by `@api-spec/lint-engine`. */
   referencedFrom?(node: ModelNode): ModelNode | undefined
-  /** Every reference of the bundle that cannot be resolved, one per site (F7). Set by `@aspec/lint-engine`. */
+  /** Every reference of the bundle that cannot be resolved, one per site (F7). Set by `@api-spec/lint-engine`. */
   unresolvedReferences?(): readonly UnresolvedReference[]
   /**
    * The parsed document a URL names, relative to the entry (an Arazzo source description's `url`), when the host has
@@ -279,7 +279,7 @@ export interface NativeRuleContext {
   sourceDocument?(url: string): unknown
   /**
    * Spectral's resolved tree of the bundle, materialized on first need (values by need, stage T3), with the map of its
-   * paths to the bundle. Set by `@aspec/lint-engine` on the walk of the bundle. Built-in rules only.
+   * paths to the bundle. Set by `@api-spec/lint-engine` on the walk of the bundle. Built-in rules only.
    */
   resolvedValues?(): ResolvedValues
 }

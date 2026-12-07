@@ -1,6 +1,6 @@
 // leven 3: the Levenshtein distance (oasDocumentSchema's enum suggestion).
 
-import { itemAt } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
 
 /** Edit distance between `a` and `b` (insertions, deletions, substitutions of UTF-16 code units). */
 export const leven = (a: string, b: string): number => {

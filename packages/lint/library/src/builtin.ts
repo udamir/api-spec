@@ -1,19 +1,19 @@
-// The built-in rulesets of `@aspec/lint-rulesets`, imported on first use (design 02 §2.11), the default ruleset of a
+// The built-in rulesets of `@api-spec/lint-rulesets`, imported on first use (design 02 §2.11), the default ruleset of a
 // document's format, and compiled rulesets seen as `LoadedRuleset`s. No Node API: the embedding entry uses it.
 
-import { AspecLintError, getProp, presetName, type Ruleset } from "@aspec/lint-core"
-import type { ProtoDocument } from "@aspec/lint-adapters"
-import type { LoadedRuleset } from "@aspec/lint-loader"
-import { detectFormats, familyOf } from "@aspec/lint-model"
-import type * as Rulesets from "@aspec/lint-rulesets"
-import type { CompatMode } from "@aspec/lint-rulesets"
+import { AspecLintError, getProp, presetName, type Ruleset } from "@api-spec/lint-core"
+import type { ProtoDocument } from "@api-spec/lint-adapters"
+import type { LoadedRuleset } from "@api-spec/lint-loader"
+import { detectFormats, familyOf } from "@api-spec/lint-model"
+import type * as Rulesets from "@api-spec/lint-rulesets"
+import type { CompatMode } from "@api-spec/lint-rulesets"
 import type { RuleInfo } from "./types.ts"
 
 let rulesets: Promise<typeof Rulesets> | undefined
 
-/** `@aspec/lint-rulesets`, imported once. */
+/** `@api-spec/lint-rulesets`, imported once. */
 export const rulesetsModule = (): Promise<typeof Rulesets> => {
-  rulesets ??= import("@aspec/lint-rulesets")
+  rulesets ??= import("@api-spec/lint-rulesets")
   return rulesets
 }
 

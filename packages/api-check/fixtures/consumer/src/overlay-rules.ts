@@ -1,7 +1,7 @@
 // A third party's rule module for its own format (`overlay/aspec-lint.yaml` names it): a kind rule on the provider's
-// kinds and a path rule for the provider's family, written against `@aspec/lint/rule` only.
+// kinds and a path rule for the provider's family, written against `@api-spec/lint/rule` only.
 
-import { defineRule } from "@aspec/lint/rule"
+import { defineRule } from "@api-spec/lint/rule"
 
 export const actionNames = defineRule({
   id: "overlay-action-names",

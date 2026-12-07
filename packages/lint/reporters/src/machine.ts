@@ -1,7 +1,7 @@
 // The `json`, `code-climate` / `gitlab`, `text`, `teamcity` and `github-actions` formats (Spectral's, escaped fully
 // unless `spectralCompat`).
 
-import type { LintResult } from "@aspec/lint-core"
+import type { LintResult } from "@api-spec/lint-core"
 
 import { groupBySource, SEVERITY_NAMES, startColumn, startLine } from "./group.ts"
 import { relativePath } from "./paths.ts"

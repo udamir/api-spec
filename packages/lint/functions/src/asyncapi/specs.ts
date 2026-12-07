@@ -1,7 +1,7 @@
 // AsyncAPI schema selection of spectral-rulesets (`utils/specs.ts`) over the caller's `@asyncapi/specs` schemas.
 
-import type { Format } from "@aspec/lint-core"
-import { aas2_0, aas2_1, aas2_2, aas2_3, aas2_4, aas2_5, aas2_6, aas3, aas3_0, aas3_1 } from "@aspec/lint-model"
+import type { Format } from "@api-spec/lint-core"
+import { aas2_0, aas2_1, aas2_2, aas2_3, aas2_4, aas2_5, aas2_6, aas3, aas3_0, aas3_1 } from "@api-spec/lint-model"
 
 /** `@asyncapi/specs`' `schemas`: the AsyncAPI JSON Schema of each version (`"2.6.0"`, `"3.0.0"`, ...). */
 export type AsyncApiSpecs = Readonly<Record<string, object>>

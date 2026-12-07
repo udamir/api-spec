@@ -1,5 +1,5 @@
 // The Spectral route (design chapter 16 §16.6.1, §16.6.2, stage T4): a Spectral rule whose every `given` expression is
-// certified (`@aspec/lint-query` `certify`) runs as a tree rule, one path tree per expression, its `then` functions
+// certified (`@api-spec/lint-query` `certify`) runs as a tree rule, one path tree per expression, its `then` functions
 // hosted at each match as the runner calls them (compat facades, memo, async results, rule errors unchanged); the
 // others stay on the fallback route (the query automaton), whose plans keep the traversal zones of Spectral's whole
 // group (TR-09). Resolved rules are `follow: "resolved"` path rules on the bundle; their functions and filters read
@@ -7,9 +7,9 @@
 // default) and `fallback` keep every Spectral rule on the query automaton, which measured faster for Spectral rulesets
 // (decision D-T4-8). Routes are decided per plan (ruleset and formats) and cached with it.
 
-import type { PathNode, PathTree, Severity, SpectralRule, TreeRule } from "@aspec/lint-core"
-import { itemAt, type NodeView } from "@aspec/lint-core"
-import { certify, pathTreeOf, type Certified, type Uncertified } from "@aspec/lint-query"
+import type { PathNode, PathTree, Severity, SpectralRule, TreeRule } from "@api-spec/lint-core"
+import { itemAt, type NodeView } from "@api-spec/lint-core"
+import { certify, pathTreeOf, type Certified, type Uncertified } from "@api-spec/lint-query"
 import type { CompatEnv } from "./compat.ts"
 import { lintMatch } from "./compat.ts"
 import { COLLECTED_REFERENCES, CompatGroup, type CompatEntry, type RulePlan } from "./plan.ts"

@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import type { Ruleset } from "@aspec/lint-core"
+import type { Ruleset } from "@api-spec/lint-core"
 import {
   C4C_RULES,
   compiled,

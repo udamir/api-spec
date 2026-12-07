@@ -1,4 +1,4 @@
-// `defineRule`: a tree rule as authored (the rule API of `@aspec/lint/rule`, design chapter 16 §16.4).
+// `defineRule`: a tree rule as authored (the rule API of `@api-spec/lint/rule`, design chapter 16 §16.4).
 
 import { warnDeprecatedFields } from "./deprecation.ts"
 import type { Options, RuleDefinition } from "./tree-types.ts"

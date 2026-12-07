@@ -1,6 +1,6 @@
-# @aspec/lint-model
+# @api-spec/lint-model
 
-Format detection (Spectral's formats plus ProtoAPI and Arazzo 1.1), the model of a document over the kind trees of OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, Arazzo 1.0–1.1 and ProtoAPI 0.1 (their builders and the canonical properties live in `@aspec/lint-kinds`, the one source the tree engine walks too), canonical kinds, and the model crawl that follows references, an on-demand library since stage T7: the helpers (`inputFields`, `outputFields`, `typeOf`, `operationsOf`), the embed API (`operationEntries`) and Redocly's 3.0 `x-webhooks` facet use it; the engine runs no model crawl (design 02 §2.6, 03 §3.1–3.3, 04 §4.1–4.3; review R-04, R-17, R-18, R-19, R-48, R-51, Q12–Q14).
+Format detection (Spectral's formats plus ProtoAPI and Arazzo 1.1), the model of a document over the kind trees of OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, Arazzo 1.0–1.1 and ProtoAPI 0.1 (their builders and the canonical properties live in `@api-spec/lint-kinds`, the one source the tree engine walks too), canonical kinds, and the model crawl that follows references, an on-demand library since stage T7: the helpers (`inputFields`, `outputFields`, `typeOf`, `operationsOf`), the embed API (`operationEntries`) and Redocly's 3.0 `x-webhooks` facet use it; the engine runs no model crawl (design 02 §2.6, 03 §3.1–3.3, 04 §4.1–4.3; review R-04, R-17, R-18, R-19, R-48, R-51, Q12–Q14).
 
 ## Exports
 
@@ -14,7 +14,7 @@ Format detection (Spectral's formats plus ProtoAPI and Arazzo 1.1), the model of
 | `detectFormats(data, formats = ALL_FORMATS, source = null): ReadonlySet<Format>` | the formats that match, in the order given; empty when none does (Spectral then sets `document.formats` to null and reports `unrecognized-format`) |
 | `familyOf(formats): FormatFamily` | `protoapi`, `openapi`, `asyncapi`, `arazzo`, `json-schema` in that priority, else `unknown` (custom formats) |
 | `versionOf(formats): string \| null` | the most specific version of the family's formats: `"2.0"`, `"3.1"`, `"2.6"`, `"3.0"`; the major (`"3"`, `"2"`, `"0"`) when only the major format matched; the draft for JSON Schema; null otherwise |
-| `treeKey(formats)` | the tree key of formats (`openapi 3.1`, `asyncapi 2.6`, `protoapi 0`): the kind tree `@aspec/lint-kinds` gives for it (`kindRuleFor`, `builtinTree`) |
+| `treeKey(formats)` | the tree key of formats (`openapi 3.1`, `asyncapi 2.6`, `protoapi 0`): the kind tree `@api-spec/lint-kinds` gives for it (`kindRuleFor`, `builtinTree`) |
 | `documentTreeKey(data)` | the tree key of a document from its own detected format and version (every format with a family and version, Arazzo 1.1 and 1.x included), whatever formats a ruleset declares: the engine picks the document's kind tree with it, so `node.version` is the document's |
 | `buildModel(data, formats = detectFormats(data), options = {}): Model` | the model of a raw, bundled document (all references local); the kind tree is chosen by `familyOf`/`versionOf` of `formats` |
 | `ModelOptions` | `tagServices`: OpenAPI tags are `Service`s (off); `summaryFallback`: `description` falls back to `summary` (off) |

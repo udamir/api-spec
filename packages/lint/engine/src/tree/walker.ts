@@ -3,7 +3,7 @@
 // the state, applies the scope, keeps the memo per (value, kind, scope), creates a frame for kind nodes only, runs the
 // state's visitors and answers whether to descend (and with what), and which `$ref` target to visit next.
 
-import { getProp, isObject, isObjectLike, itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
+import { getProp, isObject, isObjectLike, itemAt, type JsonPath, type Segment } from "@api-spec/lint-core"
 import type { Compiler } from "./compile.ts"
 import type { RuleCtx } from "./context.ts"
 import type { FollowWalk, ResolvedFollow, TargetSite, WrittenRecording } from "./follow-walk.ts"

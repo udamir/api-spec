@@ -1,5 +1,5 @@
-// Public API of @aspec/lint-compat: the `@stoplight/spectral-*` and `@stoplight/types` facades, the module hook that
-// maps a ruleset's imports and requires of them to the facades, and the importer `@aspec/lint-loader` uses.
+// Public API of @api-spec/lint-compat: the `@stoplight/spectral-*` and `@stoplight/types` facades, the module hook that
+// maps a ruleset's imports and requires of them to the facades, and the importer `@api-spec/lint-loader` uses.
 
 export {
   DEFAULT_PARSER_OPTIONS,

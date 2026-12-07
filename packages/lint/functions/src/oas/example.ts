@@ -1,9 +1,9 @@
-// spectral-rulesets' `oasExample` as a kernel over `@aspec/jv/examples`: examples and defaults validated against
+// spectral-rulesets' `oasExample` as a kernel over `@api-spec/jv/examples`: examples and defaults validated against
 // their schema, in place on the raw document when the schema is a node of it (one DocumentValidator per document and
 // plan, shared with the example validator's `spectral` semantics), otherwise on Spectral's copies.
 
-import type { FunctionContext, JsonPath } from "@aspec/lint-core"
-import { oas2 } from "@aspec/lint-model"
+import type { FunctionContext, JsonPath } from "@api-spec/lint-core"
+import { oas2 } from "@api-spec/lint-model"
 import {
   oasExampleResults,
   scopeKey,
@@ -11,7 +11,7 @@ import {
   type OasExampleCall,
   type SpectralHost,
   type SpectralPlan,
-} from "@aspec/jv/internal"
+} from "@api-spec/jv/internal"
 import { checked, defineFunction } from "../define/define.ts"
 import { planOf, spectralHost } from "./oas-schema.ts"
 

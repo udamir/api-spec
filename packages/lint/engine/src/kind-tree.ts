@@ -2,9 +2,9 @@
 // formats a ruleset declares (so `node.version` and the walked positions are the document's), a built-in tree first
 // (built-in families always win, GraphAPI included), else the tree of the registered provider that detects it.
 
-import type { NativeRule } from "@aspec/lint-core"
-import { builtinTree, registeredTree, type EngineTree } from "@aspec/lint-kinds"
-import { documentTreeKey } from "@aspec/lint-model"
+import type { NativeRule } from "@api-spec/lint-core"
+import { builtinTree, registeredTree, type EngineTree } from "@api-spec/lint-kinds"
+import { documentTreeKey } from "@api-spec/lint-model"
 
 /** The kind tree of a document: built-in by its own detected format, else a registered provider's; undefined: none. */
 export const documentTree = (data: unknown): EngineTree | undefined =>

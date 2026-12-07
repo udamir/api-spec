@@ -1,8 +1,8 @@
 // Engine routes of native rules (`engine: "tree" | "auto"`): per rule, cached per rule list.
 
 import { describe, expect, it } from "vite-plus/test"
-import { defineRule, type NativeRule } from "@aspec/lint-core"
-import { oas3 } from "@aspec/lint-model"
+import { defineRule, type NativeRule } from "@api-spec/lint-core"
+import { oas3 } from "@api-spec/lint-model"
 import { memoryBundle, memoryDocument, nativeRule, ruleset } from "../test/memory.ts"
 import { lint } from "./lint.ts"
 import { byNeeds, routesOf } from "./routes.ts"

@@ -95,7 +95,7 @@ export interface Styles {
 }
 
 const fail = (name: string, value: unknown): never => {
-  throw new TypeError(`@aspec/yaml: invalid option ${name}: ${String(value)}`)
+  throw new TypeError(`@api-spec/yaml: invalid option ${name}: ${String(value)}`)
 }
 
 const FLOW: Readonly<Record<string, number>> = { plain: PLAIN_STYLE, single: SINGLE_STYLE, double: DOUBLE_STYLE }

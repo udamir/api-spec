@@ -1,11 +1,11 @@
 // `loadRuleset(file)`: Spectral CLI's `getRuleset` without Spectral. A YAML or JSON ruleset is migrated (functions,
 // extends, formats) and compiled; a JavaScript or TypeScript ruleset is imported (its `@stoplight/spectral-*` imports
-// mapped to `@aspec/lint-compat`) and its default export compiled. Errors are Spectral's.
+// mapped to `@api-spec/lint-compat`) and its default export compiled. Errors are Spectral's.
 
 import { extname, resolve } from "node:path"
-import { AspecLintError, errorMessage, isObject, type Ruleset } from "@aspec/lint-core"
-import type { Catalog, CompatMode, ImplementationProvider } from "@aspec/lint-rulesets"
-import { parseJson, parseYaml } from "@aspec/lint-adapters"
+import { AspecLintError, errorMessage, isObject, type Ruleset } from "@api-spec/lint-core"
+import type { Catalog, CompatMode, ImplementationProvider } from "@api-spec/lint-rulesets"
+import { parseJson, parseYaml } from "@api-spec/lint-adapters"
 import { defaultBuiltins } from "./builtins.ts"
 import { compileRuleset, type LoadedRuleset } from "./definition/compile.ts"
 import { isNativeConfigFile, isRedoclyConfigFile } from "./discover.ts"
@@ -24,25 +24,25 @@ import { isVacuumRuleset } from "./vacuum/detect.ts"
  */
 export interface LoadOptions {
   /**
-   * @internal File, package and module access (default: Node's file system, `require.resolve`, `@aspec/lint-compat`).
+   * @internal File, package and module access (default: Node's file system, `require.resolve`, `@api-spec/lint-compat`).
    */
   readonly io?: Partial<LoaderIO>
   /** Hosts remote (`https:`) YAML/JSON rulesets may be read from, `true` for any host. Default: none (D-06). */
   readonly allowRemote?: boolean | readonly string[]
   /**
-   * @internal The rulesets `extends: spectral:oas` and the like name (default: `@aspec/lint-rulesets`, loaded on first
+   * @internal The rulesets `extends: spectral:oas` and the like name (default: `@api-spec/lint-rulesets`, loaded on first
    * use).
    */
   readonly builtins?: Readonly<Record<string, Ruleset>>
   /** Rule members removed before validation, in every rule of every definition (Azure's `rpcGuidelineCode`, …). */
   readonly ignoreRuleProperties?: readonly string[]
   /**
-   * @internal The unified rule catalog (default: `@aspec/lint-rulesets`' `loadCatalog()`, loaded only when a
+   * @internal The unified rule catalog (default: `@api-spec/lint-rulesets`' `loadCatalog()`, loaded only when a
    * configuration needs it).
    */
   readonly catalog?: Catalog
   /**
-   * @internal Implementations of catalog cells besides the Spectral rules (default: `@aspec/lint-rulesets`'
+   * @internal Implementations of catalog cells besides the Spectral rules (default: `@api-spec/lint-rulesets`'
    * `loadNativeImplementations()`, the native rule ports and parser-js's rules, loaded only when a configuration needs
    * them).
    */
@@ -86,8 +86,8 @@ const readRuleset = async (file: string, session: Session): Promise<Record<strin
   return Object.assign(definition, await migrate(parsed.data, file, migrationContext(session)))
 }
 
-/** `@aspec/lint-compat`'s `Ruleset` keeps the definition it was built from under this key. */
-const RULESET_DEFINITION = Symbol.for("@aspec/lint-compat.ruleset-definition")
+/** `@api-spec/lint-compat`'s `Ruleset` keeps the definition it was built from under this key. */
+const RULESET_DEFINITION = Symbol.for("@api-spec/lint-compat.ruleset-definition")
 
 /** A module's default export; a compat `Ruleset` stands for its definition. */
 const importDefinition = async (file: string, session: Session): Promise<unknown> => {
@@ -115,19 +115,19 @@ const loadDefinition = async (file: string, session: Session): Promise<unknown> 
   return definition
 }
 
-/** The catalog of the options, else `@aspec/lint-rulesets`' (both loaded on first use). */
+/** The catalog of the options, else `@api-spec/lint-rulesets`' (both loaded on first use). */
 export const catalogOf = async (options: LoadOptions): Promise<Catalog> =>
-  options.catalog ?? (await (await import("@aspec/lint-rulesets")).loadCatalog())
+  options.catalog ?? (await (await import("@api-spec/lint-rulesets")).loadCatalog())
 
 /**
- * The implementations of the options, else `@aspec/lint-rulesets`' native ones (loaded on first use); the GraphQL rules
+ * The implementations of the options, else `@api-spec/lint-rulesets`' native ones (loaded on first use); the GraphQL rules
  * only for configurations that can name them (`aspec-lint.yaml`), not for Redocly and vacuum files.
  */
 export const implementationsOf = async (
   options: LoadOptions,
   graphql = true,
 ): Promise<readonly ImplementationProvider[]> =>
-  options.implementations ?? (await (await import("@aspec/lint-rulesets")).loadNativeImplementations(graphql))
+  options.implementations ?? (await (await import("@api-spec/lint-rulesets")).loadNativeImplementations(graphql))
 
 const builtinsOf = async (options: LoadOptions): Promise<Readonly<Record<string, Ruleset>>> =>
   options.builtins ?? (await defaultBuiltins())

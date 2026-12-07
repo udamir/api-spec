@@ -5,7 +5,7 @@
 // document; stage T6). The lists are cached per rule list (a plan's), because the tree engine compiles one program per
 // rule list object.
 
-import type { NativeRule } from "@aspec/lint-core"
+import type { NativeRule } from "@api-spec/lint-core"
 import type { LintOptions } from "./types.ts"
 
 export type EngineChoice = NonNullable<LintOptions["engine"]>

@@ -2,7 +2,7 @@
 // other stages' results stay, and the run does not reject.
 
 import { spawnSync } from "node:child_process"
-import { oas3 } from "@aspec/lint-model"
+import { oas3 } from "@api-spec/lint-model"
 import { describe, expect, it } from "vite-plus/test"
 import {
   always,

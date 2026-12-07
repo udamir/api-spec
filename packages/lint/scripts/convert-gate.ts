@@ -15,8 +15,8 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
-import { convertAndVerify, type ConvertRun } from "@aspec/lint-library/convert"
-import { loadRuleset } from "@aspec/lint-loader"
+import { convertAndVerify, type ConvertRun } from "@api-spec/lint-library/convert"
+import { loadRuleset } from "@api-spec/lint-loader"
 import { CORPUS, installCorpusHooks } from "../loader/test/support/corpus-hooks.ts"
 import { documentText, loadBases } from "../loader/test/support/fixtures.ts"
 

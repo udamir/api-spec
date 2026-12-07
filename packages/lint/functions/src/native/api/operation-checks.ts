@@ -4,7 +4,7 @@
 // `operation-2xx-response`. Redocly 2.87.0 `rules/common/operation-parameters-unique.ts`, `operation-2xx-response.ts`
 // (MIT, see NOTICE).
 
-import { getArray, getProp } from "@aspec/lint-core"
+import { getArray, getProp } from "@api-spec/lint-core"
 import { quote } from "../messages.ts"
 import { facetOn, keysOf, option, printed, resolved, stringsOption } from "./support.ts"
 import type { NativeRuleRequest, Reports } from "./types.ts"

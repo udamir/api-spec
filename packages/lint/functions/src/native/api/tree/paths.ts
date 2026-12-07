@@ -7,7 +7,13 @@
 // items of `paths`) and report at the key of the referencing site (`rawLocation`), or at the path item, in the file
 // bundling inlined it from (`location`, through `node.ref()` at an inlined node).
 
-import { defineRule, type FileLocation, type NodeView, type RuleContext, type RuleDefinition } from "@aspec/lint-core"
+import {
+  defineRule,
+  type FileLocation,
+  type NodeView,
+  type RuleContext,
+  type RuleDefinition,
+} from "@api-spec/lint-core"
 import { ambiguousPaths } from "../ambiguous-paths.ts"
 import {
   declarations,

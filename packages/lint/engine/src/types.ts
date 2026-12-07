@@ -10,7 +10,7 @@ import type {
   ReadFile,
   RuleLocations,
   SuppressionDirective,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 
 /** Options of one lint run. */
 export interface LintOptions {

@@ -1,6 +1,6 @@
 // Test support: in-memory documents and files for unit tests (no parser, deterministic locations).
 
-import { getPath, range, type JsonPath, type LintResult, type ParsedDocument } from "@aspec/lint-core"
+import { getPath, range, type JsonPath, type LintResult, type ParsedDocument } from "@api-spec/lint-core"
 import type { BundleOptions } from "../src/index.ts"
 
 export interface MemoryOptions {

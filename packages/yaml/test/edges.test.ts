@@ -356,7 +356,7 @@ describe("edges against yaml-ast-parser and the oracle", () => {
 
 describe("where yaml-ast-parser never returns", () => {
   it("ends at the end of the text after a hexadecimal escape that runs past it", () => {
-    // yaml-ast-parser loops forever on these (the adapters pad such texts, see @aspec/lint's adapters)
+    // yaml-ast-parser loops forever on these (the adapters pad such texts, see @api-spec/lint's adapters)
     for (const text of ['"\\uZZZZ x"', 'a: "\\uZ"']) {
       expect(parse(text).errors.map((error) => error.reason)).toContain(
         "unexpected end of the stream within a double quoted scalar",

@@ -6,7 +6,7 @@
 
 import { createRequire } from "node:module"
 import { fileURLToPath } from "node:url"
-import { coreFunctions } from "@aspec/lint-functions"
+import { coreFunctions } from "@api-spec/lint-functions"
 
 /** How the generated module reaches a function. */
 export type Provenance =
@@ -40,8 +40,8 @@ const exportOf = (file: string, exports: unknown, fn: unknown): Provenance | und
   return isNamespace(exports) ? { kind: "named", file, name: member } : { kind: "commonjs", file, member }
 }
 
-/** The ES modules of rulesets the module hook loaded (`@aspec/lint-compat`'s registry), with their namespaces. */
-const SCOPE_MODULES = Symbol.for("@aspec/lint-compat.scope-modules")
+/** The ES modules of rulesets the module hook loaded (`@api-spec/lint-compat`'s registry), with their namespaces. */
+const SCOPE_MODULES = Symbol.for("@api-spec/lint-compat.scope-modules")
 const namespaces = new Map<string, unknown>()
 const indexed = new Set<string>()
 

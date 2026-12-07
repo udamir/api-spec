@@ -1,5 +1,5 @@
 {
-  "name": "@aspec/lint-cli",
+  "name": "@api-spec/lint-cli",
   "version": "0.1.0",
   "private": true,
   "description": "The aspec lint command group (formerly the fast-lint command): Spectral CLI's lint command for OpenAPI, AsyncAPI and protobuf modules",
@@ -13,10 +13,10 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@aspec/lint-core": "workspace:*",
-    "@aspec/lint-library": "workspace:*",
-    "@aspec/lint-reporters": "workspace:*",
-    "@aspec/lint-loader": "workspace:*"
+    "@api-spec/lint-core": "workspace:*",
+    "@api-spec/lint-library": "workspace:*",
+    "@api-spec/lint-reporters": "workspace:*",
+    "@api-spec/lint-loader": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

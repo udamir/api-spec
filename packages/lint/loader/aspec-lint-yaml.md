@@ -1,6 +1,6 @@
 # `aspec-lint.yaml` format reference
 
-`aspec-lint.yaml` (also `.aspec-lint.yaml`, `aspec-lint.yml`, `aspec-lint.json`) is aspec lint's native configuration: declarative rules over the canonical model of `@aspec/lint-model` (design 04 §4.2), the built-in rulesets and rule files they extend, severity settings and API scoping (04 §4.4). One rule written against canonical kinds runs on OpenAPI 2.0–3.2, AsyncAPI 2.x/3.x and protobuf (ProtoAPI) documents. The file is validated against a JSON Schema (`loader/src/native/schema.ts`); every invalid value is reported with its path, file, line and column.
+`aspec-lint.yaml` (also `.aspec-lint.yaml`, `aspec-lint.yml`, `aspec-lint.json`) is aspec lint's native configuration: declarative rules over the canonical model of `@api-spec/lint-model` (design 04 §4.2), the built-in rulesets and rule files they extend, severity settings and API scoping (04 §4.4). One rule written against canonical kinds runs on OpenAPI 2.0–3.2, AsyncAPI 2.x/3.x and protobuf (ProtoAPI) documents. The file is validated against a JSON Schema (`loader/src/native/schema.ts`); every invalid value is reported with its path, file, line and column.
 
 ```yaml
 # aspec-lint.yaml
@@ -65,7 +65,7 @@ A document's settings are applied over `rules` in this order: the `rules` of eve
 
 ## Rules from modules
 
-A rule can be a tree rule written in TypeScript or JavaScript with `defineRule` (the rule API of `@aspec/lint/rule`, design chapter 16 §16.4), such as the module `aspec lint convert --emit ts` writes:
+A rule can be a tree rule written in TypeScript or JavaScript with `defineRule` (the rule API of `@api-spec/lint/rule`, design chapter 16 §16.4), such as the module `aspec lint convert --emit ts` writes:
 
 ```yaml
 rules:
@@ -76,7 +76,7 @@ rules:
 
 | Member | Value |
 |---|---|
-| `module` | the module's path, relative to this file. Its default export is a definition or a list of them (`export default [ruleA, ruleB]`); the definition whose `id` is the rule's name is the rule. Each module is imported once, through the same module hook as JavaScript rulesets: TypeScript runs without a build step, and `@aspec/lint/rule`, `@aspec/lint/compat` and Spectral's packages resolve to the running aspec lint, so the module needs no installed `@aspec/lint` beside it. |
+| `module` | the module's path, relative to this file. Its default export is a definition or a list of them (`export default [ruleA, ruleB]`); the definition whose `id` is the rule's name is the rule. Each module is imported once, through the same module hook as JavaScript rulesets: TypeScript runs without a build step, and `@api-spec/lint/rule`, `@api-spec/lint/compat` and Spectral's packages resolve to the running aspec lint, so the module needs no installed `@api-spec/lint` beside it. |
 | `severity` | the rule's severity instead of the definition's; `off` disables it. |
 | `options` | merged over the definition's `options.defaults` (the rule reads them as `ctx.options`). |
 
@@ -121,7 +121,7 @@ Messages are Spectral's where a Spectral core function does the same check, so r
 | `minLength`, `maxLength` | the length of a string or array, the number of an object's keys | `must have a length of at least 10` |
 | `length: n` or `{ min, max }` | exact length; Spectral's `length` (numbers measured as themselves) | Spectral's for `{ min, max }` |
 | `format` | a string format of JSON Schema (`date`, `date-time`, `email`, `uri`, `uuid`, `ipv4`, … ajv-formats "full") | `"x-sunset" property must match format "date"` |
-| `schema: {…}` | the value is valid against the JSON Schema (`@aspec/jv`, Spectral's `schema` function) | Spectral's |
+| `schema: {…}` | the value is valid against the JSON Schema (`@api-spec/jv`, Spectral's `schema` function) | Spectral's |
 | `contains: [...]` | an array (or a string, as a list of one) holds every value | `must contain "c"` |
 | `sortOrder` | `asc`, `desc` or `{ direction, property }` (strings compared lower-cased) | `must be sorted in ascending order` |
 | `ref` | `true`: the subject as written is a `$ref` object (also one that bundling inlined); `false`: it is not; a pattern: its `$ref` as written in its file matches (`./pet.yaml`, not the bundle pointer) | `must be a reference` |

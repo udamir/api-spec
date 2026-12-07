@@ -19,9 +19,9 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import { aliasTable, loadCatalog } from "@aspec/lint-rulesets"
+import { aliasTable, loadCatalog } from "@api-spec/lint-rulesets"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
-import { parseYaml } from "@aspec/lint-adapters"
+import { parseYaml } from "@api-spec/lint-adapters"
 import { createLinter, type LintOptions, type Result } from "../src/index.ts"
 
 const CORPUS =

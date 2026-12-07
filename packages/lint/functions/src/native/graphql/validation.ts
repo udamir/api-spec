@@ -4,7 +4,7 @@
 // graphql-js's. Each problem is located as graphql-eslint locates it: the token at graphql-js's position, or for a
 // directive's `@` the node one character into its name. Native messages restate graphql-js's in aspec lint's wording.
 
-import type { GqlNode, GqlToken, GqlValidationError, GraphqlFacts, Range } from "@aspec/lint-core"
+import type { GqlNode, GqlToken, GqlValidationError, GraphqlFacts, Range } from "@api-spec/lint-core"
 import { nodeRange, pointRange, tokenRange } from "./locations.ts"
 import { graphqlRule, stringsOption, type GraphqlRuleSpec } from "./rule.ts"
 

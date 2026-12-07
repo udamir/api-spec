@@ -3,7 +3,7 @@
 // per message and replies with the results and the rules used, or `{ failed: true }` (the calling thread lints that
 // input again to report its error). `END` closes the channel, which ends the worker.
 
-import { getProp, isString } from "@aspec/lint-core"
+import { getProp, isString } from "@api-spec/lint-core"
 import { FileLinter } from "./lint.ts"
 import { END } from "./pool.ts"
 import type { CacheKeys } from "./result-cache.ts"

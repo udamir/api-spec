@@ -3,7 +3,7 @@
 // kinds a Reference Object can point to or is allowed at. Redocly 2.87.0
 // `rules/common/{no-unresolved-refs,spec-ref-siblings,spec-strict-refs}.ts` (MIT, see NOTICE).
 
-import type { JsonPath } from "@aspec/lint-core"
+import type { JsonPath } from "@api-spec/lint-core"
 import { notAllowed, quote } from "../messages.ts"
 
 /** Redocly's `isMappingRef`: a mapping value written as a reference, not a schema name. */

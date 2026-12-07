@@ -1,4 +1,4 @@
-// Type tests of `@aspec/yaml` (the writer, `parse`, `parseDocument` and `patch`) and `@aspec/yaml/emit` (the writer alone;
+// Type tests of `@api-spec/yaml` (the writer, `parse`, `parseDocument` and `patch`) and `@api-spec/yaml/emit` (the writer alone;
 // the internal `/spectral` entry is not tested here).
 
 import { expectTypeOf } from "expect-type"
@@ -23,8 +23,8 @@ import {
   type YamlEdit,
   type YamlInput,
   type YamlIssue,
-} from "@aspec/yaml"
-import * as emit from "@aspec/yaml/emit"
+} from "@api-spec/yaml"
+import * as emit from "@api-spec/yaml/emit"
 
 expectTypeOf(stringify).toEqualTypeOf(emit.stringify)
 expectTypeOf(yamlScalar).toEqualTypeOf(emit.yamlScalar)
@@ -58,7 +58,7 @@ expectTypeOf<NonNullable<ParseOptions["maps"]>>().toEqualTypeOf<boolean>()
 expectTypeOf<NonNullable<ParseOptions["duplicateKeys"]>>().toEqualTypeOf<"error" | "first" | "last">()
 expectTypeOf<NonNullable<ParseOptions["merge"]>>().toEqualTypeOf<boolean>()
 // @ts-expect-error not in the parser's entry: the writer's entry has no parser
-type NoParse = typeof import("@aspec/yaml/emit").parse
+type NoParse = typeof import("@api-spec/yaml/emit").parse
 // @ts-expect-error not a schema
 parse("a", { schema: "yaml-1.2" })
 
@@ -75,7 +75,7 @@ expectTypeOf<Span>().toEqualTypeOf<{
   readonly endColumn: number
 }>()
 // @ts-expect-error not exported from the writer's entry
-type NoError = typeof import("@aspec/yaml/emit").YamlSyntaxError
+type NoError = typeof import("@api-spec/yaml/emit").YamlSyntaxError
 
 // @ts-expect-error yamlScalar writes scalars only
 yamlScalar({ a: 1 })
@@ -101,7 +101,7 @@ expectTypeOf<YamlIssue["span"]>().toEqualTypeOf<Span>()
 expectTypeOf<YamlIssue["related"]>().toEqualTypeOf<readonly Span[] | undefined>()
 expectTypeOf<YamlComment["placement"]>().toEqualTypeOf<"before" | "key" | "after">()
 // @ts-expect-error not in the writer's entry
-type NoDocument = typeof import("@aspec/yaml/emit").parseDocument
+type NoDocument = typeof import("@api-spec/yaml/emit").parseDocument
 // @ts-expect-error a path holds keys and indexes
 document.locate([true])
 
@@ -134,4 +134,4 @@ patch("a: 1", [{ op: "move", path: ["a"], to: ["b"] }])
 // @ts-expect-error an insert names the member it goes before by key
 patch("a: 1", [{ op: "insert", path: ["b"], value: 1, before: 0 }])
 // @ts-expect-error not in the writer's entry
-type NoPatch = typeof import("@aspec/yaml/emit").patch
+type NoPatch = typeof import("@api-spec/yaml/emit").patch

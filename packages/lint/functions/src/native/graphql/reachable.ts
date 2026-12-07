@@ -3,7 +3,7 @@
 // their implementations, directives that clients use with their argument types), compared with every definition and
 // extension of the document.
 
-import type { GqlDirectiveDefinition, GqlNode, GraphqlFacts } from "@aspec/lint-core"
+import type { GqlDirectiveDefinition, GqlNode, GraphqlFacts } from "@api-spec/lint-core"
 import { quote } from "../messages.ts"
 import { nodeRange } from "./locations.ts"
 import { capitalized, lowerWords, nameOf, typeName } from "./names.ts"

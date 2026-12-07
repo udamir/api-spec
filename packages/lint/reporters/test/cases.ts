@@ -1,7 +1,7 @@
 // Hand-written result sets for the differential tests: every severity, sources of every kind, characters that need
 // escaping in XML, HTML, Markdown, TeamCity and workflow commands, unicode, long and multi-line messages.
 
-import type { JsonPath, LintResult, SeverityNumber } from "@aspec/lint-core"
+import type { JsonPath, LintResult, SeverityNumber } from "@api-spec/lint-core"
 
 import type { RuleMeta } from "../src/types.ts"
 

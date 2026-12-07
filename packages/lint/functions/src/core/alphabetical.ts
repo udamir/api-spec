@@ -1,6 +1,6 @@
 // Spectral's `alphabetical`: array items or object keys (in source order) sorted, optionally by `keyedBy`.
 
-import { textCollator, type FunctionContext, type FunctionResult } from "@aspec/lint-core"
+import { textCollator, type FunctionContext, type FunctionResult } from "@api-spec/lint-core"
 import { checked, defineFunction } from "../define/define.ts"
 import { printValue } from "../print.ts"
 import { OPTION_SCHEMAS } from "./option-schemas.ts"

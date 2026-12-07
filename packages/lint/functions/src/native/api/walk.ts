@@ -1,7 +1,7 @@
 // Redocly's visiting order (design 13 §13.5): the members its type tree declares first. The walk contexts and places
 // asked of a node's ancestors (`nearest`, `underPaths`, `walkPath`, …) are `./tree/nav.ts`'.
 
-import { getProp, isObjectLike, type JsonPath } from "@aspec/lint-core"
+import { getProp, isObjectLike, type JsonPath } from "@api-spec/lint-core"
 import { keysOf, resolved } from "./support.ts"
 
 /** Redocly walks the members its type tree declares first, in the tree's order: the root's and a path item's. */

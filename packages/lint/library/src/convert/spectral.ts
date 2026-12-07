@@ -4,10 +4,10 @@
 // assertion of the declarative vocabulary, in the Spectral dialect (`dialect: spectral`: `field` and absent values as
 // Spectral's runner and core functions read them). What does not map stays a Spectral rule (the fallback route).
 
-import { escapePathKey, type Format, type SeverityOrOff, type SpectralRule, type ThenClause } from "@aspec/lint-core"
-import { FORMATS } from "@aspec/lint-functions/assert"
-import { familyOf } from "@aspec/lint-model"
-import type { Certified, Step } from "@aspec/lint-query"
+import { escapePathKey, type Format, type SeverityOrOff, type SpectralRule, type ThenClause } from "@api-spec/lint-core"
+import { FORMATS } from "@api-spec/lint-functions/assert"
+import { familyOf } from "@api-spec/lint-model"
+import type { Certified, Step } from "@api-spec/lint-query"
 import type { Certification } from "./certify.ts"
 import { filterPosition } from "./filters.ts"
 import type { MutationTarget } from "./mutate.ts"

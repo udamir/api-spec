@@ -1,7 +1,7 @@
 // Types of the unified rule catalog (design 14 §14.2, DECISIONS D-52 to D-54): catalog rules with their vendor
 // aliases, cells and their settings, profiles and compat modes. Types only.
 
-import type { Rule, Ruleset, SeverityOrOff } from "@aspec/lint-core"
+import type { Rule, Ruleset, SeverityOrOff } from "@api-spec/lint-core"
 
 /** A tool whose rule ids are aliases of catalog rules. */
 export type Vendor =

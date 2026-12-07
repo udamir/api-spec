@@ -1,8 +1,8 @@
 // Types of configuration layers (design 14 §14.5, D-55): each configuration file compiles to a layer of catalog cell
 // settings plus the IR rules it brings (implementations of its cells and custom rules). Types only.
 
-import type { Format, LocationOverride, ParserOptions, Rule } from "@aspec/lint-core"
-import type { Cell, CellSetting, Dialect, Setting } from "@aspec/lint-rulesets"
+import type { Format, LocationOverride, ParserOptions, Rule } from "@api-spec/lint-core"
+import type { Cell, CellSetting, Dialect, Setting } from "@api-spec/lint-rulesets"
 
 /** One layer as it applies to one document. */
 export interface LayerView {

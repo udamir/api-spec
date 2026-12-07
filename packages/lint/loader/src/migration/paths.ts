@@ -2,7 +2,7 @@
 // are), and `import:` entries by name where the file name tells the dialect, else `{ file, dialect }`.
 
 import { relative, sep } from "node:path"
-import { dialectOfFile } from "@aspec/lint-rulesets"
+import { dialectOfFile } from "@api-spec/lint-rulesets"
 import type { MigrationSource } from "./types.ts"
 
 /** `file` relative to `cwd`, with `/` separators; a URL unchanged. */

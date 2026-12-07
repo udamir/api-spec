@@ -12,10 +12,10 @@ import {
   type NativeRule,
   type ParsedDocument,
   type Ruleset,
-} from "@aspec/lint-core"
-import { detectableAsWritten, detectFormats } from "@aspec/lint-model"
-import type { RunOptions } from "@aspec/lint-query"
-import { createInventory, documentView, type Bundle, type Inventory } from "@aspec/lint-resolver"
+} from "@api-spec/lint-core"
+import { detectableAsWritten, detectFormats } from "@api-spec/lint-model"
+import type { RunOptions } from "@api-spec/lint-query"
+import { createInventory, documentView, type Bundle, type Inventory } from "@api-spec/lint-resolver"
 import { Memo, runGroup, type CompatEnv } from "./compat.ts"
 import { bundleDiagnostics, unrecognizedFormat } from "./diagnostics.ts"
 import { exactFilter, type ExactFilter } from "./exact.ts"

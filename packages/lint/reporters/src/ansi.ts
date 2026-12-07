@@ -1,6 +1,6 @@
 // ANSI styling as chalk 4 applies it, and text measuring as strip-ansi 6 and string-width 4 do it.
 
-import { itemAt } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
 
 /** The chalk styles the formatters use, with their SGR open and close codes. */
 const STYLES = {

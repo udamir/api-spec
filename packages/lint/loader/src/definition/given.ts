@@ -3,7 +3,7 @@
 // alias targets Spectral must pick for it (`GivenTarget.picks`), which the engine checks against the detected formats,
 // so the targets of one alias exclude each other.
 
-import { itemAt, type AliasPick, type Format, type GivenTarget } from "@aspec/lint-core"
+import { itemAt, type AliasPick, type Format, type GivenTarget } from "@api-spec/lint-core"
 import { resolveAliasBranches, type AliasCondition, type AliasMap } from "./alias.ts"
 
 /** The formats of each target of the condition's alias that the ruleset detects. */

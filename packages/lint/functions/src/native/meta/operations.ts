@@ -10,7 +10,7 @@ import {
   type NodeView,
   type RuleContext,
   type Visitor,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import {
   lintsXWebhooks,
   METHODS,

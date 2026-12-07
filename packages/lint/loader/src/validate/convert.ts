@@ -2,7 +2,7 @@
 // `aliases`/`extends`/`overrides` only when nothing more precise follows, a rule-level error replaced by a deeper one of
 // the same rule, runtime errors flattened, codes inferred from the path.
 
-import { itemAt } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
 import { located, RulesetValidationError, type RulesetValidationErrorCode, type SourceContext } from "../errors.ts"
 import type { SchemaError } from "./report.ts"
 

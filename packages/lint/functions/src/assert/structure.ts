@@ -2,7 +2,7 @@
 // occurs among the values at a path pattern elsewhere in the document: a collector that reports after the walk) and
 // `count` (the number of places a relative path pattern matches below the subject).
 
-import { isObjectLike, isPlainObject } from "@aspec/lint-core"
+import { isObjectLike, isPlainObject } from "@api-spec/lint-core"
 import { printValue } from "../print.ts"
 import { fail, itemsOf, PROPERTY, valueText } from "./messages.ts"
 import { matchPattern, parsePattern } from "./patterns.ts"

@@ -2,7 +2,7 @@
 // ENUM_NO_ALLOW_ALIAS (at the option statement) and FIELD_NOT_REQUIRED (proto2 `required`, editions
 // `LEGACY_REQUIRED`; buf reports the name token, here the field).
 
-import { getObject } from "@aspec/lint-core"
+import { getObject } from "@api-spec/lint-core"
 import { bufFunction, owned, quote, report } from "./rule.ts"
 
 /** ENUM_FIRST_VALUE_ZERO's message. */

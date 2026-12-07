@@ -3,8 +3,8 @@
 // overview and a sidebar; a single-operation view gives the results under the operation and the definitions it
 // references. No Node API: hosts run it in a worker.
 
-import { AspecLintError, type Ruleset } from "@aspec/lint-core"
-import { lintDocument as lintData, type DocumentOptions } from "@aspec/lint-engine"
+import { AspecLintError, type Ruleset } from "@api-spec/lint-core"
+import { lintDocument as lintData, type DocumentOptions } from "@api-spec/lint-engine"
 import { builtinRuleset, defaultRuleset, isBuiltinName } from "./builtin.ts"
 import { operationEntries, operationMap, referencedPointers } from "./entries.ts"
 import { groupByPointer, withPointers } from "./results.ts"

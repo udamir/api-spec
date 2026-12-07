@@ -1,9 +1,9 @@
 // Builds the IR of a native configuration: the extended built-in rulesets compiled with Spectral's `extends` semantics
-// (modes, `recommended`), then each declarative rule compiled by `@aspec/lint-functions/assert` and each severity setting
+// (modes, `recommended`), then each declarative rule compiled by `@api-spec/lint-functions/assert` and each severity setting
 // applied, in file order. Errors carry the path of the offending value and its place in the file.
 
-import type { ParserOptions, Rule, Ruleset } from "@aspec/lint-core"
-import { toSeverity } from "@aspec/lint-core"
+import type { ParserOptions, Rule, Ruleset } from "@api-spec/lint-core"
+import { toSeverity } from "@api-spec/lint-core"
 import {
   AssertionDefinitionError,
   declarativeRule,
@@ -11,7 +11,7 @@ import {
   RedoclyAssertionError,
   redoclyRule,
   type RedoclyVersion,
-} from "@aspec/lint-functions/assert"
+} from "@api-spec/lint-functions/assert"
 import { compileRuleset } from "../definition/compile.ts"
 import { CompiledInput } from "../definition/ruleset.ts"
 import type { RulesetValidationError } from "../errors.ts"

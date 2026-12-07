@@ -12,7 +12,7 @@ import type {
   GqlValidationError,
   GraphqlFacts,
   JsonPath,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 
 /** Root operation type name → its GraphAPI group (`Query` → `queries`). */
 export type RootGroups = ReadonlyMap<string, readonly [root: string, group: string]>

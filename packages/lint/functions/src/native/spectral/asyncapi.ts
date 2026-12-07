@@ -12,8 +12,8 @@ import {
   type Format,
   type JsonPath,
   type Segment,
-} from "@aspec/lint-core"
-import { aas2, aas2_4, aas2_5, aas2_6, aas3 } from "@aspec/lint-model"
+} from "@api-spec/lint-core"
+import { aas2, aas2_4, aas2_5, aas2_6, aas3 } from "@api-spec/lint-model"
 import { parseUrlVariables } from "../../shared/url-variables.ts"
 import type { NativeRuleImplementation } from "../types.ts"
 import { member, members, placesAt, type Place } from "./resolved.ts"

@@ -2,7 +2,7 @@
 // yaml-ast-parser (JSON too), the node of a pointer found as `getAstNodeByPointer` finds it (the deepest existing node;
 // with `reportOnKey` the key of its mapping), and its start and end offsets as 1-based lines and columns.
 
-import { itemAt, type JsonPath } from "@aspec/lint-core"
+import { itemAt, type JsonPath } from "@api-spec/lint-core"
 import { load } from "@stoplight/yaml-ast-parser"
 import { KIND, nodeOf, type YNode } from "./yaml-ast.ts"
 

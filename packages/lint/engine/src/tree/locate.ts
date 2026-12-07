@@ -7,7 +7,7 @@
 // `$ref` located without meeting such a loop does not depend on where it was asked from, so it is kept per document:
 // a chain of n references costs O(n) over all its members, not O(n²).
 
-import { hasOwn, itemAt } from "@aspec/lint-core"
+import { hasOwn, itemAt } from "@api-spec/lint-core"
 import { isRefNode, localTokens, step } from "./pointer.ts"
 
 const CYCLE: unique symbol = Symbol("cycle")

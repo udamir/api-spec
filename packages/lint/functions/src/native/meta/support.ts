@@ -19,7 +19,7 @@ import {
   type Report,
   type RuleContext,
   type RuleDefinition,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import { hasVendorFacet } from "../types.ts"
 import type { NativeProfile, NativeRuleImplementation, NativeRuleRequest } from "./types.ts"
 

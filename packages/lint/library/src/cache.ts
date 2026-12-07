@@ -5,8 +5,8 @@
 import { createHash } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
-import { loadRuleset as load, type LoadedRuleset, type LoadOptions } from "@aspec/lint-loader"
-import type { CompatMode } from "@aspec/lint-rulesets"
+import { loadRuleset as load, type LoadedRuleset, type LoadOptions } from "@api-spec/lint-loader"
+import type { CompatMode } from "@api-spec/lint-rulesets"
 import { builtinsFor } from "./builtin.ts"
 import { recordModules } from "./modules.ts"
 import { VERSION } from "./version.ts"
@@ -63,7 +63,7 @@ export const withCompat = async (options: LoadOptions, compat: CompatMode): Prom
 }
 
 /**
- * `@aspec/lint-loader`'s `loadRuleset` with an in-process cache: a ruleset loaded before is returned again while every
+ * `@api-spec/lint-loader`'s `loadRuleset` with an in-process cache: a ruleset loaded before is returned again while every
  * file it was built from has the same contents. Remote rulesets and custom IO are not cached. Under `compat` (D-66) the
  * built-in rulesets the ruleset extends are the mode's.
  */

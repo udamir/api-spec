@@ -2,7 +2,7 @@
 // rule ID with its function, purpose, message formats (Go `fmt` verbs) and, per `buf.yaml` version, whether it is a
 // default rule and its categories.
 
-import type { RuleFunction } from "@aspec/lint-core"
+import type { RuleFunction } from "@api-spec/lint-core"
 import {
   bufCommentEnum,
   bufCommentEnumValue,

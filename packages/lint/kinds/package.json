@@ -1,5 +1,5 @@
 {
-  "name": "@aspec/lint-kinds",
+  "name": "@api-spec/lint-kinds",
   "version": "0.1.0",
   "private": true,
   "description": "Kind trees of aspec lint: what each position of an OpenAPI, AsyncAPI, Arazzo, GraphAPI or ProtoAPI document is (kinds, labels, scope, references, canonical properties)",

@@ -4,7 +4,7 @@
 // severity and enabled flag), so startup only links those rows onto the implementations; a compat mode compiles them
 // at run time from the API catalog.
 
-import { AspecLintError, setOwn, type Rule, type SeverityOrOff } from "@aspec/lint-core"
+import { AspecLintError, setOwn, type Rule, type SeverityOrOff } from "@api-spec/lint-core"
 import { applyCompat, type Implemented } from "./catalog/compat.ts"
 import { compileCatalog } from "./catalog/compile.ts"
 import { presetSettings } from "./catalog/presets.ts"

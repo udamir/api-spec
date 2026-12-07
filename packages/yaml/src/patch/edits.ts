@@ -62,7 +62,7 @@ const insertKey = (keys: string[], key: string, before: string | undefined): voi
 }
 
 const fail = (what: string): never => {
-  throw new TypeError(`@aspec/yaml: invalid edit: ${what}`)
+  throw new TypeError(`@api-spec/yaml: invalid edit: ${what}`)
 }
 
 const isSegment = (segment: unknown): boolean => typeof segment === "string" || typeof segment === "number"

@@ -1,4 +1,4 @@
-// The few helpers the validator shares with the linter's core, kept here so `@aspec/jv` depends on no other package:
+// The few helpers the validator shares with the linter's core, kept here so `@api-spec/jv` depends on no other package:
 // guards and own-member accessors for untyped JSON-like data, checked indexed access, and JSON Pointer tokens.
 
 /** One step of a path in a JSON value: an object key or an array index. */

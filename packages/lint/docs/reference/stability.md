@@ -1,6 +1,6 @@
 # Stability, versioning and the compatibility suite
 
-What `@aspec/lint` and `@aspec/jv` promise from 1.0, entry by entry; which changes need a major version; how members are deprecated; and the suite that enforces it. The rule API is semver-stable from the first release, with no experimental period (design chapter 16 §16.4.8, decision TR-38), so the public surface is kept small and everything else is internal. The review that decided each export is [api-review.md](../api-review.md).
+What `@api-spec/lint` and `@api-spec/jv` promise from 1.0, entry by entry; which changes need a major version; how members are deprecated; and the suite that enforces it. The rule API is semver-stable from the first release, with no experimental period (design chapter 16 §16.4.8, decision TR-38), so the public surface is kept small and everything else is internal. The review that decided each export is [api-review.md](../api-review.md).
 
 ## Classes of entries
 
@@ -13,26 +13,26 @@ What `@aspec/lint` and `@aspec/jv` promise from 1.0, entry by entry; which chang
 
 | Package | Entry | Class | Exports | Reference |
 |---|---|---|---|---|
-| `@aspec/lint` | `@aspec/lint/rule` | frozen | 27 (`defineRule` and 26 types) | [rule](rule.md) |
-| | `@aspec/lint/kinds` | frozen | 12 (`defineKinds`, `registerKinds` and 10 types) | [kinds](kinds.md) |
-| | `@aspec/lint/compat`: `hosted`, `spectralKernel`, `HostedFunction`, `SpectralThen`, `SpectralRuleInfo`, `SpectralCoreFunction` | frozen (the converter helpers) | 6 | [compat](compat.md#the-converter-helpers) |
-| | `@aspec/lint/compat`: `Visitor` and the rule types it names | frozen (the same declarations as `/rule`'s) | 19 | [rule](rule.md) |
-| | `@aspec/lint/compat`: the Spectral facades | follows Spectral | 21 | [compat](compat.md) |
-| | `@aspec/lint` (`.`) | product | 36 | [library](library.md) |
-| | `@aspec/lint/embed` | product | 31 | [library](library.md#aspeclintembed) |
-| | `@aspec/lint/convert` | product | 27 | [convert](convert.md) |
-| | `@aspec/lint/reporters` | product | 14 | [formats](formats.md) |
-| | `@aspec/lint/reporters/redocly` | product | 17 | [formats](formats.md#aspeclintreportersredocly-redocly-clis-formats) |
-| | `@aspec/lint/cli` | internal (the `aspec` package's command module: `run`, `processIO`, `CliIO`, `RunHooks`) | 12 | – |
-| `@aspec/jv` | `@aspec/jv` (`.`) | frozen | 19 | [jv README](../../../jv/README.md#aspecjv) |
-| | `@aspec/jv/examples` | frozen | 20 | [jv README](../../../jv/README.md#example-validation-aspecjvexamples) |
-| | `@aspec/jv/internal` | internal (the Spectral-kernel helpers `@aspec/lint` runs on) | 37 | [jv README](../../../jv/README.md#internal-no-compatibility-guarantee-aspecjvinternal) |
+| `@api-spec/lint` | `@api-spec/lint/rule` | frozen | 27 (`defineRule` and 26 types) | [rule](rule.md) |
+| | `@api-spec/lint/kinds` | frozen | 12 (`defineKinds`, `registerKinds` and 10 types) | [kinds](kinds.md) |
+| | `@api-spec/lint/compat`: `hosted`, `spectralKernel`, `HostedFunction`, `SpectralThen`, `SpectralRuleInfo`, `SpectralCoreFunction` | frozen (the converter helpers) | 6 | [compat](compat.md#the-converter-helpers) |
+| | `@api-spec/lint/compat`: `Visitor` and the rule types it names | frozen (the same declarations as `/rule`'s) | 19 | [rule](rule.md) |
+| | `@api-spec/lint/compat`: the Spectral facades | follows Spectral | 21 | [compat](compat.md) |
+| | `@api-spec/lint` (`.`) | product | 36 | [library](library.md) |
+| | `@api-spec/lint/embed` | product | 31 | [library](library.md#api-speclintembed) |
+| | `@api-spec/lint/convert` | product | 27 | [convert](convert.md) |
+| | `@api-spec/lint/reporters` | product | 14 | [formats](formats.md) |
+| | `@api-spec/lint/reporters/redocly` | product | 17 | [formats](formats.md#api-speclintreportersredocly-redocly-clis-formats) |
+| | `@api-spec/lint/cli` | internal (the `@api-spec/cli` package's command module: `run`, `processIO`, `CliIO`, `RunHooks`) | 12 | – |
+| `@api-spec/jv` | `@api-spec/jv` (`.`) | frozen | 19 | [jv README](../../../jv/README.md#api-specjv) |
+| | `@api-spec/jv/examples` | frozen | 20 | [jv README](../../../jv/README.md#example-validation-api-specjvexamples) |
+| | `@api-spec/jv/internal` | internal (the Spectral-kernel helpers `@api-spec/lint` runs on) | 37 | [jv README](../../../jv/README.md#internal-no-compatibility-guarantee-api-specjvinternal) |
 
-Also public under the same semver: the `aspec-lint.yaml` schema, and the `aspec lint` command's flags and exit codes (product surface of the `aspec` package). Also frozen, as identifiers: built-in kind names, canonical labels, family and catalog version names, profile names; a rename keeps the old name as an alias for at least one major version.
+Also public under the same semver: the `aspec-lint.yaml` schema, and the `aspec lint` command's flags and exit codes (product surface of the `@api-spec/cli` package). Also frozen, as identifiers: built-in kind names, canonical labels, family and catalog version names, profile names; a rename keeps the old name as an alias for at least one major version.
 
-`@aspec/lint` depends on the exact version of `@aspec/jv` it was built with, so `@aspec/jv/internal` always matches it. Other consumers use `@aspec/jv` and `@aspec/jv/examples` only.
+`@api-spec/lint` depends on the exact version of `@api-spec/jv` it was built with, so `@api-spec/jv/internal` always matches it. Other consumers use `@api-spec/jv` and `@api-spec/jv/examples` only.
 
-**Internal** (no guarantee; not reachable through the `exports` map, or `@internal` and stripped from the published types): the IR (`TreeRule`, `SpectralRule`, `NativeRule`), the compiler, states and programs, the walk kernel, the route planner, the query package, the model library, the v1 native rule API, the catalog contract, the built-in kind-tree objects and their lookup functions, the worker protocol (`worker.mjs` is spawned by URL, not an `exports` entry), the cache formats, `LintOptions.engine` (`aspec lint --engine`), the parsed-document input, `RuleContext.adapterFacts` and `RuleContext.bundle`, and the members of the opaque handles (`LoadedRuleset` beyond `source`, `files`, `notes`; `@aspec/jv`'s `SchemaNode` and `PreparedSchema`).
+**Internal** (no guarantee; not reachable through the `exports` map, or `@internal` and stripped from the published types): the IR (`TreeRule`, `SpectralRule`, `NativeRule`), the compiler, states and programs, the walk kernel, the route planner, the query package, the model library, the v1 native rule API, the catalog contract, the built-in kind-tree objects and their lookup functions, the worker protocol (`worker.mjs` is spawned by URL, not an `exports` entry), the cache formats, `LintOptions.engine` (`aspec lint --engine`), the parsed-document input, `RuleContext.adapterFacts` and `RuleContext.bundle`, and the members of the opaque handles (`LoadedRuleset` beyond `source`, `files`, `notes`; `@api-spec/jv`'s `SchemaNode` and `PreparedSchema`).
 
 ## Supported environments
 
@@ -91,7 +91,7 @@ Builds before 1.0 are published, if at all, only as prereleases without guarante
 A public member is deprecated in a minor version and removed no earlier than the next major (§16.4.8 rule 5):
 
 1. Its type comment gets `/** @deprecated Use X instead; removed in N.0. */` (editors strike it through; the API report shows the change).
-2. At run time it warns once: `deprecate({ code, message }, subject)` of `@aspec/lint-core` emits a Node `DeprecationWarning` with a stable code `ASPEC_LINT_DEP<nnnn>` (never reused), once per process and subject. `node --no-deprecation` silences it, `--throw-deprecation` makes it an error; in a browser nothing is printed.
+2. At run time it warns once: `deprecate({ code, message }, subject)` of `@api-spec/lint-core` emits a Node `DeprecationWarning` with a stable code `ASPEC_LINT_DEP<nnnn>` (never reused), once per process and subject. `node --no-deprecation` silences it, `--throw-deprecation` makes it an error; in a browser nothing is printed.
 3. A deprecated **rule field** goes into the table `RULE_FIELD_DEPRECATIONS` (core `deprecation.ts`): `defineRule` then warns once per rule that uses it, naming the rule (one load-time warning naming the rule module). The table is empty in 1.0.
 4. The old member keeps working (an alias, or the field mapped to its replacement) until the major; the CHANGELOG lists it under "Deprecated", and the major removes it under "Breaking".
 
@@ -104,20 +104,20 @@ A public member is deprecated in a minor version and removed no earlier than the
 | API reports (`packages/api-check/reports/<package>/<entry>.api.md`, API Extractor) | the exact public surface of each entry; a diff shows every added, removed or changed member and every unexported type a signature uses |
 | package checks (publint strict, arethetypeswrong, own `exports` check) | `exports` exposes exactly the public entries, every target is shipped, types resolve per entry under Node16 and bundler resolution, no development condition is published |
 | `@internal` stripping | no published declaration keeps an `@internal` member |
-| type tests (`packages/api-check/type-tests/*.ts`) | what `defineRule` infers (options, state, visitor types), the provider contract, the library entries, the converter's TypeScript output, `@aspec/jv`; and with `@ts-expect-error` what must stay rejected or internal. Compiled with TypeScript 5.4 and 7.0, Node16 and bundler resolution |
-| consumer fixture (`packages/api-check/fixtures/consumer`) | a third-party package (a rule module, a kind provider with its rule module, `@aspec/jv` use, a `lint` run) installed from the tarballs, type-checked with both compilers, run, and its output compared with `expected.json` |
+| type tests (`packages/api-check/type-tests/*.ts`) | what `defineRule` infers (options, state, visitor types), the provider contract, the library entries, the converter's TypeScript output, `@api-spec/jv`; and with `@ts-expect-error` what must stay rejected or internal. Compiled with TypeScript 5.4 and 7.0, Node16 and bundler resolution |
+| consumer fixture (`packages/api-check/fixtures/consumer`) | a third-party package (a rule module, a kind provider with its rule module, `@api-spec/jv` use, a `lint` run) installed from the tarballs, type-checked with both compilers, run, and its output compared with `expected.json` |
 | contract tests (`packages/lint/src/contract.test.ts`) | the semantics: node-view members and path spaces, fresh path arrays, `once`, the order of visitors and `finalize`, the report mapping (`path`, `at`, `onKey`, `from: "site"`, `related`, severity), messages, options and state, provider registration and lookup, `node.version` from the document |
 
 Run it:
 
 ```sh
-pnpm --filter @aspec/jv build && pnpm --filter @aspec/lint build   # the suite packs the built packages (jv first)
-pnpm --filter @aspec/api-check check                               # every check above but the contract tests
-pnpm --filter @aspec/lint exec vp test run src/contract.test.ts   # the contract tests
+pnpm --filter @api-spec/jv build && pnpm --filter @api-spec/lint build   # the suite packs the built packages (jv first)
+pnpm --filter @api-spec/api-check check                               # every check above but the contract tests
+pnpm --filter @api-spec/lint exec vp test run src/contract.test.ts   # the contract tests
 pnpm verify                                                         # everything, at the repository root
 ```
 
-After an intended API change, `pnpm --filter @aspec/api-check check:update` rewrites the reports and the consumer's `expected.json`; review the diff: a removed or changed member of a public entry needs a major version (and a "Breaking" CHANGELOG entry), an added one a minor version.
+After an intended API change, `pnpm --filter @api-spec/api-check check:update` rewrites the reports and the consumer's `expected.json`; review the diff: a removed or changed member of a public entry needs a major version (and a "Breaking" CHANGELOG entry), an added one a minor version.
 
 ## After 1.0
 

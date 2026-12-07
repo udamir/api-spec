@@ -2,8 +2,8 @@
 // `when`, path trees (exact, prefix, `/*`, `/**`, indexes, `kinds` filters) and `$ref` sites with `ref` visitors.
 
 import { describe, expect, it } from "vite-plus/test"
-import { defineRule, toPointer, type NodeView, type RuleDefinition } from "@aspec/lint-core"
-import { builtinTree } from "@aspec/lint-kinds"
+import { defineRule, toPointer, type NodeView, type RuleDefinition } from "@api-spec/lint-core"
+import { builtinTree } from "@api-spec/lint-kinds"
 import { runRules } from "../../test/tree.ts"
 
 const doc = {

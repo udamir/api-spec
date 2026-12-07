@@ -2,7 +2,7 @@
 // source fact), `no-hashtag-description` (`#` comments before definitions and members, from the token stream) and
 // `require-description` (class L, with `rootField` and the certified subset of `ignoredSelectors`).
 
-import type { GqlNode, GqlToken, GraphqlFacts } from "@aspec/lint-core"
+import type { GqlNode, GqlToken, GraphqlFacts } from "@api-spec/lint-core"
 import { nodeRange, pointRange } from "./locations.ts"
 import { capitalized, getNodeName } from "./names.ts"
 import { fieldsOf, isNamed, isStringValue, member, nodesWhere, parentOf } from "./nodes.ts"

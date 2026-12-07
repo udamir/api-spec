@@ -4,7 +4,7 @@
 
 import { isBuiltin } from "node:module"
 import { basename, dirname, extname, isAbsolute, join } from "node:path"
-import { AspecLintError, presetName, type Ruleset } from "@aspec/lint-core"
+import { AspecLintError, presetName, type Ruleset } from "@api-spec/lint-core"
 import { CompiledInput } from "../definition/ruleset.ts"
 import type { LoaderIO } from "../io.ts"
 

@@ -1,8 +1,8 @@
 // spectral-ruleset-migrator transformers/rules.ts and the parts of formats.ts for rules: renamed OpenAPI rules,
 // function names turned into functions (Spectral's core functions first, then the ruleset's own), formats.
 
-import { isObject, objectFromEntries, type RuleFunction } from "@aspec/lint-core"
-import { coreFunctions } from "@aspec/lint-functions"
+import { isObject, objectFromEntries, type RuleFunction } from "@api-spec/lint-core"
+import { coreFunctions } from "@api-spec/lint-functions"
 import { formatsNamed } from "./formats.ts"
 
 /** Rules spectral-rulesets renamed; a severity (not a definition) written for the old name moves to the new one. */

@@ -4,7 +4,7 @@
 // default, every corpus document with FAST_LINT_FULL=1; the per-rule tables are printed.
 
 import { describe, expect, it } from "vite-plus/test"
-import type { LintResult, Ruleset } from "@aspec/lint-core"
+import type { LintResult, Ruleset } from "@api-spec/lint-core"
 import { asyncApiRuleset, oasRuleset } from "../../src/index.ts"
 import { CORPUS, corpusDocuments } from "../corpus.ts"
 import {

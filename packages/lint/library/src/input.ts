@@ -5,8 +5,14 @@
 import { readFile, stat } from "node:fs/promises"
 import { availableParallelism } from "node:os"
 import { basename, dirname, extname, resolve } from "node:path"
-import { errorMessage, AspecLintError, type ParsedDocument } from "@aspec/lint-core"
-import { isGraphqlSource, loadProtoModules, looksLikeSdl, parseGraphql, type ProtoDocument } from "@aspec/lint-adapters"
+import { errorMessage, AspecLintError, type ParsedDocument } from "@api-spec/lint-core"
+import {
+  isGraphqlSource,
+  loadProtoModules,
+  looksLikeSdl,
+  parseGraphql,
+  type ProtoDocument,
+} from "@api-spec/lint-adapters"
 import { parseText } from "./inline-ignore.ts"
 import type { AnyInput, LintOptions } from "./types.ts"
 
@@ -17,7 +23,7 @@ export interface Unit {
   readonly proto: ProtoDocument | undefined
 }
 
-/** True for the document of a protobuf module (`@aspec/lint-adapters` `ProtoDocument`). */
+/** True for the document of a protobuf module (`@api-spec/lint-adapters` `ProtoDocument`). */
 export const isProtoDocument = (document: ParsedDocument): document is ProtoDocument =>
   "ownFiles" in document && "sourceMap" in document
 

@@ -1,5 +1,5 @@
 // The validation visitor's host (design chapter 16 §16.2.5, stage T1): `ctx.examples(options)` hands a tree rule the
-// document's example validator of `@aspec/jv/examples`, one per (document, semantics, version, closed), shared by every
+// document's example validator of `@api-spec/jv/examples`, one per (document, semantics, version, closed), shared by every
 // rule of the run (and by the v1 example rules on the same document). The validator memoizes per source location: an
 // example value reached from several sites (a component example behind many `$ref`s) is validated once per schema
 // node and scope, and its results are placed at each site.
@@ -15,8 +15,8 @@ import {
   type ExampleVersion,
   type SchemaPosition,
   type Semantics,
-} from "@aspec/jv/examples"
-import { defineRule, type ExamplesOptions, type RuleDefinition } from "@aspec/lint-core"
+} from "@api-spec/jv/examples"
+import { defineRule, type ExamplesOptions, type RuleDefinition } from "@api-spec/lint-core"
 
 /** The example version of a kind tree's catalog version (none for ProtoAPI and third-party formats). */
 const VERSIONS: ReadonlyMap<string, ExampleVersion> = new Map<string, ExampleVersion>([

@@ -1,9 +1,9 @@
-// What the example rules share: the kinds they visit as the example engine (`@aspec/jv/examples`) names its sites, the
+// What the example rules share: the kinds they visit as the example engine (`@api-spec/jv/examples`) names its sites, the
 // site a rule selects its items at, and the rule's specification, which the tree rule (`tree.ts`, the validation
 // visitor of design chapter 16 §16.2.5) runs.
 
-import type { FormatFamily, JsonObject, JsonPath, Scope as ApiScope } from "@aspec/lint-core"
-import type { ExampleItem, ExampleValidator, SiteKind } from "@aspec/jv/examples"
+import type { FormatFamily, JsonObject, JsonPath, Scope as ApiScope } from "@api-spec/lint-core"
+import type { ExampleItem, ExampleValidator, SiteKind } from "@api-spec/jv/examples"
 import type { Above, SpecVersion } from "../sites.ts"
 
 /** The kinds the example rules subscribe to, as the example engine names its sites. */

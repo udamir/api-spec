@@ -1,6 +1,6 @@
 // spectral-rulesets' `asyncApiSecurity`: security requirements name defined schemes and, for OAuth2, known scopes.
 
-import { isObjectLike, isPlainObject, type FunctionResult } from "@aspec/lint-core"
+import { isObjectLike, isPlainObject, type FunctionResult } from "@api-spec/lint-core"
 import { checked, defineFunction } from "../define/define.ts"
 
 const OAUTH2_FLOWS = ["implicit", "password", "clientCredentials", "authorizationCode"]

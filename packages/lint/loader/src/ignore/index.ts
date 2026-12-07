@@ -3,8 +3,8 @@
 // id too, so an entry keeps working whichever profile or display id the rule runs under. Loaded on first use.
 
 import { dirname } from "node:path"
-import { parseYaml } from "@aspec/lint-adapters"
-import { loadCatalog, resolveRuleId, type Catalog, type Dialect } from "@aspec/lint-rulesets"
+import { parseYaml } from "@api-spec/lint-adapters"
+import { loadCatalog, resolveRuleId, type Catalog, type Dialect } from "@api-spec/lint-rulesets"
 import type { LoaderIO } from "../io.ts"
 import { generateRedoclyIgnore, redoclyEntries, redoclyPath, resolveIgnored, type RawEntry } from "./redocly.ts"
 import type { IgnoreEntry, IgnoreFile, LintedDocument } from "./types.ts"
@@ -13,7 +13,7 @@ import { isVacuumIgnore, vacuumEntries } from "./vacuum.ts"
 export interface IgnoreReadOptions {
   /** How the file is read (default: the file system). */
   readonly io?: Pick<LoaderIO, "readFile">
-  /** The catalog rule ids map through (default: `@aspec/lint-rulesets`' `loadCatalog()`). */
+  /** The catalog rule ids map through (default: `@api-spec/lint-rulesets`' `loadCatalog()`). */
   readonly catalog?: Catalog
 }
 

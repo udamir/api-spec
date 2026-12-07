@@ -1,7 +1,7 @@
 // spectral:oas (@stoplight/spectral-rulesets 1.23.1 `src/oas/index.ts`, Apache-2.0, Copyright 2018 Stoplight, Inc.):
 // the ruleset's documentation URL, formats and aliases; the rules are in the `rules-*.ts` tables.
 
-import { oas2, oas3, oas3_0, oas3_1, oas3_2 } from "@aspec/lint-model"
+import { oas2, oas3, oas3_0, oas3_1, oas3_2 } from "@api-spec/lint-model"
 import type { RulesetDefinition } from "../types.ts"
 import { OAS_COMMON_RULES } from "./rules-common.ts"
 import { OAS2_RULES } from "./rules-oas2.ts"

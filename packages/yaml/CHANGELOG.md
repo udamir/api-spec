@@ -4,7 +4,7 @@
 
 ### Breaking changes
 
-- **The package root is the new YAML writer; the Spectral-flavoured parser of 1.0.0-rc.1 moved to `@aspec/yaml/spectral`, an internal entry.** `load`, `AliasCycleError`, `KIND` and their types are no longer exported from `@aspec/yaml`, and its `parse` is now the YAML 1.2 data reader (it returns the data, not a `YamlDocument`). They are unchanged at `@aspec/yaml/spectral`, which is made for aspec lint and carries no compatibility guarantee. To keep using them, import from `@aspec/yaml/spectral` and pin the exact version.
+- **The package root is the new YAML writer; the Spectral-flavoured parser of 1.0.0-rc.1 moved to `@api-spec/yaml/spectral`, an internal entry.** `load`, `AliasCycleError`, `KIND` and their types are no longer exported from `@api-spec/yaml`, and its `parse` is now the YAML 1.2 data reader (it returns the data, not a `YamlDocument`). They are unchanged at `@api-spec/yaml/spectral`, which is made for aspec lint and carries no compatibility guarantee. To keep using them, import from `@api-spec/yaml/spectral` and pin the exact version.
 
 ### New
 
@@ -20,7 +20,7 @@
 - **`patch(text, edits, options?)`**: comment-preserving edits of a YAML text by path (`set`, `insert` before a member or at an index, `delete`), all or none, with the first failing edit and its reason otherwise. The document is written again by `stringify` with every comment at its node (a comment moves with its node), untouched nulls, booleans and decimal fractions spelled as in the text (`~`, `True`, `1.0`) and integer-like keys in their order; `options.keys` orders the mappings after the edits. Refuses a text that is not JSON data as written. No depth limit.
 - **`stringify` options `keys` and `comments`**: the order of every mapping's keys (`(value, path) => keys`), and comments written at their nodes as `parseDocument` reads them (`before`, `key`, `after`).
 - **`YamlSyntaxError`** (with `Span`): what `parse` throws, with a stable `code` and the span of the offending text; the message ends with the line and column.
-- **`@aspec/yaml/emit`**: the writer alone, with no parser in its module graph: 5.5 KB minified and gzipped.
+- **`@api-spec/yaml/emit`**: the writer alone, with no parser in its module graph: 5.5 KB minified and gzipped.
 - `"sideEffects": false`.
 
 ### Performance
@@ -29,7 +29,7 @@ Measured in fresh processes (load average about 3–5): `parse` of 49 API descri
 
 ## 1.0.0-rc.1
 
-First release of `@aspec/yaml`, the YAML parser of aspec lint. This is the release candidate of 1.0.0, published under the `next` dist-tag (`npm install @aspec/yaml@next`); 1.0.0 follows with the same code.
+First release of `@api-spec/yaml`, the YAML parser of aspec lint. This is the release candidate of 1.0.0, published under the `next` dist-tag (`npm install @api-spec/yaml@next`); 1.0.0 follows with the same code.
 
 ### Highlights
 
@@ -43,7 +43,7 @@ First release of `@aspec/yaml`, the YAML parser of aspec lint. This is the relea
 `parse(text)` returns a `YamlDocument` (`root`, `errors`, `data`, `diagnostics`, `hasRefs`, `size`, `depth`, `keys(value)`, `locate(path, closest)`, `locateKey(path, closest)`); `load(text)` returns `{ root, errors }`; `AliasCycleError`, `KIND` and the types `YamlDocument`, `YamlNode`, `YamlError`, `YamlDiagnostic`, `Span`, `Path`, `Loaded`. The API is frozen for 1.x: removing or changing a member needs a new major version.
 
 ```ts
-import { parse } from "@aspec/yaml"
+import { parse } from "@api-spec/yaml"
 
 const doc = parse("a: &x {b: 1}\nc: *x\n")
 doc.data // { a: { b: 1 }, c: { b: 1 } } (every `*x` shares one copy)

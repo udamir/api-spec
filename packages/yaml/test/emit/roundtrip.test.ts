@@ -1,5 +1,5 @@
 // Round-trip fuzz of the writer: generated JSON values written with `stringify` under every scalar style read back
-// unchanged by yaml 2.9.1 (YAML 1.2 core and YAML 1.1) and js-yaml 4.3.2, and by @aspec/yaml's own (Spectral) parser
+// unchanged by yaml 2.9.1 (YAML 1.2 core and YAML 1.1) and js-yaml 4.3.2, and by @api-spec/yaml's own (Spectral) parser
 // where its grammar applies; every scalar through `yamlScalar` and every key through `yamlKey` likewise, each
 // byte-identical to what `stringify` writes. 100,000 values per option set with FAST_LINT_FULL=1, else 5,000.
 
@@ -55,7 +55,7 @@ const outsideSpectralGrammar = (value: unknown): boolean => {
   return Object.entries(value).some(([key, item]) => key === "<<" || outsideSpectralGrammar(item))
 }
 
-describe("stringify round trip through @aspec/yaml's Spectral parser where its grammar applies", () => {
+describe("stringify round trip through @api-spec/yaml's Spectral parser where its grammar applies", () => {
   OPTION_SETS.forEach((options, index) => {
     it(`options ${JSON.stringify(options)}`, () => {
       const next = random(3000 + index)

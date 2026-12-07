@@ -4,10 +4,10 @@
 // only when a Redocly format is written.
 
 import { basename, relative, resolve } from "node:path"
-import type { LintResult } from "@aspec/lint-core"
-import type { FormatName } from "@aspec/lint-reporters"
-import type * as Redocly from "@aspec/lint-reporters/redocly"
-import { redoclyApiAlias, redoclyLocator, type CompatMode, type RedoclyLocate } from "@aspec/lint-library"
+import type { LintResult } from "@api-spec/lint-core"
+import type { FormatName } from "@api-spec/lint-reporters"
+import type * as Redocly from "@api-spec/lint-reporters/redocly"
+import { redoclyApiAlias, redoclyLocator, type CompatMode, type RedoclyLocate } from "@api-spec/lint-library"
 import type { CliIO } from "./io.ts"
 
 export type RedoclyFormatName = Redocly.RedoclyFormatName
@@ -34,7 +34,7 @@ export const isRedoclyFormat = (name: string): name is RedoclyFormatName =>
 let module: Promise<typeof Redocly> | undefined
 
 const redocly = (): Promise<typeof Redocly> => {
-  module ??= import("@aspec/lint-reporters/redocly")
+  module ??= import("@api-spec/lint-reporters/redocly")
   return module
 }
 

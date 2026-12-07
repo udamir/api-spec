@@ -1,5 +1,5 @@
 // Performance budgets (roadmap stage P): a fast check that fails on regressions, for CI (`pnpm bench:check` after
-// the builds of `@aspec/jv`, `@aspec/lint` and `aspec`). Two kinds of cases, each in fresh processes, interleaved,
+// the builds of `@api-spec/jv`, `@api-spec/lint` and `@api-spec/cli`). Two kinds of cases, each in fresh processes, interleaved,
 // median of RUNS:
 //
 // - startup: `aspec lint` (the built `aspec` command line) on an 11-line OpenAPI document with no configuration (the

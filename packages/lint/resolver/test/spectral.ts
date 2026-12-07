@@ -1,7 +1,7 @@
 // Test support: documents parsed with Spectral's own parsers (exact data and ranges), and Spectral's inventory as
 // the oracle for differential tests.
 
-import type { JsonPath, ParsedDocument } from "@aspec/lint-core"
+import type { JsonPath, ParsedDocument } from "@api-spec/lint-core"
 import type { Document as SpectralDocument } from "@stoplight/spectral-core"
 import type * as Parsers from "@stoplight/spectral-parsers"
 import type { IParser } from "@stoplight/spectral-parsers"

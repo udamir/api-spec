@@ -1,8 +1,8 @@
 // Layers of configuration files merged and compiled (design 14 §14.5, D-55): vendor files found together, the
 // implementation of each cell by the layer that won it, custom rules, notes, overrides per document, `config print`.
 
-import type { Rule } from "@aspec/lint-core"
-import { loadCatalog, type Catalog, type ImplementationProvider } from "@aspec/lint-rulesets"
+import type { Rule } from "@api-spec/lint-core"
+import { loadCatalog, type Catalog, type ImplementationProvider } from "@api-spec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import type { LoaderIO } from "../io.ts"
 import { describeConfiguration, loadRuleset, loadVendorFiles } from "../load.ts"

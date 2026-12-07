@@ -1,7 +1,7 @@
 // Security schemes as the security rules read them: the schemes a document defines, the scopes an OAuth2 scheme
 // declares and the items of an AsyncAPI 3 security list.
 
-import { getProp, getString, isObject, type JsonPath } from "@aspec/lint-core"
+import { getProp, getString, isObject, type JsonPath } from "@api-spec/lint-core"
 import { followLocal, specVersion } from "./support.ts"
 
 /** The schemes of a document by name: OpenAPI 2.0's `securityDefinitions`, else `components.securitySchemes`. */

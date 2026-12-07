@@ -25,7 +25,7 @@ type Register = (specifier: string, parentURL: string, options: { data: unknown;
 
 /**
  * The URL of the module `module.register` runs in the loader thread: `async-hooks.ts` next to this module from source,
- * `async-hooks.mjs` next to the chunk built (`@aspec/lint` bundles it as an entry of its own).
+ * `async-hooks.mjs` next to the chunk built (`@api-spec/lint` bundles it as an entry of its own).
  */
 export const asyncHooksURL = (url: string = import.meta.url): string =>
   new URL(url.endsWith(".ts") ? "./async-hooks.ts" : "./async-hooks.mjs", url).href

@@ -1,6 +1,6 @@
 // Test support: differential comparison of a bundle + inventory against Spectral's DocumentInventory.
 
-import type { AssociatedItem, JsonPath } from "@aspec/lint-core"
+import type { AssociatedItem, JsonPath } from "@api-spec/lint-core"
 import { decodePointer } from "@stoplight/json"
 import { bundle, createInventory, type Inventory } from "../src/index.ts"
 import {

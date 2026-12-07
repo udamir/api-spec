@@ -1,7 +1,7 @@
 // Types of the native API rules (C4b): the shared contract of every native group (`../types.ts`) and what a check
 // shared by several ports reports to. Types only.
 
-import type { JsonPath } from "@aspec/lint-core"
+import type { JsonPath } from "@api-spec/lint-core"
 
 export type { NativeProfile, NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 

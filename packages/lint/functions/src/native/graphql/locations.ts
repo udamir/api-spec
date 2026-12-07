@@ -3,7 +3,7 @@
 // the start of its last token, unless both start at the same column, then it ends after the node's characters
 // (graphql-eslint's `convertLocation`); a token's location is its characters on its first line (`convertToken`).
 
-import type { GqlLocation, GqlNode, GqlToken, Range } from "@aspec/lint-core"
+import type { GqlLocation, GqlNode, GqlToken, Range } from "@api-spec/lint-core"
 
 const ZERO: Range = { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } }
 

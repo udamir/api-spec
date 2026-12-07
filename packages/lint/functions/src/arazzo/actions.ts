@@ -2,7 +2,7 @@
 // actions of every step (workflow and step actions, reusable objects resolved) must have unique names, resolvable
 // references, existing `workflowId` / `stepId` targets that are not both given, and valid criteria.
 
-import type { FunctionResult, JsonPath, RuleFunction } from "@aspec/lint-core"
+import type { FunctionResult, JsonPath, RuleFunction } from "@api-spec/lint-core"
 import { getAllFailureActions, getAllSuccessActions, type Entry } from "./combine.ts"
 import { arazzoCriterionValidation } from "./criterion.ts"
 import { list, member, show, text } from "./js.ts"

@@ -2,7 +2,7 @@
 
 import { createRequire } from "node:module"
 import { isDeepStrictEqual } from "node:util"
-import type { JsonPath, LintResult, Range } from "@aspec/lint-core"
+import type { JsonPath, LintResult, Range } from "@api-spec/lint-core"
 import type { TextDocument } from "../src/types.ts"
 
 const require = createRequire(import.meta.url)

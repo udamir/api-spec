@@ -6,7 +6,7 @@
 // allocation per visit, each object once over its kinds and scopes (`once`). The Arazzo rules retarget it to their
 // kinds (`../arazzo/cross.ts`).
 
-import { getProp, isObject, type JsonPath, type NativeRule, type NodeView, type RuleContext } from "@aspec/lint-core"
+import { getProp, isObject, type JsonPath, type NativeRule, type NodeView, type RuleContext } from "@api-spec/lint-core"
 import {
   API,
   implementation,

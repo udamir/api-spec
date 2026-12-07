@@ -1,14 +1,14 @@
 // Test support: converted suites (OpenLint conformance, third-party rulesets, Spectral's function cases) run through
-// the loader, `@aspec/lint-compat` and the engine, and compared with the Spectral 6.17.1 results they recorded.
+// the loader, `@api-spec/lint-compat` and the engine, and compared with the Spectral 6.17.1 results they recorded.
 
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join, sep } from "node:path"
-import { parseDocument } from "@aspec/lint-adapters"
-import type { LintResult } from "@aspec/lint-core"
-import { lint } from "@aspec/lint-engine"
-import { bundle } from "@aspec/lint-resolver"
+import { parseDocument } from "@api-spec/lint-adapters"
+import type { LintResult } from "@api-spec/lint-core"
+import { lint } from "@api-spec/lint-engine"
+import { bundle } from "@api-spec/lint-resolver"
 import type { LoadedRuleset } from "../../src/index.ts"
 
 export const FIXTURES = join(import.meta.dirname, "../../../library/test/fixtures")

@@ -3,8 +3,8 @@
 
 import { readFile } from "node:fs/promises"
 import { dirname, resolve } from "node:path"
-import { parseDocument } from "@aspec/lint-adapters"
-import { getProp, getString, isObject } from "@aspec/lint-core"
+import { parseDocument } from "@api-spec/lint-adapters"
+import { getProp, getString, isObject } from "@api-spec/lint-core"
 
 /**
  * The alias (`apis.<alias>`) of `configFile` whose `root` resolves to `document` (both absolute paths); undefined when

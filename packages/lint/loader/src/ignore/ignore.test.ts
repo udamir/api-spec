@@ -1,7 +1,7 @@
 // Redocly's `.redocly.lint-ignore.yaml` read into alias-aware exact suppressions, and written as Redocly's
 // `--generate-ignore-file` writes it.
 
-import { loadCatalog, type Catalog } from "@aspec/lint-rulesets"
+import { loadCatalog, type Catalog } from "@api-spec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import { ignoreFileText, loadIgnoreFile, REDOCLY_IGNORE_FILE } from "./lazy.ts"
 import { isAbsoluteUrl, redoclyPath, redoclyPointer } from "./redocly.ts"

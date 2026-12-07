@@ -1,11 +1,11 @@
 // The path trees of the TypeScript `convert --emit ts` writes, as source text: each certified `given` of a Spectral rule
-// becomes the nested json-crawl keys of `@aspec/lint-query`'s `pathTreeOf` (a deep step `..x` is `"/x"` and `"/**":
+// becomes the nested json-crawl keys of `@api-spec/lint-query`'s `pathTreeOf` (a deep step `..x` is `"/x"` and `"/**":
 // { "/x" }`), and the trees of a rule's `given`s are merged into one that runs every position of each, as the
 // declarative patterns merge (`mergeTrees`): json-crawl resolves one child per key, so a key's child is merged with the
 // children of every wildcard that also reaches it.
 
-import { escapePathKey, type Segment } from "@aspec/lint-core"
-import type { Certified, Step } from "@aspec/lint-query"
+import { escapePathKey, type Segment } from "@api-spec/lint-core"
+import type { Certified, Step } from "@api-spec/lint-query"
 
 /** A position: the visitor groups that run there (source expressions), and its children by key. */
 export interface SourceTree {

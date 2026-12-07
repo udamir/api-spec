@@ -1,8 +1,8 @@
 // The tree route of native rules: a rule's tree-rule port sees `$ref`s as written in their files (`node.ref()`).
 
 import { describe, expect, it } from "vite-plus/test"
-import { defineRule } from "@aspec/lint-core"
-import { oas3 } from "@aspec/lint-model"
+import { defineRule } from "@api-spec/lint-core"
+import { oas3 } from "@api-spec/lint-model"
 import { memoryBundle, memoryDocument, nativeRule, ruleset } from "../test/memory.ts"
 import { lint } from "./lint.ts"
 

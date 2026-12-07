@@ -50,7 +50,7 @@ const load = async (file: string): Promise<unknown> => {
 }
 
 /**
- * Imports a ruleset, function or rule module with `@stoplight/spectral-*`, `@aspec/lint/rule` and `@aspec/lint/compat`
+ * Imports a ruleset, function or rule module with `@stoplight/spectral-*`, `@api-spec/lint/rule` and `@api-spec/lint/compat`
  * mapped to the facades; its default export.
  */
 export const importModule = async (file: string): Promise<unknown> => {

@@ -10,8 +10,8 @@ import {
   type NativeReport,
   type NativeRule,
   type NativeRuleContext,
-} from "@aspec/lint-core"
-import { aas2, aas3, arazzo1, oas2, oas3_0, oas3_1, oas3_2 } from "@aspec/lint-model"
+} from "@api-spec/lint-core"
+import { aas2, aas3, arazzo1, oas2, oas3_0, oas3_1, oas3_2 } from "@api-spec/lint-model"
 import {
   applyAssertions,
   getAssertsToApply,

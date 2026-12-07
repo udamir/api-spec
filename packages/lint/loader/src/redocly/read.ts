@@ -5,9 +5,9 @@
 // as written (no `recommended` default once a `redocly.yaml` exists).
 
 import { dirname, extname, resolve } from "node:path"
-import { errorMessage, isPlainObject, type JsonObject, type JsonPath } from "@aspec/lint-core"
-import { parseYaml } from "@aspec/lint-adapters"
-import type { Catalog } from "@aspec/lint-rulesets"
+import { errorMessage, isPlainObject, type JsonObject, type JsonPath } from "@api-spec/lint-core"
+import { parseYaml } from "@api-spec/lint-adapters"
+import type { Catalog } from "@api-spec/lint-rulesets"
 import { located, RulesetValidationError, type RulesetValidationErrorCode, type SourceContext } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
 import { isUrl } from "../migrate/locate.ts"

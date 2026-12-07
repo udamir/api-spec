@@ -1,11 +1,11 @@
 /**
  * The comments of a YAML text with the JSON Pointer of the node each one is attached to:
  * the document's own comments at `''`, a map entry's comments (before its key, on its key line, after its value) at the
- * entry, a sequence item's at the item; a collection's leading comment goes to its first child. Read by `@aspec/yaml`'s
+ * entry, a sequence item's at the item; a collection's leading comment goes to its first child. Read by `@api-spec/yaml`'s
  * `parseDocument`, which places comments as the CLI did on yaml 2.9.1. Used to tell which comments a rewrite of an
  * authored file lost. Reading only: writing goes through the serializer and `editYaml`.
  */
-import { parseDocument } from '@aspec/yaml';
+import { parseDocument } from '@api-spec/yaml';
 import { formatPointer } from '../util/index.ts';
 
 export interface YamlComment {

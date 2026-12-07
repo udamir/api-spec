@@ -81,7 +81,7 @@ const TRANSFORMED = /\.(?:[cm]?ts|m?js)$/
  * of `module.register` keeps its own): `aspec lint convert --emit ts` looks for a ruleset's functions among their
  * exports, to import each from its module.
  */
-export const SCOPE_MODULES = Symbol.for("@aspec/lint-compat.scope-modules")
+export const SCOPE_MODULES = Symbol.for("@api-spec/lint-compat.scope-modules")
 
 const recordScopeModule = (url: string): void => {
   const urls: unknown = Reflect.get(globalThis, SCOPE_MODULES)

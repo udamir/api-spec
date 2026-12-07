@@ -2,7 +2,7 @@
 
 ## 1.0.0-rc.1
 
-First release. This is the release candidate of 1.0.0, published under the `next` dist-tag (`npm install aspec@next`); 1.0.0 follows with the same code.
+First release. This is the release candidate of 1.0.0, published under the `next` dist-tag (`npm install @api-spec/cli@next`); 1.0.0 follows with the same code.
 
 ### Highlights
 
@@ -11,7 +11,7 @@ First release. This is the release candidate of 1.0.0, published under the `next
 - **Merges without surprises.** `aspec prepare` makes a branch mergeable with a plain `git merge`. `aspec rebase` replays the migration when the target moved: independent changes merge automatically, and real conflicts go into the migration and are settled with `aspec conflicts` and `aspec resolve`. A semantic git merge driver (`aspec git install`) merges tree files by API meaning.
 - **Reviewable reports.** `aspec diff`, `aspec changelog` and the MR report produced by `prepare` summarize changes at API level. Each change is classified with api-smart-diff's rules as breaking, non-breaking, annotation, risky or deprecated, and a breaking change to a published endpoint is refused (RV-006).
 - **Validation and bundles.** `aspec check` (tree rules plus the Redocly engine) reports every finding with a stable id, a location and a remediation, in text, JSON, Markdown, SARIF or GitLab Code Quality. `aspec fix` plans or applies fixes as migration changes. `aspec bundle` writes the render and generator bundles with source maps.
-- **`aspec lint`.** A linter for OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, Arazzo 1.0–1.1, GraphQL schemas and protobuf modules (the `@aspec/lint` package, formerly fast-lint) that runs your Spectral ruleset, `redocly.yaml`, vacuum ruleset or `buf.yaml` with the results those tools give, or aspec lint's own rules. It needs no aspec tree and no git repository.
+- **`aspec lint`.** A linter for OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, Arazzo 1.0–1.1, GraphQL schemas and protobuf modules (the `@api-spec/lint` package, formerly fast-lint) that runs your Spectral ruleset, `redocly.yaml`, vacuum ruleset or `buf.yaml` with the results those tools give, or aspec lint's own rules. It needs no aspec tree and no git repository.
 
 ### The `aspec lint` command group
 

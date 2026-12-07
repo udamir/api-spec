@@ -3,8 +3,8 @@
 // is removed, emptied or replaced by an odd value, so assertions that pass on the document fail on a mutation and
 // both configurations are compared where the rule reports.
 
-import { isObjectLike, pathToPointer, type JsonPath, type Segment } from "@aspec/lint-core"
-import { matchPattern, parsePattern } from "@aspec/lint-functions/assert"
+import { isObjectLike, pathToPointer, type JsonPath, type Segment } from "@api-spec/lint-core"
+import { matchPattern, parsePattern } from "@api-spec/lint-functions/assert"
 
 /** Where a converted rule checks: its result code, its path patterns and the fields its checks read. */
 export interface MutationTarget {

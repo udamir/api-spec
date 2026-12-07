@@ -5,8 +5,8 @@
 
 import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
-import { parseDocument } from "@aspec/lint-adapters"
-import { itemAt } from "@aspec/lint-core"
+import { parseDocument } from "@api-spec/lint-adapters"
+import { itemAt } from "@api-spec/lint-core"
 import { createLinter } from "../lint.ts"
 import type { LintInput, Result, RulesetInput } from "../types.ts"
 import { mutationsOf, type Mutation, type MutationTarget } from "./mutate.ts"

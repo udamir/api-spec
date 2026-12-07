@@ -2,8 +2,8 @@
 // setting with how it won and every file's setting of it, the custom rules, and the notes. A configuration that is not
 // merged (one Spectral ruleset, a `fast-lint.yaml` without catalog settings or imports) is shown as its one layer.
 
-import type { SeverityOrOff } from "@aspec/lint-core"
-import type { Catalog, Dialect, Setting, Version } from "@aspec/lint-rulesets"
+import type { SeverityOrOff } from "@api-spec/lint-core"
+import type { Catalog, Dialect, Setting, Version } from "@api-spec/lint-rulesets"
 import type { LoadedRuleset } from "../definition/compile.ts"
 import { importedInner } from "./imported.ts"
 import { LayeredRuleset } from "./loaded.ts"

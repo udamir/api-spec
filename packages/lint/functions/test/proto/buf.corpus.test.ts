@@ -6,8 +6,8 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { escapePointerToken } from "@aspec/lint-core"
-import type { DocumentView, FunctionContext, FunctionResult, JsonPath, Range } from "@aspec/lint-core"
+import { escapePointerToken } from "@api-spec/lint-core"
+import type { DocumentView, FunctionContext, FunctionResult, JsonPath, Range } from "@api-spec/lint-core"
 import { describe, expect, it } from "vite-plus/test"
 import { BUF_LINT_RULES } from "../../src/proto/index.ts"
 

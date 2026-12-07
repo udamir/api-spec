@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { at, protoFixture } from "../test/load.ts"
 import { inputFields, operationsOf, outputFields, typeOf } from "./helpers.ts"
 import { buildModel } from "./model.ts"
-import { packageVersion } from "@aspec/lint-kinds"
+import { packageVersion } from "@api-spec/lint-kinds"
 
 const model = buildModel(protoFixture())
 const pet = "/components/messages/shop.v1.Pet"

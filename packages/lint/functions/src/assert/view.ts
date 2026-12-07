@@ -12,8 +12,8 @@ import {
   type NodeView,
   type ParentView,
   type RuleContext,
-} from "@aspec/lint-core"
-import { ALL_FORMATS, detectFormats } from "@aspec/lint-model"
+} from "@api-spec/lint-core"
+import { ALL_FORMATS, detectFormats } from "@api-spec/lint-model"
 import type { CheckEnv, RunState } from "./types.ts"
 
 const FAMILIES: readonly FormatFamily[] = ["openapi", "asyncapi", "protoapi", "graphapi", "arazzo", "json-schema"]

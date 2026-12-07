@@ -1,5 +1,5 @@
 /**
- * End-to-end `aspec lint` on the built CLI (`node dist/aspec.mjs`, `@aspec/lint` from its `dist`): the linter's own
+ * End-to-end `aspec lint` on the built CLI (`node dist/aspec.mjs`, `@api-spec/lint` from its `dist`): the linter's own
  * output and exit status, worker processes (`--workers 2`, the pool's `worker.mjs` next to the bundle's chunks), the
  * `--report` envelope with `lint/` rule ids, the subcommands, and a configuration in the `lint:` section of
  * `aspec.yaml` (no aspec tree and no git needed).

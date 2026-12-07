@@ -4,8 +4,16 @@
 // the rule function at the document root (the oracle of the engine differential) until T7. Each port keeps its
 // function's results, places and order byte for byte; own-file filtering (D-08) and the options are the function's.
 
-import { getProp, getString, isObject } from "@aspec/lint-core"
-import type { JsonObject, JsonPath, NodeView, Options, ParentView, RuleContext, RuleDefinition } from "@aspec/lint-core"
+import { getProp, getString, isObject } from "@api-spec/lint-core"
+import type {
+  JsonObject,
+  JsonPath,
+  NodeView,
+  Options,
+  ParentView,
+  RuleContext,
+  RuleDefinition,
+} from "@api-spec/lint-core"
 import type { Locate } from "../files.ts"
 import { resolveOptions, type ResolvedOptions } from "../rule.ts"
 

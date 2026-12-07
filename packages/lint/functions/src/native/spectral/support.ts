@@ -20,7 +20,7 @@ import {
   type RuleDefinition,
   type Segment,
   type Visitor,
-} from "@aspec/lint-core"
+} from "@api-spec/lint-core"
 import type { NativeRuleImplementation, NativeRuleRequest } from "../types.ts"
 import { member, rootPlace, type Place } from "./resolved.ts"
 

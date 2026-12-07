@@ -3,12 +3,12 @@
 // kind, scope and reference handling of the position, the labels and visitor lists per label slot (value- and
 // scope-dependent labels), the visitors at a `$ref` site, and its children's states (filled in by the compiler).
 
-import type { DynamicLabels, TreeMeta, TreeNode, PropertyRule } from "@aspec/lint-kinds"
+import type { DynamicLabels, TreeMeta, TreeNode, PropertyRule } from "@api-spec/lint-kinds"
 import type { Position } from "./paths.ts"
 import { inert, memberPositions } from "./reach.ts"
 import type { Bound } from "./rules.ts"
 
-/** Scope operation codes (`@aspec/lint-kinds` `SCOPE_OP`). */
+/** Scope operation codes (`@api-spec/lint-kinds` `SCOPE_OP`). */
 export const SCOPE_CODES: Readonly<Record<string, number>> = {
   inherit: 0,
   input: 1,

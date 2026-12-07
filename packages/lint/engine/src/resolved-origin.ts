@@ -6,7 +6,7 @@
 // path that crosses no `$ref` of the entry is its own place. The bundle path given back (with a missing tail where
 // Spectral's mapping keeps one) maps through the result pipeline to the origin the resolved path maps to.
 
-import { fromPointer, isObjectLike, itemAt, type JsonPath, type Segment } from "@aspec/lint-core"
+import { fromPointer, isObjectLike, itemAt, type JsonPath, type Segment } from "@api-spec/lint-core"
 import { isRefNode, localTokens, pointerLocation } from "./tree/followed.ts"
 
 /** What the mapping reads: the bundle, the entry as written, the resolved tree and the references it kept on cycles. */

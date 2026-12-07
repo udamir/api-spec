@@ -1,6 +1,6 @@
 // spectral-rulesets' `uniquenessTags`: tag names are unique.
 
-import type { FunctionResult } from "@aspec/lint-core"
+import type { FunctionResult } from "@api-spec/lint-core"
 import { checked, defineFunction } from "../define/define.ts"
 
 export const uniquenessTags = defineFunction(

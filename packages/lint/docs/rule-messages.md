@@ -2,7 +2,7 @@
 
 How aspec lint's native rules word their results (D-75). A native rule has aspec lint's own wording under the native profile; under a vendor's profile (`--compat redocly`, `--compat spectral`, a `redocly.yaml`, a Spectral ruleset, the vendor presets) it keeps the vendor's text byte for byte, so users who match on those texts keep them. This guide applies to every message a native rule reports under the native profile, and to the native profile of vendor rules served by the catalog's native provider (parser-js's own rules).
 
-The helpers are in `packages/functions/src/native/messages.ts` (`quote`, `quoteList`, the templates below); `messageStyleProblems(message)` (exported by `@aspec/lint-functions/native`) is the mechanical part of this guide, and every native-profile message of the unit tests passes it (`packages/functions/test/message-style.ts`). The messages of the native rules on the rule fixtures are snapshotted in `packages/rulesets/test/__snapshots__/native-messages.test.ts.snap` for review.
+The helpers are in `packages/functions/src/native/messages.ts` (`quote`, `quoteList`, the templates below); `messageStyleProblems(message)` (exported by `@api-spec/lint-functions/native`) is the mechanical part of this guide, and every native-profile message of the unit tests passes it (`packages/functions/test/message-style.ts`). The messages of the native rules on the rule fixtures are snapshotted in `packages/rulesets/test/__snapshots__/native-messages.test.ts.snap` for review.
 
 ## Principles
 
@@ -68,4 +68,4 @@ Written against the messages of Spectral 6.17.1 / spectral-rulesets 1.23.1 and R
 - **Mixed quoting.** The vendors mix backticks, single and double quotes, sometimes within one message, and quote field names and values alike in some messages but not others. aspec lint has one quoting style for both.
 - **Object vs field.** Redocly's `Info object should contain \`contact\` field.` and Spectral's `Info object must have "contact" object.` both repeat the kind of the member. aspec lint names the member once (`Info has no "contact"`).
 - **Multi-line and multi-sentence messages** (lists of other definitions, a second sentence of advice) break one-line reporters and dashboards. aspec lint keeps one line and moves further places to related locations.
-- **Templates showing internals** (`must NOT have additional properties`, validation library keywords) are reworded where the native rule formats them; validation details from `@aspec/jv` follow a fixed prefix (`Example does not match the schema: …`).
+- **Templates showing internals** (`must NOT have additional properties`, validation library keywords) are reworded where the native rule formats them; validation details from `@api-spec/jv` follow a fixed prefix (`Example does not match the schema: …`).

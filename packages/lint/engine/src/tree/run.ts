@@ -2,7 +2,7 @@
 // kind tree (compiled once per process, states on first use), one context per rule, `create` in rule order, one walk,
 // `finalize` in rule order. Reports go to the sink of the existing result pipeline.
 
-import type { ExampleValidator, SchemaPosition } from "@aspec/jv/examples"
+import type { ExampleValidator, SchemaPosition } from "@api-spec/jv/examples"
 import {
   errorMessage,
   type BundleFacts,
@@ -14,8 +14,8 @@ import {
   type Profile,
   type TreeRule,
   type WrittenReference,
-} from "@aspec/lint-core"
-import type { EngineTree } from "@aspec/lint-kinds"
+} from "@api-spec/lint-core"
+import type { EngineTree } from "@api-spec/lint-kinds"
 import { FunctionFailure, Sink, type Tree } from "../sink.ts"
 import { Compiler, STATE_LIMIT } from "./compile.ts"
 import { RuleCtx, type ReportEnv } from "./context.ts"

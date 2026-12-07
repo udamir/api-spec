@@ -1,11 +1,11 @@
 /**
  * Comment-preserving edits of authored YAML (migrations): set, insert and delete at a JSON Pointer
- * with `@aspec/yaml`'s `patch`, so every comment stays with the node it describes. The result is in canonical form
+ * with `@api-spec/yaml`'s `patch`, so every comment stays with the node it describes. The result is in canonical form
  * (the serializer's styles); an optional key-order plan (from `normalize`) reorders maps, moving each entry with its
  * comments, the comment above the first entry staying first. A generated-file header, when present, stays the first
  * line.
  */
-import { patch, type Path, type PatchResult, type YamlEdit as PathEdit } from '@aspec/yaml';
+import { patch, type Path, type PatchResult, type YamlEdit as PathEdit } from '@api-spec/yaml';
 import type { Finding } from '../report/index.ts';
 import { formatPointer, isJsonObject, parsePointer, type Json } from '../util/index.ts';
 import { hasHeader, stripHeader, withHeader } from './header.ts';

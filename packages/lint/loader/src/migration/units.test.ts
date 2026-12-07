@@ -2,9 +2,9 @@
 // The parts of `aspec lint migrate` on their own: rendering, paths, per-document rule ids, the differences of a native
 // rule, and the native mapping over a synthetic report and implementations.
 
-import type { SpectralRule } from "@aspec/lint-core"
-import type { CatalogRule, ImplementationProvider } from "@aspec/lint-rulesets"
-import type { NativeRuleImplementation } from "@aspec/lint-functions/native"
+import type { SpectralRule } from "@api-spec/lint-core"
+import type { CatalogRule, ImplementationProvider } from "@api-spec/lint-rulesets"
+import type { NativeRuleImplementation } from "@api-spec/lint-functions/native"
 import { describe, expect, it } from "vite-plus/test"
 import type { ReportRule, ReportSetting } from "../layers/report.ts"
 import { differencesOf } from "./differences.ts"

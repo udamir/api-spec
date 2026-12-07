@@ -5,7 +5,7 @@
  * changed it → taken; both → line diff3 (MG-011), overlapping → MG-007. A comment of a removed node goes with the
  * node. The generated-file header is not a comment here: it is a fixed line.
  */
-import { parseDocument, type Path } from '@aspec/yaml';
+import { parseDocument, type Path } from '@api-spec/yaml';
 import { ROOT_CONTEXTS, type RootKind } from '../oas/index.ts';
 import { getProp, isJsonArray, isJsonObject, optional, zip, type Json } from '../util/index.ts';
 import { stripHeader, type PlacedComment } from '../yaml/index.ts';
@@ -91,7 +91,7 @@ class Visits {
 }
 
 /**
- * The comments of a file text whose strict parse gave `value`, by identity path: `@aspec/yaml`'s `parseDocument`
+ * The comments of a file text whose strict parse gave `value`, by identity path: `@api-spec/yaml`'s `parseDocument`
  * places each comment before a node, on its key's line or after it (by data path), as the merge's slots are.
  */
 export function readComments(text: string, value: Json, root: RootKind): CommentMap {

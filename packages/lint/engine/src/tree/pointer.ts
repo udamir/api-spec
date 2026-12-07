@@ -1,7 +1,7 @@
 // Local `$ref` pointers as api-ref-bundler 1.1.0 reads them (`parseTokens`, `walkTokens`, `isRefNode`; MIT): what the
 // followed walk, its reference decisions and the pointer locations share.
 
-import { hasOwn, isObjectLike } from "@aspec/lint-core"
+import { hasOwn, isObjectLike } from "@api-spec/lint-core"
 
 const ARRAY_INDEX = /^(?:0|[1-9]\d*)$/
 const INVALID_ESCAPE = /~(?![01])/

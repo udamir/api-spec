@@ -1,7 +1,7 @@
-// `ctx.examples`: the validation visitor of tree rules over `@aspec/jv/examples` (design chapter 16 §16.2.5).
+// `ctx.examples`: the validation visitor of tree rules over `@api-spec/jv/examples` (design chapter 16 §16.2.5).
 
 import { describe, expect, it } from "vite-plus/test"
-import { exampleValidator, type Scope, type SiteKind } from "@aspec/jv/examples"
+import { exampleValidator, type Scope, type SiteKind } from "@api-spec/jv/examples"
 import {
   defineRule,
   toPointer,
@@ -9,15 +9,15 @@ import {
   type JsonPath,
   type NodeView,
   type RuleContext,
-} from "@aspec/lint-core"
-import { buildModel, detectFormats } from "@aspec/lint-model"
+} from "@api-spec/lint-core"
+import { buildModel, detectFormats } from "@api-spec/lint-model"
 import { modelFixture, protoFixture, results, runRules, treeOf } from "../../test/tree.ts"
 import { RunExamples } from "./examples.ts"
 import { schemaPositions } from "./run.ts"
 
 const SITES = ["oas:MediaType", "oas:Parameter", "oas:Header", "oas:Schema"] as const
 
-/** A copy of a document: its own root, so its own validators (`@aspec/jv/examples` keeps one per root). */
+/** A copy of a document: its own root, so its own validators (`@api-spec/jv/examples` keeps one per root). */
 const copy = <T>(data: T): T => structuredClone(data)
 
 const document = (): unknown => ({

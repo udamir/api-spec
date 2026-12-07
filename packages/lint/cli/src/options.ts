@@ -1,8 +1,8 @@
 // The options of `fast-lint lint`: Spectral CLI's (same names, aliases, choices and defaults) plus the cache options.
 
-import { FORMAT_NAMES } from "@aspec/lint-reporters"
+import { FORMAT_NAMES } from "@api-spec/lint-reporters"
 import { REDOCLY_FORMATS } from "./redocly.ts"
-import { COMPAT_MODES, ENGINES } from "@aspec/lint-library"
+import { COMPAT_MODES, ENGINES } from "@api-spec/lint-library"
 
 export type OptionType = "string" | "boolean" | "array"
 

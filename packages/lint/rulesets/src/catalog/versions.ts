@@ -1,7 +1,7 @@
-// Cell versions and the formats of `@aspec/lint-model` they correspond to: a format names the versions it detects,
+// Cell versions and the formats of `@api-spec/lint-model` they correspond to: a format names the versions it detects,
 // a set of versions the formats an IR rule restricted to them runs on.
 
-import type { Format } from "@aspec/lint-core"
+import type { Format } from "@api-spec/lint-core"
 import {
   aas2,
   aas2_0,
@@ -24,7 +24,7 @@ import {
   oas3_2,
   graphapi,
   protoapi,
-} from "@aspec/lint-model"
+} from "@api-spec/lint-model"
 import type { Family, Version } from "./types.ts"
 
 /** Every version, in catalog order. */
@@ -128,7 +128,7 @@ const MINOR_FORMATS = new Map<Format, readonly Format[]>([
 
 /**
  * The formats a compiled ruleset detects: its rules' formats, each family format followed by its minor formats. A
- * document's detected formats decide the model's kind tree (`@aspec/lint-model`), so an OpenAPI 3.0 document detected
+ * document's detected formats decide the model's kind tree (`@api-spec/lint-model`), so an OpenAPI 3.0 document detected
  * only as `oas3` would get the newest 3.x tree; with `oas3_0` it gets the 3.0 tree.
  */
 export const detectionFormats = (formats: Iterable<Format>): Format[] => [

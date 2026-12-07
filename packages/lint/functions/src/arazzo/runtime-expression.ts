@@ -4,7 +4,7 @@
 // current workflow, a reusable component). Member reads, `in` tests and method calls follow Spectral's code, so the
 // function throws where Spectral's throws.
 
-import { itemAt } from "@aspec/lint-core"
+import { itemAt } from "@api-spec/lint-core"
 import { has, list, member, optional, text, truthy } from "./js.ts"
 
 const PREFIXES = [

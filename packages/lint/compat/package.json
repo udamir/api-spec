@@ -1,5 +1,5 @@
 {
-  "name": "@aspec/lint-compat",
+  "name": "@api-spec/lint-compat",
   "version": "0.1.0",
   "private": true,
   "description": "@stoplight/spectral-* facades for custom functions and JS rulesets",
@@ -19,14 +19,14 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@aspec/lint-core": "workspace:*",
-    "@aspec/lint-engine": "workspace:*",
-    "@aspec/lint-query": "workspace:*",
-    "@aspec/lint-functions": "workspace:*",
-    "@aspec/lint-rulesets": "workspace:*",
-    "@aspec/lint-model": "workspace:*",
-    "@aspec/lint-adapters": "workspace:*",
-    "@aspec/jv": "workspace:*"
+    "@api-spec/lint-core": "workspace:*",
+    "@api-spec/lint-engine": "workspace:*",
+    "@api-spec/lint-query": "workspace:*",
+    "@api-spec/lint-functions": "workspace:*",
+    "@api-spec/lint-rulesets": "workspace:*",
+    "@api-spec/lint-model": "workspace:*",
+    "@api-spec/lint-adapters": "workspace:*",
+    "@api-spec/jv": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

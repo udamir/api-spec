@@ -1,5 +1,5 @@
 // Gate `check-resolved-values` (design chapter 16 §16.5.4 item 7, stage T3): values by need (`resolved-values.ts` of
-// `@aspec/lint-engine`, the resolved tree materialized from the bundle) equal the resolver's materialized dereference
+// `@api-spec/lint-engine`, the resolved tree materialized from the bundle) equal the resolver's materialized dereference
 // (`createInventory(bundle).resolved`), and every place of the tree (up to a bound per document, with a missing member
 // below some) maps to the same origin through the bundle path the engine gives (`bundlePath`, then the bundle's
 // mapping) as through Spectral's resolved-path mapping (`inventory.origin(path, true)`). Run on the corpus (OpenAPI and
@@ -11,10 +11,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
 import { isDeepStrictEqual } from "node:util"
-import { parseDocument } from "@aspec/lint-adapters"
-import type { JsonPath } from "@aspec/lint-core"
-import { resolvedValues } from "@aspec/lint-engine"
-import { bundle, createInventory, type Bundle, type InventoryOrigin } from "@aspec/lint-resolver"
+import { parseDocument } from "@api-spec/lint-adapters"
+import type { JsonPath } from "@api-spec/lint-core"
+import { resolvedValues } from "@api-spec/lint-engine"
+import { bundle, createInventory, type Bundle, type InventoryOrigin } from "@api-spec/lint-resolver"
 
 const GH = resolve(import.meta.dirname, "../../../..")
 const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")

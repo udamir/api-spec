@@ -2,8 +2,8 @@
 // options, function context and message; values and paths of the resolved tree for resolved rules.
 
 import { describe, expect, it } from "vite-plus/test"
-import type { BundleFacts, FunctionContext, JsonPath, NodeView, Report, RuleContext } from "@aspec/lint-core"
-import { FunctionFailure } from "@aspec/lint-engine"
+import type { BundleFacts, FunctionContext, JsonPath, NodeView, Report, RuleContext } from "@api-spec/lint-core"
+import { FunctionFailure } from "@api-spec/lint-engine"
 import { hosted, spectralKernel, type HostedFunction } from "./hosted.ts"
 
 const DOCUMENT = {

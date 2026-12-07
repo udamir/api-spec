@@ -127,17 +127,17 @@ describe("data model", () => {
   })
 
   it("throws a TypeError for what YAML cannot hold", () => {
-    expect(() => stringify(undefined)).toThrow(new TypeError("@aspec/yaml: stringify cannot write undefined"))
+    expect(() => stringify(undefined)).toThrow(new TypeError("@api-spec/yaml: stringify cannot write undefined"))
     expect(() => stringify(() => 1)).toThrow(TypeError)
     expect(() => stringify(Symbol("s"))).toThrow(TypeError)
     expect(() => stringify({ toJSON: () => undefined })).toThrow(TypeError)
-    expect(() => stringify(1n)).toThrow(new TypeError("@aspec/yaml: stringify cannot write a BigInt"))
+    expect(() => stringify(1n)).toThrow(new TypeError("@api-spec/yaml: stringify cannot write a BigInt"))
     expect(() => stringify({ a: [1n] })).toThrow(TypeError)
     expect(() => yamlScalar({} as unknown as string)).toThrow(
-      new TypeError("@aspec/yaml: yamlScalar takes a string, a number, a boolean or null, not object"),
+      new TypeError("@api-spec/yaml: yamlScalar takes a string, a number, a boolean or null, not object"),
     )
     expect(() => yamlKey(1 as unknown as string)).toThrow(
-      new TypeError("@aspec/yaml: yamlKey takes a string, not number"),
+      new TypeError("@api-spec/yaml: yamlKey takes a string, not number"),
     )
   })
 
@@ -145,12 +145,12 @@ describe("data model", () => {
     const a: Record<string, unknown> = { x: 1 }
     a["self/~"] = { list: [a] }
     expect(() => stringify(a)).toThrow(
-      new TypeError("@aspec/yaml: stringify met a value that contains itself at /self~1~0/list/0"),
+      new TypeError("@api-spec/yaml: stringify met a value that contains itself at /self~1~0/list/0"),
     )
     const list: unknown[] = []
     list.push(list)
     expect(() => stringify(list)).toThrow(
-      new TypeError("@aspec/yaml: stringify met a value that contains itself at /0"),
+      new TypeError("@api-spec/yaml: stringify met a value that contains itself at /0"),
     )
     let deep: Record<string, unknown> = {}
     const root = deep
@@ -214,7 +214,7 @@ describe("options", () => {
       [{ string: "toString" }, "string: toString"],
     ]
     for (const [options, message] of invalid) {
-      expect(() => stringify("a\nb", options)).toThrow(new TypeError(`@aspec/yaml: invalid option ${message}`))
+      expect(() => stringify("a\nb", options)).toThrow(new TypeError(`@api-spec/yaml: invalid option ${message}`))
       expect(() => yamlScalar("a: b", options)).toThrow(TypeError)
       expect(() => yamlKey("a", options)).toThrow(TypeError)
     }

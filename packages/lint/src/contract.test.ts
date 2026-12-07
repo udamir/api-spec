@@ -1,15 +1,15 @@
-// Contract tests of the frozen rule API (design chapter 16 §16.4.8, stage TF): the semantics `@aspec/lint/rule` and
-// `@aspec/lint/kinds` promise, pinned through the library's `lint` (the result pipeline included). A failing test here
+// Contract tests of the frozen rule API (design chapter 16 §16.4.8, stage TF): the semantics `@api-spec/lint/rule` and
+// `@api-spec/lint/kinds` promise, pinned through the library's `lint` (the result pipeline included). A failing test here
 // is a breaking change: it needs a major version, or the change is wrong. Rules are written with `defineRule` only.
 
 import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import { defineRule, type NativeRule, type NodeView, type RuleDefinition, type Ruleset } from "@aspec/lint-core"
-import { asLoaded, lint, type Result } from "@aspec/lint-library"
-import { clearKinds, defineKinds, registerKinds, type KindTree } from "@aspec/lint-kinds"
-import { oas3 } from "@aspec/lint-model"
+import { defineRule, type NativeRule, type NodeView, type RuleDefinition, type Ruleset } from "@api-spec/lint-core"
+import { asLoaded, lint, type Result } from "@api-spec/lint-library"
+import { clearKinds, defineKinds, registerKinds, type KindTree } from "@api-spec/lint-kinds"
+import { oas3 } from "@api-spec/lint-model"
 
 const DOCUMENT = {
   openapi: "3.1.0",

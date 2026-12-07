@@ -1,6 +1,6 @@
 // AsyncAPI 2 helpers of spectral-rulesets: `getAllOperations` and `getAllMessages`.
 
-import { isPlainObject, type JsonObject, type Segment } from "@aspec/lint-core"
+import { isPlainObject, type JsonObject, type Segment } from "@api-spec/lint-core"
 
 export interface AsyncOperation {
   readonly path: Segment[]

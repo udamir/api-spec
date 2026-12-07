@@ -2,8 +2,8 @@
 // `aspec-lint.yaml` as the top layer: catalog settings, `import:` of vendor files in precedence order, Spectral rulesets
 // extended by path, top-level `formats` and `parserOptions`, and protobuf modules (`buf.yaml` as the base layer).
 
-import type { Ruleset } from "@aspec/lint-core"
-import { loadCatalog, protoapiRulesetFor, type Catalog } from "@aspec/lint-rulesets"
+import type { Ruleset } from "@api-spec/lint-core"
+import { loadCatalog, protoapiRulesetFor, type Catalog } from "@api-spec/lint-rulesets"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import type { RulesetValidationError } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"

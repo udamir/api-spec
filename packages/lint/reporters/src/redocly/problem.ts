@@ -2,7 +2,7 @@
 // to the working directory, a `#/…` pointer, `reportOnKey` and 1-based line/column positions, `from`, `reference`
 // (the documentation URL) and `suggest`.
 
-import type { JsonPath, LintResult, Range, Suggestion } from "@aspec/lint-core"
+import type { JsonPath, LintResult, Range, Suggestion } from "@api-spec/lint-core"
 
 import type { RedoclyFormatOptions, RedoclyTotals } from "./types.ts"
 

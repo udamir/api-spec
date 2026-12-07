@@ -3,7 +3,7 @@
 // `response-contains-header` and `response-contains-property` (the responses of each operation, reported at absolute
 // paths). The checks are `../responses.ts`'.
 
-import { defineRule } from "@aspec/lint-core"
+import { defineRule } from "@api-spec/lint-core"
 import { missingHeaders, missingProperties, problemResponse } from "../responses.ts"
 import type { NativeRuleImplementation } from "../types.ts"
 import { rootOf, siteKey } from "./nav.ts"

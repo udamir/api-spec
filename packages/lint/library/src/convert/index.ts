@@ -1,10 +1,10 @@
-// `@aspec/lint-library/convert` (`@aspec/lint/convert`): the converter of vendor rules to native tree rules and its
+// `@api-spec/lint-library/convert` (`@api-spec/lint/convert`): the converter of vendor rules to native tree rules and its
 // verifier (design chapter 16 §16.7). Its own entry, loaded only by `aspec lint convert`, `aspec lint migrate` and
-// callers of `@aspec/lint/convert`.
+// callers of `@api-spec/lint/convert`.
 
 import { readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
-import { compatImporter, loadRuleset, loadVendorFiles, type LoadedRuleset } from "@aspec/lint-loader"
+import { compatImporter, loadRuleset, loadVendorFiles, type LoadedRuleset } from "@api-spec/lint-loader"
 import { convert } from "./convert.ts"
 import { fallbackCorpus } from "./corpus.ts"
 import type { ConvertOptions, ConvertResult, RuleConversion, Verification, VerifyOptions } from "./types.ts"

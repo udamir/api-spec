@@ -2,8 +2,8 @@
 // oneof, enum, enum value and extension with its ProtoAPI path and declaring file. Built once per document (cached by
 // the document object) and shared by every rule.
 
-import { getArray, getObject, getString, isObject } from "@aspec/lint-core"
-import type { JsonObject, JsonPath } from "@aspec/lint-core"
+import { getArray, getObject, getString, isObject } from "@api-spec/lint-core"
+import type { JsonObject, JsonPath } from "@api-spec/lint-core"
 
 export interface ProtoFile {
   readonly name: string

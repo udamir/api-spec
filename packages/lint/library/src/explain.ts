@@ -3,8 +3,8 @@
 // sets it: the given ruleset, else the discovered files, else `aspec:recommended` (the default), with the winning
 // setting of each cell group, how it won and every file's setting (the layers of `config print`, D-55).
 
-import { presetName, type SeverityOrOff } from "@aspec/lint-core"
-import { describeConfiguration, type ConfigReport, type ReportRule, type ReportSetting } from "@aspec/lint-loader"
+import { presetName, type SeverityOrOff } from "@api-spec/lint-core"
+import { describeConfiguration, type ConfigReport, type ReportRule, type ReportSetting } from "@api-spec/lint-loader"
 import type {
   Catalog,
   CatalogRule,
@@ -14,7 +14,7 @@ import type {
   RuleMatch,
   Setting,
   Vendor,
-} from "@aspec/lint-rulesets"
+} from "@api-spec/lint-rulesets"
 import { DEFAULT_RULESET, rulesetsModule } from "./builtin.ts"
 import { discoverChoice, loadChoice } from "./select.ts"
 import type { LintOptions } from "./types.ts"

@@ -1,7 +1,7 @@
 import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { COMPAT_MODES as CATALOG_MODES } from "@aspec/lint-rulesets"
+import { COMPAT_MODES as CATALOG_MODES } from "@api-spec/lint-rulesets"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { clearRulesetCache } from "./cache.ts"
 import { checkCompat, COMPAT_MODES, isCompatMode } from "./compat.ts"
