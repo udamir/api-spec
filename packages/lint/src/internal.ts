@@ -7,7 +7,6 @@ import type { ConvertOptions, ConvertResult } from "./convert/index.ts"
 import type * as RedoclyReporters from "./report/redocly/index.ts"
 
 export { itemAt, textCollator } from "./core/index.ts"
-export { versionsText } from "./rules/index.ts"
 export {
   COMPAT_MODES,
   configReport,
@@ -18,6 +17,7 @@ export {
   isEngine,
   redoclyApiAlias,
   redoclyLocator,
+  versionsText,
 } from "./linter/index.ts"
 export type {
   CompatMode,

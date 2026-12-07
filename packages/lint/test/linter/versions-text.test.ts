@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { versionsText } from "../../../src/rules/catalog/versions-text.ts"
+import { versionsText } from "../../src/linter/versions-text.ts"
 
 describe("versionsText", () => {
   it("writes versions as the documentation does", () => {

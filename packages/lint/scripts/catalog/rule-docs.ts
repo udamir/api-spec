@@ -10,7 +10,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import type { Ruleset } from "../../src/core/index.ts"
-import { versionsText } from "../../src/rules/index.ts"
+import { versionsText } from "../../src/linter/index.ts"
 import {
   builtinRulesets,
   compileCatalog,

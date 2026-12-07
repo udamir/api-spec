@@ -247,6 +247,7 @@ describe("index", () => {
       "referencedPointers",
       "resultsUnder",
       "summarize",
+      "versionsText",
     ])
     expect(api.VERSION).toMatch(/^\d+\.\d+\.\d+/)
   })

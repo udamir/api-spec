@@ -37,4 +37,3 @@ export {
   VERSIONS,
 } from "./versions.ts"
 export type * from "./types.ts"
-export { versionsText } from "./versions-text.ts"

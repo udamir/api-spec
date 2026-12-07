@@ -450,6 +450,18 @@ Stage T2 runs the collector (class X) rules as tree rules: `no-$ref-siblings`, `
 
 The `"/**"` walk was measured as a step of its own (warm, against the T2 build with the loops and the native `no-unused-components` at the root as in v1): `aspec:recommended` 1,515–1,537 → 1,439–1,456 ms, `aspec:all` 1,988–2,032 → 1,947–1,978 ms (load 3–9, a direction rather than a number). Compiled states on the corpus (5 programs): 242 → 369 for the `aspec:*` presets (the `"/**"` positions), 242 for Redocly's. The Redocly presets gain less: `struct` (the type-tree walk, class V) and the example rules (TX) are unchanged. `pnpm bench:check` green against the T1 command line (startup 59.5/62.3/74.4 against 59.9/62.2/73.5 ms; sample rounds `aspec:recommended` 50 ms, `aspec:all` 61, Redocly 48 / 59, inside the chapter's after-T2 targets 52 / 66 / 50 / 62); budgets not re-recorded (no quiet machine).
 
+## One source tree (2026-12-08)
+
+The private sub-packages were merged into one `src/` tree and the `aspec lint` command group moved into `@api-spec/cli`, which now loads `@api-spec/lint`, `@api-spec/lint/internal` and `@api-spec/lint/reporters` instead of the former `@api-spec/lint/cli` entry. Startup, `BASELINE_CLI=<ef5735d build> node bench/budget.ts --runs 25` (the baseline and this build interleaved in the same rounds, fresh processes, median of 25), two passes:
+
+| Startup | before | after |
+|---|---|---|
+| no configuration | 56.7 / 57.5 ms | 56.4 / 57.5 ms |
+| `-r spectral:oas` | 59.5 / 60.4 ms | 59.3 / 60.7 ms |
+| `-r aspec:all` | 71.0 / 72.4 ms | 69.2 / 70.7 ms |
+
+The modules the command loads at startup are the same code in a different chunk layout (997 KB against 994 KB of JavaScript). The output differential (`scripts/output-differential.ts`, 28 cells) is byte-identical against the baseline; the warm per-document budgets of `bench:check` are unchanged.
+
 ## Failures and what was not measured
 
 - Spectral on the Stripe split: killed after 31 minutes (one attempt). Spectral on the 82-document corpus with the Stripe split ran 34 CPU-minutes before it was stopped, so the corpus is 81 documents for every tool.
