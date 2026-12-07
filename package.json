@@ -1,22 +1,14 @@
 {
   "name": "api-spec",
-  "version": "0.0.0-poc",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "api-spec: the ASpec CLI (@api-spec/cli) and its packages; the root holds the ASpec proof of concept (design v1.8)",
-  "bin": {
-    "aspec": "dist/aspec.mjs"
-  },
+  "description": "api-spec workspace: the ASpec CLI (@api-spec/cli) and its packages",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "build": "pnpm -r run build",
-    "build:poc": "node build.mjs",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "poc": "tsx poc/run.ts",
-    "aspec": "tsx src/cli/main.ts",
     "verify": "pnpm --filter @api-spec/jv --filter @api-spec/yaml --filter @api-spec/lint --filter @api-spec/cli --filter @api-spec/api-check run verify && pnpm --filter @api-spec/lint run bench:check",
     "verify:parity": "pnpm --filter @api-spec/jv --filter @api-spec/yaml --filter @api-spec/lint run test:parity",
     "test:load": "pnpm --filter @api-spec/cli run test:load",
@@ -24,29 +16,8 @@
     "release:check": "node scripts/release/check.ts",
     "release:publish": "node scripts/release/publish.ts"
   },
-  "dependencies": {
-    "@redocly/openapi-core": "2.54.3",
-    "@stoplight/spectral-core": "1.23.1",
-    "@stoplight/spectral-parsers": "1.0.5",
-    "@stoplight/spectral-rulesets": "1.22.7",
-    "ajv": "^8.20.0",
-    "allof-merge": "1.1.0",
-    "api-ref-bundler": "1.0.0",
-    "commander": "^12.1.0",
-    "node-diff3": "3.2.1",
-    "openapi-format": "1.33.7",
-    "picomatch": "^4.0.7",
-    "yaml": "2.9.1"
-  },
   "devDependencies": {
-    "@types/node": "^24.19.0",
-    "@types/picomatch": "4.0.3",
-    "api-smart-diff": "2.0.2",
-    "esbuild": "0.28.2",
-    "fast-check": "^3.23.2",
     "semver": "7.7.4",
-    "tsx": "4.23.15",
-    "typescript": "^5.9.3",
-    "vitest": "^3.2.7"
+    "yaml": "2.9.1"
   }
 }
