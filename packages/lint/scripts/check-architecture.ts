@@ -1,6 +1,7 @@
 // Architecture gate: package and module dependency rules that the linter cannot express.
 //
-// 1. Every workspace import in `src` is declared in the package's dependencies, and the package graph is acyclic.
+// 1. Every workspace import (static or dynamic) in `src` is declared in the package's dependencies, in every workspace
+//    package with sources (the `aspec` command line, `packages/cli`, included), and the package graph is acyclic.
 // 2. The module import graph inside each package is acyclic.
 // 3. Startup-path rules (design P7): no Spectral, nimma or lodash import in any `src` file, and Ajv, protoapi,
 //    `@bufbuild/protobuf`, graphql, gqlapi, `@api-spec/lint-functions/native` and `/graphql` only through dynamic `import()`.
@@ -95,6 +96,26 @@ const packageOf = (specifier: string, names: Set<string>): string | undefined =>
   return name !== undefined && names.has(name) ? name : undefined
 }
 
+/** A workspace package a module imports is a dependency of the module's package (and an edge of the package graph). */
+const checkDeclared = (pkg: Pkg, where: string, target: string | undefined, graph: Map<string, Set<string>>): void => {
+  if (target === undefined || target === pkg.name) return
+  if (!pkg.deps.has(target)) errors.push(`${where}: imports ${target}, which is not a dependency of ${pkg.name}`)
+  graph.get(pkg.name)?.add(target)
+}
+
+/**
+ * The `aspec` command line imports only the workspace packages it declares. It has its own rules (it may load Ajv and
+ * the Redocly core), so only the declarations are checked.
+ */
+const checkCliDeclared = (names: Set<string>, graph: Map<string, Set<string>>): void => {
+  const cli = readPackage(join(PACKAGES, "cli"))
+  graph.set(cli.name, new Set())
+  for (const file of listFiles(join(cli.dir, "src"))) {
+    const text = readFileSync(file, "utf8")
+    for (const spec of allImports(text)) checkDeclared(cli, relative(PACKAGES, file), packageOf(spec, names), graph)
+  }
+}
+
 const checkImports = (pkg: Pkg, file: string, names: Set<string>, graph: Map<string, Set<string>>): void => {
   const text = readFileSync(file, "utf8")
   const where = relative(ROOT, file)
@@ -103,13 +124,12 @@ const checkImports = (pkg: Pkg, file: string, names: Set<string>, graph: Map<str
     // the facade's entries are separate load paths: `@api-spec/lint/reporters/redocly` is the Redocly formats' own entry
     if (pkg.dir !== ROOT && LAZY_ONLY.some((re) => re.test(spec)) && !isTypeOnly(text, spec))
       errors.push(`${where}: ${spec} must be imported lazily with import()`)
-    const target = packageOf(spec, names)
-    if (target === undefined || target === pkg.name) continue
-    if (!pkg.deps.has(target)) errors.push(`${where}: imports ${target}, which is not a dependency of ${pkg.name}`)
-    graph.get(pkg.name)?.add(target)
+    checkDeclared(pkg, where, packageOf(spec, names), graph)
   }
-  for (const spec of dynamicImports(text))
+  for (const spec of dynamicImports(text)) {
     if (FORBIDDEN.some((re) => re.test(spec))) errors.push(`${where}: forbidden import ${spec}`)
+    checkDeclared(pkg, where, packageOf(spec, names), graph)
+  }
 }
 
 const findCycle = (graph: Map<string, Set<string>>): string[] | undefined => {
@@ -287,17 +307,18 @@ const main = (): void => {
     const cycle = findCycle(moduleGraph(files))
     if (cycle) errors.push(`module cycle in ${pkg.name}: ${cycle.map((f) => relative(ROOT, f)).join(" -> ")}`)
   }
+  checkCliDeclared(new Set([...names, `${SCOPE}/cli`]), graph)
   const cycle = findCycle(graph)
   if (cycle) errors.push(`package cycle: ${cycle.join(" -> ")}`)
   checkBrowserSafe(join(ROOT, "src", "embed.ts"), packages)
   checkTreeEngine()
   checkMonorepo()
   if (errors.length > 0) {
-    console.error(errors.join("\n"))
+    console.error([...new Set(errors)].join("\n"))
     process.exit(1)
   }
   console.log(
-    `architecture: ${packages.length} packages, no cycles, imports declared, startup path clean, @api-spec/lint/embed free of Node built-ins, kind trees independent, tree engine without the model, engine without the model crawl, @api-spec/jv and @api-spec/yaml independent, @api-spec/yaml grammars and writer separate, aspec loads the linter only in its lint command`,
+    `architecture: ${packages.length + 1} packages, no cycles, imports declared, startup path clean, @api-spec/lint/embed free of Node built-ins, kind trees independent, tree engine without the model, engine without the model crawl, @api-spec/jv and @api-spec/yaml independent, @api-spec/yaml grammars and writer separate, aspec loads the linter only in its lint command`,
   )
 }
 
