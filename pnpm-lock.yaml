@@ -18,8 +18,6 @@ overrides:
 
 packageExtensionsChecksum: sha256-9qImgELHT6/5GoUjkVXT/w5WMIDrIUShYcXMa14FJBU=
 
-pnpmfileChecksum: sha256-zmNrxc8WvUVYDr3oB2TWl3wtG3YNEPRC9+9txNtu6bU=
-
 importers:
 
   .:

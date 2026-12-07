@@ -20,8 +20,6 @@
 | `pnpm release:check [--skip-verify]` | refuses a dirty tree or differing versions; `pnpm verify`; the builds; `pnpm pack` of each package into a temporary directory, checking that no packed `package.json` has a `workspace:` range or names a private package and that siblings are pinned to the version; then installs the four tarballs together into an empty project and runs `aspec --version`, `aspec lint` on a small OpenAPI document, `aspec lint` of a missing file (exit 3) and an import of every public entry; finally checks that the gates changed no tracked file |
 | `pnpm release:publish [--dry-run] [--skip-check]` | runs `release:check`, then publishes jv, yaml, lint, cli in that order with `--access public`, the dist-tag `next` for a prerelease version and `latest` otherwise, skipping a version already on npm (rerun it to resume a failed publish, with `--skip-check` on the commit that passed); provenance only in GitHub Actions |
 
-The packed `package.json` files have no `devDependencies` (`.pnpmfile.cjs`).
-
 ## Corpus gates
 
 Run from the repository root on a quiet machine, with the sibling corpora next to the repository: `../speclint-poc/corpus/cache` (`FAST_LINT_CORPUS`), `../fast-linter-test-corpus` (`FAST_LINT_TEST_CORPUS`), `../rules-design-poc/corpus` (`FAST_LINT_PROTOAPI`). CI does not have them, so their corpus parts skip there.
