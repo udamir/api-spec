@@ -27,7 +27,7 @@ Run from the repository root on a quiet machine, with the sibling corpora next t
 | Gate | Command | Passes when |
 |---|---|---|
 | Parity suites at full size | `pnpm verify:parity` | green; a known difference is listed in its suite's known file, never added to pass the gate |
-| GraphQL parity | `pnpm --filter @api-spec/lint-graphql-parity test` | graphql-eslint's results, except the listed known differences |
+| GraphQL parity | `pnpm --filter @api-spec/lint test:graphql` | graphql-eslint's results, except the listed known differences |
 | Converter gate | in `packages/lint`: `node --conditions=source scripts/convert-gate.ts` | every vendor configuration converts and verifies identical (or is rejected as the vendor rejects it) |
 | Output differential | in `packages/lint`: `node scripts/output-differential.ts <baseline cli> <release cli>`, the baseline the built `dist/aspec.mjs` of the previous release | every cell byte-identical; each intended difference is listed in the changelog |
 | Performance budgets | `pnpm --filter @api-spec/lint bench:check` | green with the corpus present |
@@ -48,7 +48,7 @@ Semantic versioning, decided by the class of each public entry (the classes are 
 
 The api-check report diff tells the class of an API change: a removed or changed member of an enforced entry needs a major version, an added one a minor.
 
-**Deprecation.** A public member is deprecated in a minor version and removed no earlier than the next major: mark it `/** @deprecated Use X instead; removed in N.0. */`; at run time it warns once per process through `deprecate()` of `@api-spec/lint-core` (a Node `DeprecationWarning` with a code `ASPEC_LINT_DEP<nnnn>`, never reused); a deprecated rule field warns once per rule from `defineRule`; it keeps working until the major version, is listed under "Deprecated" in the changelog of the minor and under "Breaking changes" in the major that removes it.
+**Deprecation.** A public member is deprecated in a minor version and removed no earlier than the next major: mark it `/** @deprecated Use X instead; removed in N.0. */`; at run time it warns once per process through `deprecate()` of `src/core` (a Node `DeprecationWarning` with a code `ASPEC_LINT_DEP<nnnn>`, never reused); a deprecated rule field warns once per rule from `defineRule`; it keeps working until the major version, is listed under "Deprecated" in the changelog of the minor and under "Breaking changes" in the major that removes it.
 
 ## Dist-tags and release candidates
 

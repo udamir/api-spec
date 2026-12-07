@@ -1,6 +1,6 @@
 # Migrating from Redocly CLI
 
-aspec lint reads `redocly.yaml` as Redocly CLI 2.87.0 resolves it for `redocly lint`: the presets (`minimal`, `recommended`, `recommended-strict`, `all`, `spec`), every built-in rule with its options, the version sections (`oas2Rules`, `oas3_0Rules`, …, `async2Rules`, `arazzo1Rules`), `apis` with their own rules, configurable rules (`rule/…` assertions), plugin presets and assertion functions, and `.redocly.lint-ignore.yaml`. On Redocly's own tests and on a reference corpus the results are Redocly's (rule, severity, file, pointer, message): Redocly's rule unit tests and `redocly lint` e2e cases run in `cli/test/redocly-parity.test.ts`; the corpus differential per preset is in STATUS.md (recommended: 15,655 of 15,680 problems).
+aspec lint reads `redocly.yaml` as Redocly CLI 2.87.0 resolves it for `redocly lint`: the presets (`minimal`, `recommended`, `recommended-strict`, `all`, `spec`), every built-in rule with its options, the version sections (`oas2Rules`, `oas3_0Rules`, …, `async2Rules`, `arazzo1Rules`), `apis` with their own rules, configurable rules (`rule/…` assertions), plugin presets and assertion functions, and `.redocly.lint-ignore.yaml`. On Redocly's own tests and on a reference corpus the results are Redocly's (rule, severity, file, pointer, message): Redocly's rule unit tests and `redocly lint` e2e cases run in `packages/cli/test/lint/redocly-parity.test.ts`; the corpus differential per preset is in STATUS.md (recommended: 15,655 of 15,680 problems).
 
 ## Drop-in: keep `redocly.yaml`
 
@@ -38,7 +38,7 @@ aspec lint reads `redocly.yaml` as Redocly CLI 2.87.0 resolves it for `redocly l
 - `aspec lint` needs the documents on the command line: without arguments `redocly lint` lints every `apis.<alias>.root`, aspec lint lints nothing (the `apis` sections still apply to the documents you give).
 - Results come in aspec lint's order, not Redocly's walk order (D-107); every comparison matches problems as sets.
 - `json`'s `version` field is aspec lint's version.
-- The remaining corpus differences per preset (a few dozen problems of 15,680 for `recommended`) are listed with their causes in STATUS.md and `test-support/redocly-differential-known.ts`.
+- The remaining corpus differences per preset (a few dozen problems of 15,680 for `recommended`) are listed with their causes in STATUS.md and `test/support/redocly-differential-known.ts`.
 
 ## Native: `aspec lint migrate --native`
 

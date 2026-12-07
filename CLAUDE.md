@@ -10,8 +10,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 | Package | Role |
 | --- | --- |
-| `packages/cli` (`@api-spec/cli`) | The `aspec` command: contract tree, `init`, migrations, merge driver, reports, `aspec lint` |
-| `packages/lint` (`@api-spec/lint`) | The linter as a library; its build bundles the private sub-packages `packages/lint/*` (`@api-spec/lint-core`, `-engine`, `-loader`, `-functions`, `-rulesets`, …), which are not published |
+| `packages/cli` (`@api-spec/cli`) | The `aspec` command: contract tree, `init`, migrations, merge driver, reports, `aspec lint` (the command group in `src/lint-command/`) |
+| `packages/lint` (`@api-spec/lint`) | The linter as a library: one `src/` tree, one folder per area (`core`, `kinds`, `parse`, `resolve`, `model`, `query`, `engine`, `rules`, `compat`, `config`, `linter`, `convert`, `report`), tests in `test/` mirroring it; `pnpm check:arch` enforces the allowed imports between areas (see its `ARCHITECTURE.md`) |
 | `packages/jv` (`@api-spec/jv`) | JSON Schema validator (draft 4 to 2020-12) with Ajv-identical errors, and the example-validation engine |
 | `packages/yaml` (`@api-spec/yaml`) | YAML parser and writer without a depth limit, no dependencies |
 | `packages/api-check` (private) | Compatibility suite of the published packages: API reports, package checks, type tests, consumer fixtures on the packed tarballs |

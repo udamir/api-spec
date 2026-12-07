@@ -63,7 +63,7 @@ The file still imports the vendor file: the catalog rules it sets (`extends: spe
 
 ## TypeScript output
 
-With `--emit ts` (library: `emit: "ts"`) the Spectral rules are written as tree rules of one TypeScript module, `aspec-lint.rules.ts` beside `aspec-lint.yaml`, which names each of them (`rule: { module: ./aspec-lint.rules.ts }`, see [rules from modules](../../loader/aspec-lint-yaml.md#rules-from-modules)):
+With `--emit ts` (library: `emit: "ts"`) the Spectral rules are written as tree rules of one TypeScript module, `aspec-lint.rules.ts` beside `aspec-lint.yaml`, which names each of them (`rule: { module: ./aspec-lint.rules.ts }`, see [rules from modules](../reference/aspec-lint-yaml.md#rules-from-modules)):
 
 ```ts
 import { hosted, spectralKernel } from "@api-spec/lint/compat"

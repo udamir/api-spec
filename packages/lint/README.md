@@ -43,7 +43,7 @@ Spectral, Redocly and vacuum configurations run unchanged: `aspec lint` reads `.
 | `@api-spec/lint/convert` | `convert`, `verify`: the converter of `aspec lint convert` | product | [convert](docs/reference/convert.md) |
 | `@api-spec/lint/reporters`, `@api-spec/lint/reporters/redocly` | Spectral's and Redocly CLI's output formats | product | [formats](docs/reference/formats.md) |
 | `@api-spec/lint/compat` | Spectral's API for JavaScript rulesets and custom functions; the converter helpers `hosted`, `spectralKernel` | follows Spectral; helpers frozen | [compat](docs/reference/compat.md) |
-| `@api-spec/lint/cli` | the `@api-spec/cli` package's command module | internal | – |
+| `@api-spec/lint/internal` | what the `aspec lint` command of `@api-spec/cli` needs beyond the public entries | internal | – |
 
 ```ts
 import { lint } from "@api-spec/lint"

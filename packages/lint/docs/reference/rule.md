@@ -118,7 +118,7 @@ export const stepIds = defineRule({
 export default [summaryLength, uniqueOperationIds, serverUrls, stepIds]
 ```
 
-`aspec lint` imports each module once through its module hook: TypeScript runs without a build step, and `@api-spec/lint/rule` and `@api-spec/lint/compat` resolve to the running linter, so the module needs no installed `@api-spec/lint` (install it as a dev dependency for the types). The configuration's `severity` replaces the definition's (`off` disables the rule) and its `options` are merged over `options.defaults` (the loader's [Rules from modules](../../loader/aspec-lint-yaml.md#rules-from-modules)). A library caller passes the configuration file as `ruleset` ([library](library.md)).
+`aspec lint` imports each module once through its module hook: TypeScript runs without a build step, and `@api-spec/lint/rule` and `@api-spec/lint/compat` resolve to the running linter, so the module needs no installed `@api-spec/lint` (install it as a dev dependency for the types). The configuration's `severity` replaces the definition's (`off` disables the rule) and its `options` are merged over `options.defaults` ([Rules from modules](aspec-lint-yaml.md#rules-from-modules)). A library caller passes the configuration file as `ruleset` ([library](library.md)).
 
 ## `defineRule`
 

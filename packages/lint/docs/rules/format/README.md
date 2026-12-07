@@ -1,6 +1,6 @@
 # Declarative rules: the format reference
 
-A rule of `aspec-lint.yaml` (and of the rule files it extends) is written in YAML or JSON and compiled to a tree rule of aspec lint's engine: it names **targets** (kinds of nodes, or places of the document by path), filters them with **`when`** checks and reports the failures of its **`then`** checks. This page describes every member; `loader/aspec-lint-yaml.md` describes the rest of `aspec-lint.yaml` (`extends`, `import`, `apis`, `overrides`, settings) and the assertion vocabulary in full.
+A rule of `aspec-lint.yaml` (and of the rule files it extends) is written in YAML or JSON and compiled to a tree rule of aspec lint's engine: it names **targets** (kinds of nodes, or places of the document by path), filters them with **`when`** checks and reports the failures of its **`then`** checks. This page describes every member; [`aspec-lint.yaml`](../../reference/aspec-lint-yaml.md) describes the rest of `aspec-lint.yaml` (`extends`, `import`, `apis`, `overrides`, settings) and the assertion vocabulary in full.
 
 ```yaml
 rules:
@@ -64,7 +64,7 @@ Every position that matches a node runs, also when several patterns of one rule 
 
 ## Checks and assertions
 
-A check selects a subject on the node (`property`, `field`, `keys: true`, or the node itself), may be limited to `formats`, carries `message`, `not` and canonical property shorthands, and applies assertions. The assertion vocabulary is listed in `loader/aspec-lint-yaml.md` ("Assertions"); the superset adds:
+A check selects a subject on the node (`property`, `field`, `keys: true`, or the node itself), may be limited to `formats`, carries `message`, `not` and canonical property shorthands, and applies assertions. The assertion vocabulary is listed in [`aspec-lint.yaml`](../../reference/aspec-lint-yaml.md) ("Assertions"); the superset adds:
 
 | Assertion | Passes when | Message |
 |---|---|---|

@@ -91,7 +91,7 @@ Builds before 1.0 are published, if at all, only as prereleases without guarante
 A public member is deprecated in a minor version and removed no earlier than the next major (§16.4.8 rule 5):
 
 1. Its type comment gets `/** @deprecated Use X instead; removed in N.0. */` (editors strike it through; the API report shows the change).
-2. At run time it warns once: `deprecate({ code, message }, subject)` of `@api-spec/lint-core` emits a Node `DeprecationWarning` with a stable code `ASPEC_LINT_DEP<nnnn>` (never reused), once per process and subject. `node --no-deprecation` silences it, `--throw-deprecation` makes it an error; in a browser nothing is printed.
+2. At run time it warns once: `deprecate({ code, message }, subject)` of `src/core` emits a Node `DeprecationWarning` with a stable code `ASPEC_LINT_DEP<nnnn>` (never reused), once per process and subject. `node --no-deprecation` silences it, `--throw-deprecation` makes it an error; in a browser nothing is printed.
 3. A deprecated **rule field** goes into the table `RULE_FIELD_DEPRECATIONS` (core `deprecation.ts`): `defineRule` then warns once per rule that uses it, naming the rule (one load-time warning naming the rule module). The table is empty in 1.0.
 4. The old member keeps working (an alias, or the field mapped to its replacement) until the major; the CHANGELOG lists it under "Deprecated", and the major removes it under "Breaking".
 
