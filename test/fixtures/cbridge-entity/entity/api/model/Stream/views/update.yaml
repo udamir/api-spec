@@ -1,9 +1,0 @@
-allOf:
-  - $ref: ../Stream.yaml
-  - required:
-      - name
-    properties:
-      id: false
-      name:
-        description: Must be unique per tenant. Forbidden ; "
-      clientSymbol: false

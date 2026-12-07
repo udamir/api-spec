@@ -1,9 +1,0 @@
-type: object
-required:
-  - reports
-properties:
-  reports:
-    description: Must be unique per tenant
-    type: array
-    items:
-      $ref: ../../../../../model/ExternalReportingReport/views/summary.yaml

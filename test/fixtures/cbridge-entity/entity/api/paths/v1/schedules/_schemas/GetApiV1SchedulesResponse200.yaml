@@ -1,8 +1,0 @@
-type: object
-required:
-  - schedules
-properties:
-  schedules:
-    type: array
-    items:
-      $ref: ../../../../model/Schedule/views/summary.yaml

@@ -1,5 +1,0 @@
-allOf:
-  - $ref: ../SymbolPriceFilteringProfile.yaml
-  - required:
-      - maxBookbMarketDepth
-      - maxClientMarketDepth

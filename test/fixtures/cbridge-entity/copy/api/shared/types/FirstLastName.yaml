@@ -1,6 +1,0 @@
-type: string
-minLength: 1
-maxLength: 64
-pattern: "[A-Za-z .'\\-]{1,64}"
-examples:
-  - John

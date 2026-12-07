@@ -1,6 +1,0 @@
-allOf:
-  - $ref: ../SymbolStream.yaml
-  - required:
-      - id
-      - name
-      - nodeId

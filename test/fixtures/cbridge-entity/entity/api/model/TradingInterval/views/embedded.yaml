@@ -1,6 +1,0 @@
-allOf:
-  - $ref: ../TradingInterval.yaml
-  - required:
-      - dayOfWeek
-      - end
-      - start

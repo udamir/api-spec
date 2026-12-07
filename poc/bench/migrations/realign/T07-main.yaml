@@ -1,8 +1,0 @@
-# H6 realignment (E-73): conflicts with T07 c1 (K1).
-migration: MAIN-7-lp-update-id-2
-ticket: MAIN-7
-title: LP update ids start at 2
-base: "000001"
-changes:
-  - id: c1
-    tightenInView: { view: Lp/update, field: id, set: { minimum: 2 } }

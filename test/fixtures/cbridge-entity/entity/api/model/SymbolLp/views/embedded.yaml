@@ -1,9 +1,0 @@
-allOf:
-  - $ref: ../SymbolLp.yaml
-  - required:
-      - id
-      - name
-    properties:
-      pricingPriority: false
-      lpSymbol:
-        $ref: ../../LpSymbol/views/embedded.yaml

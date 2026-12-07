@@ -1,8 +1,0 @@
-type: object
-required:
-  - spreadProfiles
-properties:
-  spreadProfiles:
-    type: array
-    items:
-      $ref: ../../../../../model/SpreadProfile/views/summary.yaml

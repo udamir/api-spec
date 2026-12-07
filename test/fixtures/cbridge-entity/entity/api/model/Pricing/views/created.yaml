@@ -1,9 +1,0 @@
-allOf:
-  - $ref: ../Pricing.yaml
-  - required:
-      - id
-    properties:
-      name: false
-      mode: false
-      aggregationMethod: false
-      lps: false

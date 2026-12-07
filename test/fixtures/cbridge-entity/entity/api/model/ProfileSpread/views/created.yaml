@@ -1,7 +1,0 @@
-allOf:
-  - $ref: ../ProfileSpread.yaml
-  - required:
-      - id
-    properties:
-      name: false
-      applyMaxToLower: false

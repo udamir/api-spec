@@ -1,9 +1,0 @@
-allOf:
-  - $ref: ../ExternalReportingServerParameter.yaml
-  - required:
-      - host
-      - managerId
-      - port
-      - secret
-    properties:
-      id: false

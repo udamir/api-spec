@@ -1,4 +1,0 @@
-allOf:
-  - $ref: ../ClientSetting.yaml
-  - required:
-      - symbols

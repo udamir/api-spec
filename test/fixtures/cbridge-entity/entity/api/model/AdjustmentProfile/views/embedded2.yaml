@@ -1,5 +1,0 @@
-allOf:
-  - $ref: ../AdjustmentProfile.yaml
-  - required:
-      - priceMultiplier
-      - volumeMultiplier

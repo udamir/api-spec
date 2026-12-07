@@ -1,8 +1,0 @@
-type: object
-required:
-  - servers
-properties:
-  servers:
-    type: array
-    items:
-      $ref: ../../../../../model/ExternalReportingServer/views/summary.yaml

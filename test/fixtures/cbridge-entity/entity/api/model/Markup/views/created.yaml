@@ -1,8 +1,0 @@
-allOf:
-  - $ref: ../Markup.yaml
-  - required:
-      - id
-    properties:
-      id:
-        description: Markup profile Id
-      name: false

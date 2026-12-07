@@ -11,7 +11,7 @@ import { FsStore } from '../store/index.ts';
 import { isJsonObject, type JsonObject } from '../util/index.ts';
 import { runInit } from './index.ts';
 
-const DATA = new URL('../../../../data/cBridge-client.openapi.yaml', import.meta.url);
+const DATA = new URL('../../test/fixtures/cbridge/cBridge-client.openapi.yaml', import.meta.url);
 
 async function listFiles(root: string, dir = root): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true });

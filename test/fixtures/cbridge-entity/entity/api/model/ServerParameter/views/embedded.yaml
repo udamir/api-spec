@@ -1,8 +1,0 @@
-allOf:
-  - $ref: ../ServerParameter.yaml
-  - description: Setting for cTrader
-    required:
-      - environment
-      - managerLogin
-      - managerPassword
-      - plant

@@ -1,8 +1,0 @@
-allOf:
-  - $ref: ../ExternalReportingReport.yaml
-  - required:
-      - name
-    properties:
-      id: false
-      name:
-        description: Must be unique per tenant

@@ -1,8 +1,0 @@
-type: object
-required:
-  - servers
-properties:
-  servers:
-    type: array
-    items:
-      $ref: ../../../../model/Server/views/summary.yaml

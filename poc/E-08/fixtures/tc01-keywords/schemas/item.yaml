@@ -1,9 +1,0 @@
-type: object
-properties:
-  name: { type: [string, 'null'], minLength: 1 }
-  kind: { const: widget }
-  a: { type: string }
-  b: { type: string }
-  meta: { $ref: './meta.yaml', description: Metadata of the item, maxProperties: 3 }
-dependentRequired:
-  a: [b]

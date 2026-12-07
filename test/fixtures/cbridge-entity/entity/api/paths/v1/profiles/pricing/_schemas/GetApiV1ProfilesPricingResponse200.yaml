@@ -1,8 +1,0 @@
-type: object
-required:
-  - pricingProfiles
-properties:
-  pricingProfiles:
-    type: array
-    items:
-      $ref: ../../../../../model/PricingProfile/views/summary.yaml

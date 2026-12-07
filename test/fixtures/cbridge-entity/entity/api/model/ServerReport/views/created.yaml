@@ -1,7 +1,0 @@
-allOf:
-  - $ref: ../ServerReport.yaml
-  - required:
-      - id
-    properties:
-      name: false
-      accountsCount: false

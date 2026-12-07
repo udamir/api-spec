@@ -1,3 +1,0 @@
-type: object
-properties:
-  inner: { $ref: './missing.yaml' }

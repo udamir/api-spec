@@ -31,8 +31,6 @@ pnpm verify          # types, lint, tests with coverage, builds, API checks and 
 
 Releases: [RELEASING.md](RELEASING.md).
 
-The repository root also holds the original proof of concept of ASpec (`src/`, `poc/`), run from source with `pnpm aspec <command>`; it is not published.
-
 ## License
 
 MIT. `@api-spec/lint`, `@api-spec/jv` and `@api-spec/yaml` also contain code under Apache-2.0, listed in their `NOTICE` files.

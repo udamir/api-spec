@@ -1,8 +1,0 @@
-allOf:
-  - $ref: ../SymbolMarkup.yaml
-  - required:
-      - askMarkup
-      - bidMarkup
-      - id
-      - name
-      - type

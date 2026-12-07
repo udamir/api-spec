@@ -1,6 +1,0 @@
-Exception:
-  summary: Exception
-  value:
-    error:
-      errorCode: "10002"
-      description: Forbidden

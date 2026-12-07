@@ -1,9 +1,0 @@
-type: object
-required:
-  - markupProfiles
-properties:
-  markupProfiles:
-    description: List of markup profiles
-    type: array
-    items:
-      $ref: ../../../../model/MarkupProfile/views/summary.yaml

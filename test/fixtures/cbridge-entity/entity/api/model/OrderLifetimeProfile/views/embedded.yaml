@@ -1,9 +1,0 @@
-allOf:
-  - $ref: ../OrderLifetimeProfile.yaml
-  - required:
-      - id
-      - limitFokTimeout
-      - limitIocTimeout
-      - marketFokTimeout
-      - marketIocTimeout
-      - name

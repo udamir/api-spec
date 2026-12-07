@@ -1,6 +1,0 @@
-allOf:
-  - $ref: ../RoutingProfile.yaml
-  - required:
-      - executionType
-      - id
-      - name

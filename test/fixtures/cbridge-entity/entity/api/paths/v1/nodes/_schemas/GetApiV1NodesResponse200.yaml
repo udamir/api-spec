@@ -1,8 +1,0 @@
-type: object
-required:
-  - nodes
-properties:
-  nodes:
-    type: array
-    items:
-      $ref: ../../../../model/Node/views/summary.yaml

@@ -1,9 +1,0 @@
-allOf:
-  - $ref: ../Adjustment.yaml
-  - required:
-      - name
-      - priceMultiplier
-      - volumeMultiplier
-    properties:
-      default: false
-      id: false

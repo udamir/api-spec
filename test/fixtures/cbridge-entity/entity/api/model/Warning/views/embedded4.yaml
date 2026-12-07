@@ -1,8 +1,0 @@
-allOf:
-  - $ref: ../Warning.yaml
-  - properties:
-      useless:
-        description: required if rule is useless
-        type: array
-        items:
-          $ref: ../../Useless/views/embedded2.yaml

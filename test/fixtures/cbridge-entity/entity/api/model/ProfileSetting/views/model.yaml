@@ -1,4 +1,0 @@
-allOf:
-  - $ref: ../ProfileSetting.yaml
-  - required:
-      - settings

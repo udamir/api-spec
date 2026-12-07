@@ -1,4 +1,0 @@
-type: apiKey
-name: token
-in: cookie
-format: JWT

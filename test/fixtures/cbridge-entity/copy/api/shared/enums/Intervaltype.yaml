@@ -1,6 +1,0 @@
-description: Type of schhedule interval
-type: string
-enum:
-  - PRICING
-  - TRADING
-  - PRICING_AND_TRADING

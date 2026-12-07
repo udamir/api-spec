@@ -1,9 +1,0 @@
-# H6 bench T08: the branch's migration; realigned onto 000002 it conflicts (K1: same element, different values).
-# The ticket decides for the branch: `migrate resolve <id> --take branch`.
-migration: BENCH-8-symbol-name-100
-ticket: BENCH-8
-title: Symbol names up to 100 characters
-base: "000001"
-changes:
-  - id: c1
-    loosenField: { entity: CoreSymbol, field: name, set: { maxLength: 100 } }

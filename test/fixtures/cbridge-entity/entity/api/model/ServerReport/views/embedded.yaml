@@ -1,6 +1,0 @@
-allOf:
-  - $ref: ../ServerReport.yaml
-  - required:
-      - accountsCount
-      - id
-      - name

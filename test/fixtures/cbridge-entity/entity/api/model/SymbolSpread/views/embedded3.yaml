@@ -1,4 +1,0 @@
-allOf:
-  - $ref: ../SymbolSpread.yaml
-  - required:
-      - marketDepthLayer

@@ -1,6 +1,0 @@
-parameters:
-  Limit: { name: limit, in: query, description: Generic limit, schema: { type: integer } }
-responses:
-  PetList: { description: A list, content: { application/json: { schema: { type: array, items: { type: string } } } } }
-examples:
-  Missing: { summary: Generic, value: { message: missing } }

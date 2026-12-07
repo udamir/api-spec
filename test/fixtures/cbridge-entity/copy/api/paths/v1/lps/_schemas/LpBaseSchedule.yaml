@@ -1,7 +1,0 @@
-allOf:
-  - $ref: ./LpBaseAdapter.yaml
-  - type: object
-    properties:
-      schedule:
-        $ref: ./PathsV1LpsScheduleFullView.yaml
-        description: Id of schedule

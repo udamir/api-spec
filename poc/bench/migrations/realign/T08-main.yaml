@@ -1,8 +1,0 @@
-# H6 bench T08: the migration applied on main meanwhile (sequence 000002)
-migration: BENCH-80-symbol-name-128
-ticket: BENCH-80
-title: Symbol names up to 128 characters
-base: "000001"
-changes:
-  - id: c1
-    loosenField: { entity: CoreSymbol, field: name, set: { maxLength: 128 } }

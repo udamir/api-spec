@@ -1,9 +1,0 @@
-type: object
-required:
-  - rules
-properties:
-  rules:
-    type: array
-    items:
-      $ref: ../../../../../model/RoutingRule/views/summary.yaml
-    minItems: 0
