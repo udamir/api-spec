@@ -18,6 +18,8 @@ overrides:
 
 packageExtensionsChecksum: sha256-9qImgELHT6/5GoUjkVXT/w5WMIDrIUShYcXMa14FJBU=
 
+pnpmfileChecksum: sha256-zmNrxc8WvUVYDr3oB2TWl3wtG3YNEPRC9+9txNtu6bU=
+
 importers:
 
   .:
@@ -74,6 +76,9 @@ importers:
       fast-check:
         specifier: ^3.23.2
         version: 3.23.2
+      semver:
+        specifier: 7.7.4
+        version: 7.7.4
       tsx:
         specifier: 4.23.15
         version: 4.23.15
@@ -86,9 +91,6 @@ importers:
 
   packages/api-check:
     devDependencies:
-      '@arethetypeswrong/cli':
-        specifier: 0.18.5
-        version: 0.18.5
       '@api-spec/jv':
         specifier: workspace:*
         version: link:../jv
@@ -98,6 +100,9 @@ importers:
       '@api-spec/yaml':
         specifier: workspace:*
         version: link:../yaml
+      '@arethetypeswrong/cli':
+        specifier: 0.18.5
+        version: 0.18.5
       '@microsoft/api-extractor':
         specifier: 7.60.1
         version: 7.60.1(@types/node@26.6.11)

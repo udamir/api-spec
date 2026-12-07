@@ -25,8 +25,11 @@ The repository is a pnpm workspace:
 
 ```bash
 pnpm install
+pnpm build           # every package, in dependency order
 pnpm verify          # types, lint, tests with coverage, builds, API checks and performance budgets of every package
 ```
+
+Releases: [RELEASING.md](RELEASING.md).
 
 The repository root also holds the original proof of concept of ASpec (`src/`, `poc/`), run from source with `pnpm aspec <command>`; it is not published.
 

@@ -11,14 +11,18 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node build.mjs",
+    "build": "pnpm -r run build",
+    "build:poc": "node build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "poc": "tsx poc/run.ts",
     "aspec": "tsx src/cli/main.ts",
     "verify": "pnpm --filter @api-spec/jv --filter @api-spec/yaml --filter @api-spec/lint --filter @api-spec/cli --filter @api-spec/api-check run verify && pnpm --filter @api-spec/lint run bench:check",
     "verify:parity": "pnpm --filter @api-spec/jv --filter @api-spec/yaml --filter @api-spec/lint run test:parity",
-    "test:load": "pnpm --filter @api-spec/cli run test:load"
+    "test:load": "pnpm --filter @api-spec/cli run test:load",
+    "release:version": "node scripts/release/version.ts",
+    "release:check": "node scripts/release/check.ts",
+    "release:publish": "node scripts/release/publish.ts"
   },
   "dependencies": {
     "@redocly/openapi-core": "2.54.3",
@@ -40,6 +44,7 @@
     "api-smart-diff": "2.0.2",
     "esbuild": "0.28.2",
     "fast-check": "^3.23.2",
+    "semver": "7.7.4",
     "tsx": "4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^3.2.7"

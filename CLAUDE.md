@@ -17,7 +17,8 @@ npx vitest run poc/E-05            # one experiment
 npx vitest run poc/E-05 -t 'TC-E05-03'   # one test case
 pnpm poc E-05                      # run an experiment and write poc/results/E-05.json
 pnpm poc all
-pnpm build                         # esbuild bundle of the merge driver only -> dist/aspec-merge-file.mjs
+pnpm build:poc                     # esbuild bundle of the merge driver only -> dist/aspec-merge-file.mjs
+pnpm build                         # builds the workspace packages (packages/*) in dependency order
 npx tsx test/corpus/fetch.ts       # download public OpenAPI corpus into test/corpus/cache/ (git-ignored)
 npx tsx scripts/poc-results-report.ts   # regenerate docs/old/ASPEC-POC-Results-v1.8.md
 ```
@@ -34,7 +35,7 @@ Pipeline from contract to tree and back:
 - **Bundle**: `bundle/` runs assemble → `compose/` (allof-merge adapter) → atomic output set (render-ready and generator-ready bundles) with source maps.
 - **Split / sync**: `split/` is the importer: input upgrade, operation planning, placement fixpoint (which schemas are operation-local vs `shared/`), extraction and ref rewriting, then a **round-trip equality gate** (`compare/gates.ts` on the normalized effective model from `compare/model.ts`) that must report zero differences before writing. `split/sync/` does three-way merge of a new upstream contract against the recorded base (base store client, matching, pinning, sync state).
 - **Check / fix**: `lint/` has a rule registry and runner with custom rules (`lint/rules/*`) plus Redocly and Spectral adapters (`lint/engines/`), a lint cache, and changed-file scoping. `txn/` is the fix transaction (overlay, journal, rollback, crash points from `util/crashpoint.ts`) used by `fix`/`patch`/`move`.
-- **Merge**: `merge/` is a semantic three-way merge of tree YAML files, exposed as a git merge driver (`merge/driverMain.ts`, the one thing `pnpm build` bundles) and a tree-level merge with conflict groups. `vcs/` is the only module that shells out to git.
+- **Merge**: `merge/` is a semantic three-way merge of tree YAML files, exposed as a git merge driver (`merge/driverMain.ts`, the one thing `pnpm build:poc` bundles) and a tree-level merge with conflict groups. `vcs/` is the only module that shells out to git.
 - **Review**: `review/` summarizes a change set (copy groups collapsed, change classification from `compare/classify.ts`, impact).
 - **Report / CLI**: every command returns a `Report` (`report/envelope.ts`) of `Finding`s (`report/types.ts`); `cli/main.ts` renders it and derives the exit code. Commands are auto-discovered: each file in `src/cli/commands/` exports `register(program, cli)` — add a command by adding a file.
 
