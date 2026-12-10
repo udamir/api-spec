@@ -3,7 +3,8 @@ import { defineConfig } from 'vite-plus';
 /**
  * One config for the whole toolchain: oxfmt, oxlint (type-aware, with type check), vitest and tsdown.
  * Quality gates: cyclomatic complexity <= 8 per function, nesting <= 3, functions <= 60 lines,
- * no `any`, no non-null assertions, no floating promises, 100 % coverage of `src/`.
+ * no `any`, no non-null assertions, no floating promises, 100 % coverage of `src/`. Tests live in `test/`: unit tests
+ * mirroring `src/`, the end-to-end (`test/e2e`) and load (`test/load`) suites in projects of their own.
  */
 export default defineConfig({
   // `@api-spec/lint` (a workspace package) from its sources under test, as the linter's own tests run it
@@ -17,7 +18,7 @@ export default defineConfig({
       'coverage/**',
       'test/fixtures/**',
       'test/lint/fixtures/**',
-      'src/**/__golden__/**',
+      'test/**/__golden__/**',
       'test/e2e/golden/**',
     ],
   },
@@ -49,7 +50,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ['**/*.test.ts', 'test/**'],
+        files: ['test/**'],
         rules: {
           'max-lines-per-function': 'off',
           'max-nested-callbacks': 'off',
@@ -63,7 +64,7 @@ export default defineConfig({
       },
       {
         // the command group's tests read JSON results and fixtures, and the parity suites print their tallies
-        files: ['src/lint-command/**/*.test.ts', 'test/lint/**'],
+        files: ['test/lint-command/**', 'test/lint/**'],
         rules: {
           complexity: 'off',
           'no-console': 'off',
@@ -81,8 +82,16 @@ export default defineConfig({
     pool: 'forks',
     testTimeout: 120_000,
     projects: [
-      // `test/lint`: the `aspec lint` command against Spectral's CLI harness and Redocly CLI's cases
-      { extends: true, test: { name: 'unit', include: ['src/**/*.test.ts', 'test/lint/**/*.test.ts'] } },
+      // unit tests mirror `src/`; `test/lint` also holds the `aspec lint` command against Spectral's CLI harness and
+      // Redocly CLI's cases
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          include: ['test/**/*.test.ts'],
+          exclude: ['**/node_modules/**', 'test/e2e/**', 'test/load/**'],
+        },
+      },
       {
         extends: true,
         test: {
@@ -98,7 +107,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.test.ts', 'src/**/types.ts', 'src/cli/main.ts', 'src/lint-command/main.ts'],
+      exclude: ['src/**/types.ts', 'src/cli/main.ts', 'src/lint-command/main.ts'],
       reporter: ['text-summary', 'json-summary', 'html'],
       thresholds: { lines: 100, functions: 100, statements: 100, branches: 100 },
     },

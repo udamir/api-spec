@@ -43,7 +43,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ["**/*.test.ts", "test/**"],
+        files: ["test/**"],
         rules: {
           "max-lines-per-function": "off",
           "max-lines": "off",
@@ -65,11 +65,11 @@ export default defineConfig({
   test: {
     pool: "forks",
     testTimeout: 120_000,
-    include: ["src/**/*.test.ts", "test/**/*.test.ts"],
+    include: ["test/**/*.test.ts"],
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.test.ts", "src/**/types.ts"],
+      exclude: ["src/**/types.ts"],
       reporter: ["text-summary", "json-summary"],
       thresholds: { lines: 100, functions: 100, statements: 100, branches: 100 },
     },

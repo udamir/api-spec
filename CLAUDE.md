@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `packages/yaml` (`@api-spec/yaml`) | YAML parser and writer without a depth limit, no dependencies |
 | `packages/api-check` (private) | Compatibility suite of the published packages: API reports, package checks, type tests, consumer fixtures on the packed tarballs |
 
-`@api-spec/cli`, `@api-spec/lint`, `@api-spec/jv` and `@api-spec/yaml` are released in lockstep with one version (see `RELEASING.md`). Each package has its own toolchain config (`vite.config.ts` for vite-plus: oxfmt, oxlint, vitest, tsdown) and `tsconfig.json`. `packages/lint` has its own `ARCHITECTURE.md`, `CONTRIBUTING.md` and `DECISIONS.md`.
+`@api-spec/cli`, `@api-spec/lint`, `@api-spec/jv` and `@api-spec/yaml` are released in lockstep with one version (see `RELEASING.md`). Each package has its own toolchain config (`vite.config.ts` for vite-plus: oxfmt, oxlint, vitest, tsdown) and `tsconfig.json`. `src/` holds production code only: tests, snapshots, fixtures and test helpers live in the package's `test/`, unit tests mirroring `src/` (`src/x/y.ts` → `test/x/y.test.ts`). `packages/lint` has its own `ARCHITECTURE.md`, `CONTRIBUTING.md` and `DECISIONS.md`.
 
 Design documents are in `docs/` (`docs/ASPEC-Design.md` is the current ASpec design; `docs/old/` is history that code comments still cite).
 

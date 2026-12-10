@@ -1,7 +1,7 @@
 /**
  * The CLI's strict YAML parse and comment reading as they were on yaml 2.9.1 (`src/yaml/parse.ts` and `comments.ts`
  * before they moved to `@api-spec/yaml`), frozen as the oracle of the switch: `parseYaml`'s findings, value and ranges and
- * `yamlComments` must stay identical to these on the CLI's inputs and the corpora (`src/yaml/oracle.test.ts` here, and
+ * `yamlComments` must stay identical to these on the CLI's inputs and the corpora (`test/yaml/oracle.test.ts` here, and
  * `@api-spec/yaml`'s differential `packages/yaml/test/document/`). Test code: `yaml` is a devDependency for it and
  * `editOracle.ts` only.
  */
