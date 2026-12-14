@@ -63,10 +63,15 @@ export class MetaValidator {
   }
 }
 
+/** Bound of the `$schema` id memo of a registry (cleared when full). */
+const MAX_IDS = 256
+
 /** The meta-schemas of one of Spectral's Ajv instances, prepared on first use. */
 export class MetaRegistry implements ParentSource {
   readonly instance: Instance
   private readonly byId = new Map<string, MetaSchema>()
+  /** The normalized id of each `$schema` value seen (a schema's check looks it up instead of parsing the URI). */
+  private readonly ids = new Map<string, string>()
   private readonly validators = new Map<MetaSchema, MetaValidator>()
   private readonly byRaw = new Map<unknown, MetaValidator>()
   private allResources: Resources | null = null
@@ -92,13 +97,23 @@ export class MetaRegistry implements ParentSource {
     if (declared !== undefined && typeof declared !== "string")
       return { missing: false, message: "$schema must be a string" }
     const key = declared === undefined || declared === "" ? this.instance.defaultMeta : declared
-    const id = normalizeId(resolveUri("", key))
+    const id = this.idOf(key)
     const meta = this.byId.get(id === ALIAS ? this.instance.defaultMeta : id)
     if (meta !== undefined) return this.validator(meta)
     return (
       this.draft04(id, schema) ??
       this.subschema(id) ?? { missing: false, message: `no schema with key or ref "${key}"` }
     )
+  }
+
+  private idOf(key: string): string {
+    let id = this.ids.get(key)
+    if (id === undefined) {
+      id = normalizeId(resolveUri("", key))
+      if (this.ids.size >= MAX_IDS) this.ids.clear()
+      this.ids.set(key, id)
+    }
+    return id
   }
 
   /** In the default instance, a `$schema` naming draft-04: the draft4 instance's standard meta-schema checks it. */

@@ -48,12 +48,9 @@ export class PreparedSchema {
     this.once = issues.always === null ? issues.once : null
     this.st = new State(compiler)
     this.st.refPaths = compiler.applyRefSiblings
-    this.st.counted = compiler.errorMessages && someNode(compiler, root, (node) => node.em !== null)
-    this.st.verdictFirst = !someNode(
-      compiler,
-      root,
-      (node) => node.em !== null && (node.em.props ?? node.em.items) !== null,
-    )
+    const [messages, childMessages] = errorMessagesBelow(compiler, root)
+    this.st.counted = compiler.errorMessages && messages
+    this.st.verdictFirst = !childMessages
   }
 
   /**
@@ -91,6 +88,19 @@ export class PreparedSchema {
     this.st.scope = SCOPE_NONE
     return validateWith(this.st, this.root, value, allErrors)
   }
+}
+
+/** Whether some node below `root` has `errorMessage`, and whether one has child messages; one walk. */
+const errorMessagesBelow = (compiler: Compiler, root: SNode): readonly [boolean, boolean] => {
+  let messages = false
+  let childMessages = false
+  someNode(compiler, root, (node) => {
+    if (node.em === null) return false
+    messages = true
+    childMessages = (node.em.props ?? node.em.items) !== null
+    return childMessages
+  })
+  return [messages, childMessages]
 }
 
 /**
@@ -142,6 +152,7 @@ export const validateWith = (
   try {
     return passes(st, root, value, allErrors)
   } catch (error) {
+    st.present.length = 0
     const issue = issueOf(error)
     if (issue !== undefined) return issue
     if (error instanceof TypeError && !(error instanceof AjvCodeError) && st.depth > DEEP) return STACK_OVERFLOW

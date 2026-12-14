@@ -9,8 +9,8 @@ const objectBits = (data: object | null): number => {
   return Array.isArray(data) ? T_ARRAY : T_OBJECT
 }
 
-/** Ajv's integer test: no fraction (Infinity counts, NaN does not). */
-const isInteger = (n: number): boolean => !(n % 1) && !Number.isNaN(n)
+/** The integer test: no fraction; Infinity and -Infinity count, NaN does not. */
+const isInteger = (n: number): boolean => Number.isInteger(n) || n === Infinity || n === -Infinity
 
 /** True when `data` has one of the JSON types in `bits`; integers are numbers without a fraction. */
 export const typeOk = (bits: number, data: unknown): boolean => {

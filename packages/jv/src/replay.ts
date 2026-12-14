@@ -74,7 +74,8 @@ const objectChildren = (o: ObjKw): SNode[] => [
   ...[...(o.depsSchema ?? []), ...(o.depSchemas ?? [])].map((dep) => dep.node),
 ]
 
-const childrenOf = (node: SNode): SNode[] => {
+/** The subschemas of a normal node (`discriminator` branches aside). */
+export const childrenOf = (node: SNode): SNode[] => {
   const r = node.arr
   const arrayChildren =
     r === null ? [] : [...[r.items, r.addItems, r.contains, r.unevaluated].filter(notNull), ...(r.tuple ?? [])]

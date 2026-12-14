@@ -59,8 +59,7 @@ export const PACKAGES: readonly PublishedPackage[] = [
       // version); enforced so that every change to it is still reviewed in its report.
       entry("./internal", "internal", "enforce"),
     ],
-    // only MIT and BSD notices remain (ajv-formats, Ajv's messages, the JSON Schema meta-schemas): no Apache-2.0 code
-    notShipped: ["LICENSE-APACHE-2.0"],
+    notShipped: NO_NOTICE,
   },
   {
     name: "@api-spec/yaml",

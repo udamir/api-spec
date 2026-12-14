@@ -63,7 +63,11 @@ const prepareValues = (f: Factory, raw: Raw, k: AnyKw): void => {
     k.hasConst = true
     k.constVal = raw["const"]
   }
-  if (Array.isArray(raw["enum"])) k.enumVals = raw["enum"]
+  const values = raw["enum"]
+  if (Array.isArray(values)) {
+    k.enumVals = values
+    k.enumPrimitive = values.every((value) => value === null || typeof value !== "object")
+  }
   if (isSchema(raw["not"])) k.not = f.node(raw["not"])
 }
 
@@ -77,6 +81,7 @@ export const prepareAny = (f: Factory, raw: Raw, node: SNode): AnyKw | null => {
   k.anchors = anchors
   k.dynRefs = dynRefs
   k.ref = ref
+  k.refs = anchors !== null || dynRefs !== null || ref !== null
   prepareValues(f, raw, k)
   prepareBranches(f, raw, k)
   prepareIf(f, raw, k)

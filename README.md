@@ -33,4 +33,4 @@ Releases: [RELEASING.md](RELEASING.md).
 
 ## License
 
-MIT. `@api-spec/lint` also contains code under Apache-2.0, and `@api-spec/lint` and `@api-spec/jv` contain code under other permissive licences, listed in their `NOTICE` files.
+MIT. `@api-spec/lint` also contains code under Apache-2.0 and other permissive licences, listed in its `NOTICE` file.

@@ -11,7 +11,7 @@ import { K_FALSE, K_MISSING, K_NORMAL, K_REF, K_TRUE, VOCAB_2019, VOCAB_2020, ty
 import { NULL_SCHEMA } from "./compiler.ts"
 import { errorMessageValueIssue, pointerIssue, Pointer } from "./error-message.ts"
 import { containsEvaluates, containsRuns, evaluatesAll } from "./evaluated.ts"
-import { keywordOrder, schemaTypes, validSchemaType } from "./keywords.ts"
+import { presentKeywords, schemaTypes, validSchemaType } from "./keywords.ts"
 import type { Programs } from "./eval-ops.ts"
 import type { ArrKw, NodeSource, SNode, Step } from "./node.ts"
 import { someNode } from "./replay.ts"
@@ -276,8 +276,7 @@ const keywordsIssue = (w: Walk, node: SNode): CompileIssue | null => {
   const raw = node.raw
   /* v8 ignore next -- a normal node is prepared from an object */
   if (!isObject(raw)) return null
-  for (const keyword of keywordOrder(w.c.vocab)) {
-    if (raw[keyword] === undefined) continue
+  for (const keyword of presentKeywords(w.c.vocab, raw)) {
     const issue = usageIssue(w.c, raw, keyword) ?? HANDLERS.get(keyword)?.(w, node) ?? null
     if (issue !== null) return issue
   }

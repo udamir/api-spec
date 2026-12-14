@@ -9,8 +9,9 @@ import type { Op } from "./eval-props.ts"
 import { kernel, located, sub } from "./kernel.ts"
 import { dynamicRefsOk, registerAnchors } from "./kw-ref.ts"
 import type { AnyKw, SNode, Step } from "./node.ts"
-import { allPass, append, fail, type Check, type State } from "./state.ts"
+import { append, fail, type State } from "./state.ts"
 import { ELSE_STEP, THEN_STEP } from "./steps.ts"
+import { decide, isQuiet, known, mayDecide, quietFrom, remember } from "./verdict.ts"
 
 const matches = (expected: unknown, data: unknown): boolean =>
   expected !== null && typeof expected === "object" ? equal(data, expected) : expected === data
@@ -24,7 +25,9 @@ const constOk = (a: AnyKw, data: unknown, st: State): boolean => {
 const enumOk = (a: AnyKw, data: unknown, st: State): boolean => {
   const values = a.enumVals
   if (values === null) return true
-  for (const value of values) if (matches(value, data)) return true
+  if (a.enumPrimitive) {
+    for (const value of values) if (value === data) return true
+  } else for (const value of values) if (matches(value, data)) return true
   if (st.collect) fail(st, "enum", { allowedValues: values }, "must be equal to one of the allowed values")
   return false
 }
@@ -67,9 +70,24 @@ const anyBranchOk = (a: AnyKw, branches: readonly SNode[], data: unknown, st: St
   return valid
 }
 
+/** The error pass may decide `anyOf`/`oneOf` of `a` by a verdict run (verdict.ts). */
+const quietBranches = (a: AnyKw, st: State): boolean => {
+  if (!mayDecide(st)) return false
+  if (!st.counted) return true
+  if (!known(st, a.quiet))
+    a.quiet = remember(st, a.quiet, quietFrom(st.source, [...(a.anyOf ?? []), ...(a.oneOf ?? [])], st.refPaths))
+  return isQuiet(st, a.quiet)
+}
+
 const anyOfOk = (a: AnyKw, data: unknown, st: State): boolean => {
+  if (a.anyOf === null || a.anyOfSkip || a.discriminated) return true
+  return quietBranches(a, st) ? decide(anyOfRun, a, data, st) : anyOfRun(a, data, st)
+}
+
+const anyOfRun = (a: AnyKw, data: unknown, st: State): boolean => {
   const branches = a.anyOf
-  if (branches === null || a.anyOfSkip || a.discriminated) return true
+  /* v8 ignore next -- checked by anyOfOk */
+  if (branches === null) return true
   const before = st.errors.length
   st.composite++
   const valid = anyBranchOk(a, branches, data, st)
@@ -97,8 +115,14 @@ const passingPair = (a: AnyKw, branches: readonly SNode[], data: unknown, st: St
 
 /** `oneOf` stops at the second passing branch, as Ajv's nested code does; `passingSchemas` names both. */
 const oneOfOk = (a: AnyKw, data: unknown, st: State): boolean => {
+  if (a.oneOf === null || a.discriminated) return true
+  return quietBranches(a, st) ? decide(oneOfRun, a, data, st) : oneOfRun(a, data, st)
+}
+
+const oneOfRun = (a: AnyKw, data: unknown, st: State): boolean => {
   const branches = a.oneOf
-  if (branches === null || a.discriminated) return true
+  /* v8 ignore next -- checked by oneOfOk */
+  if (branches === null) return true
   const before = st.errors.length
   st.composite++
   const [first, second] = passingPair(a, branches, data, st)
@@ -186,13 +210,23 @@ const valueOk = (a: AnyKw, data: unknown, st: State): boolean =>
 const combinatorsOk = (a: AnyKw, data: unknown, st: State): boolean =>
   anyOfOk(a, data, st) && oneOfOk(a, data, st) && allOfOk(a, data, st) && ifOk(a, data, st)
 
-const ANY_CHECKS: readonly Check<AnyKw, unknown>[] = [constOk, enumOk, notOk, anyOfOk, oneOfOk, allOfOk, ifOk]
+/** allErrors: every keyword of the group runs. */
+const allAnyOk = (a: AnyKw, data: unknown, st: State): boolean => {
+  const constant = constOk(a, data, st)
+  const values = enumOk(a, data, st)
+  const not = notOk(a, data, st)
+  const any = anyOfOk(a, data, st)
+  const one = oneOfOk(a, data, st)
+  const all = allOfOk(a, data, st)
+  const conditional = ifOk(a, data, st)
+  return constant && values && not && any && one && all && conditional
+}
 
 /** The "any" group of `node`. */
 export const anyGroup = (node: SNode, a: AnyKw, data: unknown, st: State): boolean => {
   if (st.collect && st.allErrors) {
-    const refs = refsOk(node, a, data, st)
-    return allPass(ANY_CHECKS, a, data, st) && refs
+    const refs = !a.refs || refsOk(node, a, data, st)
+    return allAnyOk(a, data, st) && refs
   }
-  return refsOk(node, a, data, st) && valueOk(a, data, st) && combinatorsOk(a, data, st)
+  return (!a.refs || refsOk(node, a, data, st)) && valueOk(a, data, st) && combinatorsOk(a, data, st)
 }

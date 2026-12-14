@@ -1,0 +1,4487 @@
+{
+  "bench": "formats",
+  "environment": {
+    "date": "2026-12-14T17:40:28Z",
+    "node": "v26.13.1",
+    "platform": "darwin-arm64",
+    "cpu": "Apple M5 Pro",
+    "cores": 15,
+    "memoryGiB": 24,
+    "loadStart": [
+      2.36,
+      3.47,
+      4.75
+    ],
+    "loadEnd": [
+      1.79,
+      2.67,
+      4.19
+    ],
+    "load": "normal"
+  },
+  "versions": {
+    "@api-spec/jv": "0.1.0",
+    "ajv": "8.20.0",
+    "ajv-draft-04": "1.0.0",
+    "ajv-formats": "2.1.1"
+  },
+  "config": {
+    "rounds": 11,
+    "baseline": "0c1d987a604d",
+    "tools": [
+      "jv",
+      "baseline",
+      "ajv-formats"
+    ],
+    "formats": [
+      "date",
+      "time",
+      "date-time",
+      "duration",
+      "uri",
+      "uri-reference",
+      "uri-template",
+      "url",
+      "email",
+      "hostname",
+      "ipv4",
+      "ipv6",
+      "regex",
+      "uuid",
+      "json-pointer",
+      "json-pointer-uri-fragment",
+      "relative-json-pointer",
+      "byte"
+    ]
+  },
+  "cells": [
+    {
+      "id": "jv/date",
+      "samples": [
+        {
+          "processMs": 125.196,
+          "validNs": 18.188,
+          "invalidNs": 13.849,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 123.752,
+          "validNs": 16.526,
+          "invalidNs": 13.814,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 124.662,
+          "validNs": 16.62,
+          "invalidNs": 15.673,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 125.902,
+          "validNs": 15.257,
+          "invalidNs": 15.693,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 124.556,
+          "validNs": 15.442,
+          "invalidNs": 14.846,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 121.304,
+          "validNs": 15.925,
+          "invalidNs": 13.087,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 126.675,
+          "validNs": 15.596,
+          "invalidNs": 13.814,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 121.7,
+          "validNs": 16.058,
+          "invalidNs": 13.6,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 123.866,
+          "validNs": 15.81,
+          "invalidNs": 13.659,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 126.613,
+          "validNs": 16.199,
+          "invalidNs": 15.605,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 126.206,
+          "validNs": 17.393,
+          "invalidNs": 14.489,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/date",
+      "samples": [
+        {
+          "processMs": 266.827,
+          "validNs": 64.811,
+          "invalidNs": 42.067,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 261.089,
+          "validNs": 64.488,
+          "invalidNs": 42.583,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 258.801,
+          "validNs": 63.503,
+          "invalidNs": 42.191,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 258.376,
+          "validNs": 63.349,
+          "invalidNs": 41.426,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 259.118,
+          "validNs": 63.878,
+          "invalidNs": 42.084,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 260.821,
+          "validNs": 64.675,
+          "invalidNs": 42.561,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 260.953,
+          "validNs": 65.152,
+          "invalidNs": 42.179,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 260.664,
+          "validNs": 63.756,
+          "invalidNs": 41.871,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 257.428,
+          "validNs": 63.845,
+          "invalidNs": 41.514,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 259.232,
+          "validNs": 64.069,
+          "invalidNs": 41.977,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 263.476,
+          "validNs": 64.263,
+          "invalidNs": 43.415,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/date",
+      "samples": [
+        {
+          "processMs": 258.54,
+          "validNs": 64.371,
+          "invalidNs": 42.807,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 261.079,
+          "validNs": 64.161,
+          "invalidNs": 44.338,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 258.998,
+          "validNs": 64.103,
+          "invalidNs": 43.129,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 255.071,
+          "validNs": 63.722,
+          "invalidNs": 42.425,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 257.359,
+          "validNs": 63.81,
+          "invalidNs": 43.037,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 257.292,
+          "validNs": 63.895,
+          "invalidNs": 43.662,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 255.465,
+          "validNs": 63.636,
+          "invalidNs": 42.789,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 257.585,
+          "validNs": 63.726,
+          "invalidNs": 43.427,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 255.977,
+          "validNs": 63.605,
+          "invalidNs": 42.905,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 257.523,
+          "validNs": 64.946,
+          "invalidNs": 43.11,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 262.766,
+          "validNs": 64.479,
+          "invalidNs": 42.916,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/time",
+      "samples": [
+        {
+          "processMs": 123.83,
+          "validNs": 20.972,
+          "invalidNs": 10.567,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 122.269,
+          "validNs": 20.977,
+          "invalidNs": 9.55,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 121.314,
+          "validNs": 19.851,
+          "invalidNs": 10.034,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 119.992,
+          "validNs": 19.311,
+          "invalidNs": 10.819,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 121.574,
+          "validNs": 21.174,
+          "invalidNs": 10.08,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 120.449,
+          "validNs": 20.111,
+          "invalidNs": 9.624,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 122.167,
+          "validNs": 20.02,
+          "invalidNs": 10.511,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 123.312,
+          "validNs": 20.91,
+          "invalidNs": 10.59,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 123.006,
+          "validNs": 20.765,
+          "invalidNs": 9.497,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 122.524,
+          "validNs": 20.901,
+          "invalidNs": 10.726,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 121.836,
+          "validNs": 20.051,
+          "invalidNs": 10.007,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/time",
+      "samples": [
+        {
+          "processMs": 243.106,
+          "validNs": 65.371,
+          "invalidNs": 31.923,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 239.195,
+          "validNs": 64.439,
+          "invalidNs": 31.442,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 241.803,
+          "validNs": 64.711,
+          "invalidNs": 31.381,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 238.535,
+          "validNs": 64.548,
+          "invalidNs": 31.53,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 241.01,
+          "validNs": 65.016,
+          "invalidNs": 32.024,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 236.969,
+          "validNs": 64.394,
+          "invalidNs": 31.136,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 236.643,
+          "validNs": 64.144,
+          "invalidNs": 30.962,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 241.01,
+          "validNs": 65.313,
+          "invalidNs": 31.499,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 238.368,
+          "validNs": 63.948,
+          "invalidNs": 31.166,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 238.312,
+          "validNs": 64.196,
+          "invalidNs": 31.426,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 240.82,
+          "validNs": 64.632,
+          "invalidNs": 32.003,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/time",
+      "samples": [
+        {
+          "processMs": 240.219,
+          "validNs": 66.286,
+          "invalidNs": 31.133,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 238.2,
+          "validNs": 65.503,
+          "invalidNs": 31.287,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 240.847,
+          "validNs": 66.35,
+          "invalidNs": 31.322,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 239.951,
+          "validNs": 66.755,
+          "invalidNs": 31.718,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 239.813,
+          "validNs": 65.856,
+          "invalidNs": 31.682,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 237.523,
+          "validNs": 65.22,
+          "invalidNs": 30.888,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 235.988,
+          "validNs": 65.139,
+          "invalidNs": 31.326,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 242.131,
+          "validNs": 66.084,
+          "invalidNs": 31.916,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 240.488,
+          "validNs": 66.179,
+          "invalidNs": 31.023,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 240.68,
+          "validNs": 66.357,
+          "invalidNs": 31.647,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 240.607,
+          "validNs": 66.639,
+          "invalidNs": 31.61,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/date-time",
+      "samples": [
+        {
+          "processMs": 163.361,
+          "validNs": 36.312,
+          "invalidNs": 15.631,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 163.441,
+          "validNs": 36.122,
+          "invalidNs": 16.382,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 163.681,
+          "validNs": 36.993,
+          "invalidNs": 16.504,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 163.387,
+          "validNs": 36.489,
+          "invalidNs": 16.687,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 164.483,
+          "validNs": 36.333,
+          "invalidNs": 15.653,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 163.418,
+          "validNs": 37.626,
+          "invalidNs": 15.821,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 163.412,
+          "validNs": 37.2,
+          "invalidNs": 15.691,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 162.187,
+          "validNs": 36.952,
+          "invalidNs": 16.128,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 163.871,
+          "validNs": 37.074,
+          "invalidNs": 16.241,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 166.415,
+          "validNs": 37.219,
+          "invalidNs": 16.908,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 170.148,
+          "validNs": 39.571,
+          "invalidNs": 16.971,
+          "validPassed": 4,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/date-time",
+      "samples": [
+        {
+          "processMs": 567.314,
+          "validNs": 181.53,
+          "invalidNs": 91.41,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 568.177,
+          "validNs": 182.49,
+          "invalidNs": 91.385,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 573.048,
+          "validNs": 182.676,
+          "invalidNs": 91.893,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 570.661,
+          "validNs": 180.896,
+          "invalidNs": 92.595,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 564.819,
+          "validNs": 180.669,
+          "invalidNs": 91.189,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 568.622,
+          "validNs": 182.121,
+          "invalidNs": 91.947,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 567.302,
+          "validNs": 180.556,
+          "invalidNs": 91.081,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 562.662,
+          "validNs": 180.125,
+          "invalidNs": 91.31,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 565.576,
+          "validNs": 181.577,
+          "invalidNs": 91.392,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 568.165,
+          "validNs": 180.99,
+          "invalidNs": 92.002,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 573.745,
+          "validNs": 181.506,
+          "invalidNs": 93.175,
+          "validPassed": 4,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/date-time",
+      "samples": [
+        {
+          "processMs": 568.053,
+          "validNs": 181.84,
+          "invalidNs": 92.188,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 566.017,
+          "validNs": 182.213,
+          "invalidNs": 91.575,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 565.979,
+          "validNs": 180.873,
+          "invalidNs": 92.298,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 563.608,
+          "validNs": 180.031,
+          "invalidNs": 91.954,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 564.174,
+          "validNs": 179.77,
+          "invalidNs": 91.596,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 565.192,
+          "validNs": 180.979,
+          "invalidNs": 92.398,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 562.71,
+          "validNs": 179.669,
+          "invalidNs": 91.558,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 561.035,
+          "validNs": 179.192,
+          "invalidNs": 91.577,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 561.213,
+          "validNs": 179.484,
+          "invalidNs": 91.716,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 562.659,
+          "validNs": 180.136,
+          "invalidNs": 91.536,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 565.798,
+          "validNs": 181.153,
+          "invalidNs": 92.544,
+          "validPassed": 4,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/duration",
+      "samples": [
+        {
+          "processMs": 109.503,
+          "validNs": 19.408,
+          "invalidNs": 5.393,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 107.116,
+          "validNs": 19.087,
+          "invalidNs": 4.94,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 111.387,
+          "validNs": 18.984,
+          "invalidNs": 5.834,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 108.393,
+          "validNs": 18.882,
+          "invalidNs": 5.679,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 108.498,
+          "validNs": 19.395,
+          "invalidNs": 5.512,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 108.275,
+          "validNs": 19.047,
+          "invalidNs": 5.92,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 108.038,
+          "validNs": 18.682,
+          "invalidNs": 5.562,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 108.532,
+          "validNs": 19.312,
+          "invalidNs": 4.961,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 109.516,
+          "validNs": 19.237,
+          "invalidNs": 5.866,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 108.985,
+          "validNs": 19.17,
+          "invalidNs": 5.814,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 107.518,
+          "validNs": 19.35,
+          "invalidNs": 5.217,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/duration",
+      "samples": [
+        {
+          "processMs": 119.316,
+          "validNs": 19.755,
+          "invalidNs": 11.847,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 117.902,
+          "validNs": 19.731,
+          "invalidNs": 11.844,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 120.126,
+          "validNs": 19.454,
+          "invalidNs": 12.392,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 116.349,
+          "validNs": 19.05,
+          "invalidNs": 11.632,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 119.647,
+          "validNs": 19.666,
+          "invalidNs": 12.019,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 117.518,
+          "validNs": 19.76,
+          "invalidNs": 12.525,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 118.421,
+          "validNs": 19.418,
+          "invalidNs": 11.868,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 117.206,
+          "validNs": 19.702,
+          "invalidNs": 11.745,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 118.152,
+          "validNs": 19.432,
+          "invalidNs": 11.836,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 118.426,
+          "validNs": 19.631,
+          "invalidNs": 12.02,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 122.068,
+          "validNs": 19.589,
+          "invalidNs": 11.869,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/duration",
+      "samples": [
+        {
+          "processMs": 115.297,
+          "validNs": 19.854,
+          "invalidNs": 11.944,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 116.659,
+          "validNs": 19.486,
+          "invalidNs": 12.03,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 114.995,
+          "validNs": 19.81,
+          "invalidNs": 10.921,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 116.161,
+          "validNs": 19.492,
+          "invalidNs": 12.021,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 113.874,
+          "validNs": 19.556,
+          "invalidNs": 11.315,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 113.872,
+          "validNs": 19.63,
+          "invalidNs": 10.934,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 114.973,
+          "validNs": 19.618,
+          "invalidNs": 12.059,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 115.857,
+          "validNs": 19.848,
+          "invalidNs": 10.973,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 116.079,
+          "validNs": 19.725,
+          "invalidNs": 12.657,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 115.29,
+          "validNs": 19.718,
+          "invalidNs": 11.808,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 113.969,
+          "validNs": 19.488,
+          "invalidNs": 10.937,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/uri",
+      "samples": [
+        {
+          "processMs": 220.35,
+          "validNs": 54.706,
+          "invalidNs": 29.514,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 226.073,
+          "validNs": 55.953,
+          "invalidNs": 30.757,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 218.946,
+          "validNs": 53.52,
+          "invalidNs": 29.925,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 220.483,
+          "validNs": 54.57,
+          "invalidNs": 29.505,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 220.959,
+          "validNs": 53.72,
+          "invalidNs": 30.204,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 219.175,
+          "validNs": 54.286,
+          "invalidNs": 29.128,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 218.228,
+          "validNs": 52.62,
+          "invalidNs": 29.888,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 220.45,
+          "validNs": 54.782,
+          "invalidNs": 29.541,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 221.788,
+          "validNs": 54.162,
+          "invalidNs": 29.798,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 217.841,
+          "validNs": 53.566,
+          "invalidNs": 29.81,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 223.687,
+          "validNs": 55.985,
+          "invalidNs": 30.297,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/uri",
+      "samples": [
+        {
+          "processMs": 458.916,
+          "validNs": 71.885,
+          "invalidNs": 139.927,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 463.667,
+          "validNs": 73.222,
+          "invalidNs": 143.751,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 454.926,
+          "validNs": 71.043,
+          "invalidNs": 141.027,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 460.497,
+          "validNs": 70.943,
+          "invalidNs": 143.006,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 458.054,
+          "validNs": 72.82,
+          "invalidNs": 141.075,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 447.724,
+          "validNs": 69.283,
+          "invalidNs": 137.026,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 451.71,
+          "validNs": 70.419,
+          "invalidNs": 140.141,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 457.341,
+          "validNs": 71.372,
+          "invalidNs": 141.775,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 452.178,
+          "validNs": 70.214,
+          "invalidNs": 139.399,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 459.872,
+          "validNs": 72.405,
+          "invalidNs": 140.218,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 454.387,
+          "validNs": 71.131,
+          "invalidNs": 138.981,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/uri",
+      "samples": [
+        {
+          "processMs": 456.448,
+          "validNs": 70.59,
+          "invalidNs": 143.346,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 445.777,
+          "validNs": 71.335,
+          "invalidNs": 137.031,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 456.212,
+          "validNs": 71.368,
+          "invalidNs": 141.374,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 445.433,
+          "validNs": 70.213,
+          "invalidNs": 138.671,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 461.85,
+          "validNs": 71.338,
+          "invalidNs": 143.099,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 453.263,
+          "validNs": 73.022,
+          "invalidNs": 139.719,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 441.948,
+          "validNs": 67.695,
+          "invalidNs": 137.764,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 447.435,
+          "validNs": 71.028,
+          "invalidNs": 137.952,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 460.389,
+          "validNs": 73.541,
+          "invalidNs": 141.959,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 459.897,
+          "validNs": 72.853,
+          "invalidNs": 143.224,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 457.851,
+          "validNs": 71.156,
+          "invalidNs": 143.501,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/uri-reference",
+      "samples": [
+        {
+          "processMs": 217.293,
+          "validNs": 45.606,
+          "invalidNs": 38.614,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 214.91,
+          "validNs": 45.021,
+          "invalidNs": 36.43,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 213.607,
+          "validNs": 42.147,
+          "invalidNs": 37.911,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 224.006,
+          "validNs": 47.068,
+          "invalidNs": 39.848,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 218.512,
+          "validNs": 43.482,
+          "invalidNs": 39.63,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 216.808,
+          "validNs": 44.302,
+          "invalidNs": 38.666,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 217.736,
+          "validNs": 44.377,
+          "invalidNs": 39.008,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 219.024,
+          "validNs": 44.856,
+          "invalidNs": 38.433,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 214.679,
+          "validNs": 43.955,
+          "invalidNs": 38.494,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 217.066,
+          "validNs": 45.255,
+          "invalidNs": 38.486,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 217.563,
+          "validNs": 45.491,
+          "invalidNs": 37.822,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/uri-reference",
+      "samples": [
+        {
+          "processMs": 342.611,
+          "validNs": 52.554,
+          "invalidNs": 98.713,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 350.297,
+          "validNs": 54.58,
+          "invalidNs": 100.755,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 338.572,
+          "validNs": 51.508,
+          "invalidNs": 96.353,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 347.657,
+          "validNs": 53.907,
+          "invalidNs": 100.278,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 343.876,
+          "validNs": 51.832,
+          "invalidNs": 99.5,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 340.873,
+          "validNs": 52.232,
+          "invalidNs": 98.82,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 355.136,
+          "validNs": 54.46,
+          "invalidNs": 102.053,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 344.628,
+          "validNs": 54.17,
+          "invalidNs": 99.981,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 353.842,
+          "validNs": 53.524,
+          "invalidNs": 103.355,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 338.729,
+          "validNs": 51.227,
+          "invalidNs": 98.075,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 346.012,
+          "validNs": 52.934,
+          "invalidNs": 99.79,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/uri-reference",
+      "samples": [
+        {
+          "processMs": 355.183,
+          "validNs": 56.056,
+          "invalidNs": 102.051,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 346.082,
+          "validNs": 51.139,
+          "invalidNs": 101.704,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 342.028,
+          "validNs": 52.606,
+          "invalidNs": 99.107,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 345.962,
+          "validNs": 53.754,
+          "invalidNs": 99.644,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 340.691,
+          "validNs": 52.553,
+          "invalidNs": 97.543,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 349.933,
+          "validNs": 54.953,
+          "invalidNs": 100.498,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 339.265,
+          "validNs": 51.752,
+          "invalidNs": 97.154,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 345.871,
+          "validNs": 54.373,
+          "invalidNs": 99.915,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 355.222,
+          "validNs": 54.291,
+          "invalidNs": 105.232,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 343.45,
+          "validNs": 52.65,
+          "invalidNs": 100.074,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 344.058,
+          "validNs": 52.517,
+          "invalidNs": 100.752,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/uri-template",
+      "samples": [
+        {
+          "processMs": 145.089,
+          "validNs": 25.392,
+          "invalidNs": 18.515,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 141.212,
+          "validNs": 24.631,
+          "invalidNs": 16.475,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 142.49,
+          "validNs": 25.249,
+          "invalidNs": 17.649,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 139.512,
+          "validNs": 24.842,
+          "invalidNs": 16.779,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 142.75,
+          "validNs": 24.571,
+          "invalidNs": 17.559,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 140.252,
+          "validNs": 24.294,
+          "invalidNs": 17.47,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 143.752,
+          "validNs": 25.004,
+          "invalidNs": 17.832,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 141.755,
+          "validNs": 25.301,
+          "invalidNs": 16.441,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 140.451,
+          "validNs": 24.951,
+          "invalidNs": 16.98,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 143.704,
+          "validNs": 24.418,
+          "invalidNs": 17.547,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 142.902,
+          "validNs": 25.483,
+          "invalidNs": 17.555,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/uri-template",
+      "samples": [
+        {
+          "processMs": 154.365,
+          "validNs": 24.801,
+          "invalidNs": 25.635,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 153.231,
+          "validNs": 24.952,
+          "invalidNs": 25.679,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 155.404,
+          "validNs": 25.52,
+          "invalidNs": 26.406,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 156.017,
+          "validNs": 24.651,
+          "invalidNs": 25.978,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 160.991,
+          "validNs": 27.376,
+          "invalidNs": 27.185,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 155.173,
+          "validNs": 26.188,
+          "invalidNs": 24.902,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 157.966,
+          "validNs": 26.067,
+          "invalidNs": 26.515,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 155.013,
+          "validNs": 25.546,
+          "invalidNs": 26.066,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 156.959,
+          "validNs": 25.788,
+          "invalidNs": 25.787,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 158.066,
+          "validNs": 26.985,
+          "invalidNs": 27.197,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 156.942,
+          "validNs": 27.498,
+          "invalidNs": 25.937,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/uri-template",
+      "samples": [
+        {
+          "processMs": 155.125,
+          "validNs": 25.407,
+          "invalidNs": 26.217,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 152.43,
+          "validNs": 26.159,
+          "invalidNs": 25.07,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 155.455,
+          "validNs": 26.061,
+          "invalidNs": 26.268,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 152.993,
+          "validNs": 26.936,
+          "invalidNs": 25.44,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 160.237,
+          "validNs": 28.584,
+          "invalidNs": 26.882,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 154.678,
+          "validNs": 25.671,
+          "invalidNs": 27.388,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 157.156,
+          "validNs": 28.202,
+          "invalidNs": 26.797,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 151.432,
+          "validNs": 25.092,
+          "invalidNs": 25.353,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 150.891,
+          "validNs": 24.633,
+          "invalidNs": 25.724,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 152.929,
+          "validNs": 25.091,
+          "invalidNs": 26.42,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 153.122,
+          "validNs": 25.156,
+          "invalidNs": 25.936,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/url",
+      "samples": [
+        {
+          "processMs": 259.852,
+          "validNs": 73.394,
+          "invalidNs": 33,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 259.26,
+          "validNs": 72.829,
+          "invalidNs": 32.139,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 253.208,
+          "validNs": 68.016,
+          "invalidNs": 33.288,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 253.983,
+          "validNs": 68.089,
+          "invalidNs": 33.519,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 255.512,
+          "validNs": 71.855,
+          "invalidNs": 31.658,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 250.066,
+          "validNs": 70.551,
+          "invalidNs": 30.448,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 251.422,
+          "validNs": 70.539,
+          "invalidNs": 30.337,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 252.53,
+          "validNs": 68.51,
+          "invalidNs": 32.428,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 259.918,
+          "validNs": 70.984,
+          "invalidNs": 33.451,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 252.325,
+          "validNs": 68.559,
+          "invalidNs": 33.122,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 251.938,
+          "validNs": 69.277,
+          "invalidNs": 32.11,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/url",
+      "samples": [
+        {
+          "processMs": 297.839,
+          "validNs": 81.43,
+          "invalidNs": 47.016,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 301.721,
+          "validNs": 84.248,
+          "invalidNs": 46.657,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 299.158,
+          "validNs": 81.538,
+          "invalidNs": 46.764,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 294.403,
+          "validNs": 82.395,
+          "invalidNs": 45.711,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 297.825,
+          "validNs": 82.186,
+          "invalidNs": 45.905,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 295.994,
+          "validNs": 80.734,
+          "invalidNs": 46.499,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 296.201,
+          "validNs": 80.779,
+          "invalidNs": 46.795,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 294.695,
+          "validNs": 81.803,
+          "invalidNs": 46.275,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 297.965,
+          "validNs": 81.537,
+          "invalidNs": 47.035,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 298.386,
+          "validNs": 82.515,
+          "invalidNs": 46.691,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 296.935,
+          "validNs": 80.728,
+          "invalidNs": 46.761,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/url",
+      "samples": [
+        {
+          "processMs": 300.158,
+          "validNs": 83.495,
+          "invalidNs": 46.836,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 298.643,
+          "validNs": 82.752,
+          "invalidNs": 47.689,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 297.435,
+          "validNs": 81.517,
+          "invalidNs": 46.992,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 292.041,
+          "validNs": 80.398,
+          "invalidNs": 46.112,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 294.754,
+          "validNs": 82.174,
+          "invalidNs": 46.526,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 291.363,
+          "validNs": 79.898,
+          "invalidNs": 46.775,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 292.106,
+          "validNs": 80.264,
+          "invalidNs": 45.634,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 274.431,
+          "validNs": 71.973,
+          "invalidNs": 43.99,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 303.095,
+          "validNs": 86.317,
+          "invalidNs": 47.786,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 297.138,
+          "validNs": 83.601,
+          "invalidNs": 47.172,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 293.865,
+          "validNs": 81.735,
+          "invalidNs": 46.118,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/email",
+      "samples": [
+        {
+          "processMs": 132.558,
+          "validNs": 23.305,
+          "invalidNs": 14.838,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 136.391,
+          "validNs": 24.157,
+          "invalidNs": 16.015,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 133.069,
+          "validNs": 23.314,
+          "invalidNs": 15.068,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 134.106,
+          "validNs": 23.565,
+          "invalidNs": 15.553,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 134.269,
+          "validNs": 23.204,
+          "invalidNs": 16.202,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 132.272,
+          "validNs": 23.279,
+          "invalidNs": 15.277,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 134.524,
+          "validNs": 23.508,
+          "invalidNs": 15.635,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 135.268,
+          "validNs": 23.298,
+          "invalidNs": 15.761,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 130.729,
+          "validNs": 23.644,
+          "invalidNs": 14.607,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 133.732,
+          "validNs": 23.263,
+          "invalidNs": 15.663,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 132.804,
+          "validNs": 23.289,
+          "invalidNs": 15.509,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/email",
+      "samples": [
+        {
+          "processMs": 138.621,
+          "validNs": 26.688,
+          "invalidNs": 15.869,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 139.055,
+          "validNs": 26.841,
+          "invalidNs": 15.898,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 137.628,
+          "validNs": 26.051,
+          "invalidNs": 15.931,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 140.008,
+          "validNs": 27.222,
+          "invalidNs": 16.262,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 138.629,
+          "validNs": 26.532,
+          "invalidNs": 15.741,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 138.387,
+          "validNs": 26.112,
+          "invalidNs": 15.069,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 138.251,
+          "validNs": 26.494,
+          "invalidNs": 15.861,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 136.812,
+          "validNs": 26.342,
+          "invalidNs": 15.605,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 138.14,
+          "validNs": 27.122,
+          "invalidNs": 15.543,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 138.708,
+          "validNs": 26.526,
+          "invalidNs": 15.988,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 138.897,
+          "validNs": 27.033,
+          "invalidNs": 16.271,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/email",
+      "samples": [
+        {
+          "processMs": 134.115,
+          "validNs": 25.738,
+          "invalidNs": 15.218,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 136.824,
+          "validNs": 26.405,
+          "invalidNs": 16.181,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 136.125,
+          "validNs": 26.846,
+          "invalidNs": 16.055,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 137.644,
+          "validNs": 27.087,
+          "invalidNs": 15.878,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 135.276,
+          "validNs": 26.341,
+          "invalidNs": 15.655,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 135.204,
+          "validNs": 26.184,
+          "invalidNs": 15.972,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 135.969,
+          "validNs": 26.525,
+          "invalidNs": 15.82,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 135.458,
+          "validNs": 26.759,
+          "invalidNs": 15.594,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 135.702,
+          "validNs": 26.92,
+          "invalidNs": 15.805,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 137.822,
+          "validNs": 26.617,
+          "invalidNs": 15.854,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 139.069,
+          "validNs": 26.847,
+          "invalidNs": 16.573,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/hostname",
+      "samples": [
+        {
+          "processMs": 124.24,
+          "validNs": 22.339,
+          "invalidNs": 10.502,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 122.764,
+          "validNs": 22.066,
+          "invalidNs": 10.627,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 123.698,
+          "validNs": 23.021,
+          "invalidNs": 10.696,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 123.426,
+          "validNs": 22.756,
+          "invalidNs": 11.017,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 124.321,
+          "validNs": 22.094,
+          "invalidNs": 10.222,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 123.599,
+          "validNs": 22.583,
+          "invalidNs": 10.67,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 121.889,
+          "validNs": 23.208,
+          "invalidNs": 9.901,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 124.02,
+          "validNs": 23.215,
+          "invalidNs": 10.375,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 123.653,
+          "validNs": 22.501,
+          "invalidNs": 10.458,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 120.348,
+          "validNs": 20.552,
+          "invalidNs": 10.196,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 123.445,
+          "validNs": 23.266,
+          "invalidNs": 10.058,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/hostname",
+      "samples": [
+        {
+          "processMs": 197.381,
+          "validNs": 41.134,
+          "invalidNs": 32.825,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 190.604,
+          "validNs": 38.06,
+          "invalidNs": 32.02,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 200.198,
+          "validNs": 40.945,
+          "invalidNs": 33.947,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 192.594,
+          "validNs": 39.298,
+          "invalidNs": 32.126,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 199.518,
+          "validNs": 42.492,
+          "invalidNs": 33.532,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 196.618,
+          "validNs": 41.516,
+          "invalidNs": 32.954,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 193.306,
+          "validNs": 39.719,
+          "invalidNs": 32.274,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 194.304,
+          "validNs": 40.638,
+          "invalidNs": 33.108,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 193.432,
+          "validNs": 41.215,
+          "invalidNs": 31.922,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 192.58,
+          "validNs": 38.32,
+          "invalidNs": 31.658,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 191.567,
+          "validNs": 39.82,
+          "invalidNs": 32.394,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/hostname",
+      "samples": [
+        {
+          "processMs": 186.099,
+          "validNs": 39.146,
+          "invalidNs": 29.74,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 197.401,
+          "validNs": 42.074,
+          "invalidNs": 32.259,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 188.111,
+          "validNs": 39.721,
+          "invalidNs": 31.303,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 192.836,
+          "validNs": 39.974,
+          "invalidNs": 32.648,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 190.248,
+          "validNs": 39.287,
+          "invalidNs": 32.373,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 189.436,
+          "validNs": 38.766,
+          "invalidNs": 32.655,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 185.777,
+          "validNs": 37.487,
+          "invalidNs": 31.666,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 193.843,
+          "validNs": 41.5,
+          "invalidNs": 31.453,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 196.865,
+          "validNs": 42.645,
+          "invalidNs": 33.551,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 193.978,
+          "validNs": 39.828,
+          "invalidNs": 32.314,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 194.826,
+          "validNs": 40.526,
+          "invalidNs": 33.156,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/ipv4",
+      "samples": [
+        {
+          "processMs": 107.979,
+          "validNs": 13.055,
+          "invalidNs": 11.127,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 107.221,
+          "validNs": 12.571,
+          "invalidNs": 11.778,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 108.618,
+          "validNs": 13.079,
+          "invalidNs": 11.551,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 107.54,
+          "validNs": 12.628,
+          "invalidNs": 12.111,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 106.806,
+          "validNs": 12.674,
+          "invalidNs": 11.585,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 107.486,
+          "validNs": 12.721,
+          "invalidNs": 11.427,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 107.47,
+          "validNs": 12.747,
+          "invalidNs": 11.86,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 106.55,
+          "validNs": 12.617,
+          "invalidNs": 11.363,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 107.395,
+          "validNs": 12.772,
+          "invalidNs": 11.515,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 108.827,
+          "validNs": 12.632,
+          "invalidNs": 12.17,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 109.815,
+          "validNs": 13.515,
+          "invalidNs": 11.559,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/ipv4",
+      "samples": [
+        {
+          "processMs": 104.786,
+          "validNs": 12.75,
+          "invalidNs": 11.323,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 104.577,
+          "validNs": 12.455,
+          "invalidNs": 11.373,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 105.382,
+          "validNs": 12.885,
+          "invalidNs": 11.609,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 105.913,
+          "validNs": 12.632,
+          "invalidNs": 11.473,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 102.962,
+          "validNs": 12.451,
+          "invalidNs": 11.045,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 102.89,
+          "validNs": 12.09,
+          "invalidNs": 11.09,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 104.738,
+          "validNs": 12.645,
+          "invalidNs": 11.434,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 102.657,
+          "validNs": 12.39,
+          "invalidNs": 11.023,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 104.208,
+          "validNs": 12.606,
+          "invalidNs": 11.514,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 104.956,
+          "validNs": 12.828,
+          "invalidNs": 11.264,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 104.468,
+          "validNs": 12.582,
+          "invalidNs": 11.5,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/ipv4",
+      "samples": [
+        {
+          "processMs": 101.742,
+          "validNs": 12.597,
+          "invalidNs": 11.19,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 100.634,
+          "validNs": 12.45,
+          "invalidNs": 11.011,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 100.938,
+          "validNs": 12.048,
+          "invalidNs": 11.135,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 101.859,
+          "validNs": 12.894,
+          "invalidNs": 10.962,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 100.835,
+          "validNs": 12.407,
+          "invalidNs": 11.097,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 101.862,
+          "validNs": 12.879,
+          "invalidNs": 11.104,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 101.196,
+          "validNs": 12.445,
+          "invalidNs": 11.217,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 101.409,
+          "validNs": 12.353,
+          "invalidNs": 10.972,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 101.96,
+          "validNs": 12.601,
+          "invalidNs": 11.243,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 102.07,
+          "validNs": 12.356,
+          "invalidNs": 11.246,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 102.017,
+          "validNs": 12.27,
+          "invalidNs": 11.262,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/ipv6",
+      "samples": [
+        {
+          "processMs": 205.708,
+          "validNs": 47.688,
+          "invalidNs": 29.529,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 205.117,
+          "validNs": 48.026,
+          "invalidNs": 29.262,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 202.171,
+          "validNs": 48.122,
+          "invalidNs": 26.958,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 202.339,
+          "validNs": 47.692,
+          "invalidNs": 27.869,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 202.889,
+          "validNs": 48.116,
+          "invalidNs": 27.414,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 202.353,
+          "validNs": 47.684,
+          "invalidNs": 26.788,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 200.888,
+          "validNs": 48.029,
+          "invalidNs": 27.555,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 203.578,
+          "validNs": 48.553,
+          "invalidNs": 27.991,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 203.195,
+          "validNs": 48.111,
+          "invalidNs": 27.631,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 206.38,
+          "validNs": 47.778,
+          "invalidNs": 28.713,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 201.229,
+          "validNs": 46.796,
+          "invalidNs": 26.668,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/ipv6",
+      "samples": [
+        {
+          "processMs": 576.955,
+          "validNs": 149.717,
+          "invalidNs": 128.967,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 570.751,
+          "validNs": 147.019,
+          "invalidNs": 126.6,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 561.403,
+          "validNs": 146.094,
+          "invalidNs": 122.293,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 557.239,
+          "validNs": 144.499,
+          "invalidNs": 123.838,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 563.165,
+          "validNs": 145.466,
+          "invalidNs": 125.644,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 570.233,
+          "validNs": 146.86,
+          "invalidNs": 127.743,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 565.824,
+          "validNs": 145.844,
+          "invalidNs": 126.107,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 556.564,
+          "validNs": 144.647,
+          "invalidNs": 123.196,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 566.401,
+          "validNs": 146.782,
+          "invalidNs": 127.436,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 560.54,
+          "validNs": 144.39,
+          "invalidNs": 125.228,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 562.021,
+          "validNs": 146.009,
+          "invalidNs": 125.731,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/ipv6",
+      "samples": [
+        {
+          "processMs": 574.52,
+          "validNs": 148.866,
+          "invalidNs": 129.105,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 571.377,
+          "validNs": 145.733,
+          "invalidNs": 130.759,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 569.88,
+          "validNs": 147.66,
+          "invalidNs": 128.155,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 565.229,
+          "validNs": 146.601,
+          "invalidNs": 125.878,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 565.725,
+          "validNs": 147.329,
+          "invalidNs": 126.697,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 565.667,
+          "validNs": 147.268,
+          "invalidNs": 126.78,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 571.443,
+          "validNs": 147.78,
+          "invalidNs": 128.556,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 565.464,
+          "validNs": 146.953,
+          "invalidNs": 126.22,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 560.847,
+          "validNs": 146.178,
+          "invalidNs": 124.862,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 585.202,
+          "validNs": 151.524,
+          "invalidNs": 131.355,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 565.561,
+          "validNs": 147.396,
+          "invalidNs": 125.266,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/regex",
+      "samples": [
+        {
+          "processMs": 1492.082,
+          "validNs": 41.925,
+          "invalidNs": 735.746,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1429.644,
+          "validNs": 42.272,
+          "invalidNs": 695.869,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1417.929,
+          "validNs": 42.295,
+          "invalidNs": 692.127,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1423.434,
+          "validNs": 41.866,
+          "invalidNs": 694.154,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1400.499,
+          "validNs": 42.081,
+          "invalidNs": 683.108,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1415.945,
+          "validNs": 41.888,
+          "invalidNs": 690.399,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1404.664,
+          "validNs": 42.463,
+          "invalidNs": 684.597,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1411.607,
+          "validNs": 41.995,
+          "invalidNs": 689.258,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1412.919,
+          "validNs": 42.376,
+          "invalidNs": 686.67,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1425.391,
+          "validNs": 41.789,
+          "invalidNs": 696.007,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1423.077,
+          "validNs": 41.944,
+          "invalidNs": 693.365,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/regex",
+      "samples": [
+        {
+          "processMs": 1492.27,
+          "validNs": 42.503,
+          "invalidNs": 743.71,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1491.661,
+          "validNs": 42.131,
+          "invalidNs": 747.125,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1465.44,
+          "validNs": 41.69,
+          "invalidNs": 728.417,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1473.896,
+          "validNs": 42.292,
+          "invalidNs": 730.969,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1430.975,
+          "validNs": 44.584,
+          "invalidNs": 699.534,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1436.099,
+          "validNs": 42.279,
+          "invalidNs": 706.827,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1458.532,
+          "validNs": 41.567,
+          "invalidNs": 724.338,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1461.189,
+          "validNs": 41.931,
+          "invalidNs": 729.309,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1485.344,
+          "validNs": 42.357,
+          "invalidNs": 745.83,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1465.496,
+          "validNs": 41.504,
+          "invalidNs": 725.112,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1479.725,
+          "validNs": 41.844,
+          "invalidNs": 732.513,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/regex",
+      "samples": [
+        {
+          "processMs": 1447.477,
+          "validNs": 42.613,
+          "invalidNs": 718.899,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1446.63,
+          "validNs": 41.883,
+          "invalidNs": 717.729,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1432.477,
+          "validNs": 42.117,
+          "invalidNs": 708.72,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1433.52,
+          "validNs": 42.049,
+          "invalidNs": 709.655,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1424.476,
+          "validNs": 42.23,
+          "invalidNs": 705.506,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1405.39,
+          "validNs": 41.917,
+          "invalidNs": 692.81,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1416.464,
+          "validNs": 41.98,
+          "invalidNs": 699.643,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1454.691,
+          "validNs": 41.82,
+          "invalidNs": 723.169,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1429.257,
+          "validNs": 42.253,
+          "invalidNs": 708.295,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1450.939,
+          "validNs": 44.254,
+          "invalidNs": 720.536,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 1427.238,
+          "validNs": 42.177,
+          "invalidNs": 707.458,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/uuid",
+      "samples": [
+        {
+          "processMs": 173.539,
+          "validNs": 47.048,
+          "invalidNs": 12.419,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 174.5,
+          "validNs": 47.96,
+          "invalidNs": 11.744,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 176.269,
+          "validNs": 48.194,
+          "invalidNs": 12.487,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 174.693,
+          "validNs": 47.48,
+          "invalidNs": 12.68,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 176.404,
+          "validNs": 47.148,
+          "invalidNs": 12.266,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 175.787,
+          "validNs": 47.668,
+          "invalidNs": 12.661,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 173.622,
+          "validNs": 46.676,
+          "invalidNs": 12.45,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 172.35,
+          "validNs": 45.894,
+          "invalidNs": 12.46,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 175.774,
+          "validNs": 47.74,
+          "invalidNs": 12.379,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 173.017,
+          "validNs": 47.17,
+          "invalidNs": 12.382,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 176.976,
+          "validNs": 47.945,
+          "invalidNs": 12.884,
+          "validPassed": 3,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/uuid",
+      "samples": [
+        {
+          "processMs": 227.808,
+          "validNs": 49.749,
+          "invalidNs": 38.814,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 217.8,
+          "validNs": 47.138,
+          "invalidNs": 37.859,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 227.035,
+          "validNs": 47.698,
+          "invalidNs": 37.411,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 216.155,
+          "validNs": 46.879,
+          "invalidNs": 35.789,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 222.085,
+          "validNs": 49.808,
+          "invalidNs": 38.245,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 217.83,
+          "validNs": 47.837,
+          "invalidNs": 36.851,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 220.555,
+          "validNs": 48.594,
+          "invalidNs": 37.959,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 217.03,
+          "validNs": 49.896,
+          "invalidNs": 35.5,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 221.824,
+          "validNs": 48.047,
+          "invalidNs": 37.489,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 215.04,
+          "validNs": 47.415,
+          "invalidNs": 37.457,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 219.479,
+          "validNs": 48.479,
+          "invalidNs": 39.345,
+          "validPassed": 3,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/uuid",
+      "samples": [
+        {
+          "processMs": 213.812,
+          "validNs": 47.566,
+          "invalidNs": 37.591,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 214.925,
+          "validNs": 47.46,
+          "invalidNs": 36.904,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 224.488,
+          "validNs": 51.299,
+          "invalidNs": 39.319,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 219.185,
+          "validNs": 46.979,
+          "invalidNs": 37.401,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 209.189,
+          "validNs": 45.624,
+          "invalidNs": 35.723,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 214.589,
+          "validNs": 48.465,
+          "invalidNs": 34.095,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 209.233,
+          "validNs": 46.419,
+          "invalidNs": 35.432,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 212.073,
+          "validNs": 46.586,
+          "invalidNs": 37.781,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 213.777,
+          "validNs": 47.578,
+          "invalidNs": 36.64,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 209.859,
+          "validNs": 45.82,
+          "invalidNs": 36.14,
+          "validPassed": 3,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 220.422,
+          "validNs": 47.608,
+          "invalidNs": 38.103,
+          "validPassed": 3,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/json-pointer",
+      "samples": [
+        {
+          "processMs": 94.037,
+          "validNs": 9.129,
+          "invalidNs": 6.634,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 96.09,
+          "validNs": 9.71,
+          "invalidNs": 6.205,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 95.888,
+          "validNs": 9.519,
+          "invalidNs": 6.284,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 93.377,
+          "validNs": 9.901,
+          "invalidNs": 6.251,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 94.304,
+          "validNs": 8.378,
+          "invalidNs": 6.225,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 94.424,
+          "validNs": 10.002,
+          "invalidNs": 6.229,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 92.416,
+          "validNs": 8.822,
+          "invalidNs": 6.21,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 93.076,
+          "validNs": 8.802,
+          "invalidNs": 6.399,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 94.573,
+          "validNs": 9.592,
+          "invalidNs": 6.247,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 93.034,
+          "validNs": 8.665,
+          "invalidNs": 6.149,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 94.444,
+          "validNs": 9.206,
+          "invalidNs": 6.447,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/json-pointer",
+      "samples": [
+        {
+          "processMs": 119.56,
+          "validNs": 19.269,
+          "invalidNs": 11.73,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 115.415,
+          "validNs": 18.869,
+          "invalidNs": 11.647,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 117.331,
+          "validNs": 18.798,
+          "invalidNs": 12.126,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 116.571,
+          "validNs": 18.71,
+          "invalidNs": 11.758,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 116.9,
+          "validNs": 18.732,
+          "invalidNs": 11.488,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 114.419,
+          "validNs": 18.772,
+          "invalidNs": 11.088,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 114.845,
+          "validNs": 18.612,
+          "invalidNs": 10.793,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 116.626,
+          "validNs": 18.939,
+          "invalidNs": 10.883,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 115.853,
+          "validNs": 18.53,
+          "invalidNs": 11.769,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 115.169,
+          "validNs": 19.054,
+          "invalidNs": 11.619,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 117.005,
+          "validNs": 18.777,
+          "invalidNs": 11.63,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/json-pointer",
+      "samples": [
+        {
+          "processMs": 115.251,
+          "validNs": 19.314,
+          "invalidNs": 11.595,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 112.623,
+          "validNs": 17.858,
+          "invalidNs": 11.793,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 111.783,
+          "validNs": 17.35,
+          "invalidNs": 11.762,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 116.201,
+          "validNs": 19.113,
+          "invalidNs": 11.855,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 113.01,
+          "validNs": 19.087,
+          "invalidNs": 11.209,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 115.835,
+          "validNs": 19.681,
+          "invalidNs": 11.485,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 111.944,
+          "validNs": 17.085,
+          "invalidNs": 11.974,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 112.395,
+          "validNs": 18.615,
+          "invalidNs": 11.447,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 110.982,
+          "validNs": 18.627,
+          "invalidNs": 10.889,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 114.499,
+          "validNs": 19.383,
+          "invalidNs": 11.245,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 116.019,
+          "validNs": 18.857,
+          "invalidNs": 11.876,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/json-pointer-uri-fragment",
+      "samples": [
+        {
+          "processMs": 124.172,
+          "validNs": 24.698,
+          "invalidNs": 7.991,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 122.308,
+          "validNs": 24.647,
+          "invalidNs": 6.975,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 125.166,
+          "validNs": 24.917,
+          "invalidNs": 7.786,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 123.514,
+          "validNs": 24.55,
+          "invalidNs": 7.868,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 120.17,
+          "validNs": 23.286,
+          "invalidNs": 7.684,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 121.034,
+          "validNs": 24.587,
+          "invalidNs": 7.698,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 121.234,
+          "validNs": 24.429,
+          "invalidNs": 7.168,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 122.962,
+          "validNs": 24.994,
+          "invalidNs": 7.606,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 124.043,
+          "validNs": 24.255,
+          "invalidNs": 7.003,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 120.886,
+          "validNs": 24.592,
+          "invalidNs": 7.745,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 120.954,
+          "validNs": 24.205,
+          "invalidNs": 8.009,
+          "validPassed": 4,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/json-pointer-uri-fragment",
+      "samples": [
+        {
+          "processMs": 137.756,
+          "validNs": 26.452,
+          "invalidNs": 15.696,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 140.132,
+          "validNs": 26.927,
+          "invalidNs": 15.77,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 140.215,
+          "validNs": 27.94,
+          "invalidNs": 15.661,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 137.151,
+          "validNs": 25.889,
+          "invalidNs": 15.627,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 139.75,
+          "validNs": 27.905,
+          "invalidNs": 15.662,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 135.151,
+          "validNs": 25.616,
+          "invalidNs": 15.207,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 136.927,
+          "validNs": 26.913,
+          "invalidNs": 15.395,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 139.07,
+          "validNs": 27.078,
+          "invalidNs": 15.303,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 139.072,
+          "validNs": 26.675,
+          "invalidNs": 15.76,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 137.976,
+          "validNs": 27.595,
+          "invalidNs": 15.633,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 135.705,
+          "validNs": 25.381,
+          "invalidNs": 15.436,
+          "validPassed": 4,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/json-pointer-uri-fragment",
+      "samples": [
+        {
+          "processMs": 133.874,
+          "validNs": 26.304,
+          "invalidNs": 15.819,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 138.082,
+          "validNs": 28.084,
+          "invalidNs": 15.686,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 134.854,
+          "validNs": 25.982,
+          "invalidNs": 15.491,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 136.345,
+          "validNs": 26.777,
+          "invalidNs": 15.631,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 133.469,
+          "validNs": 26.535,
+          "invalidNs": 15.245,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 136.774,
+          "validNs": 27.267,
+          "invalidNs": 15.717,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 133.476,
+          "validNs": 26.789,
+          "invalidNs": 15.091,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 136.696,
+          "validNs": 27.072,
+          "invalidNs": 15.682,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 134.759,
+          "validNs": 26.592,
+          "invalidNs": 15.33,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 133.835,
+          "validNs": 25.574,
+          "invalidNs": 15.385,
+          "validPassed": 4,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 133.254,
+          "validNs": 26.346,
+          "invalidNs": 15.498,
+          "validPassed": 4,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/relative-json-pointer",
+      "samples": [
+        {
+          "processMs": 87.708,
+          "validNs": 10.2,
+          "invalidNs": 3.048,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 89.409,
+          "validNs": 10.649,
+          "invalidNs": 3.325,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 90.973,
+          "validNs": 10.422,
+          "invalidNs": 3.784,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 89.179,
+          "validNs": 10.421,
+          "invalidNs": 3.095,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 89.895,
+          "validNs": 10.207,
+          "invalidNs": 3.968,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 88.932,
+          "validNs": 10.48,
+          "invalidNs": 3.826,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 95.006,
+          "validNs": 10.436,
+          "invalidNs": 3.66,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 89.176,
+          "validNs": 10.457,
+          "invalidNs": 3.417,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 88.18,
+          "validNs": 10.234,
+          "invalidNs": 3.201,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 86.163,
+          "validNs": 10.515,
+          "invalidNs": 2.943,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 90.999,
+          "validNs": 10.554,
+          "invalidNs": 3.901,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/relative-json-pointer",
+      "samples": [
+        {
+          "processMs": 101.425,
+          "validNs": 14.002,
+          "invalidNs": 8.051,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 101.129,
+          "validNs": 14.291,
+          "invalidNs": 8.127,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 100.28,
+          "validNs": 14.161,
+          "invalidNs": 8.066,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 99.74,
+          "validNs": 14.309,
+          "invalidNs": 7.717,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 102.717,
+          "validNs": 13.735,
+          "invalidNs": 8.244,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 98.094,
+          "validNs": 12.664,
+          "invalidNs": 7.595,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 101.337,
+          "validNs": 13.667,
+          "invalidNs": 8.136,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 98.666,
+          "validNs": 13.824,
+          "invalidNs": 7.661,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 100.438,
+          "validNs": 14.19,
+          "invalidNs": 8.208,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 99.709,
+          "validNs": 13.837,
+          "invalidNs": 8.1,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 101.716,
+          "validNs": 14.309,
+          "invalidNs": 8.191,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/relative-json-pointer",
+      "samples": [
+        {
+          "processMs": 99.362,
+          "validNs": 14.743,
+          "invalidNs": 7.589,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 99.647,
+          "validNs": 14.378,
+          "invalidNs": 7.695,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 95.39,
+          "validNs": 13.336,
+          "invalidNs": 7.489,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 99.57,
+          "validNs": 14.849,
+          "invalidNs": 7.906,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 99.793,
+          "validNs": 14.356,
+          "invalidNs": 8.049,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 99.897,
+          "validNs": 13.939,
+          "invalidNs": 8.015,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 95.936,
+          "validNs": 13.813,
+          "invalidNs": 7.696,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 99.349,
+          "validNs": 13.701,
+          "invalidNs": 7.799,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 100.14,
+          "validNs": 14.766,
+          "invalidNs": 8.01,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 98.314,
+          "validNs": 14.278,
+          "invalidNs": 7.965,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 97.693,
+          "validNs": 13.414,
+          "invalidNs": 8.131,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "jv/byte",
+      "samples": [
+        {
+          "processMs": 130.625,
+          "validNs": 15.81,
+          "invalidNs": 19.332,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 132.561,
+          "validNs": 15.629,
+          "invalidNs": 19.442,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 131.742,
+          "validNs": 15.943,
+          "invalidNs": 20.236,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 129.438,
+          "validNs": 16.058,
+          "invalidNs": 16.925,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 135.031,
+          "validNs": 15.237,
+          "invalidNs": 20.256,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 133.978,
+          "validNs": 16.282,
+          "invalidNs": 20.299,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 132.237,
+          "validNs": 15.22,
+          "invalidNs": 20.089,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 131.527,
+          "validNs": 15.837,
+          "invalidNs": 19.526,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 133.09,
+          "validNs": 15.924,
+          "invalidNs": 20.539,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 129.731,
+          "validNs": 16.201,
+          "invalidNs": 19.361,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 131.268,
+          "validNs": 15.76,
+          "invalidNs": 19.632,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "baseline/byte",
+      "samples": [
+        {
+          "processMs": 195.256,
+          "validNs": 29.542,
+          "invalidNs": 42.988,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 187.142,
+          "validNs": 28.991,
+          "invalidNs": 37.515,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 189.097,
+          "validNs": 29.947,
+          "invalidNs": 38.976,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 189.821,
+          "validNs": 29.191,
+          "invalidNs": 39.102,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 180.336,
+          "validNs": 27.741,
+          "invalidNs": 36.06,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 190.743,
+          "validNs": 28.57,
+          "invalidNs": 43.981,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 184.976,
+          "validNs": 27.89,
+          "invalidNs": 38.974,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 177.075,
+          "validNs": 27.342,
+          "invalidNs": 36.283,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 185.981,
+          "validNs": 29.376,
+          "invalidNs": 38.455,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 194.588,
+          "validNs": 27.382,
+          "invalidNs": 44.762,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 188.956,
+          "validNs": 27.973,
+          "invalidNs": 41.646,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    },
+    {
+      "id": "ajv-formats/byte",
+      "samples": [
+        {
+          "processMs": 189.452,
+          "validNs": 27.986,
+          "invalidNs": 43.375,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 190.79,
+          "validNs": 30.906,
+          "invalidNs": 41.062,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 192.54,
+          "validNs": 30.2,
+          "invalidNs": 43.014,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 196.354,
+          "validNs": 30.429,
+          "invalidNs": 44.926,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 197.568,
+          "validNs": 29.994,
+          "invalidNs": 46.035,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 187.779,
+          "validNs": 29.229,
+          "invalidNs": 41.088,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 190.733,
+          "validNs": 30.061,
+          "invalidNs": 41.695,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 187.624,
+          "validNs": 27.983,
+          "invalidNs": 43.209,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 189.014,
+          "validNs": 27.928,
+          "invalidNs": 43.395,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 184.062,
+          "validNs": 27.966,
+          "invalidNs": 42.366,
+          "validPassed": 5,
+          "invalidPassed": 0
+        },
+        {
+          "processMs": 184.228,
+          "validNs": 28.976,
+          "invalidNs": 39.03,
+          "validPassed": 5,
+          "invalidPassed": 0
+        }
+      ]
+    }
+  ]
+}

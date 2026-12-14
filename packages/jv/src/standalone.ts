@@ -3,7 +3,7 @@
 // object identity (or by `$id`, as `ajv.getSchema($id)` does), then Ajv's errors, compile errors or Spectral's
 // results.
 
-import { isObject, type JsonObject, type Segment } from "./base.ts"
+import { isObject, itemAt, type JsonObject, type Segment } from "./base.ts"
 import { Compiler } from "./compiler.ts"
 import { instanceOf, resolveDialect } from "./dialect.ts"
 import { compileIssue } from "./compile-issue.ts"
@@ -38,13 +38,29 @@ export interface StandaloneCheck {
 
 const MUST_EXIST = '#{{print("property")}}must exist'
 
+/** Prepared schemas of one dialect instance and allErrors setting. */
+class Slot {
+  readonly ids = new Map<string, PreparedSchema>()
+  readonly objects = new WeakMap<object, PreparedSchema>()
+}
+
+const INSTANCE_SLOTS: Readonly<Record<Instance["name"], number>> = {
+  draft4: 0,
+  auto: 1,
+  "draft2019-09": 2,
+  "draft2020-12": 3,
+}
+const SLOTS = 8
+
+const slotOf = (name: Instance["name"], allErrors: boolean): number => INSTANCE_SLOTS[name] * 2 + (allErrors ? 1 : 0)
+
 /** A cache of prepared schemas per Ajv instance and allErrors setting, like Spectral's instances per document. */
 export class SchemaValidator {
   private readonly unicodeRegExp: boolean
   private readonly formats: boolean
   private readonly schemas: readonly (readonly [string, unknown])[]
-  private readonly byObject = new Map<string, WeakMap<object, PreparedSchema>>()
-  private readonly byId = new Map<string, Map<string, PreparedSchema>>()
+  /** The prepared schemas of each dialect instance and allErrors setting (`slotOf`), by `$id` and by object. */
+  private readonly slots: Slot[] = Array.from({ length: SLOTS }, () => new Slot())
 
   /** A validator playing the role of Spectral's Ajv instances for one document. */
   constructor(options: SchemaValidatorOptions = {}) {
@@ -60,13 +76,9 @@ export class SchemaValidator {
   prepare(schema: unknown, options: StandaloneCheck = {}): PreparedSchema {
     const name = instanceOf(resolveDialect(options.dialect, schema))
     const allErrors = options.allErrors ?? false
-    const key = `${name}:${allErrors}`
+    const { ids, objects } = itemAt(this.slots, slotOf(name, allErrors))
     const id = isObject(schema) ? schema["$id"] : undefined
-    const ids = this.byId.get(key) ?? new Map<string, PreparedSchema>()
-    this.byId.set(key, ids)
     if (typeof id === "string") return ids.get(id) ?? this.store(ids, id, this.build(schema, name, allErrors))
-    const objects = this.byObject.get(key) ?? new WeakMap<object, PreparedSchema>()
-    this.byObject.set(key, objects)
     if (!isObject(schema)) return this.build(schema, name, allErrors)
     let prepared = objects.get(schema)
     if (prepared === undefined) {

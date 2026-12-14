@@ -170,6 +170,21 @@ describe("MetaRegistry.find and MetaValidator.errors", () => {
     }
   }
 
+  it("finds the same meta-schemas after its memo of $schema ids fills", () => {
+    const registry = new MetaRegistry(metaRegistry("auto").instance)
+    for (let i = 0; i < 300; i++)
+      expect(registry.find({ $schema: `https://example.com/s${i}` })).toEqual({
+        missing: false,
+        message: `no schema with key or ref "https://example.com/s${i}"`,
+      })
+    expect(registry.find({ $schema: "http://json-schema.org/draft-07/schema#" })).toBeInstanceOf(MetaValidator)
+  })
+
+  it("reads the keywords of a schema with another prototype, inherited ones included", () => {
+    const schema = Object.assign(Object.create({ minimum: 3 }) as object, { type: "number" })
+    expectParity(schema, [1, 5, "a"], ["draft7", "draft2020-12"])
+  })
+
   it("treats http://json-schema.org/schema as the default meta-schema in every instance", () => {
     expectParity({ $schema: "http://json-schema.org/schema", type: "string" }, [1, "a"], ["draft4", "draft7"])
   })

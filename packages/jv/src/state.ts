@@ -14,6 +14,8 @@ export class State {
   /** Depth of composite rules (anyOf, oneOf, contains, propertyNames, if): errors there are kept, not returned. */
   composite = 0
   errors: AjvError[] = []
+  /** Depth of error-pass reruns of composites that failed their verdict run (verdict.ts): no nested verdict runs. */
+  rebuilding = 0
   /** An error ended the current Ajv function (`returnErrors`): nothing more is reported until a call returns. */
   returned = false
   /**
@@ -42,14 +44,18 @@ export class State {
   /** Length of `dpath` when the current Ajv function was called (its `instancePath` argument). */
   fnDepth = 0
   /**
-   * Error pass: the data at each level (Ajv's `dataNames`; `propertyNames` adds the key as a level) and the keys of
-   * the levels reached through a property or item (Ajv's `dataPathArr`), for ajv-errors' message templates; where the
-   * current function starts in each.
+   * Error pass: the data at each level (`propertyNames` adds the key as a level), for the message templates of
+   * `errorMessage` (the keys of the levels reached through a property or item are `dpath`); where the current
+   * function starts in it.
    */
   readonly dvals: unknown[] = []
-  readonly dkeys: Segment[] = []
+  /**
+   * The `properties` indexes of the objects being validated (kw-object.ts), one region per object on a shared stack:
+   * a nested object pushes above and truncates back to where it started. Only an error thrown out of a pass leaves
+   * entries behind, which a region never reads (it starts at the current length); `validateWith` drops them.
+   */
+  readonly present: number[] = []
   fnLevel = 0
-  fnKeys = 0
   spath: string[] = ["#"]
   scope = SCOPE_NONE
   /** Nesting of `validate` calls (left high when an error escapes; reset by every pass). */
@@ -95,15 +101,14 @@ export class State {
     this.collect = true
     this.depth = 0
     this.composite = 0
+    this.rebuilding = 0
     this.errors = []
     this.returned = false
     this.dpath.length = 0
     this.dynamic.length = 0
     this.fnDepth = 0
     this.dvals.length = 0
-    this.dkeys.length = 0
     this.fnLevel = 0
-    this.fnKeys = 0
     this.spath = ["#"]
     this.propertyName = undefined
     this.env = root
@@ -152,14 +157,4 @@ export const append = (st: State, keyword: string, params: Record<string, unknow
 /** Reports `keyword` at the current position. */
 export const fail = (st: State, keyword: string, params: Record<string, unknown>, message: string): void => {
   report(st, makeError(st, keyword, params, message))
-}
-
-/** A keyword check: false when the keyword fails (reported in the error pass). */
-export type Check<K, D> = (k: K, data: D, st: State) => boolean
-
-/** Runs every check (allErrors in the error pass) and tells whether all passed. */
-export const allPass = <K, D>(checks: readonly Check<K, D>[], k: K, data: D, st: State): boolean => {
-  let valid = true
-  for (const check of checks) if (!check(k, data, st)) valid = false
-  return valid
 }

@@ -50,6 +50,20 @@ describe("object keywords", () => {
     Object.assign(inherited, { b: 2 })
     expectParity(many, [...objects, { i: 1, a: 2, e: "x" }, Object.assign(Object.create(null), { c: 1 }), inherited])
     expectParity({ properties: { ...many.properties, constructor: { type: "string" } } }, [{}, { a: 1 }])
+    expectParity({ properties: { ...many.properties, constructor: { type: "string" } }, additionalProperties: false }, [
+      {},
+      { a: "x", z: 1 },
+      { constructor: "c" },
+    ])
+    const own = JSON.parse(
+      '{"properties":{"a":{},"b":{},"c":{},"d":{},"e":{},"f":{},"g":{},"h":{},"i":{},"__proto__":{}},"additionalProperties":false}',
+    ) as object
+    const eight = JSON.parse(
+      '{"properties":{"a":{},"b":{},"c":{},"d":{},"e":{},"f":{},"g":{},"__proto__":{}},"additionalProperties":false}',
+    ) as object
+    const data = [JSON.parse('{"__proto__":1}'), JSON.parse('{"a":1,"z":2}'), { a: 1 }]
+    expectParity(own, data)
+    expectParity(eight, data)
   })
 
   it("checks dependencies", () => {

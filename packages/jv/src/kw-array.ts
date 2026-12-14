@@ -9,8 +9,9 @@ import { sub } from "./kernel.ts"
 import { unevaluatedItemsOk } from "./kw-unevaluated.ts"
 import { duplicatePair } from "./unique.ts"
 import type { ArrKw, SNode } from "./node.ts"
-import { allPass, fail, type Check, type State } from "./state.ts"
+import { fail, type State } from "./state.ts"
 import { CONTAINS_STEP, ITEMS_STEP } from "./steps.ts"
+import { decide, isQuiet, known, mayDecide, quietFrom, remember } from "./verdict.ts"
 
 const maxItemsOk = (k: ArrKw, data: readonly unknown[], st: State): boolean => {
   const max = k.maxItems
@@ -124,6 +125,23 @@ const containsOk = (k: ArrKw, data: readonly unknown[], st: State): boolean => {
   if (schema === null || (max === undefined && min === 0)) return true
   if (max !== undefined && min > max) return containsError(k, st)
   if (schema.kind === K_TRUE) return countOk(k, data.length) || containsError(k, st)
+  return quietContains(schema, k, st) ? decide(containsRun, k, data, st) : containsRun(k, data, st)
+}
+
+/** The error pass may decide `contains` by a verdict run (verdict.ts). */
+const quietContains = (schema: SNode, k: ArrKw, st: State): boolean => {
+  if (!mayDecide(st)) return false
+  if (!st.counted) return true
+  if (!known(st, k.containsQuiet))
+    k.containsQuiet = remember(st, k.containsQuiet, quietFrom(st.source, [schema], st.refPaths))
+  return isQuiet(st, k.containsQuiet)
+}
+
+/** The `contains` loop and error (the schema is not always valid and the limits can be met). */
+const containsRun = (k: ArrKw, data: readonly unknown[], st: State): boolean => {
+  const schema = k.contains
+  /* v8 ignore next -- checked by containsOk */
+  if (schema === null) return true
   const before = st.errors.length
   st.composite++
   const valid = countContains(schema, k, data, st)
@@ -133,8 +151,18 @@ const containsOk = (k: ArrKw, data: readonly unknown[], st: State): boolean => {
   return true
 }
 
-/** Ajv's indexed duplicate search for primitive item types (strings get a suffix when several types are allowed). */
-const duplicateIndexed = (k: ArrKw, data: readonly unknown[]): readonly [number, number] | null => {
+/** Up to this length the typed duplicate search compares pairs instead of building an index. */
+const TYPED_PAIRWISE = 16
+
+/**
+ * The indexed duplicate search for primitive item types: from the last item down, the first item whose index key
+ * was seen at a later index, with the smallest such index. The key is the item as a string, with a suffix for strings
+ * when several types are allowed; keys live in a plain object, where `__proto__` is never found.
+ */
+const duplicateIndexed = (k: ArrKw, data: readonly unknown[]): readonly [number, number] | null =>
+  data.length <= TYPED_PAIRWISE ? duplicateTyped(k, data) : duplicateByIndex(k, data)
+
+const duplicateByIndex = (k: ArrKw, data: readonly unknown[]): readonly [number, number] | null => {
   const indices: Record<string, unknown> = {}
   for (let i = data.length; i--;) {
     const item = data[i]
@@ -145,6 +173,32 @@ const duplicateIndexed = (k: ArrKw, data: readonly unknown[]): readonly [number,
     indices[key] = i
   }
   return null
+}
+
+/**
+ * The same pair by comparing items: keys are equal exactly for equal items of one type (`NaN` with `NaN`, `0` with
+ * `-0`), since string keys of several types end with the suffix and no other key does, and `String` is one-to-one on
+ * numbers apart from those two.
+ */
+const duplicateTyped = (k: ArrKw, data: readonly unknown[]): readonly [number, number] | null => {
+  const proto = k.uniqueTypeCount === 1
+  for (let i = data.length - 1; i >= 0; i--) {
+    const item = data[i]
+    if (!typeOk(k.uniqueTypes, item) || (proto && item === "__proto__")) continue
+    const j = laterEqual(k, data, i)
+    if (j >= 0) return [i, j]
+  }
+  return null
+}
+
+/** The smallest index after `i` holding an item of the allowed types equal to item `i` (-1: none). */
+const laterEqual = (k: ArrKw, data: readonly unknown[], i: number): number => {
+  const item = data[i]
+  for (let j = i + 1; j < data.length; j++) {
+    const other = data[j]
+    if ((other === item || (other !== other && item !== item)) && typeOk(k.uniqueTypes, other)) return j
+  }
+  return -1
 }
 
 const uniqueOk = (k: ArrKw, data: readonly unknown[], st: State): boolean => {
@@ -168,21 +222,22 @@ const secondOfSequence = (k: ArrKw, data: readonly unknown[], st: State): boolea
 const additionalFirstOk = (k: ArrKw, data: readonly unknown[], st: State): boolean =>
   !k.addItemsFirst || additionalItemsOk(k, data, st)
 
-const ARRAY_CHECKS: readonly Check<ArrKw, readonly unknown[]>[] = [
-  maxItemsOk,
-  minItemsOk,
-  additionalFirstOk,
-  tupleOk,
-  secondOfSequence,
-  itemsOk,
-  containsOk,
-  uniqueOk,
-]
+/** allErrors: every array keyword up to uniqueItems runs. */
+const allArrayOk = (k: ArrKw, data: readonly unknown[], st: State): boolean => {
+  const max = maxItemsOk(k, data, st)
+  const min = minItemsOk(k, data, st)
+  const additional = additionalFirstOk(k, data, st)
+  const tuple = tupleOk(k, data, st)
+  const second = secondOfSequence(k, data, st)
+  const items = itemsOk(k, data, st)
+  const contains = containsOk(k, data, st)
+  return uniqueOk(k, data, st) && max && min && additional && tuple && second && items && contains
+}
 
 /** The array group of `node` for an array value. */
 export const arrayGroup = (node: SNode, k: ArrKw, data: readonly unknown[], st: State): boolean => {
   if (!st.collect || !st.allErrors) return arrayFast(node, k, data, st)
-  const valid = allPass(ARRAY_CHECKS, k, data, st)
+  const valid = allArrayOk(k, data, st)
   return unevaluatedItemsOk(node, k, data, st) && valid
 }
 

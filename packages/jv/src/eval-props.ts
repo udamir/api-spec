@@ -22,7 +22,7 @@ import {
   type ItemsEvaluation,
   type Ops,
 } from "./eval-ops.ts"
-import { keywordOrder } from "./keywords.ts"
+import { presentKeywords } from "./keywords.ts"
 import { itemAt } from "./base.ts"
 import type { NodeSource, SNode } from "./node.ts"
 import { ELSE_STEP, THEN_STEP } from "./steps.ts"
@@ -185,8 +185,7 @@ export class EvalCompiler {
     const raw = site.node.raw
     /* v8 ignore next -- a normal node is prepared from an object */
     if (typeof raw !== "object" || raw === null) return
-    for (const keyword of keywordOrder(this.vocab))
-      if (Reflect.get(raw, keyword) !== undefined) HANDLERS.get(keyword)?.(this, site)
+    for (const keyword of presentKeywords(this.vocab, raw)) HANDLERS.get(keyword)?.(this, site)
     site.prog.final = site.state
     site.prog.finalItems = site.items
   }

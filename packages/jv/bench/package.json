@@ -5,10 +5,11 @@
   "description": "Benchmarks of @api-spec/jv against Ajv: validation throughput, compile time, import time",
   "type": "module",
   "scripts": {
-    "bench": "node throughput.ts && node compile.ts && node startup.ts && node report.ts",
+    "bench": "node throughput.ts && node compile.ts && node startup.ts && node formats.ts && node report.ts",
     "bench:throughput": "node throughput.ts",
     "bench:compile": "node compile.ts",
     "bench:startup": "node startup.ts",
+    "bench:formats": "node formats.ts",
     "report": "node report.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "report:check": "node report.ts --check",

@@ -5,7 +5,7 @@
 // draft-04 against the draft4 instance's standard meta-schema (`meta.ts`).
 //
 // The meta-schema documents in `meta/` are the JSON Schema project's own (https://json-schema.org/, repository
-// json-schema-org/json-schema-spec, BSD-3-Clause or AFL-3.0), byte for byte as in that repository at the commits
+// json-schema-org/json-schema-spec), byte for byte as in that repository at the commits
 // d4c5b3a (draft-04), 06dec09 (draft-06), da318f9 (draft-07), 8a6c590 (2019-09) and 0e08f03 (2020-12).
 
 import draft04 from "./meta/draft-04.json" with { type: "json" }

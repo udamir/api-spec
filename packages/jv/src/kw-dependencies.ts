@@ -72,6 +72,7 @@ const schemaDepsOk = (
 }
 
 export const dependenciesOk = (k: ObjKw, data: Data, st: State): boolean => {
+  if (k.depsProp === null && k.depsSchema === null) return true
   if (!st.collect || !st.allErrors)
     return propertyDepsOk("dependencies", k.depsProp, data, st) && schemaDepsOk(k.depsSchema, data, st, st.prog?.deps)
   const a = propertyDepsOk("dependencies", k.depsProp, data, st)

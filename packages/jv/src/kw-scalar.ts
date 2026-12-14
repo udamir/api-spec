@@ -5,7 +5,7 @@
 import { ucs2length } from "./equal.ts"
 import { limitFails } from "./formats.ts"
 import type { NumKw, StrKw } from "./node.ts"
-import { allPass, fail, type Check, type State } from "./state.ts"
+import { fail, type State } from "./state.ts"
 
 const limitError = (st: State, keyword: string, comparison: string, limit: number): false => {
   if (st.collect) fail(st, keyword, { comparison, limit }, `must be ${comparison} ${limit}`)
@@ -64,18 +64,19 @@ const numberFormatOk = (k: NumKw, data: number, st: State): boolean => {
   return f === null || f.check(data) || formatError(st, f.name)
 }
 
-const NUMBER_CHECKS: readonly Check<NumKw, number>[] = [
-  maximumOk,
-  minimumOk,
-  exclusiveOk,
-  exclusiveMinOk,
-  multipleOfOk,
-  numberFormatOk,
-]
+/** allErrors: every number keyword runs. */
+const allNumberOk = (k: NumKw, data: number, st: State): boolean => {
+  const max = maximumOk(k, data, st)
+  const min = minimumOk(k, data, st)
+  const exclMax = exclusiveOk(k, data, st)
+  const exclMin = exclusiveMinOk(k, data, st)
+  const multiple = multipleOfOk(k, data, st)
+  return numberFormatOk(k, data, st) && max && min && exclMax && exclMin && multiple
+}
 
 /** The number group of a node for a number value. */
 export const numberGroup = (k: NumKw, data: number, st: State): boolean => {
-  if (st.collect && st.allErrors) return allPass(NUMBER_CHECKS, k, data, st)
+  if (st.collect && st.allErrors) return allNumberOk(k, data, st)
   return (
     maximumOk(k, data, st) &&
     minimumOk(k, data, st) &&
@@ -126,11 +127,18 @@ const limitsOk = (k: StrKw, data: string, st: State): boolean => {
   return ok
 }
 
-const STRING_CHECKS: readonly Check<StrKw, string>[] = [maxLengthOk, minLengthOk, patternOk, stringFormatOk, limitsOk]
+/** allErrors: every string keyword runs. */
+const allStringOk = (k: StrKw, data: string, st: State): boolean => {
+  const max = maxLengthOk(k, data, st)
+  const min = minLengthOk(k, data, st)
+  const pattern = patternOk(k, data, st)
+  const format = stringFormatOk(k, data, st)
+  return limitsOk(k, data, st) && max && min && pattern && format
+}
 
 /** The string group of a node for a string value. */
 export const stringGroup = (k: StrKw, data: string, st: State): boolean => {
-  if (st.collect && st.allErrors) return allPass(STRING_CHECKS, k, data, st)
+  if (st.collect && st.allErrors) return allStringOk(k, data, st)
   return (
     maxLengthOk(k, data, st) &&
     minLengthOk(k, data, st) &&

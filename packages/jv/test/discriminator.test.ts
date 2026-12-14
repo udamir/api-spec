@@ -187,3 +187,16 @@ describe("Redocly's other Ajv options", () => {
     ])
   })
 })
+
+describe("discriminator below a composite", () => {
+  it("collects the composite's branches when errorMessage counts the errors", () => {
+    const document = {
+      schemas: {
+        ...pets.schemas,
+        Wrapper: { anyOf: [{ $ref: "#/schemas/Pet" }, { type: "string" }], errorMessage: "bad" },
+      },
+    }
+    expect(summary(check(document, "/schemas/Wrapper", 5))).toEqual([" #/errorMessage bad"])
+    expect(check(document, "/schemas/Wrapper", { kind: "doggo" })).toBeNull()
+  })
+})

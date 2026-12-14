@@ -32,10 +32,9 @@ const callBody = (target: SNode, data: unknown, st: State): boolean => {
     st.env = env
     return valid
   }
-  const { errors, composite, spath, propertyName, fnDepth, fnLevel, fnKeys } = st
+  const { errors, composite, spath, propertyName, fnDepth, fnLevel } = st
   st.fnDepth = st.dpath.length
   st.fnLevel = st.dvals.length - 1
-  st.fnKeys = st.dkeys.length
   st.errors = []
   st.composite = 0
   st.returned = false
@@ -49,7 +48,6 @@ const callBody = (target: SNode, data: unknown, st: State): boolean => {
   st.propertyName = propertyName
   st.fnDepth = fnDepth
   st.fnLevel = fnLevel
-  st.fnKeys = fnKeys
   st.returned = false
   st.env = env
   for (const error of calleeErrors) errors.push(error)

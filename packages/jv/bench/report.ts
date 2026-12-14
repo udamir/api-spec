@@ -48,9 +48,17 @@ interface StartupSample {
   readonly importMs: number
 }
 
+interface FormatSample {
+  readonly validNs: number
+  readonly invalidNs: number
+  readonly validPassed: number
+  readonly invalidPassed: number
+}
+
 type Throughput = Result<ThroughputSample, { rounds: number; warmPasses: number; corpus: Corpus }>
 type Compile = Result<CompileSample, { rounds: number; corpus: Corpus }>
 type Startup = Result<StartupSample, { rounds: number }>
+type Formats = Result<FormatSample, { rounds: number; baseline: string; tools: readonly string[]; formats: readonly string[] }>
 
 const read = <T>(name: string): T | undefined => {
   const file = join(RESULTS, `${name}.json`)
@@ -167,6 +175,39 @@ const startupSection = (result: Startup): string[] => {
   ]
 }
 
+/** Nanoseconds with one decimal. */
+const ns = (value: number): string => value.toFixed(1)
+
+const formatsSection = (result: Formats): string[] => {
+  const { baseline, formats, tools } = result.config
+  const of = (tool: string, format: string, pick: (s: FormatSample) => number): number =>
+    median(cell(result, `${tool}/${format}`)?.samples.map(pick) ?? [Number.NaN])
+  const ratio = (format: string, pick: (s: FormatSample) => number): string =>
+    `${(of("jv", format, pick) / of("baseline", format, pick)).toFixed(2)}`
+  const valid = (s: FormatSample): number => s.validNs
+  const invalid = (s: FormatSample): number => s.invalidNs
+  const rows = formats.map((format) => [
+    `\`${format}\``,
+    ...tools.map((tool) => ns(of(tool, format, valid))),
+    ratio(format, valid),
+    ...tools.map((tool) => ns(of(tool, format, invalid))),
+    ratio(format, invalid),
+  ])
+  const names = tools.map((tool) => (tool === "baseline" ? `jv ${baseline}` : tool))
+  return [
+    "## Format checks",
+    "",
+    `One check of a string format on realistic values (\`lib/format-samples.ts\`: valid values, and near misses that fail), in nanoseconds per check: jv's checkers in the working tree (jv), those of jv at revision ${baseline} (the baseline) and ajv-formats' "full" mode as Ajv calls it. Per process the median of nine batches of 200,000 calls after a warm-up; median of ${result.config.rounds} fresh processes per cell. The ratio is jv over the baseline (below 1: faster).`,
+    "",
+    ...table(
+      ["Format", ...names.map((n) => `Valid: ${n}`), "Ratio", ...names.map((n) => `Invalid: ${n}`), "Ratio"],
+      rows,
+    ),
+    "",
+    environmentLine(result.environment),
+  ]
+}
+
 const versionsLine = (results: readonly (Result<unknown, unknown> | undefined)[]): string => {
   const versions = results.find((r) => r !== undefined)?.versions ?? {}
   return `Versions: ${Object.entries(versions)
@@ -174,11 +215,12 @@ const versionsLine = (results: readonly (Result<unknown, unknown> | undefined)[]
     .join(", ")}.`
 }
 
-const benchReadme = (throughput?: Throughput, compile?: Compile, startup?: Startup): string => {
+const benchReadme = (throughput?: Throughput, compile?: Compile, startup?: Startup, formats?: Formats): string => {
   const sections = [
     throughput && throughputSection(throughput),
     compile && compileSection(compile),
     startup && startupSection(startup),
+    formats && formatsSection(formats),
   ].filter((s) => s !== undefined)
   return [
     "# @api-spec/jv benchmarks",
@@ -196,6 +238,7 @@ const benchReadme = (throughput?: Throughput, compile?: Compile, startup?: Start
     "pnpm bench:throughput   # results/throughput.json",
     "pnpm bench:compile      # results/compile.json",
     "pnpm bench:startup      # results/startup.json",
+    "pnpm bench:formats      # results/formats.json (--baseline <git revision>, default HEAD)",
     "pnpm report             # this file and the summary in ../README.md",
     "```",
     "",
@@ -265,9 +308,10 @@ const withSummary = (file: string, content: string): string => {
 const throughput = read<Throughput>("throughput")
 const compile = read<Compile>("compile")
 const startup = read<Startup>("startup")
+const formats = read<Formats>("formats")
 const PACKAGE_README = join(BENCH, "../README.md")
 const outputs: [string, string][] = [
-  [join(BENCH, "README.md"), benchReadme(throughput, compile, startup)],
+  [join(BENCH, "README.md"), benchReadme(throughput, compile, startup, formats)],
   [PACKAGE_README, withSummary(PACKAGE_README, summary(throughput, compile, startup))],
 ]
 

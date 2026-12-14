@@ -208,10 +208,18 @@ describe("ignoreErrorMessage", () => {
         Name: { type: "string", minLength: 3, errorMessage: "too short" },
         Only: { errorMessage: "never" },
         Holder: { type: "object", properties: { name: { $ref: "#/components/schemas/Name" } }, required: ["id"] },
+        Either: { anyOf: [{ $ref: "#/components/schemas/Name" }, { type: "number" }], maxLength: 4 },
+        Plain: { oneOf: [{ type: "string" }, { minLength: 2 }], errorMessage: "plain" },
       },
     },
   }
   const cases = [
+    ["/components/schemas/Either", "a"],
+    ["/components/schemas/Either", "abcde"],
+    ["/components/schemas/Either", 1],
+    ["/components/schemas/Plain", "a"],
+    ["/components/schemas/Plain", "abc"],
+    ["/components/schemas/Plain", 1],
     ["/components/schemas/Name", "a"],
     ["/components/schemas/Name", 1],
     ["/components/schemas/Only", 1],

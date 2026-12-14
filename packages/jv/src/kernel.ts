@@ -45,7 +45,6 @@ const pathed = (node: SNode, data: unknown, st: State, step: Step): boolean => {
   if (key !== null) {
     st.dpath.push(key)
     st.dynamic.push(step.dynamic)
-    st.dkeys.push(key)
   }
   if (level) st.dvals.push(data)
   const ok = kernel.validate(node, data, st)
@@ -53,7 +52,6 @@ const pathed = (node: SNode, data: unknown, st: State, step: Step): boolean => {
   if (key !== null) {
     st.dpath.pop()
     st.dynamic.pop()
-    st.dkeys.pop()
   }
   st.spath.pop()
   return ok

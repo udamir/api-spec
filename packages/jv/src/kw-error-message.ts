@@ -66,7 +66,7 @@ const pointed = (pointer: Pointer, st: State): unknown => {
   if (pointer.up === null) return read(st.dvals[0], pointer.segments)
   if (!pointer.key) return read(st.dvals[top - pointer.up], pointer.segments)
   const index = top - st.fnLevel - pointer.up
-  return st.dkeys[st.fnKeys + index - 1]
+  return st.dpath[st.fnDepth + index - 1]
 }
 
 /** The message text: `JSON.stringify` of each pointed value; a template of one pointer alone can be `undefined`. */

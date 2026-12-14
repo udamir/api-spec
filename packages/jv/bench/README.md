@@ -13,6 +13,7 @@ pnpm bench              # every benchmark, then the report
 pnpm bench:throughput   # results/throughput.json
 pnpm bench:compile      # results/compile.json
 pnpm bench:startup      # results/startup.json
+pnpm bench:formats      # results/formats.json (--baseline <git revision>, default HEAD)
 pnpm report             # this file and the summary in ../README.md
 ```
 
@@ -24,12 +25,12 @@ Every `example` and `default` next to a schema in 60 OpenAPI documents of the co
 
 | Validator | Checks | Valid / invalid / issues | First pass | Warm pass | Warm checks/s |
 |---|---:|---:|---:|---:|---:|
-| jv `SchemaValidator` | 8,831 | 8,712 / 101 / 18 | 71.7 ms (66.8 ms–75.7 ms) | 2.71 ms (2.16 ms–3.48 ms) | 3,263,489 |
-| Ajv `validate` | 8,831 | 8,712 / 101 / 18 | 734 ms (704 ms–911 ms) | 3.27 ms (2.96 ms–8.73 ms) | 2,697,312 |
-| jv `DocumentValidator` | 9,078 | 8,939 / 120 / 19 | 115 ms (108 ms–185 ms) | 3.40 ms (2.88 ms–7.17 ms) | 2,671,572 |
-| Ajv `getSchema` on the document | 9,078 | 8,936 / 120 / 22 | 1.11 s (1.01 s–2.29 s) | 3.32 ms (2.52 ms–6.85 ms) | 2,734,337 |
+| jv `SchemaValidator` | 8,831 | 8,712 / 101 / 18 | 61.3 ms (57.9 ms–62.3 ms) | 1.82 ms (1.74 ms–1.87 ms) | 4,862,885 |
+| Ajv `validate` | 8,831 | 8,712 / 101 / 18 | 694 ms (663 ms–698 ms) | 3.48 ms (3.02 ms–3.73 ms) | 2,536,186 |
+| jv `DocumentValidator` | 9,078 | 8,939 / 120 / 19 | 99.5 ms (97.8 ms–104 ms) | 1.93 ms (1.88 ms–2.34 ms) | 4,713,396 |
+| Ajv `getSchema` on the document | 9,078 | 8,936 / 120 / 22 | 981 ms (958 ms–1.02 s) | 2.56 ms (2.40 ms–2.81 ms) | 3,553,033 |
 
-2026-12-14T09:26:19Z, Node v26.13.1, darwin-arm64, Apple M5 Pro (15 cores, 24 GiB), load average 2.75 / 8.04 / 6.87 at the start, 5.81 / 7.89 / 6.90 at the end (**high load**: the numbers are less reliable).
+2026-12-14T17:38:27Z, Node v26.13.1, darwin-arm64, Apple M5 Pro (15 cores, 24 GiB), load average 3.92 / 4.18 / 5.16 at the start, 2.37 / 3.71 / 4.93 at the end (**high load**: the numbers are less reliable).
 
 ## Compile time
 
@@ -37,12 +38,12 @@ The schemas of the same checks compiled without validating: `prepare` and `ajv.c
 
 | Validator | Schemas | Not compiled | Compile |
 |---|---:|---:|---:|
-| jv `SchemaValidator` | 8,831 | – | 63.0 ms (61.3 ms–88.6 ms) |
-| Ajv `validate` | 8,831 | 18 | 622 ms (602 ms–759 ms) |
-| jv `DocumentValidator` | 9,078 | – | 57.2 ms (51.2 ms–94.8 ms) |
-| Ajv `getSchema` on the document | 9,078 | 22 | 990 ms (906 ms–1.39 s) |
+| jv `SchemaValidator` | 8,831 | – | 55.9 ms (52.2 ms–56.8 ms) |
+| Ajv `validate` | 8,831 | 18 | 592 ms (586 ms–597 ms) |
+| jv `DocumentValidator` | 9,078 | – | 49.0 ms (47.6 ms–51.4 ms) |
+| Ajv `getSchema` on the document | 9,078 | 22 | 870 ms (785 ms–896 ms) |
 
-2026-12-14T09:27:28Z, Node v26.13.1, darwin-arm64, Apple M5 Pro (15 cores, 24 GiB), load average 6.71 / 8.04 / 6.96 at the start, 5.09 / 7.35 / 6.77 at the end (**high load**: the numbers are less reliable).
+2026-12-14T17:39:27Z, Node v26.13.1, darwin-arm64, Apple M5 Pro (15 cores, 24 GiB), load average 2.66 / 3.75 / 4.94 at the start, 2.48 / 3.52 / 4.77 at the end.
 
 ## Import and startup
 
@@ -50,11 +51,38 @@ A fresh Node process imports one entry (the build in `dist/`): the import time i
 
 | Import | Import time | Process | Over the floor |
 |---|---:|---:|---:|
-| Node, nothing imported | 0.01 ms (0.01 ms–0.01 ms) | 57.8 ms (55.7 ms–61.3 ms) | – |
-| `@api-spec/jv` | 4.57 ms (4.34 ms–5.02 ms) | 62.5 ms (60.2 ms–66.4 ms) | 4.71 ms |
-| `@api-spec/jv/examples` | 5.67 ms (5.47 ms–8.56 ms) | 63.5 ms (61.4 ms–77.3 ms) | 5.73 ms |
-| Ajv (draft 4 and 2020-12 builds, ajv-formats) | 11.8 ms (11.4 ms–25.4 ms) | 69.8 ms (67.2 ms–100 ms) | 12.0 ms |
+| Node, nothing imported | 0.01 ms (0.01 ms–0.01 ms) | 53.8 ms (52.9 ms–55.9 ms) | – |
+| `@api-spec/jv` | 4.61 ms (4.44 ms–4.69 ms) | 59.0 ms (58.0 ms–61.4 ms) | 5.16 ms |
+| `@api-spec/jv/examples` | 5.76 ms (5.60 ms–5.88 ms) | 60.4 ms (58.7 ms–63.2 ms) | 6.60 ms |
+| Ajv (draft 4 and 2020-12 builds, ajv-formats) | 11.2 ms (11.0 ms–11.5 ms) | 65.5 ms (64.3 ms–69.7 ms) | 11.6 ms |
 
-2026-12-14T09:28:32Z, Node v26.13.1, darwin-arm64, Apple M5 Pro (15 cores, 24 GiB), load average 5.09 / 7.35 / 6.77 at the start, 5.73 / 7.44 / 6.80 at the end (**high load**: the numbers are less reliable).
+2026-12-14T17:40:23Z, Node v26.13.1, darwin-arm64, Apple M5 Pro (15 cores, 24 GiB), load average 2.48 / 3.52 / 4.77 at the start, 2.36 / 3.47 / 4.75 at the end.
+
+## Format checks
+
+One check of a string format on realistic values (`lib/format-samples.ts`: valid values, and near misses that fail), in nanoseconds per check: jv's checkers in the working tree (jv), those of jv at revision 0c1d987a604d (the baseline) and ajv-formats' "full" mode as Ajv calls it. Per process the median of nine batches of 200,000 calls after a warm-up; median of 11 fresh processes per cell. The ratio is jv over the baseline (below 1: faster).
+
+| Format | Valid: jv | Valid: jv 0c1d987a604d | Valid: ajv-formats | Ratio | Invalid: jv | Invalid: jv 0c1d987a604d | Invalid: ajv-formats | Ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `date` | 16.1 | 64.1 | 63.9 | 0.25 | 13.8 | 42.1 | 43.0 | 0.33 |
+| `time` | 20.8 | 64.5 | 66.2 | 0.32 | 10.1 | 31.4 | 31.3 | 0.32 |
+| `date-time` | 37.0 | 181.5 | 180.1 | 0.20 | 16.2 | 91.4 | 91.7 | 0.18 |
+| `duration` | 19.2 | 19.6 | 19.6 | 0.98 | 5.6 | 11.9 | 11.8 | 0.47 |
+| `uri` | 54.3 | 71.1 | 71.3 | 0.76 | 29.8 | 140.2 | 141.4 | 0.21 |
+| `uri-reference` | 44.9 | 52.9 | 52.6 | 0.85 | 38.5 | 99.8 | 100.1 | 0.39 |
+| `uri-template` | 25.0 | 25.8 | 25.7 | 0.97 | 17.5 | 26.0 | 26.2 | 0.68 |
+| `url` | 70.5 | 81.5 | 81.7 | 0.87 | 32.4 | 46.7 | 46.8 | 0.69 |
+| `email` | 23.3 | 26.5 | 26.6 | 0.88 | 15.6 | 15.9 | 15.9 | 0.98 |
+| `hostname` | 22.6 | 40.6 | 39.8 | 0.56 | 10.5 | 32.4 | 32.3 | 0.32 |
+| `ipv4` | 12.7 | 12.6 | 12.4 | 1.01 | 11.6 | 11.4 | 11.1 | 1.02 |
+| `ipv6` | 48.0 | 146.0 | 147.3 | 0.33 | 27.6 | 125.7 | 126.8 | 0.22 |
+| `regex` | 42.0 | 42.1 | 42.1 | 1.00 | 692.1 | 729.3 | 708.7 | 0.95 |
+| `uuid` | 47.5 | 48.0 | 47.5 | 0.99 | 12.4 | 37.5 | 36.9 | 0.33 |
+| `json-pointer` | 9.2 | 18.8 | 18.9 | 0.49 | 6.2 | 11.6 | 11.6 | 0.54 |
+| `json-pointer-uri-fragment` | 24.6 | 26.9 | 26.6 | 0.91 | 7.7 | 15.6 | 15.5 | 0.49 |
+| `relative-json-pointer` | 10.4 | 14.0 | 14.3 | 0.75 | 3.4 | 8.1 | 7.9 | 0.42 |
+| `byte` | 15.8 | 28.6 | 29.2 | 0.55 | 19.6 | 39.0 | 43.0 | 0.50 |
+
+2026-12-14T17:40:28Z, Node v26.13.1, darwin-arm64, Apple M5 Pro (15 cores, 24 GiB), load average 2.36 / 3.47 / 4.75 at the start, 1.79 / 2.67 / 4.19 at the end.
 
 Versions: @api-spec/jv 0.1.0, ajv 8.20.0, ajv-draft-04 1.0.0, ajv-formats 2.1.1.

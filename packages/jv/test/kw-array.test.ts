@@ -75,6 +75,34 @@ describe("array keywords", () => {
       ["a", null, null],
       ["a", "a"],
     ])
+    expectParity({ uniqueItems: true, items: { type: ["number", "boolean", "null"] } }, [
+      [Number.NaN, 1, Number.NaN],
+      [0, -0],
+      [true, 1, true],
+      [null, "null", null],
+      ["x", "x", 1],
+    ])
+    expectParity({ uniqueItems: true, items: { type: "string" } }, [
+      ["__proto__", "__proto__"],
+      ["toString", "a", "toString"],
+      ["a", 1, "b", "a", 1],
+    ])
+    expectParity({ uniqueItems: true, items: { type: ["string", "integer"] } }, [
+      ["__proto__", "__proto__"],
+      [1.5, 2, 1.5, 2],
+    ])
+    const long = Array.from({ length: 20 }, (_, i) => `v${i}`)
+    expectParity({ uniqueItems: true, items: { type: "string" } }, [
+      long,
+      [...long, "v3"],
+      ["__proto__", ...long, "__proto__"],
+    ])
+    expectParity({ uniqueItems: true, items: { type: ["string", "number"] } }, [
+      [...long, 1, "1"],
+      [...long, 1, "1", 1],
+      [...long, "v1"],
+      [...long, true, null, "v2"],
+    ])
     expectParity({ uniqueItems: true, items: { type: "object" } }, [[{}, {}]])
     expectParity({ uniqueItems: true, items: { type: "bad" } }, [[1]])
   })

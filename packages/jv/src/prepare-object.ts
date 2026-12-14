@@ -1,10 +1,10 @@
 // Object keywords: maxProperties, minProperties, required, propertyNames, additionalProperties, dependencies,
 // properties, patternProperties, dependentRequired, dependentSchemas, unevaluatedProperties.
 
-import { isObject, isString, type JsonObject } from "./base.ts"
+import { isObject, isString, itemAt, type JsonObject } from "./base.ts"
 import { VOCAB_2019 } from "./constants.ts"
 import { hasAny, numberAt, type Factory } from "./factory.ts"
-import { addIssue, DependentSchema, ObjKw, Step, type Raw, type SNode } from "./node.ts"
+import { addIssue, DependentSchema, KeyPattern, ObjKw, PropEntry, Step, type Raw, type SNode } from "./node.ts"
 import { prepareDiscriminator } from "./prepare-discriminator.ts"
 import { childStep } from "./steps.ts"
 
@@ -33,6 +33,8 @@ const prepareProperties = (f: Factory, raw: Raw, k: ObjKw): void => {
   k.propKeys = names
   k.propNodes = names.map((name) => f.member(properties[name]))
   k.propSteps = names.map((name) => childStep("properties", name, name))
+  k.entries = names.map((name, i) => new PropEntry(name, itemAt(k.propNodes, i), itemAt(k.propSteps, i)))
+  k.protoOwn = names.length > 8 && Object.prototype.hasOwnProperty.call(properties, "__proto__")
   if (names.length >= INDEXED && !names.some((name) => name in Object.prototype))
     k.propIndex = new Map(names.map((name, i) => [name, i]))
 }
@@ -53,7 +55,22 @@ const preparePatterns = (f: Factory, raw: Raw, node: SNode, k: ObjKw): void => {
     addIssue(node, `patternProperties:${source}`, { missing: false, message: re })
     return NEVER
   })
+  k.keyPatterns = sources.map(
+    (source, i) =>
+      new KeyPattern(
+        itemAt(k.patterns, i),
+        literalPrefix(source),
+        itemAt(k.patternNodes, i),
+        itemAt(k.patternSteps, i),
+      ),
+  )
 }
+
+/** `^` followed by characters that match only themselves (with or without the `u` flag). */
+const LITERAL_PREFIX = /^\^[\w\- !"#%&',/:;<=>@`~]*$/
+
+/** The prefix a pattern matches exactly (such a pattern always compiles), or `null`. */
+const literalPrefix = (source: string): string | null => (LITERAL_PREFIX.test(source) ? source.slice(1) : null)
 
 const propertyDeps = (map: JsonObject): (readonly [string, readonly string[]])[] =>
   propertyNames(map).flatMap((name) => {

@@ -15,6 +15,8 @@ const NO_NODES: readonly SNode[] = []
 const NO_STRINGS: readonly string[] = []
 const NO_STEPS: readonly Step[] = []
 const NO_RAW: Raw = {}
+const NO_ENTRIES: readonly PropEntry[] = []
+const NO_PATTERNS: readonly KeyPattern[] = []
 
 /**
  * How a subschema is reached: the schema path segments after the parent (`properties/foo`, `allOf/0`, `items`) and
@@ -60,6 +62,38 @@ export class DependentSchema {
   }
 }
 
+/** A `properties` entry: the name, its subschema and the step to it. */
+export class PropEntry {
+  readonly name: string
+  readonly node: SNode
+  readonly step: Step
+  constructor(name: string, node: SNode, step: Step) {
+    this.name = name
+    this.node = node
+    this.step = step
+  }
+}
+
+/**
+ * A `patternProperties` entry: the pattern, its subschema and its shared step. A pattern that is `^` and literal
+ * characters only is tested as a prefix, which matches exactly the keys the regular expression matches.
+ */
+export class KeyPattern {
+  readonly re: RegExp
+  readonly prefix: string | null
+  readonly node: SNode
+  readonly step: Step
+  constructor(re: RegExp, prefix: string | null, node: SNode, step: Step) {
+    this.re = re
+    this.prefix = prefix
+    this.node = node
+    this.step = step
+  }
+  test(key: string): boolean {
+    return this.prefix === null ? this.re.test(key) : key.startsWith(this.prefix)
+  }
+}
+
 /** Shared step of keywords whose data key changes per item; `key` is set before each use. */
 export const ITEMS_STEP = new Step("items", 0, true, true)
 
@@ -67,6 +101,8 @@ export class AnyKw {
   hasConst = false
   constVal: unknown = undefined
   enumVals: readonly unknown[] | null = null
+  /** No `enum` value is an object or array: values compare with `===`. */
+  enumPrimitive = false
   not: SNode | null = null
   anyOf: readonly SNode[] | null = null
   oneOf: readonly SNode[] | null = null
@@ -82,12 +118,16 @@ export class AnyKw {
   dynRefs: readonly DynamicRef[] | null = null
   /** A `$ref` applied next to sibling keywords (Ajv's semantics for standalone schemas). */
   ref: SNode | null = null
+  /** Some of `anchors`, `dynRefs` and `ref` is set. */
+  refs = false
   /** Ajv skips `anyOf` when a branch is always valid (draft 4/7 only). */
   anyOfSkip = false
   /** From 2019-09 Ajv runs every `anyOf` branch (it merges the evaluated properties of each passing one). */
   anyOfAll = false
   /** A discriminator selects the `anyOf`/`oneOf` branch (Ajv's `discriminator` option): the keywords do not run. */
   discriminated = false
+  /** Whether the error pass may decide `anyOf`/`oneOf` by a verdict run, per `refPaths` setting (verdict.ts). */
+  quiet = 0
 }
 
 export class NumKw {
@@ -134,6 +174,8 @@ export class ArrKw {
   uniqueTypes = 0
   uniqueTypeCount = 0
   unevaluated: SNode | null = null
+  /** Whether the error pass may decide `contains` by a verdict run, per `refPaths` setting (verdict.ts). */
+  containsQuiet = 0
 }
 
 /** A prepared `discriminator`: the tag property, the composite keyword and the branch index of each tag value. */
@@ -163,10 +205,16 @@ export class ObjKw {
    * are then found from the object's own keys instead of one lookup per name (same results for plain objects).
    */
   propIndex: ReadonlyMap<string, number> | null = null
+  /** The `properties` entries in schema order. */
+  entries: readonly PropEntry[] = NO_ENTRIES
+  /** `__proto__` is a `properties` name for `additionalProperties` (an own member of more than 8 names). */
+  protoOwn = false
   patterns: readonly RegExp[] = []
   patternSrcs: readonly string[] = NO_STRINGS
   patternNodes: readonly SNode[] = NO_NODES
   patternSteps: readonly Step[] = NO_STEPS
+  /** The `patternProperties` entries in schema order. */
+  keyPatterns: readonly KeyPattern[] = NO_PATTERNS
   /** From 2019-09 without additionalProperties, Ajv validates every matching key before stopping. */
   patternsNoBreak = false
   depsProp: readonly (readonly [string, readonly string[]])[] | null = null

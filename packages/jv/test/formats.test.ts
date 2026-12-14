@@ -334,14 +334,14 @@ describe("string formats", () => {
   })
 
   it("check times with a leap second and an optional time zone", () => {
-    expect(time("23:59:60", false)).toBe(true)
-    expect(time("23:59:60Z", true)).toBe(true)
-    expect(time("22:59:60Z", true)).toBe(false)
-    expect(time("24:00:00", false)).toBe(false)
-    expect(time("12:00:00.5+01:00", true)).toBe(true)
-    expect(time("12:00", false)).toBe(false)
-    // ajv-formats 2.1.1 compares the missing time zone group (undefined) with "": a date-time needs none
-    expect(time("12:00:00", true)).toBe(true)
+    expect(time("23:59:60")).toBe(true)
+    expect(time("23:59:60Z")).toBe(true)
+    expect(time("22:59:60Z")).toBe(false)
+    expect(time("24:00:00")).toBe(false)
+    expect(time("12:00:00.5+01:00")).toBe(true)
+    expect(time("12:00")).toBe(false)
+    // the time zone is optional, in a time and in a date-time
+    expect(time("12:00:00")).toBe(true)
     expect(checkerOf("date-time").check("2020-01-01T12:00:00")).toBe(true)
     expect(checkerOf("date-time").check("2020-01-01T12:00:00Z extra")).toBe(false)
   })
