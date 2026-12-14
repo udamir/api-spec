@@ -1,4 +1,0 @@
-aas-v3.0.0-adeo_kafka_request_reply_asyncapi.yml: fast-lint 11, Spectral 9, speclint-poc 9; fast-lint/Spectral: invalid-ref 2/0
-aas-v3.0.0-social_media_backend_asyncapi.yaml: fast-lint 17, Spectral 17, speclint-poc 15; fast-lint/Spectral: 
-oas-pandascore_co.yaml: fast-lint 132, Spectral 146, speclint-poc 132; fast-lint/Spectral: oas3-valid-media-example 42/56
-documents 81; totals: fast-lint 13553, Spectral 13565, speclint-poc 13549

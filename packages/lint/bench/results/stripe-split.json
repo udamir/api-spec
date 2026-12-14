@@ -1,337 +1,355 @@
 {
- "scenario": "stripe-split",
- "runs": 5,
- "date": "2026-12-03T23:36:05.941Z",
+ "args": [
+  "stripe-split",
+  "5"
+ ],
+ "benchmark": "stripe-split",
  "cases": [
   {
    "id": "fast-lint",
-   "tool": "fast-lint",
-   "ruleset": "same",
    "input": "Stripe split (747 files)",
    "processes": 1,
+   "ruleset": "same",
+   "samples": [
+    {
+     "cpu": 800,
+     "exits": [
+      0
+     ],
+     "failures": [],
+     "results": 830,
+     "rss": 244269056,
+     "wall": 464.071916
+    },
+    {
+     "cpu": 820.0000000000001,
+     "exits": [
+      0
+     ],
+     "failures": [],
+     "results": 830,
+     "rss": 244269056,
+     "wall": 474.044833
+    },
+    {
+     "cpu": 830.0000000000001,
+     "exits": [
+      0
+     ],
+     "failures": [],
+     "results": 830,
+     "rss": 244350976,
+     "wall": 485.146084
+    },
+    {
+     "cpu": 810,
+     "exits": [
+      0
+     ],
+     "failures": [],
+     "results": 830,
+     "rss": 243646464,
+     "wall": 469.032958
+    },
+    {
+     "cpu": 830.0000000000001,
+     "exits": [
+      0
+     ],
+     "failures": [],
+     "results": 830,
+     "rss": 244580352,
+     "wall": 479.125958
+    }
+   ],
+   "tool": "fast-lint",
    "warmup": {
-    "wall": 445.492375,
     "cpu": 770,
-    "rss": 243613696,
     "exits": [
      0
     ],
+    "failures": [],
     "results": 830,
-    "failures": []
-   },
-   "samples": [
-    {
-     "wall": 464.071916,
-     "cpu": 800,
-     "rss": 244269056,
-     "exits": [
-      0
-     ],
-     "results": 830,
-     "failures": []
-    },
-    {
-     "wall": 474.044833,
-     "cpu": 820.0000000000001,
-     "rss": 244269056,
-     "exits": [
-      0
-     ],
-     "results": 830,
-     "failures": []
-    },
-    {
-     "wall": 485.146084,
-     "cpu": 830.0000000000001,
-     "rss": 244350976,
-     "exits": [
-      0
-     ],
-     "results": 830,
-     "failures": []
-    },
-    {
-     "wall": 469.032958,
-     "cpu": 810,
-     "rss": 243646464,
-     "exits": [
-      0
-     ],
-     "results": 830,
-     "failures": []
-    },
-    {
-     "wall": 479.125958,
-     "cpu": 830.0000000000001,
-     "rss": 244580352,
-     "exits": [
-      0
-     ],
-     "results": 830,
-     "failures": []
-    }
-   ]
+    "rss": 243613696,
+    "wall": 445.492375
+   }
   },
   {
    "id": "spectral",
-   "tool": "Spectral",
-   "ruleset": "same",
    "input": "Stripe split (747 files)",
    "processes": 1,
+   "ruleset": "same",
    "samples": [
     {
-     "wall": 1872398.071458,
      "cpu": 1689510,
-     "rss": 640794624,
      "exits": [
       -1
      ],
-     "results": null,
      "failures": [
       "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/spectral lint -r … exit -1 SIGTERM: time: command terminated abnormally\n     1872.40 real      1675.06 user        14.45 sys\n           640794624  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n              156605  page reclaims\n                 102  page faults\n                   0  swaps\n                 "
-     ]
+     ],
+     "results": null,
+     "rss": 640794624,
+     "wall": 1872398.071458
     }
-   ]
+   ],
+   "tool": "Spectral"
   },
   {
    "id": "speclint-poc",
-   "tool": "speclint-poc",
-   "ruleset": "same",
    "input": "Stripe split (747 files)",
    "processes": 1,
+   "ruleset": "same",
    "samples": [
     {
-     "wall": 36241.308958,
      "cpu": 70160,
-     "rss": 8943255552,
      "exits": [
       -1
      ],
-     "results": null,
      "failures": [
       "node --max-old-space-size=8192 /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/poc/p8-one.ts … exit -1 SIGABRT: \n<--- Last few GCs --->\n\n[93527:0xb7f40c000]    35652 ms: Mark-Compact 7971.8 (8254.7) -> 7971.8 (8254.7) MB, pooled: 0.0 MB, 581.40 / 0.00 ms (average mu = 0.284, current mu = 0.000) allocation failure; scavenge might not succeed\n[93527:0xb7f40c000]    36194 ms: Mark-Compact 7971.8 (8254.7) -> 7971.8 (8254.7) MB, pooled: 0.0 MB, 541.67 / 0.00 ms (average mu = 0.223, current mu = 0.000) allocation"
-     ]
+     ],
+     "results": null,
+     "rss": 8943255552,
+     "wall": 36241.308958
     }
-   ]
+   ],
+   "tool": "speclint-poc"
   },
   {
    "id": "vacuum same rules",
-   "tool": "vacuum",
-   "ruleset": "same",
    "input": "Stripe split (747 files)",
    "processes": 1,
+   "ruleset": "same",
+   "samples": [
+    {
+     "cpu": 6650,
+     "exits": [
+      2
+     ],
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : Unable to process spec \"/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/multi/oas-stripe_com/openapi.yaml\": rule openapi-tags timed out after 5s; increase --timeout to allow more time\nlinting failed due to 1 issues\n        5.47 real         6.37 user         0.28 sys\n           540164096  maximum resident set size\n                   0  average shared memory size\n       "
+     ],
+     "results": null,
+     "rss": 540164096,
+     "wall": 5474.608916
+    },
+    {
+     "cpu": 7090,
+     "exits": [
+      2
+     ],
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : Unable to process spec \"/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/multi/oas-stripe_com/openapi.yaml\": rule openapi-tags timed out after 5s; increase --timeout to allow more time\nlinting failed due to 1 issues\n        5.66 real         6.78 user         0.31 sys\n           530628608  maximum resident set size\n                   0  average shared memory size\n       "
+     ],
+     "results": null,
+     "rss": 530628608,
+     "wall": 5670.736458
+    },
+    {
+     "cpu": 6680,
+     "exits": [
+      2
+     ],
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : Unable to process spec \"/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/multi/oas-stripe_com/openapi.yaml\": rule openapi-tags timed out after 5s; increase --timeout to allow more time\nlinting failed due to 1 issues\n        5.46 real         6.39 user         0.29 sys\n           544063488  maximum resident set size\n                   0  average shared memory size\n       "
+     ],
+     "results": null,
+     "rss": 544063488,
+     "wall": 5470.444875
+    },
+    {
+     "cpu": 6580,
+     "exits": [
+      2
+     ],
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : Unable to process spec \"/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/multi/oas-stripe_com/openapi.yaml\": rule openapi-tags timed out after 5s; increase --timeout to allow more time\nlinting failed due to 1 issues\n        5.46 real         6.30 user         0.28 sys\n           548225024  maximum resident set size\n                   0  average shared memory size\n       "
+     ],
+     "results": null,
+     "rss": 548225024,
+     "wall": 5469.942292
+    },
+    {
+     "cpu": 6520.000000000001,
+     "exits": [
+      2
+     ],
+     "failures": [
+      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : Unable to process spec \"/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/multi/oas-stripe_com/openapi.yaml\": rule openapi-tags timed out after 5s; increase --timeout to allow more time\nlinting failed due to 1 issues\n        5.47 real         6.24 user         0.28 sys\n           547848192  maximum resident set size\n                   0  average shared memory size\n       "
+     ],
+     "results": null,
+     "rss": 547848192,
+     "wall": 5477.669125
+    }
+   ],
+   "tool": "vacuum",
    "warmup": {
-    "wall": 5450.673542,
     "cpu": 6500,
-    "rss": 518471680,
     "exits": [
      2
     ],
-    "results": null,
     "failures": [
      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : Unable to process spec \"/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/multi/oas-stripe_com/openapi.yaml\": rule openapi-tags timed out after 5s; increase --timeout to allow more time\nlinting failed due to 1 issues\n        5.44 real         6.23 user         0.27 sys\n           518471680  maximum resident set size\n                   0  average shared memory size\n       "
-    ]
-   },
-   "samples": [
-    {
-     "wall": 5474.608916,
-     "cpu": 6650,
-     "rss": 540164096,
-     "exits": [
-      2
-     ],
-     "results": null,
-     "failures": [
-      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : Unable to process spec \"/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/multi/oas-stripe_com/openapi.yaml\": rule openapi-tags timed out after 5s; increase --timeout to allow more time\nlinting failed due to 1 issues\n        5.47 real         6.37 user         0.28 sys\n           540164096  maximum resident set size\n                   0  average shared memory size\n       "
-     ]
-    },
-    {
-     "wall": 5670.736458,
-     "cpu": 7090,
-     "rss": 530628608,
-     "exits": [
-      2
-     ],
-     "results": null,
-     "failures": [
-      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : Unable to process spec \"/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/multi/oas-stripe_com/openapi.yaml\": rule openapi-tags timed out after 5s; increase --timeout to allow more time\nlinting failed due to 1 issues\n        5.66 real         6.78 user         0.31 sys\n           530628608  maximum resident set size\n                   0  average shared memory size\n       "
-     ]
-    },
-    {
-     "wall": 5470.444875,
-     "cpu": 6680,
-     "rss": 544063488,
-     "exits": [
-      2
-     ],
-     "results": null,
-     "failures": [
-      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : Unable to process spec \"/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/multi/oas-stripe_com/openapi.yaml\": rule openapi-tags timed out after 5s; increase --timeout to allow more time\nlinting failed due to 1 issues\n        5.46 real         6.39 user         0.29 sys\n           544063488  maximum resident set size\n                   0  average shared memory size\n       "
-     ]
-    },
-    {
-     "wall": 5469.942292,
-     "cpu": 6580,
-     "rss": 548225024,
-     "exits": [
-      2
-     ],
-     "results": null,
-     "failures": [
-      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : Unable to process spec \"/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/multi/oas-stripe_com/openapi.yaml\": rule openapi-tags timed out after 5s; increase --timeout to allow more time\nlinting failed due to 1 issues\n        5.46 real         6.30 user         0.28 sys\n           548225024  maximum resident set size\n                   0  average shared memory size\n       "
-     ]
-    },
-    {
-     "wall": 5477.669125,
-     "cpu": 6520.000000000001,
-     "rss": 547848192,
-     "exits": [
-      2
-     ],
-     "results": null,
-     "failures": [
-      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : Unable to process spec \"/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/multi/oas-stripe_com/openapi.yaml\": rule openapi-tags timed out after 5s; increase --timeout to allow more time\nlinting failed due to 1 issues\n        5.47 real         6.24 user         0.28 sys\n           547848192  maximum resident set size\n                   0  average shared memory size\n       "
-     ]
-    }
-   ]
+    ],
+    "results": null,
+    "rss": 518471680,
+    "wall": 5450.673542
+   }
   },
   {
    "id": "vacuum recommended",
-   "tool": "vacuum",
-   "ruleset": "recommended",
    "input": "Stripe split (747 files)",
    "processes": 1,
+   "ruleset": "recommended",
+   "samples": [
+    {
+     "cpu": 3260.0000000000005,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 10505,
+     "rss": 628342784,
+     "wall": 1524.061292
+    },
+    {
+     "cpu": 2910,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 10506,
+     "rss": 642891776,
+     "wall": 1161.520291
+    },
+    {
+     "cpu": 3270.0000000000005,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 10506,
+     "rss": 643072000,
+     "wall": 1546.440792
+    },
+    {
+     "cpu": 3480,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 10507,
+     "rss": 661635072,
+     "wall": 1648.646958
+    },
+    {
+     "cpu": 4030.0000000000005,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 10508,
+     "rss": 673808384,
+     "wall": 2414.869584
+    }
+   ],
+   "tool": "vacuum",
    "warmup": {
-    "wall": 1597.022333,
     "cpu": 3260.0000000000005,
-    "rss": 691879936,
     "exits": [
      1
     ],
+    "failures": [],
     "results": 10509,
-    "failures": []
-   },
-   "samples": [
-    {
-     "wall": 1524.061292,
-     "cpu": 3260.0000000000005,
-     "rss": 628342784,
-     "exits": [
-      1
-     ],
-     "results": 10505,
-     "failures": []
-    },
-    {
-     "wall": 1161.520291,
-     "cpu": 2910,
-     "rss": 642891776,
-     "exits": [
-      1
-     ],
-     "results": 10506,
-     "failures": []
-    },
-    {
-     "wall": 1546.440792,
-     "cpu": 3270.0000000000005,
-     "rss": 643072000,
-     "exits": [
-      1
-     ],
-     "results": 10506,
-     "failures": []
-    },
-    {
-     "wall": 1648.646958,
-     "cpu": 3480,
-     "rss": 661635072,
-     "exits": [
-      1
-     ],
-     "results": 10507,
-     "failures": []
-    },
-    {
-     "wall": 2414.869584,
-     "cpu": 4030.0000000000005,
-     "rss": 673808384,
-     "exits": [
-      1
-     ],
-     "results": 10508,
-     "failures": []
-    }
-   ]
+    "rss": 691879936,
+    "wall": 1597.022333
+   }
   },
   {
    "id": "redocly recommended",
-   "tool": "Redocly",
-   "ruleset": "recommended",
    "input": "Stripe split (747 files)",
    "processes": 1,
+   "ruleset": "recommended",
+   "samples": [
+    {
+     "cpu": 570.0000000000001,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 1534,
+     "rss": 254033920,
+     "wall": 320.920666
+    },
+    {
+     "cpu": 570.0000000000001,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 1534,
+     "rss": 253902848,
+     "wall": 319.904625
+    },
+    {
+     "cpu": 580.0000000000001,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 1534,
+     "rss": 251625472,
+     "wall": 335.926875
+    },
+    {
+     "cpu": 580.0000000000001,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 1534,
+     "rss": 251625472,
+     "wall": 338.460417
+    },
+    {
+     "cpu": 610.0000000000001,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 1534,
+     "rss": 252182528,
+     "wall": 350.256709
+    }
+   ],
+   "tool": "Redocly",
    "warmup": {
-    "wall": 349.333542,
     "cpu": 610.0000000000001,
-    "rss": 251985920,
     "exits": [
      1
     ],
+    "failures": [],
     "results": 1534,
-    "failures": []
-   },
-   "samples": [
-    {
-     "wall": 320.920666,
-     "cpu": 570.0000000000001,
-     "rss": 254033920,
-     "exits": [
-      1
-     ],
-     "results": 1534,
-     "failures": []
-    },
-    {
-     "wall": 319.904625,
-     "cpu": 570.0000000000001,
-     "rss": 253902848,
-     "exits": [
-      1
-     ],
-     "results": 1534,
-     "failures": []
-    },
-    {
-     "wall": 335.926875,
-     "cpu": 580.0000000000001,
-     "rss": 251625472,
-     "exits": [
-      1
-     ],
-     "results": 1534,
-     "failures": []
-    },
-    {
-     "wall": 338.460417,
-     "cpu": 580.0000000000001,
-     "rss": 251625472,
-     "exits": [
-      1
-     ],
-     "results": 1534,
-     "failures": []
-    },
-    {
-     "wall": 350.256709,
-     "cpu": 610.0000000000001,
-     "rss": 252182528,
-     "exits": [
-      1
-     ],
-     "results": 1534,
-     "failures": []
-    }
-   ]
+    "rss": 251985920,
+    "wall": 349.333542
+   }
   }
- ]
+ ],
+ "date": "2026-12-03T23:36:05.941Z",
+ "environment": {
+  "date": "2026-12-03T23:36:05.941Z",
+  "loadAverage": null,
+  "machine": {
+   "arch": "arm64",
+   "cores": 15,
+   "cpu": "Apple M5 Pro",
+   "memoryGB": 24,
+   "os": "darwin 25.3.0 (macOS 26.3, 25D2125)"
+  },
+  "node": "v26.13.1",
+  "note": "converted; load average not recorded (BENCHMARK.md: no other heavy process during the reported runs)"
+ },
+ "runs": 5,
+ "scenario": "stripe-split"
 }

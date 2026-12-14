@@ -46,12 +46,7 @@ yamlKey("200", { quote: "single" }) // "'200'"
 
 Conformance, checked by the tests: every production ([1] to [211]) and every requirement of the specification by its examples or cases, its 132 numbered examples, and the [YAML test suite](https://github.com/yaml/yaml-test-suite) (data-2022-01-17): all 94 invalid cases rejected; all 308 valid ones read as the data of their own events with `maps: true` (15 hold a collection as a key, which plain objects cannot hold; 2 define a key twice, which the specification forbids: they read with `duplicateKeys`), their `out.yaml` and `emit.yaml` as the same data, and every document written by `stringify` reads back the same.
 
-Performance (Node 26, fresh processes, interleaved, medians of 3 rounds, load average 3–5; [BENCHMARK.md](BENCHMARK.md#data-parse)):
-
-| Input | `parse` | js-yaml 4.3.2 `load` | yaml 2.9.1 `parse` |
-|---|---|---|---|
-| 49 YAML API descriptions (17.2 MB) | 85 ms, 52 MB | 165 ms, 229 MB | 1,549 ms, 4.7 GB |
-| Stripe (3.6 MB) | 19 ms, 9 MB | 35 ms, 50 MB | 303 ms, 1.1 GB |
+Performance: see [Benchmark](#benchmark).
 
 ## Reading a document
 
@@ -75,7 +70,7 @@ doc.comments // [{ path: [], placement: "after", text: " end" }]
 - `comments: true`: every comment at its node, `before` it (the lines above; a collection's leading comment goes to its first entry), on the `key` line of a member whose scalar value follows below, or `after` it (on its line, or below it indented deeper than its collection); the document's own at `[]`.
 - `jsonModel: true`: aspec's CLI's strict read. Values as yaml 2 reads the YAML 1.2 core schema (a tagged scalar that does not fit its tag is a string, an alias is null), merge-conflict marker lines are `conflict-marker` errors found before reading, and warnings for what JSON cannot hold: `alias`, `anchor`, `tag` (outside the core schema), `non-string-key` (the key is its text), `complex-key` (the member is dropped), `non-finite-number` (null), `inexact-integer`, `too-deep` (nesting deeper than 256 levels, the CLI's limit: null).
 
-The JSON model gives the findings, values, ranges and comments of aspec's CLI (`packages/cli/src/yaml/parse.ts` and `comments.ts` on yaml 2.9.1) on its test inputs, its fixtures and the reference corpus (949 files), 11–12× faster than it; the remaining differences, on invalid YAML and exotic inputs, are listed in [BENCHMARK.md](BENCHMARK.md#document-parse). No depth limit: 1,000,000 levels in linear time.
+The JSON model gives the findings, values, ranges and comments of aspec's CLI (`packages/cli/src/yaml/parse.ts` and `comments.ts` on yaml 2.9.1) on its test inputs, its fixtures and the reference corpus (949 files), 11–12× faster than it; the remaining differences, on invalid YAML and exotic inputs, are listed in [bench/README.md](bench/README.md#document-parse). No depth limit: 1,000,000 levels in linear time.
 
 ## Editing a document
 
@@ -100,7 +95,7 @@ result.ok && result.text
 
 - Edits: `{ op: "set", path, value }` replaces a node or adds a member at the end of its mapping; `{ op: "insert", path, value, before? }` adds a member that must not exist (before the member `before`) or an item at an index up to the length (`"-"`: at the end); `{ op: "delete", path }` removes a node that must exist. `keys` in `options` orders every mapping after the edits (the comment above the first member stays at the top), which also moves members.
 - Result: `{ ok: true, text }`, or `{ ok: false, index, reason, issues }`: the first edit that failed (`missing`, `exists`, `not-container`), or `index` -1 and `parse` with the text's issues when it is not JSON data as written (syntax errors, a second document, duplicate keys, anchors, aliases, custom tags, non-string keys).
-- No depth limit. Gives the texts of aspec's CLI's comment-preserving edits (yaml 2.9.1's document model) 9–11× faster; the differences, on exotic layouts and in the writer's choices, are listed in [BENCHMARK.md](BENCHMARK.md#patch).
+- No depth limit. Gives the texts of aspec's CLI's comment-preserving edits (yaml 2.9.1's document model) 9–11× faster; the differences, on exotic layouts and in the writer's choices, are listed in [bench/README.md](bench/README.md#patch).
 
 ## Writing YAML
 
@@ -145,16 +140,22 @@ There is no depth limit: the writer keeps its state on an explicit stack, so 1,0
 
 Checked by the tests: every style and fallback with exact texts, at the top level, as a member value, a sequence item and nested; and a round-trip fuzz with 0 mismatches: generated JSON values (strings biased to YAML 1.1 words, number- and date-like strings, indicators, blanks, line breaks, U+2028, U+2029, U+0085, U+FEFF, C0 and C1 controls, lone surrogates, `<<`, `__proto__`, `""`) written under ten option sets that use every style, read back by yaml 2.9.1 (YAML 1.2 and 1.1) and js-yaml 4.3.2, 200,000 values per option set in the full run (`FAST_LINT_FULL=1`), and by `@stoplight/yaml` 4.3.0 (Spectral's reader) where yaml-ast-parser's grammar applies; every scalar and key through `yamlScalar` and `yamlKey`, each equal to what `stringify` writes.
 
-### Performance
+## Benchmark
 
-Node 26, fresh processes, interleaved, medians of 3 rounds, load average 4 ([BENCHMARK.md](BENCHMARK.md#writer)):
+Against js-yaml and yaml on the reference corpus of API descriptions, the YAML test suite and generated inputs:
 
-| Work | `@api-spec/yaml` | api-doc-viewer's `yamlString` | js-yaml 4.3.2 `dump` | yaml 2.9.1 `stringify` | `JSON.stringify(v, null, 2)` |
-|---|---|---|---|---|---|
-| a scalar (49,179 strings of Stripe's description) | 97 ns | 96 ns | 324 ns | 1,189 ns | |
-| a key (70,145 keys) | 21 ns | 29 ns | 193 ns | 1,057 ns | |
-| Stripe (3.6 MB of YAML) as a document | 11.7 ms, 19 MB | | 53.4 ms, 141 MB | 145 ms, 385 MB | 10.7 ms, 11 MB |
-| 49 YAML API descriptions | 94 ms, 87 MB | | 301 ms, 669 MB | 669 ms, 1.7 GB | 48 ms, 52 MB |
+<!-- bench:summary:start -->
+|  | `@api-spec/yaml` | js-yaml 4.3.2 | yaml 2.9.1 |
+| --- | --- | --- | --- |
+| Read 49 YAML API descriptions (17.2 MB) to data | 85 ms, 52 MB | 165 ms, 229 MB | 1,549 ms, 4.7 GB |
+| Read Stripe (3.6 MB) to data | 19.4 ms, 9 MB | 34.6 ms, 50 MB | 303 ms, 1.1 GB |
+| YAML test suite: valid, invalid cases right | 306 / 308, 94 / 94 | 258 / 308, 81 / 94 | 285 / 308, 93 / 94 |
+| Deepest flow sequence read | no limit (1,000,000 levels probed) | fails at 500 | fails at 1,000 |
+| Write Stripe as a YAML document | 11.7 ms, 19 MB | 53.4 ms, 141 MB | 145 ms, 385 MB |
+| Write one scalar (49,179 strings) | 97 ns | 324 ns | 1,189 ns |
+
+Timings: medians of fresh processes, interleaved, on Node 26.13.1, measured 2026-12-07, `@api-spec/yaml` from its build; the test suite and depth from `conformance.ts` (2026-12-14). Method and every result: [bench/README.md](bench/README.md).
+<!-- bench:summary:end -->
 
 ## Licence
 

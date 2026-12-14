@@ -124,6 +124,21 @@ Every schema is interpreted: no keyword, dialect or `errorMessage` value is hand
 - `const`, `enum` and `uniqueItems` compare values with json-crawl's `equal`, which does not compare prototypes: an object with a null prototype (`Object.create(null)`) equals a plain object with the same members, where Ajv's fast-deep-equal says they differ. JSON parsers never produce null-prototype objects. Values nested at any depth compare without a stack overflow.
 - A valid verdict pass is taken as Ajv's verdict for schemas with replayed evaluated properties (unless a variable holding a callee's `evaluated.props` receives keys). Ajv's allErrors code runs failing branches to their end, so a variable declared there could keep a value that a later loop iteration reads; no schema of the test suites or the OpenAPI schemas does that.
 
+<!-- bench:summary:start -->
+## Benchmark
+
+|  | jv | Ajv |
+|---|---:|---:|
+| Document schemas, first pass (9,078 checks) | 115 ms | 1.11 s |
+| Document schemas, warm pass | 3.40 ms | 3.32 ms |
+| Standalone schemas, first pass (8,831 checks) | 71.7 ms | 734 ms |
+| Standalone schemas, warm pass | 2.71 ms | 3.27 ms |
+| Compile the document schemas | 57.2 ms | 990 ms |
+| Import | 4.57 ms | 11.8 ms |
+
+Medians of fresh processes on Apple M5 Pro, Node v26.13.1; lower is better. The workload is every `example` and `default` next to a schema in 60 real OpenAPI documents. Method, ranges and environment: [bench/](bench/README.md).
+<!-- bench:summary:end -->
+
 ## Verification
 
 - `test/*.test.ts` but the suites below: unit tests mirroring `src/`, 100% coverage of `src` on their own; most compare with Ajv configured as Spectral configures it (`test/oracle.ts`) or with the reference libraries.

@@ -2,7 +2,6 @@
 // the YAML test suite) and random character soup. Every input either produces a well-formed event stream (one
 // stream, balanced collections and documents, spans inside the text) or throws a `YamlSyntaxError` with a valid
 // span; nothing else is thrown.
-//   node --conditions=source test/scanner/fuzz.ts [iterations] [seed]
 
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
@@ -82,13 +81,4 @@ export const fuzz = (iterations: number, seed: number, seeds: readonly string[])
     if (problem !== undefined) failures.push(`${JSON.stringify(text)}: ${problem}`)
   }
   return failures
-}
-
-if (import.meta.main) {
-  const iterations = Number(process.argv[2] ?? 100_000)
-  const started = performance.now()
-  const failures = fuzz(iterations, Number(process.argv[3] ?? 1), seedTexts())
-  for (const failure of failures.slice(0, 20)) console.log(failure.slice(0, 400))
-  const seconds = ((performance.now() - started) / 1000).toFixed(1)
-  console.log(`${iterations} inputs, ${failures.length} failures (${seconds} s)`)
 }

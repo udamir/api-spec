@@ -1,0 +1,40 @@
+{
+  "name": "@api-spec/yaml-bench",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Benchmarks and measurement scripts of @api-spec/yaml: the readers and writers against js-yaml, yaml and @stoplight/yaml, conformance, depth and the differentials; results in results/, rendered into README.md by report.ts",
+  "scripts": {
+    "competitors": "node --conditions=source competitors.ts",
+    "conformance": "node --conditions=source conformance.ts",
+    "scanner": "node --conditions=source scanner.ts",
+    "parse": "node --conditions=source parse.ts",
+    "document": "node --conditions=source document.ts",
+    "patch:bench": "node --conditions=source patch.ts",
+    "emit": "node emit.ts",
+    "deep": "node --conditions=source deep.ts",
+    "scanner:suite": "node --conditions=source scanner-suite.ts",
+    "scanner:fuzz": "node --conditions=source scanner-fuzz.ts",
+    "parse:suite": "node --conditions=source parse-suite.ts",
+    "parse:differential": "node --conditions=source parse-differential.ts",
+    "document:differential": "node --conditions=source document-differential.ts",
+    "patch:differential": "node --conditions=source patch-differential.ts",
+    "report": "node report.ts",
+    "report:check": "node report.ts --check",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check": "vp check",
+    "verify": "pnpm typecheck && vp check && pnpm report:check"
+  },
+  "devDependencies": {
+    "@api-spec/yaml": "workspace:*",
+    "@stoplight/yaml": "4.3.0",
+    "@types/node": "26.6.11",
+    "js-yaml": "4.3.2",
+    "typescript": "7.0.2",
+    "vite-plus": "1.9.0",
+    "yaml": "2.9.1"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

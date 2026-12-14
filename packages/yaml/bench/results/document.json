@@ -1,0 +1,114 @@
+{
+  "bench": "document",
+  "environment": {
+    "date": "2026-12-07",
+    "node": "v26.13.1",
+    "machine": null,
+    "platform": null,
+    "loads": [
+      4.0,
+      4.7
+    ]
+  },
+  "method": {
+    "rounds": 3
+  },
+  "cells": [
+    {
+      "input": "corpus",
+      "cell": "json-model",
+      "medianMs": 148,
+      "minMs": null,
+      "allocatedMB": 64,
+      "gcShare": null
+    },
+    {
+      "input": "corpus",
+      "cell": "json-model+ranges",
+      "medianMs": 467,
+      "minMs": null,
+      "allocatedMB": 564,
+      "gcShare": null
+    },
+    {
+      "input": "corpus",
+      "cell": "comments",
+      "medianMs": 143,
+      "minMs": null,
+      "allocatedMB": 64,
+      "gcShare": null
+    },
+    {
+      "input": "corpus",
+      "cell": "parse",
+      "medianMs": 91,
+      "minMs": null,
+      "allocatedMB": 52,
+      "gcShare": null
+    },
+    {
+      "input": "corpus",
+      "cell": "cli",
+      "medianMs": 1710,
+      "minMs": null,
+      "allocatedMB": 5300,
+      "gcShare": null
+    },
+    {
+      "input": "corpus",
+      "cell": "yaml",
+      "medianMs": 1252,
+      "minMs": null,
+      "allocatedMB": 4600,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "json-model",
+      "medianMs": 32,
+      "minMs": null,
+      "allocatedMB": 12,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "json-model+ranges",
+      "medianMs": 100,
+      "minMs": null,
+      "allocatedMB": 117,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "comments",
+      "medianMs": 31,
+      "minMs": null,
+      "allocatedMB": 11,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "parse",
+      "medianMs": 19,
+      "minMs": null,
+      "allocatedMB": 9,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "cli",
+      "medianMs": 340,
+      "minMs": null,
+      "allocatedMB": 1200,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "yaml",
+      "medianMs": 288,
+      "minMs": null,
+      "allocatedMB": 1100,
+      "gcShare": null
+    }
+  ]
+}

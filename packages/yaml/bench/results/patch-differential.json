@@ -1,0 +1,152 @@
+{
+  "bench": "patch-differential",
+  "environment": {
+    "date": "2026-12-07",
+    "node": "v26.13.1",
+    "machine": null,
+    "platform": null,
+    "loads": []
+  },
+  "iterations": 20000,
+  "seed": 1,
+  "runs": {
+    "cli": 87,
+    "corpus": 2825,
+    "test-corpus": 11777,
+    "suite": 7896,
+    "fuzz": 32928
+  },
+  "differing": 3665,
+  "causes": [
+    {
+      "source": "corpus",
+      "cause": "Writer: yaml folds a double-quoted string with line breaks over several rows; the writer keeps one row",
+      "count": 20
+    },
+    {
+      "source": "test-corpus",
+      "cause": "Writer: yaml folds a double-quoted string with line breaks over several rows; the writer keeps one row",
+      "count": 79
+    },
+    {
+      "source": "suite",
+      "cause": "Writer: yaml folds a double-quoted string with line breaks over several rows; the writer keeps one row",
+      "count": 199
+    },
+    {
+      "source": "fuzz",
+      "cause": "Writer: yaml folds a double-quoted string with line breaks over several rows; the writer keeps one row",
+      "count": 273
+    },
+    {
+      "source": "corpus",
+      "cause": "Writer: a string like `e123` is quoted (YAML 1.1 reads it as a float); yaml writes it plain",
+      "count": 2
+    },
+    {
+      "source": "test-corpus",
+      "cause": "Writer: a string like `e123` is quoted (YAML 1.1 reads it as a float); yaml writes it plain",
+      "count": 9
+    },
+    {
+      "source": "corpus",
+      "cause": "Writer: yaml writes the indentation on the empty rows at the start of a block scalar",
+      "count": 1
+    },
+    {
+      "source": "test-corpus",
+      "cause": "Writer: yaml writes the indentation on the empty rows at the start of a block scalar",
+      "count": 3
+    },
+    {
+      "source": "suite",
+      "cause": "Writer: yaml writes the indentation on the empty rows at the start of a block scalar",
+      "count": 95
+    },
+    {
+      "source": "fuzz",
+      "cause": "Writer: yaml writes the indentation on the empty rows at the start of a block scalar",
+      "count": 127
+    },
+    {
+      "source": "test-corpus",
+      "cause": "Writer: a string of line breaks only is quoted (js-yaml cannot read such a block at the root); yaml writes a block",
+      "count": 14
+    },
+    {
+      "source": "suite",
+      "cause": "Writer: a string of line breaks only is quoted (js-yaml cannot read such a block at the root); yaml writes a block",
+      "count": 101
+    },
+    {
+      "source": "fuzz",
+      "cause": "Writer: a string of line breaks only is quoted (js-yaml cannot read such a block at the root); yaml writes a block",
+      "count": 116
+    },
+    {
+      "source": "suite",
+      "cause": "Writer: a block scalar at the root has indented rows; yaml writes them at column 0",
+      "count": 248
+    },
+    {
+      "source": "fuzz",
+      "cause": "Writer: a block scalar at the root has indented rows; yaml writes them at column 0",
+      "count": 366
+    },
+    {
+      "source": "fuzz",
+      "cause": "Writer: escapes are JSON's (`\\u0001`), and DEL, C1, U+2028, U+2029, U+FEFF are escaped; yaml writes `\\x01`, `\\v`, the others raw",
+      "count": 555
+    },
+    {
+      "source": "fuzz",
+      "cause": "Writer: `<<` is quoted (a YAML 1.1 reader merges it), `-0` is `-0.0` (js-yaml reads `-0` as 0), and a few more quotes or no indentation indicator at the root",
+      "count": 186
+    },
+    {
+      "source": "suite",
+      "cause": "yaml keeps a core-schema tag (`!!str a`, `!!map`) and the end marker `...`; the JSON data model holds neither",
+      "count": 313
+    },
+    {
+      "source": "fuzz",
+      "cause": "yaml keeps a core-schema tag (`!!str a`, `!!map`) and the end marker `...`; the JSON data model holds neither",
+      "count": 724
+    },
+    {
+      "source": "test-corpus",
+      "cause": "`editYaml`'s key order puts the file comment in place of the comment above the new first entry, which is lost; `patch` keeps both",
+      "count": 6
+    },
+    {
+      "source": "fuzz",
+      "cause": "`editYaml`'s key order puts the file comment in place of the comment above the new first entry, which is lost; `patch` keeps both",
+      "count": 4
+    },
+    {
+      "source": "suite",
+      "cause": "Comments on exotic layouts: a key without a value (`? key # c`), explicit keys, inside flow collections, on directive lines, between `---` and the root, above an empty item, holding U+2028",
+      "count": 39
+    },
+    {
+      "source": "fuzz",
+      "cause": "Comments on exotic layouts: a key without a value (`? key # c`), explicit keys, inside flow collections, on directive lines, between `---` and the root, above an empty item, holding U+2028",
+      "count": 95
+    },
+    {
+      "source": "test-corpus",
+      "cause": "A comment line ending in CR LF among LF lines: yaml keeps the CR in the comment",
+      "count": 4
+    },
+    {
+      "source": "test-corpus",
+      "cause": "Texts yaml 2 reads otherwise (listed under [Document parse](#document-parse)): errors yaml finds, a lone CR, `%YAML 1.1`",
+      "count": 11
+    },
+    {
+      "source": "fuzz",
+      "cause": "Texts yaml 2 reads otherwise (listed under [Document parse](#document-parse)): errors yaml finds, a lone CR, `%YAML 1.1`",
+      "count": 75
+    }
+  ]
+}

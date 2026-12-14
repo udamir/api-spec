@@ -177,8 +177,6 @@ describe.skipIf(documents().length === 0)("OpenAPI example checks on the corpus"
     let calls = 0
     let values = 0
     let invalid = 0
-    let spectralMs = 0
-    let fastLintMs = 0
     const diffs: string[] = []
     for (const file of documents()) {
       const raw = parse(file)
@@ -187,13 +185,11 @@ describe.skipIf(documents().length === 0)("OpenAPI example checks on the corpus"
       const fmts = formatSet(raw)
       const version: Version = fmts.has(formats.oas2) ? 2 : 3
       const v31 = fmts.has(formats.oas3_1)
-      let started = performance.now()
       const validator = new DocumentValidator(raw, {
         dialect: v31 ? "draft2020-12" : "draft4",
         oas2: version === 2,
         nullableMessage: !v31,
       })
-      fastLintMs += performance.now() - started
       const inventory = new SchemaValidator()
       const context = { document: { formats: fmts, data: resolved }, documentInventory: {}, rule: { resolved: true } }
       for (const site of sites(resolved, version)) {
@@ -201,16 +197,12 @@ describe.skipIf(documents().length === 0)("OpenAPI example checks on the corpus"
         const pointer = locate(raw, schemaPath)
         if (pointer === undefined) continue
         const options = { oasVersion: version, schemaField: site.type === "media" ? "schema" : "$", type: site.type }
-        started = performance.now()
         const expected = oasExample(site.target, options, { ...context, path: site.path }) as SchemaResult[] | undefined
-        spectralMs += performance.now() - started
-        started = performance.now()
         const node = validator.nodeAt(pointer)
         const scope = site.type === "media" ? scopeOf(site.path, version) : null
         const list = items(site.target, site.path, site.type, version)
         const actual =
           node === undefined ? [] : list.flatMap((item) => validator.results(node, item.value, item.path, { scope }))
-        fastLintMs += performance.now() - started
         // the example engine's oasExample kernel, as the linter calls it
         const kernel = oasExampleResults({
           target: site.target,
@@ -235,8 +227,7 @@ describe.skipIf(documents().length === 0)("OpenAPI example checks on the corpus"
       }
     }
     console.log(
-      `oasExample differential: ${calls} checks (${values} values, ${invalid} with results), ${diffs.length} differences; ` +
-        `Spectral ${spectralMs.toFixed(0)} ms, fast-lint ${fastLintMs.toFixed(0)} ms`,
+      `oasExample differential: ${calls} checks (${values} values, ${invalid} with results), ${diffs.length} differences`,
     )
     expect(diffs.slice(0, 20)).toEqual([])
   })

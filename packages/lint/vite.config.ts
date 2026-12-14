@@ -4,7 +4,8 @@ import { defineConfig } from "vite-plus"
  * One config for the linter: oxfmt, oxlint (type-aware, with type check), vitest and the one `vp pack` build. Quality
  * gates: cyclomatic complexity <= 10 per function, nesting <= 4, functions <= 60 lines, files <= 400 lines, no `any`, no
  * non-null assertions, no floating promises, 100 % coverage of `src`. Tests live in `test/`, mirroring `src/`; the
- * GraphQL parity suite (`test/graphql-parity`) has its own vitest root (`pnpm test:graphql`).
+ * GraphQL parity suite (`test/graphql-parity`) has its own vitest root (`pnpm test:graphql`). The benchmarks are the
+ * project `bench/` (`@api-spec/lint-bench`) with its own checks.
  */
 export default defineConfig({
   resolve: { conditions: ["source"] },
@@ -19,11 +20,11 @@ export default defineConfig({
       "test/**/fixtures/**",
       "test/graphql-parity/seeds/**",
       "src/rules/schemas/**",
-      "bench/results/**",
+      "bench/**",
     ],
   },
   lint: {
-    ignorePatterns: ["**/node_modules/**", "**/dist/**", "coverage/**", "test/**/fixtures/**", "bench/results/**"],
+    ignorePatterns: ["**/node_modules/**", "**/dist/**", "coverage/**", "test/**/fixtures/**", "bench/**"],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     options: { typeAware: true, typeCheck: true },
     categories: { correctness: "error", suspicious: "error" },
@@ -54,7 +55,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ["test/**", "scripts/**", "bench/**"],
+        files: ["test/**", "scripts/**"],
         rules: {
           "max-lines-per-function": "off",
           "max-lines": "off",

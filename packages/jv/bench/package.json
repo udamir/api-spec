@@ -1,0 +1,29 @@
+{
+  "name": "@api-spec/jv-bench",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Benchmarks of @api-spec/jv against Ajv: validation throughput, compile time, import time",
+  "type": "module",
+  "scripts": {
+    "bench": "node throughput.ts && node compile.ts && node startup.ts && node report.ts",
+    "bench:throughput": "node throughput.ts",
+    "bench:compile": "node compile.ts",
+    "bench:startup": "node startup.ts",
+    "report": "node report.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "report:check": "node report.ts --check",
+    "verify": "pnpm typecheck && pnpm report:check"
+  },
+  "devDependencies": {
+    "@api-spec/jv": "workspace:*",
+    "@types/node": "26.6.11",
+    "ajv": "8.20.0",
+    "ajv-draft-04": "1.0.0",
+    "ajv-formats": "2.1.1",
+    "typescript": "7.0.2",
+    "yaml": "2.9.1"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

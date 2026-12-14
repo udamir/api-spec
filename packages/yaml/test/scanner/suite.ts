@@ -1,6 +1,5 @@
 // The YAML test suite (data-2022-01-17) against the event parser: a valid case passes when its events equal
 // `test.event` line for line, an invalid case (`error` file) when the parser throws a `YamlSyntaxError`.
-//   node --conditions=source test/scanner/suite.ts [id...]   prints the score and each failure
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
@@ -54,26 +53,4 @@ export const runCase = (test: EventCase): CaseResult => {
   const at = expected.findIndex((line, i) => line !== lines[i])
   const index = at === -1 ? expected.length : at
   return { passed: false, detail: `event ${index}: expected ${expected[index]}, got ${lines[index]}` }
-}
-
-if (import.meta.main) {
-  const only = process.argv.slice(2)
-  const cases = eventCases().filter((test) => only.length === 0 || only.some((id) => test.id.startsWith(id)))
-  let valid = 0
-  let validPassed = 0
-  let invalidPassed = 0
-  for (const test of cases) {
-    const result = runCase(test)
-    if (test.invalid) invalidPassed += result.passed ? 1 : 0
-    else {
-      valid++
-      validPassed += result.passed ? 1 : 0
-    }
-    if (!result.passed || only.length > 0) {
-      console.log(
-        `${result.passed ? "ok  " : "FAIL"} ${test.id} ${test.invalid ? "(invalid) " : ""}${test.name}: ${result.detail}`,
-      )
-    }
-  }
-  console.log(`valid ${validPassed}/${valid}, invalid ${invalidPassed}/${cases.length - valid}`)
 }

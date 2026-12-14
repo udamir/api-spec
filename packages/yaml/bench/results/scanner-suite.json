@@ -1,0 +1,17 @@
+{
+  "bench": "scanner-suite",
+  "environment": {
+    "date": "2026-12-14",
+    "node": "v26.13.1",
+    "machine": "Apple M5 Pro (15 cores)",
+    "platform": "darwin arm64",
+    "loads": [
+      2.5
+    ]
+  },
+  "valid": 308,
+  "validPassed": 308,
+  "invalid": 94,
+  "invalidPassed": 94,
+  "failures": []
+}

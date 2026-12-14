@@ -143,8 +143,8 @@
     "graphql:oracle-corpus": "node scripts/convert/graphql-eslint-corpus.ts",
     "coverage": "vp test run --coverage",
     "build": "vp pack",
-    "verify": "pnpm typecheck && vp check && pnpm check:arch && pnpm check:catalog && pnpm check:walk && pnpm coverage && pnpm test:graphql && pnpm build",
-    "bench:check": "node bench/budget.ts",
+    "verify": "pnpm typecheck && vp check && pnpm check:arch && pnpm check:catalog && pnpm check:walk && pnpm coverage && pnpm test:graphql && pnpm build && pnpm bench:check",
+    "bench:check": "pnpm --filter @api-spec/lint-bench check",
     "prepublishOnly": "pnpm verify"
   },
   "dependencies": {

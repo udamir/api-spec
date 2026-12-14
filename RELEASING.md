@@ -31,9 +31,10 @@ Run from the repository root on a quiet machine, with the sibling corpora next t
 | Converter gate | in `packages/lint`: `node --conditions=source scripts/convert-gate.ts` | every vendor configuration converts and verifies identical (or is rejected as the vendor rejects it) |
 | Output differential | in `packages/lint`: `node scripts/output-differential.ts <baseline cli> <release cli>`, the baseline the built `dist/aspec.mjs` of the previous release | every cell byte-identical; each intended difference is listed in the changelog |
 | Performance budgets | `pnpm --filter @api-spec/lint bench:check` | green with the corpus present |
-| Startup | in `packages/lint`: `node scripts/bench-startup.ts`, with `FAST_LINT_CLI=<previous dist/aspec.mjs>` for the previous release | no case slower than the previous release by more than 5 ms |
+| Startup | in `packages/lint/bench`: `node startup.ts`, with `FAST_LINT_CLI=<previous dist/aspec.mjs>` for the previous release | no case slower than the previous release by more than 5 ms |
 | Public API | `pnpm --filter @api-spec/api-check check`, then `git status --porcelain packages/api-check` | passes and leaves no change; review the API report diff against the version |
-| Benchmark numbers | in `packages/lint`: `node bench/run.ts startup 10`, `node bench/run.ts presets 5`, `node bench/run.ts proto 5` (method in `packages/lint/BENCHMARK.md`) | rerun when the changelog quotes numbers; changelogs, READMEs and `BENCHMARK.md` quote the same run |
+| Benchmark numbers | in `packages/lint/bench`: `pnpm bench startup 10`, `pnpm bench presets 5`, `pnpm bench proto 5`, then `pnpm report` (method in `packages/lint/bench/README.md`) | rerun when the changelog quotes numbers; changelogs quote the run that `bench/README.md` and the README summary are rendered from |
+| jv benchmark numbers | `pnpm --filter @api-spec/jv build`, then in `packages/jv/bench`: `pnpm bench` (throughput, compile time and import time against Ajv, then `pnpm report`; method in `packages/jv/bench/README.md`) | rerun when a jv change affects performance or the changelog quotes numbers |
 
 ## Version numbers
 

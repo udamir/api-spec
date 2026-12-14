@@ -1,0 +1,86 @@
+{
+  "bench": "deep",
+  "environment": {
+    "date": "2026-12-06",
+    "node": "v26.13.1",
+    "machine": null,
+    "platform": null,
+    "loads": [
+      5.6
+    ]
+  },
+  "rows": [
+    {
+      "shape": "flowSeq",
+      "size": 1000000,
+      "ms": 132,
+      "error": null
+    },
+    {
+      "shape": "flowMap",
+      "size": 1000000,
+      "ms": 181,
+      "error": null
+    },
+    {
+      "shape": "blockSeq",
+      "size": 1000000,
+      "ms": 128,
+      "error": null
+    },
+    {
+      "shape": "explicitKey",
+      "size": 1000000,
+      "ms": 140,
+      "error": null
+    },
+    {
+      "shape": "anchorChain",
+      "size": 1000000,
+      "ms": 239,
+      "error": null
+    },
+    {
+      "shape": "wideMap",
+      "size": 1000000,
+      "ms": 75,
+      "error": null
+    },
+    {
+      "shape": "flowPairs",
+      "size": 1000000,
+      "ms": 198,
+      "error": null
+    },
+    {
+      "shape": "longPlain",
+      "size": 1000000,
+      "ms": 10,
+      "error": null
+    },
+    {
+      "shape": "longDouble",
+      "size": 1000000,
+      "ms": 70,
+      "error": null
+    },
+    {
+      "shape": "longLiteral",
+      "size": 1000000,
+      "ms": 54,
+      "error": null
+    },
+    {
+      "shape": "longFolded",
+      "size": 1000000,
+      "ms": 64,
+      "error": null
+    },
+    {
+      "shape": "aliasChain",
+      "size": 1000000,
+      "ms": 250,
+      "error": null
+    }
+  ]
+}

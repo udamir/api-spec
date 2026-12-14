@@ -1,0 +1,84 @@
+{
+  "bench": "parse-suite",
+  "environment": {
+    "date": "2026-12-14",
+    "node": "v26.13.1",
+    "machine": "Apple M5 Pro (15 cores)",
+    "platform": "darwin arm64",
+    "loads": [
+      2.5
+    ]
+  },
+  "valid": 308,
+  "validPassed": 292,
+  "withJson": 279,
+  "jsonPassed": 279,
+  "invalid": 94,
+  "invalidPassed": 94,
+  "failures": [
+    {
+      "id": "2JQS",
+      "detail": "duplicate-key: the key '' is defined twice at line 2, column 1"
+    },
+    {
+      "id": "4FJ6",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 3, column 3"
+    },
+    {
+      "id": "6BFJ",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 3, column 1"
+    },
+    {
+      "id": "6PBE",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 3, column 1"
+    },
+    {
+      "id": "9MMW",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 3, column 5"
+    },
+    {
+      "id": "KK5P",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 2, column 5"
+    },
+    {
+      "id": "LX3P",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 1, column 1"
+    },
+    {
+      "id": "M2N8/00",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 1, column 5"
+    },
+    {
+      "id": "M2N8/01",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 1, column 3"
+    },
+    {
+      "id": "M5DY",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 1, column 3"
+    },
+    {
+      "id": "Q9WF",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 1, column 1"
+    },
+    {
+      "id": "RZP5",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 8, column 2"
+    },
+    {
+      "id": "SBG9",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 1, column 13"
+    },
+    {
+      "id": "V9D5",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 2, column 5"
+    },
+    {
+      "id": "X38W",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 1, column 3"
+    },
+    {
+      "id": "XW4D",
+      "detail": "complex-key: a collection as a mapping key needs `maps: true` (a JS object has string keys) at line 8, column 2"
+    }
+  ]
+}

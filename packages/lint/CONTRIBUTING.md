@@ -17,11 +17,11 @@ pnpm coverage                             # all tests, 100 % thresholds
 pnpm test:parity                          # the slow parity suites at full size (FAST_LINT_FULL=1)
 pnpm build                                # one vp pack: @api-spec/lint's dist (build @api-spec/jv first: pnpm -r build)
 pnpm test:graphql                         # the GraphQL parity suite (test/graphql-parity/, about 5 s; part of verify and test:parity)
-pnpm verify                               # typecheck + check + architecture + catalog + check-walk + coverage + GraphQL parity + build: the gate for every commit
+pnpm verify                               # typecheck + check + architecture + catalog + check-walk + coverage + GraphQL parity + build + budgets: the gate for every commit
 pnpm --filter @api-spec/api-check check     # compatibility suite on the packed tarballs (API reports, publint, attw, exports, type tests, consumer fixture; docs/api-review.md)
 pnpm --filter @api-spec/api-check check:update   # accept the current API reports and consumer output after reviewing the diff
 pnpm docs:rules                           # regenerate docs/rules after a catalog, native rule or message change (check:catalog compares)
-pnpm bench:check                          # performance and `aspec lint` startup budgets (after pnpm -r build)
+pnpm bench:check                          # performance and `aspec lint` startup budgets: `pnpm check` of the benchmark project bench/ (@api-spec/lint-bench; after pnpm -r build)
 pnpm --filter @api-spec/cli lint:dev lint <file>   # run the command group from source (the built one: aspec lint <file>)
 node scripts/output-differential.ts <baseline cli> <stage cli> [--name-map]   # stage gate: byte-identical outputs
 ```

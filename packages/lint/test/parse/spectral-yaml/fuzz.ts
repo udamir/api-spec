@@ -1,6 +1,6 @@
-// The differential fuzz: `node --conditions=source test/parse/spectral-yaml/fuzz.ts [iterations] [seed]` compares the
-// syntax tree (against yaml-ast-parser) and the parse (against the e0d0fb4 walk and locator) of generated and mutated
-// YAML, and prints each input that differs (or throws differently).
+// The differential fuzz: compares the syntax tree (against yaml-ast-parser) and the parse (against the e0d0fb4 walk and
+// locator) of generated and mutated YAML, and gives each input that differs (or throws differently). Run by
+// `fuzz.test.ts`; a long run from the command line: `scripts/spectral-yaml-fuzz.ts`.
 
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
@@ -36,13 +36,3 @@ export const fuzz = (iterations: number, seed: number, seeds: readonly string[])
 }
 
 export const seedTexts = (): string[] => listFiles(YAML_TEST_SUITE).map((file) => readFileSync(file, "utf8"))
-
-if (import.meta.main) {
-  const iterations = Number(process.argv[2] ?? 10_000)
-  const started = performance.now()
-  const { differences, throws } = fuzz(iterations, Number(process.argv[3] ?? 1), seedTexts())
-  for (const difference of differences.slice(0, 10)) console.log(difference.slice(0, 1500))
-  console.log(
-    `${iterations} inputs, ${differences.length} differences, ${throws} where yaml-ast-parser throws (${((performance.now() - started) / 1000).toFixed(1)} s)`,
-  )
-}

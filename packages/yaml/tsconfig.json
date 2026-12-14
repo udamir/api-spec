@@ -25,6 +25,6 @@
     "stripInternal": true,
     "noEmit": true
   },
-  "include": ["src", "test", "vite.config.ts"],
+  "include": ["src", "test", "scripts", "vite.config.ts"],
   "exclude": ["**/node_modules", "**/dist", "test/fixtures"]
 }

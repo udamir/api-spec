@@ -1,0 +1,21 @@
+{
+  "bench": "parse-differential",
+  "environment": {
+    "date": "2026-12-07",
+    "node": "v26.13.1",
+    "machine": null,
+    "platform": null,
+    "loads": []
+  },
+  "files": 8472,
+  "readers": [
+    {
+      "reader": "yaml",
+      "differing": 206
+    },
+    {
+      "reader": "js-yaml",
+      "differing": 542
+    }
+  ]
+}

@@ -74,7 +74,7 @@
     "test": "vp test run",
     "coverage": "vp test run --coverage",
     "build": "vp pack",
-    "verify": "pnpm typecheck && vp check && pnpm coverage && pnpm build",
+    "verify": "pnpm typecheck && vp check && pnpm coverage && pnpm build && pnpm --filter @api-spec/jv-bench verify",
     "test:parity": "FAST_LINT_FULL=1 vp test run"
   },
   "dependencies": {

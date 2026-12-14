@@ -6,6 +6,7 @@
 import { readdirSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
+import { slug, writeResults } from "./results.ts"
 
 const [preset = "aspec:all", roundsArg = "3", entryArg] = process.argv.slice(2)
 const ENTRY = resolve(entryArg ?? join(import.meta.dirname, "../dist/index.mjs"))
@@ -27,6 +28,12 @@ for (let round = 0; round <= Number(roundsArg); round++) {
   if (round > 0) rounds.push(performance.now() - start)
 }
 rounds.sort((a, b) => a - b)
+writeResults(`lint-corpus-${slug(preset)}`, process.argv.slice(2), {
+  documents: files.length,
+  preset,
+  results,
+  roundsMs: rounds.map((ms) => Math.round(ms * 10) / 10),
+})
 console.log(
   `${preset}: ${files.length} documents, ${results} results, median ${rounds[rounds.length >> 1]?.toFixed(0)} ms per round`,
 )

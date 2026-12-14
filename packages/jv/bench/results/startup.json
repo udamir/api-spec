@@ -1,0 +1,473 @@
+{
+  "bench": "startup",
+  "environment": {
+    "date": "2026-12-14T09:28:32Z",
+    "node": "v26.13.1",
+    "platform": "darwin-arm64",
+    "cpu": "Apple M5 Pro",
+    "cores": 15,
+    "memoryGiB": 24,
+    "loadStart": [
+      5.09,
+      7.35,
+      6.77
+    ],
+    "loadEnd": [
+      5.73,
+      7.44,
+      6.8
+    ],
+    "load": "high"
+  },
+  "versions": {
+    "@api-spec/jv": "0.1.0",
+    "ajv": "8.20.0",
+    "ajv-draft-04": "1.0.0",
+    "ajv-formats": "2.1.1"
+  },
+  "config": {
+    "rounds": 21
+  },
+  "cells": [
+    {
+      "id": "none",
+      "samples": [
+        {
+          "processMs": 58.665,
+          "importMs": 0.01,
+          "uptimeMs": 29.974
+        },
+        {
+          "processMs": 57.773,
+          "importMs": 0.01,
+          "uptimeMs": 28.742
+        },
+        {
+          "processMs": 56.072,
+          "importMs": 0.009,
+          "uptimeMs": 27.615
+        },
+        {
+          "processMs": 56.574,
+          "importMs": 0.01,
+          "uptimeMs": 28.445
+        },
+        {
+          "processMs": 57.891,
+          "importMs": 0.01,
+          "uptimeMs": 29.571
+        },
+        {
+          "processMs": 56.517,
+          "importMs": 0.009,
+          "uptimeMs": 28.29
+        },
+        {
+          "processMs": 56.164,
+          "importMs": 0.01,
+          "uptimeMs": 28.065
+        },
+        {
+          "processMs": 55.7,
+          "importMs": 0.01,
+          "uptimeMs": 27.416
+        },
+        {
+          "processMs": 58.105,
+          "importMs": 0.011,
+          "uptimeMs": 29.785
+        },
+        {
+          "processMs": 57.445,
+          "importMs": 0.009,
+          "uptimeMs": 28.399
+        },
+        {
+          "processMs": 56.246,
+          "importMs": 0.01,
+          "uptimeMs": 27.758
+        },
+        {
+          "processMs": 57.705,
+          "importMs": 0.01,
+          "uptimeMs": 29.203
+        },
+        {
+          "processMs": 56.596,
+          "importMs": 0.009,
+          "uptimeMs": 28.532
+        },
+        {
+          "processMs": 58.565,
+          "importMs": 0.009,
+          "uptimeMs": 28.641
+        },
+        {
+          "processMs": 58.728,
+          "importMs": 0.01,
+          "uptimeMs": 29.685
+        },
+        {
+          "processMs": 58.431,
+          "importMs": 0.01,
+          "uptimeMs": 29.219
+        },
+        {
+          "processMs": 57.843,
+          "importMs": 0.011,
+          "uptimeMs": 28.523
+        },
+        {
+          "processMs": 57.696,
+          "importMs": 0.009,
+          "uptimeMs": 28.913
+        },
+        {
+          "processMs": 58.377,
+          "importMs": 0.009,
+          "uptimeMs": 29.016
+        },
+        {
+          "processMs": 61.259,
+          "importMs": 0.012,
+          "uptimeMs": 31.276
+        },
+        {
+          "processMs": 60.885,
+          "importMs": 0.01,
+          "uptimeMs": 29.462
+        }
+      ]
+    },
+    {
+      "id": "jv",
+      "samples": [
+        {
+          "processMs": 60.204,
+          "importMs": 4.534,
+          "uptimeMs": 31.799
+        },
+        {
+          "processMs": 62.486,
+          "importMs": 4.816,
+          "uptimeMs": 34.076
+        },
+        {
+          "processMs": 62.174,
+          "importMs": 4.99,
+          "uptimeMs": 33.752
+        },
+        {
+          "processMs": 63.973,
+          "importMs": 4.665,
+          "uptimeMs": 34.991
+        },
+        {
+          "processMs": 63.684,
+          "importMs": 4.582,
+          "uptimeMs": 34.356
+        },
+        {
+          "processMs": 60.873,
+          "importMs": 4.466,
+          "uptimeMs": 32.561
+        },
+        {
+          "processMs": 64.228,
+          "importMs": 4.565,
+          "uptimeMs": 35.625
+        },
+        {
+          "processMs": 62.551,
+          "importMs": 4.927,
+          "uptimeMs": 33.667
+        },
+        {
+          "processMs": 62.903,
+          "importMs": 4.621,
+          "uptimeMs": 34.506
+        },
+        {
+          "processMs": 60.473,
+          "importMs": 4.445,
+          "uptimeMs": 31.895
+        },
+        {
+          "processMs": 62.125,
+          "importMs": 4.968,
+          "uptimeMs": 33.286
+        },
+        {
+          "processMs": 60.988,
+          "importMs": 4.515,
+          "uptimeMs": 32.416
+        },
+        {
+          "processMs": 61.599,
+          "importMs": 4.472,
+          "uptimeMs": 33.112
+        },
+        {
+          "processMs": 62.579,
+          "importMs": 4.41,
+          "uptimeMs": 33.368
+        },
+        {
+          "processMs": 62.841,
+          "importMs": 4.461,
+          "uptimeMs": 32.91
+        },
+        {
+          "processMs": 61.907,
+          "importMs": 4.464,
+          "uptimeMs": 32.507
+        },
+        {
+          "processMs": 61.625,
+          "importMs": 4.342,
+          "uptimeMs": 32.979
+        },
+        {
+          "processMs": 62.306,
+          "importMs": 4.524,
+          "uptimeMs": 33.05
+        },
+        {
+          "processMs": 63.785,
+          "importMs": 4.879,
+          "uptimeMs": 33.756
+        },
+        {
+          "processMs": 66.354,
+          "importMs": 4.828,
+          "uptimeMs": 35.969
+        },
+        {
+          "processMs": 64.522,
+          "importMs": 5.021,
+          "uptimeMs": 34.253
+        }
+      ]
+    },
+    {
+      "id": "jv-examples",
+      "samples": [
+        {
+          "processMs": 65.372,
+          "importMs": 8.56,
+          "uptimeMs": 36.659
+        },
+        {
+          "processMs": 62.432,
+          "importMs": 5.611,
+          "uptimeMs": 33.958
+        },
+        {
+          "processMs": 77.281,
+          "importMs": 5.655,
+          "uptimeMs": 42.332
+        },
+        {
+          "processMs": 65.184,
+          "importMs": 6.365,
+          "uptimeMs": 35.848
+        },
+        {
+          "processMs": 63.911,
+          "importMs": 5.59,
+          "uptimeMs": 34.859
+        },
+        {
+          "processMs": 63.504,
+          "importMs": 5.504,
+          "uptimeMs": 34.485
+        },
+        {
+          "processMs": 61.968,
+          "importMs": 5.498,
+          "uptimeMs": 33.514
+        },
+        {
+          "processMs": 62.755,
+          "importMs": 5.737,
+          "uptimeMs": 33.526
+        },
+        {
+          "processMs": 61.446,
+          "importMs": 5.633,
+          "uptimeMs": 33.151
+        },
+        {
+          "processMs": 62.074,
+          "importMs": 5.468,
+          "uptimeMs": 33.626
+        },
+        {
+          "processMs": 63.088,
+          "importMs": 5.667,
+          "uptimeMs": 33.822
+        },
+        {
+          "processMs": 64.247,
+          "importMs": 5.65,
+          "uptimeMs": 36.072
+        },
+        {
+          "processMs": 62.596,
+          "importMs": 5.65,
+          "uptimeMs": 33.858
+        },
+        {
+          "processMs": 61.509,
+          "importMs": 5.678,
+          "uptimeMs": 32.716
+        },
+        {
+          "processMs": 63.073,
+          "importMs": 5.812,
+          "uptimeMs": 33.675
+        },
+        {
+          "processMs": 64.129,
+          "importMs": 5.695,
+          "uptimeMs": 35.085
+        },
+        {
+          "processMs": 63.867,
+          "importMs": 5.84,
+          "uptimeMs": 34.766
+        },
+        {
+          "processMs": 62.056,
+          "importMs": 5.621,
+          "uptimeMs": 33.537
+        },
+        {
+          "processMs": 65.642,
+          "importMs": 6.038,
+          "uptimeMs": 34.383
+        },
+        {
+          "processMs": 66.008,
+          "importMs": 5.982,
+          "uptimeMs": 36.57
+        },
+        {
+          "processMs": 65.97,
+          "importMs": 5.959,
+          "uptimeMs": 35.658
+        }
+      ]
+    },
+    {
+      "id": "ajv",
+      "samples": [
+        {
+          "processMs": 68.53,
+          "importMs": 11.43,
+          "uptimeMs": 39.412
+        },
+        {
+          "processMs": 69.07,
+          "importMs": 11.871,
+          "uptimeMs": 39.57
+        },
+        {
+          "processMs": 75.867,
+          "importMs": 13.415,
+          "uptimeMs": 44.125
+        },
+        {
+          "processMs": 71.471,
+          "importMs": 11.87,
+          "uptimeMs": 41.523
+        },
+        {
+          "processMs": 68.072,
+          "importMs": 11.823,
+          "uptimeMs": 39.824
+        },
+        {
+          "processMs": 69.152,
+          "importMs": 12.325,
+          "uptimeMs": 40.782
+        },
+        {
+          "processMs": 67.569,
+          "importMs": 11.654,
+          "uptimeMs": 38.88
+        },
+        {
+          "processMs": 100.387,
+          "importMs": 25.407,
+          "uptimeMs": 70.018
+        },
+        {
+          "processMs": 68.818,
+          "importMs": 11.672,
+          "uptimeMs": 40.199
+        },
+        {
+          "processMs": 70.347,
+          "importMs": 11.758,
+          "uptimeMs": 40.762
+        },
+        {
+          "processMs": 69.131,
+          "importMs": 11.432,
+          "uptimeMs": 40.751
+        },
+        {
+          "processMs": 67.163,
+          "importMs": 11.451,
+          "uptimeMs": 38.716
+        },
+        {
+          "processMs": 71.025,
+          "importMs": 13.142,
+          "uptimeMs": 42.384
+        },
+        {
+          "processMs": 72.065,
+          "importMs": 11.743,
+          "uptimeMs": 41.412
+        },
+        {
+          "processMs": 70.318,
+          "importMs": 11.722,
+          "uptimeMs": 40.283
+        },
+        {
+          "processMs": 69.134,
+          "importMs": 11.67,
+          "uptimeMs": 40.2
+        },
+        {
+          "processMs": 69.765,
+          "importMs": 11.558,
+          "uptimeMs": 40.768
+        },
+        {
+          "processMs": 69.699,
+          "importMs": 11.602,
+          "uptimeMs": 40.182
+        },
+        {
+          "processMs": 71.062,
+          "importMs": 12.064,
+          "uptimeMs": 41.392
+        },
+        {
+          "processMs": 77.108,
+          "importMs": 13.356,
+          "uptimeMs": 45.568
+        },
+        {
+          "processMs": 72.871,
+          "importMs": 12.021,
+          "uptimeMs": 42.274
+        }
+      ]
+    }
+  ]
+}

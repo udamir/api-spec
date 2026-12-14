@@ -1,0 +1,479 @@
+{
+  "bench": "throughput",
+  "environment": {
+    "date": "2026-12-14T09:26:19Z",
+    "node": "v26.13.1",
+    "platform": "darwin-arm64",
+    "cpu": "Apple M5 Pro",
+    "cores": 15,
+    "memoryGiB": 24,
+    "loadStart": [
+      2.75,
+      8.04,
+      6.87
+    ],
+    "loadEnd": [
+      5.81,
+      7.89,
+      6.9
+    ],
+    "load": "high"
+  },
+  "versions": {
+    "@api-spec/jv": "0.1.0",
+    "ajv": "8.20.0",
+    "ajv-draft-04": "1.0.0",
+    "ajv-formats": "2.1.1"
+  },
+  "config": {
+    "rounds": 7,
+    "warmPasses": 5,
+    "corpus": {
+      "documents": 60,
+      "checks": 9078,
+      "standaloneChecks": 8831
+    }
+  },
+  "cells": [
+    {
+      "id": "jv-schema",
+      "samples": [
+        {
+          "processMs": 1791.996,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 70.035,
+          "warm": [
+            5.662,
+            3.057,
+            4.512,
+            2.365,
+            1.882
+          ]
+        },
+        {
+          "processMs": 1788.555,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 73.504,
+          "warm": [
+            5.724,
+            3.501,
+            2.706,
+            2.252,
+            2.102
+          ]
+        },
+        {
+          "processMs": 1803.93,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 75.659,
+          "warm": [
+            5.364,
+            3.48,
+            2.649,
+            4.962,
+            2.753
+          ]
+        },
+        {
+          "processMs": 1707.522,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 71.747,
+          "warm": [
+            4.83,
+            2.86,
+            2.162,
+            1.938,
+            1.787
+          ]
+        },
+        {
+          "processMs": 1689.438,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 66.831,
+          "warm": [
+            6.771,
+            3.056,
+            2.281,
+            1.982,
+            1.783
+          ]
+        },
+        {
+          "processMs": 1715.47,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 71.699,
+          "warm": [
+            4.943,
+            2.951,
+            2.238,
+            1.962,
+            4.733
+          ]
+        },
+        {
+          "processMs": 1667.892,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 71.235,
+          "warm": [
+            4.987,
+            2.967,
+            2.263,
+            2.021,
+            1.8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ajv-schema",
+      "samples": [
+        {
+          "processMs": 2658.531,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 911.362,
+          "warm": [
+            8.731,
+            10.277,
+            9.55,
+            6.976,
+            5.928
+          ]
+        },
+        {
+          "processMs": 2505.437,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 733.686,
+          "warm": [
+            6.218,
+            3.82,
+            2.813,
+            3.179,
+            2.309
+          ]
+        },
+        {
+          "processMs": 2490.139,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 725.764,
+          "warm": [
+            7.256,
+            5.04,
+            4.575,
+            9.105,
+            9.82
+          ]
+        },
+        {
+          "processMs": 2375.869,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 727.52,
+          "warm": [
+            5.862,
+            3.88,
+            2.784,
+            3.274,
+            2.436
+          ]
+        },
+        {
+          "processMs": 2332.583,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 704.36,
+          "warm": [
+            5.664,
+            3.628,
+            2.558,
+            3.174,
+            2.068
+          ]
+        },
+        {
+          "processMs": 2488.447,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 775.19,
+          "warm": [
+            5.882,
+            3.746,
+            2.65,
+            5.412,
+            2.349
+          ]
+        },
+        {
+          "processMs": 2464.955,
+          "checks": 8831,
+          "valid": 8712,
+          "invalid": 101,
+          "issues": 18,
+          "first": 784.445,
+          "warm": [
+            6.456,
+            3.866,
+            2.593,
+            2.959,
+            2.227
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jv-document",
+      "samples": [
+        {
+          "processMs": 2790.305,
+          "checks": 9078,
+          "valid": 8939,
+          "invalid": 120,
+          "issues": 19,
+          "first": 185.182,
+          "warm": [
+            7.168,
+            11.175,
+            8.875,
+            7.098,
+            6.043
+          ]
+        },
+        {
+          "processMs": 1890.824,
+          "checks": 9078,
+          "valid": 8939,
+          "invalid": 120,
+          "issues": 19,
+          "first": 123.339,
+          "warm": [
+            6.886,
+            5.139,
+            4.225,
+            3.485,
+            3.108
+          ]
+        },
+        {
+          "processMs": 1830.384,
+          "checks": 9078,
+          "valid": 8939,
+          "invalid": 120,
+          "issues": 19,
+          "first": 114.783,
+          "warm": [
+            5.206,
+            5.981,
+            3.398,
+            3.183,
+            2.916
+          ]
+        },
+        {
+          "processMs": 1740.09,
+          "checks": 9078,
+          "valid": 8939,
+          "invalid": 120,
+          "issues": 19,
+          "first": 109.586,
+          "warm": [
+            4.589,
+            3.387,
+            2.878,
+            2.747,
+            2.747
+          ]
+        },
+        {
+          "processMs": 1754.86,
+          "checks": 9078,
+          "valid": 8939,
+          "invalid": 120,
+          "issues": 19,
+          "first": 108.105,
+          "warm": [
+            4.49,
+            3.481,
+            2.938,
+            2.762,
+            2.75
+          ]
+        },
+        {
+          "processMs": 1747.354,
+          "checks": 9078,
+          "valid": 8939,
+          "invalid": 120,
+          "issues": 19,
+          "first": 110.48,
+          "warm": [
+            4.761,
+            3.652,
+            3.034,
+            2.849,
+            2.841
+          ]
+        },
+        {
+          "processMs": 1766.042,
+          "checks": 9078,
+          "valid": 8939,
+          "invalid": 120,
+          "issues": 19,
+          "first": 120.925,
+          "warm": [
+            5.274,
+            3.898,
+            3.605,
+            3.405,
+            3.193
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ajv-document",
+      "samples": [
+        {
+          "processMs": 3965.05,
+          "checks": 9078,
+          "valid": 8936,
+          "invalid": 120,
+          "issues": 22,
+          "first": 1173.509,
+          "warm": [
+            5.062,
+            4.245,
+            3.413,
+            3.547,
+            2.912
+          ]
+        },
+        {
+          "processMs": 3143.379,
+          "checks": 9078,
+          "valid": 8936,
+          "invalid": 120,
+          "issues": 22,
+          "first": 1237.085,
+          "warm": [
+            5.178,
+            4.267,
+            3.258,
+            3.32,
+            2.943
+          ]
+        },
+        {
+          "processMs": 2933.572,
+          "checks": 9078,
+          "valid": 8936,
+          "invalid": 120,
+          "issues": 22,
+          "first": 1114.008,
+          "warm": [
+            5.585,
+            4.419,
+            3.151,
+            3.381,
+            6.315
+          ]
+        },
+        {
+          "processMs": 2809.019,
+          "checks": 9078,
+          "valid": 8936,
+          "invalid": 120,
+          "issues": 22,
+          "first": 1010.458,
+          "warm": [
+            4.243,
+            3.172,
+            2.325,
+            3.909,
+            2.51
+          ]
+        },
+        {
+          "processMs": 2886.545,
+          "checks": 9078,
+          "valid": 8936,
+          "invalid": 120,
+          "issues": 22,
+          "first": 1010.003,
+          "warm": [
+            4.475,
+            3.213,
+            2.467,
+            2.515,
+            2.121
+          ]
+        },
+        {
+          "processMs": 2826.22,
+          "checks": 9078,
+          "valid": 8936,
+          "invalid": 120,
+          "issues": 22,
+          "first": 1109.415,
+          "warm": [
+            4.526,
+            3.325,
+            2.304,
+            2.705,
+            2.346
+          ]
+        },
+        {
+          "processMs": 4433.376,
+          "checks": 9078,
+          "valid": 8936,
+          "invalid": 120,
+          "issues": 22,
+          "first": 2286.604,
+          "warm": [
+            6.137,
+            8.822,
+            6.858,
+            6.553,
+            6.852
+          ]
+        }
+      ]
+    }
+  ]
+}

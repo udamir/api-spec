@@ -9,6 +9,7 @@ import { join } from "node:path"
 import { QueryPlan } from "../src/query/plan.ts"
 import { nimmaQuery } from "../test/query/oracle.ts"
 import { givensFor, spectralDocument } from "../test/query/spectral.ts"
+import { slug, writeResults } from "./results.ts"
 
 const CORPUS =
   process.env["FAST_LINT_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache"
@@ -32,11 +33,13 @@ const time = (fn: () => void, runs: number): number => {
 }
 
 const noop = (): void => undefined
+const ms = (value: number): number => Math.round(value * 100) / 100
 const print = (text: string): void => {
   process.stdout.write(`${text}\n`)
 }
 const totals = { nimma: 0, plan: 0, planQuery: 0, documents: 0 }
 const rows: string[] = []
+const documents: { document: string; nimmaMs: number; planMs: number; planQueryMs: number }[] = []
 
 for (const name of readdirSync(CORPUS)
   .filter((file) => /\.(json|ya?ml)$/.test(file) && file.includes(filter))
@@ -58,11 +61,21 @@ for (const name of readdirSync(CORPUS)
   totals.plan += plan
   totals.planQuery += planQuery
   totals.documents++
+  documents.push({ document: name, nimmaMs: ms(nimma), planMs: ms(plan), planQueryMs: ms(planQuery) })
   rows.push(
     `| ${name} | ${nimma.toFixed(2)} | ${plan.toFixed(2)} | ${planQuery.toFixed(2)} | ${(nimma / plan).toFixed(1)}x |`,
   )
 }
 
+writeResults(`query-compare${plain ? "-plain" : ""}${filter === "" ? "" : `-${slug(filter)}`}`, process.argv.slice(2), {
+  data: plain ? "plain copies" : "Spectral's parsed data",
+  documents,
+  totals: {
+    nimmaMs: Math.round(totals.nimma),
+    planMs: Math.round(totals.plan),
+    planQueryMs: Math.round(totals.planQuery),
+  },
+})
 print("| document | nimma compile+query ms | QueryPlan compile+query ms | QueryPlan query ms | speedup |")
 print("|---|---|---|---|---|")
 for (const row of rows) print(row)

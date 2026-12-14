@@ -1,0 +1,226 @@
+{
+  "bench": "compile",
+  "environment": {
+    "date": "2026-12-14T09:27:28Z",
+    "node": "v26.13.1",
+    "platform": "darwin-arm64",
+    "cpu": "Apple M5 Pro",
+    "cores": 15,
+    "memoryGiB": 24,
+    "loadStart": [
+      6.71,
+      8.04,
+      6.96
+    ],
+    "loadEnd": [
+      5.09,
+      7.35,
+      6.77
+    ],
+    "load": "high"
+  },
+  "versions": {
+    "@api-spec/jv": "0.1.0",
+    "ajv": "8.20.0",
+    "ajv-draft-04": "1.0.0",
+    "ajv-formats": "2.1.1"
+  },
+  "config": {
+    "rounds": 7,
+    "corpus": {
+      "documents": 60,
+      "checks": 9078,
+      "standaloneChecks": 8831
+    }
+  },
+  "cells": [
+    {
+      "id": "jv-schema",
+      "samples": [
+        {
+          "processMs": 2559.974,
+          "schemas": 8831,
+          "issues": null,
+          "ms": 88.609
+        },
+        {
+          "processMs": 1726.955,
+          "schemas": 8831,
+          "issues": null,
+          "ms": 63.004
+        },
+        {
+          "processMs": 1732.992,
+          "schemas": 8831,
+          "issues": null,
+          "ms": 64.812
+        },
+        {
+          "processMs": 1659.682,
+          "schemas": 8831,
+          "issues": null,
+          "ms": 63.039
+        },
+        {
+          "processMs": 1657.709,
+          "schemas": 8831,
+          "issues": null,
+          "ms": 61.272
+        },
+        {
+          "processMs": 1740.036,
+          "schemas": 8831,
+          "issues": null,
+          "ms": 61.816
+        },
+        {
+          "processMs": 1750.636,
+          "schemas": 8831,
+          "issues": null,
+          "ms": 78.927
+        }
+      ]
+    },
+    {
+      "id": "ajv-schema",
+      "samples": [
+        {
+          "processMs": 2810.489,
+          "schemas": 8831,
+          "issues": 18,
+          "ms": 759.468
+        },
+        {
+          "processMs": 2355.51,
+          "schemas": 8831,
+          "issues": 18,
+          "ms": 617.748
+        },
+        {
+          "processMs": 2325.458,
+          "schemas": 8831,
+          "issues": 18,
+          "ms": 643.888
+        },
+        {
+          "processMs": 2271.803,
+          "schemas": 8831,
+          "issues": 18,
+          "ms": 607.806
+        },
+        {
+          "processMs": 2247.788,
+          "schemas": 8831,
+          "issues": 18,
+          "ms": 602.4
+        },
+        {
+          "processMs": 2471.847,
+          "schemas": 8831,
+          "issues": 18,
+          "ms": 621.703
+        },
+        {
+          "processMs": 2390.659,
+          "schemas": 8831,
+          "issues": 18,
+          "ms": 753.829
+        }
+      ]
+    },
+    {
+      "id": "jv-document",
+      "samples": [
+        {
+          "processMs": 1995.055,
+          "schemas": 9078,
+          "issues": null,
+          "ms": 57.157
+        },
+        {
+          "processMs": 1753.346,
+          "schemas": 9078,
+          "issues": null,
+          "ms": 56.904
+        },
+        {
+          "processMs": 1873.536,
+          "schemas": 9078,
+          "issues": null,
+          "ms": 78.966
+        },
+        {
+          "processMs": 1733.561,
+          "schemas": 9078,
+          "issues": null,
+          "ms": 51.159
+        },
+        {
+          "processMs": 1793.147,
+          "schemas": 9078,
+          "issues": null,
+          "ms": 88.691
+        },
+        {
+          "processMs": 2045.42,
+          "schemas": 9078,
+          "issues": null,
+          "ms": 94.839
+        },
+        {
+          "processMs": 1718.167,
+          "schemas": 9078,
+          "issues": null,
+          "ms": 52.947
+        }
+      ]
+    },
+    {
+      "id": "ajv-document",
+      "samples": [
+        {
+          "processMs": 3033.399,
+          "schemas": 9078,
+          "issues": 22,
+          "ms": 1032.885
+        },
+        {
+          "processMs": 2781.754,
+          "schemas": 9078,
+          "issues": 22,
+          "ms": 963.936
+        },
+        {
+          "processMs": 2799.236,
+          "schemas": 9078,
+          "issues": 22,
+          "ms": 906.342
+        },
+        {
+          "processMs": 2760.742,
+          "schemas": 9078,
+          "issues": 22,
+          "ms": 989.787
+        },
+        {
+          "processMs": 3632.245,
+          "schemas": 9078,
+          "issues": 22,
+          "ms": 1386.322
+        },
+        {
+          "processMs": 3398.711,
+          "schemas": 9078,
+          "issues": 22,
+          "ms": 1232.598
+        },
+        {
+          "processMs": 2718.668,
+          "schemas": 9078,
+          "issues": 22,
+          "ms": 937.774
+        }
+      ]
+    }
+  ]
+}

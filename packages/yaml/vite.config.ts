@@ -9,10 +9,10 @@ export default defineConfig({
   fmt: {
     semi: false,
     printWidth: 120,
-    ignorePatterns: ["dist/**", "coverage/**", "**/*.{md,json,yaml,yml,html}", "test/fixtures/**"],
+    ignorePatterns: ["dist/**", "coverage/**", "**/*.{md,json,yaml,yml,html}", "test/fixtures/**", "bench/**"],
   },
   lint: {
-    ignorePatterns: ["**/node_modules/**", "dist/**", "coverage/**", "test/fixtures/**"],
+    ignorePatterns: ["**/node_modules/**", "dist/**", "coverage/**", "test/fixtures/**", "bench/**"],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     options: { typeAware: true, typeCheck: true },
     categories: { correctness: "error", suspicious: "error" },
@@ -43,7 +43,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ["test/**"],
+        files: ["test/**", "scripts/**"],
         rules: {
           "max-lines-per-function": "off",
           "max-lines": "off",

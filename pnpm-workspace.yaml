@@ -1,6 +1,9 @@
 packages:
   - packages/*
+  - packages/*/bench
 allowBuilds:
+  '@bufbuild/buf': true
+  '@quobix/vacuum': true
   esbuild: true
   '@scarf/scarf': false
 minimumReleaseAgeExclude:

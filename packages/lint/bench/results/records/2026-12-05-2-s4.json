@@ -1,0 +1,136 @@
+{
+ "date": "2026-12-05",
+ "environment": {
+  "commit": "c049a64 (baseline)",
+  "loadAverage": "2.6–2.8",
+  "machine": "Apple M5 Pro, 15 cores, 24 GB, macOS 26.3 (25D2125)",
+  "node": null
+ },
+ "sections": [
+  {
+   "blocks": [
+    {
+     "paragraph": "Two changes, integrated together, each keeping every output byte-identical: **S4a** fast example validation (D-142 to D-145: `oasExample` memoized by its request/response scope, Redocly's example rules reading the bundle through a validator `overlay` instead of a copy, the validator's document-wide work done lazily) and **S4b** the Redocly `struct` walk without per-node allocation (D-146, D-147), with the integration's fix of its recursion depth (three frames per level instead of six; D-146)."
+    },
+    {
+     "paragraph": "Method as for S1–S3: the baseline (`c049a64`, `git archive` + `pnpm build`) and the final build, fresh processes under `/usr/bin/time -l`, `-f json -q --no-cache`, one warm-up run per case, then 5 rounds with every case interleaved and the order reversed every round; medians, min–max within 4% of the median for every fast-lint case but one (Redocly `recommended`, corpus, one worker, after: one round 7% above). Spectral 6.17.1 and Redocly CLI 2.87.0 (`REDOCLY_TELEMETRY=off`) in the same rounds. The machine was quiet: load average 2.6–2.8 during the runs, decaying from the test suites that had just finished, no other jobs; the budget check's calibration read 37–39 ms (recorded: 37). Reports: fast-lint's before and after identical byte for byte in every cell. CPU is user + system of all processes; memory is the largest single process (`ru_maxrss`)."
+    },
+    {
+     "table": {
+      "header": [
+       "Preset",
+       "GitHub (11.6 MB)",
+       "Corpus, 81, `--workers 1`",
+       "Corpus, `--workers auto`"
+      ],
+      "rows": [
+       [
+        "`fast-lint:recommended`",
+        "479 → **454 ms** (−5%; CPU 0.83 → 0.78 s)",
+        "2.32 → **2.21 s** (−5%; CPU 3.83 → 3.66 s)",
+        "0.89 → **0.88 s** (−2%)"
+       ],
+       [
+        "`fast-lint:all`",
+        "754 → **736 ms** (−2%)",
+        "3.26 → **3.18 s** (−2%; 1,571 → 1,244 MB)",
+        "1.44 → **1.41 s** (−2%)"
+       ],
+       [
+        "`spectral:oas` all",
+        "619 → **474 ms** (−23%; CPU 0.96 → 0.80 s)",
+        "2.79 → **2.45 s** (−12%; CPU 4.21 → 3.77 s, 609 → 485 MB)",
+        "0.93 → **0.84 s** (−10%; CPU 9.68 → 9.07 s)"
+       ],
+       [
+        "Redocly `recommended`",
+        "743 → **599 ms** (−19%; CPU 1.29 → 1.11 s, 442 → 405 MB)",
+        "2.66 → **2.07 s** (−22%; CPU 4.20 → 3.59 s, 933 → 696 MB)",
+        "1.09 → **0.93 s** (−15%; CPU 9.27 → 8.19 s)"
+       ],
+       [
+        "Redocly `all`",
+        "1,051 → **885 ms** (−16%; CPU 1.82 → 1.67 s)",
+        "3.62 → **3.05 s** (−16%; CPU 5.82 → 5.13 s)",
+        "1.73 → **1.58 s** (−9%; CPU 12.13 → 11.09 s)"
+       ],
+       [
+        "vacuum OWASP",
+        "382 → **383 ms** (0%)",
+        "1.72 → **1.72 s** (0%)",
+        "0.83 → **0.83 s** (0%)"
+       ],
+       [
+        "Spectral 6.17.1 (`spectral:oas` all)",
+        "11.26 s (CPU 13.83 s, 1,999 MB)",
+        "34.12 s (CPU 41.47 s, 3,309 MB)",
+        ""
+       ],
+       [
+        "Redocly CLI 2.87.0 `recommended`",
+        "0.935 s (CPU 1.41 s, 522 MB)",
+        "4.02 s (CPU 5.39 s, 809 MB)",
+        ""
+       ],
+       [
+        "Redocly CLI 2.87.0 `all`",
+        "1.331 s (CPU 1.88 s, 751 MB)",
+        "5.20 s (CPU 6.80 s, 1,041 MB)",
+        ""
+       ]
+      ]
+     }
+    },
+    {
+     "paragraph": "Startup is unchanged (trivial document, `--no-cache`: no configuration 100 → 101 ms, `-r spectral:oas` 91 → 90 ms, `-r fast-lint:all` 103 → 103 ms, warm caches 57 → 57 ms; Spectral 260 ms, Redocly CLI 94 ms)."
+    },
+    {
+     "paragraph": "**Against the vendors** (after): with Spectral's rules 24× faster than Spectral on GitHub, 14× on the corpus in one worker (41× with `--workers auto`), 2.9× at startup; with Redocly's rules from the same `redocly.yaml` 1.56× (`recommended`) and 1.50× (`all`) faster than Redocly CLI on GitHub, 1.95× and 1.70× on the corpus in one worker (4.3× and 3.3× with `--workers auto`); Redocly CLI starts 7 ms faster than fast-lint without caches (94 against 101 ms), 37 ms slower than fast-lint with its default caches (57 ms)."
+    },
+    {
+     "paragraph": "**Where each step shows.** S4a acts where examples are validated: under `spectral:oas` `oasExample` ran once per referencing place of Spectral's resolved tree (167,577 calls per corpus round, now 13,274), under Redocly's presets the example rules copied the whole bundle per document; the native presets validate examples natively and gain little (−2 to −5%). S4b acts on Redocly's presets only (`struct`: −63% of its time, 838 → 95 MB allocated per corpus round at the step). vacuum's OWASP set runs neither. The one-worker corpus run of Redocly `all` peaks higher (1,311 → 1,688 MB) at less CPU, as S1 showed for the native presets: fewer allocations, so V8 grows the heap further between collections; `fast-lint:all` and Redocly `recommended` peak lower."
+    },
+    {
+     "table": {
+      "header": [
+       "Change",
+       "Evidence"
+      ],
+      "rows": [
+       [
+        "S4a: `oasExample` `memoKey: scopeKey` (D-142)",
+        "calls per corpus round 167,577 → 13,274; `spectral:oas` all cold GitHub −23.6% at the step"
+       ],
+       [
+        "S4a: validator `overlay`, Redocly example rules through `redoclyView` (D-143)",
+        "no deep copy of the bundle per document and checker; Redocly `recommended` cold GitHub −12.5% at the step"
+       ],
+       [
+        "S4a: lazy cut search (once, on the first prepared reference; not with `cycles: \"follow\"`), links only for objects and arrays, a trie for containing targets, the nullable copy only on type errors, lazy schema pointers and a per-document reference-target cache in the native example items (D-144, D-145)",
+        "warm rounds −3 to −14% per preset at the step"
+       ],
+       [
+        "S4b: `struct` walk with one moving visit object, lazy paths, bit-ordered declared members, one struct context per document (D-146); skipped Redocly nodes through a path-segment tree (D-147)",
+        "`struct` −63% time, 838 → 95 MB per corpus round; warm Redocly rounds 65 → 54 ms (`recommended`) and 76 → 70 ms (`all`) at the step"
+       ],
+       [
+        "Integration: the walk's recursion (D-146)",
+        "the S4b walk used six frames per nesting level and failed (`struct` rule error) from about 850 levels, below the robustness fuzz's 1,500; three frames per level restore the previous limit (between 1,700 and 1,800 levels, as at `c049a64`), at the same speed (warm Redocly rounds 49.7 / 62.0 ms against 49.6 / 62.0 ms)"
+       ]
+      ]
+     }
+    },
+    {
+     "paragraph": "**Budgets** (`bench/budget.json`, re-recorded with `node bench/budget.ts --update --runs 9` on the quiet machine, load average below 1.6, calibration 37 ms as before): startup no configuration 55 → 54 ms, `-r spectral:oas` 57, `-r fast-lint:all` 68 (unchanged); warm round on the six-document sample `fast-lint:recommended` 64 → 61 ms, `fast-lint:all` 78 → 76, `spectral:oas` all 94 → 66, Redocly `recommended` 65 → 56, `all` 76 → 69, vacuum OWASP 36 (kept; re-recorded 37, within noise). The same sample interleaved with the baseline build in this session (median of 9): `fast-lint:recommended` 53.5 → 52.1 ms, `fast-lint:all` 66.6 → 64.3, `spectral:oas` all 90.3 → 64.6 (−28%), Redocly `recommended` 63.2 → 49.6 (−22%), `all` 74.6 → 62.7 (−16%), vacuum OWASP 34.7 → 34.7."
+    }
+   ],
+   "title": null
+  }
+ ],
+ "summary": [
+  {
+   "paragraph": "**After performance step S4** (2026-12-05, section \"Performance step S4\"; cold processes, `--no-cache`, baseline `c049a64` measured in the same session on a quiet machine): with Spectral's rules fast-lint lints GitHub in 0.47 s against Spectral 6.17.1's 11.26 s (24×) and the corpus in 2.45 s against 34.12 s (14×; 0.84 s with `--workers auto`, 41×); with Redocly's rules 0.60 s against Redocly CLI 2.87.0's 0.94 s (`all`: 0.89 s against 1.33 s) and the corpus in 2.07 s against 4.02 s (`all`: 3.05 s against 5.20 s; with `--workers auto` 0.93 s and 1.58 s); `fast-lint:recommended` 0.45 s on GitHub, 2.21 s on the corpus with one worker, 0.88 s with `--workers auto`."
+  }
+ ],
+ "title": "Performance step S4 (2026-12-05)"
+}

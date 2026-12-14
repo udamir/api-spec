@@ -1,0 +1,98 @@
+{
+  "bench": "scanner",
+  "environment": {
+    "date": "2026-12-06",
+    "node": "v26.13.1",
+    "machine": null,
+    "platform": null,
+    "loads": [
+      3.9,
+      5.6
+    ]
+  },
+  "method": {
+    "rounds": 3
+  },
+  "cells": [
+    {
+      "input": "corpus",
+      "cell": "events",
+      "medianMs": 56,
+      "minMs": null,
+      "allocatedMB": 3,
+      "gcShare": null
+    },
+    {
+      "input": "corpus",
+      "cell": "events+values",
+      "medianMs": 58,
+      "minMs": null,
+      "allocatedMB": 18,
+      "gcShare": null
+    },
+    {
+      "input": "corpus",
+      "cell": "js-yaml",
+      "medianMs": 163,
+      "minMs": null,
+      "allocatedMB": 227,
+      "gcShare": null
+    },
+    {
+      "input": "corpus",
+      "cell": "yaml",
+      "medianMs": 1456,
+      "minMs": null,
+      "allocatedMB": 4700,
+      "gcShare": null
+    },
+    {
+      "input": "corpus",
+      "cell": "yaml-cst",
+      "medianMs": 1021,
+      "minMs": null,
+      "allocatedMB": 4000,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "events",
+      "medianMs": 12.8,
+      "minMs": null,
+      "allocatedMB": 1,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "events+values",
+      "medianMs": 13.8,
+      "minMs": null,
+      "allocatedMB": 4,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "js-yaml",
+      "medianMs": 34.5,
+      "minMs": null,
+      "allocatedMB": 50,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "yaml",
+      "medianMs": 304,
+      "minMs": null,
+      "allocatedMB": 1100,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "yaml-cst",
+      "medianMs": 225,
+      "minMs": null,
+      "allocatedMB": 940,
+      "gcShare": null
+    }
+  ]
+}

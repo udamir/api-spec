@@ -24,7 +24,24 @@ The built-in rules are documented one page per rule in [docs/rules](docs/rules/R
 - **Robust on any input**: self-referencing schemas, nesting beyond the stack (one `document-too-deep` error), 200,000-item arrays and multi-megabyte strings are fuzzed with every preset; no crash, hang or rule error.
 - **Fast**: a result cache, worker processes, a lean startup and performance budgets in CI (`pnpm bench:check`).
 
-**Benchmark** ([BENCHMARK.md](BENCHMARK.md), "Before 1.0 freeze": cold processes, same rules and results): with Spectral's rules aspec lint lints the 11.6 MB GitHub description in 0.47 s (Spectral 6.17.1: 11.3 s, 24×) and an 81-document corpus in 2.4 s with one worker, 0.81 s with `--workers auto` (Spectral: 34 s); from the same `redocly.yaml` it lints GitHub in 0.58 s (Redocly CLI 2.87.0: 0.95 s) and the corpus in 2.0 s (Redocly: 4.0 s); its own default, `aspec:recommended`, takes 0.40 s and 1.9 s (0.78 s with `--workers auto`). It starts in 89 ms (Spectral: 268 ms, Redocly: 96 ms; 68 ms with warm caches), so on a single small document it is about as fast as Redocly (95 against 101 ms). On googleapis it is 1.4 times faster than buf (2.85 s against 4.08 s) and starts slower (80 ms against 64 ms). Every tool, ruleset and failure is listed there.
+## Benchmark
+
+<!-- bench:summary:start -->
+
+| Case (cold process, same rules) | aspec lint | Vendor | Faster |
+|---|---|---|---|
+| GitHub description (11.6 MB), Spectral's rules | **467 ms** | Spectral 6.17.1: 11.28 s | 24× |
+| 81-document corpus, Spectral's rules, `--workers auto` | **810 ms** | Spectral 6.17.1: 34.03 s | 42× |
+| GitHub description, Redocly `recommended` | **584 ms** | Redocly CLI 2.87.0: 948 ms | 1.6× |
+| 81-document corpus, Redocly `recommended`, one worker | **1.98 s** | Redocly CLI 2.87.0: 4.04 s | 2.0× |
+| googleapis (7,466 `.proto` files), `buf.yaml` STANDARD | **2.85 s** | buf 1.75.0: 4.08 s | 1.4× |
+| Startup, trivial document, Spectral's rules | **89 ms** | Spectral 6.17.1: 268 ms | 3.0× |
+| GitHub description, vacuum `owasp` ruleset | **353 ms** | vacuum 0.43.0: 1.07 s | 3.0× |
+| OpenAPI corpus (62 documents), vacuum `owasp`, `--workers auto` | **825 ms** | vacuum 0.43.0: 4.12 s | 5.0× |
+
+Cold processes, the same rules and inputs, measured on 2026-12-06 on an Apple M5 Pro with Node 26.13.1. The vacuum rows: 2026-12-14, load average 4.58 at the start. Every tool, ruleset, method and failure: [bench](bench/README.md).
+
+<!-- bench:summary:end -->
 
 ## Migrating
 

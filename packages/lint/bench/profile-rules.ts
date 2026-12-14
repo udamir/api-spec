@@ -12,6 +12,7 @@ import { mkdtempSync, mkdirSync, readdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
+import { slug, writeResults } from "./results.ts"
 
 const [preset = "aspec:all", roundsArg = "3", topArg = "25", entryArg] = process.argv.slice(2)
 const ROUNDS = Number(roundsArg)
@@ -75,7 +76,8 @@ const loaded = await createLinter({ ruleset: rulesetValue(preset), discover: fal
 if (loaded === undefined) throw new Error(`no ruleset for ${preset}`)
 const compiled = loaded.ruleset
 const rules = Object.fromEntries(Object.entries(compiled.rules).map(([name, rule]) => [name, wrapRule(name, rule)]))
-const linter = createLinter({ ruleset: { ...compiled, rules }, discover: false })
+// the loaded ruleset (sources, notes) with the timed rules: `createLinter` takes a loaded ruleset as it returns it
+const linter = createLinter({ ruleset: { ...loaded, ruleset: { ...compiled, rules } }, discover: false })
 
 const files = readdirSync(CORPUS)
   .filter((name) => /^(oas|aas)-.*\.(ya?ml|json)$/.test(name))
@@ -95,6 +97,18 @@ for (let round = 0; round <= ROUNDS; round++) {
 const perRound = (ms: number): string => (ms / ROUNDS).toFixed(1).padStart(8)
 const total = totals.reduce((a, b) => a + b, 0)
 const inRules = [...times.values()].reduce((a, b) => a + b, 0)
+const perRoundMs = (ms: number): number => Math.round((ms / ROUNDS) * 10) / 10
+writeResults(`profile-rules-${slug(preset)}`, process.argv.slice(2), {
+  documents: files.length,
+  inRulesMs: perRoundMs(inRules),
+  preset,
+  rounds: ROUNDS,
+  rules: [...times]
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+    .slice(0, Number(topArg))
+    .map(([name, ms]) => ({ calls: Math.round((calls.get(name) ?? 0) / ROUNDS), ms: perRoundMs(ms), rule: name })),
+  totalMs: perRoundMs(total),
+})
 console.log(`${preset}: ${files.length} documents, ${Object.keys(rules).length} rules, ${ROUNDS} warm rounds`)
 console.log(
   `total ${perRound(total)} ms/round; in rules ${perRound(inRules)}; outside rules ${perRound(total - inRules)}`,

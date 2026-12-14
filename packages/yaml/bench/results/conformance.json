@@ -1,0 +1,111 @@
+{
+  "bench": "conformance",
+  "environment": {
+    "date": "2026-12-14",
+    "node": "v26.13.1",
+    "machine": "Apple M5 Pro (15 cores)",
+    "platform": "darwin arm64",
+    "loads": [
+      2.3
+    ]
+  },
+  "suite": {
+    "cases": 402,
+    "rows": [
+      {
+        "parser": "@api-spec/yaml parse",
+        "valid": 308,
+        "validPassed": 306,
+        "invalid": 94,
+        "invalidPassed": 94,
+        "threw": 0
+      },
+      {
+        "parser": "@stoplight/yaml",
+        "valid": 308,
+        "validPassed": 210,
+        "invalid": 94,
+        "invalidPassed": 71,
+        "threw": 2
+      },
+      {
+        "parser": "js-yaml",
+        "valid": 308,
+        "validPassed": 258,
+        "invalid": 94,
+        "invalidPassed": 81,
+        "threw": 129
+      },
+      {
+        "parser": "yaml (eemeli)",
+        "valid": 308,
+        "validPassed": 285,
+        "invalid": 94,
+        "invalidPassed": 93,
+        "threw": 113
+      }
+    ]
+  },
+  "corpus": {
+    "documents": 49,
+    "rows": [
+      {
+        "parser": "@api-spec/yaml parse",
+        "threw": 0,
+        "errors": 0
+      },
+      {
+        "parser": "@stoplight/yaml",
+        "threw": 0,
+        "errors": 0
+      },
+      {
+        "parser": "js-yaml",
+        "threw": 0,
+        "errors": 0
+      },
+      {
+        "parser": "yaml (eemeli)",
+        "threw": 0,
+        "errors": 0
+      }
+    ]
+  },
+  "depth": {
+    "probed": [
+      500,
+      1000,
+      2000,
+      5000,
+      10000,
+      100000,
+      1000000
+    ],
+    "rows": [
+      {
+        "parser": "@api-spec/yaml parse",
+        "reads": 1000000,
+        "failsAt": null,
+        "error": null
+      },
+      {
+        "parser": "@stoplight/yaml",
+        "reads": 1000,
+        "failsAt": 2000,
+        "error": "RangeError"
+      },
+      {
+        "parser": "js-yaml",
+        "reads": 0,
+        "failsAt": 500,
+        "error": "YAMLException"
+      },
+      {
+        "parser": "yaml (eemeli)",
+        "reads": 500,
+        "failsAt": 1000,
+        "error": "YAMLParseError"
+      }
+    ]
+  }
+}

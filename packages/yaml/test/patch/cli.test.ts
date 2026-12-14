@@ -1,13 +1,12 @@
 // `patch` against aspec's CLI's `editYaml` (`cli.ts`): the cases of the CLI's `edit.test.ts` give the texts it
 // expects, and its fixtures and the reference corpus give identical outcomes with and without random edits and key
-// orders, but for the writer's listed differences on the corpus (`cli-differential.ts` runs the corpora, the YAML
-// test suite and fuzzed texts and lists each difference with its cause: BENCHMARK.md).
+// orders, but for the writer's listed differences on the corpus (`bench/patch-differential.ts` runs the corpora, the
+// YAML test suite and fuzzed texts and lists each difference with its cause: `bench/README.md`).
 
 import { existsSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import { parseDocument } from "../../src/document/index.ts"
-import { corpusYaml } from "../bench/corpus.ts"
-import { CORPUS } from "../corpora.ts"
+import { CORPUS, corpusYaml } from "../corpora.ts"
 import { cliFixtures } from "../document/cli-differential-inputs.ts"
 import { loadEditYaml, viaPatch, type CliEdit, type Outcome, type Plan } from "./cli.ts"
 import { cause } from "./causes.ts"

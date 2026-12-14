@@ -4,15 +4,16 @@ import { defineConfig } from "vite-plus"
  * `@api-spec/jv`: oxfmt, oxlint (type-aware, with type check), vitest and the build, with the linter's gates
  * (cyclomatic complexity <= 10 per function, nesting <= 4, functions <= 60 lines, files <= 400 lines, no `any`,
  * no non-null assertions, no floating promises, 100 % coverage of `src`). Ajv and Spectral are the test oracle only.
+ * The benchmarks are their own project in `bench/` (`@api-spec/jv-bench`), outside these gates and the package.
  */
 export default defineConfig({
   fmt: {
     semi: false,
     printWidth: 120,
-    ignorePatterns: ["dist/**", "coverage/**", "**/*.{md,json,yaml,yml,html}", "test/fixtures/**"],
+    ignorePatterns: ["dist/**", "coverage/**", "**/*.{md,json,yaml,yml,html}", "test/fixtures/**", "bench/**"],
   },
   lint: {
-    ignorePatterns: ["**/node_modules/**", "dist/**", "coverage/**", "test/fixtures/**"],
+    ignorePatterns: ["**/node_modules/**", "dist/**", "coverage/**", "test/fixtures/**", "bench/**"],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     options: { typeAware: true, typeCheck: true },
     categories: { correctness: "error", suspicious: "error" },

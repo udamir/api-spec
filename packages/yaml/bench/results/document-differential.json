@@ -1,0 +1,127 @@
+{
+  "bench": "document-differential",
+  "environment": {
+    "date": "2026-12-07",
+    "node": "v26.13.1",
+    "machine": null,
+    "platform": null,
+    "loads": []
+  },
+  "iterations": 20000,
+  "seed": 1,
+  "inputs": {
+    "cli": 29,
+    "corpus": 949,
+    "test-corpus": 4043,
+    "suite": 3480,
+    "fuzz": 20000
+  },
+  "differing": 9336,
+  "causes": [
+    {
+      "source": "test-corpus",
+      "cause": "A syntax error: yaml recovers and reports its own positions and count; `parseDocument` reports the first, where the scanner stops",
+      "count": 6
+    },
+    {
+      "source": "suite",
+      "cause": "A syntax error: yaml recovers and reports its own positions and count; `parseDocument` reports the first, where the scanner stops",
+      "count": 347
+    },
+    {
+      "source": "fuzz",
+      "cause": "A syntax error: yaml recovers and reports its own positions and count; `parseDocument` reports the first, where the scanner stops",
+      "count": 7798
+    },
+    {
+      "source": "suite",
+      "cause": "yaml reads past an error into a second document (`multiple-documents`)",
+      "count": 36
+    },
+    {
+      "source": "fuzz",
+      "cause": "yaml reads past an error into a second document (`multiple-documents`)",
+      "count": 429
+    },
+    {
+      "source": "suite",
+      "cause": "A syntax error in the second document (its root's span)",
+      "count": 5
+    },
+    {
+      "source": "fuzz",
+      "cause": "A syntax error in the second document (its root's span)",
+      "count": 186
+    },
+    {
+      "source": "suite",
+      "cause": "Invalid YAML 1.2 that yaml 2 accepts (a directive without `---`, two `%YAML`, indentation, tags)",
+      "count": 8
+    },
+    {
+      "source": "fuzz",
+      "cause": "Invalid YAML 1.2 that yaml 2 accepts (a directive without `---`, two `%YAML`, indentation, tags)",
+      "count": 124
+    },
+    {
+      "source": "test-corpus",
+      "cause": "Valid YAML 1.2 that yaml 2 rejects (a byte order mark before an indented mapping, tabs, a flow end below its block)",
+      "count": 4
+    },
+    {
+      "source": "fuzz",
+      "cause": "Valid YAML 1.2 that yaml 2 rejects (a byte order mark before an indented mapping, tabs, a flow end below its block)",
+      "count": 22
+    },
+    {
+      "source": "fuzz",
+      "cause": "A lone carriage return: a line break in YAML 1.2, not in yaml 2",
+      "count": 162
+    },
+    {
+      "source": "suite",
+      "cause": "A compact mapping in an explicit key (`? a: 1`): yaml starts it at its `:` (the `complex-key` range)",
+      "count": 19
+    },
+    {
+      "source": "fuzz",
+      "cause": "A compact mapping in an explicit key (`? a: 1`): yaml starts it at its `:` (the `complex-key` range)",
+      "count": 28
+    },
+    {
+      "source": "fuzz",
+      "cause": "An empty implicit key (`: v`) in a block mapping: yaml's position for it",
+      "count": 13
+    },
+    {
+      "source": "test-corpus",
+      "cause": "Comments: where yaml attaches comments in commented-out blocks, inside flow collections and on directive lines",
+      "count": 3
+    },
+    {
+      "source": "suite",
+      "cause": "Comments: where yaml attaches comments in commented-out blocks, inside flow collections and on directive lines",
+      "count": 36
+    },
+    {
+      "source": "fuzz",
+      "cause": "Comments: where yaml attaches comments in commented-out blocks, inside flow collections and on directive lines",
+      "count": 106
+    },
+    {
+      "source": "fuzz",
+      "cause": "YAML 1.1 timestamps (`%YAML 1.1`): Date objects in yaml, which the CLI reads as null",
+      "count": 2
+    },
+    {
+      "source": "fuzz",
+      "cause": "Trailing blank lines of a block scalar at the end of the text: yaml 2 departs from the suite (JEF9)",
+      "count": 1
+    },
+    {
+      "source": "fuzz",
+      "cause": "A byte order mark inside the stream: content in YAML 1.2",
+      "count": 1
+    }
+  ]
+}

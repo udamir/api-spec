@@ -1,43 +1,37 @@
-// Cross-tool benchmark (BENCHMARK.md): fast-lint's built command against Spectral, the speclint prototype, vacuum,
+// Cross-tool benchmark (README.md, rendered by report.ts): fast-lint's built command against Spectral, the speclint prototype, vacuum,
 // Redocly, buf and protolint. Every measured run is one process (or one process per input for loops) under
 // `/usr/bin/time -l`: wall time (measured here around the process), CPU = user + system, and the maximum resident
 // set size. Each case runs once unmeasured (file cache, fast-lint's warm cache), then RUNS times; the cases of a
-// scenario alternate within each round. Results: `bench/results/<scenario>.json`, summarized by `bench/report.ts`.
+// scenario alternate within each round. Results: `results/<scenario>.json` (with the environment of the run), rendered
+// into `README.md` by `report.ts`.
 //
 //   node bench/run.ts <scenario|all> [runs=5]
-//   scenarios: startup, per-file, corpus, stripe-split, proto, presets (BENCH_NO_WARMUP=1: no warm-up run)
+//   scenarios: startup, per-file, corpus, stripe-split, proto, presets, vacuum (BENCH_NO_WARMUP=1: no warm-up run)
 //
-// Paths (override with environment variables): FAST_LINT_BENCH_TOOLS (the bench project with Spectral, vacuum,
-// Redocly and buf installed), SPECLINT_POC, FAST_LINTER_TEST_CORPUS, PROTOLINT.
+// Paths (override with environment variables): FAST_LINT_BENCH_TOOLS (a project with Spectral, vacuum, Redocly and buf
+// installed; default this project, whose devDependencies pin them), FAST_LINT_BENCH_CORPUS (the googleapis checkouts),
+// SPECLINT_POC, FAST_LINTER_TEST_CORPUS, PROTOLINT.
 
 import { spawnSync } from "node:child_process"
-import {
-  closeSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  openSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs"
-import { tmpdir } from "node:os"
+import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, readdirSync } from "node:fs"
+import { loadavg, tmpdir } from "node:os"
 import { join, resolve } from "node:path"
+import { RESULTS_DIR, writeResults } from "./results.ts"
 
 const ROOT = resolve(import.meta.dirname, "..")
 const PARENT = resolve(ROOT, "../../..")
-const TOOLS = process.env["FAST_LINT_BENCH_TOOLS"] ?? join(PARENT, "fast-lint-bench")
+const TOOLS = process.env["FAST_LINT_BENCH_TOOLS"] ?? import.meta.dirname
 const BIN = join(TOOLS, "node_modules/.bin")
 const POC = process.env["SPECLINT_POC"] ?? join(PARENT, "speclint-poc")
 const TEST_CORPUS = process.env["FAST_LINTER_TEST_CORPUS"] ?? join(PARENT, "fast-linter-test-corpus")
 const PROTOLINT = process.env["PROTOLINT"] ?? "/opt/homebrew/bin/protolint"
 const CORPUS = join(POC, "corpus/cache")
-const GOOGLEAPIS = join(TOOLS, "corpus/googleapis")
-const GOOGLEAPIS_NO_COMPUTE = join(TOOLS, "corpus/googleapis-nocompute")
+const GOOGLEAPIS_CORPUS = process.env["FAST_LINT_BENCH_CORPUS"] ?? join(PARENT, "fast-lint-bench/corpus")
+const GOOGLEAPIS = join(GOOGLEAPIS_CORPUS, "googleapis")
+const GOOGLEAPIS_NO_COMPUTE = join(GOOGLEAPIS_CORPUS, "googleapis-nocompute")
 const BUF_LINT_TESTDATA = join(TEST_CORPUS, "buf/private/bufpkg/bufcheck/testdata/lint")
 const CLI = join(ROOT, "../cli/dist/aspec.mjs")
 const CONFIG = join(ROOT, "bench/config")
-const RESULTS = join(ROOT, "bench/results")
 const WORK = mkdtempSync(join(tmpdir(), "fast-lint-bench-"))
 const CACHE = join(WORK, "cache")
 
@@ -469,8 +463,44 @@ const presets = (): Case[] => {
   ]
 }
 
+// vacuum like-for-like: the same vacuum ruleset (`config/vacuum-owasp.yaml`: every rule of `vacuum:owasp`) run by
+// aspec lint and by vacuum 0.43.0 on the same OpenAPI documents (vacuum refuses AsyncAPI 2.x, and the OWASP rules are
+// OpenAPI rules): a small document, GitHub, and the OpenAPI documents of the corpus in one invocation each.
+const vacuumScenario = (): Case[] => {
+  const openapi = corpusFiles().filter((file) => !isAsyncApi(file))
+  const o = `OpenAPI corpus (${openapi.length})`
+  return [
+    ...PRESET_FILES.flatMap((name) => {
+      const file = join(CORPUS, name)
+      return [
+        one(
+          `${name} fast-lint vacuum OWASP`,
+          "fast-lint",
+          "vacuum OWASP",
+          name,
+        )(fastLint([file], VACUUM_OWASP, NO_CACHE), jsonArray),
+        one(`${name} vacuum OWASP`, "vacuum", "vacuum OWASP", name)(vacuum([file], VACUUM_OWASP), jsonArray),
+      ]
+    }),
+    one(
+      `${o} fast-lint vacuum OWASP w1`,
+      "fast-lint",
+      "vacuum OWASP",
+      o,
+    )(fastLint(openapi, VACUUM_OWASP, [...NO_CACHE, "--workers", "1"]), jsonArray),
+    one(
+      `${o} fast-lint vacuum OWASP auto`,
+      "fast-lint",
+      "vacuum OWASP",
+      o,
+    )(fastLint(openapi, VACUUM_OWASP, [...NO_CACHE, "--workers", "auto"]), jsonArray),
+    one(`${o} vacuum OWASP`, "vacuum", "vacuum OWASP", o)(vacuum(openapi, VACUUM_OWASP), jsonArray),
+  ]
+}
+
 const SCENARIOS: Readonly<Record<string, () => Case[]>> = {
   presets,
+  vacuum: vacuumScenario,
   startup,
   "per-file": perFile,
   corpus,
@@ -534,12 +564,12 @@ const runCase = (c: Case): Sample => {
 const main = (): void => {
   const which = process.argv[2] ?? "all"
   const runs = Number(process.argv[3] ?? 5)
-  mkdirSync(RESULTS, { recursive: true })
   const names = which === "all" ? Object.keys(SCENARIOS) : [which]
   for (const name of names) {
     const make = SCENARIOS[name]
     if (make === undefined) throw new Error(`unknown scenario ${name}`)
     // BENCH_ONLY=<regex>: run only the matching cases and replace them in the scenario's existing results.
+    const loadAverageAtStart = loadavg().map((value) => Math.round(value * 100) / 100)
     const only = process.env["BENCH_ONLY"]
     const cases = make().filter((c) => only === undefined || new RegExp(only).test(c.id))
     const samples = new Map<string, Sample[]>(cases.map((c) => [c.id, []]))
@@ -558,7 +588,9 @@ const main = (): void => {
         )
       }
     }
+    const date = new Date().toISOString()
     const fresh = cases.map((c) => ({
+      date,
       id: c.id,
       tool: c.tool,
       ruleset: c.ruleset,
@@ -567,17 +599,13 @@ const main = (): void => {
       warmup: warmup.get(c.id),
       samples: samples.get(c.id),
     }))
-    const file = join(RESULTS, `${name}.json`)
+    const file = join(RESULTS_DIR, `${name}.json`)
     const previous =
       only !== undefined && existsSync(file)
         ? (JSON.parse(readFileSync(file, "utf8")) as { cases: { id: string }[] }).cases
         : []
     const out = previous.length === 0 ? fresh : previous.map((c) => fresh.find((f) => f.id === c.id) ?? c)
-    writeFileSync(
-      file,
-      `${JSON.stringify({ scenario: name, runs, date: new Date().toISOString(), cases: out }, null, 1)}\n`,
-    )
-    process.stderr.write(`[${name}] written to bench/results/${name}.json\n`)
+    writeResults(name, process.argv.slice(2), { scenario: name, runs, date, loadAverageAtStart, cases: out })
   }
 }
 

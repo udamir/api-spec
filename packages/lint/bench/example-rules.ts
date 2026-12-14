@@ -13,6 +13,7 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import type { Rule } from "../src/core/index.ts"
 import { asLoaded, createLinter } from "../src/linter/index.ts"
+import { slug, writeResults } from "./results.ts"
 
 const [profile = "native", variant = "port", roundsArg = "5", scope = "examples"] = process.argv.slice(2)
 const CORPUS = process.env["FAST_LINT_CORPUS"] ?? resolve(import.meta.dirname, "../../../../speclint-poc/corpus/cache")
@@ -56,6 +57,12 @@ for (let round = 0; round <= Number(roundsArg); round++) {
   if (round > 0) rounds.push(performance.now() - start)
 }
 rounds.sort((a, b) => a - b)
+writeResults(`example-rules-${slug(profile)}-${slug(variant)}-${slug(scope)}`, process.argv.slice(2), {
+  documents: files.length,
+  results,
+  roundsMs: rounds.map((ms) => Math.round(ms * 10) / 10),
+  rules: Object.keys(rules).length,
+})
 console.log(
   `${profile} ${variant}: ${Object.keys(rules).length} rules, ${files.length} documents, ${results} results, ` +
     `min ${rounds[0]?.toFixed(0)} median ${rounds[rounds.length >> 1]?.toFixed(0)} ms per round`,

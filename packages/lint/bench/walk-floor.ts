@@ -15,6 +15,7 @@ import { runTree, Sink } from "../src/engine/tree/index.ts"
 import { builtinTree, type EngineTree } from "../src/kinds/index.ts"
 import { detectFormats, treeKey } from "../src/model/index.ts"
 import { bundle } from "../src/resolve/index.ts"
+import { slug, writeResults } from "./results.ts"
 
 const CORPUS = process.env["FAST_LINT_CORPUS"] ?? resolve(import.meta.dirname, "../../../../speclint-poc/corpus/cache")
 const [engine = "tree", roundsArg = "10"] = process.argv.slice(2)
@@ -69,5 +70,12 @@ if (!existsSync(CORPUS)) {
   for (let i = 0; i < ROUNDS; i++) times.push(round(units))
   times.sort((a, b) => a - b)
   const median = times[times.length >> 1] ?? Number.NaN
+  writeResults(`walk-floor-${slug(engine)}`, process.argv.slice(2), {
+    documents: units.length,
+    engine,
+    medianMs: Math.round(median * 10) / 10,
+    minMs: Math.round((times[0] ?? Number.NaN) * 10) / 10,
+    rounds: ROUNDS,
+  })
   console.log(`${engine} ${median.toFixed(1)} ${(times[0] ?? Number.NaN).toFixed(1)} ${units.length} ${ROUNDS}`)
 }

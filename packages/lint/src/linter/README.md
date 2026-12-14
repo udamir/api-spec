@@ -199,7 +199,7 @@ The command also enables Node's compile cache (`module.enableCompileCache`, desi
 
 ### Many documents
 
-The corpus of `BENCHMARK.md` (`speclint-poc/corpus/cache`: 79 documents and the Box and Twilio splits, 48 MB), `--no-cache -q -f json`, Apple M5 Pro (15 cores), Node 26.13, from `dist`, median of 3 interleaved runs on a machine shared with other jobs (load average 5-8, so absolute times are 10-20% above a quiet machine's); worker threads (before) against worker processes; CPU is the user + system time of every process, memory the sum of every process's peak RSS; the output is byte-identical in every cell:
+The corpus of the benchmarks (`bench/README.md`) (`speclint-poc/corpus/cache`: 79 documents and the Box and Twilio splits, 48 MB), `--no-cache -q -f json`, Apple M5 Pro (15 cores), Node 26.13, from `dist`, median of 3 interleaved runs on a machine shared with other jobs (load average 5-8, so absolute times are 10-20% above a quiet machine's); worker threads (before) against worker processes; CPU is the user + system time of every process, memory the sum of every process's peak RSS; the output is byte-identical in every cell:
 
 | preset | `--workers 1` | `2` | `4` | `auto` (threads: 6; processes: 7) | `auto` CPU, memory |
 |---|---|---|---|---|---|
@@ -214,7 +214,7 @@ Two threads barely slow each other down, so `2` is unchanged; the gain grows wit
 
 ### Startup
 
-Measured with `node scripts/bench-startup.ts`: Apple M5 Pro, Node 26.13, from `dist`, an 11-line OpenAPI document, median of 20 runs after 3 warm-up runs (`node -e 0`: 34 ms). "Result cache missed" is a run with a warm compile cache whose document is linted; "both caches warm" answers the document from the result cache.
+Measured with `node bench/startup.ts`: Apple M5 Pro, Node 26.13, from `dist`, an 11-line OpenAPI document, median of 20 runs after 3 warm-up runs (`node -e 0`: 34 ms). "Result cache missed" is a run with a warm compile cache whose document is linted; "both caches warm" answers the document from the result cache.
 
 | Ruleset | Compile cache warm, result cache missed | Both caches warm | `--no-cache` |
 |---|---|---|---|
@@ -223,7 +223,7 @@ Measured with `node scripts/bench-startup.ts`: Apple M5 Pro, Node 26.13, from `d
 | `extends: [[spectral:oas, all]]` | 74 ms | 56 ms | 82 ms |
 | `extends: spectral:oas` (OpenAPI 3.1) | 74 ms | 55 ms | 82 ms |
 
-Startup to the first document is about 20 ms after Node's own start; the document-schema rules (`oas2-schema`, `oas3-schema`) are checked by the validator's interpreter, including ajv-errors' `errorMessage`, so no built-in rule loads Ajv (D-13, D-31; before: 125 ms warm and 135 ms without the cache for `spectral:oas`). Without a JavaScript ruleset nothing of `src/linter/compat`, Ajv, nimma or lodash is loaded at startup. The cross-tool comparison is in [`BENCHMARK.md`](../../BENCHMARK.md).
+Startup to the first document is about 20 ms after Node's own start; the document-schema rules (`oas2-schema`, `oas3-schema`) are checked by the validator's interpreter, including ajv-errors' `errorMessage`, so no built-in rule loads Ajv (D-13, D-31; before: 125 ms warm and 135 ms without the cache for `spectral:oas`). Without a JavaScript ruleset nothing of `src/linter/compat`, Ajv, nimma or lodash is loaded at startup. The cross-tool comparison is in [`bench/README.md`](../../bench/README.md).
 
 ## Spectral CLI harness
 

@@ -1,13 +1,6 @@
-// Deep and long documents: `node --conditions=source test/parse/spectral-yaml/deep.ts [levels...]` parses each shape
-// (flow sequences, flow maps, compact block sequences, explicit keys, an anchor chain) at each depth with the adapters'
-// `parseYaml` and locates the deepest path, printing the time; the same with yaml-ast-parser's `load` shows where it
-// stops (RangeError).
-
-import { createRequire } from "node:module"
-import { parse } from "../../../src/parse/spectral-yaml/document.ts"
-
-const require = createRequire(import.meta.url)
-const old = require("@stoplight/yaml-ast-parser") as { load: (text: string, options: object) => unknown }
+// Deep and long documents: the shapes (flow sequences, flow maps, compact block sequences, explicit keys, an anchor
+// chain, wide maps and sequences) of `deep.test.ts`, and the deepest path of parsed data. The timing per depth against
+// yaml-ast-parser is the benchmark `bench/spectral-yaml/deep.ts`.
 
 export const SHAPES: Record<string, (levels: number) => string> = {
   flowSeq: (n) => `${"[".repeat(n)}x${"]".repeat(n)}`,
@@ -38,32 +31,4 @@ export const deepest = (data: unknown): (string | number)[] => {
     value = Reflect.get(value, key)
   }
   return path
-}
-
-if (import.meta.main) {
-  const levels = process.argv.slice(2).map(Number)
-  for (const [name, make] of Object.entries(SHAPES)) {
-    for (const n of levels.length > 0 ? levels : [1000, 10_000, 100_000, 1_000_000]) {
-      const text = make(n)
-      const started = performance.now()
-      let result: string
-      try {
-        const doc = parse(text)
-        const path = deepest(doc.data)
-        const span = doc.locate(path, false)
-        result = `ok, depth ${path.length}, ${doc.diagnostics.length} diagnostics, deepest at offset ${span?.start}`
-      } catch (error) {
-        result = `${(error as Error).constructor.name}: ${(error as Error).message}`
-      }
-      const ms = performance.now() - started
-      let before: string
-      try {
-        old.load(text, { ignoreDuplicateKeys: true })
-        before = "ok"
-      } catch (error) {
-        before = (error as Error).constructor.name
-      }
-      console.log(`${name} ${n}: ${ms.toFixed(0)} ms ${result} | yaml-ast-parser: ${before}`)
-    }
-  }
 }

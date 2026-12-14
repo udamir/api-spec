@@ -1,0 +1,90 @@
+{
+  "bench": "patch",
+  "environment": {
+    "date": "2026-12-07",
+    "node": "v26.13.1",
+    "machine": null,
+    "platform": null,
+    "loads": [
+      3.8,
+      4.4
+    ]
+  },
+  "method": {
+    "rounds": 3
+  },
+  "cells": [
+    {
+      "input": "fixtures",
+      "cell": "patch",
+      "medianMs": 2.0,
+      "minMs": null,
+      "allocatedMB": 5,
+      "gcShare": null
+    },
+    {
+      "input": "fixtures",
+      "cell": "editYaml",
+      "medianMs": 17.2,
+      "minMs": null,
+      "allocatedMB": 54,
+      "gcShare": null
+    },
+    {
+      "input": "fixtures",
+      "cell": "floor",
+      "medianMs": 1.7,
+      "minMs": null,
+      "allocatedMB": 3,
+      "gcShare": null
+    },
+    {
+      "input": "corpus",
+      "cell": "patch",
+      "medianMs": 233,
+      "minMs": null,
+      "allocatedMB": 152,
+      "gcShare": null
+    },
+    {
+      "input": "corpus",
+      "cell": "editYaml",
+      "medianMs": 2163,
+      "minMs": null,
+      "allocatedMB": 6500,
+      "gcShare": null
+    },
+    {
+      "input": "corpus",
+      "cell": "floor",
+      "medianMs": 227,
+      "minMs": null,
+      "allocatedMB": 156,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "patch",
+      "medianMs": 45,
+      "minMs": null,
+      "allocatedMB": 29,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "editYaml",
+      "medianMs": 498,
+      "minMs": null,
+      "allocatedMB": 1500,
+      "gcShare": null
+    },
+    {
+      "input": "stripe",
+      "cell": "floor",
+      "medianMs": 42,
+      "minMs": null,
+      "allocatedMB": 30,
+      "gcShare": null
+    }
+  ]
+}

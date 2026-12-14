@@ -1,7 +1,8 @@
 // The oracle corpora (paths overridable): the reference corpus's documents (FAST_LINT_CORPUS), the vendors' test
-// corpus (FAST_LINT_TEST_CORPUS) and the official YAML test suite in it (`yaml-test-suite/`, data-2022-01-17).
+// corpus (FAST_LINT_TEST_CORPUS) and the official YAML test suite in it (`yaml-test-suite/`, data-2022-01-17). Also
+// read by the benchmarks in `../bench/` (one home for the corpus locations, so tests and benchmarks read the same files).
 
-import { readdirSync, statSync } from "node:fs"
+import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 
 export const CORPUS =
@@ -21,3 +22,16 @@ export const listFiles = (dir: string): string[] =>
       if (stat.isDirectory()) return name === "node_modules" ? [] : listFiles(path)
       return /\.(ya?ml|json)$/.test(name) ? [path] : []
     })
+
+/** A corpus document: its file name and text. */
+export interface Input {
+  readonly name: string
+  readonly text: string
+}
+
+/** The reference corpus's YAML documents (the 49 API descriptions), sorted by file name. */
+export const corpusYaml = (): Input[] =>
+  readdirSync(CORPUS)
+    .filter((name) => /\.ya?ml$/.test(name))
+    .sort()
+    .map((name) => ({ name, text: readFileSync(join(CORPUS, name), "utf8") }))

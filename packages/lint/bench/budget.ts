@@ -1,5 +1,6 @@
-// Performance budgets (roadmap stage P): a fast check that fails on regressions, for CI (`pnpm bench:check` after
-// the builds of `@api-spec/jv`, `@api-spec/lint` and `@api-spec/cli`). Two kinds of cases, each in fresh processes, interleaved,
+// Performance budgets (roadmap stage P): a fast check that fails on regressions, for CI (`pnpm check` of this project,
+// `pnpm bench:check` of `@api-spec/lint`; the check builds `@api-spec/cli` first, after the builds of `@api-spec/jv` and
+// `@api-spec/lint`). Two kinds of cases, each in fresh processes, interleaved,
 // median of RUNS:
 //
 // - startup: `aspec lint` (the built `aspec` command line) on an 11-line OpenAPI document with no configuration (the
@@ -12,13 +13,13 @@
 // - walk floor (chapter 16 §16.5.7): one corpus round of the tree engine's walk with no rule work (`bench/walk-floor.ts`,
 //   from source, median of 10 warm rounds in one process).
 //
-// Budgets are in `bench/budget.json`, recorded on the reference machine with a calibration workload (JSON parsing and
+// Budgets are in `budget.json` (with the environment they were recorded in), recorded on the reference machine with a calibration workload (JSON parsing and
 // a fixed allocation-heavy loop, the kind of work linting does); on another machine every budget is scaled by the
 // ratio of its calibration time to the recorded one. A case fails when it exceeds its scaled budget by more than
 // TOLERANCE (default 25%). Also machine-independent: the no-configuration startup may exceed `-r spectral:oas`'s by
 // at most 10%.
 //
-//   node bench/budget.ts [--update] [--runs 7]
+//   node budget.ts [--update] [--runs 7]
 //
 // FAST_LINT_CORPUS: the corpus directory (the lint cases are skipped, with a note, when it is missing).
 
@@ -27,6 +28,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
+import { environment } from "./results.ts"
 
 const ROOT = join(import.meta.dirname, "..")
 const CLI = process.env["ASPEC_CLI"] ?? join(ROOT, "../cli/dist/aspec.mjs")
@@ -136,10 +138,15 @@ const walkCases = (): Record<string, () => number> => {
   return {
     "walk floor: tree engine": () => {
       const args = ["--conditions=source", join(import.meta.dirname, "walk-floor.ts"), "tree", "10"]
+      // the walk floor's own results go to a scratch directory: the check changes no tracked file
       const run = spawnSync(process.execPath, args, {
         cwd: ROOT,
         encoding: "utf8",
-        env: { ...process.env, FAST_LINT_CORPUS: CORPUS },
+        env: {
+          ...process.env,
+          BENCH_RESULTS: mkdtempSync(join(tmpdir(), "aspec-lint-walk-")),
+          FAST_LINT_CORPUS: CORPUS,
+        },
       })
       if (run.status !== 0) throw new Error(`walk floor: ${run.stderr}`)
       return Number(run.stdout.trim().split(" ")[1])
@@ -183,7 +190,8 @@ const main = (): number => {
   const measured = measure({ ...startupCases(), ...lintCases(), ...walkCases() })
   if (values.update === true) {
     const rounded = Object.fromEntries(Object.entries(measured).map(([name, ms]) => [name, Math.round(ms)]))
-    writeFileSync(BUDGETS, `${JSON.stringify({ calibration: Math.round(calibration), cases: rounded }, null, 2)}\n`)
+    const recorded = { calibration: Math.round(calibration), cases: rounded, environment: environment() }
+    writeFileSync(BUDGETS, `${JSON.stringify(recorded, null, 2)}\n`)
     console.log(`budgets written to ${BUDGETS}`)
   }
   const budgets = JSON.parse(readFileSync(BUDGETS, "utf8")) as Budgets

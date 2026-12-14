@@ -1,0 +1,49 @@
+{
+  "bench": "history-yaml-1.2.2",
+  "environment": {
+    "date": "2026-12-07",
+    "node": "v26.13.1",
+    "machine": null,
+    "platform": null,
+    "loads": []
+  },
+  "title": "What the specification's requirements cost, in an interleaved A/B of the builds before (`e5cba8c`) and after, 9 rounds of fresh processes, medians (an A/A run of the same build in the same conditions: within ±2 %)",
+  "columns": [
+    "Work (corpus)",
+    "Before",
+    "After",
+    "Change"
+  ],
+  "rows": [
+    [
+      "`parse`",
+      "83.5 ms",
+      "87.2 ms",
+      "+4 %"
+    ],
+    [
+      "`parseDocument`",
+      "130.2 ms",
+      "137.1 ms",
+      "+5 %"
+    ],
+    [
+      "`parseDocument` with `jsonModel: true`",
+      "135.6 ms",
+      "143.6 ms",
+      "+6 %"
+    ],
+    [
+      "`stringify` of the corpus's data",
+      "73.7 ms",
+      "78.2 ms",
+      "+6 % (from source: within noise)"
+    ],
+    [
+      "`patch`, one edit, 20 documents",
+      "2.7 ms",
+      "2.7 ms",
+      "within noise"
+    ]
+  ]
+}

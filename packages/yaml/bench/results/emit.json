@@ -1,0 +1,179 @@
+{
+  "bench": "emit",
+  "environment": {
+    "date": "2026-12-07",
+    "node": "v26.13.1",
+    "machine": null,
+    "platform": null,
+    "loads": [
+      3.6,
+      4.1
+    ]
+  },
+  "method": {
+    "rounds": 3,
+    "build": "dist"
+  },
+  "cells": [
+    {
+      "writer": "@api-spec/yaml",
+      "kind": "scalar",
+      "input": "stripe",
+      "calls": 49179,
+      "medianMs": 4.8,
+      "nsPerCall": 97,
+      "allocatedMB": 2.7,
+      "gcShare": 0.02
+    },
+    {
+      "writer": "viewer yamlString",
+      "kind": "scalar",
+      "input": "stripe",
+      "calls": 49179,
+      "medianMs": 4.7,
+      "nsPerCall": 96,
+      "allocatedMB": 3.1,
+      "gcShare": 0.02
+    },
+    {
+      "writer": "js-yaml 4.3.2",
+      "kind": "scalar",
+      "input": "stripe",
+      "calls": 49179,
+      "medianMs": 15.9,
+      "nsPerCall": 324,
+      "allocatedMB": 28,
+      "gcShare": 0.01
+    },
+    {
+      "writer": "yaml 2.9.1",
+      "kind": "scalar",
+      "input": "stripe",
+      "calls": 49179,
+      "medianMs": 58.5,
+      "nsPerCall": 1189,
+      "allocatedMB": 193,
+      "gcShare": 0.01
+    },
+    {
+      "writer": "@api-spec/yaml",
+      "kind": "key",
+      "input": "stripe",
+      "calls": 70145,
+      "medianMs": 1.4,
+      "nsPerCall": 21,
+      "allocatedMB": 0.2,
+      "gcShare": 0
+    },
+    {
+      "writer": "viewer yamlString",
+      "kind": "key",
+      "input": "stripe",
+      "calls": 70145,
+      "medianMs": 2.0,
+      "nsPerCall": 29,
+      "allocatedMB": 3.0,
+      "gcShare": 0.05
+    },
+    {
+      "writer": "js-yaml 4.3.2",
+      "kind": "key",
+      "input": "stripe",
+      "calls": 70145,
+      "medianMs": 13.5,
+      "nsPerCall": 193,
+      "allocatedMB": 39,
+      "gcShare": 0.01
+    },
+    {
+      "writer": "yaml 2.9.1",
+      "kind": "key",
+      "input": "stripe",
+      "calls": 70145,
+      "medianMs": 74.2,
+      "nsPerCall": 1057,
+      "allocatedMB": 274,
+      "gcShare": 0.01
+    },
+    {
+      "writer": "@api-spec/yaml",
+      "kind": "document",
+      "input": "stripe",
+      "calls": 1,
+      "medianMs": 11.7,
+      "nsPerCall": null,
+      "allocatedMB": 19,
+      "gcShare": 0.07
+    },
+    {
+      "writer": "js-yaml 4.3.2",
+      "kind": "document",
+      "input": "stripe",
+      "calls": 1,
+      "medianMs": 53.4,
+      "nsPerCall": null,
+      "allocatedMB": 141,
+      "gcShare": 0.02
+    },
+    {
+      "writer": "yaml 2.9.1",
+      "kind": "document",
+      "input": "stripe",
+      "calls": 1,
+      "medianMs": 144.9,
+      "nsPerCall": null,
+      "allocatedMB": 385,
+      "gcShare": 0.05
+    },
+    {
+      "writer": "JSON.stringify",
+      "kind": "document",
+      "input": "stripe",
+      "calls": 1,
+      "medianMs": 10.7,
+      "nsPerCall": null,
+      "allocatedMB": 11,
+      "gcShare": 0.05
+    },
+    {
+      "writer": "@api-spec/yaml",
+      "kind": "document",
+      "input": "corpus",
+      "calls": 49,
+      "medianMs": 94.4,
+      "nsPerCall": null,
+      "allocatedMB": 87,
+      "gcShare": 0.05
+    },
+    {
+      "writer": "js-yaml 4.3.2",
+      "kind": "document",
+      "input": "corpus",
+      "calls": 49,
+      "medianMs": 300.6,
+      "nsPerCall": null,
+      "allocatedMB": 669,
+      "gcShare": 0.02
+    },
+    {
+      "writer": "yaml 2.9.1",
+      "kind": "document",
+      "input": "corpus",
+      "calls": 49,
+      "medianMs": 669.4,
+      "nsPerCall": null,
+      "allocatedMB": 1700,
+      "gcShare": 0.05
+    },
+    {
+      "writer": "JSON.stringify",
+      "kind": "document",
+      "input": "corpus",
+      "calls": 49,
+      "medianMs": 48.4,
+      "nsPerCall": null,
+      "allocatedMB": 52,
+      "gcShare": 0.01
+    }
+  ]
+}

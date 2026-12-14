@@ -139,7 +139,7 @@ The ports of the Spectral and parser-js rules the native presets ran on the reso
 
 The 3 scenario differences are D-06: a source-less entry's file references resolve against the root where Spectral resolves them against the working directory, so the ENOENT message of `'$'#@!!!' What?'` names another path (`oas2-unused-definition#1`, `oas3-unused-component#1`), and `../common/models/error.yaml` is outside the root (`oas3-schema#0`).
 
-Memoization on the full corpus (`node --conditions=source rulesets/test/memo-bench.ts memo|plain` with `FAST_LINT_FULL=1`, one variant per process, bundle and lint of all 81 documents, three passes): 2,933,898 function calls without memoization, 28,348 (1.0 %) answered from the memo with it; 3.18 / 2.84 / 2.84 s with memoization against 3.16 / 2.87 / 2.85 s without (and 3.18 / 2.88 / 2.84 s against 3.22 / 2.90 / 2.88 s on a second run): no measurable difference.
+Memoization on the full corpus (`node --conditions=source bench/memo.ts memo|plain` with `FAST_LINT_FULL=1`, one variant per process, bundle and lint of all 81 documents, three passes): 2,933,898 function calls without memoization, 28,348 (1.0 %) answered from the memo with it; 3.18 / 2.84 / 2.84 s with memoization against 3.16 / 2.87 / 2.85 s without (and 3.18 / 2.88 / 2.84 s against 3.22 / 2.90 / 2.88 s on a second run): no measurable difference.
 
 ## Deviations needing owner confirmation
 

@@ -1,6 +1,6 @@
 # Spectral YAML loader: analysis of the parser it replaces
 
-Written from the 2026-12-06 analysis that built `@api-spec/yaml` 1.0.0-rc.1 (commits `0bdbf76` … `f7a943f` on `feature/lint`), whose reader is this loader (moved here from `@api-spec/yaml` on 2026-12-14, D-184). The universal API plan is in `packages/yaml/docs/universal-design.md`; the numbers are in [README.md](README.md#benchmark).
+Written from the 2026-12-06 analysis that built `@api-spec/yaml` 1.0.0-rc.1 (commits `0bdbf76` … `f7a943f` on `feature/lint`), whose reader is this loader (moved here from `@api-spec/yaml` on 2026-12-14, D-184). The universal API it planned is implemented in `@api-spec/yaml`; the numbers are in [README.md](README.md#benchmark).
 
 ## What the linter used
 
@@ -36,5 +36,5 @@ On the old path, reading YAML took 15.9 % of a `spectral:oas` lint of the 49 YAM
 
 ## aspec's other YAML modules
 
-- **Strict mode for the CLI** (`packages/cli/src/yaml`): not now. aspec's strict parser is a different grammar (YAML 1.2 via `yaml`, JSON data model, findings IN-001 … IN-004), so swapping it in 1.0.0-rc.1 would change findings and ranges. The owner decided that the CLI moves to `@api-spec/yaml`; that needs the YAML 1.2 scanner and a strict mode (`packages/yaml/docs/universal-design.md`, stages S2, S4 and S7).
+- **Strict mode for the CLI** (`packages/cli/src/yaml`): not now. aspec's strict parser is a different grammar (YAML 1.2 via `yaml`, JSON data model, findings IN-001 … IN-004), so swapping it in 1.0.0-rc.1 would change findings and ranges. The owner decided that the CLI moves to `@api-spec/yaml`; that needed the YAML 1.2 scanner and a strict mode, and is done: the CLI reads, writes and edits YAML with `@api-spec/yaml`.
 - **`fastemit`, `serialize`, `edit`** (CLI and the root prototype): not moved as code; they depend on `yaml`'s document model and on aspec's canonical key order. The universal plan's `stringify` and `patch` cover these needs.

@@ -1,17 +1,19 @@
-// Per-document result counts of the same-rules tools on the corpus (BENCHMARK.md "Result counts"): fast-lint's
+// Per-document result counts of the same-rules tools on the corpus (README.md "Result counts"): fast-lint's
 // built command and Spectral 6.17.1 with `extends: [[spectral:oas, all], [spectral:asyncapi, all]]` (one process
 // each, JSON reports grouped by `source`), and the speclint prototype (one process per document). Prints the
-// documents whose counts differ and, per document, the result codes that differ between fast-lint and Spectral.
+// documents whose counts differ and, per document, the result codes that differ between fast-lint and Spectral; the
+// same in `results/compare.json`.
 //
-//   node bench/compare.ts
+//   node compare.ts   (in this project: pnpm compare)
 
 import { spawnSync } from "node:child_process"
 import { readdirSync } from "node:fs"
 import { join, relative, resolve } from "node:path"
+import { writeResults } from "./results.ts"
 
 const ROOT = resolve(import.meta.dirname, "..")
 const PARENT = resolve(ROOT, "../../..")
-const BIN = join(process.env["FAST_LINT_BENCH_TOOLS"] ?? join(PARENT, "fast-lint-bench"), "node_modules/.bin")
+const BIN = join(process.env["FAST_LINT_BENCH_TOOLS"] ?? import.meta.dirname, "node_modules/.bin")
 const POC = process.env["SPECLINT_POC"] ?? join(PARENT, "speclint-poc")
 const CORPUS = join(POC, "corpus/cache")
 const RULESET = join(ROOT, "bench/config/spectral-all.yaml")
@@ -84,6 +86,13 @@ const speclint = new Map(
   }),
 )
 
+const differing: {
+  codes: Record<string, string>
+  document: string
+  fastLint: number
+  speclintPoc: number
+  spectral: number
+}[] = []
 let totals = [0, 0, 0]
 for (const file of files) {
   const name = relative(CORPUS, file)
@@ -97,6 +106,13 @@ for (const file of files) {
   const diff = [...new Set([...fc.keys(), ...sc.keys()])]
     .filter((code) => fc.get(code) !== sc.get(code))
     .map((code) => `${code} ${fc.get(code) ?? 0}/${sc.get(code) ?? 0}`)
+  differing.push({
+    codes: Object.fromEntries(diff.map((entry) => entry.split(" ") as [string, string])),
+    document: name,
+    fastLint: f.length,
+    speclintPoc: p,
+    spectral: s.length,
+  })
   console.log(
     `${name}: fast-lint ${f.length}, Spectral ${s.length}, speclint-poc ${p}; fast-lint/Spectral: ${diff.join(", ")}`,
   )
@@ -104,3 +120,8 @@ for (const file of files) {
 console.log(
   `documents ${files.length}; totals: fast-lint ${totals[0]}, Spectral ${totals[1]}, speclint-poc ${totals[2]}`,
 )
+writeResults("compare", [], {
+  differing,
+  documents: files.length,
+  totals: { fastLint: totals[0] ?? 0, speclintPoc: totals[2] ?? 0, spectral: totals[1] ?? 0 },
+})

@@ -1,6 +1,6 @@
-// The listed causes of the differences between `patch` and aspec's CLI's `editYaml` (`cli-differential.ts`): the
+// The listed causes of the differences between `patch` and aspec's CLI's `editYaml` (`bench/patch-differential.ts`): the
 // writer's own choices (S1, D-185), what yaml keeps that the JSON data model has not (tags, `...`), comment layouts
-// yaml attaches elsewhere, and texts yaml 2 reads otherwise (listed for `parseDocument` in BENCHMARK.md).
+// yaml attaches elsewhere, and texts yaml 2 reads otherwise (listed for `parseDocument` in `bench/README.md`).
 
 import { parseDocument as yamlDocument } from "yaml"
 
@@ -17,7 +17,7 @@ const differingLines = (a: string, b: string): [string, string] => {
 export const cause = (ours: string, theirs: string, source: string): string => {
   const [x, y] = differingLines(ours, theirs)
   if (/\r(?!\n)/.test(source))
-    return "a lone carriage return: a line break in YAML 1.2, not in yaml 2 (listed in BENCHMARK.md#document-parse)"
+    return "a lone carriage return: a line break in YAML 1.2, not in yaml 2 (listed in bench/README.md#document-parse)"
   if (occurrences(x, /\\u[0-9a-f]{4}/g) > occurrences(y, /\\u[0-9a-f]{4}/g))
     return "writer: escapes are JSON's (`\\u0001`, `\\u000b`), and DEL, C1, U+2028, U+2029, U+FEFF are escaped; yaml writes `\\x01`, `\\v` and leaves the others raw"
   if (x.includes("'<<'") && !y.includes("'<<'"))
@@ -72,8 +72,8 @@ const commentLines = (text: string): number => text.split("\n").filter((line) =>
 export const failureCause = (text: string, theirs: unknown): string => {
   if (/^%YAML 1\.1/m.test(text)) return "a %YAML 1.1 document: editYaml reads it as YAML 1.2 (merge keys)"
   if (/\r(?!\n)/.test(text))
-    return "a lone carriage return: a line break in YAML 1.2, not in yaml 2 (listed in BENCHMARK.md#document-parse)"
+    return "a lone carriage return: a line break in YAML 1.2, not in yaml 2 (listed in bench/README.md#document-parse)"
   if ((typeof theirs === "string" && theirs.includes("Document with errors")) || yamlErrors(text))
-    return "yaml 2 finds errors in the text (editYaml throws); the strict read does not (listed in BENCHMARK.md#document-parse)"
+    return "yaml 2 finds errors in the text (editYaml throws); the strict read does not (listed in bench/README.md#document-parse)"
   return "unexplained"
 }

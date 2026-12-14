@@ -2,7 +2,6 @@
 // the data of every document equals the JSON values of `in.json` (a stream of JSON texts), an invalid case (`error`
 // file) when `parse` throws a `YamlSyntaxError`. Valid cases without `in.json` (complex keys, anchors on keys) must
 // parse unless their data cannot be plain JS values (listed in `NOT_DATA`).
-//   node --conditions=source test/parse/suite.ts [id...]   prints the score and each failure
 
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -177,34 +176,4 @@ export const runDataCase = (test: DataCase): DataResult => {
   }
   if (isDeepStrictEqual(actual, test.json)) return { passed: true, detail: "" }
   return { passed: false, detail: `expected ${JSON.stringify(test.json)}, got ${JSON.stringify(actual)}` }
-}
-
-if (import.meta.main) {
-  const only = process.argv.slice(2)
-  const cases = dataCases().filter((test) => only.length === 0 || only.some((id) => test.id.startsWith(id)))
-  let valid = 0
-  let validPassed = 0
-  let withJson = 0
-  let jsonPassed = 0
-  let invalidPassed = 0
-  for (const test of cases) {
-    const result = runDataCase(test)
-    if (test.invalid) invalidPassed += result.passed ? 1 : 0
-    else {
-      valid++
-      validPassed += result.passed ? 1 : 0
-      if (test.json !== undefined) {
-        withJson++
-        jsonPassed += result.passed ? 1 : 0
-      }
-    }
-    if (!result.passed || only.length > 0) {
-      console.log(
-        `${result.passed ? "ok  " : "FAIL"} ${test.id} ${test.invalid ? "(invalid) " : ""}${test.name}: ${result.detail}`,
-      )
-    }
-  }
-  console.log(
-    `valid ${validPassed}/${valid} (with in.json ${jsonPassed}/${withJson}), invalid ${invalidPassed}/${cases.length - valid}`,
-  )
 }

@@ -1,13 +1,10 @@
 // The data differential of `parse` against yaml 2.9.1 (YAML 1.2 core, no merge keys) and js-yaml 4.3.2 (its default
 // schema: merge keys on, timestamps as dates) on the corpora: per file, whether the data is equal and, when not, the
 // first differing path. Equality is structural with `Object.is` for scalars and follows shared objects once.
-//   node --conditions=source test/parse/differential.ts [dir...]   prints the differences and their count
 
 import { createRequire } from "node:module"
-import { readFileSync } from "node:fs"
 import { parse as yamlParse } from "yaml"
 import { parse } from "../../src/parse/index.ts"
-import { CORPUS, listFiles, TEST_CORPUS } from "../corpora.ts"
 
 const require = createRequire(import.meta.url)
 const { load } = require("js-yaml") as { readonly load: (text: string) => unknown }
@@ -57,19 +54,4 @@ export const compare = (ours: Read, theirs: Read, text: string): string | undefi
 export const READERS: Readonly<Record<string, { ours: Read; theirs: Read }>> = {
   yaml: { ours: (text) => parse(text), theirs: (text) => yamlParse(text, { maxAliasCount: -1, logLevel: "error" }) },
   "js-yaml": { ours: (text) => parse(text, { merge: true }), theirs: (text) => load(text) },
-}
-
-if (import.meta.main) {
-  const dirs = process.argv.length > 2 ? process.argv.slice(2) : [CORPUS, TEST_CORPUS]
-  const files = dirs.flatMap((dir) => listFiles(dir)).filter((file) => /\.ya?ml$/.test(file))
-  for (const [name, { ours, theirs }] of Object.entries(READERS)) {
-    let count = 0
-    for (const file of files) {
-      const difference = compare(ours, theirs, readFileSync(file, "utf8"))
-      if (difference === undefined) continue
-      count++
-      console.log(`${name} ${file}: ${difference.slice(0, 200)}`)
-    }
-    console.log(`${name}: ${count} of ${files.length} files differ`)
-  }
 }

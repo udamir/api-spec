@@ -1,0 +1,381 @@
+{
+ "date": "2026-12-06",
+ "environment": {
+  "commit": "399c7b5",
+  "loadAverage": "1.27–1.42 at the start of each block",
+  "machine": "Apple M5 Pro, 15 cores, 24 GB, macOS 26.3 (25D2125)",
+  "node": "26.13.1"
+ },
+ "headline": [
+  {
+   "aspecMs": 467,
+   "case": "GitHub description (11.6 MB), Spectral's rules",
+   "vendor": "Spectral 6.17.1",
+   "vendorMs": 11280
+  },
+  {
+   "aspecMs": 810,
+   "case": "81-document corpus, Spectral's rules, `--workers auto`",
+   "vendor": "Spectral 6.17.1",
+   "vendorMs": 34030
+  },
+  {
+   "aspecMs": 584,
+   "case": "GitHub description, Redocly `recommended`",
+   "vendor": "Redocly CLI 2.87.0",
+   "vendorMs": 948
+  },
+  {
+   "aspecMs": 1980,
+   "case": "81-document corpus, Redocly `recommended`, one worker",
+   "vendor": "Redocly CLI 2.87.0",
+   "vendorMs": 4040
+  },
+  {
+   "aspecMs": 2850,
+   "case": "googleapis (7,466 `.proto` files), `buf.yaml` STANDARD",
+   "vendor": "buf 1.75.0",
+   "vendorMs": 4080
+  },
+  {
+   "aspecMs": 89,
+   "case": "Startup, trivial document, Spectral's rules",
+   "vendor": "Spectral 6.17.1",
+   "vendorMs": 268
+  }
+ ],
+ "sections": [
+  {
+   "blocks": [
+    {
+     "paragraph": "The fresh cross-tool measurement before the 1.0 freeze (wave 7 of design chapter 16): `aspec lint` at commit `399c7b5` (after stages T0–T6, TX, TG, T5, P-engine, P-spectral and the hardening; `--engine auto`), built `dist` (`vp pack` of `@api-spec/jv`, `@api-spec/lint` and `@api-spec/cli`), against Spectral 6.17.1, Redocly CLI 2.87.0 (`REDOCLY_TELEMETRY=off`) and buf 1.75.0 from `../fast-lint-bench/node_modules/.bin`, Node 26.13.1, the same machine as below (Apple M5 Pro, 15 cores, 24 GB). Before measuring: `pnpm verify` (one failure, not a lint failure: two `EPIPE` unhandled errors in `packages/cli`'s e2e process helper, all 1,684 CLI tests passing) and `pnpm verify:parity` (`FAST_LINT_FULL=1`: jv 441 tests, lint 10,639 tests, green); `pnpm bench:check` green right after the runs (calibration 37 ms, as recorded)."
+    },
+    {
+     "paragraph": "**Method.** `node bench/run.ts startup 10`, `node bench/run.ts presets 5` and `BENCH_ONLY='^(fast-lint|buf) googleapis' node bench/run.ts proto 5` (raw samples in `bench/results/startup.json`, `presets.json`, `proto.json`; the case ids still say `fast-lint`): every run a fresh process under `/usr/bin/time -l` (CPU = user + system of all processes and threads; memory = maximum RSS of the largest process), one unmeasured warm-up run per case, then 5 rounds (startup: 10) with every case of the block interleaved and the order reversed every round; medians with min–max. `aspec lint` runs with `-f json -q --no-cache` unless a row says otherwise. The machine ran nothing else of this work (no test suites, one agent); each block started only once the 1-minute load average was below 1.5, sampled every 10 s:"
+    },
+    {
+     "table": {
+      "header": [
+       "Block",
+       "Load at start",
+       "1-minute load during the block",
+       "Note"
+      ],
+      "rows": [
+       [
+        "startup (12 cases × 11 runs)",
+        "1.27",
+        "1.27–1.31",
+        ""
+       ],
+       [
+        "presets (33 cases × 6 runs, 8 min)",
+        "1.29",
+        "median 2.69, max 4.93",
+        "mostly the block's own parallel processes (`--workers auto`: 7 processes; Spectral ~1.2 cores); the vendors' times match S4's within 0–2%"
+       ],
+       [
+        "googleapis (4 cases × 6 runs)",
+        "1.40",
+        "median 5.0, max 6.7",
+        "the block's own threads: aspec builds the module in 8 threads, buf uses every core"
+       ],
+       [
+        "`bench:check`",
+        "1.42",
+        "1.42–1.80",
+        ""
+       ]
+      ]
+     }
+    },
+    {
+     "paragraph": "**Like-for-like** (same rules, same inputs; result counts below). Spectral's rules: `bench/config/spectral-all.yaml` (`spectral:oas` and `spectral:asyncapi`, every rule); Redocly's rules: the same `redocly.yaml` (`recommended`; `redocly-all/redocly.yaml`: `all`) for both tools."
+    },
+    {
+     "table": {
+      "header": [
+       "Case",
+       "aspec lint",
+       "Vendor",
+       "Ratio (wall)",
+       "Ratio (CPU)"
+      ],
+      "rows": [
+       [
+        "GitHub (11.6 MB), Spectral's rules",
+        "**467 ms** (463–485; CPU 0.79 s, 243 MB)",
+        "Spectral 11.28 s (11.25–12.31; CPU 13.84 s, 1,986 MB)",
+        "**24.2×**",
+        "17.5×"
+       ],
+       [
+        "Corpus (81), Spectral's rules, `--workers 1`",
+        "**2.37 s** (2.37–2.53; CPU 3.63 s, 712 MB)",
+        "Spectral 34.03 s (33.81–34.44; CPU 41.41 s, 3,321 MB)",
+        "**14.4×**",
+        "11.4×"
+       ],
+       [
+        "Corpus (81), Spectral's rules, `--workers auto`",
+        "**0.81 s** (0.80–0.85; CPU 8.86 s, 307 MB largest process)",
+        "Spectral 34.03 s",
+        "**42×**",
+        "4.7×"
+       ],
+       [
+        "Small document (open511, 7.9 KB), Spectral's rules",
+        "**96 ms** (94–101)",
+        "Spectral 276 ms (274–309)",
+        "2.9×",
+        "2.8×"
+       ],
+       [
+        "GitHub, Redocly `recommended`",
+        "**584 ms** (581–615; CPU 1.08 s, 384 MB)",
+        "Redocly CLI 948 ms (938–990; CPU 1.45 s, 542 MB)",
+        "**1.62×**",
+        "1.34×"
+       ],
+       [
+        "GitHub, Redocly `all`",
+        "**829 ms** (826–903; CPU 1.61 s, 576 MB)",
+        "Redocly CLI 1.36 s (1.35–1.50; CPU 1.91 s, 750 MB)",
+        "**1.64×**",
+        "1.19×"
+       ],
+       [
+        "Corpus, Redocly `recommended`, `--workers 1`",
+        "**1.98 s** (1.93–2.16; CPU 3.42 s, 913 MB)",
+        "Redocly CLI 4.04 s (4.04–4.33; CPU 5.42 s, 809 MB)",
+        "**2.04×**",
+        "1.58×"
+       ],
+       [
+        "Corpus, Redocly `recommended`, `--workers auto`",
+        "**0.88 s** (0.86–0.94; CPU 7.75 s)",
+        "Redocly CLI 4.04 s",
+        "**4.6×**",
+        "0.70×"
+       ],
+       [
+        "Corpus, Redocly `all`, `--workers 1`",
+        "**2.73 s** (2.72–2.93; CPU 4.75 s, 1,211 MB)",
+        "Redocly CLI 5.22 s (5.14–5.33; CPU 6.83 s, 1,039 MB)",
+        "**1.91×**",
+        "1.44×"
+       ],
+       [
+        "Corpus, Redocly `all`, `--workers auto`",
+        "**1.48 s** (1.46–1.57; CPU 10.40 s)",
+        "Redocly CLI 5.22 s",
+        "**3.5×**",
+        "0.66×"
+       ],
+       [
+        "Small document, Redocly `recommended` / `all`",
+        "95 / 95 ms",
+        "Redocly CLI 101 / 103 ms",
+        "1.06× / 1.08×",
+        ""
+       ],
+       [
+        "googleapis (7,466 files), `buf.yaml` STANDARD",
+        "**2.85 s** (2.81–2.86; CPU 16.76 s, 2,894 MB)",
+        "buf 4.08 s (4.07–4.08; CPU 16.89 s, 4,930 MB)",
+        "**1.43×**",
+        "1.01×"
+       ],
+       [
+        "googleapis without the two `compute.proto` (7,464 files)",
+        "**2.69 s** (2.65–2.72; CPU 16.10 s)",
+        "buf 3.67 s (3.63–3.73; CPU 15.32 s)",
+        "**1.36×**",
+        "0.95×"
+       ]
+      ]
+     }
+    },
+    {
+     "paragraph": "`--workers auto` spends more CPU than one worker (each worker process loads the rules again): compare it with the vendors by wall time, one worker by CPU."
+    },
+    {
+     "paragraph": "**Startup** (trivial document, 10 runs; `node -e 0` ≈ 34 ms):"
+    },
+    {
+     "table": {
+      "header": [
+       "Case",
+       "Wall",
+       "CPU",
+       "Max RSS"
+      ],
+      "rows": [
+       [
+        "aspec lint `spectral:oas` all, `--no-cache`",
+        "**89 ms** (86–92)",
+        "110 ms",
+        "81 MB"
+       ],
+       [
+        "aspec lint, no configuration (`aspec:recommended`), `--no-cache`",
+        "99 ms (97–101)",
+        "120 ms",
+        "91 MB"
+       ],
+       [
+        "aspec lint `-r aspec:all`, `--no-cache`",
+        "98 ms (96–107)",
+        "120 ms",
+        "91 MB"
+       ],
+       [
+        "aspec lint `spectral:oas` all, compile and result cache warm",
+        "**68 ms** (65–95)",
+        "60 ms",
+        "69 MB"
+       ],
+       [
+        "Spectral 6.17.1",
+        "268 ms (260–289)",
+        "325 ms",
+        "129 MB"
+       ],
+       [
+        "Redocly CLI 2.87.0 `recommended`",
+        "96 ms (94–100)",
+        "100 ms",
+        "77 MB"
+       ],
+       [
+        "aspec lint, trivial proto module, `--no-cache`",
+        "80 ms (78–83)",
+        "80 ms",
+        "82 MB"
+       ],
+       [
+        "buf 1.75.0, trivial proto module",
+        "64 ms (63–70)",
+        "60 ms",
+        "51 MB"
+       ]
+      ]
+     }
+    },
+    {
+     "paragraph": "aspec lint starts 3.0× faster than Spectral; against Redocly CLI it is 7 ms faster with Spectral's rules and 3 ms slower with its default `aspec:recommended` without caches, 28 ms faster with warm caches; buf starts 16 ms faster on protobuf (the warm-cache row was 63 ms on 2026-12-04, not investigated; `bench:check`'s startup cases stayed inside their budgets: 57 / 59 / 71 ms)."
+    },
+    {
+     "paragraph": "**aspec's own presets** (no vendor counterpart run; vacuum's OWASP set through `bench/config/vacuum-owasp.yaml`):"
+    },
+    {
+     "table": {
+      "header": [
+       "Preset",
+       "Small document",
+       "GitHub",
+       "Corpus, `--workers 1`",
+       "Corpus, `--workers auto`"
+      ],
+      "rows": [
+       [
+        "`aspec:recommended`",
+        "107 ms",
+        "**397 ms** (394–409; CPU 0.67 s, 251 MB)",
+        "**1.88 s** (1.88–2.01; CPU 3.12 s, 567 MB)",
+        "**0.78 s** (0.78–0.82; CPU 8.47 s)"
+       ],
+       [
+        "`aspec:all`",
+        "109 ms",
+        "627 ms (626–663; CPU 1.09 s, 558 MB)",
+        "2.63 s (2.60–2.75; CPU 4.57 s, 1,505 MB)",
+        "1.23 s (1.20–1.28; CPU 10.75 s)"
+       ],
+       [
+        "vacuum OWASP",
+        "85 ms",
+        "327 ms (326–355; CPU 0.53 s, 342 MB)",
+        "1.41 s (1.40–1.52; CPU 2.36 s, 955 MB)",
+        "0.76 s (0.76–0.81; CPU 5.99 s)"
+       ]
+      ]
+     }
+    },
+    {
+     "paragraph": "**Against S4** (section \"Performance step S4\": S4's final build, measured on 2026-12-05 with the same method and machine; the vendors' times are the same within 0–2% in both sessions — Spectral 11.26 → 11.28 s and 34.12 → 34.03 s, Redocly CLI 0.935 → 0.948 s, 4.02 → 4.04 s, 1.331 → 1.36 s, 5.20 → 5.22 s — so the sessions are comparable):"
+    },
+    {
+     "table": {
+      "header": [
+       "Preset",
+       "GitHub",
+       "Corpus, `--workers 1`",
+       "Corpus, `--workers auto`"
+      ],
+      "rows": [
+       [
+        "`aspec:recommended`",
+        "454 → **397 ms** (−13%)",
+        "2.21 → **1.88 s** (−15%)",
+        "0.88 → **0.78 s** (−11%)"
+       ],
+       [
+        "`aspec:all`",
+        "736 → **627 ms** (−15%)",
+        "3.18 → **2.63 s** (−17%)",
+        "1.41 → **1.23 s** (−13%)"
+       ],
+       [
+        "`spectral:oas` all",
+        "474 → **467 ms** (−1%)",
+        "2.45 → **2.37 s** (−3%)",
+        "0.84 → **0.81 s** (−3%)"
+       ],
+       [
+        "Redocly `recommended`",
+        "599 → **584 ms** (−3%)",
+        "2.07 → **1.98 s** (−4%)",
+        "0.93 → **0.88 s** (−5%)"
+       ],
+       [
+        "Redocly `all`",
+        "885 → **829 ms** (−6%)",
+        "3.05 → **2.73 s** (−10%)",
+        "1.58 → **1.48 s** (−6%)"
+       ],
+       [
+        "vacuum OWASP",
+        "383 → **327 ms** (−15%)",
+        "1.72 → **1.41 s** (−18%)",
+        "0.83 → **0.76 s** (−8%)"
+       ],
+       [
+        "googleapis (S4 table: 2026-12-04, `cd9a442`)",
+        "3.21 → **2.85 s** (−11%)",
+        "",
+        ""
+       ]
+      ]
+     }
+    },
+    {
+     "paragraph": "Ratios against the vendors moved accordingly: Spectral's rules 24× (S4: 24×) on GitHub, 14× (14×) on the corpus in one worker, 42× (41×) with `--workers auto`; Redocly `recommended` 1.62× (1.56×) on GitHub and 2.04× (1.95×) on the corpus, `all` 1.64× (1.50×) and 1.91× (1.70×); buf 1.43× (1.29×). The native and vacuum presets gained most (the tree engine, collectors and the results pipeline: T1–T2, P-engine, the results-pipeline step); Spectral's rules stay on the automaton under `auto` (P-spectral), hence −1 to −3%."
+    },
+    {
+     "paragraph": "**Result counts** (every run of a case gave the same count): Spectral's rules 687 on GitHub for both tools, 13,553 (aspec) against 13,565 (Spectral) on the corpus — the three documents of \"Result counts\" below; Redocly `recommended` 15,670 against 15,755 and `all` 135,976 against 136,099 problems on the corpus, 2,271 against 2,335 and 49,754 against 49,854 on GitHub (problems in the reports; the Redocly differential compares distinct problems); googleapis 89,537 against buf's 89,529 (the 8 ProtoAPI build diagnostics), 77,064 against 77,060 without `compute.proto` — all as on 2026-12-04/05. aspec's presets: `aspec:recommended` 718 (GitHub) and 21,783 (corpus), `aspec:all` 51,037 and 137,292, vacuum OWASP 27,114 and 114,379."
+    },
+    {
+     "paragraph": "**Not measured.** GraphQL against graphql-eslint 4.4.2: `packages/lint/graphql-parity` has no command-line runner for graphql-eslint (its oracle, `scripts/convert/graphql-eslint-corpus.ts`, runs ESLint's `Linter` in process and rewrites the fixtures), so there is no like-for-like cold-process row. vacuum itself, speclint-poc, protolint and the Stripe split were not re-run (their rows below are from 2026-12-03/04; the startup block re-ran vacuum, speclint-poc and protolint with unchanged times)."
+    }
+   ],
+   "title": null
+  }
+ ],
+ "summary": [
+  {
+   "paragraph": "**Before the 1.0 freeze** (2026-12-06, section above): with Spectral's rules aspec lint lints GitHub in 0.47 s against Spectral's 11.28 s (24×) and the corpus in 2.37 s with one worker (14×), 0.81 s with `--workers auto` (42×); with Redocly's rules 0.58 s against Redocly CLI's 0.95 s (`all`: 0.83 s against 1.36 s) and the corpus in 1.98 s against 4.04 s (`all`: 2.73 s against 5.22 s); `aspec:recommended` 0.40 s on GitHub, 1.88 s and 0.78 s on the corpus; googleapis 2.85 s against buf's 4.08 s; startup 89 ms (Spectral 268 ms, Redocly CLI 96 ms, 68 ms with warm caches)."
+  }
+ ],
+ "title": "Before 1.0 freeze (2026-12-06)"
+}

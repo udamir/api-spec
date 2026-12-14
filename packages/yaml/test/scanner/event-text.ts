@@ -63,8 +63,3 @@ export const eventLines = (text: string): string[] => {
   while (nextEvent(p) !== 0) lines.push(eventLine(p))
   return lines
 }
-
-if (import.meta.main) {
-  const { readFileSync } = await import("node:fs")
-  console.log(eventLines(readFileSync(process.argv[2] ?? 0, "utf8")).join("\n"))
-}
