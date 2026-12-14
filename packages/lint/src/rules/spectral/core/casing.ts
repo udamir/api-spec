@@ -23,8 +23,24 @@ const CASES: Readonly<Record<CasingType, string>> = {
   macro: "[A-Z][A-Z{__DIGITS__}]*(?:_[A-Z{__DIGITS__}]+)*",
 }
 
-/** lodash's `escapeRegExp`. */
-const escapeRegExp = (text: string): string => text.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")
+/** The characters `escapeRegExp` escapes, by code point. */
+const SYNTAX = new Set(Array.from("$()*+.?[\\]^{|}", (char) => char.charCodeAt(0)))
+
+/**
+ * `text` with a backslash before each of `$ ( ) * + . ? [ \ ] ^ { | }`; every other character (`-` and `/` included)
+ * as it is. Spectral escapes the separator with lodash 4.18.1's `escapeRegExp`; this reproduces it, written
+ * independently and checked against it.
+ */
+export const escapeRegExp = (text: string): string => {
+  let out = ""
+  let from = 0
+  for (let i = 0; i < text.length; i++) {
+    if (!SYNTAX.has(text.charCodeAt(i))) continue
+    out += `${text.slice(from, i)}\\`
+    from = i
+  }
+  return from === 0 && out === "" ? text : out + text.slice(from)
+}
 
 const build = (options: CasingOptions): RegExp => {
   const pattern = CASES[options.type].replace(/\{__DIGITS__\}/g, options.disallowDigits === true ? "" : "0-9")

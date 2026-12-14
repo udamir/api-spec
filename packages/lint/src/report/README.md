@@ -65,7 +65,7 @@ Verified byte for byte against `@stoplight/spectral-formatters` 1.6.0 (colour of
 
 - hand-written result sets (`test/report/differential.test.ts`, cases in `test/report/cases.ts`): no results, every severity, sources of every kind (absolute, relative, `..`, URLs, `file:` URLs, Windows drives, numeric names, no extension, empty), no source, characters that need escaping in XML, HTML, Markdown, TeamCity and workflow commands, control characters, lone surrogates, ANSI sequences in messages, CJK, emoji, combining marks, long and multi-line messages, unusual JSON paths, documentation URLs;
 - results that Spectral 6.17.1 produces with `spectral:oas` and `spectral:asyncapi` on corpus documents (`test/report/spectral-results.corpus.test.ts`: a sample of 8 documents by default, all 79 documents and 8648 results with `FAST_LINT_FULL=1`);
-- the ported helpers against their originals: `@stoplight/path` `relative` and `extname`, Node's `path.posix.extname`, `printPath(EscapedPointer)`, chalk 4, strip-ansi 6, string-width 4 (every code point), wrap-ansi 7, cliui 7 and text-table 0.2.
+- the ported helpers against their originals: `@stoplight/path` `relative` and `extname`, Node's `path.posix.extname`, `printPath(EscapedPointer)`, chalk 4, strip-ansi 6, wrap-ansi 7, cliui 7 and text-table 0.2.
 
 All of these checks run in Spectral compatibility mode (`spectralCompat: true`).
 
@@ -96,9 +96,8 @@ Both modes take the language table as it is (`https://example.com` is "DIGITAL C
 | `stylish`, `pretty` | colours when chalk detects colour support | colours only with `color: true` | determinism |
 | a source named `__proto__` | throws a `TypeError` in every format that groups by source | grouped like any other source | robustness |
 | `sarif` | throws on a rule with an empty description, on text containing `SARIF_BUILDER_INVALID`, on a negative position, and without a ruleset | writes `No description.`, the text, the computed position, and `rules: []` | robustness |
-| `pretty` | emoji widths from emoji-regex 8.0.0 (Unicode 12) | the runtime's RGI emoji set restricted to Unicode 12 code points | every single code point measures the same (tested); emoji sequences newer than Unicode 12 or outside RGI can measure differently |
 | `markdown` | `Math.max(...cells)` throws a `RangeError` for very large result sets | no limit | robustness |
 
 ## Provenance
 
-The formats port the logic of `@stoplight/spectral-formatters` 1.6.0 and `@stoplight/path` 1.3.2 (Apache-2.0), and of chalk 4.1.2, strip-ansi 6, string-width 4.2.3, is-fullwidth-code-point 3, wrap-ansi 7, cliui 7.0.4, text-table 0.2, markdown-escape 2 and lodash's `escape` (MIT). `src/report/sarif-languages.ts` is the extension table of node-sarif-builder 2.0.3 (MIT), generated from its `EXTENSIONS_LANGUAGES`.
+The formats port the logic of `@stoplight/spectral-formatters` 1.6.0 and `@stoplight/path` 1.3.2 (Apache-2.0), and of chalk 4.1.2, strip-ansi 6, wrap-ansi 7, cliui 7.0.4, text-table 0.2, markdown-escape 2 and lodash's `escape` (MIT). `src/report/sarif-languages.ts` is the extension table of node-sarif-builder 2.0.3 (MIT), generated from its `EXTENSIONS_LANGUAGES`. Column widths are measured by string-width 4.2.3, the version Spectral runs (a dependency).

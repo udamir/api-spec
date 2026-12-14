@@ -206,8 +206,8 @@ export const requireTruthy = (run: Run, place: Place, name: string, message: str
 }
 
 /**
- * Spectral's `truthy` on a member of a member of the document (`info.description` given at the root): lodash's `get`
- * reads nothing below a value that is not an object, so the member is missing there.
+ * Spectral's `truthy` on a member of a member of the document (`info.description` given at the root): Spectral's path
+ * read finds nothing below a value that is not an object, so the member is missing there.
  */
 export const requireNestedTruthy = (run: Run, owner: string, name: string, message: string): void => {
   const found = member(run.root, run.document, owner)

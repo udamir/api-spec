@@ -25,7 +25,10 @@ export const functionErrors = (fn: unknown, options: unknown, instancePath: stri
   }
 }
 
-/** lodash `get` with a path of keys (inherited members included). */
+/**
+ * The value at a path of keys, inherited members included, `undefined` below `null` and `undefined` (spectral-core
+ * reads it with lodash's `get`).
+ */
 const deepGet = (value: unknown, keys: readonly string[]): unknown => {
   let current = value
   for (const key of keys) {

@@ -697,7 +697,7 @@ describe('planImport', () => {
     ]);
   });
 
-  it('makes aliases, boolean schemas and non-mergeable sibling targets files', () => {
+  it('keeps aliases and required reference targets as files', () => {
     const input = doc(
       {
         '/a': {
@@ -725,7 +725,7 @@ describe('planImport', () => {
     expect(kinds).toEqual(
       new Map([
         ['Alias', 'shared'],
-        ['B', 'shared'],
+        ['B', 'inline'],
         ['Free', 'shared'],
         ['M', 'inline'],
       ]),

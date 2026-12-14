@@ -1,7 +1,7 @@
 // The official YAML test suite (data-2022-01-17) as a conformance score: a case with an `error` file passes when the
 // parser reports an error; a case with a single-document `in.json` passes when the data equals it and no error is
-// reported; other valid cases (several documents, no JSON) count as valid without a data check. Used for this parser,
-// yaml-ast-parser and the other parsers of the benchmark (`test/bench/competitors.ts`).
+// reported; other valid cases (several documents, no JSON) count as valid without a data check. Used for the parsers of
+// the benchmark (`test/bench/conformance.ts`).
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { isDeepStrictEqual } from "node:util"

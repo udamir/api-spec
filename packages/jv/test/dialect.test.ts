@@ -38,6 +38,31 @@ describe("extractDraftVersion", () => {
     expect(extractDraftVersion("https://json-schema.org/draft/2019-09/schema")).toBe("draft2019-09")
     expect(extractDraftVersion("http://json-schema.org/draft-05/schema#")).toBeNull()
   })
+  it("equals spectral-formats on every combination of URI parts", () => {
+    const parts = [
+      ["http://", "https://", "ftp://", "", "HTTP://"],
+      ["json-schema.org", "json-schemaXorg", "json-schema.org.", "www.json-schema.org"],
+      ["/"],
+      [
+        "draft-04",
+        "draft-05",
+        "draft-06",
+        "draft-07",
+        "draft-4",
+        "draft/2019-09",
+        "draft/2020-12",
+        "draft/2021-12",
+        "draft-2019-09",
+        "",
+      ],
+      ["/schema", "/hyper-schema", "/links", "/schema/", "schema"],
+      ["", "#", "##", "#/"],
+    ]
+    let uris = [""]
+    for (const choices of parts) uris = uris.flatMap((prefix) => choices.map((part) => prefix + part))
+    const differing = uris.filter((uri) => extractDraftVersion(uri) !== spectral.extractDraftVersion(uri))
+    expect(differing).toEqual([])
+  })
 })
 
 describe("detectDialect", () => {

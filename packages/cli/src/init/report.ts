@@ -78,6 +78,9 @@ export function initReportData(input: ReportInput): JsonObject {
       reach: [...record.reach],
       users: [...record.users],
     })),
+    ...(input.plan.entityPlacement.length > 0 && {
+      entityPlacement: input.plan.entityPlacement.map((record) => ({ ...record })),
+    }),
     copyGroups: copyGroups(input.plan),
     discriminators: input.plan.mappings.map((mapping) => ({ pointer: mapping.pointer, added: [...mapping.added] })),
     statistics: statistics(input),

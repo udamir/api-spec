@@ -1,0 +1,8117 @@
+[
+ {
+  "label": "disc=null",
+  "document": {
+   "s": {
+    "discriminator": null,
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator value must be [\"object\"]"
+ },
+ {
+  "label": "disc=false",
+  "document": {
+   "s": {
+    "discriminator": false,
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator value must be [\"object\"]"
+ },
+ {
+  "label": "disc=0",
+  "document": {
+   "s": {
+    "discriminator": 0,
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator value must be [\"object\"]"
+ },
+ {
+  "label": "disc=\"\"",
+  "document": {
+   "s": {
+    "discriminator": "",
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator value must be [\"object\"]"
+ },
+ {
+  "label": "disc=[]",
+  "document": {
+   "s": {
+    "discriminator": [],
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator value must be [\"object\"]"
+ },
+ {
+  "label": "disc=true",
+  "document": {
+   "s": {
+    "discriminator": true,
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator value must be [\"object\"]"
+ },
+ {
+  "label": "disc=1",
+  "document": {
+   "s": {
+    "discriminator": 1,
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator value must be [\"object\"]"
+ },
+ {
+  "label": "disc=\"k\"",
+  "document": {
+   "s": {
+    "discriminator": "k",
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator value must be [\"object\"]"
+ },
+ {
+  "label": "disc=[1]",
+  "document": {
+   "s": {
+    "discriminator": [
+     1
+    ],
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator value must be [\"object\"]"
+ },
+ {
+  "label": "propertyName=1",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": 1
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: requires propertyName"
+ },
+ {
+  "label": "propertyName=null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": null
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: requires propertyName"
+ },
+ {
+  "label": "propertyName=\"\"",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": ""
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/\" or match mapping"
+ },
+ {
+  "label": "propertyName=true",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": true
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: requires propertyName"
+ },
+ {
+  "label": "propertyName=[\"k\"]",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": [
+      "k"
+     ]
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: requires propertyName"
+ },
+ {
+  "label": "propertyName={}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": {}
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: requires propertyName"
+ },
+ {
+  "label": "both oneOf anyOf",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ],
+    "anyOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"b\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "both oneOf anyOf",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ],
+    "anyOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"b\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "anyOf only",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "anyOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "oneOf non-array + anyOf",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": "x",
+    "anyOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: oneOf value must be [\"array\"]"
+ },
+ {
+  "label": "anyOf non-array",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "anyOf": {}
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: anyOf value must be [\"array\"]"
+ },
+ {
+  "label": "oneOf empty",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": []
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"a\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "oneOf empty",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": []
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"a\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "oneOf null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": null,
+    "anyOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: oneOf value must be [\"array\"]"
+ },
+ {
+  "label": "value {\"k\":\"a\"}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "value {\"k\":\"c\"}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "c"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "value {\"k\":\"z\"}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "z"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"z\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "value {\"k\":\"z\"}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "z"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"z\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "value {\"k\":1}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": 1
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"tag\",\"tag\":\"k\",\"tagValue\":1},\"tag \\\"k\\\" must be string\"]]"
+ },
+ {
+  "label": "value {\"k\":1}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": 1
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"tag\",\"tag\":\"k\",\"tagValue\":1},\"tag \\\"k\\\" must be string\"]]"
+ },
+ {
+  "label": "value {}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {},
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"tag\",\"tag\":\"k\"},\"tag \\\"k\\\" must be string\"]]"
+ },
+ {
+  "label": "value {}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {},
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"tag\",\"tag\":\"k\"},\"tag \\\"k\\\" must be string\"]]"
+ },
+ {
+  "label": "value {\"k\":null}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": null
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"tag\",\"tag\":\"k\",\"tagValue\":null},\"tag \\\"k\\\" must be string\"]]"
+ },
+ {
+  "label": "value {\"k\":null}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": null
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"tag\",\"tag\":\"k\",\"tagValue\":null},\"tag \\\"k\\\" must be string\"]]"
+ },
+ {
+  "label": "value {\"k\":\"toString\"}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "toString"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"toString\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "value {\"k\":\"toString\"}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "toString"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"toString\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "value {\"k\":\"constructor\"}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "constructor"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"constructor\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "value {\"k\":\"constructor\"}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "constructor"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"constructor\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "value {\"k\":\"__proto__\"}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "__proto__"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"__proto__\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "value {\"k\":\"__proto__\"}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "__proto__"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"__proto__\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "value \"str\"",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": "str",
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "value [1]",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": [
+   1
+  ],
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "value null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": null,
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "value {\"k\":\"b\",\"x\":1}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         "c"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b",
+   "x": 1
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "enum dup across",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "enum non-string",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "b",
+         2
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "const+enum",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a",
+        "enum": [
+         "b"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"b\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "const+enum",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a",
+        "enum": [
+         "b"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"b\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "enum empty",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": []
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"b\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]",
+  "jv": "COMPILE: enum must have non-empty array"
+ },
+ {
+  "label": "enum empty",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": []
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"b\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]",
+  "jv": "COMPILE: enum must have non-empty array"
+ },
+ {
+  "label": "const null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": null
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\""
+ },
+ {
+  "label": "const null enum",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": null,
+        "enum": [
+         "x"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "x"
+  },
+  "allErrors": true,
+  "fork": "[[\"/k\",\"#/oneOf/0/properties/k/const\",\"const\",{\"allowedValue\":null},\"must be equal to constant\"]]"
+ },
+ {
+  "label": "const null enum",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": null,
+        "enum": [
+         "x"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "x"
+  },
+  "allErrors": false,
+  "fork": "[[\"/k\",\"#/oneOf/0/properties/k/const\",\"const\",{\"allowedValue\":null},\"must be equal to constant\"]]"
+ },
+ {
+  "label": "props not object",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": "x",
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "props array",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": [],
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "prop false",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": false
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "prop true",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": true
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "prop \"s\"",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": "s"
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "prop null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": null
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot read properties of null (reading 'const')"
+ },
+ {
+  "label": "prop []",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": []
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\"",
+  "jv": "COMPILE: Cannot read properties of null (reading 'const')"
+ },
+ {
+  "label": "prop {}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {}
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\""
+ },
+ {
+  "label": "prop 1",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": 1
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "tag toString",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "toString"
+    },
+    "oneOf": [
+     {
+      "required": [
+       "toString"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "toString": "x"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/toString\" or match mapping"
+ },
+ {
+  "label": "tag toString props {}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "toString"
+    },
+    "oneOf": [
+     {
+      "properties": {},
+      "required": [
+       "toString"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {},
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/toString\" or match mapping"
+ },
+ {
+  "label": "tag __proto__",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "__proto__"
+    },
+    "oneOf": [
+     {
+      "required": [
+       "__proto__"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "x"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/__proto__\" or match mapping"
+ },
+ {
+  "label": "tag constructor data {}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "constructor"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "constructor": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "constructor"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {},
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"tag\",\"tag\":\"constructor\"},\"tag \\\"constructor\\\" must be string\"]]"
+ },
+ {
+  "label": "tag constructor data {}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "constructor"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "constructor": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "constructor"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {},
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"tag\",\"tag\":\"constructor\"},\"tag \\\"constructor\\\" must be string\"]]"
+ },
+ {
+  "label": "tag empty string",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": ""
+    },
+    "required": [
+     ""
+    ],
+    "oneOf": [
+     {
+      "properties": {
+       "": {
+        "const": "a"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "value": {
+   "": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "req in branch only some",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" must be required"
+ },
+ {
+  "label": "req top",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "req top not array",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     }
+    ],
+    "required": "k"
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: required value must be [\"array\"]"
+ },
+ {
+  "label": "req branch not array",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      },
+      "required": "k"
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" must be required"
+ },
+ {
+  "label": "req branch string xkx",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": "xkx"
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" must be required"
+ },
+ {
+  "label": "req in allOf of branch",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "required": [
+         "k"
+        ]
+       },
+       {
+        "properties": {
+         "k": {
+          "const": "b"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "req allOf only second",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "b"
+         }
+        }
+       },
+       {
+        "required": [
+         "k"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "req branch + allOf",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "required": [
+       "k"
+      ],
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "b"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "first req, second not",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "c"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" must be required"
+ },
+ {
+  "label": "first not req, then err",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     },
+     {}
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "first not req, dup",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "dup then not req",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "dup then missing props",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {}
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "allOf props precedence",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "b"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"b\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "allOf props precedence",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "b"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"b\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "allOf two props",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       },
+       {
+        "properties": {
+         "k": {
+          "const": "b"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"b\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "allOf two props",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       },
+       {
+        "properties": {
+         "k": {
+          "const": "b"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"b\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "allOf with null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       null,
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "allOf with ref",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "$ref": "#/t"
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "k": {
+      "const": "a"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "allOf member props missing k",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": {
+         "z": {}
+        }
+       },
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "allOf member k no const",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": {
+         "k": {}
+        }
+       },
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\""
+ },
+ {
+  "label": "const \"\"",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": ""
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": ""
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\""
+ },
+ {
+  "label": "const 0",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": 0
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": ""
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\""
+ },
+ {
+  "label": "const false",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": false
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": ""
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\""
+ },
+ {
+  "label": "const true",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": true
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": ""
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "const []",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": []
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": ""
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "const {}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": {}
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": ""
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "const 1",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": 1
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": ""
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "const \"toString\"",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "toString"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": ""
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "const \"__proto__\"",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "__proto__"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": ""
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "const \"hasOwnProperty\"",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "hasOwnProperty"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": ""
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "enum \"aa\"",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": "aa"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings",
+  "jv": "COMPILE: enum value must be [\"array\"]"
+ },
+ {
+  "label": "enum \"ab\"",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": "ab"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: enum value must be [\"array\"]"
+ },
+ {
+  "label": "enum \"😀\"",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": "😀"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: enum value must be [\"array\"]"
+ },
+ {
+  "label": "enum {}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": {}
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: sch.enum is not iterable",
+  "jv": "COMPILE: enum value must be [\"array\"]"
+ },
+ {
+  "label": "enum 5",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": 5
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: sch.enum is not iterable",
+  "jv": "COMPILE: enum value must be [\"array\"]"
+ },
+ {
+  "label": "enum null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": null
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\""
+ },
+ {
+  "label": "enum true",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": true
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: sch.enum is not iterable",
+  "jv": "COMPILE: enum value must be [\"array\"]"
+ },
+ {
+  "label": "enum [null]",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         null
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "enum [\"a\",null]",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "a",
+         null
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "enum [\"a\",\"a\"]",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "a",
+         "a"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "enum [\"toString\"]",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "toString"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "enum []",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": []
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"a\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]",
+  "jv": "COMPILE: enum must have non-empty array"
+ },
+ {
+  "label": "enum []",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": []
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"a\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]",
+  "jv": "COMPILE: enum must have non-empty array"
+ },
+ {
+  "label": "mapped no req",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "mapped w req",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ]
+   },
+   "t": {
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "mapped target missing",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/nowhere"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/nowhere"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "skip"
+ },
+ {
+  "label": "mapped two keys",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t",
+      "b": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "mapped + const",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "k": {
+      "const": "b"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"b\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "mapped + const",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "k": {
+      "const": "b"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"b\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "mapped + const dup",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "const then mapped dup",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "mapping unmatched",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "z": "#/nope"
+     }
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "z"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"z\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "mapping unmatched",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "z": "#/nope"
+     }
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "z"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"z\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "mapping toString",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "toString": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "toString"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "mapping __proto__",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "__proto__": "#/t"
+     }
+    },
+    "required": [
+     "k"
+    ],
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "__proto__"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "mapping non-object",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": "x"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "mapping array",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": [
+      "#/t"
+     ]
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "0"
+  },
+  "allErrors": true,
+  "fork": "valid",
+  "jv": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "mapping value non-string",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": 1
+     }
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"a\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "mapping value non-string",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": 1
+     }
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"a\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "mapping null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": null
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "mapping value w/ siblings ref",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t",
+      "type": "object"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "ref chain",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ]
+   },
+   "t": {
+    "$ref": "#/u"
+   },
+   "u": {
+    "properties": {
+     "k": {
+      "const": "a"
+     }
+    },
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid",
+  "jv": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "ref desc sibling",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t",
+      "description": "d"
+     }
+    ]
+   },
+   "t": {
+    "properties": {
+     "k": {
+      "const": "a"
+     }
+    },
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "ref to true",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ]
+   },
+   "t": true
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "ref target req",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ]
+   },
+   "t": {
+    "properties": {
+     "k": {
+      "const": "a"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" must be required"
+ },
+ {
+  "label": "anyOf messages",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "anyOf": [
+     {}
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: anyOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "branch null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     null
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "branch null 2nd",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     null
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "branch array",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     []
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "branch true",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     true
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "branch false",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     false
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "enum mix then dup",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      "required": [
+       "k"
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      },
+      "required": [
+       "k"
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "mapping matched ref & props",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "m": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "k": {
+      "const": "x"
+     }
+    },
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "x"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"x\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "mapping matched ref & props",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "m": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "k": {
+      "const": "x"
+     }
+    },
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "x"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"x\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "order: missing then mapped dup",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {},
+     {
+      "$ref": "#/t"
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "x"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "order: dup then mapped",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      }
+     },
+     {},
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "x"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "order: mapped dup before missing",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      }
+     },
+     {
+      "$ref": "#/t"
+     },
+     {}
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "x"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "mapping 2 branches same ref",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     },
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "z": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "a",
+   "z": 1
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "mapping key order",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "b": "#/u",
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     },
+     {
+      "$ref": "#/u"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "z": {
+      "type": "string"
+     }
+    }
+   },
+   "u": {}
+  },
+  "value": {
+   "k": "a",
+   "z": 1
+  },
+  "allErrors": true,
+  "fork": "[[\"/z\",\"#/properties/z/type\",\"type\",{\"type\":\"string\"},\"must be string\"]]",
+  "jv": "[[\"/z\",\"#/oneOf/0/properties/z/type\",\"type\",{\"type\":\"string\"},\"must be string\"]]"
+ },
+ {
+  "label": "mapping key order",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "b": "#/u",
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     },
+     {
+      "$ref": "#/u"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "z": {
+      "type": "string"
+     }
+    }
+   },
+   "u": {}
+  },
+  "value": {
+   "k": "a",
+   "z": 1
+  },
+  "allErrors": false,
+  "fork": "[[\"/z\",\"#/properties/z/type\",\"type\",{\"type\":\"string\"},\"must be string\"]]",
+  "jv": "[[\"/z\",\"#/oneOf/0/properties/z/type\",\"type\",{\"type\":\"string\"},\"must be string\"]]"
+ },
+ {
+  "label": "mapping int-like keys",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "1": "#/t",
+      "b": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "1"
+       }
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "mapping unresolvable unmatched",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/nowhere"
+     }
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"a\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "mapping unresolvable unmatched",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/nowhere"
+     }
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"a\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "unresolved ref first then missing",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/nowhere"
+     },
+     {}
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "skip"
+ },
+ {
+  "label": "missing then unresolved ref",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {},
+     {
+      "$ref": "#/nowhere"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "target null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": null
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot read properties of null (reading '$id')",
+  "jv": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "target 1",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": 1
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "target \"x\"",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": "x"
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "target []",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": []
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "target [{\"properties\":{\"k\":{\"const\":\"a\"}}}]",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": [
+    {
+     "properties": {
+      "k": {
+       "const": "a"
+      }
+     }
+    }
+   ]
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "target false",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": false
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "allOf[null] noreq",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       null
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "allOf[null] req",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       null
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "props k {} allOf[null] noreq",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {}
+      },
+      "allOf": [
+       null
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot read properties of null (reading 'required')",
+  "jv": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\""
+ },
+ {
+  "label": "props const1 allOf[null] noreq",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": 1
+       }
+      },
+      "allOf": [
+       null
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot read properties of null (reading 'required')",
+  "jv": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "props const1 allOf[null] req",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": 1
+       }
+      },
+      "allOf": [
+       null
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "allOf[{},null] req",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {},
+       null
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "properties null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": null
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "properties null + allOf",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": null,
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: properties value must be [\"object\"]"
+ },
+ {
+  "label": "allOf null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": null,
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: allOf value must be [\"array\"]"
+ },
+ {
+  "label": "allOf string",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": "xy",
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: allOf value must be [\"array\"]"
+ },
+ {
+  "label": "allOf object",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": {
+       "a": {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "allOf string noreq",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": "xy",
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" must be required"
+ },
+ {
+  "label": "own false + allOf",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": false
+      },
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "[[\"/k\",\"#/oneOf/0/properties/k/false schema\",\"false schema\",{},\"boolean schema is false\"]]"
+ },
+ {
+  "label": "own false + allOf",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": false
+      },
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": false,
+  "fork": "[[\"/k\",\"#/oneOf/0/properties/k/false schema\",\"false schema\",{},\"boolean schema is false\"]]"
+ },
+ {
+  "label": "own null + allOf",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": null
+      },
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "own string + allOf",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": "s"
+      },
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "own {} + allOf",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {}
+      },
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\""
+ },
+ {
+  "label": "own [] + allOf",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": []
+      },
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\"",
+  "jv": "COMPILE: Cannot read properties of null (reading 'const')"
+ },
+ {
+  "label": "member k true",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": {
+         "k": true
+        }
+       },
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "member k []",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": {
+         "k": []
+        }
+       },
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\"",
+  "jv": "COMPILE: Cannot read properties of null (reading 'const')"
+ },
+ {
+  "label": "member k string",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": {
+         "k": "s"
+        }
+       },
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "member props null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": null
+       },
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: properties value must be [\"object\"]"
+ },
+ {
+  "label": "member props string",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": "xy"
+       },
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: properties value must be [\"object\"]"
+ },
+ {
+  "label": "member k const 0",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": 0
+         }
+        }
+       },
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\""
+ },
+ {
+  "label": "member is $ref-bearing",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "$ref": "#/t",
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "no oneOf no propertyName",
+  "document": {
+   "s": {
+    "discriminator": {}
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: requires propertyName"
+ },
+ {
+  "label": "mapping only",
+  "document": {
+   "s": {
+    "discriminator": {
+     "mapping": {}
+    }
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: requires propertyName"
+ },
+ {
+  "label": "ref cycle",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "$ref": "#/u"
+   },
+   "u": {
+    "$ref": "#/t"
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Maximum call stack size exceeded",
+  "jv": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "self ref",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "$ref": "#/t"
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Maximum call stack size exceeded",
+  "jv": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "ref to root s",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "required": [
+     "k"
+    ],
+    "oneOf": [
+     {
+      "$ref": "#/s"
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "ref via anchor",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#foo"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "$anchor": "foo",
+    "properties": {
+     "k": {
+      "const": "a"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid",
+  "jv": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "ref chain via whole",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "$ref": "#"
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "ref with $id",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "$id": "http://x/t",
+    "properties": {
+     "k": {
+      "const": "a"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "ref $defs sibling",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t",
+      "$defs": {}
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "k": {
+      "const": "a"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "ref title sibling",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t",
+      "title": "x"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "k": {
+      "const": "a"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "ref nullable sibling",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t",
+      "nullable": true
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "k": {
+      "const": "a"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "ref properties sibling",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t",
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "k": {
+      "const": "a"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": true,
+  "fork": "[[\"/k\",\"#/properties/k/const\",\"const\",{\"allowedValue\":\"a\"},\"must be equal to constant\"]]",
+  "jv": "[[\"/k\",\"#/oneOf/0/properties/k/const\",\"const\",{\"allowedValue\":\"a\"},\"must be equal to constant\"]]"
+ },
+ {
+  "label": "ref properties sibling",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t",
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "k": {
+      "const": "a"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "b"
+  },
+  "allErrors": false,
+  "fork": "[[\"/k\",\"#/properties/k/const\",\"const\",{\"allowedValue\":\"a\"},\"must be equal to constant\"]]",
+  "jv": "[[\"/k\",\"#/oneOf/0/properties/k/const\",\"const\",{\"allowedValue\":\"a\"},\"must be equal to constant\"]]"
+ },
+ {
+  "label": "ref non-string",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": 5,
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: $ref value must be [\"string\"]"
+ },
+ {
+  "label": "target required",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ]
+   },
+   "t": {
+    "required": [
+     "k"
+    ],
+    "properties": {
+     "k": {
+      "const": "a"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "target allOf req",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ]
+   },
+   "t": {
+    "allOf": [
+     {
+      "required": [
+       "k"
+      ]
+     }
+    ],
+    "properties": {
+     "k": {
+      "const": "a"
+     }
+    }
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "S1",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       },
+       "z": null
+      },
+      "allOf": [
+       {}
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "S1b own z null allOf []",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       },
+       "z": null
+      },
+      "allOf": []
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "S2",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {
+        "properties": {
+         "k": null
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "S3",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {
+        "properties": {
+         "z": null
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "S4",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         }
+        }
+       },
+       {
+        "properties": {
+         "k": null
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "S5",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       1
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "S6",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": null
+      },
+      "allOf": []
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "S7",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": null
+      },
+      "allOf": [
+       {}
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "S8",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": []
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "S9",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": [
+         "a"
+        ]
+       }
+      },
+      "allOf": [
+       {},
+       null
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "S10",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "b"
+         }
+        }
+       },
+       null
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "S13",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       [
+        null
+       ]
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "S14",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {
+        "allOf": [
+         null
+        ]
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "S15 noreq",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {}
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" must be required"
+ },
+ {
+  "label": "S16",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {
+        "required": [
+         "k"
+        ]
+       },
+       null
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "S17",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "required": [
+       "k"
+      ],
+      "allOf": [
+       null
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "S18",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": 1
+       }
+      },
+      "required": [
+       "k"
+      ],
+      "allOf": [
+       null
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "S19",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       0
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "S20",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {}
+      },
+      "allOf": [
+       null
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\""
+ },
+ {
+  "label": "S21",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "required": [
+     "k"
+    ],
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       null
+      ]
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "S21b crash vs later missing",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "required": [
+     "k"
+    ],
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       null
+      ]
+     },
+     {}
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "S22",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": null
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot read properties of null (reading 'const')"
+ },
+ {
+  "label": "S23",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": {
+         "k": null
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "S24",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {
+        "properties": {
+         "k": null
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "S25",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": null
+      },
+      "allOf": [
+       {
+        "properties": {
+         "k": null
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "S26",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": null
+      },
+      "allOf": [
+       {
+        "properties": {}
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "S27",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "allOf": [
+       {
+        "properties": {
+         "k": {}
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\""
+ },
+ {
+  "label": "S28",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "",
+        "enum": [
+         "a"
+        ]
+       }
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "[[\"/k\",\"#/oneOf/0/properties/k/const\",\"const\",{\"allowedValue\":\"\"},\"must be equal to constant\"]]"
+ },
+ {
+  "label": "S28",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "",
+        "enum": [
+         "a"
+        ]
+       }
+      }
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": false,
+  "fork": "[[\"/k\",\"#/oneOf/0/properties/k/const\",\"const\",{\"allowedValue\":\"\"},\"must be equal to constant\"]]"
+ },
+ {
+  "label": "deep1 propSch desc null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a",
+        "description": null
+       }
+      },
+      "allOf": [
+       {}
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "deep2 branch items null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "items": null,
+      "allOf": [
+       {}
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: items value must be [\"object\",\"boolean\"]"
+ },
+ {
+  "label": "deep3 branch description null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "description": null,
+      "allOf": [
+       {}
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "deep4 member desc null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {
+        "description": null
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "deep5 member deep null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {
+        "properties": {
+         "z": {
+          "items": {
+           "a": null
+          }
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "deep6 array with null in member",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {
+        "enum": [
+         null
+        ]
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/oneOf/0/allOf/0/enum\",\"enum\",{\"allowedValues\":[null]},\"must be equal to one of the allowed values\"]]"
+ },
+ {
+  "label": "deep6 array with null in member",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       {
+        "enum": [
+         null
+        ]
+       }
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/oneOf/0/allOf/0/enum\",\"enum\",{\"allowedValues\":[null]},\"must be equal to one of the allowed values\"]]"
+ },
+ {
+  "label": "deep7 own enum [null] other prop",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       },
+       "z": {
+        "enum": [
+         null
+        ]
+       }
+      },
+      "allOf": [
+       {}
+      ]
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "valid"
+ },
+ {
+  "label": "deep8 mapped + allOf null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "allOf": [
+     null
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object",
+  "jv": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "deep9 mapped branch allOf null",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "allOf": [
+     null
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "closed unevaluated",
+  "document": {
+   "s": {
+    "allOf": [
+     {
+      "$ref": "#/p"
+     }
+    ],
+    "unevaluatedProperties": false
+   },
+   "p": {
+    "type": "object",
+    "required": [
+     "k"
+    ],
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       },
+       "z": {
+        "type": "string"
+       }
+      }
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a",
+   "z": 1,
+   "extra": 1
+  },
+  "allErrors": true,
+  "fork": "[[\"/z\",\"#/oneOf/0/properties/z/type\",\"type\",{\"type\":\"string\"},\"must be string\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"k\"},\"must NOT have unevaluated properties\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"z\"},\"must NOT have unevaluated properties\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"extra\"},\"must NOT have unevaluated properties\"]]",
+  "jv": "[[\"/z\",\"#/allOf/0/oneOf/0/properties/z/type\",\"type\",{\"type\":\"string\"},\"must be string\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"k\"},\"must NOT have unevaluated properties\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"z\"},\"must NOT have unevaluated properties\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"extra\"},\"must NOT have unevaluated properties\"]]"
+ },
+ {
+  "label": "closed unevaluated",
+  "document": {
+   "s": {
+    "allOf": [
+     {
+      "$ref": "#/p"
+     }
+    ],
+    "unevaluatedProperties": false
+   },
+   "p": {
+    "type": "object",
+    "required": [
+     "k"
+    ],
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       },
+       "z": {
+        "type": "string"
+       }
+      }
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a",
+   "z": 1,
+   "extra": 1
+  },
+  "allErrors": false,
+  "fork": "[[\"/z\",\"#/oneOf/0/properties/z/type\",\"type\",{\"type\":\"string\"},\"must be string\"]]",
+  "jv": "[[\"/z\",\"#/allOf/0/oneOf/0/properties/z/type\",\"type\",{\"type\":\"string\"},\"must be string\"]]"
+ },
+ {
+  "label": "closed unevaluated inline fail",
+  "document": {
+   "s": {
+    "allOf": [
+     {
+      "type": "object",
+      "required": [
+       "k"
+      ],
+      "discriminator": {
+       "propertyName": "k"
+      },
+      "oneOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         },
+         "z": {
+          "type": "string"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "unevaluatedProperties": false
+   }
+  },
+  "value": {
+   "k": "a",
+   "z": 1,
+   "extra": 1
+  },
+  "allErrors": true,
+  "fork": "[[\"/z\",\"#/allOf/0/oneOf/0/properties/z/type\",\"type\",{\"type\":\"string\"},\"must be string\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"extra\"},\"must NOT have unevaluated properties\"]]",
+  "jv": "[[\"/z\",\"#/allOf/0/oneOf/0/properties/z/type\",\"type\",{\"type\":\"string\"},\"must be string\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"k\"},\"must NOT have unevaluated properties\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"z\"},\"must NOT have unevaluated properties\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"extra\"},\"must NOT have unevaluated properties\"]]"
+ },
+ {
+  "label": "closed unevaluated inline fail",
+  "document": {
+   "s": {
+    "allOf": [
+     {
+      "type": "object",
+      "required": [
+       "k"
+      ],
+      "discriminator": {
+       "propertyName": "k"
+      },
+      "oneOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         },
+         "z": {
+          "type": "string"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "unevaluatedProperties": false
+   }
+  },
+  "value": {
+   "k": "a",
+   "z": 1,
+   "extra": 1
+  },
+  "allErrors": false,
+  "fork": "[[\"/z\",\"#/allOf/0/oneOf/0/properties/z/type\",\"type\",{\"type\":\"string\"},\"must be string\"]]"
+ },
+ {
+  "label": "closed unevaluated inline ok",
+  "document": {
+   "s": {
+    "allOf": [
+     {
+      "type": "object",
+      "required": [
+       "k"
+      ],
+      "discriminator": {
+       "propertyName": "k"
+      },
+      "oneOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         },
+         "z": {
+          "type": "string"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "unevaluatedProperties": false
+   }
+  },
+  "value": {
+   "k": "a",
+   "z": "s",
+   "extra": 1
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"extra\"},\"must NOT have unevaluated properties\"]]"
+ },
+ {
+  "label": "closed unevaluated inline ok",
+  "document": {
+   "s": {
+    "allOf": [
+     {
+      "type": "object",
+      "required": [
+       "k"
+      ],
+      "discriminator": {
+       "propertyName": "k"
+      },
+      "oneOf": [
+       {
+        "properties": {
+         "k": {
+          "const": "a"
+         },
+         "z": {
+          "type": "string"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "unevaluatedProperties": false
+   }
+  },
+  "value": {
+   "k": "a",
+   "z": "s",
+   "extra": 1
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"extra\"},\"must NOT have unevaluated properties\"]]"
+ },
+ {
+  "label": "own unevaluated",
+  "document": {
+   "s": {
+    "type": "object",
+    "required": [
+     "k"
+    ],
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       },
+       "z": {
+        "type": "string"
+       }
+      }
+     }
+    ],
+    "unevaluatedProperties": false
+   }
+  },
+  "value": {
+   "k": "a",
+   "z": 1,
+   "extra": 1
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"k\"},\"must NOT have unevaluated properties\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"z\"},\"must NOT have unevaluated properties\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"extra\"},\"must NOT have unevaluated properties\"],[\"/z\",\"#/oneOf/0/properties/z/type\",\"type\",{\"type\":\"string\"},\"must be string\"]]"
+ },
+ {
+  "label": "own unevaluated",
+  "document": {
+   "s": {
+    "type": "object",
+    "required": [
+     "k"
+    ],
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       },
+       "z": {
+        "type": "string"
+       }
+      }
+     }
+    ],
+    "unevaluatedProperties": false
+   }
+  },
+  "value": {
+   "k": "a",
+   "z": 1,
+   "extra": 1
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"k\"},\"must NOT have unevaluated properties\"]]"
+ },
+ {
+  "label": "own unevaluated ok",
+  "document": {
+   "s": {
+    "type": "object",
+    "required": [
+     "k"
+    ],
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       },
+       "z": {
+        "type": "string"
+       }
+      }
+     }
+    ],
+    "unevaluatedProperties": false
+   }
+  },
+  "value": {
+   "k": "a",
+   "z": "s",
+   "extra": 1
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"k\"},\"must NOT have unevaluated properties\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"z\"},\"must NOT have unevaluated properties\"],[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"extra\"},\"must NOT have unevaluated properties\"]]"
+ },
+ {
+  "label": "own unevaluated ok",
+  "document": {
+   "s": {
+    "type": "object",
+    "required": [
+     "k"
+    ],
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       },
+       "z": {
+        "type": "string"
+       }
+      }
+     }
+    ],
+    "unevaluatedProperties": false
+   }
+  },
+  "value": {
+   "k": "a",
+   "z": "s",
+   "extra": 1
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/unevaluatedProperties\",\"unevaluatedProperties\",{\"unevaluatedProperty\":\"k\"},\"must NOT have unevaluated properties\"]]"
+ },
+ {
+  "label": "discriminator with other errors",
+  "document": {
+   "s": {
+    "type": "object",
+    "required": [
+     "k",
+     "q"
+    ],
+    "properties": {
+     "n": {
+      "type": "number"
+     }
+    },
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "z",
+   "n": "x"
+  },
+  "allErrors": true,
+  "fork": "[[\"\",\"#/required\",\"required\",{\"missingProperty\":\"q\"},\"must have required property 'q'\"],[\"/n\",\"#/properties/n/type\",\"type\",{\"type\":\"number\"},\"must be number\"],[\"\",\"#/discriminator\",\"discriminator\",{\"error\":\"mapping\",\"tag\":\"k\",\"tagValue\":\"z\"},\"value of tag \\\"k\\\" must be in oneOf or anyOf\"]]"
+ },
+ {
+  "label": "discriminator with other errors",
+  "document": {
+   "s": {
+    "type": "object",
+    "required": [
+     "k",
+     "q"
+    ],
+    "properties": {
+     "n": {
+      "type": "number"
+     }
+    },
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "z",
+   "n": "x"
+  },
+  "allErrors": false,
+  "fork": "[[\"\",\"#/required\",\"required\",{\"missingProperty\":\"q\"},\"must have required property 'q'\"]]"
+ },
+ {
+  "label": "discriminator false no-op",
+  "document": {
+   "s": {
+    "discriminator": false,
+    "oneOf": [
+     {}
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator value must be [\"object\"]"
+ },
+ {
+  "label": "walk vs unresolved",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "type": 5
+     },
+     {
+      "$ref": "#/nowhere"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "skip"
+ },
+ {
+  "label": "walk vs unresolved 2",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       null
+      ]
+     },
+     {
+      "$ref": "#/nowhere"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "skip"
+ },
+ {
+  "label": "enum string then missing",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": "ab"
+       }
+      }
+     },
+     {}
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "enum object then missing",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": {}
+       }
+      }
+     },
+     {}
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: sch.enum is not iterable",
+  "jv": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "enum string then notreq",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": "ab"
+       }
+      }
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "b"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings",
+  "jv": "COMPILE: discriminator: \"k\" must be required"
+ },
+ {
+  "label": "enum [] then missing",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "enum": []
+       }
+      }
+     },
+     {}
+    ],
+    "required": [
+     "k"
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ },
+ {
+  "label": "tag __proto__ props {}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "__proto__"
+    },
+    "required": [
+     "__proto__"
+    ],
+    "oneOf": [
+     {
+      "properties": {}
+     }
+    ]
+   }
+  },
+  "value": {},
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/__proto__\" must have \"const\" or \"enum\""
+ },
+ {
+  "label": "tag constructor props {}",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "constructor"
+    },
+    "required": [
+     "constructor"
+    ],
+    "oneOf": [
+     {
+      "properties": {}
+     }
+    ]
+   }
+  },
+  "value": {},
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/constructor\" or match mapping"
+ },
+ {
+  "label": "tag toString own props allOf",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "toString"
+    },
+    "required": [
+     "toString"
+    ],
+    "oneOf": [
+     {
+      "properties": {},
+      "allOf": [
+       {
+        "properties": {
+         "toString": {
+          "const": "a"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "toString": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/toString\" or match mapping"
+ },
+ {
+  "label": "ref target array props",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {
+    "properties": {
+     "k": []
+    }
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"properties/k\" must have \"const\" or \"enum\"",
+  "jv": "COMPILE: Cannot read properties of null (reading 'const')"
+ },
+ {
+  "label": "mapped dup within mapping keys",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k",
+     "mapping": {
+      "a": "#/t",
+      "b": "#/t"
+     }
+    },
+    "oneOf": [
+     {
+      "$ref": "#/t"
+     },
+     {
+      "$ref": "#/t"
+     }
+    ],
+    "required": [
+     "k"
+    ]
+   },
+   "t": {}
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" values must be unique strings"
+ },
+ {
+  "label": "allOf member null required",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       null,
+       {
+        "required": [
+         "k"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: Cannot read properties of null (reading 'required')",
+  "jv": "COMPILE: Cannot convert undefined or null to object"
+ },
+ {
+  "label": "allOf member array required",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      },
+      "allOf": [
+       [
+        "k"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: \"k\" must be required"
+ },
+ {
+  "label": "cut-ish self branch",
+  "document": {
+   "s": {
+    "discriminator": {
+     "propertyName": "k"
+    },
+    "required": [
+     "k"
+    ],
+    "oneOf": [
+     {
+      "$ref": "#/s"
+     },
+     {
+      "properties": {
+       "k": {
+        "const": "a"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "value": {
+   "k": "a"
+  },
+  "allErrors": true,
+  "fork": "COMPILE: discriminator: oneOf subschemas (or referenced schemas) must have \"properties/k\" or match mapping"
+ }
+]

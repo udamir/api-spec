@@ -1,84 +1,101 @@
-// spectral-rulesets' `oasExample`: examples and defaults validated against their schema. On a resolved rule whose
-// schema is a node of the document, the schema is validated in place with a DocumentValidator over the raw
-// document (prepared once per document and plan, request/response relaxation as an option); otherwise Spectral's
-// copies are made.
+// Reproduces the results of Spectral 6.17.1's `oasExample` function (spectral-rulesets 1.23.1); written from its
+// observed output and the tests. The values a media type, parameter, header or schema holds (spectral-items.ts) are
+// validated against the schema: in place on the raw document when the schema is a node of it (a DocumentValidator per
+// document and plan), otherwise as Spectral does it, on a prepared JSON copy through `oasSchema`. Spectral compiles a
+// fresh copy per call, so only a call's first compiled value is checked against the meta-schema.
 
-import { isObject, isObjectLike, type JsonPath } from "../base.ts"
+import { fromPointer, isObject, isObjectLike, type JsonPath } from "../base.ts"
 import { DocumentValidator } from "../document.ts"
 import type { SNode } from "../node.ts"
+import { schemaResults } from "../spectral-results.ts"
 import type { CheckResult, DialectName, SchemaResult, Scope } from "../types.ts"
-import { getPath, read } from "./json.ts"
+import { getPath, isRef, read } from "./json.ts"
 import { rawPointer } from "./locate.ts"
 import { mediaItems, schemaItems, scopeOf, type ExampleOptions, type ValidationItem } from "./spectral-items.ts"
 import { jsonCopy, oasSchemaResults, type SpectralHost, type SpectralPlan } from "./spectral-schema.ts"
 import { cleanSchema, relaxRequired } from "./spectral-traverse.ts"
 
-const validators = new WeakMap<object, Map<string, DocumentValidator>>()
+const MUST_EXIST = '#{{print("property")}}must exist'
 
-/** The validator setup of a document: its raw root and plan (the dialect is a concrete one). */
+/** The raw document and how its schemas validate. */
 export interface Setup {
   readonly raw: object
   readonly plan: SpectralPlan
   readonly dialect: Exclude<DialectName, "auto">
 }
 
-/** The document's validator for a plan; `metaValidation: false` plays Ajv compiling a schema object it has seen. */
+const validators = new WeakMap<object, Map<string, DocumentValidator>>()
+
+/** The document's validator for the plan, shared by every caller; `metaValidation`: Ajv's first-compile check. */
 export const documentValidator = ({ raw, plan, dialect }: Setup, metaValidation: boolean): DocumentValidator => {
-  const byPlan = validators.get(raw) ?? new Map<string, DocumentValidator>()
-  validators.set(raw, byPlan)
   const key = `${dialect}:${plan.oas2}:${plan.nullable}:${metaValidation}`
-  let validator = byPlan.get(key)
+  let byKey = validators.get(raw)
+  if (byKey === undefined) {
+    byKey = new Map()
+    validators.set(raw, byKey)
+  }
+  let validator = byKey.get(key)
   if (validator === undefined) {
-    const nullableMessage = plan.nullable
-    validator = new DocumentValidator(raw, { dialect, oas2: plan.oas2, nullableMessage, metaValidation })
-    byPlan.set(key, validator)
+    validator = new DocumentValidator(raw, { dialect, oas2: plan.oas2, nullableMessage: plan.nullable, metaValidation })
+    byKey.set(key, validator)
   }
   return validator
 }
 
-/** One validation target: the validator, the schema's node and its pointer. */
+/** A schema node of the raw document, on the validator that checks it. */
 export interface Target {
   readonly validator: DocumentValidator
   readonly node: SNode
   readonly pointer: string
 }
 
-/** The items of one site and their scope. */
+/** The values of one call and the API side they are validated for. */
 export interface ItemsAt {
   readonly items: readonly ValidationItem[]
   readonly scope: Scope
 }
 
+/** A compile issue: the schema (or its meta-schema check) failed, not the value. */
 const isIssue = (outcome: CheckResult): boolean => outcome !== null && outcome !== "skip" && !Array.isArray(outcome)
 
-const quietTarget = (setup: Setup, target: Target): Target => {
+/** The same schema node on the validator without the meta-schema check (Ajv's later compiles of the same copy). */
+const laterTarget = (setup: Setup, first: Target): Target => {
   const validator = documentValidator(setup, false)
-  const node = validator.nodeAt(target.pointer)
-  /* v8 ignore next -- both validators read the same raw document, so the node exists in both */
-  return node === undefined ? target : { validator, node, pointer: target.pointer }
+  const node = validator.nodeAt(first.pointer)
+  /* v8 ignore next -- the pointer named a node of the same document on the first validator */
+  return node === undefined ? first : { validator, node, pointer: first.pointer }
+}
+
+const resultsOf = (outcome: CheckResult, item: ValidationItem): SchemaResult[] => {
+  if (outcome === null || outcome === "skip") return []
+  if (!Array.isArray(outcome)) return [{ message: outcome.message, path: [...item.path] }]
+  return schemaResults(outcome, item.path, item.value)
 }
 
 /**
- * Every item against the schema at the target. Spectral validates them all with one copy of the schema (OpenAPI 2.0:
- * one more copy per item): Ajv checks a schema object against the meta-schema on its first compile only, so after a
- * compile error the later items skip that check.
+ * The results of one call's values on a node of the raw document. Every value compiles a fresh copy in OpenAPI 2.0
+ * (oasSchema's `x-nullable` copy), so each is checked with the meta-schema; otherwise the call's copy is compiled once:
+ * the first value that is defined is checked with the meta-schema (`first`), and when the schema fails to compile
+ * there, the later values compile it again without that check.
  */
 export const validateItems = (site: ItemsAt, setup: Setup, first: Target): SchemaResult[] => {
+  const results: SchemaResult[] = []
   let target = first
   let compiled = false
-  const results: SchemaResult[] = []
   for (const item of site.items) {
-    const found = target.validator.results(target.node, item.value, item.path, { scope: site.scope })
-    for (const result of found) results.push(result)
-    if (item.value === undefined || compiled || setup.plan.oas2) continue
+    if (item.value === undefined) {
+      results.push({ message: MUST_EXIST, path: [...item.path] })
+      continue
+    }
+    const outcome = target.validator.check(target.node, item.value, { scope: site.scope })
+    if (!compiled && !setup.plan.oas2 && isIssue(outcome)) target = laterTarget(setup, first)
     compiled = true
-    if (found.length > 0 && isIssue(target.validator.check(target.node, item.value, { scope: site.scope })))
-      target = quietTarget(setup, target)
+    results.push(...resultsOf(outcome, item))
   }
   return results
 }
 
-/** One oasExample call: the function's input, options and context as Spectral gives them. */
+/** One `oasExample` call, as the host provides it. */
 export interface OasExampleCall {
   /** The function's input (`targetVal`): a media type, parameter, header or schema. */
   readonly target: object
@@ -100,65 +117,64 @@ export interface OasExampleCall {
   readonly host: SpectralHost
 }
 
-interface Site extends ItemsAt {
-  readonly schemaPath: JsonPath
-}
+/** The schema member of the target (`$`: the target itself), read as JavaScript reads it. */
+const schemaOf = ({ target, options }: OasExampleCall): unknown =>
+  options.schemaField === "$" ? target : read(target, String(options.schemaField))
 
-/** True when the target and its schema are nodes of the resolved tree (a schema left as a `$ref` is a cut cycle). */
-const inResolvedTree = (site: Site, call: OasExampleCall): boolean => {
-  if (getPath(call.resolved, call.path) !== call.target) return false
-  const schema = getPath(call.resolved, site.schemaPath)
-  return isObject(schema) && typeof schema["$ref"] !== "string"
-}
-
-/** The in-place validation, or `null` when the schema is not a node of the raw document as Spectral resolved it. */
-const inPlace = (site: Site, call: OasExampleCall): SchemaResult[] | null => {
-  const { plan, raw } = call
-  const dialect = plan.dialect
-  if (!call.resolvedRule || dialect === "auto" || !isObjectLike(raw)) return null
-  if (!inResolvedTree(site, call)) return null
-  const pointer = rawPointer(raw, site.schemaPath)
-  const setup: Setup = { raw, plan, dialect }
-  const validator = documentValidator(setup, true)
-  const node = pointer === undefined ? undefined : validator.nodeAt(pointer)
-  if (pointer === undefined || node === undefined) return null
-  return validateItems(site, setup, { validator, node, pointer })
-}
-
-/** Spectral's copy: OpenAPI 2.0 drops a boolean `required`, then `cleanSchema` and `relaxRequired`. */
-const prepareCopy = (schema: unknown, scope: Scope, oas2: boolean): unknown => {
-  let source = schema
-  if (oas2) {
-    if (!isObjectLike(schema))
-      throw new TypeError(`Cannot use 'in' operator to search for 'required' in ${String(schema)}`)
-    if (typeof read(schema, "required") === "boolean") {
-      const rest: Record<string, unknown> = { ...schema }
-      Reflect.deleteProperty(rest, "required")
-      source = rest
-    }
-  }
-  const copy = jsonCopy(source)
-  cleanSchema(copy)
-  relaxRequired(copy, scope === "request", scope === "response")
-  return copy
+/**
+ * OpenAPI 2.0: a boolean `required` of the schema itself is dropped. Spectral tests the member with `in`, which throws
+ * a TypeError for a schema that is not an object.
+ */
+const without2Required = (schema: unknown): unknown => {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `in` throws Spectral's TypeError for primitives
+  if (!("required" in (schema as object)) || !isObject(schema) || typeof schema["required"] !== "boolean") return schema
+  const { required: _required, ...rest } = schema
+  return rest
 }
 
 /**
- * oasExample's results: `undefined` for a site without items. Memoizable by `scopeKey`: the results depend on the
- * target, the options, the document's formats and the scope, and all start with `path`.
+ * The schema's node in the raw document, when the target is the resolved tree's node at its path and its schema is
+ * not a reference the resolver left in place (a cycle it cut, or one it could not follow).
  */
+const inPlace = (
+  call: OasExampleCall,
+  schema: unknown,
+): { readonly setup: Setup; readonly first: Target } | undefined => {
+  const { plan, raw, path } = call
+  if (!call.resolvedRule || plan.dialect === "auto" || !isObjectLike(raw) || isRef(schema)) return undefined
+  if (getPath(call.resolved, path) !== call.target) return undefined
+  const field = call.options.schemaField
+  const pointer = rawPointer(raw, field === "$" ? path : [...path, String(field)])
+  if (pointer === undefined) return undefined
+  const setup: Setup = { raw, plan, dialect: plan.dialect }
+  const validator = documentValidator(setup, true)
+  const node = validator.nodeAt(pointer)
+  // the validator decodes `%` escapes in pointers: a key with one names another node or none, so a copy is validated
+  if (node === undefined || node.raw !== getPath(raw, fromPointer(pointer))) return undefined
+  return { setup, first: { validator, node, pointer } }
+}
+
+/** Spectral's way: one prepared copy (ids of non-schema objects dropped, required relaxed by scope) for every value. */
+const onCopy = (call: OasExampleCall, schema: unknown, site: ItemsAt): SchemaResult[] => {
+  const copy = jsonCopy(schema)
+  cleanSchema(copy)
+  relaxRequired(copy, site.scope === "request", site.scope === "response")
+  const { plan, host } = call
+  if (!isObject(copy)) throw host.invalidOptions("oasSchema", { schema: copy })
+  return site.items.flatMap((item) => oasSchemaResults(item.value, copy, { plan, host, path: item.path }))
+}
+
+/** `oasExample`'s results; `undefined` when the target holds no value to validate. */
 export const oasExampleResults = (call: OasExampleCall): SchemaResult[] | undefined => {
   const { target, options, path } = call
-  const field = options.schemaField === "$" ? undefined : String(options.schemaField)
+  let schema = schemaOf(call)
+  if (call.oas2) schema = without2Required(schema)
+  // what Spectral's copy throws for a schema JSON cannot copy (an object copies; it is copied when it is used)
+  if (!isObjectLike(schema)) jsonCopy(schema)
+  const scope = scopeOf(options, path)
   const items = options.type === "schema" ? schemaItems(options, target, path) : mediaItems(options, target, path)
-  const schemaPath = field === undefined ? path : [...path, field]
-  const site: Site = { schemaPath, items, scope: scopeOf(options, path) }
-  const fast = items.length === 0 ? null : inPlace(site, call)
-  if (fast !== null) return fast
-  const copy = prepareCopy(field === undefined ? target : read(target, field), site.scope, call.oas2)
   if (items.length === 0) return undefined
-  if (!isObject(copy)) throw call.host.invalidOptions("oasSchema", { schema: copy })
-  return items.flatMap((item) =>
-    oasSchemaResults(item.value, copy, { plan: call.plan, host: call.host, path: item.path }),
-  )
+  const site: ItemsAt = { items, scope }
+  const found = inPlace(call, schemaOf(call))
+  return found === undefined ? onCopy(call, schema, site) : validateItems(site, found.setup, found.first)
 }

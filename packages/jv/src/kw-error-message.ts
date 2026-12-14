@@ -1,8 +1,8 @@
-// ajv-errors 3.0.0's `errorMessage` (Spectral registers it on its allErrors instances), interpreted after every other
-// keyword of the schema, as Ajv runs a `post` keyword. It works on the current function's error list (Ajv's
-// `vErrors`): errors of the keywords named in `errorMessage` at the same data path, errors of listed properties or
-// items below it, and every other error of the schema below it are replaced by the messages. Message templates
-// (`${pointer}`) read the data when the message is reported, as ajv-errors' generated code does.
+// Reproduces the behaviour of ajv-errors 3.0.0's `errorMessage` (Spectral registers it on its allErrors instances),
+// interpreted after every other keyword of the schema, as Ajv runs a `post` keyword. It works on the current function's
+// error list (Ajv's `vErrors`): errors of the keywords named in `errorMessage` at the same data path, errors of listed
+// properties or items below it, and every other error of the schema below it are replaced by the messages. Message
+// templates (`${pointer}`) read the data when the message is reported, as ajv-errors' generated code does.
 
 import { Template, type ErrorMessageKw, type Message, type Messages, type Pointer } from "./error-message.ts"
 import { instancePath, makeError, report, type State } from "./state.ts"

@@ -1,17 +1,13 @@
 {
   "name": "@api-spec/yaml",
-  "version": "1.0.0-rc.1",
+  "version": "0.1.0",
   "description": "A YAML library without a depth limit: a writer (stringify, and the text of single scalars and keys) whose output every YAML 1.1 and 1.2 reader reads back unchanged, in every scalar style, with no dependencies and no Node built-ins",
   "keywords": [
-    "ast",
     "dump",
     "openapi",
     "parser",
-    "redocly",
-    "spectral",
     "stringify",
-    "yaml",
-    "yaml-ast-parser"
+    "yaml"
   ],
   "homepage": "https://github.com/udamir/api-spec/tree/HEAD/packages/yaml#readme",
   "bugs": {
@@ -30,9 +26,7 @@
     "dist",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE",
-    "LICENSE-APACHE-2.0",
-    "NOTICE"
+    "LICENSE"
   ],
   "exports": {
     ".": {
@@ -44,11 +38,6 @@
       "source": "./src/emit/index.ts",
       "types": "./dist/emit.d.mts",
       "default": "./dist/emit.mjs"
-    },
-    "./spectral": {
-      "source": "./src/spectral.ts",
-      "types": "./dist/spectral.d.mts",
-      "default": "./dist/spectral.mjs"
     },
     "./package.json": "./package.json"
   },
@@ -62,10 +51,6 @@
       "./emit": {
         "types": "./dist/emit.d.mts",
         "default": "./dist/emit.mjs"
-      },
-      "./spectral": {
-        "types": "./dist/spectral.d.mts",
-        "default": "./dist/spectral.mjs"
       },
       "./package.json": "./package.json"
     }
@@ -82,7 +67,6 @@
   },
   "devDependencies": {
     "@stoplight/yaml": "4.3.0",
-    "@stoplight/yaml-ast-parser": "0.0.50",
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
     "esbuild": "0.28.2",
@@ -90,8 +74,7 @@
     "typescript": "7.0.2",
     "vite-plus": "1.9.0",
     "vitest": "5.1.2",
-    "yaml": "2.9.1",
-    "yaml-ast-parser": "0.0.43"
+    "yaml": "2.9.1"
   },
   "engines": {
     "node": ">=22.18"

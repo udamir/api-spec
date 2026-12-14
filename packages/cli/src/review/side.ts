@@ -169,6 +169,7 @@ async function bundledModel(tree: Tree, manifest: Manifest): Promise<EffectiveMo
     skipCheck: false,
     stampSource: false,
     stripExtensions: manifest.bundle.stripExtensions,
+    sharing: manifest.sharing,
   };
   const result = await bundleState({ tree, options });
   return result.blocked || result.assembled === undefined ? undefined : buildModel(result.assembled);

@@ -5,7 +5,15 @@
 import { createRequire } from "node:module"
 import * as fc from "fast-check"
 import { describe, expect, it } from "vite-plus/test"
-import { SchemaValidator, type AjvError, type DialectName } from "../src/index.ts"
+import { DocumentValidator, SchemaValidator, type AjvError, type DialectName } from "../src/index.ts"
+import { standardDraft04 } from "./oracle.ts"
+
+// Objects as JSON parsers make them: plain prototypes only (fast-check 4 yields null-prototype objects otherwise).
+const dict = <T>(
+  keys: fc.Arbitrary<string>,
+  values: fc.Arbitrary<T>,
+  constraints: fc.DictionaryConstraints = {},
+): fc.Arbitrary<Record<string, T>> => fc.dictionary(keys, values, { ...constraints, noNullPrototype: true })
 
 const require = createRequire(import.meta.url)
 const AjvBase = require("ajv").default
@@ -20,7 +28,7 @@ const DIALECTS: readonly DialectName[] = ["draft4", "draft7", "draft2019-09", "d
 const RUNS = Number(process.env["FAST_LINT_RUNS"] ?? (process.env["FAST_LINT_FULL"] === "1" ? 20000 : 1500))
 
 /** Spectral's Ajv instance for a dialect (spectral-functions src/schema/ajv.ts). */
-const ajvFor = (dialect: DialectName, allErrors: boolean) => {
+const ajvFor = (dialect: DialectName, allErrors: boolean, validateFormats = true) => {
   const Ajv =
     dialect === "draft4"
       ? AjvDraft4
@@ -37,11 +45,12 @@ const ajvFor = (dialect: DialectName, allErrors: boolean) => {
     allowUnionTypes: true,
     logger: false,
     unicodeRegExp: false,
+    validateFormats,
   })
   addFormats(ajv)
   if (allErrors) ajvErrors(ajv)
   if (Ajv === AjvBase) {
-    ajv.addSchema(require("@stoplight/spectral-functions/dist/schema/draft4.json"))
+    standardDraft04(ajv)
     ajv.addSchema(require("ajv/dist/refs/json-schema-draft-06.json"))
   }
   return ajv
@@ -124,7 +133,7 @@ const { schema: schemaArb } = fc.letrec((tie) => ({
   applicator: fc.oneof(
     fc.record(
       {
-        properties: fc.dictionary(fc.constantFrom(...NAMES), tie("schema"), { maxKeys: 3 }),
+        properties: dict(fc.constantFrom(...NAMES), tie("schema"), { maxKeys: 3 }),
         additionalProperties: tie("schema"),
         type: fc.constant("object"),
       },
@@ -132,7 +141,7 @@ const { schema: schemaArb } = fc.letrec((tie) => ({
     ),
     fc.record(
       {
-        patternProperties: fc.dictionary(fc.constantFrom("^a", "y$", "^i"), tie("schema"), { maxKeys: 2 }),
+        patternProperties: dict(fc.constantFrom("^a", "y$", "^i"), tie("schema"), { maxKeys: 2 }),
         propertyNames: tie("schema"),
       },
       { requiredKeys: [] },
@@ -163,7 +172,7 @@ const { schema: schemaArb } = fc.letrec((tie) => ({
     fc.record({ not: tie("schema") }),
     fc.record({ if: tie("schema"), then: tie("schema"), else: tie("schema") }, { requiredKeys: ["if"] }),
     fc.record({
-      dependencies: fc.dictionary(
+      dependencies: dict(
         fc.constantFrom(...NAMES),
         fc.oneof(fc.uniqueArray(fc.constantFrom(...NAMES), { maxLength: 2 }), tie("schema")),
         { maxKeys: 2 },
@@ -171,12 +180,12 @@ const { schema: schemaArb } = fc.letrec((tie) => ({
     }),
     fc.record(
       {
-        dependentRequired: fc.dictionary(
+        dependentRequired: dict(
           fc.constantFrom(...NAMES),
           fc.uniqueArray(fc.constantFrom(...NAMES), { maxLength: 2 }),
           { maxKeys: 2 },
         ),
-        dependentSchemas: fc.dictionary(fc.constantFrom(...NAMES), tie("schema"), { maxKeys: 2 }),
+        dependentSchemas: dict(fc.constantFrom(...NAMES), tie("schema"), { maxKeys: 2 }),
       },
       { requiredKeys: [] },
     ),
@@ -198,20 +207,20 @@ const MESSAGES = [
 ]
 const errorMessageArb = fc.oneof(
   fc.constantFrom(...MESSAGES, ""),
-  fc.dictionary(
+  dict(
     fc.constantFrom("_", "type", "required", "minimum", "enum", "additionalProperties", "anyOf", "pattern", "minItems"),
     fc.constantFrom(...MESSAGES),
     { maxKeys: 3 },
   ),
   fc.record(
     {
-      properties: fc.dictionary(fc.constantFrom(...NAMES, "0", "null"), fc.constantFrom(...MESSAGES), { maxKeys: 3 }),
+      properties: dict(fc.constantFrom(...NAMES, "0", "null"), fc.constantFrom(...MESSAGES), { maxKeys: 3 }),
       items: fc.array(fc.constantFrom(...MESSAGES), { maxLength: 3 }),
       required: fc.oneof(
         fc.constantFrom(...MESSAGES),
-        fc.dictionary(fc.constantFrom(...NAMES), fc.constantFrom(...MESSAGES), { maxKeys: 2 }),
+        dict(fc.constantFrom(...NAMES), fc.constantFrom(...MESSAGES), { maxKeys: 2 }),
       ),
-      dependencies: fc.dictionary(fc.constantFrom(...NAMES), fc.constantFrom(...MESSAGES), { maxKeys: 2 }),
+      dependencies: dict(fc.constantFrom(...NAMES), fc.constantFrom(...MESSAGES), { maxKeys: 2 }),
       type: fc.constantFrom(...MESSAGES),
       _: fc.constantFrom(...MESSAGES),
     },
@@ -232,7 +241,7 @@ const { emSchema: emSchemaArb } = fc.letrec((tie) => ({
   emApplicator: fc.oneof(
     fc.record(
       {
-        properties: fc.dictionary(fc.constantFrom(...NAMES, "0", "null"), tie("emSchema"), { maxKeys: 3 }),
+        properties: dict(fc.constantFrom(...NAMES, "0", "null"), tie("emSchema"), { maxKeys: 3 }),
         additionalProperties: tie("emSchema"),
         required: fc.uniqueArray(fc.constantFrom(...NAMES), { maxLength: 2 }),
         type: fc.constant("object"),
@@ -250,7 +259,7 @@ const { emSchema: emSchemaArb } = fc.letrec((tie) => ({
     fc.record({ if: tie("emSchema"), then: tie("emSchema"), else: tie("emSchema") }, { requiredKeys: ["if"] }),
     fc.record({ propertyNames: tie("emSchema"), minProperties: fc.nat(2) }, { requiredKeys: [] }),
     fc.record({
-      dependencies: fc.dictionary(
+      dependencies: dict(
         fc.constantFrom(...NAMES),
         fc.oneof(fc.uniqueArray(fc.constantFrom(...NAMES), { maxLength: 2 }), tie("emSchema")),
         { maxKeys: 2 },
@@ -298,8 +307,8 @@ const { evSchema: evSchemaArb } = fc.letrec((tie) => ({
   ),
   evApplicator: fc.record(
     {
-      properties: fc.dictionary(fc.constantFrom(...PROPS), tie("evSchema"), { maxKeys: 2 }),
-      patternProperties: fc.dictionary(fc.constantFrom("^a", "^x-", "c$"), tie("evSchema"), { maxKeys: 2 }),
+      properties: dict(fc.constantFrom(...PROPS), tie("evSchema"), { maxKeys: 2 }),
+      patternProperties: dict(fc.constantFrom("^a", "^x-", "c$"), tie("evSchema"), { maxKeys: 2 }),
       additionalProperties: tie("evSchema"),
       anyOf: fc.array(tie("evSchema"), { minLength: 1, maxLength: 3 }),
       oneOf: fc.array(tie("evSchema"), { minLength: 1, maxLength: 3 }),
@@ -308,7 +317,7 @@ const { evSchema: evSchemaArb } = fc.letrec((tie) => ({
       then: tie("evSchema"),
       else: tie("evSchema"),
       not: tie("evSchema"),
-      dependentSchemas: fc.dictionary(fc.constantFrom(...PROPS), tie("evSchema"), { maxKeys: 2 }),
+      dependentSchemas: dict(fc.constantFrom(...PROPS), tie("evSchema"), { maxKeys: 2 }),
       items: tie("evSchema"),
       $ref: fc.constantFrom("#/$defs/d", "#/$defs/e", "#"),
       unevaluatedProperties: fc.oneof(fc.constant(false), tie("evSchema")),
@@ -337,19 +346,19 @@ const evRootArb = fc
   }))
 
 const evValueArb = fc.oneof(
-  fc.dictionary(
+  dict(
     fc.constantFrom(...PROPS, "z"),
     fc.oneof(
       fc.constantFrom("a", 1, null, true),
-      fc.dictionary(fc.constantFrom(...PROPS, "z"), fc.constantFrom("a", 1, {}), { maxKeys: 3 }),
+      dict(fc.constantFrom(...PROPS, "z"), fc.constantFrom("a", 1, {}), { maxKeys: 3 }),
     ),
     { maxKeys: 4 },
   ),
-  fc.array(fc.dictionary(fc.constantFrom(...PROPS), fc.constantFrom("a", 1, {}), { maxKeys: 3 }), { maxLength: 3 }),
+  fc.array(dict(fc.constantFrom(...PROPS), fc.constantFrom("a", 1, {}), { maxKeys: 3 }), { maxLength: 3 }),
   fc.array(
     fc.oneof(
       fc.constantFrom("a", 1, null, [], [1, "a"]),
-      fc.dictionary(fc.constantFrom(...PROPS), fc.constantFrom("a", 1), { maxKeys: 2 }),
+      dict(fc.constantFrom(...PROPS), fc.constantFrom("a", 1), { maxKeys: 2 }),
     ),
     { maxLength: 4 },
   ),
@@ -365,7 +374,7 @@ const rootArb = fc
 
 const valueArb = fc.oneof(
   fc.jsonValue({ maxDepth: 3 }),
-  fc.dictionary(
+  dict(
     fc.constantFrom(...NAMES, "z"),
     fc.oneof(fc.constantFrom("a", "ab", "2020-01-01", 1, 2.5, -1, null, true, [], {}), fc.jsonValue({ maxDepth: 1 })),
     { maxKeys: 4 },
@@ -429,6 +438,58 @@ const mineOutcome = (
   return norm(result)
 }
 
+/** A plain Ajv (no ajv-formats, no ajv-errors) with the CLI's settings: no meta-schema or format checks, `u` flag. */
+const plainAjvFor = (dialect: DialectName, allErrors: boolean) => {
+  const Ajv =
+    dialect === "draft4"
+      ? AjvDraft4
+      : dialect === "draft2019-09"
+        ? Ajv2019
+        : dialect === "draft2020-12"
+          ? Ajv2020
+          : AjvBase
+  return new Ajv({ allErrors, strict: false, logger: false, validateSchema: false, validateFormats: false })
+}
+
+const PLAIN_DOCUMENT = {
+  metaValidation: false,
+  formats: false,
+  cycles: "follow",
+  refSiblings: true,
+  unicodeRegExp: true,
+  ignoreErrorMessage: true,
+} as const
+
+/** Generated schemas (with and without `errorMessage`) as whole documents, with `$ref` siblings and Unicode patterns. */
+const plainDocArb = fc
+  .record({
+    schema: fc.oneof(rootArb, emRootArb),
+    ref: fc.constantFrom(undefined, "#/definitions/d", "#/definitions/missing"),
+    pattern: fc.constantFrom(undefined, "^\\p{Lu}+$", "^\\-a$", "\\p{L}", "^[À-ÿ]$"),
+  })
+  .map(({ schema, ref, pattern }): Record<string, unknown> => ({
+    ...schema,
+    ...(ref === undefined ? {} : { $ref: ref }),
+    ...(pattern === undefined ? {} : { pattern }),
+  }))
+
+/** Ajv's outcome without schema paths: the wrapper `{ $ref: "doc#" }` starts them at `doc#`. */
+const withoutSchemaPaths = (outcome: string): string => outcome.replaceAll(/"s":"(?:[^"\\]|\\.)*",/g, "")
+
+const documentOutcome = (
+  validator: DocumentValidator,
+  node: ReturnType<DocumentValidator["nodeAt"]>,
+  value: unknown,
+  allErrors: boolean,
+): string => {
+  if (node === undefined) return "no node"
+  const result = validator.check(node, value, { allErrors })
+  if (result === null) return "valid"
+  if (result === "skip") return "throws missing"
+  if (!Array.isArray(result)) return `throws ${result.missing ? "missing" : result.message}`
+  return withoutSchemaPaths(norm(result))
+}
+
 // 20,000 runs take 40–95 s per test alone, past the global 120 s under a full parallel run
 const TIMEOUT = RUNS > 1500 ? 900_000 : 120_000
 
@@ -457,6 +518,65 @@ describe("generated schemas against Ajv and Spectral's schema function", { timeo
       { numRuns: RUNS, seed: 20261203 },
     )
     console.log(`generated differential (Ajv): ${checks} checks`)
+  })
+
+  it("matches Ajv with validateFormats: false (formats: false)", () => {
+    let checks = 0
+    let formatted = 0
+    fc.assert(
+      fc.property(
+        rootArb,
+        fc.array(valueArb, { minLength: 1, maxLength: 4 }),
+        fc.constantFrom(...DIALECTS),
+        fc.boolean(),
+        (schema, values, dialect, allErrors) => {
+          const ajv = ajvFor(dialect, allErrors, false)
+          const validator = new SchemaValidator({ formats: false })
+          if (JSON.stringify(schema).includes('"format"')) formatted++
+          for (const value of values) {
+            checks++
+            const expected = ajvOutcome(ajv, schema, value)
+            if (expected.startsWith("throws Maximum call stack")) break
+            expect(expected).not.toContain('"k":"format"')
+            expect(mineOutcome(validator, schema, value, { dialect, allErrors })).toBe(expected)
+            if (expected.startsWith("throws") && !expected.startsWith("throws schema is invalid")) break
+          }
+        },
+      ),
+      { numRuns: RUNS, seed: 20261213 },
+    )
+    console.log(`generated differential (validateFormats: false): ${checks} checks, ${formatted} schemas with format`)
+  })
+
+  it("matches a plain Ajv on one document (refSiblings, unicodeRegExp, ignoreErrorMessage, formats: false)", () => {
+    let checks = 0
+    let siblings = 0
+    fc.assert(
+      fc.property(
+        plainDocArb,
+        fc.array(valueArb, { minLength: 1, maxLength: 4 }),
+        fc.constantFrom<Exclude<DialectName, "auto">>("draft4", "draft7", "draft2019-09", "draft2020-12"),
+        fc.boolean(),
+        (document, values, dialect, allErrors) => {
+          const ajv = plainAjvFor(dialect, allErrors)
+          ajv.addSchema(structuredClone(document), "doc")
+          const validator = new DocumentValidator(document, { ...PLAIN_DOCUMENT, dialect })
+          const node = validator.nodeAt("")
+          if (typeof document["$ref"] === "string") siblings++
+          for (const value of values) {
+            checks++
+            const expected = withoutSchemaPaths(ajvOutcome(ajv, { $ref: "doc#" }, value))
+            if (expected.startsWith("throws Maximum call stack") || expected === AJV_INVALID_CODE) break
+            expect(documentOutcome(validator, node, value, allErrors)).toBe(expected)
+            if (expected.startsWith("throws")) break
+          }
+        },
+      ),
+      { numRuns: RUNS, seed: 20261214 },
+    )
+    console.log(
+      `generated differential (plain Ajv document): ${checks} checks, ${siblings} documents with $ref siblings`,
+    )
   })
 
   it("matches Ajv with ajv-errors' errorMessage (allErrors)", () => {
@@ -539,6 +659,8 @@ describe("generated schemas against Ajv and Spectral's schema function", { timeo
           const path = ["paths", "/a", "get"]
           const context = { path, documentInventory: {}, document: {}, rule: { resolved: true } }
           const expected = spectralSchema(value, { schema, dialect, allErrors }, context) ?? []
+          // Endless recursion in Ajv (a `$ref` to itself): where the stack runs out depends on the runner.
+          if (JSON.stringify(expected).includes('"message":"Maximum call stack')) return
           const actual = new SchemaValidator().results(value, path, { schema, dialect, allErrors, resolved: true })
           checks++
           expect(JSON.stringify(actual)).toBe(JSON.stringify(expected))

@@ -3,7 +3,7 @@
 
 import { getPath } from "../core/index.ts"
 import type { JsonPath, Location } from "../core/index.ts"
-import { parse } from "@api-spec/yaml/spectral"
+import { parse } from "./spectral-yaml/index.ts"
 import { toParserResult } from "./diagnostics.ts"
 import type { RawDiagnostic } from "./diagnostics.ts"
 import { treeDocument, tryJsonParse } from "./json.ts"
@@ -69,7 +69,7 @@ const sortByLine = (diagnostics: RawDiagnostic[]): RawDiagnostic[] =>
 /**
  * yaml-ast-parser loops forever on a `\x`, `\u` or `\U` escape whose hex digits would run past the end of the text
  * (Spectral hangs on `a: "\uZ"`); the text was padded with line breaks so that it reported the escape instead
- * (review R-11). `@api-spec/yaml` ends there without padding; the padding stays so that such texts keep their
+ * (review R-11). The loader (`spectral-yaml/`) ends there without padding; the padding stays so that such texts keep their
  * diagnostics (D-178).
  */
 const HEX_ESCAPE_AT_END = /\\[xuU]/

@@ -4,8 +4,13 @@
 
 ```ts
 
+import { DiagnosticSeverity } from '@stoplight/types';
 import { ExampleValidator } from '@api-spec/jv/examples';
 import { ExampleVersion } from '@api-spec/jv/examples';
+import { HttpOperationSecurityDeclarationTypes } from '@stoplight/types';
+import { HttpParamStyles } from '@stoplight/types';
+import { NodeFormat } from '@stoplight/types';
+import { NodeType } from '@stoplight/types';
 import { Semantics } from '@api-spec/jv/examples';
 
 // Warning: (ae-forgotten-export) The symbol "RuleFunction" needs to be exported by the entry point compat.d.mts
@@ -323,64 +328,11 @@ export interface SpectralThen {
 
 // @public
 export const stoplightTypes: {
-    DiagnosticSeverity: Readonly<{
-        Error: 0;
-        Warning: 1;
-        Information: 2;
-        Hint: 3;
-        0: "Error";
-        1: "Warning";
-        2: "Information";
-        3: "Hint";
-    }>;
-    HttpParamStyles: Readonly<{
-        Unspecified: "unspecified";
-        Simple: "simple";
-        Matrix: "matrix";
-        Label: "label";
-        Form: "form";
-        CommaDelimited: "commaDelimited";
-        SpaceDelimited: "spaceDelimited";
-        PipeDelimited: "pipeDelimited";
-        DeepObject: "deepObject";
-        TabDelimited: "tabDelimited";
-    }>;
-    HttpOperationSecurityDeclarationTypes: Readonly<{
-        None: "none";
-        Declared: "declared";
-        InheritedFromService: "inheritedFromService";
-    }>;
-    NodeType: Readonly<{
-        Article: "article";
-        HttpService: "http_service";
-        HttpServer: "http_server";
-        HttpOperation: "http_operation";
-        HttpCallback: "http_callback";
-        HttpWebhook: "http_webhook";
-        Model: "model";
-        Generic: "generic";
-        Unknown: "unknown";
-        TableOfContents: "table_of_contents";
-        SpectralRuleset: "spectral_ruleset";
-        Styleguide: "styleguide";
-        Image: "image";
-        StoplightResolutions: "stoplight_resolutions";
-        StoplightOverride: "stoplight_override";
-    }>;
-    NodeFormat: Readonly<{
-        Json: "json";
-        Markdown: "markdown";
-        Yaml: "yaml";
-        Javascript: "javascript";
-        Apng: "apng";
-        Avif: "avif";
-        Bmp: "bmp";
-        Gif: "gif";
-        Jpeg: "jpeg";
-        Png: "png";
-        Svg: "svg";
-        Webp: "webp";
-    }>;
+    DiagnosticSeverity: typeof DiagnosticSeverity;
+    HttpParamStyles: typeof HttpParamStyles;
+    HttpOperationSecurityDeclarationTypes: typeof HttpOperationSecurityDeclarationTypes;
+    NodeType: typeof NodeType;
+    NodeFormat: typeof NodeFormat;
 };
 
 // @public
@@ -396,24 +348,24 @@ export const Yaml: Parser;
 
 // Warnings were encountered during analysis:
 //
-// dist/compat.d.mts:126:3 - (ae-forgotten-export) The symbol "parseYaml" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:127:3 - (ae-forgotten-export) The symbol "parseJson" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:199:3 - (ae-forgotten-export) The symbol "getDiagnosticSeverity" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:303:3 - (ae-forgotten-export) The symbol "extractDraftVersion" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:304:3 - (ae-forgotten-export) The symbol "detectDialect" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:353:3 - (ae-forgotten-export) The symbol "printError" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:354:3 - (ae-forgotten-export) The symbol "printPath" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:355:3 - (ae-forgotten-export) The symbol "printValue" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:356:3 - (ae-forgotten-export) The symbol "decodeSegmentFragment" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:357:3 - (ae-forgotten-export) The symbol "startsWithProtocol" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:358:3 - (ae-forgotten-export) The symbol "isAbsoluteRef" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:359:3 - (ae-forgotten-export) The symbol "traverseObjUntilRef" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:360:3 - (ae-forgotten-export) The symbol "getEndRef" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:361:3 - (ae-forgotten-export) The symbol "safePointerToPath" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:362:3 - (ae-forgotten-export) The symbol "getClosestJsonPath" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:363:3 - (ae-forgotten-export) The symbol "fetch_2" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:365:3 - (ae-forgotten-export) The symbol "readFile" needs to be exported by the entry point compat.d.mts
-// dist/compat.d.mts:366:3 - (ae-forgotten-export) The symbol "readParsable" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:127:3 - (ae-forgotten-export) The symbol "parseYaml" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:128:3 - (ae-forgotten-export) The symbol "parseJson" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:200:3 - (ae-forgotten-export) The symbol "getDiagnosticSeverity" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:304:3 - (ae-forgotten-export) The symbol "extractDraftVersion" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:305:3 - (ae-forgotten-export) The symbol "detectDialect" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:354:3 - (ae-forgotten-export) The symbol "printError" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:355:3 - (ae-forgotten-export) The symbol "printPath" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:356:3 - (ae-forgotten-export) The symbol "printValue" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:357:3 - (ae-forgotten-export) The symbol "decodeSegmentFragment" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:358:3 - (ae-forgotten-export) The symbol "startsWithProtocol" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:359:3 - (ae-forgotten-export) The symbol "isAbsoluteRef" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:360:3 - (ae-forgotten-export) The symbol "traverseObjUntilRef" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:361:3 - (ae-forgotten-export) The symbol "getEndRef" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:362:3 - (ae-forgotten-export) The symbol "safePointerToPath" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:363:3 - (ae-forgotten-export) The symbol "getClosestJsonPath" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:364:3 - (ae-forgotten-export) The symbol "fetch_2" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:366:3 - (ae-forgotten-export) The symbol "readFile" needs to be exported by the entry point compat.d.mts
+// dist/compat.d.mts:367:3 - (ae-forgotten-export) The symbol "readParsable" needs to be exported by the entry point compat.d.mts
 
 // (No @packageDocumentation comment for this package)
 

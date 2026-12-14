@@ -15,7 +15,7 @@ import {
   BD_RULES,
 } from '../compose/index.ts';
 import { buildGraph, referenceLoops } from '../graph/index.ts';
-import type { Tree } from '../layout/index.ts';
+import type { SharingMode, Tree } from '../layout/index.ts';
 import { order } from '../normalize/index.ts';
 import { CORE_REGISTRY, createFinding, createRuleRegistry, type Finding } from '../report/index.ts';
 import { digestFiles, type FileEntry } from '../store/index.ts';
@@ -25,6 +25,7 @@ import { hoistMarkers, type MarkerVariants } from './hoist.ts';
 import { bundleComponents } from './names.ts';
 import { jsonText } from './output.ts';
 import { lookupSourceMap, renamedComponents, sourceMap, type Lineage, type SourceMap } from './sourcemap.ts';
+import { shareBundleSchemas } from './share.ts';
 import { stripTreeOnly } from './strip.ts';
 import { validateOutput } from './validate.ts';
 
@@ -44,6 +45,7 @@ export interface BundleOptions {
   readonly stampSource: boolean;
   /** `bundle.stripExtensions` */
   readonly stripExtensions: readonly string[];
+  readonly sharing?: SharingMode;
 }
 
 /**
@@ -241,6 +243,12 @@ function normalized(prepared: Prepared, kind: OutputKind, options: BundleOptions
   return { document: generatorForm(prepared.clean), renamed: new Map(), findings: [] };
 }
 
+function factored(normal: Normalized, options: BundleOptions) {
+  return options.sharing === 'shared'
+    ? shareBundleSchemas(normal.document)
+    : { document: normal.document, extracted: new Map<string, string>() };
+}
+
 function stamped(document: JsonObject, options: BundleOptions, digest: string): JsonObject {
   if (!options.skipCheck && !options.stampSource) return document;
   const info = getProp(document, 'info');
@@ -321,9 +329,14 @@ function bundleOutput(
 ): { readonly output: BundledOutput; readonly findings: readonly Finding[] } {
   const { options, digest } = context;
   const normal = normalized(prepared, kind, options);
-  const document = outputDocument(normal.document, context);
+  const shared = factored(normal, context.options);
+  const document = outputDocument(shared.document, context);
   const file = outputFile(options.name, kind, options.format);
-  const lineage = { ...prepared.lineage, renamed: normal.renamed };
+  const lineage = {
+    ...prepared.lineage,
+    renamed: normal.renamed,
+    extracted: shared.extracted,
+  };
   // built on first use (a located finding or --sourcemap): on a large tree a map holds a pointer for every node
   let built: SourceMap | undefined;
   const mapOf = (): SourceMap => (built ??= sourceMap({ output: document, lineage, file, sourceDigest: digest }));
@@ -414,7 +427,8 @@ function outputLevels(
   context: { readonly options: BundleOptions; readonly digest: string },
 ): Finding[] {
   const normal = normalized(prepared, kind, context.options);
-  const document = outputDocument(normal.document, context);
+  const shared = factored(normal, context.options);
+  const document = outputDocument(shared.document, context);
   const problems = validateOutput(document).map((problem) =>
     createFinding(BD.require('BD-004'), { template: problem.template, pointer: problem.pointer }),
   );
@@ -451,7 +465,7 @@ export function verifyBundle(
   const prepared = prepare(input.tree, input.options.stripExtensions);
   const differs = first.outputs.filter((output) => {
     const normal = normalized(prepared, output.kind, input.options);
-    return documentDigest(outputDocument(normal.document, context)) !== output.digest;
+    return documentDigest(outputDocument(factored(normal, input.options).document, context)) !== output.digest;
   });
   return Promise.resolve(
     differs.map((output) =>

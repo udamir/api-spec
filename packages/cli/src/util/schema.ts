@@ -1,9 +1,10 @@
 /**
- * JSON Schema validation (the Ajv setup). One configuration for every schema aspec ships (manifest,
- * migration): JSON Schema 2020-12, strict mode, all errors. Violations are typed: the instance pointer, the keyword and
- * the offending member name for `additionalProperties`; Ajv's English messages never reach a finding's message.
+ * JSON Schema validation (`@api-spec/jv`, Ajv-identical errors). One configuration for every schema aspec ships
+ * (manifest, migration): JSON Schema 2020-12, all errors, Ajv's defaults (meta-schema check, Unicode patterns). Strict
+ * mode is a unit test of the shipped schemas. Violations are typed: the instance pointer, the keyword and the
+ * offending member name for `additionalProperties`; the validator's English messages never reach a finding's message.
  */
-import { Ajv2020 } from 'ajv/dist/2020.js';
+import { SchemaValidator as JsonSchemaValidator, type StandaloneCheck } from '@api-spec/jv';
 import { sortCodePoint } from './canon.ts';
 import { isString, type JsonObject } from './guards.ts';
 import { childPointer } from './pointer.ts';
@@ -37,14 +38,15 @@ function unique(violations: readonly SchemaViolation[]): SchemaViolation[] {
   return sortCodePoint(seen.values(), (violation) => `${violation.pointer}\0${violation.keyword}`);
 }
 
+const CHECK: StandaloneCheck = { dialect: 'draft2020-12', allErrors: true };
+
 /** Compiles a JSON Schema 2020-12 document; throws when the schema itself is invalid (a programming error). */
 export function compileJsonSchema(schema: JsonObject): SchemaValidator {
-  const ajv = new Ajv2020({ strict: true, allErrors: true });
-  const validate = ajv.compile(schema);
+  const validator = new JsonSchemaValidator({ unicodeRegExp: true });
+  const first = validator.check(schema, null, CHECK);
+  if (typeof first === 'object' && first !== null && !Array.isArray(first)) throw new Error(first.message);
   return (value) => {
-    if (validate(value)) return [];
-    /* v8 ignore next -- Ajv always sets errors when validation fails */
-    const errors: readonly RawError[] = validate.errors ?? [];
-    return unique(errors.map(violationOf));
+    const errors = validator.check(schema, value, CHECK);
+    return Array.isArray(errors) ? unique(errors.map(violationOf)) : [];
   };
 }

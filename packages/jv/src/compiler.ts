@@ -3,7 +3,17 @@
 // `refSiblings: "apply"` (standalone schemas) a `$ref` next to other keywords is applied with them, as Ajv does.
 
 import { errorMessage, getProp, isObject } from "./base.ts"
-import { K_FALSE, K_MISSING, K_NORMAL, K_REF, K_TRUE, knownKeywords, REF_KEYWORDS, type Vocab } from "./constants.ts"
+import {
+  K_FALSE,
+  K_MISSING,
+  K_NORMAL,
+  K_REF,
+  K_TRUE,
+  knownKeywords,
+  REF_KEYWORDS,
+  VOCAB_4,
+  type Vocab,
+} from "./constants.ts"
 import type { Factory } from "./factory.ts"
 import type { Programs } from "./eval-ops.ts"
 import { prepareErrorMessage } from "./error-message.ts"
@@ -70,6 +80,8 @@ export class Compiler implements Factory, NodeSource {
   programs: Programs | null = null
   readonly trueNode = SNode.of(K_TRUE, true)
   readonly falseNode = SNode.of(K_FALSE, false)
+  /** A `null` member of a schema map or list, which Ajv's `alwaysValidSchema` cannot read (a compile issue). */
+  readonly nullNode = nullMember()
   private readonly parent: ParentSource | null
   private readonly known: ReadonlySet<string>
   private readonly flags: string
@@ -105,6 +117,10 @@ export class Compiler implements Factory, NodeSource {
       this.nodes.set(raw, node)
     }
     return node
+  }
+
+  member(value: unknown): SNode {
+    return this.resources.view(value) === null ? this.nullNode : this.node(value)
   }
 
   view(value: unknown): unknown {
@@ -211,9 +227,10 @@ export class Compiler implements Factory, NodeSource {
 
   /** An alias of the `$ref` target, or a missing reference Ajv cannot compile (cut, broken, unresolvable). */
   private refNode(raw: Raw, ref: string): SNode {
-    if (!this.resolvable(raw, ref)) {
+    const unresolved = this.nullOnPointer(raw, ref) ?? (this.resolvable(raw, ref) ? null : this.missing(raw, ref))
+    if (unresolved !== null) {
       const node = SNode.of(K_MISSING, raw)
-      addIssue(node, "$ref", this.missing(raw, ref))
+      addIssue(node, "$ref", unresolved)
       return node
     }
     const node = SNode.of(K_REF, raw)
@@ -227,6 +244,15 @@ export class Compiler implements Factory, NodeSource {
   private resolvable(raw: Raw, ref: string): boolean {
     const r = this.resources
     return r.resolve(raw, ref) !== undefined && !r.cut.has(raw)
+  }
+
+  /** Ajv's `getJsonPointer` reads the id of every value on a reference's pointer: a `null` there throws (Ajv's refs). */
+  private nullOnPointer(raw: Raw, ref: string): CompileIssue | null {
+    if (!this.applyRefSiblings || !this.resources.nullOnPointer(raw, ref)) return null
+    return {
+      missing: false,
+      message: `Cannot read properties of null (reading '${this.vocab === VOCAB_4 ? "id" : "$id"}')`,
+    }
   }
 
   private missing(raw: Raw, ref: string): CompileIssue {
@@ -257,6 +283,15 @@ export class Compiler implements Factory, NodeSource {
     }
     return anchors
   }
+}
+
+/** What Ajv throws for a `null` subschema of a schema map or list (`Object.keys(null)` in `alwaysValidSchema`). */
+export const NULL_SCHEMA: CompileIssue = { missing: false, message: "Cannot convert undefined or null to object" }
+
+const nullMember = (): SNode => {
+  const node = SNode.of(K_MISSING, null)
+  addIssue(node, "$ref", NULL_SCHEMA)
+  return node
 }
 
 /** Every `$dynamicAnchor` name (and `""` for `$recursiveAnchor: true`) in a resource tree. */

@@ -14,6 +14,10 @@ import { normalizeId, resolveUri } from "./uri.ts"
 import { validate } from "./validate.ts"
 
 const ALIAS = "http://json-schema.org/schema"
+const DRAFT_04 = "http://json-schema.org/draft-04/schema"
+
+/** The draft-04 meta-schema or a part of it (`…/draft-04/schema#/definitions/x`). */
+const isDraft04 = (id: string): boolean => id === DRAFT_04 || id.startsWith(`${DRAFT_04}#`)
 
 /** Ajv's `errorsText` for the "schema is invalid" message. */
 export const schemaInvalid = (errors: readonly AjvError[]): CompileIssue => ({
@@ -67,16 +71,22 @@ export class MetaRegistry implements ParentSource {
   private readonly byRaw = new Map<unknown, MetaValidator>()
   private allResources: Resources | null = null
   private readonly compilers = new Map<boolean, Compiler>()
+  /** Ajv's `validateFormats`: off, no meta-schema checks formats (draft-06, which Spectral adds with `addSchema`). */
+  private readonly formats: boolean
 
-  constructor(instance: Instance) {
+  constructor(instance: Instance, formats = true) {
     this.instance = instance
+    this.formats = formats
     for (const meta of instance.metas) {
       const id = isObject(meta.schema) ? meta.schema[meta.idKey] : undefined
       if (typeof id === "string") this.byId.set(normalizeId(resolveUri("", id)), meta)
     }
   }
 
-  /** The validator for a schema's `$schema`, or what Ajv throws when it has no such meta-schema. */
+  /**
+   * The validator for a schema's `$schema`, or what Ajv throws when it has no such meta-schema. The default instance
+   * checks a schema declaring draft-04 (or a part of it) with the draft4 instance's standard draft-04 meta-schema.
+   */
   find(schema: unknown): MetaValidator | CompileIssue {
     const declared = isObject(schema) ? schema["$schema"] : undefined
     if (declared !== undefined && typeof declared !== "string")
@@ -85,7 +95,15 @@ export class MetaRegistry implements ParentSource {
     const id = normalizeId(resolveUri("", key))
     const meta = this.byId.get(id === ALIAS ? this.instance.defaultMeta : id)
     if (meta !== undefined) return this.validator(meta)
-    return this.subschema(id) ?? { missing: false, message: `no schema with key or ref "${key}"` }
+    return (
+      this.draft04(id, schema) ??
+      this.subschema(id) ?? { missing: false, message: `no schema with key or ref "${key}"` }
+    )
+  }
+
+  /** In the default instance, a `$schema` naming draft-04: the draft4 instance's standard meta-schema checks it. */
+  private draft04(id: string, schema: unknown): MetaValidator | CompileIssue | null {
+    return this.instance.name === "auto" && isDraft04(id) ? metaRegistry("draft4", this.formats).find(schema) : null
   }
 
   /** A `$schema` pointing into a meta-schema (`…/schema#/definitions/x`): Ajv validates with that subschema. */
@@ -108,7 +126,7 @@ export class MetaRegistry implements ParentSource {
   private nodeCompiler(raw: unknown): Compiler {
     const family = isObject(raw) ? this.resources().familyOf(raw) : undefined
     const meta = this.instance.metas.find((m) => m.schema === family)
-    return this.compiler(meta?.formats ?? false)
+    return this.compiler((meta?.formats ?? false) && this.formats)
   }
 
   /** The instance's meta-schemas as resources (the parent of standalone schemas' resources). */
@@ -125,7 +143,7 @@ export class MetaRegistry implements ParentSource {
   private validator(meta: MetaSchema): MetaValidator {
     let validator = this.validators.get(meta)
     if (validator === undefined) {
-      validator = new MetaValidator(this.compiler(meta.formats), meta.schema)
+      validator = new MetaValidator(this.compiler(meta.formats && this.formats), meta.schema)
       this.validators.set(meta, validator)
     }
     return validator
@@ -144,12 +162,16 @@ export class MetaRegistry implements ParentSource {
 
 const registries = new Map<string, MetaRegistry>()
 
-/** The meta-schema registry of an instance (`draft4`, `auto`, `draft2019-09`, `draft2020-12`). */
-export const metaRegistry = (name: Instance["name"]): MetaRegistry => {
-  let registry = registries.get(name)
+/**
+ * The meta-schema registry of an instance (`draft4`, `auto`, `draft2019-09`, `draft2020-12`), for Ajv's
+ * `validateFormats` setting (`formats`, default true).
+ */
+export const metaRegistry = (name: Instance["name"], formats = true): MetaRegistry => {
+  const key = `${name}:${formats}`
+  let registry = registries.get(key)
   if (registry === undefined) {
-    registry = new MetaRegistry(INSTANCES.find((i) => i.name === name) ?? itemAt(INSTANCES, 1))
-    registries.set(name, registry)
+    registry = new MetaRegistry(INSTANCES.find((i) => i.name === name) ?? itemAt(INSTANCES, 1), formats)
+    registries.set(key, registry)
   }
   return registry
 }

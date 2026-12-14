@@ -1,4 +1,4 @@
-/** Options of `runInit` for tests: the CLI defaults, writing into `out`, without git setup. */
+/** Options of `runInit` for tests: the CLI defaults except `mode` (isolated: most tests exercise copies), writing into `out`, without git setup. */
 import type { InitOptions } from '../../src/init/index.ts';
 
 export function initOptions(out: string, overrides: Partial<InitOptions> = {}): InitOptions {

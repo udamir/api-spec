@@ -1,48 +1,20 @@
-// Value equality and string length as Ajv computes them: fast-deep-equal (const, enum, uniqueItems) and ucs2length
-// (maxLength, minLength: surrogate pairs count as one character).
+// Value equality of JSON values (`const`, `enum`, `uniqueItems`) and string length in code points (`maxLength`,
+// `minLength`).
 
-import { getProp, isObjectLike, itemAt } from "./base.ts"
+import { equal as jsonEqual } from "json-crawl"
 
-const equalArrays = (a: readonly unknown[], b: readonly unknown[]): boolean => {
-  let i = a.length
-  if (i !== b.length) return false
-  while (i-- !== 0) if (!equal(a[i], b[i])) return false
-  return true
-}
+/**
+ * Value equality as Ajv's `const`, `enum` and `uniqueItems` compare JSON values: primitives by value (`NaN` equals
+ * `NaN`, `0` equals `-0`), arrays by index, objects by their own enumerable keys in any order. Any depth compares
+ * without a stack overflow. Known deviation from Ajv: prototypes are not compared, so objects with different
+ * prototypes (`Object.create(null)` and `{}`) compare equal.
+ */
+export const equal = (a: unknown, b: unknown): boolean => jsonEqual(a, b)
 
-const equalObjects = (a: object, b: object): boolean => {
-  const keys = Object.keys(a)
-  let i = keys.length
-  if (i !== Object.keys(b).length) return false
-  while (i-- !== 0) if (!Object.prototype.hasOwnProperty.call(b, itemAt(keys, i))) return false
-  i = keys.length
-  while (i-- !== 0) {
-    const key = itemAt(keys, i)
-    if (!equal(getProp(a, key), getProp(b, key))) return false
-  }
-  return true
-}
-
-/** fast-deep-equal 3.1.3 on JSON values: prototypes must match, `NaN` equals `NaN`. */
-export const equal = (a: unknown, b: unknown): boolean => {
-  if (a === b) return true
-  if (isObjectLike(a) && isObjectLike(b)) {
-    if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false
-    if (Array.isArray(a) && Array.isArray(b)) return equalArrays(a, b)
-    return equalObjects(a, b)
-  }
-  return Number.isNaN(a) && Number.isNaN(b)
-}
-
-/** Length in Unicode code points, as Ajv's `ucs2length`. */
+/** Length in Unicode code points: a high surrogate followed by a low surrogate counts once, a lone surrogate once. */
 export const ucs2length = (str: string): number => {
-  const len = str.length
-  let length = 0
-  let pos = 0
-  while (pos < len) {
-    length++
-    const value = str.charCodeAt(pos++)
-    if (value >= 0xd800 && value <= 0xdbff && pos < len && (str.charCodeAt(pos) & 0xfc00) === 0xdc00) pos++
-  }
+  let length = str.length
+  for (let i = 1; i < str.length; i++)
+    if ((str.charCodeAt(i) & 0xfc00) === 0xdc00 && (str.charCodeAt(i - 1) & 0xfc00) === 0xd800) length--
   return length
 }

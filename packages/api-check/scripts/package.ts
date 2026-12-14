@@ -1,7 +1,8 @@
 // Package checks on the packed tarballs (design chapter 16 §16.4.8): publint (strict) and arethetypeswrong (ESM-only
 // profile: Node16 from ESM and bundler resolution; CommonJS and node10 are not supported), the `exports` map (exactly
-// the public entries, every target shipped, `types` first, no development-only condition), and no `@internal`
-// declaration left in the published declaration files.
+// the public entries, every target shipped, `types` first, no development-only condition), no `@internal`
+// declaration left in the published declaration files, and the notice files (a `NOTICE` listed in `files` is shipped
+// non-empty; a package's `notShipped` files are not in its tarball).
 
 import { execFileSync } from "node:child_process"
 import { closeSync, existsSync, openSync, readdirSync, readFileSync } from "node:fs"
@@ -13,7 +14,7 @@ import { installed, ROOT, tarball, WORK } from "./pack.ts"
 
 export interface Finding {
   readonly pkg: string
-  readonly check: "publint" | "attw" | "exports" | "internal"
+  readonly check: "publint" | "attw" | "exports" | "internal" | "files"
   /** The entry the finding is about; undefined for the package as a whole. */
   readonly subpath: string | undefined
   readonly message: string
@@ -113,11 +114,35 @@ const internalFindings = (pkg: PublishedPackage): Finding[] => {
     .map((file) => ({ ...finding(pkg, "internal", undefined, `dist/${file} keeps @internal declarations`), mode: "enforce" }))
 }
 
-/** Every package check of both packages. */
+/** `files` of the packed manifest. */
+const listedFiles = (pkg: PublishedPackage): readonly string[] =>
+  (JSON.parse(readFileSync(join(installed(pkg), "package.json"), "utf8")) as { files?: string[] }).files ?? []
+
+/** A `NOTICE` listed in `files` is shipped and not empty; the package's `notShipped` files are not shipped. */
+const fileFindings = (pkg: PublishedPackage): Finding[] => {
+  const dir = installed(pkg)
+  const found: Finding[] = []
+  if (listedFiles(pkg).includes("NOTICE")) {
+    const notice = join(dir, "NOTICE")
+    if (!existsSync(notice)) found.push(finding(pkg, "files", undefined, "NOTICE is listed in files but not shipped"))
+    else if (readFileSync(notice, "utf8").trim() === "") found.push(finding(pkg, "files", undefined, "NOTICE is empty"))
+  }
+  for (const file of pkg.notShipped ?? [])
+    if (existsSync(join(dir, file))) found.push(finding(pkg, "files", undefined, `${file} is shipped`))
+  return found
+}
+
+/** Every package check of every package. */
 export const packageChecks = async (): Promise<Finding[]> => {
   const found: Finding[] = []
   for (const pkg of PACKAGES) {
-    found.push(...(await publintFindings(pkg)), ...attwFindings(pkg), ...exportsFindings(pkg), ...internalFindings(pkg))
+    found.push(
+      ...(await publintFindings(pkg)),
+      ...attwFindings(pkg),
+      ...exportsFindings(pkg),
+      ...internalFindings(pkg),
+      ...fileFindings(pkg),
+    )
   }
   return found
 }

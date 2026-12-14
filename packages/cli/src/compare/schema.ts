@@ -30,7 +30,7 @@ import { NodeFactory, type ModelEntry, type ModelNode } from './node.ts';
 import { NON_VALIDATING, mappingId, refId, type SchemaGraph } from './refs.ts';
 
 const SCHEMA = object('Schema');
-const TREE_ONLY = (key: string): boolean => key.startsWith('x-aspec-');
+const TREE_ONLY = (key: string): boolean => key.startsWith('x-aspec-') || key === 'x-postgresql-table';
 /** Keywords whose intersection is the smaller / the larger bound. */
 const FOLD_MIN: ReadonlySet<string> = new Set([
   'maxLength',
@@ -59,7 +59,6 @@ const SIBLING_BLOCKERS: ReadonlySet<string> = new Set([
   'patternProperties',
   'additionalProperties',
   'unevaluatedProperties',
-  'items',
   'prefixItems',
   'unevaluatedItems',
   'contains',
@@ -429,11 +428,23 @@ export class SchemaBuilder {
   }
 
   #intersect(at: Fold): ModelNode | undefined {
-    const { key, own, sibling, src } = at;
-    if (key === 'properties') return this.#intersectProperties(at);
+    if (at.key === 'properties') return this.#intersectProperties(at);
+    if (at.key === 'items') return this.#intersectItems(at);
+    return this.#intersectKeyword(at);
+  }
+
+  #intersectKeyword({ key, own, sibling, src }: Fold): ModelNode | undefined {
     if (own === undefined || own.hash === sibling.hash || OVERRIDES.has(key)) return sibling;
     if (FLAGS.has(key)) return flagOf(own) === true ? own : sibling;
     return this.#bound(key, own, sibling, src) ?? this.#fold(key, own, sibling, src);
+  }
+
+  #intersectItems({ merged, own, sibling, src }: Fold): ModelNode | undefined {
+    // The unprefixed items of both schemas apply to the same positions.
+    if (merged.has('prefixItems') || merged.has('unevaluatedItems') || merged.has('contains')) return undefined;
+    if (own !== undefined) return this.#intersectSchemas(own, sibling, src);
+    const type = merged.get('type');
+    return type !== undefined && typesOf(type).includes('array') ? sibling : undefined;
   }
 
   /** Bounds: the smaller maximum, the larger minimum. */

@@ -11,6 +11,8 @@ export interface Factory {
   readonly assertFormats: boolean
   /** The prepared node of a raw subschema (cached by identity). */
   node(raw: unknown): SNode
+  /** A subschema of a schema map or list (`properties`, `allOf`, …): `null` there makes Ajv's compile throw. */
+  member(raw: unknown): SNode
   /** A regular expression as Ajv compiles it (`u` flag per options), or the SyntaxError message. */
   regex(source: string): RegExp | string
   /** A `$ref` next to other keywords, applied as Ajv does for standalone schemas; `null` when siblings are ignored. */

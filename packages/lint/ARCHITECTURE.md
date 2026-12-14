@@ -17,7 +17,7 @@
 
 `src/explain-types.ts` holds the public types of `explain`, which `src/index.ts` exports.
 
-`vite.config.ts` builds them with one `vp pack` into `dist/`, with shared chunks and a lazy chunk for every `import()`, plus three process entries the code starts by file name: `worker.mjs` (`src/linter/worker.ts`, pool workers), `proto-chunk-worker.mjs` (`src/parse/proto/chunk-worker.ts`, protobuf chunk threads) and `async-hooks.mjs` (`src/compat/hook/async-hooks.ts`, the module hook's loader thread). Runtime dependencies: `@api-spec/jv`, `@api-spec/yaml`, `api-ref-bundler`, `json-crawl`, `@asyncapi/specs`, `graphql` and `gqlapi`, `protoapi` and the optional `@bufbuild/protobuf` (the last four loaded only through `import()`).
+`vite.config.ts` builds them with one `vp pack` into `dist/`, with shared chunks and a lazy chunk for every `import()`, plus three process entries the code starts by file name: `worker.mjs` (`src/linter/worker.ts`, pool workers), `proto-chunk-worker.mjs` (`src/parse/proto/chunk-worker.ts`, protobuf chunk threads) and `async-hooks.mjs` (`src/compat/hook/async-hooks.ts`, the module hook's loader thread). Runtime dependencies: `@api-spec/jv`, `api-ref-bundler`, `json-crawl`, `@asyncapi/specs`, `graphql` and `gqlapi`, `protoapi` and the optional `@bufbuild/protobuf` (the last four loaded only through `import()`).
 
 ## Areas
 
@@ -25,7 +25,7 @@
 |---|---|---|
 | `src/core` | shared types (results, ranges, the compiled ruleset IR, the tree-rule API), JSON guards, paths and pointers, line maps, severities, deterministic ordering, the error type | `kinds`; `@api-spec/jv` |
 | `src/kinds` | the kind trees: what each position of an OpenAPI, AsyncAPI, Arazzo, protobuf or GraphQL document is; canonical properties; the provider contract for third-party formats | nothing |
-| `src/parse` | text to `ParsedDocument`: JSON, YAML, GraphQL schemas, `.proto` modules and buf images, key ranges | `core`; `@api-spec/yaml` |
+| `src/parse` | text to `ParsedDocument`: JSON, YAML (Spectral's YAML loader in `src/parse/spectral-yaml`), GraphQL schemas, `.proto` modules and buf images, key ranges | `core` |
 | `src/resolve` | bundling of multi-file APIs with a source map, Spectral's resolved tree, origin mapping of results | `core` |
 | `src/model` | format detection; the model of a document over the kind trees, an on-demand library for helpers and the embedding API | `core`, `kinds` |
 | `src/query` | Spectral's JSONPath dialect: parser, filter VM, one-pass matching of many expressions | `core` |
@@ -48,7 +48,7 @@ The areas' `README.md` files list their exports (`src/convert` is described in `
 - Startup path: no Spectral, nimma, lodash or Ajv import in `src` (they are test oracles); `protoapi`, `@bufbuild/protobuf`, `graphql`, `gqlapi`, `src/rules/native/`, `src/rules/native/graphql/` and `src/report/redocly/` only through `import()` (type-only imports aside).
 - No module the `/embed` entry loads imports a Node built-in (`scripts/browser-embed.ts` lints a document with it in headless Chromium).
 - `src/kinds` imports nothing outside itself; `src/engine/tree` never imports `src/model`, and the rest of the engine only its format detection and tree keys (`detectFormats`, `detectableAsWritten`, `documentTreeKey`, `familyOf`, `treeKey`).
-- In the monorepo: `@api-spec/jv` imports no linter code and `@api-spec/yaml` no package; `@api-spec/cli` imports `@api-spec/lint` only in its lint command (`src/cli/commands/lint.ts`, `src/lint-command/`), and `@api-spec/lint/convert` and `@api-spec/lint/reporters/redocly` only through `import()`.
+- In the monorepo: `@api-spec/jv` imports no linter code and `@api-spec/yaml` no package; `@api-spec/cli` imports `@api-spec/lint` only in its lint command (`src/cli/commands/lint.ts`, `src/lint-command/`) and, through `import()`, in the lint engine of its engine stage (`src/lint/engine.ts`), and `@api-spec/lint/convert` and `@api-spec/lint/reporters/redocly` only through `import()`.
 
 ## Data flow of one lint
 

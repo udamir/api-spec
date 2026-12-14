@@ -3,7 +3,7 @@ import { defineConfig } from "vite-plus"
 /**
  * `@api-spec/yaml`: oxfmt, oxlint (type-aware, with type check), vitest and the build, with the linter's gates
  * (cyclomatic complexity <= 10 per function, nesting <= 4, functions <= 60 lines, files <= 400 lines, no `any`,
- * no non-null assertions, no floating promises, 100 % coverage of `src`). yaml-ast-parser and @stoplight/yaml are the test oracle only.
+ * no non-null assertions, no floating promises, 100 % coverage of `src`).
  */
 export default defineConfig({
   fmt: {
@@ -75,7 +75,7 @@ export default defineConfig({
     },
   },
   pack: {
-    entry: { index: "src/index.ts", emit: "src/emit/index.ts", spectral: "src/spectral.ts" },
+    entry: { index: "src/index.ts", emit: "src/emit/index.ts" },
     format: ["esm"],
     platform: "neutral",
     target: "node22",

@@ -55,8 +55,8 @@ function parseJson(text: string): Json | undefined {
 
 const TEXT = { type: 'string' };
 
-/** The shape of the state file; a file that does not match is not a rebase in progress. */
-const VALID = compileJsonSchema({
+/** The JSON Schema of the state file; a file that does not match is not a rebase in progress. */
+export const STATE_SCHEMA: JsonObject = {
   type: 'object',
   required: ['version', 'phase', 'migration', 'target', 'base', 'head', 'branch', 'strategy', 'saved'],
   properties: {
@@ -71,7 +71,9 @@ const VALID = compileJsonSchema({
     saved: { type: 'object', additionalProperties: { type: ['string', 'null'] } },
     commit: TEXT,
   },
-});
+};
+
+const VALID = compileJsonSchema(STATE_SCHEMA);
 
 /** A member already proven to be a string. */
 function member(object: JsonObject, key: string): string {

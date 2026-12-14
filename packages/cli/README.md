@@ -75,7 +75,7 @@ There are four operations: `add`, `remove`, `update` and `rename`. They are grou
 
 | Command                                        | What it does                                                                                                                                                                                                                                                                                                                                                                  |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `init [input]`                                 | Create the repository from a contract, once. Placement is `--mode isolated` (each endpoint carries its whole contract) or `--mode shared` (shared schemas in `schemas/`). A round-trip check proves the tree describes the same API as the input.                                                                                                                             |
+| `init [input]`                                 | Create the repository from a contract, once. Placement is `--mode shared` (shared schemas in `schemas/`, the default) or `--mode isolated` (each endpoint carries its whole contract). A round-trip check proves the tree describes the same API as the input.                                                                                                                |
 | `migration new <tag> "<title>"`                | Start the migration of a ticket, based on the target tip                                                                                                                                                                                                                                                                                                                      |
 | `migration apply`                              | Build the tree from the base and the migration: content, versions, the cascade to every file a change reaches, history, inventory. It refuses to overwrite uncaptured edits; `--discard` drops them, `--watch` re-applies on save.                                                                                                                                            |
 | `migration capture [paths]`                    | Record direct edits of the tree as migration changes (`--rename old=new` for renames), then apply                                                                                                                                                                                                                                                                             |
@@ -95,6 +95,14 @@ There are four operations: `add`, `remove`, `update` and `rename`. They are grou
 
 Every command accepts `--report <format>[=<file>],…` with the formats `text`, `json`, `md`, `sarif` and `gitlab-codequality`. Every finding has a stable rule id, a location (file, JSON Pointer, line), actual and expected values and a remediation, so agents can act on the JSON report.
 
+### Reuse existing entities during import
+
+In shared mode, pass `--entity-catalog entities.yaml`. The catalog has an `entities` map of model names to local whole-version references, for example `PricingProfileEntity: { $ref: ./PricingProfile.yaml#/v1.0 }`. Use `--infer` to match unambiguous resource names and compatible fields. Use `--infer-decisions decisions.yaml` to specify an entity by operation ID and schema pointer. A decision value can be the entity name or an object such as `{ entity: PricingProfileEntity, aliases: { lps: { column: lpPool, schema: LpIdList } } }`. Aliases reuse compatible field schemas without changing the wire name.
+
+Shared mode checks inline and named schemas throughout each operation, including nested request and response schemas. It reuses an existing exact schema or extracts one versioned view when two distinct operations use the same assertions. Descriptions and examples can stay with each use as JSON Schema siblings. Single-operation projections stay inline. All emitted schema references target whole versions. Run with `--dry-run --report json` to inspect placement and entity reuse before writing the tree.
+
+In shared mode, bundling also checks the normalized render and generator documents for exact copies. It reuses existing schemas, preserves named components as aliases, and adds a component only when its shape occurs across distinct operations. The bundles use local OpenAPI component references.
+
 ## In CI
 
 ```bash
@@ -111,7 +119,7 @@ aspec diff --base "$(git merge-base HEAD "$TARGET_SHA")" --report md=diff.md,jso
 
 ## Scope of this release
 
-Not included yet: code generation (TypeScript and Java), model documentation rendering, mock servers, intent commands that write migrations (`migrate add-field` and similar), `impact`, `patch`, base-schema inference (`init --infer`), the Spectral engine and the tree-level `merge` command. OpenAPI 3.2 input is refused with IT-003.
+Not included yet: code generation (TypeScript and Java), model documentation rendering, mock servers, intent commands that write migrations (`migrate add-field` and similar), `impact`, `patch`, the Spectral engine and the tree-level `merge` command. OpenAPI 3.2 input is refused with IT-003.
 
 ## License
 

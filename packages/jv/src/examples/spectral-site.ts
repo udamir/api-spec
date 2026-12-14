@@ -1,8 +1,8 @@
-// Spectral's semantics on an OpenAPI bundle for the example validator: the plan of the version (draft 4 with
-// `nullable` for 2.0 and 3.0, the declared `jsonSchemaDialect` of 3.1+), the document's shared validator of the
-// `oasExample` kernel, and a whole site validated as `oasExample` validates it (one schema compile for its items).
+// The example validator's `spectral` semantics on OpenAPI documents with open objects: each site validated as Spectral
+// 6.17.1's `oasExample` validates it (spectral-example.ts), on the document validator of the version's plan. Written
+// from the observed output of Spectral and the tests.
 
-import { isObject, type JsonObject } from "../base.ts"
+import { isObject, isObjectLike, type JsonObject } from "../base.ts"
 import { extractDraftVersion } from "../dialect.ts"
 import type { DialectName } from "../types.ts"
 import { spectralOutcome, type Checker, type CheckerSetup } from "./checkers.ts"
@@ -11,52 +11,54 @@ import { documentValidator, validateItems, type Setup } from "./spectral-example
 import type { SpectralPlan } from "./spectral-schema.ts"
 import type { ExampleItem, ExampleResult } from "./types.ts"
 
-const DIALECTS: ReadonlySet<string> = new Set(["draft4", "draft6", "draft7", "draft2019-09", "draft2020-12"])
+const EMPTY: JsonObject = {}
 
-const isDialect = (name: string | null): name is Exclude<DialectName, "auto"> => name !== null && DIALECTS.has(name)
-
-/** The dialect a 3.1+ document declares (`jsonSchemaDialect`), else 2020-12. */
-const declaredDialect = (root: JsonObject): Exclude<DialectName, "auto"> => {
-  const uri = root["jsonSchemaDialect"]
+/** OpenAPI 3.1 and 3.2: the dialect `jsonSchemaDialect` names, else 2020-12. */
+const declaredDialect = (root: unknown): Exclude<DialectName, "auto"> => {
+  const uri = isObject(root) ? root["jsonSchemaDialect"] : undefined
   const name = typeof uri === "string" ? extractDraftVersion(uri) : null
-  return isDialect(name) ? name : "draft2020-12"
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- extractDraftVersion names only these dialects
+  return name === null ? "draft2020-12" : (name as Exclude<DialectName, "auto">)
 }
 
-/** oasSchema's plan for a version of OpenAPI. */
-export const planFor = (setup: CheckerSetup): Setup & { readonly plan: SpectralPlan } => {
-  const raw = isObject(setup.root) ? setup.root : {}
-  if (setup.version === "oas3_1" || setup.version === "oas3_2") {
-    const dialect = declaredDialect(raw)
-    return { raw, dialect, plan: { dialect, nullable: false, oas2: false } }
-  }
-  const oas2 = setup.version === "oas2"
-  return { raw, dialect: "draft4", plan: { dialect: "draft4", nullable: true, oas2 } }
+/** How oasSchema validates the document's version (the linter's `planOf` for the document's formats). */
+export const planFor = ({ root, version }: CheckerSetup): Setup & { readonly plan: SpectralPlan } => {
+  const raw = isObjectLike(root) ? root : EMPTY
+  if (version !== "oas3_1" && version !== "oas3_2")
+    return { raw, dialect: "draft4", plan: { dialect: "draft4", nullable: true, oas2: version === "oas2" } }
+  const dialect = declaredDialect(root)
+  return { raw, dialect, plan: { dialect, nullable: false, oas2: false } }
 }
 
-const valueOf = (setup: CheckerSetup, item: ExampleItem): unknown =>
-  isRef(item.value) ? resolveRef(setup.root, item.value).value : item.value
+/** A `$ref` example value is validated as its target (Spectral's resolved document). */
+const resolvedValue = (root: unknown, value: unknown): unknown => (isRef(value) ? resolveRef(root, value).value : value)
 
-/** The checker of `oasExample`'s in-place validation (the validator the Spectral kernel shares). */
+/** The checker of single items: each is a call of its own, so it is checked with the meta-schema. */
 export const spectralOasChecker = (setup: CheckerSetup): Checker => {
   const validator = documentValidator(planFor(setup), true)
   return {
     validator,
-    valueOf: (item) => valueOf(setup, item),
+    valueOf: (item) => resolvedValue(setup.root, item.value),
     outcome: (item, node, value) => spectralOutcome(validator, item, node, value),
   }
 }
 
-/** A site's items as `oasExample` validates them: one schema, its compile issue reported once. */
+/**
+ * The results of one site's items, validated as one `oasExample` call validates them: a site's items share the schema
+ * and the scope of the first; a schema the document does not have gives nothing.
+ */
 export const spectralSite = (setup: CheckerSetup, items: readonly ExampleItem[]): ExampleResult[] => {
+  const head = items[0]
+  if (head === undefined) return []
   const plan = planFor(setup)
   const validator = documentValidator(plan, true)
-  const first = items[0]
-  const node = first === undefined ? undefined : validator.nodeAt(first.schema)
-  if (first === undefined || node === undefined) return []
-  const site = { items: items.map((item) => ({ value: valueOf(setup, item), path: [...item.at] })), scope: first.scope }
-  return validateItems(site, plan, { validator, node, pointer: first.schema }).map((result) => ({
-    path: result.path,
-    message: result.message,
+  const node = validator.nodeAt(head.schema)
+  if (node === undefined) return []
+  const values = items.map((item) => ({ value: resolvedValue(setup.root, item.value), path: [...item.at] }))
+  const first = { validator, node, pointer: head.schema }
+  return validateItems({ items: values, scope: head.scope }, plan, first).map(({ path, message }) => ({
+    path,
+    message,
     onKey: false,
     kind: "invalid",
   }))

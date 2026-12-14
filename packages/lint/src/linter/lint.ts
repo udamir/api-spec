@@ -18,6 +18,7 @@ import { environmentKey, optionsKey, rulesetFingerprint, sha256 } from "./finger
 import { loadIgnores, newStats, writeIgnoreFile, type Ignores } from "./ignore.ts"
 import { cachedPath, inputPath, readInput, unitOf, type Unit } from "./input.ts"
 import { ResultStore, resultsDirectory, type CacheKeys, type Probe, type Run } from "./result-cache.ts"
+import { redoclySkips } from "./redocly-skip-gate.ts"
 import { withPointers } from "./results.ts"
 import { unlessTooDeep } from "./too-deep.ts"
 import { discoverChoice, loadChoice, rulesetFor, type Choice, type Selection } from "./select.ts"
@@ -297,17 +298,16 @@ export class FileLinter implements Linter {
     const sources = await sourcesFor(document, ruleset, reading)
     const linted = await lintBundle(bundled, ruleset, engineOptions(this.options, selection.ignores, stats, sources))
     selection.ignores.collect(stats, tally)
-    const results = ruleset.diagnostics === "redocly" ? await redoclySkips(linted, bundled) : linted
+    const results = ruleset.diagnostics === "redocly" ? await withoutRedoclySkips(linted, bundled) : linted
     return withPointers(results)
   }
 }
 
-/** Under a Redocly configuration, the results of rules Redocly does not run on nodes `struct` rejects (D-108). */
-const redoclySkips = async (results: readonly LintResult[], bundled: Bundle): Promise<readonly LintResult[]> => {
+/** Under a Redocly configuration, the results of visitors Redocly's walk does not run (D-108). */
+const withoutRedoclySkips = async (results: readonly LintResult[], bundled: Bundle): Promise<readonly LintResult[]> => {
   const entry = bundled.entry.source
-  if (entry === null || !results.some((result) => result.code === "struct")) return results
-  const { withoutSkipped } = await import("./redocly-skip.ts")
-  return withoutSkipped({ results, entry, read: (source) => bundled.sources.get(source)?.data })
+  if (entry === null) return results
+  return redoclySkips(results, entry, (source) => bundled.sources.get(source)?.data)
 }
 
 /** A linter that keeps its ruleset (the given one, or the discovered one) between runs. */

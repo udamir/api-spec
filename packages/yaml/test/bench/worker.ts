@@ -1,5 +1,5 @@
 // One cell of the parser comparison in a fresh process:
-//   node --conditions=source test/bench/worker.ts <parser> <data|full|tree> <input> <iterations> <warm-up>
+//   node --conditions=source test/bench/worker.ts <parser> <data|full> <input> <iterations> <warm-up>
 // prints one JSON line: the warm samples (ms per iteration), allocation per iteration (bytes, median), the GC share,
 // the process's maximum RSS (bytes), or the error the parser threw.
 
@@ -11,7 +11,7 @@ import { parserNamed } from "./parsers.ts"
 const [parserName = "", capability = "data", inputName = "", iterationsText = "10", warmupText = "3"] =
   process.argv.slice(2)
 const parser = parserNamed(parserName)
-const run = parser[capability as "data" | "full" | "tree"]
+const run = parser[capability as "data" | "full"]
 if (run === undefined) throw new Error(`${parserName} has no ${capability}`)
 const texts = inputNamed(inputName).texts()
 

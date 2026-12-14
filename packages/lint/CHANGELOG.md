@@ -11,7 +11,7 @@ First release of `@api-spec/lint`, the linter behind the `aspec lint` command of
 - **One rule catalog.** Every built-in rule has one id; Spectral's, Redocly's, vacuum's, buf's and graphql-eslint's ids are aliases of it. `aspec:recommended` is the default when there is no configuration, `aspec:all` enables every core rule, `aspec:protoapi` the protobuf rules. `explain` describes any rule by any of its ids.
 - **`aspec-lint.yaml`.** Declarative rules over document kinds and paths, `import:` of vendor configuration files, catalog rules by id with `{ severity, options }`, overrides, `apis` scoping and named ignore files; the same configuration can be the `lint:` section of `aspec.yaml`.
 - **Fast.** With Spectral's own rules it lints the 11.6 MB GitHub description 24 times faster than Spectral, with Redocly's rules 1.6 times faster than Redocly CLI, and a large protobuf tree 1.4 times faster than buf (numbers under "Performance").
-- **YAML read as Spectral and Redocly read it, with a fixed depth limit instead of a crash.** YAML and JSON documents give Spectral's data, parser diagnostics and ranges and Redocly's positions, from `@api-spec/yaml`, which does not recurse. Documents nested up to 2,000 levels are linted (Spectral crashes at about 1,500); a deeper one gets one `document-too-deep` result (`Document is nested too deeply: <n> levels, more than 2000`) on every machine, because rule results on every level of such a document take memory quadratic in its depth.
+- **YAML read as Spectral and Redocly read it, with a fixed depth limit instead of a crash.** YAML and JSON documents give Spectral's data, parser diagnostics and ranges and Redocly's positions, from a YAML reader that does not recurse. Documents nested up to 2,000 levels are linted (Spectral crashes at about 1,500); a deeper one gets one `document-too-deep` result (`Document is nested too deeply: <n> levels, more than 2000`) on every machine, because rule results on every level of such a document take memory quadratic in its depth.
 - **A stable rule API.** Rules written against `@api-spec/lint/rule` and kind providers written against `@api-spec/lint/kinds` keep working across every 1.x release.
 
 ### Entries
@@ -75,4 +75,4 @@ Rule ids, messages, locations and the output formats are the same; only names an
 
 ### Requirements
 
-Node.js 22.18 or newer. ES modules only (no CommonJS build). The type declarations are tested with TypeScript 5.4 and 7.0, with `node16` and `bundler` module resolution. `@api-spec/lint` depends on exactly the same versions of `@api-spec/jv` and `@api-spec/yaml`.
+Node.js 22.18 or newer. ES modules only (no CommonJS build). The type declarations are tested with TypeScript 5.4 and 7.0, with `node16` and `bundler` module resolution. `@api-spec/lint` depends on exactly the same version of `@api-spec/jv`.

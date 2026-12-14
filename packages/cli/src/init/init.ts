@@ -27,6 +27,7 @@ import {
 } from '../txn/index.ts';
 import { getObject, getString, type JsonObject } from '../util/index.ts';
 import { convert30, type Conversion } from './convert/convert30.ts';
+import { loadEntityCatalog, loadEntityDecisions } from './entity-catalog.ts';
 import { caseCollisionFindings } from './collisions.ts';
 import { treeExistsFindings } from './existing.ts';
 import { InitStop, initFinding, stopOnErrors } from './findings.ts';
@@ -161,7 +162,18 @@ async function importInput(options: InitOptions, input: string): Promise<InitRes
     strict: options.dialectCheck === 'strict',
   });
   const converted = convertInput(loaded, options);
+  const catalog =
+    options.entityCatalog === undefined
+      ? undefined
+      : await loadEntityCatalog(resolve(options.cwd, options.entityCatalog));
+  const decisions =
+    options.inferDecisions === undefined
+      ? undefined
+      : await loadEntityDecisions(resolve(options.cwd, options.inferDecisions));
   const plan = planImport(converted.doc, {
+    ...(catalog === undefined ? {} : { catalog }),
+    ...(decisions === undefined ? {} : { decisions }),
+    ...(options.infer === true && { infer: true }),
     mode: options.mode,
     localTypes: options.localTypes,
     extract: options.extractInline,

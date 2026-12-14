@@ -10,6 +10,7 @@ import { VOCAB_7 } from "../src/constants.ts"
 import { PreparedSchema, validateWith } from "../src/prepared.ts"
 import { Resources } from "../src/resources.ts"
 import { SchemaValidator } from "../src/standalone.ts"
+import { standardDraft04 } from "./oracle.ts"
 import { State } from "../src/state.ts"
 
 const require = createRequire(import.meta.url)
@@ -41,7 +42,7 @@ const spectralAjv = (allErrors: boolean): AjvInstance => {
   })
   addFormats(ajv)
   if (allErrors) ajvErrors(ajv)
-  ajv.addSchema(require("@stoplight/spectral-functions/dist/schema/draft4.json"))
+  standardDraft04(ajv)
   ajv.addSchema(require("ajv/dist/refs/json-schema-draft-06.json"))
   return ajv
 }

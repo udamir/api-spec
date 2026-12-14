@@ -4,6 +4,9 @@ import { ordersFiles } from '../../support/tree.ts';
 import { VERSIONS_STAGE } from '../../../src/lint/stages/versions.ts';
 
 const shared = ordersFiles('shared');
+const singleOrderEndpoint = Object.fromEntries(
+  Object.entries(shared).filter(([file]) => !/api\/orders\/(create|list)Orders?\.yaml$/.test(file)),
+);
 const ok = { responses: { '200': { description: 'ok' } } };
 
 describe('versions stage', () => {
@@ -24,14 +27,27 @@ describe('versions stage', () => {
       'schemas/Public.yaml': modelFile({ type: 'object' }),
     });
     const findings = await stageFindings(VERSIONS_STAGE, files);
-    expect(brief(findings)).toEqual(['RV-008 single-use schemas/Extra.yaml ']);
-    expect(findings[0]?.related).toEqual([{ file: 'schemas/Order.yaml', role: 'user' }]);
-    expect(findings[0]?.level).toBe('W');
+    expect(brief(findings)).toEqual([]);
+    const single = withFiles(
+      files,
+      Object.fromEntries(
+        Object.keys(shared)
+          .filter((file) => !Object.hasOwn(singleOrderEndpoint, file))
+          .map((file) => [file, null]),
+      ),
+    );
+    const singleFindings = await stageFindings(VERSIONS_STAGE, single);
+    expect(brief(singleFindings)).toEqual([
+      'RV-008 single-use schemas/Extra.yaml ',
+      'RV-008 single-use schemas/Money.yaml ',
+      'RV-008 single-use schemas/Order.yaml ',
+    ]);
+    expect(singleFindings[0]?.related).toEqual([{ file: 'api/orders/getOrder.yaml', role: 'user' }]);
   });
 
   it('does not report discriminator mapping targets, which must be files', async () => {
     const card = { type: 'object', properties: { kind: { type: 'string' } } };
-    const files = withFiles(shared, {
+    const files = withFiles(singleOrderEndpoint, {
       'schemas/Order.yaml': (shared['schemas/Order.yaml'] ?? '').replace(
         '    note:\n',
         '    payment:\n      $ref: ./Payment.yaml#/v1.0\n    note:\n',
@@ -42,12 +58,16 @@ describe('versions stage', () => {
       }),
       'schemas/Card.yaml': modelFile(card),
     });
-    expect(brief(await stageFindings(VERSIONS_STAGE, files))).toEqual(['RV-008 single-use schemas/Payment.yaml ']);
+    expect(brief(await stageFindings(VERSIONS_STAGE, files))).toEqual([
+      'RV-008 single-use schemas/Money.yaml ',
+      'RV-008 single-use schemas/Order.yaml ',
+      'RV-008 single-use schemas/Payment.yaml ',
+    ]);
   });
 
   it('does not report the members of a discriminated oneOf/anyOf with an implicit mapping (issues-19)', async () => {
     const branch = { type: 'object', properties: { kind: { type: 'string' } } };
-    const files = withFiles(shared, {
+    const files = withFiles(singleOrderEndpoint, {
       'schemas/Order.yaml': (shared['schemas/Order.yaml'] ?? '').replace(
         '    note:\n',
         '    payment:\n      $ref: ./Payment.yaml#/v1.0\n    note:\n',
@@ -66,6 +86,8 @@ describe('versions stage', () => {
     });
     expect(brief(await stageFindings(VERSIONS_STAGE, files))).toEqual([
       'RV-008 single-use schemas/Fee.yaml ',
+      'RV-008 single-use schemas/Money.yaml ',
+      'RV-008 single-use schemas/Order.yaml ',
       'RV-008 single-use schemas/Payment.yaml ',
       'RV-008 single-use schemas/Tip.yaml ',
     ]);

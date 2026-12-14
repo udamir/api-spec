@@ -1,5 +1,5 @@
-// The adapters' YAML path over @stoplight/yaml-ast-parser as of e0d0fb4 (before @api-spec/yaml): the oracle of
-// the differential tests of the new parser (test code only).
+// The adapters' YAML path over @stoplight/yaml-ast-parser as of e0d0fb4 (before the loader of
+// `src/parse/spectral-yaml/`): the oracle of the differential tests of the new parser (test code only).
 
 // YAML documents as Spectral's `Yaml` parser (`@stoplight/spectral-parsers` → `@stoplight/yaml` `parseWithPointers`
 // with `mergeKeys` and duplicate keys reported) produces them. JSON text takes a fast path with identical results.

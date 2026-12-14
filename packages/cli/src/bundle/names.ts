@@ -15,12 +15,23 @@ function projectedRef(file: TreeFile): string | undefined {
   return isString(ref) ? ref : undefined;
 }
 
+function scalarAlias(file: TreeFile, base: TreeFile): boolean {
+  return base.folder === 'types' && isJsonObject(file.content) && Object.keys(file.content).length === 1;
+}
+
+function schemaTarget(tree: Tree, from: string, ref: string): TreeFile | undefined {
+  const resolved = resolveReference(from, ref);
+  if (!resolved.ok || resolved.rest !== '' || resolved.file === from) return undefined;
+  const target = tree.files.get(resolved.file);
+  return target?.kind === 'schema-model' ? target : undefined;
+}
+
 /** The base file a view projects, or `undefined` when the file is not a view. */
 export function viewBase(tree: Tree, file: TreeFile): TreeFile | undefined {
   const ref = projectedRef(file);
-  const resolved = ref === undefined ? undefined : resolveReference(file.path, ref);
-  const base = resolved?.ok === true && resolved.rest === '' ? tree.files.get(resolved.file) : undefined;
-  return base?.kind === 'schema-model' && base.path !== file.path ? base : undefined;
+  if (ref === undefined) return undefined;
+  const base = schemaTarget(tree, file.path, ref);
+  return base === undefined || scalarAlias(file, base) ? undefined : base;
 }
 
 function viewName(base: string, view: string): string {

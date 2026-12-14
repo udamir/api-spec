@@ -8,6 +8,7 @@
 
 import { isObject, itemAt } from "./base.ts"
 import { K_FALSE, K_MISSING, K_NORMAL, K_REF, K_TRUE, VOCAB_2019, VOCAB_2020, type Vocab } from "./constants.ts"
+import { NULL_SCHEMA } from "./compiler.ts"
 import { errorMessageValueIssue, pointerIssue, Pointer } from "./error-message.ts"
 import { containsEvaluates, containsRuns, evaluatesAll } from "./evaluated.ts"
 import { keywordOrder, schemaTypes, validSchemaType } from "./keywords.ts"
@@ -73,9 +74,16 @@ const child = (w: Walk, node: SNode | null, reach: Reach): CompileIssue | null =
   return w.place === null ? compileIssue(w.c, node) : placedIssue(w, node, placeBelow(w.place, reach))
 }
 
-const children = (w: Walk, nodes: readonly SNode[], reach: (i: number) => Reach): CompileIssue | null => {
+const children = (
+  w: Walk,
+  nodes: readonly SNode[],
+  reach: (i: number) => Reach,
+  nullIssue: CompileIssue | null = null,
+): CompileIssue | null => {
   for (let i = 0; i < nodes.length; i++) {
-    const issue = child(w, itemAt(nodes, i), reach(i))
+    const node = itemAt(nodes, i)
+    const issue =
+      nullIssue !== null && node.raw === null && node.kind === K_MISSING ? nullIssue : child(w, node, reach(i))
     if (issue !== null) return issue
   }
   return null
@@ -89,7 +97,7 @@ const usageIssue = (c: IssueSource, raw: Readonly<Record<string, unknown>>, keyw
   const types = schemaTypes(c.vocab, keyword)
   const value = raw[keyword]
   if (keyword === "required" && c.oas2 && typeof value === "boolean") return null
-  if (keyword === "additionalProperties" || validSchemaType(value, types)) return null
+  if (validSchemaType(value, types)) return null
   return { missing: false, message: `${keyword} value must be ${JSON.stringify(types)}` }
 }
 
@@ -102,10 +110,27 @@ const present = <T>(group: T | null): T => {
 
 const clause = (node: SNode | null): SNode | null => (node === null || node.kind === K_TRUE ? null : node)
 
+/** Ajv reads the id of a `null` branch it compiles (2019-09+, after `alwaysValidSchema` passed an earlier branch). */
+const NULL_BRANCH: CompileIssue = { missing: false, message: "Cannot read properties of null (reading '$ref')" }
+
+/**
+ * `anyOf`: Ajv first looks for an always valid branch (`some`), which throws at a `null` branch before one; up to
+ * draft 7 an always valid branch skips the keyword, from 2019-09 every branch is compiled.
+ */
 const anyIssue: Handler = (w, node) => {
   const a = present(node.any)
-  return a.anyOfSkip || a.discriminated ? null : children(w, present(a.anyOf), stepsOf(a.anyOfSteps, false))
+  if (a.discriminated) return null
+  const branches = present(a.anyOf)
+  const firstNull = branches.findIndex((n) => n.raw === null && n.kind === K_MISSING)
+  const firstValid = branches.findIndex((n) => n.kind === K_TRUE)
+  if (firstNull >= 0 && (firstValid < 0 || firstNull < firstValid)) return NULL_SCHEMA
+  if (a.anyOfSkip) return null
+  return children(w, branches, stepsOf(a.anyOfSteps, false), NULL_BRANCH)
 }
+
+/** `properties` and `patternProperties` filter out always valid members before compiling any of them. */
+const nullMemberIssue = (nodes: readonly SNode[]): CompileIssue | null =>
+  nodes.some((n) => n.raw === null && n.kind === K_MISSING) ? NULL_SCHEMA : null
 
 const ifIssue: Handler = (w, node) => {
   const a = present(node.any)
@@ -158,6 +183,8 @@ const additionalPropertiesIssue: Handler = (w, node) => {
 
 const patternPropertiesIssue: Handler = (w, node) => {
   const k = present(node.obj)
+  const nullMember = nullMemberIssue(k.patternNodes)
+  if (nullMember !== null) return nullMember
   const compiles = w.c.vocab >= VOCAB_2019 || k.patternNodes.some((n) => n.kind !== K_TRUE)
   return compiles ? patternIssues(w, node, true) : null
 }
@@ -223,7 +250,13 @@ const HANDLERS: ReadonlyMap<string, Handler> = new Map<string, Handler>([
   ["propertyNames", (w, node) => child(w, present(node.obj).propertyNames, at("propertyNames", true))],
   ["additionalProperties", additionalPropertiesIssue],
   ["dependencies", (w, node) => dependentIssue(w, present(node.obj).depsSchema)],
-  ["properties", (w, node) => children(w, present(node.obj).propNodes, stepsOf(present(node.obj).propSteps, true))],
+  [
+    "properties",
+    (w, node) => {
+      const k = present(node.obj)
+      return nullMemberIssue(k.propNodes) ?? children(w, k.propNodes, stepsOf(k.propSteps, true))
+    },
+  ],
   ["patternProperties", patternPropertiesIssue],
   ["dependentSchemas", (w, node) => dependentIssue(w, present(node.obj).depSchemas)],
   ["unevaluatedProperties", unevaluatedPropertiesIssue],

@@ -1,13 +1,22 @@
 // Round-trip fuzz of the writer: generated JSON values written with `stringify` under every scalar style read back
-// unchanged by yaml 2.9.1 (YAML 1.2 core and YAML 1.1) and js-yaml 4.3.2, and by @api-spec/yaml's own (Spectral) parser
-// where its grammar applies; every scalar through `yamlScalar` and every key through `yamlKey` likewise, each
-// byte-identical to what `stringify` writes. 100,000 values per option set with FAST_LINT_FULL=1, else 5,000.
+// unchanged by yaml 2.9.1 (YAML 1.2 core and YAML 1.1) and js-yaml 4.3.2, and by `@stoplight/yaml` 4.3.0 (Spectral's
+// reader, over yaml-ast-parser) where its grammar applies; every scalar through `yamlScalar` and every key through
+// `yamlKey` likewise, each byte-identical to what `stringify` writes. 100,000 values per option set with
+// FAST_LINT_FULL=1, else 5,000.
 
+import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
-import { parse as spectralParse } from "../../src/document.ts"
 import { stringify, yamlKey, yamlScalar, type StringifyOptions } from "../../src/emit/index.ts"
 import { mismatch, same } from "./readers.ts"
 import { random, randomScalar, randomString, randomValue } from "./values.ts"
+
+const require = createRequire(import.meta.url)
+/** `@stoplight/yaml` 4.3.0 as Spectral 6.17.1 calls it (a test-only devDependency, D-181). */
+const { parseWithPointers } = require("@stoplight/yaml") as {
+  readonly parseWithPointers: (text: string, options: object) => { data: unknown; diagnostics: readonly unknown[] }
+}
+const spectralParse = (text: string): { data: unknown; diagnostics: readonly unknown[] } =>
+  parseWithPointers(text, { mergeKeys: true, ignoreDuplicateKeys: false, json: true })
 
 const COUNT = process.env["FAST_LINT_FULL"] === "1" ? 100_000 : 5_000
 
@@ -46,16 +55,22 @@ describe("stringify round trip through yaml (1.2, 1.1) and js-yaml", () => {
   })
 })
 
-/** Strings yaml-ast-parser (the Spectral grammar) reads differently from YAML 1.2: its known gaps, not the writer's. */
+/**
+ * Values yaml-ast-parser (the Spectral grammar) and `@stoplight/yaml` read differently from YAML 1.2: their known gaps,
+ * not the writer's.
+ */
 const outsideSpectralGrammar = (value: unknown): boolean => {
   // leading empty lines and keep chomping of block scalars, explicit indentation indicators, lines starting with a
-  // tab in folded scalars, `''` in multi-row single-quoted scalars, quoted `<<` keys (Spectral merges them)
+  // tab in folded scalars, `''` in multi-row single-quoted scalars, quoted `<<` keys (Spectral merges them), `__proto__`
+  // keys (`@stoplight/yaml` assigns them to a plain object, which sets its prototype)
   if (typeof value === "string") return /^\n|\n\n$|^[ \t]|\n[ \t]|'/.test(value) && value.includes("\n")
   if (typeof value !== "object" || value === null) return false
-  return Object.entries(value).some(([key, item]) => key === "<<" || outsideSpectralGrammar(item))
+  return Object.entries(value).some(
+    ([key, item]) => key === "<<" || key === "__proto__" || outsideSpectralGrammar(item),
+  )
 }
 
-describe("stringify round trip through @api-spec/yaml's Spectral parser where its grammar applies", () => {
+describe("stringify round trip through @stoplight/yaml (Spectral's reader) where its grammar applies", () => {
   OPTION_SETS.forEach((options, index) => {
     it(`options ${JSON.stringify(options)}`, () => {
       const next = random(3000 + index)
@@ -67,7 +82,7 @@ describe("stringify round trip through @api-spec/yaml's Spectral parser where it
         checked++
         const text = stringify(value, options)
         const doc = spectralParse(text)
-        if (doc.errors.length > 0 || !same(doc.data, value))
+        if (doc.diagnostics.length > 0 || !same(doc.data, value))
           found.push(`${JSON.stringify(value)} as ${JSON.stringify(text)}`)
       }
       expect(found).toEqual([])

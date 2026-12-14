@@ -1,7 +1,9 @@
 // The Redocly parity suite: Redocly CLI 2.87.0's rule unit tests and `redocly lint` e2e cases
 // (`scripts/convert/redocly-tests.ts`, fixtures in `fixtures/redocly-parity`) run through `fast-lint lint --compat
 // redocly --format json`. A unit case is its documents and a `redocly.yaml` with the test's rules; an e2e case is its
-// directory and `redocly lint` arguments. Problems are compared by rule, severity, message, file, pointer, key and
+// directory and `redocly lint` arguments; a multi-rule case is the OpenAPI 3.x documents of a unit case (or a written
+// one) with one configuration of many rules (`scripts/convert/redocly-multi-rule.ts`), where rules meet: `struct`
+// skipping a node for the others, a rule's visitors nested under another type. Problems are compared by rule, severity, message, file, pointer, key and
 // `from`, as multisets (D-107: Redocly's walk order is not reproduced). Every case is identical, a known difference
 // (`redocly-parity-known.ts`: cause and decision), or a new difference, which fails. A known entry for one case that
 // has become identical fails too, so the list stays exact.
@@ -53,6 +55,7 @@ interface E2eCase {
 
 const read = (name: string): unknown => JSON.parse(readFileSync(join(FIXTURES, name), 'utf8'));
 const UNIT = (read('unit.json') as { cases: UnitCase[] }).cases;
+const MULTI = (read('multi-rule.json') as { cases: UnitCase[] }).cases;
 const E2E = (read('e2e.json') as { cases: E2eCase[] }).cases;
 
 const writeFiles = (dir: string, files: Readonly<Record<string, string>>): void => {
@@ -194,23 +197,33 @@ const unitKey = (item: UnitCase): string => {
   return `unit:${item.file} › ${item.name}${sameName.length > 1 ? ` #${String(index + 1)}` : ''}`;
 };
 
+/** Lints a unit or multi-rule case (its documents and its `redocly.yaml`) and judges it against Redocly's problems. */
+const unitTest = async (item: UnitCase, key: string, kind: 'unit' | 'multi'): Promise<void> => {
+  const dir = mkdtempSync(join(tmpdir(), 'fast-lint-redocly-unit-'));
+  writeFiles(dir, { ...item.documents, 'redocly.yaml': `${JSON.stringify(item.config)}\n` });
+  const linted = await lintIn(dir, [item.entry, '--ruleset', 'redocly.yaml']);
+  const same =
+    item.oracle === 'stopped'
+      ? linted.problems.length === 0
+      : JSON.stringify(sorted(linted.problems)) === JSON.stringify(sorted(item.problems));
+  const verdict = judge({ key, kind, file: item.file, name: item.name, config: item.config }, same);
+  expect(
+    verdict,
+    `${key}\nexpected ${JSON.stringify(sorted(item.problems), null, 1)}\nactual ${JSON.stringify(sorted(linted.problems), null, 1)}`,
+  ).not.toBe('new');
+};
+
 describe('Redocly CLI 2.87.0 rule unit tests', () => {
   for (const item of UNIT) {
     const key = unitKey(item);
-    it(key, async () => {
-      const dir = mkdtempSync(join(tmpdir(), 'fast-lint-redocly-unit-'));
-      writeFiles(dir, { ...item.documents, 'redocly.yaml': `${JSON.stringify(item.config)}\n` });
-      const linted = await lintIn(dir, [item.entry, '--ruleset', 'redocly.yaml']);
-      const same =
-        item.oracle === 'stopped'
-          ? linted.problems.length === 0
-          : JSON.stringify(sorted(linted.problems)) === JSON.stringify(sorted(item.problems));
-      const verdict = judge({ key, kind: 'unit', file: item.file, name: item.name, config: item.config }, same);
-      expect(
-        verdict,
-        `${key}\nexpected ${JSON.stringify(sorted(item.problems), null, 1)}\nactual ${JSON.stringify(sorted(linted.problems), null, 1)}`,
-      ).not.toBe('new');
-    });
+    it(key, () => unitTest(item, key, 'unit'));
+  }
+});
+
+describe('Redocly CLI 2.87.0 on the unit documents with many rules', () => {
+  for (const item of MULTI) {
+    const key = `multi:${item.file} › ${item.name} #${String(item.id)}`;
+    it(key, () => unitTest(item, key, 'multi'));
   }
 });
 

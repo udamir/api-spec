@@ -3,9 +3,7 @@
 // needs for locations). A parser without one of them leaves it out. Versions are pinned in package.json.
 
 import { createRequire } from "node:module"
-import { parse as parseYaml } from "../../src/document.ts"
-import { load as loadTree } from "../../src/load.ts"
-import { legacyLoad, legacyParse } from "../legacy/parse.ts"
+import { parse, parseDocument } from "../../src/index.ts"
 
 const require = createRequire(import.meta.url)
 
@@ -22,14 +20,10 @@ interface StoplightYaml {
   parseWithPointers: (text: string, options: object) => { data: unknown; ast: unknown; lineMap: number[] }
   getLocationForJsonPath: (result: unknown, path: (string | number)[]) => unknown
 }
-interface MulesoftAst {
-  load: (text: string) => unknown
-}
 
 const jsYaml = require("js-yaml") as JsYaml
 const yaml = require("yaml") as EemeliYaml
 const stoplight = require("@stoplight/yaml") as StoplightYaml
-const mulesoft = require("yaml-ast-parser") as MulesoftAst
 
 export interface Parser {
   readonly name: string
@@ -37,21 +31,13 @@ export interface Parser {
   readonly data?: (text: string) => unknown
   /** text → data, tree and positions (a located path) */
   readonly full?: (text: string) => unknown
-  /** text → syntax tree with positions, no data */
-  readonly tree?: (text: string) => unknown
 }
 
 export const PARSERS: readonly Parser[] = [
   {
     name: "@api-spec/yaml",
-    data: (text) => parseYaml(text).data,
-    full: (text) => parseYaml(text).locate([], false),
-    tree: (text) => loadTree(text).root,
-  },
-  {
-    name: "@stoplight/yaml-ast-parser + walk (aspec lint before)",
-    full: (text) => legacyParse(text).locate([], false),
-    tree: (text) => legacyLoad(text),
+    data: (text) => parse(text),
+    full: (text) => parseDocument(text, { jsonModel: true }).locate([]),
   },
   {
     name: "@stoplight/yaml",
@@ -62,7 +48,6 @@ export const PARSERS: readonly Parser[] = [
         [],
       ),
   },
-  { name: "yaml-ast-parser", tree: (text) => mulesoft.load(text) },
   {
     name: "js-yaml",
     data: (text) => jsYaml.load(text),

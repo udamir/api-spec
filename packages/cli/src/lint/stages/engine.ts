@@ -1,9 +1,9 @@
 /**
- * The lint engine stage: Redocly lints the assembled document; every problem of a mapped Redocly rule
- * becomes a finding of its aspec rule (OA-*, and the engine-backed SC and EX rules) at the tree file, pointer and line
- * the origin index gives. Problems of rules aspec does not map (such as a refused reference) are dropped. A problem of a
- * whole Path Item (path shape, OA-005), which the assembler generates from the endpoint markers, is located at the
- * `x-aspec-endpoint` of the path's first endpoint file, the others related.
+ * The lint engine stage: `@api-spec/lint` lints the assembled document with Redocly's rules (`../engine.ts`); every
+ * problem of a mapped Redocly rule becomes a finding of its aspec rule (OA-*, and the engine-backed SC and EX rules) at
+ * the tree file, pointer and line the origin index gives. Problems of rules aspec does not map (such as a refused
+ * reference) are dropped. A problem of a whole Path Item (path shape, OA-005), which the assembler generates from the
+ * endpoint markers, is located at the `x-aspec-endpoint` of the path's first endpoint file, the others related.
  */
 import type { Assembled, Origin } from '../../assemble/index.ts';
 import type { Tree } from '../../layout/index.ts';
@@ -21,7 +21,7 @@ import {
 import { BY_REDOCLY_ID, ENGINE_MAP } from '../engineRules.ts';
 import { originLocation, treeFinding } from '../finding.ts';
 import { cached } from '../cache.ts';
-import { lintAssembled, type EngineProblem } from '../redocly.ts';
+import { lintAssembled, type EngineProblem } from '../engine.ts';
 import { PARSED_TREE, RESOLVED_REFERENCES } from '../requirements.ts';
 import type { Stage } from '../types.ts';
 

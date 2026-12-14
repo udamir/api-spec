@@ -23,9 +23,49 @@ interface Problem {
   readonly native: string
 }
 
-/** lodash's `lowerCase` for ASCII names: words split at case changes and digits, lower case, joined by spaces. */
-const lowerCase = (text: string): string =>
-  (text.match(/[A-Z]?[a-z]+|[A-Z]+(?=[A-Z][a-z]|[^A-Za-z]|$)|[A-Z]+|\d+/g) ?? []).join(" ").toLowerCase()
+const isUpper = (code: number): boolean => code >= 0x41 && code <= 0x5a
+const isLower = (code: number): boolean => code >= 0x61 && code <= 0x7a
+const isDigit = (code: number): boolean => code >= 0x30 && code <= 0x39
+
+const runEnd = (text: string, from: number, test: (code: number) => boolean): number => {
+  let i = from
+  while (i < text.length && test(text.charCodeAt(i))) i++
+  return i
+}
+
+const push = (text: string, start: number, end: number, words: string[]): number => {
+  words.push(text.slice(start, end))
+  return end
+}
+
+/** The end of the word starting at `start` (a letter or a digit), the word added to `words`. */
+const nextWord = (text: string, start: number, words: string[]): number => {
+  const code = text.charCodeAt(start)
+  if (isDigit(code)) return push(text, start, runEnd(text, start, isDigit), words)
+  if (isLower(code)) return push(text, start, runEnd(text, start, isLower), words)
+  const upper = runEnd(text, start, isUpper)
+  if (!isLower(text.charCodeAt(upper))) return push(text, start, upper, words)
+  // the last capital of a run starts the lower-case word after it
+  if (upper - 1 > start) words.push(text.slice(start, upper - 1))
+  return push(text, upper - 1, runEnd(text, upper, isLower), words)
+}
+
+/**
+ * A GraphQL name (`[_A-Za-z][_0-9A-Za-z]*`) as words in lower case joined by spaces (`HTTPServer_v2` → `http server v
+ * 2`): a word is a run of digits, a run of lower-case letters with at most one capital before it, or a run of capitals
+ * not followed by a lower-case letter (before one, the run's last capital starts the next word); `_` only separates
+ * words. graphql-eslint's `convertCase` uses `lodash.lowercase` 4.3.0; this reproduces it on GraphQL names, written
+ * independently and checked against it.
+ */
+export const lowerCase = (text: string): string => {
+  const words: string[] = []
+  let i = 0
+  while (i < text.length) {
+    const code = text.charCodeAt(i)
+    i = isUpper(code) || isLower(code) || isDigit(code) ? nextWord(text, i, words) : i + 1
+  }
+  return words.join(" ").toLowerCase()
+}
 
 /** graphql-eslint's `convertCase` for the styles of `naming-convention`. */
 const convertCase = (style: string, text: string): string => {

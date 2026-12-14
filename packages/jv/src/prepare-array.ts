@@ -20,7 +20,7 @@ const keywordsOf = (f: Factory): readonly string[] => {
 
 /** json-schema-traverse visits `items` but not `prefixItems`, so readOnly/writeOnly relaxing stops there. */
 const tuple = (f: Factory, list: readonly unknown[], keyword: string, k: ArrKw): void => {
-  k.tuple = list.map((item) => f.node(item))
+  k.tuple = list.map((item) => f.member(item))
   k.tupleFirst = k.tuple.findIndex((node) => node.kind !== K_TRUE)
   k.tupleSteps = list.map((_, i) => childStep(keyword, i, i, keyword === "items"))
 }

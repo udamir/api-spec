@@ -63,6 +63,17 @@ export interface DocumentValidatorOptions {
   readonly nullableMessage?: boolean
   /** Validate every schema against the dialect's meta-schema as Ajv's compile does (default true). */
   readonly metaValidation?: boolean
+  /** Ajv's `validateFormats`: `false` ignores the `format` keyword and ajv-formats' `format*imum` (default true). */
+  readonly formats?: boolean
+  /**
+   * `$ref` as Ajv compiles it in one document: keywords next to it apply with it, a target is inlined or called as a
+   * function (schema paths, evaluated properties). Default false: Spectral's resolved copy, siblings dropped.
+   */
+  readonly refSiblings?: boolean
+  /** Ajv's `unicodeRegExp`: `pattern` and `patternProperties` compile with the `u` flag (Spectral: off; default false). */
+  readonly unicodeRegExp?: boolean
+  /** ajv-errors' `errorMessage` is not a keyword with allErrors either, as in an Ajv without ajv-errors (default false). */
+  readonly ignoreErrorMessage?: boolean
   /**
    * References on cycles: `cut` as Spectral's resolver leaves them (the default; Ajv cannot compile a schema that
    * reaches one), or `follow` as Ajv follows them in one schema document (Redocly's example rules).

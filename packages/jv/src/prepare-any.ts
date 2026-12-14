@@ -14,7 +14,7 @@ const isSchema = (value: unknown): boolean =>
 const branches = (f: Factory, raw: Raw, keyword: string, k: AnyKw): void => {
   const list = raw[keyword]
   if (!Array.isArray(list)) return
-  const nodes = list.map((item: unknown) => f.node(item))
+  const nodes = list.map((item: unknown) => f.member(item))
   const steps = nodes.map((_, i) => childStep(keyword, i, null))
   if (keyword === "anyOf") {
     k.anyOf = nodes

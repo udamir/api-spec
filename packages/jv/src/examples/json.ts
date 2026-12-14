@@ -1,75 +1,80 @@
-// JSON helpers of the example engine: paths and pointers (with @stoplight/json 3.21.7's `pointerToPath` as Spectral
-// and Redocly's rules decode references), local `$ref` resolution on the bundle, and how values print in messages.
+// JSON values for the example engine: member reads, JSON Pointers (RFC 6901) and their URI fragment form (RFC 6901
+// section 6, with the percent-decoding of RFC 3986), local `$ref` chains, and the short value texts of messages.
+// `pointerToPath` reproduces the fragment decoding of @stoplight/json 3.21.7; written from the RFCs and black-box tests
+// against that package (test/examples/json.differential.test.ts).
 
 import { escapePointerToken, isObjectLike, isPlainObject, type JsonObject, type JsonPath } from "../base.ts"
 
-/** Member as JavaScript reads it (`value[key]`, inherited members included). */
-export const read = (value: object, key: string | number): unknown => {
-  const member: unknown = Reflect.get(value, key)
-  return member
-}
+/** The member `key` of an object or array, inherited members included (a plain property read). */
+export const read = (value: object, key: string | number): unknown => Reflect.get(value, key)
 
-/** Plain JSON Pointer (`/a/b~1c`), empty string for the root. */
+/** The JSON Pointer of a path: `/` before every token, `~` and `/` in tokens escaped; the root is `""`. */
 export const toPointer = (path: JsonPath): string => {
-  let out = ""
-  for (const segment of path) out += `/${escapePointerToken(String(segment))}`
-  return out
+  let pointer = ""
+  for (const segment of path) pointer += `/${typeof segment === "number" ? segment : escapePointerToken(segment)}`
+  return pointer
 }
 
-/** Value at `path` (own members only, arrays included), or `undefined`. */
+const hasOwn = (value: object, key: string | number): boolean => Object.prototype.hasOwnProperty.call(value, key)
+
+/** The value at `path` below `root`, through own members of objects and arrays only; `undefined` when missing. */
 export const getPath = (root: unknown, path: JsonPath): unknown => {
-  let value = root
+  let node = root
   for (const segment of path) {
-    if (!isObjectLike(value) || !Object.hasOwn(value, segment)) return undefined
-    value = read(value, segment)
+    if (!isObjectLike(node) || !hasOwn(node, segment)) return undefined
+    node = Reflect.get(node, segment)
   }
-  return value
+  return node
 }
 
-const PERCENT_ENCODING_OCTET = /%[0-9a-f]+/gi
+const HASH_REQUIRED = "Invalid JSON Pointer syntax; URI fragment identifiers must begin with a hash."
+const BAD_SYNTAX = "Invalid JSON Pointer syntax."
+const PERCENT_ESCAPE = /%[0-9a-f]{2}/gi
 
-const safeDecode = (text: string): string => {
+/**
+ * Percent-decodes one token (RFC 3986 section 2.1). When the whole token is not valid UTF-8 once decoded, every
+ * escape that decodes alone (an ASCII octet) is decoded and the others are kept as written.
+ */
+const percentDecode = (token: string): string => {
+  if (!token.includes("%")) return token
   try {
-    return decodeURIComponent(text)
+    return decodeURIComponent(token)
   } catch {
-    return text
+    return token.replace(PERCENT_ESCAPE, (escape) => {
+      try {
+        return decodeURIComponent(escape)
+      } catch {
+        return escape
+      }
+    })
   }
 }
 
-/** URI-decodes a pointer (each `%xx` run separately when the whole fails), then `~1` → `/` and `~0` → `~`. */
-const decodePointer = (pointer: string): string => {
-  let decoded: string
-  try {
-    decoded = decodeURIComponent(pointer)
-  } catch {
-    decoded = pointer.replace(PERCENT_ENCODING_OCTET, safeDecode)
-  }
-  return decoded.split("~1").join("/").split("~0").join("~")
-}
+/** Unescapes one pointer token (RFC 6901 section 4): `~1` → `/`, then `~0` → `~`. */
+const unescapeToken = (token: string): string =>
+  token.includes("~") ? token.replace(/~1/g, "/").replace(/~0/g, "~") : token
 
-/** The path of a `#`-fragment pointer; throws `URIError` for other text, as `decodeUriFragmentIdentifier` does. */
+/**
+ * The path of a URI fragment JSON Pointer (`#`, `#/a/b`); tokens are percent-decoded, then unescaped. Throws a
+ * URIError when the text does not start with `#`, or when the pointer after it is neither empty nor starts with `/`.
+ */
 export const pointerToPath = (pointer: string): string[] => {
-  if (!pointer.startsWith("#"))
-    throw new URIError("Invalid JSON Pointer syntax; URI fragment identifiers must begin with a hash.")
+  if (!pointer.startsWith("#")) throw new URIError(HASH_REQUIRED)
   if (pointer.length === 1) return []
-  if (pointer[1] !== "/") throw new URIError("Invalid JSON Pointer syntax.")
-  return pointer.slice(2).split("/").map(decodePointer)
+  if (pointer[1] !== "/") throw new URIError(BAD_SYNTAX)
+  return pointer
+    .slice(2)
+    .split("/")
+    .map((token) => unescapeToken(percentDecode(token)))
 }
 
-/** An object with a `$ref` member. */
+/** True for a Reference Object: a plain object whose `$ref` is a string. */
 export const isRef = (value: unknown): value is JsonObject => isPlainObject(value) && typeof value["$ref"] === "string"
 
-/** The value at a path (own members of plain objects and arrays only); undefined when the path leaves the document. */
-export const valueAt = (root: unknown, path: readonly (string | number)[]): unknown => {
-  let value = root
-  for (const segment of path) {
-    if (!(isPlainObject(value) || Array.isArray(value)) || !Object.hasOwn(value, segment)) return undefined
-    value = read(value, segment)
-  }
-  return value
-}
+/** The value at `path` below `root`, through own members of objects and arrays only; `undefined` when missing. */
+export const valueAt = (root: unknown, path: readonly (string | number)[]): unknown => getPath(root, path)
 
-/** The local reference path of a `$ref` text, or undefined (external, not a pointer). */
+/** The path of a local reference (`#/a/b`); `undefined` for any other reference text. */
 export const targetPath = (ref: string): string[] | undefined => {
   if (!ref.startsWith("#")) return undefined
   try {
@@ -85,40 +90,43 @@ export interface ResolvedRef {
   readonly path: JsonPath | undefined
 }
 
-const MAX_HOPS = 64
-
 const UNRESOLVED: ResolvedRef = { value: undefined, path: undefined }
 
-/** Follows the local references from `value`; a value that is not a reference is its own target. */
+/** The most references one chain may follow; a longer chain, a cyclic one included, stays unresolved. */
+const MAX_HOPS = 64
+
+/**
+ * Follows the local reference chain from `value` to the first value that is not a reference. `path` is the
+ * location of `value`; the result's path is that of the last target (or `path` when `value` is no reference).
+ */
 export const resolveRef = (root: unknown, value: unknown, path?: JsonPath): ResolvedRef => {
   let current = value
-  let currentPath = path
+  let at = path
   for (let hops = 0; isRef(current); hops++) {
-    const next = hops < MAX_HOPS ? targetPath(String(current["$ref"])) : undefined
-    if (next === undefined) return UNRESOLVED
-    current = valueAt(root, next)
-    currentPath = next
+    if (hops === MAX_HOPS) return UNRESOLVED
+    const target = targetPath(String(current["$ref"]))
+    if (target === undefined) return UNRESOLVED
+    current = valueAt(root, target)
     if (current === undefined) return UNRESOLVED
+    at = target
   }
-  return { value: current, path: currentPath }
+  return { value: current, path: at }
 }
 
-/** A value as a JavaScript template literal prints it (`${value}`): arrays joined by commas, objects as tags. */
+/** A value as a message template prints it: arrays joined with commas (null and undefined items empty). */
 export const templateText = (value: unknown): string => {
-  if (Array.isArray(value))
-    return value.map((item: unknown) => (item === null || item === undefined ? "" : templateText(item))).join(",")
-  if (typeof value === "object" && value !== null) return "[object Object]"
-  return String(value)
+  if (Array.isArray(value)) return value.map((item: unknown) => (item == null ? "" : templateText(item))).join(",")
+  return isObjectLike(value) ? "[object Object]" : String(value)
 }
 
-/** Longest quoted value a message prints (longer strings are cut with an ellipsis inside the quotes). */
-const MAX_VALUE = 60
+const QUOTE_LIMIT = 60
 
-/** A name or value as a native message names it: a string in double quotes (JSON escapes), else JSON. */
+/** Cuts a text longer than 60 UTF-16 code units to its first 59 and an ellipsis. */
+const cut = (text: string): string => (text.length > QUOTE_LIMIT ? `${text.slice(0, QUOTE_LIMIT - 1)}…` : text)
+
+/** A short JSON text of a value for messages: strings quoted, long texts cut. */
 export const quote = (value: unknown): string => {
-  if (typeof value === "string")
-    return JSON.stringify(value.length > MAX_VALUE ? `${value.slice(0, MAX_VALUE - 1)}…` : value)
-  const json: string | undefined = JSON.stringify(value)
-  // oxlint-disable-next-line typescript/no-base-to-string -- undefined, functions and symbols print as text
-  return json === undefined ? String(value) : json.length > MAX_VALUE ? `${json.slice(0, MAX_VALUE - 1)}…` : json
+  if (typeof value === "string") return JSON.stringify(cut(value))
+  const text: unknown = JSON.stringify(value)
+  return cut(typeof text === "string" ? text : String(value))
 }

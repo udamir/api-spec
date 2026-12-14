@@ -1,102 +1,61 @@
-// Redocly's skipped nodes under a Redocly configuration (Redocly CLI 2.87.0 `rules/common/struct.ts`, `walk.ts`, MIT,
-// see NOTICE): when `struct` finds a field of a node with a value of the wrong type, it calls
-// `ignoreNextVisitorsOnNode()`, and no rule's enter visitor runs on that node after it. The results of those
-// visitors are dropped here: a result whose node (the deepest node of Redocly's walk that holds its location) is a
-// skipped node, unless its rule reports from a leave visitor or a reference visitor, which still run. Loaded only when
-// a `struct` result names a skipped node.
+// What Redocly's walk never visits, under a Redocly configuration (Redocly CLI 2.87.0 `walk.ts`, `visitors.ts`,
+// `rules/common/struct.ts`, MIT, see NOTICE; D-108). `struct` runs first on every node; when it finds a node of the
+// wrong type (`responses: null`, `get: null`) or a field of a node with a value of the wrong type (a Path Item's
+// `summary: null`), it calls `ignoreNextVisitorsOnNode()`, and no other rule's visitor runs on that node: no enter
+// visitor, no leave visitor (only entered visitors leave), and no visitor nested under it (a rule's `PathItem: {
+// Operation }` runs on an Operation only when its Path Item level ran on the Path Item above). The walk never
+// visits a `paths` key without a leading `/` (no Path Item type) nor the content of a reference that does not
+// resolve. A result at or below such a place is dropped unless the rule's visitor that reports there (the deepest
+// place holding the result whose type the rule visits: `src/rules/native/redocly-visitors.ts`) runs: its place is
+// walked and not skipped, and every outer level of a nested visitor ran on the nearest place of its type above.
+// Loaded only when a result or the document can name such a place.
 
-import { getPath, isPlainObject, toPointer, type JsonPath, type LintResult } from "../core/index.ts"
-import type { RedoclyNodeType } from "../rules/native/index.ts"
+import { escapePointerToken, getPath, isPlainObject, toPointer, type JsonPath, type LintResult } from "../core/index.ts"
+import type { RedoclyFamily, RedoclyNodeType, RedoclySpecVersion } from "../rules/native/index.ts"
 
-/**
- * Rules whose results do not come from an enter visitor on the node that holds them: they report from a leave or
- * reference visitor, or from a visitor on a parent node (`Root`, `Paths`, `PathItem`, `SchemaProperties`).
- */
-const NOT_ON_NODE = new Set([
-  "no-empty-servers",
-  "no-server-variables-empty-enum",
-  "tags-alphabetical",
-  "no-identical-paths",
-  "no-ambiguous-paths",
-  "path-http-verbs-order",
-  "scalar-property-missing-example",
-  "struct",
-  "info-license-strict",
-  "no-duplicated-tag-names",
-  "no-invalid-parameter-examples",
-  "no-invalid-schema-examples",
-  "no-invalid-media-type-examples",
-  "path-params-defined",
-  "path-parameters-defined",
-  "path-segment-plural",
-  "array-parameter-serialization",
-  "nullable-type-sibling",
-  "request-mime-type",
-  "response-mime-type",
-  "spec-discriminator-defaultMapping",
-  "spec-no-invalid-encoding-combinations",
-  "spec-no-invalid-tag-parents",
-  "spec-ref-siblings",
-  "no-unresolved-refs",
-])
+/** Rules that report from their `ref` visitors, at the reference: never dropped. */
+const AT_REFERENCES = new Set(["no-unresolved-refs", "spec-ref-siblings"])
 
-/**
- * `struct`'s type error of a field: the node is its parent. (A node of the wrong type is skipped too, but the rules
- * that report there visit its parent, so nothing is dropped for it.)
- */
+/** `struct`'s type error of a field: the node skipped is its parent. */
 const FIELD_TYPE = /^Expected type `[^`]*` but got `[^`]*`\.$/
+/** `struct`'s type error of a node (an object or a list): the node itself is skipped. */
+const NODE_TYPE = /^Expected type `[^`]*` \((?:object|array)\) but got `[^`]*`$/
 
 const placeKey = (source: string, path: JsonPath): string => `${source}#${toPointer(path)}`
 
-/** The nodes `struct` made Redocly skip, by source and pointer. */
-export const skippedNodes = (results: readonly LintResult[]): Set<string> => {
-  const skipped = new Set<string>()
-  for (const result of results) {
-    if (result.code !== "struct" || result.source === undefined) continue
-    if (FIELD_TYPE.test(result.message)) skipped.add(placeKey(result.source, result.path.slice(0, -1)))
-  }
-  return skipped
+/** The places `struct` made Redocly skip, by source and pointer. */
+export const skippedNodes = (results: readonly LintResult[]): Set<string> =>
+  new Set(skippedPlaces(results).map(({ source, path }) => placeKey(source, path)))
+
+interface At {
+  readonly source: string
+  readonly path: JsonPath
 }
 
-type Field = RedoclyNodeType["additionalProperties"]
+const skippedPlaces = (results: readonly LintResult[]): At[] =>
+  results.flatMap((result) => {
+    if (result.code !== "struct" || result.source === undefined) return []
+    if (FIELD_TYPE.test(result.message)) return [{ source: result.source, path: result.path.slice(0, -1) }]
+    return NODE_TYPE.test(result.message) ? [{ source: result.source, path: result.path }] : []
+  })
 
 /**
  * The skipped places of one source as a tree of their path segments (as pointer tokens compare them): the walk
- * records a place only at or below a skipped place, the only places that can decide that a result is dropped.
+ * follows it while it leads to a skipped place, so it needs no key per node.
  */
 interface Prefix {
   readonly children: Map<string, Prefix>
   skipped: boolean
 }
 
-interface Place {
-  readonly source: string
-  readonly path: JsonPath
-  /** The skipped places' tree at this path, while the path leads to a skipped place. */
-  readonly prefix: Prefix | undefined
-  /** The path is at or below a skipped place. */
-  readonly inside: boolean
-}
-
-interface Walk {
-  readonly read: (source: string) => unknown
-  /** The skipped places by source. */
-  readonly prefixes: ReadonlyMap<string, Prefix>
-  /** The walked nodes at or below a skipped place: `source#pointer` of each place, objects seen once per type. */
-  readonly places: Set<string>
-  readonly seen: Map<string, Set<unknown>>
-}
-
 const newPrefix = (): Prefix => ({ children: new Map(), skipped: false })
 
-/** The skipped places of `skipped` (`source#pointer`) as trees by source. */
-const prefixesOf = (results: readonly LintResult[]): Map<string, Prefix> => {
+const prefixesOf = (places: readonly At[]): Map<string, Prefix> => {
   const prefixes = new Map<string, Prefix>()
-  for (const result of results) {
-    if (result.code !== "struct" || result.source === undefined || !FIELD_TYPE.test(result.message)) continue
-    let prefix = prefixes.get(result.source) ?? newPrefix()
-    prefixes.set(result.source, prefix)
-    for (const segment of result.path.slice(0, -1)) {
+  for (const { source, path } of places) {
+    let prefix = prefixes.get(source) ?? newPrefix()
+    prefixes.set(source, prefix)
+    for (const segment of path) {
       const token = String(segment)
       const child = prefix.children.get(token) ?? newPrefix()
       prefix.children.set(token, child)
@@ -107,21 +66,36 @@ const prefixesOf = (results: readonly LintResult[]): Map<string, Prefix> => {
   return prefixes
 }
 
-/** The place of a member or item: the skipped places' tree followed one segment. */
-const childPlace = (at: Place, segment: string | number): Place => {
-  const prefix = at.prefix?.children.get(String(segment))
-  return { source: at.source, path: [...at.path, segment], prefix, inside: at.inside || prefix?.skipped === true }
+/** A place of Redocly's walk: its type, the place it was walked from, and why rules may not run there. */
+interface Place {
+  readonly type: string
+  readonly parent: Place | undefined
+  /** `struct` made the walk skip the node. */
+  readonly skipped: boolean
+  /** A reference that does not resolve: nothing below it is walked. */
+  readonly unresolved: boolean
+  /** A member the walk does not visit (a `paths` key without a leading `/`), or a place below one. */
+  readonly unwalked: boolean
 }
 
-/** The place of a reference's target: the skipped places' tree followed from the root. */
-const placeAt = (walk: Walk, source: string, path: JsonPath): Place => {
-  let prefix = walk.prefixes.get(source)
-  let inside = prefix?.skipped === true
-  for (const segment of path) {
-    prefix = prefix?.children.get(String(segment))
-    inside ||= prefix?.skipped === true
-  }
-  return { source, path, prefix, inside }
+interface Walk {
+  readonly read: (source: string) => unknown
+  /** The skipped places by source. */
+  readonly prefixes: ReadonlyMap<string, Prefix>
+  /** The places at or below one the walk skips or does not visit, by `source#pointer` (the first walk of each). */
+  readonly places: Map<string, Place>
+  /** Objects seen once per type. */
+  readonly seen: Map<string, Set<unknown>>
+  /** The Path Item type, for `paths` keys the walk does not visit. */
+  readonly pathItem: RedoclyNodeType | undefined
+}
+
+const record = (walk: Walk, at: At, place: Place): Place => {
+  const key = placeKey(at.source, at.path)
+  const known = walk.places.get(key)
+  if (known !== undefined) return known
+  walk.places.set(key, place)
+  return place
 }
 
 const isNamed = (type: unknown): type is RedoclyNodeType => isPlainObject(type) && typeof type["name"] === "string"
@@ -153,12 +127,7 @@ const joinRef = (from: string, uri: string): string => {
 }
 
 /** The target of a `$ref` (through references on the way and at the end); undefined when it does not resolve. */
-const follow = (
-  walk: Walk,
-  from: string,
-  ref: Readonly<Record<string, unknown>>,
-  depth = 0,
-): { readonly source: string; readonly path: JsonPath } | undefined => {
+const follow = (walk: Walk, from: string, ref: Readonly<Record<string, unknown>>, depth = 0): At | undefined => {
   if (depth > 64) return undefined
   const [uri = "", pointer = ""] = String(ref["$ref"]).split("#")
   const source = joinRef(from, uri)
@@ -181,6 +150,8 @@ const namedOf = (field: unknown): RedoclyNodeType | undefined => {
   return isPlainObject(field) && isNamed(field["directResolveAs"]) ? field["directResolveAs"] : undefined
 }
 
+type Field = RedoclyNodeType["additionalProperties"]
+
 /** The type of a member as Redocly's `walkProp` decides it; undefined for a member the walk does not visit. */
 const memberType = (type: RedoclyNodeType, name: string, value: unknown): RedoclyNodeType | undefined => {
   const extension = type.extensionsPrefix !== undefined && name.startsWith(type.extensionsPrefix)
@@ -194,56 +165,140 @@ const itemType = (type: RedoclyNodeType, item: unknown, path: JsonPath): Redocly
   return namedOf(typeof items === "function" ? items(item, toPointer(path)) : items)
 }
 
-const walkChildren = (walk: Walk, node: unknown, type: RedoclyNodeType, at: Place): void => {
-  if (Array.isArray(node)) {
-    node.forEach((item: unknown, index) => {
-      const place = childPlace(at, index)
-      const child = itemType(type, item, place.path)
-      if (child !== undefined) walkNode(walk, item, child, place)
+/** Where the walk is: the place, the place it came from, the skipped places' tree at it, and whether it is indexed. */
+interface Step {
+  readonly at: At
+  readonly parent: Place | undefined
+  /** The skipped places' tree at this path, while the path leads to a skipped place. */
+  readonly prefix: Prefix | undefined
+  /** At or below a place the walk skips or does not visit: the place is indexed. */
+  readonly inside: boolean
+  /** Below a member the walk does not visit: typed as Redocly would type it, never visited. */
+  readonly unwalked: boolean
+}
+
+const childStep = (step: Step, parent: Place, segment: string | number): Step => ({
+  at: { source: step.at.source, path: [...step.at.path, segment] },
+  parent,
+  prefix: step.prefix?.children.get(String(segment)),
+  inside: step.inside,
+  unwalked: step.unwalked,
+})
+
+/** The step at a reference's target: the skipped places' tree followed from the root of its source. */
+const targetStep = (walk: Walk, step: Step, target: At): Step => {
+  let prefix = walk.prefixes.get(target.source)
+  for (const segment of target.path) prefix = prefix?.children.get(String(segment))
+  return { ...step, at: target, prefix }
+}
+
+/** A walked node: its value, its type, the step at it and its place (the parent of its children). */
+interface Visit {
+  readonly value: unknown
+  readonly type: RedoclyNodeType
+  readonly step: Step
+  readonly place: Place
+}
+
+const walkChildren = (walk: Walk, { value, type, step, place }: Visit): void => {
+  if (Array.isArray(value)) {
+    value.forEach((item: unknown, index) => {
+      const next = childStep(step, place, index)
+      const child = itemType(type, item, next.at.path)
+      if (child !== undefined) walkNode(walk, item, child, next)
     })
     return
   }
-  if (!isPlainObject(node)) return
-  for (const [name, value] of Object.entries(node)) {
-    const child = memberType(type, name, value)
-    if (child !== undefined) walkNode(walk, value, child, childPlace(at, name))
+  if (!isPlainObject(value)) return
+  for (const [name, member] of Object.entries(value)) {
+    const child = memberType(type, name, member)
+    if (child !== undefined) walkNode(walk, member, child, childStep(step, place, name))
+    // a `paths` key without a leading `/` has no type in Redocly's tree: typed as a Path Item, never visited
+    else if (type.name === "Paths" && walk.pathItem !== undefined)
+      walkNode(walk, member, walk.pathItem, { ...childStep(step, place, name), inside: true, unwalked: true })
   }
+}
+
+/** Below a member the walk does not visit: nothing is followed or marked seen, the places belong to it only. */
+const walkUnwalked = (walk: Walk, value: unknown, type: RedoclyNodeType, step: Step): void => {
+  const place = { type: type.name, parent: step.parent, skipped: false, unresolved: false, unwalked: true }
+  if (!isRef(value)) walkChildren(walk, { value, type, step, place: record(walk, step.at, place) })
+}
+
+/** The node a reference resolves to, with its step; undefined (and the reference indexed) when it does not resolve. */
+const resolved = (walk: Walk, node: unknown, type: RedoclyNodeType, step: Step): [Step, unknown] | undefined => {
+  if (!isRef(node)) return [step, node]
+  const found = follow(walk, step.at.source, node)
+  if (found !== undefined) return [targetStep(walk, step, found), getPath(walk.read(found.source), found.path)]
+  record(walk, step.at, { type: type.name, parent: step.parent, skipped: false, unresolved: true, unwalked: false })
+  return undefined
 }
 
 /** Redocly's walk of one node: a reference resolved, each object visited once per type. */
-const walkNode = (walk: Walk, node: unknown, type: RedoclyNodeType, at: Place): void => {
-  let target = at
-  let value = node
-  if (isRef(node)) {
-    const found = follow(walk, at.source, node)
-    if (found === undefined) return
-    target = placeAt(walk, found.source, found.path)
-    value = getPath(walk.read(found.source), found.path)
-  }
+const walkNode = (walk: Walk, node: unknown, type: RedoclyNodeType, step: Step): void => {
+  if (step.unwalked) return walkUnwalked(walk, node, type, step)
+  const target = resolved(walk, node, type, step)
+  if (target === undefined) return
+  const [at, value] = target
   const seen = walk.seen.get(type.name) ?? new Set<unknown>()
   walk.seen.set(type.name, seen)
-  const key = isPlainObject(value) || Array.isArray(value) ? value : placeKey(target.source, target.path)
-  if (seen.has(key)) return
-  seen.add(key)
-  if (target.inside) walk.places.add(placeKey(target.source, target.path))
-  walkChildren(walk, value, type, target)
+  const identity = isPlainObject(value) || Array.isArray(value) ? value : placeKey(at.at.source, at.at.path)
+  if (seen.has(identity)) return
+  seen.add(identity)
+  const skipped = at.prefix?.skipped === true
+  const inside = at.inside || skipped
+  const place = { type: type.name, parent: at.parent, skipped, unresolved: false, unwalked: false }
+  walkChildren(walk, { value, type, step: { ...at, inside }, place: inside ? record(walk, at.at, place) : place })
 }
 
-/** True when the path is at or below a skipped place of the source. */
-const underSkipped = (prefixes: ReadonlyMap<string, Prefix>, source: string, path: JsonPath): boolean => {
-  let prefix = prefixes.get(source)
-  for (const segment of path) {
-    if (prefix === undefined || prefix.skipped) break
-    prefix = prefix.children.get(String(segment))
+/** A rule's visitors by the type they visit: the outer types of each (empty for a top-level visitor). */
+type Visitors = ReadonlyMap<string, readonly (readonly string[])[]>
+
+const visitorsOf = (contexts: string): Visitors => {
+  const byType = new Map<string, string[][]>()
+  for (const context of contexts.split(" ")) {
+    const types = context.slice(0, context.indexOf(":"))
+    const last = types.lastIndexOf(">")
+    const type = types.slice(last + 1)
+    byType.set(type, [...(byType.get(type) ?? []), last < 0 ? [] : types.slice(0, last).split(">")])
   }
-  return prefix?.skipped === true
+  return byType
 }
 
-/** The node of Redocly's walk that holds a location: the place itself or its deepest walked ancestor. */
-const nodeOf = (places: ReadonlySet<string>, source: string, path: JsonPath): string | undefined => {
-  for (let length = path.length; length >= 0; length--) {
-    const key = placeKey(source, path.slice(0, length))
-    if (places.has(key)) return key
+/** The outer levels of a nested visitor ran: the nearest place of each outer type above is there and not skipped. */
+const outerRan = (place: Place, outer: readonly string[]): boolean => {
+  let at = place.parent
+  for (const type of outer.toReversed()) {
+    while (at !== undefined && at.type !== type) at = at.parent
+    if (at === undefined || at.skipped) return false
+    at = at.parent
+  }
+  return true
+}
+
+const notVisited = (place: Place): boolean => place.skipped || place.unresolved || place.unwalked
+
+/** The visitor of the rule that reports at the deepest place holding a result (or above it) runs there. */
+const reported = (holder: Place, visitors: Visitors): boolean => {
+  for (let place: Place | undefined = holder; place !== undefined; place = place.parent) {
+    const nested = [...(visitors.get(place.type) ?? []), ...(visitors.get("any") ?? [])]
+    if (nested.length === 0) continue
+    return !notVisited(place) && nested.some((outer) => outerRan(place, outer))
+  }
+  return false
+}
+
+/** The deepest indexed place holding a result: a place at or below one the walk skips or does not visit. */
+const holderOf = (places: ReadonlyMap<string, Place>, source: string, path: JsonPath): Place | undefined => {
+  let key = `${source}#`
+  const keys = [key]
+  for (const segment of path) {
+    key = `${key}/${escapePointerToken(String(segment))}`
+    keys.push(key)
+  }
+  for (const prefix of keys.toReversed()) {
+    const place = places.get(prefix)
+    if (place !== undefined) return place
   }
   return undefined
 }
@@ -255,22 +310,64 @@ export interface SkipInput {
   readonly read: (source: string) => unknown
 }
 
-/** The results without those of enter visitors on the nodes `struct` made Redocly skip. */
+/** Redocly's rule families by spec version (`redocly-visitors.ts`). */
+const FAMILIES: Readonly<Record<RedoclySpecVersion, RedoclyFamily>> = {
+  oas2: "oas2",
+  oas3_0: "oas3",
+  oas3_1: "oas3",
+  oas3_2: "oas3",
+  async2: "async2",
+  async3: "async3",
+  arazzo1: "arazzo",
+  arazzo1_1: "arazzo",
+}
+
+/** A rule Redocly does not build in (a configurable `rule/…` assertion): an enter visitor on the node it reports on. */
+const ASSERTION = "any:e"
+
+interface Filter {
+  readonly walk: Walk
+  readonly rules: ReadonlyMap<string, string>
+  readonly parsed: Map<string, Visitors>
+}
+
+/** A result is kept unless it is held by a place the walk does not visit and its rule's visitor does not run there. */
+const kept = (filter: Filter, result: LintResult): boolean => {
+  if (result.source === undefined || result.code === "struct" || AT_REFERENCES.has(result.code)) return true
+  const holder = holderOf(filter.walk.places, result.source, result.path)
+  if (holder === undefined) return true
+  let visitors = filter.parsed.get(result.code)
+  if (visitors === undefined) {
+    visitors = visitorsOf(filter.rules.get(result.code) ?? ASSERTION)
+    filter.parsed.set(result.code, visitors)
+  }
+  return reported(holder, visitors)
+}
+
+/** The results without those of visitors Redocly's walk does not run. */
 export const withoutSkipped = async (input: SkipInput): Promise<readonly LintResult[]> => {
-  const skipped = skippedNodes(input.results)
-  if (skipped.size === 0) return input.results
   const native = await import("../rules/native/index.ts")
   const root = input.read(input.entry)
   const version = native.redoclySpecVersion(root)
   if (version === undefined) return input.results
-  const prefixes = prefixesOf(input.results)
-  const walk: Walk = { read: input.read, prefixes, places: new Set(), seen: new Map() }
-  walkNode(walk, root, native.redoclyTypeTree(version, true).Root, placeAt(walk, input.entry, []))
-  return input.results.filter((result) => {
-    if (NOT_ON_NODE.has(result.code) || result.source === undefined) return true
-    // only a result at or below a skipped place can be held by one
-    if (!underSkipped(prefixes, result.source, result.path)) return true
-    const node = nodeOf(walk.places, result.source, result.path)
-    return node === undefined || !skipped.has(node)
+  const tree = native.redoclyTypeTree(version, true).Root
+  const paths = namedOf(tree.properties["paths"])
+  const walk: Walk = {
+    read: input.read,
+    prefixes: prefixesOf(skippedPlaces(input.results)),
+    places: new Map(),
+    seen: new Map(),
+    pathItem: paths === undefined ? undefined : memberType(paths, "/", {}),
+  }
+  const at = { source: input.entry, path: [] }
+  walkNode(walk, root, tree, {
+    at,
+    parent: undefined,
+    prefix: walk.prefixes.get(input.entry),
+    inside: false,
+    unwalked: false,
   })
+  const rules = new Map(Object.entries(native.REDOCLY_VISITORS[FAMILIES[version]]))
+  const filter: Filter = { walk, rules, parsed: new Map() }
+  return input.results.filter((result) => kept(filter, result))
 }

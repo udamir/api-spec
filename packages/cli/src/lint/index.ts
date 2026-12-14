@@ -8,7 +8,7 @@ export { CHECK_CACHE_DIR, NO_CACHE, cacheKey, cached, fileCheckCache, type Check
 export { changeGroup } from './changes.ts';
 export { runCheck } from './pipeline.ts';
 export { applyPolicy, type PolicyInput, type PolicyResult } from './policy.ts';
-export { engineErrors, lintAssembled, type EngineError, type EngineProblem } from './redocly.ts';
+export { engineErrors, lintAssembled, type EngineError, type EngineProblem } from './engine.ts';
 export { PARSED_TREE, RESOLVED_REFERENCES } from './requirements.ts';
 export { CONFIGURABLE, LINT_RULES } from './rules.ts';
 export { inScope, type ScopeInput } from './scope.ts';

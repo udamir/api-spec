@@ -1,10 +1,14 @@
 // The meta-schemas each of Spectral's Ajv instances knows, as data: ajv-draft-04 (draft 4), Ajv with Spectral's
-// additions (draft-07 default, Spectral's draft-04 variant and draft-06), Ajv2019 and Ajv2020 (with their
-// vocabulary meta-schemas). Meta-schemas Ajv adds with `addMetaSchema` are compiled without format checks; the
-// two Spectral adds with `addSchema` check formats.
+// additions (draft-07 default and draft-06), Ajv2019 and Ajv2020 (with their vocabulary meta-schemas). Meta-schemas
+// Ajv adds with `addMetaSchema` are compiled without format checks; draft-06, which Spectral adds with `addSchema`,
+// checks formats. Spectral's draft-04 variant is not supported: the default instance checks a schema declaring
+// draft-04 against the draft4 instance's standard meta-schema (`meta.ts`).
+//
+// The meta-schema documents in `meta/` are the JSON Schema project's own (https://json-schema.org/, repository
+// json-schema-org/json-schema-spec, BSD-3-Clause or AFL-3.0), byte for byte as in that repository at the commits
+// d4c5b3a (draft-04), 06dec09 (draft-06), da318f9 (draft-07), 8a6c590 (2019-09) and 0e08f03 (2020-12).
 
 import draft04 from "./meta/draft-04.json" with { type: "json" }
-import draft04Spectral from "./meta/draft-04-spectral.json" with { type: "json" }
 import draft06 from "./meta/draft-06.json" with { type: "json" }
 import draft07 from "./meta/draft-07.json" with { type: "json" }
 import s2019 from "./meta/2019-09/schema.json" with { type: "json" }
@@ -51,7 +55,7 @@ export const INSTANCES: readonly Instance[] = [
   {
     name: "auto",
     vocab: VOCAB_7,
-    metas: [meta(draft07), meta(draft04Spectral, "$id", true), meta(draft06, "$id", true)],
+    metas: [meta(draft07), meta(draft06, "$id", true)],
     defaultMeta: "http://json-schema.org/draft-07/schema",
   },
   {

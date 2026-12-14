@@ -1,6 +1,6 @@
 // `@api-spec/lint/internal` (internal: no compatibility guarantee, may change in any release): what the `aspec lint`
 // command of `@api-spec/cli` needs beyond the public entries: the settings it parses (`--compat`, `--engine`), `config
-// print`, `explain` (with the catalog's version words), `migrate`, the Redocly dialect's locations and progress lines, and two helpers of the linter whose
+// print`, `explain` (with the catalog's version words), `migrate`, a Redocly rule set compiled in memory (the engine stage), the Redocly dialect's locations and progress lines, and two helpers of the linter whose
 // behaviour the command's output must share (`itemAt`, the text collation of targets).
 
 import type { ConvertOptions, ConvertResult } from "./convert/index.ts"
@@ -29,13 +29,19 @@ export type {
   ReportSetting,
   RuleExplanation,
 } from "./linter/index.ts"
-export { loadRuleset as loadRulesetUncached, loadVendorFiles, migrateConfiguration } from "./config/index.ts"
+export {
+  loadRuleset as loadRulesetUncached,
+  loadVendorFiles,
+  migrateConfiguration,
+  redoclyRuleset,
+} from "./config/index.ts"
 export type {
   LoadedRuleset,
   MigrateOptions,
   MigrationDialect,
   MigrationResult,
   NativeRuleMigration,
+  RedoclyRuleSeverity,
   VendorRuleMigration,
 } from "./config/index.ts"
 

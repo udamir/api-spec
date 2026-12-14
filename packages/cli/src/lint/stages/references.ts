@@ -41,18 +41,19 @@ function edgeFinding(tree: Tree, edge: Edge, at: At, extra: Partial<FindingInput
   });
 }
 
+function versionProblem(edge: ResolvedEdge, version: string, schemaTarget: boolean): At | undefined {
+  if (edge.target.version === undefined) return { rule: 'RV-001', template: 'no-version' };
+  if (edge.target.version !== version) return { rule: 'RV-001', template: 'stale-version' };
+  return schemaTarget && edge.target.rest !== '' ? { rule: 'RV-001', template: 'schema-fragment' } : undefined;
+}
+
 function versionFinding(tree: Tree, edge: ResolvedEdge, target: TreeFile): Finding[] {
   const { model } = target;
   /* v8 ignore next -- only model files reach this function */
   if (model === undefined) return [];
   const related = [{ file: target.path, role: 'target' }];
-  const at: At | undefined =
-    edge.target.version === undefined
-      ? { rule: 'RV-001', template: 'no-version' }
-      : edge.target.version === model.version
-        ? undefined
-        : { rule: 'RV-001', template: 'stale-version' };
   const missing = getAtPointer(model.content, edge.target.rest) === undefined;
+  const at = versionProblem(edge, model.version, target.kind === 'schema-model' && !missing);
   return [
     ...(at === undefined ? [] : [edgeFinding(tree, edge, at, { expected: model.version, related })]),
     ...(missing ? [edgeFinding(tree, edge, { rule: 'RF-002', template: 'missing-pointer' }, { related })] : []),

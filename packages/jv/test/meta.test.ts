@@ -1,6 +1,6 @@
-import { expectParity } from "./oracle.ts"
+import { standardDraft04, expectParity } from "./oracle.ts"
 // Meta-schema validation per Spectral Ajv instance, differential against Ajv configured as Spectral configures it:
-// ajv-draft-04 (draft4), Ajv with Spectral's draft-04 variant and draft-06 added (auto, draft-07 default), Ajv2019
+// ajv-draft-04 (draft4), Ajv with the standard draft-04 and draft-06 added (auto, draft-07 default), Ajv2019
 // and Ajv2020. The oracle for meta-schema errors is `ajv.validateSchema(schema)`, for the messages what `compile`
 // throws.
 
@@ -52,7 +52,7 @@ const spectralAjv = (name: Name, allErrors: boolean): AjvInstance => {
   addFormats(ajv)
   if (allErrors) ajvErrors(ajv)
   if (name === "auto") {
-    ajv.addSchema(require("@stoplight/spectral-functions/dist/schema/draft4.json"))
+    standardDraft04(ajv)
     ajv.addSchema(require("ajv/dist/refs/json-schema-draft-06.json"))
   }
   return ajv
@@ -124,6 +124,9 @@ const SCHEMAS: Readonly<Record<Name, readonly unknown[]>> = {
     { $schema: "", type: 1 },
     { $schema: D4, exclusiveMinimum: 5, type: "string" },
     { $schema: D4, minimum: "x" },
+    { $schema: D4, exclusiveMinimum: true, minimum: 1, multipleOf: 0 },
+    { $schema: "http://json-schema.org/draft-04/schema", exclusiveMaximum: true },
+    { $schema: `${D4}/definitions/positiveInteger` },
     { $schema: D6, examples: 5 },
     { $schema: D6, type: "string" },
     { $schema: "http://json-schema.org/schema", type: 1 },
@@ -229,7 +232,6 @@ describe("MetaRegistry.node (references into the meta-schemas)", () => {
     const cases: [Name, unknown, unknown][] = [
       ["auto", { $ref: D7 }, { type: "string", format: "x" }],
       ["auto", { $ref: D6 }, { $id: "not a uri ::", type: "string" }],
-      ["auto", { $ref: D4 }, { exclusiveMinimum: 5 }],
       ["auto", { $ref: `${D7}/definitions/nonNegativeInteger` }, -1],
       ["auto", { $ref: `${D6}/definitions/nonNegativeInteger` }, -1],
       ["auto", { $ref: `${D7}/definitions/stringArray` }, [1]],
@@ -240,6 +242,14 @@ describe("MetaRegistry.node (references into the meta-schemas)", () => {
       const dialect = name === "auto" ? "draft7" : name
       expect(new SchemaValidator().check(schema, value, { dialect })).toEqual(ajvOutcome(name, schema, value))
     }
+  })
+
+  it("does not resolve the draft-04 meta-schema from the default instance (no Spectral draft-04 variant)", () => {
+    const schema = { $ref: D4 }
+    expect(new SchemaValidator().check(schema, { exclusiveMinimum: 5 }, { dialect: "draft7" })).toEqual({
+      missing: true,
+      message: (ajvCompileError("auto", schema, false) as { message: string }).message,
+    })
   })
 
   it("follows references inside meta-schemas reached by $ref", () => {

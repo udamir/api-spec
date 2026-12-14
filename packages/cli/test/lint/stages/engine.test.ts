@@ -6,7 +6,7 @@ import { buildGraph } from '../../../src/graph/index.ts';
 import { defaultManifest } from '../../../src/layout/index.ts';
 import { NO_CACHE } from '../../../src/lint/cache.ts';
 import { ENGINE_MAP, BY_REDOCLY_ID } from '../../../src/lint/engineRules.ts';
-import { engineErrors, engineRuleConfig, lintAssembled, pointerOf } from '../../../src/lint/redocly.ts';
+import { engineErrors, engineRuleConfig, lintAssembled, pointerOf } from '../../../src/lint/engine.ts';
 import { ENGINE_STAGE } from '../../../src/lint/stages/engine.ts';
 import { REFERENCES_STAGE } from '../../../src/lint/stages/references.ts';
 
@@ -123,9 +123,50 @@ describe('engine stage', () => {
 
   it('configures every mapped Redocly rule and reads problem pointers', () => {
     expect(Object.keys(engineRuleConfig())).toHaveLength(ENGINE_MAP.flatMap((rule) => rule.redocly).length + 1);
-    expect(pointerOf({ pointer: '#/paths/~1a' })).toBe('/paths/~1a');
-    expect(pointerOf({ pointer: '/x' })).toBe('/x');
-    expect(pointerOf({})).toBe('');
-    expect(pointerOf(undefined)).toBe('');
+    expect(Object.values(engineRuleConfig()).every((level) => level === 'error')).toBe(true);
+    expect(pointerOf('/paths/~1a')).toBe('/paths/~1a');
+    expect(pointerOf('')).toBe('/');
+  });
+
+  it('knows every Redocly rule it configures', async () => {
+    const { redoclyRuleset } = await import('@api-spec/lint/internal');
+    expect((await redoclyRuleset(engineRuleConfig())).notes ?? []).toEqual([]);
+  });
+
+  it('writes the root pointer as Redocly does', async () => {
+    const problems = await lintAssembled({ openapi: '3.1.0', paths: {} });
+    expect(problems).toContainEqual({
+      code: 'struct',
+      pointer: '/',
+      message: 'The field `info` must be present on this level.',
+    });
+  });
+
+  it('refuses references to other documents: unmapped, so no engine error', async () => {
+    const document = {
+      openapi: '3.1.0',
+      info: { title: 'x', version: '1' },
+      servers: [{ url: 'https://api.example.com' }],
+      security: [],
+      paths: {},
+      components: { schemas: { A: { $ref: './other.yaml#/A' }, B: { $ref: 'https://x.invalid/b.yaml' } } },
+    };
+    const problems = await lintAssembled(document);
+    expect(problems.map((problem) => `${problem.code} ${problem.pointer}`)).toEqual([
+      'no-unresolved-refs /components/schemas/A',
+      'no-unresolved-refs /components/schemas/B',
+    ]);
+    expect(problems.every((problem) => !BY_REDOCLY_ID.has(problem.code))).toBe(true);
+    expect(await engineErrors(document)).toEqual([]);
+  });
+
+  it('reports a null server instead of crashing', async () => {
+    const problems = await lintAssembled({
+      openapi: '3.1.0',
+      info: { title: 'x', version: '1' },
+      servers: [null],
+      paths: {},
+    });
+    expect(problems.map((problem) => `${problem.code} ${problem.pointer}`)).toContain('struct /servers/0');
   });
 });

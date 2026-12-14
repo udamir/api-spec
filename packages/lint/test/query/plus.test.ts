@@ -27,7 +27,8 @@ describe("toPathArray (jsonpath-plus 10.4.0)", () => {
     expect(toPathArray("$[a,'b'].c^^.d~")).toEqual(["$", "a,'b", "c", "^", "^", "d", "~"])
     expect(toPathArray("$.a[?(@.x === 'y.z')]@string()")).toEqual(["$", "a", "?(@.x === 'y.z')", "@string()"])
     expect(toPathArray("$['a.b~c'].")).toEqual(["$", "a.b~c"])
-    expect(toPathArray("$.a[#9]")).toEqual(["$", "a", "#9"])
+    // a step holding `#` and digits is the filter set aside under that number: there is none, so `undefined`
+    expect(toPathArray("$.a[#9]")).toEqual(["$", "a", undefined])
   })
 })
 
@@ -37,6 +38,7 @@ describe("compilePlus", () => {
     expect(() => compilePlus("$.a@other()^")).toThrow('unsupported "@other()"')
     expect(() => compilePlus("$.a.@foo^")).toThrow('unsupported "@foo"')
     expect(() => compilePlus("$.a[?(@.b[?(@.c)])]^")).toThrow("unsupported")
+    expect(() => compilePlus("$.a[#9]^")).toThrow('unsupported "#n"')
   })
 
   it("compiles `$` alone to the root", () => {

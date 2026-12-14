@@ -62,6 +62,8 @@ export const nativeRules: Readonly<Record<string, readonly NativeRuleImplementat
 export { hasVendorFacet } from "./types.ts"
 export { messageStyleProblems } from "./messages.ts"
 export type { NativeProfile, NativeRuleImplementation, NativeRuleRequest, NativeSchemas } from "./types.ts"
-// Redocly's type trees, for the Redocly profile's skipped nodes in `fast-lint` (roadmap C5)
+// Redocly's type trees and rule visitors, for the Redocly profile's skipped nodes in `src/linter` (roadmap C5, D-108)
 export { treeOf as redoclyTypeTree, versionOf as redoclySpecVersion } from "./schema/document-schema-trees.ts"
 export type { NormalizedNodeType as RedoclyNodeType } from "./schema/document-schema-types.ts"
+export { REDOCLY_VISITORS, type RedoclyFamily } from "./redocly-visitors.ts"
+export type { TreeVersion as RedoclySpecVersion } from "./schema/document-schema-trees.ts"

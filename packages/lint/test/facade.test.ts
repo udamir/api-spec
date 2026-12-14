@@ -60,6 +60,7 @@ describe("@api-spec/lint entries", () => {
       "migrateConfiguration",
       "redoclyApiAlias",
       "redoclyLocator",
+      "redoclyRuleset",
       "textCollator",
       "versionsText",
     ])
@@ -83,6 +84,7 @@ describe("@api-spec/lint entries", () => {
     )
     expect(internal.loadRulesetUncached).toBe(config.loadRuleset)
     expect(internal.loadVendorFiles).toBe(config.loadVendorFiles)
+    expect(internal.redoclyRuleset).toBe(config.redoclyRuleset)
     expect(internal.migrateConfiguration).toBe(config.migrateConfiguration)
     expect(internal.itemAt).toBe(core.itemAt)
     expect(internal.textCollator).toBe(core.textCollator)

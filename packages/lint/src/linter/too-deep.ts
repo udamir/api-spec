@@ -2,12 +2,12 @@
 // reject the run and stop a multi-file lint, as it crashes Spectral. The input gets one `document-too-deep` error
 // instead (the engine reports the same code when a later stage stops at the stack limit).
 //
-// Reading YAML, and JSON through Spectral's `Yaml` parser, has no depth limit (`@api-spec/yaml` keeps its own stacks,
-// D-178), but the rules' results on a deep document take memory quadratic in its depth: a document nested deeper than
-// the adapters' `MAX_DEPTH` (2,000 levels, D-183) is not linted. What else ends here: an alias that expands into itself
-// (`AliasCycleError`, where Spectral overflows the stack), JavaScript's size limits on a value being built (`Invalid
-// string length`, `Invalid array length`), and the recursion of the tolerant `Json` parser of referenced `.json` files
-// that `JSON.parse` rejects, on such files nested thousands of levels deep.
+// Reading YAML, and JSON through Spectral's `Yaml` parser, has no depth limit (the loader in `src/parse/spectral-yaml/`
+// keeps its own stacks, D-178), but the rules' results on a deep document take memory quadratic in its depth: a
+// document nested deeper than the adapters' `MAX_DEPTH` (2,000 levels, D-183) is not linted. What else ends here: an
+// alias that expands into itself (`AliasCycleError`, where Spectral overflows the stack), JavaScript's size limits on a
+// value being built (`Invalid string length`, `Invalid array length`), and the recursion of the tolerant `Json` parser
+// of referenced `.json` files that `JSON.parse` rejects, on such files nested thousands of levels deep.
 
 import { DocumentTooDeepError } from "../parse/index.ts"
 import { EMPTY_RANGE } from "../core/index.ts"

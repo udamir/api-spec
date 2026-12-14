@@ -30,7 +30,7 @@ export function isBuildStale(): boolean {
 }
 
 /**
- * `@api-spec/yaml` (the CLI's YAML reader, also `@api-spec/lint`'s), `@api-spec/jv` and `@api-spec/lint` (for `aspec lint`), which
+ * `@api-spec/yaml` (the CLI's YAML reader), `@api-spec/jv` and `@api-spec/lint` (for `aspec lint`), which
  * the built CLI imports from their `dist`, as a user installs them, in dependency order. Each builds in about a second,
  * so they are always rebuilt rather than checked for staleness.
  */

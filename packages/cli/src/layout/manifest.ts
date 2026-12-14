@@ -90,7 +90,7 @@ export const MANIFEST_SCHEMA: JsonObject = {
       pattern: PREFIX,
       description: 'Route prefix not mirrored as folders; {version} stands for one segment (default: none).',
     },
-    sharing: { enum: ['isolated', 'shared'], description: 'Sharing mode, chosen at init (default isolated).' },
+    sharing: { enum: ['shared', 'isolated'], description: 'Sharing mode, chosen at init (default shared).' },
     change: {
       type: 'object',
       additionalProperties: false,
@@ -222,7 +222,7 @@ export function manifestOf(value: JsonObject): Manifest {
     dialect: '3.1',
     apiFolder: normalizeFolder(stringOr(value, 'apiFolder', '/api')),
     stripApiPathPrefix: stringOr(value, 'stripApiPathPrefix', ''),
-    sharing: stringOr(value, 'sharing', 'isolated') === 'shared' ? 'shared' : 'isolated',
+    sharing: stringOr(value, 'sharing', 'shared') === 'isolated' ? 'isolated' : 'shared',
     change: { tagPattern: stringOr(getObject(value, 'change'), 'tagPattern', DEFAULT_TAG_PATTERN) },
     layout: {
       clonePrefixLength: numberOr(getObject(value, 'layout'), 'clonePrefixLength', DEFAULT_CLONE_PREFIX_LENGTH),
@@ -321,7 +321,7 @@ export function effectiveLayout(manifest: Manifest | undefined, flags: LayoutFla
     sharing: resolveSetting({
       ...optional('flag', flags.sharing),
       ...optional('manifest', manifest?.sharing),
-      fallback: 'isolated',
+      fallback: 'shared',
     }),
   };
 }

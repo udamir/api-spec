@@ -1,4 +1,6 @@
-// ANSI styling as chalk 4 applies it, and text measuring as strip-ansi 6 and string-width 4 do it.
+// ANSI styling as chalk 4 applies it, stripping as strip-ansi 6 does it, and text measuring by string-width 4.
+
+import stringWidth from "string-width"
 
 import { itemAt } from "../core/index.ts"
 
@@ -58,58 +60,5 @@ const ANSI =
 /** strip-ansi 6. */
 export const stripAnsi = (text: string): string => text.replace(ANSI, "")
 
-/**
- * Emoji as emoji-regex 8.0.0 (Unicode 12) matches them: the runtime's RGI emoji, minus the code points assigned after
- * Unicode 12 in the emoji blocks, plus the single code points that emoji-regex 8 matches but RGI does not. Compiling
- * the `v`-flag expression takes about 7 ms, so it is built on first use (only `pretty` measures widths).
- */
-let emoji: RegExp | undefined
-const emojiExpression = (): RegExp =>
-  (emoji ??= new RegExp(
-    String.raw`(?![\u{1F6D6}-\u{1F6DF}\u{1F6FB}-\u{1F6FF}\u{1F7F0}-\u{1F7FF}\u{1F90C}\u{1F972}\u{1F977}-\u{1F979}` +
-      String.raw`\u{1F9A3}\u{1F9A4}\u{1F9AB}-\u{1F9AD}\u{1F9CB}\u{1F9CC}\u{1FA74}-\u{1FA77}\u{1FA7B}-\u{1FA7F}` +
-      String.raw`\u{1FA83}-\u{1FA8F}\u{1FA96}-\u{1FAFF}])\p{RGI_Emoji}` +
-      String.raw`|[\u261D\u26F9\u270C\u270D\u{1F1E6}-\u{1F1FF}\u{1F3CB}\u{1F3CC}\u{1F574}\u{1F575}\u{1F590}]`,
-    "gv",
-  ))
-
-/** is-fullwidth-code-point 3: East Asian wide and fullwidth ranges. */
-const FULLWIDTH: readonly (readonly [number, number])[] = [
-  [0x1100, 0x115f],
-  [0x2329, 0x232a],
-  [0x2e80, 0x303e],
-  [0x3040, 0x3247],
-  [0x3250, 0x4dbf],
-  [0x4e00, 0xa4c6],
-  [0xa960, 0xa97c],
-  [0xac00, 0xd7a3],
-  [0xf900, 0xfaff],
-  [0xfe10, 0xfe19],
-  [0xfe30, 0xfe6b],
-  [0xff01, 0xff60],
-  [0xffe0, 0xffe6],
-  [0x1b000, 0x1b001],
-  [0x1f200, 0x1f251],
-  [0x20000, 0x3fffd],
-]
-
-const isFullwidth = (code: number): boolean => FULLWIDTH.some(([low, high]) => code >= low && code <= high)
-
-/** Zero-width for string-width 4: C0 and C1 controls, DEL, combining diacritical marks. */
-const isZeroWidth = (code: number): boolean =>
-  code <= 0x1f || (code >= 0x7f && code <= 0x9f) || (code >= 0x300 && code <= 0x36f)
-
-const PRINTABLE_ASCII = /^[ -~]*$/
-
-/** string-width 4.2.3: columns of `text` in a terminal. */
-export const stringWidth = (text: string): number => {
-  if (PRINTABLE_ASCII.test(text)) return text.length
-  const plain = stripAnsi(text).replace(emojiExpression(), "  ")
-  let width = 0
-  for (const char of plain) {
-    // `for…of` yields whole code points, so `codePointAt(0)` is defined.
-    const code = Number(char.codePointAt(0))
-    if (!isZeroWidth(code)) width += isFullwidth(code) ? 2 : 1
-  }
-  return width
-}
+/** Columns of `text` in a terminal: the `string-width` package Spectral's `pretty` and `stylish` formatters use. */
+export { stringWidth }

@@ -1,8 +1,8 @@
 /**
  * Projection normalization. Siblings of `$ref` exist only in the tree:
  * - generator form: a projection `{ $ref, …siblings }` becomes `allOf: [{ $ref }, { …siblings }]`, composition kept;
- * - render form (after the merge): `false` properties are dropped, except in direct `oneOf`/`anyOf` branches where
- *   they tell the variants apart (the merge distributed the exclusions into the branches).
+ * - render form (after the merge): a `false` property can be omitted from a closed object when the closure
+ *   still forbids it. Open objects retain the assertion.
  */
 import { getProp, isJsonArray, isJsonObject, objectFromEntries, type Json, type JsonObject } from '../util/index.ts';
 import { mapSchemas, type SchemaSite } from './walk.ts';
@@ -29,9 +29,20 @@ export function generatorForm(doc: JsonObject): JsonObject {
 
 function withoutExclusions(schema: JsonObject, site: SchemaSite): Json {
   const properties = getProp(schema, 'properties');
-  if (site.branch || !isJsonObject(properties)) return schema;
+  if (
+    site.branch ||
+    !isJsonObject(properties) ||
+    getProp(schema, 'additionalProperties') !== false ||
+    getProp(schema, 'patternProperties') !== undefined
+  )
+    return schema;
   const excluded = new Set(Object.keys(properties).filter((name) => isExcluded(getProp(properties, name))));
-  if (excluded.size === 0) return schema;
+  const required = getProp(schema, 'required');
+  if (
+    excluded.size === 0 ||
+    (isJsonArray(required) && required.some((name) => typeof name === 'string' && excluded.has(name)))
+  )
+    return schema;
   return withoutProperties(schema, excluded);
 }
 
@@ -48,7 +59,7 @@ export function withoutProperties(schema: JsonObject, names: ReadonlySet<string>
   );
 }
 
-/** The render form's exclusions: `false` properties dropped outside `oneOf`/`anyOf` branches. */
+/** Remove exclusions only where the same closed object still forbids those names. */
 export function dropExclusions(doc: JsonObject): JsonObject {
   return mapSchemas(doc, withoutExclusions);
 }

@@ -172,14 +172,17 @@ class DraftWrites {
     return isObjectLike(node) && hasOwn(node, key) ? Reflect.get(node, key) : undefined
   }
 
-  /** lodash `get(draft, path)`. */
+  /** The value at `path`, written values first (json-ref-resolver's `get(draft, path)`). */
   get(path: readonly string[]): unknown {
     let node = this.root
     for (const key of path) node = this.read(node, key)
     return node
   }
 
-  /** lodash `set(draft, path, value)` on a path that exists: each object on the way is copied. */
+  /**
+   * Writes `value` at a path that exists (json-ref-resolver's `set(draft, path, value)`): each object on the way is
+   * copied.
+   */
   set(path: readonly string[], value: unknown, raw = false): void {
     let node = this.root
     path.forEach((key, i) => {

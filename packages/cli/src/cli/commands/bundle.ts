@@ -159,6 +159,7 @@ function bundleOptions(flags: BundleFlags, manifest: Manifest): BundleOptions {
     skipCheck: flags.skipCheck,
     stampSource: manifest.bundle.stampSource,
     stripExtensions: manifest.bundle.stripExtensions,
+    sharing: manifest.sharing,
   };
 }
 

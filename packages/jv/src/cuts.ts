@@ -1,6 +1,7 @@
-// References that Spectral's resolver (json-ref-resolver) leaves as `{ $ref }` in the resolved tree: local
-// references whose target does not exist (broken), and references on a cycle (cut). A site is cut when a target
-// that contains it lies in the same strongly connected component of the target graph as the site's own target.
+// Reproduces the behaviour of Spectral's resolver (json-ref-resolver): the references it leaves as `{ $ref }` in the
+// resolved tree: local references whose target does not exist (broken), and references on a cycle (cut). A site is cut
+// when a target that contains it lies in the same strongly connected component of the target graph as the site's own
+// target.
 
 import { getProp, isObjectLike, itemAt, unescapePointerToken } from "./base.ts"
 

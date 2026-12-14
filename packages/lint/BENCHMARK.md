@@ -462,6 +462,18 @@ The private sub-packages were merged into one `src/` tree and the `aspec lint` c
 
 The modules the command loads at startup are the same code in a different chunk layout (997 KB against 994 KB of JavaScript). The output differential (`scripts/output-differential.ts`, 28 cells) is byte-identical against the baseline; the warm per-document budgets of `bench:check` are unchanged.
 
+## Ambiguous paths index and Redocly's walk skips (2026-12-14)
+
+`no-ambiguous-paths` now uses the mask and literal index of `@api-spec/cli`'s former engine stage instead of comparing each key with every earlier key of its group, and the Redocly skip pass (D-108) follows Redocly 2.87.0's visitor contexts. The check alone, generated REST trees (`/r{i}`, `/r{i}/{id}`, `/r{i}/{id}/s{j}`, `/r{i}/{id}/s{j}/{sid}`, one ambiguous key in 50 resources), fresh process per sample, arms alternating:
+
+| Path keys | pairwise per group | mask index |
+|---|---|---|
+| 1,001 | 2.7–3.2 ms | 1.2 ms |
+| 6,002 | 50–62 ms | 6.6 ms |
+| 20,000 | 726–1,125 ms | 18 ms |
+
+On the 82-document corpus with Redocly `all` (CPU profile, self time): `ambiguous-paths.ts` 13.6 → 4.1 ms, the skip pass 1.4 → 5.0 ms (the gate imports it only when a document has `struct` or `no-unresolved-refs` results or a path key without `/`). Seven interleaved pairs of the corpus and the GitHub document under Redocly `recommended` and `all` (this tree against the same tree with the four changed files at HEAD) differ inside the run-to-run noise in both directions, with identical result counts (corpus 17,204 / 147,225; GitHub 2,271 / 49,754). Measured at load 14–20 (other benchmarks on the machine), so `bench/results/presets.json` was not re-recorded: a re-run there slowed every preset by about 40%, including those that run neither change, with unchanged result counts.
+
 ## Failures and what was not measured
 
 - Spectral on the Stripe split: killed after 31 minutes (one attempt). Spectral on the 82-document corpus with the Stripe split ran 34 CPU-minutes before it was stopped, so the corpus is 81 documents for every tool.

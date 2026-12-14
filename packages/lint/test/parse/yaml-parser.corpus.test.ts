@@ -1,8 +1,8 @@
-// The YAML parser swap (@api-spec/yaml for @stoplight/yaml-ast-parser) changes nothing the linter sees: every corpus
-// document parses through `parseYaml` and `redoclyLocator` exactly as through their e0d0fb4 versions (data with key
-// order and shared objects, every diagnostic, node count, `hasRefs`, the range and key range of every path with
-// `closest` false and true and missing children, Redocly's positions with and without `onKey`). Every path with
-// FAST_LINT_FULL=1, else the first 500 per file; the vendors' test corpus only with FAST_LINT_FULL=1.
+// The YAML parser swap (the loader of `src/parse/spectral-yaml/` for @stoplight/yaml-ast-parser) changes nothing the
+// linter sees: every corpus document parses through `parseYaml` and `redoclyLocator` exactly as through their e0d0fb4
+// versions (data with key order and shared objects, every diagnostic, node count, `hasRefs`, the range and key range of
+// every path with `closest` false and true and missing children, Redocly's positions with and without `onKey`). Every
+// path with FAST_LINT_FULL=1, else the first 500 per file; the vendors' test corpus only with FAST_LINT_FULL=1.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"

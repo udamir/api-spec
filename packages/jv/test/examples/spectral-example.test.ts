@@ -368,4 +368,18 @@ describe("oasExample kernel", () => {
     })
     expect(actual).toBe(expected)
   })
+
+  it("validates through a copy when the validator reads the schema's pointer as another node or none", async () => {
+    const raw = {
+      openapi: "3.0.3",
+      components: {
+        schemas: {
+          "S%41": { type: "string", example: 1 },
+          SA: { type: "integer" },
+          "T%25": { type: "string", example: 2 },
+        },
+      },
+    }
+    expect(await differential(raw, ["oas3", "oas3_0"], 3)).toBeGreaterThan(3)
+  })
 })

@@ -8,6 +8,13 @@ const ajvRequire = createRequire(require.resolve("ajv"))
 const fastDeepEqual = ajvRequire("fast-deep-equal") as (a: unknown, b: unknown) => boolean
 const ajvUcs2length = (require("ajv/dist/runtime/ucs2length") as { default: (str: string) => number }).default
 
+/** `leaf` inside 100,000 levels of alternating arrays and objects. */
+const nest = (leaf: unknown): unknown => {
+  let value = leaf
+  for (let i = 0; i < 100_000; i++) value = i % 2 === 0 ? [value] : { a: value }
+  return value
+}
+
 describe("equal", () => {
   it("compares JSON values deeply", () => {
     expect(equal(1, 1)).toBe(true)
@@ -27,7 +34,18 @@ describe("equal", () => {
     expect(equal([], {})).toBe(false)
     expect(equal({ 0: 1, length: 1 }, [1])).toBe(false)
     expect(equal(Object.create(null), Object.create(null))).toBe(true)
-    expect(equal(Object.create(null), {})).toBe(false)
+  })
+
+  it("does not compare prototypes (known deviation from fast-deep-equal)", () => {
+    expect(fastDeepEqual(Object.create(null), {})).toBe(false)
+    expect(equal(Object.create(null), {})).toBe(true)
+    expect(equal(Object.assign(Object.create(null) as object, { a: [1] }), { a: [1] })).toBe(true)
+    expect(equal(Object.assign(Object.create(null) as object, { a: 1 }), { a: 2 })).toBe(false)
+  })
+
+  it("compares values nested 100,000 levels deep without a stack overflow", () => {
+    expect(equal(nest(1), nest(1))).toBe(true)
+    expect(equal(nest(1), nest(2))).toBe(false)
   })
 
   it("equals fast-deep-equal 3.1.3 on JSON values", () => {
@@ -57,7 +75,7 @@ describe("equal", () => {
 })
 
 describe("ucs2length", () => {
-  it("counts surrogate pairs as one character", () => {
+  it("counts code points: a surrogate pair once, a lone surrogate once", () => {
     expect(ucs2length("")).toBe(0)
     expect(ucs2length("abc")).toBe(3)
     expect(ucs2length("😀")).toBe(1)
@@ -65,6 +83,9 @@ describe("ucs2length", () => {
     expect(ucs2length("\ud83d")).toBe(1)
     expect(ucs2length("\ud83da")).toBe(2)
     expect(ucs2length("\ude00\ud83d")).toBe(2)
+    expect(ucs2length("\ud83d\ud83d\ude00")).toBe(2)
+    expect(ucs2length("\ud83d\ude00\ude00")).toBe(2)
+    expect(ucs2length("😀😀")).toBe(2)
   })
 
   it("equals Ajv's ucs2length", () => {

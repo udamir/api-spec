@@ -1,11 +1,11 @@
-// A port of @stoplight/better-ajv-errors 1.0.3 (Apache-2.0, Atlassian): Ajv errors grouped in a tree by instance
-// path, redundant errors filtered (an `anyOf` level with deeper errors, enum-only levels with siblings), worded per
-// keyword, with an enum suggestion by Levenshtein distance (leven 3.1.0). Runs only for invalid values.
+// Reproduces the error grouping and wording of @stoplight/better-ajv-errors 1.0.3, written from its observed output
+// and the tests: Ajv errors are grouped in a tree by instance path, redundant groups are dropped (an `anyOf` level that
+// has deeper errors, enum-only levels that have siblings), the rest are worded per keyword, and an `enum` error gets
+// the closest allowed string as a suggestion (Levenshtein distance). Runs only for invalid values.
 
-import { itemAt, unescapePointerToken, type Segment } from "./base.ts"
+import { getProp, isObjectLike, itemAt, unescapePointerToken, type Segment } from "./base.ts"
 import type { AjvError } from "./types.ts"
 
-/** One message of better-ajv-errors. */
 export interface BetterError {
   /** The message, as better-ajv-errors words it. */
   readonly error: string
@@ -15,169 +15,184 @@ export interface BetterError {
   readonly suggestion?: string
 }
 
-class TreeNode {
-  readonly children = new Map<string, TreeNode>()
-  errors: AjvError[] | null
-  constructor(errors: AjvError[] | null) {
-    this.errors = errors
-  }
+/** The levels of an instance path: a property, optionally with one array index (`/items/0`). */
+const LEVEL = /\/[\w$-]+(\/\d+)?/g
+
+/** One level of the tree: the errors at it and the deeper levels, both in the order they first appear. */
+class Level {
+  errors: AjvError[] = []
+  readonly below = new Map<string, Level>()
 }
 
-const JSON_POINTERS = /\/[\w$_-]+(\/\d+)?/g
-const QUOTES = /['"]/g
-const NOT = /NOT/g
-const FIRST_LETTER = /^[a-z]/
+/** The levels of an error's instance path; `null` for a path without one (such an error is left out). */
+const levelsOf = (instancePath: string): readonly string[] | null =>
+  instancePath === "" ? [""] : instancePath.match(LEVEL)
 
-const cleanAjvMessage = (word: string): string => word.replace(QUOTES, '"').replace(NOT, "not")
-const capitalize = (word: string): string => word.replace(FIRST_LETTER, (c) => c.toUpperCase())
-
-const makeTree = (errors: readonly AjvError[]): TreeNode => {
-  const root = new TreeNode(null)
+const buildTree = (errors: readonly AjvError[]): Level => {
+  const root = new Level()
   for (const error of errors) {
-    const paths = error.instancePath === "" ? [""] : error.instancePath.match(JSON_POINTERS)
-    if (paths === null) continue
-    let node = root
-    paths.forEach((path, i) => {
-      let next = node.children.get(path)
+    const levels = levelsOf(error.instancePath)
+    if (levels === null) continue
+    let level = root
+    for (const name of levels) {
+      let next = level.below.get(name)
       if (next === undefined) {
-        next = new TreeNode([])
-        node.children.set(path, next)
+        next = new Level()
+        level.below.set(name, next)
       }
-      if (i === paths.length - 1) next.errors?.push(error)
-      node = next
-    })
+      level = next
+    }
+    level.errors.push(error)
   }
   return root
 }
 
-const errorsOf = (node: TreeNode): readonly AjvError[] => node.errors ?? []
+const isEnumOnly = (level: Level): boolean =>
+  level.errors.length > 0 && level.errors.every((error) => error.keyword === "enum")
 
-const onlyEnums = (errors: readonly AjvError[]): boolean =>
-  errors.length > 0 && errors.every((e) => e.keyword === "enum")
-
-const filterRedundantErrors = (node: TreeNode, parent: TreeNode | null, key: string): void => {
-  if (errorsOf(node).some((e) => e.keyword === "anyOf") && node.children.size > 0) node.errors = null
-  if (parent !== null && onlyEnums(errorsOf(node)) && parent.children.size > 1) parent.children.delete(key)
-  for (const [childKey, child] of node.children) filterRedundantErrors(child, node, childKey)
-}
-
-/** The lengths and offset left after trimming the common prefix and suffix of two strings. */
-const trim = (left: string, right: string): readonly [number, number, number] => {
-  let leftLength = left.length
-  let rightLength = right.length
-  while (leftLength > 0 && left.charCodeAt(leftLength - 1) === right.charCodeAt(rightLength - 1)) {
-    leftLength--
-    rightLength--
+/**
+ * Drops redundant groups below `parent`: the errors of an `anyOf` level with deeper levels, and an enum-only level
+ * (with everything below it) while its parent has other levels. Levels are visited in order, so of several enum-only
+ * siblings the last one stays.
+ */
+const prune = (parent: Level): void => {
+  for (const [name, level] of parent.below) {
+    if (level.below.size > 0 && level.errors.some((error) => error.keyword === "anyOf")) level.errors = []
+    if (isEnumOnly(level)) {
+      if (parent.below.size > 1) parent.below.delete(name)
+    } else prune(level)
   }
-  let start = 0
-  while (start < leftLength && left.charCodeAt(start) === right.charCodeAt(start)) start++
-  return [leftLength - start, rightLength - start, start]
 }
 
-/** leven 3.1.0: the Levenshtein distance. */
+/** Turns `row`, the previous row of the distance table, into row `i`, the one of code unit `code`. */
+const nextRow = (row: number[], code: number, b: string, i: number): void => {
+  let diagonal = itemAt(row, 0)
+  row[0] = i
+  for (let j = 1; j <= b.length; j++) {
+    const above = itemAt(row, j)
+    row[j] = Math.min(above + 1, itemAt(row, j - 1) + 1, diagonal + (code === b.charCodeAt(j - 1) ? 0 : 1))
+    diagonal = above
+  }
+}
+
+/** The Levenshtein distance of two strings, by UTF-16 code unit (Wagner-Fischer, one row). */
 export const leven = (a: string, b: string): number => {
   if (a === b) return 0
-  const [left, right] = a.length > b.length ? [b, a] : [a, b]
-  const [leftLength, rightLength, start] = trim(left, right)
-  if (leftLength === 0) return rightLength
-  const row = Array.from({ length: leftLength }, (_, i) => i + 1)
-  let result = 0
-  for (let j = 0; j < rightLength; j++) {
-    const code = right.charCodeAt(start + j)
-    let diagonal = j
-    result = j + 1
-    for (let i = 0; i < leftLength; i++) {
-      const substitution = code === left.charCodeAt(start + i) ? diagonal : diagonal + 1
-      diagonal = itemAt(row, i)
-      result = Math.min(substitution, diagonal + 1, result + 1)
-      row[i] = result
-    }
-  }
-  return result
+  const row = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) nextRow(row, a.charCodeAt(i - 1), b, i)
+  return itemAt(row, b.length)
 }
 
-interface Context {
-  readonly data: unknown
-  readonly propertyPath: readonly Segment[]
-}
-
-/** jsonpointer 5.0.1 `get` on the target value. */
-const valueAt = (data: unknown, path: string): unknown => {
-  if (path === "") return data
-  let value = data
-  const tokens = path.split("/")
-  for (let i = 1; i < tokens.length; i++) {
-    if (typeof value !== "object" || value === null) return undefined
-    value = Reflect.get(value, unescapePointerToken(itemAt(tokens, i)))
+/** The value at an instance path inside `target`, read through objects and arrays only. */
+const valueAt = (target: unknown, instancePath: string): unknown => {
+  if (instancePath === "") return target
+  let value = target
+  for (const token of instancePath.split("/").slice(1)) {
+    if (!isObjectLike(value)) return undefined
+    value = getProp(value, unescapePointerToken(token))
   }
   return value
 }
 
-const propertyName = (ctx: Context, path: string): Segment | null => {
-  const slash = path.lastIndexOf("/")
-  if (slash !== -1) return path.slice(slash + 1)
-  return ctx.propertyPath.length === 0 ? null : itemAt(ctx.propertyPath, ctx.propertyPath.length - 1)
+/** How a message names the value: `"name" property` after the last path segment, else `null`. */
+const propertyOf = (instancePath: string, propertyPath: readonly Segment[]): string | null => {
+  if (instancePath !== "") return `"${instancePath.slice(instancePath.lastIndexOf("/") + 1)}" property`
+  const last = propertyPath.at(-1)
+  return last === undefined ? null : `"${String(last)}" property`
 }
 
-const prettyPropertyName = (ctx: Context, path: string): string => {
-  const name = propertyName(ctx, path)
-  return name === null ? capitalize(typeof valueAt(ctx.data, path)) : `"${name}" property`
+/** `Object`, `String`, `Undefined`, …: the capitalized `typeof` of the value. */
+const typeName = (value: unknown): string => {
+  const type = typeof value
+  return type.charAt(0).toUpperCase() + type.slice(1)
 }
 
-const bestMatch = (allowed: readonly unknown[], current: unknown): string | null => {
-  if (typeof current !== "string") return null
-  const matches = allowed
-    .filter((v): v is string => typeof v === "string")
-    .map((value) => ({ value, weight: leven(value, current) }))
-    .sort((x, y) => (x.weight > y.weight ? 1 : x.weight < y.weight ? -1 : 0))
-  const best = matches[0]
-  if (best === undefined) return null
-  return allowed.length === 1 || best.weight < best.value.length ? best.value : null
+/** Ajv's message with `NOT` lowered and single quotes made double. */
+const softened = (message: string): string => message.replace(/NOT/g, "not").replace(/'/g, '"')
+
+const wordError = (error: AjvError, propertyPath: readonly Segment[], target: unknown): BetterError => {
+  const { keyword, instancePath, message } = error
+  const property = propertyOf(instancePath, propertyPath)
+  if (keyword === "additionalProperties")
+    return {
+      error: `Property "${String(error.params["additionalProperty"])}" is not expected to be here`,
+      path: instancePath,
+    }
+  if (keyword === "errorMessage") return { error: message, path: instancePath }
+  if (keyword === "type") return { error: `${property ?? "Value"} type ${message}`, path: instancePath }
+  const subject = property ?? typeName(valueAt(target, instancePath))
+  return { error: `${subject} ${softened(message)}`, path: instancePath }
 }
 
-const printValue = (value: unknown): string =>
+/** The allowed values of enum errors, in order, each once (`SameValueZero`). */
+const allowedValues = (errors: readonly AjvError[]): unknown[] => {
+  const values: unknown[] = []
+  for (const error of errors) {
+    const allowed = error.params["allowedValues"]
+    for (const value of Array.isArray(allowed) ? allowed : [allowed]) if (!values.includes(value)) values.push(value)
+  }
+  return values
+}
+
+/** The allowed string to suggest for `actual`: the only allowed value, or the closest one if close enough. */
+const closest = (actual: unknown, allowed: readonly unknown[]): string | undefined => {
+  if (typeof actual !== "string") return undefined
+  if (allowed.length === 1) {
+    const only = allowed[0]
+    return typeof only === "string" ? only : undefined
+  }
+  let best: string | undefined
+  let bestDistance = Infinity
+  for (const value of allowed) {
+    if (typeof value !== "string") continue
+    const distance = leven(actual, value)
+    if (distance < bestDistance) {
+      best = value
+      bestDistance = distance
+    }
+  }
+  return best !== undefined && bestDistance < best.length ? best : undefined
+}
+
+/** An allowed value in the list: a string in double quotes as it is, anything else as JSON. */
+const listedValue = (value: unknown): string =>
   typeof value === "string" ? `"${value}"` : (JSON.stringify(value) ?? "")
 
-const enumError = (error: AjvError, allowed: readonly unknown[], ctx: Context): BetterError => {
-  const path = error.instancePath
-  const text = `${prettyPropertyName(ctx, path)} ${error.message}: ${allowed.map(printValue).join(", ")}`
-  const match = bestMatch(allowed, valueAt(ctx.data, path))
-  return match === null ? { error: text, path } : { error: text, path, suggestion: `Did you mean "${match}"?` }
+/** One error for the enum errors of a level: the first one's message with every allowed value listed. */
+const wordEnums = (errors: readonly AjvError[], propertyPath: readonly Segment[], target: unknown): BetterError => {
+  const { instancePath, message } = itemAt(errors, 0)
+  const actual = valueAt(target, instancePath)
+  const allowed = allowedValues(errors)
+  const listed = allowed.map(listedValue).join(", ")
+  const subject = propertyOf(instancePath, propertyPath) ?? typeName(actual)
+  const text = `${subject} ${message}: ${listed}`
+  const suggestion = closest(actual, allowed)
+  return suggestion === undefined
+    ? { error: text, path: instancePath }
+    : { error: text, path: instancePath, suggestion: `Did you mean "${suggestion}"?` }
 }
 
-const singleError = (e: AjvError, ctx: Context): BetterError => {
-  const path = e.instancePath
-  if (e.keyword === "additionalProperties")
-    return { error: `Property "${String(e.params["additionalProperty"])}" is not expected to be here`, path }
-  if (e.keyword === "errorMessage") return { error: e.message, path }
-  if (e.keyword !== "type") return { error: `${prettyPropertyName(ctx, path)} ${cleanAjvMessage(e.message)}`, path }
-  const name = propertyName(ctx, path)
-  return { error: name === null ? `Value type ${e.message}` : `"${name}" property type ${e.message}`, path }
-}
-
-const createErrors = (node: TreeNode, ctx: Context, out: BetterError[]): void => {
-  const errors = errorsOf(node)
-  const first = errors[0]
-  if (first !== undefined && onlyEnums(errors)) {
-    const allowed = new Set(errors.flatMap((e) => toArray(e.params["allowedValues"])))
-    out.push(enumError(first, [...allowed], ctx))
-    return
+const collect = (level: Level, propertyPath: readonly Segment[], target: unknown, out: BetterError[]): void => {
+  for (const below of level.below.values()) {
+    if (isEnumOnly(below)) {
+      out.push(wordEnums(below.errors, propertyPath, target))
+      continue
+    }
+    for (const error of below.errors) out.push(wordError(error, propertyPath, target))
+    collect(below, propertyPath, target, out)
   }
-  for (const error of errors) out.push(singleError(error, ctx))
-  for (const child of node.children.values()) createErrors(child, ctx, out)
 }
 
-const toArray = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [value])
-
-/** `betterAjvErrors(schema, errors, { propertyPath, targetValue })`. */
+/** better-ajv-errors' results for Ajv errors of `targetValue`, which sits at `propertyPath` in the document. */
 export const betterAjvErrors = (
   errors: readonly AjvError[],
   propertyPath: readonly Segment[],
   targetValue: unknown,
 ): BetterError[] => {
-  const tree = makeTree(errors)
-  filterRedundantErrors(tree, null, "")
+  if (errors.length === 0) return []
+  const root = buildTree(errors)
+  prune(root)
   const out: BetterError[] = []
-  createErrors(tree, { data: targetValue, propertyPath }, out)
+  collect(root, propertyPath, targetValue, out)
   return out
 }

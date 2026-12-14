@@ -2,7 +2,7 @@
  * The lint engine's rules: Redocly's `recommended` ruleset for OpenAPI 3.1, adapted to a tree, with
  * each Redocly rule exposed under an aspec id. Left out on purpose: `info-license*` and `no-server-example.com`
  * (contract policy, not structure), `no-unused-components` (RV-008 and public models), `spec-ref-siblings` (siblings
- * are projections), the example rules (EX-005 validates examples with Ajv and maps them to tree lines), and
+ * are projections), the example rules (EX-005 validates examples with `@api-spec/jv` and maps them to tree lines), and
  * the rules `recommended` turns off.
  */
 import { defineRule, type Level, type RuleDef } from '../report/index.ts';

@@ -35,9 +35,14 @@ const SIBLING_BLOCKERS: ReadonlySet<string> = new Set([
   'discriminator',
 ]);
 
+const OVERRIDE_ANNOTATIONS = new Set(['title', 'description', '$comment', 'example', 'externalDocs', 'xml']);
+
 /** Whether `$ref` siblings fold into a copy of the target keyword by keyword (what the effective model does). */
 export function mergeable(siblings: JsonObject, target: Json): target is JsonObject {
-  if (!isJsonObject(target) || getProp(target, '$ref') !== undefined) return false;
+  if (!isJsonObject(target)) return false;
+  const keys = Object.keys(siblings);
+  if (keys.length > 0 && keys.every((key) => OVERRIDE_ANNOTATIONS.has(key))) return true;
+  if (getProp(target, '$ref') !== undefined) return false;
   return Object.entries(siblings).every(([key, value]) => {
     if (key.startsWith('x-')) return true;
     if ((key.startsWith('$') && key !== '$comment') || SIBLING_BLOCKERS.has(key)) return false;

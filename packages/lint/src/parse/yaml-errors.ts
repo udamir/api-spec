@@ -5,7 +5,7 @@ import { itemAt } from "../core/index.ts"
 import type { Range } from "../core/index.ts"
 import type { RawDiagnostic } from "./diagnostics.ts"
 import type { LineIndex } from "./lines.ts"
-import type { YamlError } from "@api-spec/yaml/spectral"
+import type { YamlError } from "./spectral-yaml/index.ts"
 
 interface Draft {
   code: string

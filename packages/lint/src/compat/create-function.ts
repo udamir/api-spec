@@ -59,7 +59,7 @@ const prepare = (schema: unknown): void => {
   if (result !== null && !isErrors(result) && result !== "skip") throw new Error(result.message)
 }
 
-/** lodash's `isObject`: objects and functions, which spectral-core remembers once valid. */
+/** Objects and functions: the options spectral-core remembers once valid. */
 const isObjectValue = (value: unknown): value is object => isObjectLike(value) || typeof value === "function"
 
 const noOptions =

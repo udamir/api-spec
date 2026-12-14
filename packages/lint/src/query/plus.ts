@@ -1,5 +1,6 @@
-// jsonpath-plus 10.4.0 for the expressions only it understands: its tokenizer (`JSONPath.toPathArray`) and its trace
-// (`_trace`, `_slice`, the `^` parent selector), ported step by step so that Spectral's results are reproduced quirks
+// jsonpath-plus 10.4.0 for the expressions only it understands: its tokenizer (`JSONPath.toPathArray`), whose behaviour
+// `toPathArray` reproduces (written independently, checked against it), and its trace (`_trace`, `_slice`, the `^` parent
+// selector), ported step by step so that Spectral's results are reproduced quirks
 // included (`[a,'b']` is the members `a` and `'b`, `$.paths[/x]` the member `/x`, `^` followed by more steps).
 
 import { hasOwn, isObjectLike, itemAt, type JsonPath, type Segment } from "../core/index.ts"
@@ -25,30 +26,85 @@ const appendAll = <T>(target: T[], items: readonly T[]): void => {
 
 type TypeTest = (value: unknown) => boolean
 
-/** `JSONPath.toPathArray`, as written in jsonpath-plus 10.4.0. */
-export const toPathArray = (expr: string): string[] => {
-  const subx: string[] = []
-  const normalized = expr
-    .replace(
-      /@(?:null|boolean|number|string|integer|undefined|nonFinite|scalar|array|object|function|other)\(\)/gu,
-      ";$&;",
+/*
+ * `toPathArray`: the steps jsonpath-plus 10.4.0 reads in an expression, written from its observable behaviour and
+ * checked against it (test/query/plus-tokenizer.oracle.test.ts). The expression is rewritten into a `;`-separated list
+ * by these passes, in this order:
+ *  1. a value type (`@string()` and the other eleven names) becomes a step of its own, even inside a filter;
+ *  2. a filter or script `?(…)` / `(…)` opened by `[` or `'` is set aside as `[#n]`: it ends at the first `)` followed
+ *     by `]` or `'` that is not itself followed by one character and `]` (`.` does not cross a line end);
+ *  3. a quoted member `['…']` or `["…"]` without `'` or `]` inside keeps its `.` and `~` (marked as `%@%` and `%%@@%%`);
+ *  4. every other `~` becomes a step;
+ *  5. `[` with an optional quote after it separates steps, and so does `.` (with an optional quote on each side) unless
+ *     a `]` follows before any `[`;
+ *  6. each run of `^`, with at most one separator taken on each side, becomes one step per `^`;
+ *  7. two or three separators in a row become `..` (`;;;` before `;;`, leftmost first);
+ *  8. `%@%` turns back into `.`; a final `;`, every `]` with an optional `'` before it and a final `'` are dropped;
+ *     then `%%@@%%` turns back into `~` (the markers act the same when the expression itself holds them);
+ *  9. the list is split on `;`, and a step holding `#` and digits is replaced whole by the text set aside under that
+ *     number (`undefined` when there is none, as for `#00`).
+ * Each call returns a new array. An expression that names a member of `Object.prototype` (`constructor`, `__proto__`,
+ * …) throws a TypeError, as jsonpath-plus' plain-object cache does.
+ */
+const VALUE_TYPE =
+  /@(?:null|boolean|number|string|integer|undefined|nonFinite|scalar|array|object|function|other)\(\)/gu
+const SCRIPT = /[[']\??\(.*?\)[\]'](?!.\])/gu
+const QUOTED = /\[['"][^'\]]*['"]\]/gu
+const SEPARATOR = /['"]?\.['"]?(?![^[]*\])|\[['"]?/gu
+const CARETS = /;?\^+;?/gu
+const DESCENT = /;;;?/gu
+const DROPPED = /;$|'?\]|'$/gu
+const SET_ASIDE = /#(\d+)/u
+const DOT_MARK = "%@%"
+const TILDE_MARK = "%%@@%%"
+/** Characters any pass but 5, 7 and 8's final `;` reacts to; an expression without them takes the short way. */
+const PLAIN = /^[^[\]'"~^@%#]*$/u
+
+const splitPlain = (expr: string): string[] => {
+  const list = expr.replaceAll(".", ";").replace(DESCENT, ";..;")
+  return (list.endsWith(";") ? list.slice(0, -1) : list).split(";")
+}
+
+/** Passes 1 to 4, each skipped when the characters it needs are missing. */
+const markSteps = (expr: string, setAside: string[]): string => {
+  let list = expr.includes("@") ? expr.replace(VALUE_TYPE, ";$&;") : expr
+  if (list.includes("(")) list = list.replace(SCRIPT, (text) => `[#${setAside.push(text.slice(1, -1)) - 1}]`)
+  if (list.includes("[")) {
+    list = list.replace(
+      QUOTED,
+      (text) => `['${text.slice(2, -2).replaceAll("~", TILDE_MARK).replaceAll(".", DOT_MARK)}']`,
     )
-    .replace(/[['](\??\(.*?\))[\]'](?!.\])/gu, (_all, inner: string) => `[#${subx.push(inner) - 1}]`)
-    .replace(
-      /\[['"]([^'\]]*)['"]\]/gu,
-      (_all, prop: string) => `['${prop.replaceAll(".", "%@%").replaceAll("~", "%%@@%%")}']`,
-    )
-    .replaceAll("~", ";~;")
-    .replace(/['"]?\.['"]?(?![^[]*\])|\[['"]?/gu, ";")
-    .replaceAll("%@%", ".")
-    .replaceAll("%%@@%%", "~")
-    .replace(/(?:;)?(\^+)(?:;)?/gu, (_all, ups: string) => `;${ups.split("").join(";")};`)
-    .replace(/;;;|;;/gu, ";..;")
-    .replace(/;$|'?\]|'$/gu, "")
-  return normalized.split(";").map((part) => {
-    const index = /#(\d+)/u.exec(part)?.[1]
-    return index === undefined ? part : (subx[Number(index)] ?? part)
+  }
+  return list.includes("~") ? list.replaceAll("~", ";~;") : list
+}
+
+/** Passes 5 to 8. */
+const separateSteps = (marked: string): string => {
+  let list = marked.replace(SEPARATOR, ";")
+  if (list.includes("^")) list = list.replace(CARETS, (text) => `;${text.replaceAll(";", "").split("").join(";")};`)
+  list = list.replace(DESCENT, ";..;")
+  const marks = list.includes("%")
+  if (marks) list = list.replaceAll(DOT_MARK, ".")
+  list = list.replace(DROPPED, "")
+  return marks ? list.replaceAll(TILDE_MARK, "~") : list
+}
+
+const splitFull = (expr: string): string[] => {
+  const setAside: string[] = []
+  const list = separateSteps(markSteps(expr, setAside)).split(";")
+  if (setAside.length === 0 && !expr.includes("#")) return list
+  return list.map((step) => {
+    const index = SET_ASIDE.exec(step)?.[1]
+    if (index === undefined) return step
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `undefined` for a missing number, as jsonpath-plus gives
+    return (Object.hasOwn(setAside, index) ? setAside[Number(index)] : undefined) as string
   })
+}
+
+/** The steps of a jsonpath-plus expression, as its `JSONPath.toPathArray` gives them (see the comment above). */
+export const toPathArray = (expr: string): string[] => {
+  if (expr in Object.prototype) throw new TypeError(`"${expr}" names a member of jsonpath-plus' expression cache`)
+  return PLAIN.test(expr) ? splitPlain(expr) : splitFull(expr)
 }
 
 const TYPE_TESTS: Readonly<Record<string, TypeTest>> = {
@@ -124,7 +180,8 @@ const unionToken = (source: string, text: string): PlusToken => {
 }
 
 /** The kind `_trace` gives a token, tested in its order. */
-const compileToken = (source: string, text: string): PlusToken => {
+const compileToken = (source: string, text: string | undefined): PlusToken => {
+  if (text === undefined) return unsupported(source, "#n")
   const simple = SIMPLE[text]
   if (simple !== undefined) return simple(text)
   const slice = /^(-?\d*):(-?\d*):?(\d*)$/u.exec(text)

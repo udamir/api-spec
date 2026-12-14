@@ -42,7 +42,7 @@ const reportLines = (): Line[] =>
 
 const packageLines = async (): Promise<Line[]> => {
   const findings = await packageChecks()
-  if (findings.length === 0) return [{ mode: "enforce", ok: true, text: "package checks (publint, attw, exports, @internal)" }]
+  if (findings.length === 0) return [{ mode: "enforce", ok: true, text: "package checks (publint, attw, exports, @internal, notice files)" }]
   return findings.map((finding) => ({
     mode: finding.mode,
     ok: false,

@@ -92,7 +92,10 @@ export const valueOf = (value: GqlValue): unknown => {
   }
 }
 
-/** A kind as lodash's `lowerCase` writes it (`SchemaDefinition` → `schema definition`). */
+/**
+ * A graphql-js kind in lower-case words (`SchemaDefinition` → `schema definition`), as graphql-eslint writes kinds
+ * with `lodash.lowercase`.
+ */
 export const lowerWords = (kind: string): string => kind.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase()
 
 /** The string with its first character in upper case. */

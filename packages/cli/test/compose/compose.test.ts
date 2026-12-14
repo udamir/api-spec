@@ -346,20 +346,26 @@ describe('projection normalization', () => {
     expect(getAtPointer(out, '/components/schemas/Alias')).toEqual(ref('Base'));
   });
 
-  it('drops exclusions outside branches', () => {
+  it('only drops exclusions that a closed object continues to prohibit', () => {
     const doc = api({
-      View: { type: 'object', required: ['id', 'name'], properties: { id: false, name: { type: 'string' } } },
-      Only: { type: 'object', required: ['id'], properties: { id: { not: {} } } },
+      View: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['name'],
+        properties: { id: false, name: { type: 'string' } },
+      },
+      Only: { type: 'object', properties: { id: { not: {} } } },
       Poly: { oneOf: [{ type: 'object', properties: { x: false } }] },
       Plain: { type: 'object', properties: { x: { type: 'string' } } },
     });
     const out = dropExclusions(doc);
     expect(getAtPointer(out, '/components/schemas/View')).toEqual({
       type: 'object',
+      additionalProperties: false,
       required: ['name'],
       properties: { name: { type: 'string' } },
     });
-    expect(getAtPointer(out, '/components/schemas/Only')).toEqual({ type: 'object', properties: {} });
+    expect(getAtPointer(out, '/components/schemas/Only/properties/id')).toEqual({ not: {} });
     expect(getAtPointer(out, '/components/schemas/Poly/oneOf/0/properties/x')).toBe(false);
     expect(isExcluded({ not: true })).toBe(true);
     expect(isExcluded({ not: { type: 'string' } })).toBe(false);

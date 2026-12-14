@@ -1,4 +1,4 @@
-import { expectParity, spectralAjv } from "./oracle.ts"
+import { standardDraft04, expectParity, spectralAjv } from "./oracle.ts"
 // SchemaValidator with the semantics of Spectral's `schema` function, differential against Spectral itself: its
 // `schema` function (results) and its Ajv instances (`createAjvInstances`, for Ajv's raw outcome), one Spectral
 // document inventory per SchemaValidator. Options Spectral does not have (`schemas`, `unicodeRegExp`) are checked
@@ -329,7 +329,7 @@ describe("SchemaValidator options", () => {
         unicodeRegExp,
       })
       addFormats(ajv)
-      ajv.addSchema(require("@stoplight/spectral-functions/dist/schema/draft4.json"))
+      standardDraft04(ajv)
       ajv.addSchema(require("ajv/dist/refs/json-schema-draft-06.json"))
       for (const [key, known_] of Object.entries(known)) ajv.addSchema(known_, key)
       const validate = ajv.compile(schema)

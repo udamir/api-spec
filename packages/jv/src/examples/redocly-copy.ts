@@ -1,11 +1,11 @@
-// The document Redocly's example rules validate against (Redocly CLI 2.87.0 `rules/ajv.ts`, MIT): its Ajv fork with
-// `setDefaultUnevaluatedProperties(allowAdditionalProperties)` closes every schema that declares `properties` or
-// `patternProperties`, except an `allOf` branch and anything below `anyOf`, `oneOf` or `not` (also through a `$ref`), and validates OpenAPI 2.0/3.0
-// schemas with draft 4. fast-lint plays it in JSON Schema 2020-12: closed schemas get `unevaluatedProperties: false`,
-// `$ref` branches point to an open copy of their target, and draft 4's boolean `exclusiveMaximum`/`exclusiveMinimum`
-// become numbers. Redocly's checker reads the bundle through a view (`redoclyView`: the changed objects are shallow
-// copies in an overlay, nothing else is copied); the native checker, which also validates schemas against the
-// meta-schema, gets the same changes on a copy of the bundle (`redoclyCopy`).
+// Reproduces the behaviour of the document Redocly CLI 2.87.0's example rules validate against (`rules/ajv.ts`): its
+// Ajv fork with `setDefaultUnevaluatedProperties(allowAdditionalProperties)` closes every schema that declares
+// `properties` or `patternProperties`, except an `allOf` branch and anything below `anyOf`, `oneOf` or `not` (also
+// through a `$ref`), and validates OpenAPI 2.0/3.0 schemas with draft 4. fast-lint plays it in JSON Schema 2020-12:
+// closed schemas get `unevaluatedProperties: false`, `$ref` branches point to an open copy of their target, and draft
+// 4's boolean `exclusiveMaximum`/`exclusiveMinimum` become numbers. Redocly's checker reads the bundle through a view
+// (`redoclyView`: the changed objects are shallow copies in an overlay, nothing else is copied); the native checker,
+// which also validates schemas against the meta-schema, gets the same changes on a copy of the bundle (`redoclyCopy`).
 
 import { isPlainObject, type JsonPath } from "../base.ts"
 import { isRef, pointerToPath } from "./json.ts"

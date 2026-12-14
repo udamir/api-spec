@@ -26,7 +26,15 @@ export interface PublishedPackage {
   /** Package-level checks (publint's package messages, `files`, metadata). */
   readonly mode: Mode
   readonly entries: readonly Entry[]
+  /**
+   * Files the tarball must not ship (notice-and-deps design §7): a package without borrowed code ships no `NOTICE`
+   * and no `LICENSE-APACHE-2.0`. Every package that lists `NOTICE` in `files` must ship it non-empty.
+   */
+  readonly notShipped?: readonly string[]
 }
+
+/** What a package without borrowed code must not ship. */
+const NO_NOTICE = ["NOTICE", "LICENSE-APACHE-2.0"]
 
 /** An internal entry: exported and checked by publint and attw, without an API report (not frozen). */
 const internal = (subpath: string, file: string): Entry => ({ subpath, report: file, mode: "enforce" })
@@ -51,6 +59,8 @@ export const PACKAGES: readonly PublishedPackage[] = [
       // version); enforced so that every change to it is still reviewed in its report.
       entry("./internal", "internal", "enforce"),
     ],
+    // only MIT and BSD notices remain (ajv-formats, Ajv's messages, the JSON Schema meta-schemas): no Apache-2.0 code
+    notShipped: ["LICENSE-APACHE-2.0"],
   },
   {
     name: "@api-spec/yaml",
@@ -60,10 +70,9 @@ export const PACKAGES: readonly PublishedPackage[] = [
     entries: [
       entry(".", "index", "enforce"),
       entry("./emit", "emit", "enforce"),
-      // internal (D-184): the Spectral-flavoured reader of 1.0.0-rc.1 for @api-spec/lint's adapters only, which pin the
-      // exact version; not frozen, so no API report
-      internal("./spectral", "spectral"),
     ],
+    // no borrowed code since the Spectral loader moved to @api-spec/lint (D-184, 2026-12-14)
+    notShipped: NO_NOTICE,
   },
   {
     name: "@api-spec/lint",

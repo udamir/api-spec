@@ -1,5 +1,5 @@
-// Type tests of `@api-spec/yaml` (the writer, `parse`, `parseDocument` and `patch`) and `@api-spec/yaml/emit` (the writer alone;
-// the internal `/spectral` entry is not tested here).
+// Type tests of `@api-spec/yaml` (the writer, `parse`, `parseDocument` and `patch`) and `@api-spec/yaml/emit` (the
+// writer alone).
 
 import { expectTypeOf } from "expect-type"
 import {

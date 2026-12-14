@@ -1,5 +1,5 @@
-// The schema object Spectral hands to Ajv for an OpenAPI example check, rebuilt only on the rare slow path of
-// meta-schema validation: the resolved tree below a raw position (cut and broken references kept as `{ $ref }`),
+// Reproduces the schema object Spectral hands to Ajv for an OpenAPI example check, rebuilt only on the rare slow path
+// of meta-schema validation: the resolved tree below a raw position (cut and broken references kept as `{ $ref }`),
 // then oasExample's preparation (a JSON copy, `relaxRequired` for request/response scope; OpenAPI 2.0: a boolean
 // `required` dropped) and oasSchema's OpenAPI 2.0 rewrite (`x-nullable: true` → `nullable: true`).
 

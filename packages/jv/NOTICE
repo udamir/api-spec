@@ -1,48 +1,18 @@
 @api-spec/jv
 
-This product includes software ported from Spectral (https://github.com/stoplightio/spectral), Copyright 2018 Stoplight, Inc., licensed under the Apache License 2.0, from better-ajv-errors (https://github.com/stoplightio/better-ajv-errors), Copyright 2018 Atlassian Pty Ltd, licensed under the Apache License 2.0, and from AsyncAPI's parser-js (https://github.com/asyncapi/parser-js), Copyright 2016-2025 AsyncAPI Initiative, licensed under the Apache License 2.0.
-
-This product includes software developed at AsyncAPI Initiative (http://www.asyncapi.com/).
-
 Third-party code in this product
 
-Each entry names the project and version, its licence and copyright holder, what @api-spec/jv took from it, and the files it went into. "Ported" means rewritten in TypeScript after the original so that it behaves the same; "copied" means taken verbatim (data, regular expressions, JSON Schema documents); "behaviour reproduced" means @api-spec/jv implements the same observable behaviour, written against the original and tested against it. None of these projects is a runtime dependency: @api-spec/jv has no runtime dependencies.
-
-Modifications to Apache-2.0 sources: every Apache-2.0 work listed below was modified. It was translated to TypeScript and restructured into @api-spec/jv's modules and data structures (schemas prepared once into node graphs and interpreted, no code generation, no Node API), and changed where an entry says so. The original files are not distributed. None of the Stoplight works listed ships a NOTICE file. The Apache License 2.0 is at https://www.apache.org/licenses/LICENSE-2.0; its text is in LICENSE-APACHE-2.0.
-
-Apache License 2.0
-
-@stoplight/spectral-functions 1.11.1 (https://github.com/stoplightio/spectral), Copyright 2018 Stoplight, Inc. Ported: the `schema` function's Ajv configuration, dialect choice and result wording (src/standalone.ts, src/dialect.ts, src/spectral-results.ts). Copied: Spectral's draft-04 meta-schema variant `dist/schema/draft4.json` (src/meta/draft-04-spectral.json).
-
-@stoplight/spectral-formats 1.9.0 (https://github.com/stoplightio/spectral), Copyright 2018 Stoplight, Inc. Ported: the dialect detection `detectDialect` and `extractDraftVersion` (src/dialect.ts).
-
-@stoplight/spectral-rulesets 1.23.1 (https://github.com/stoplightio/spectral), Copyright 2018 Stoplight, Inc. Ported: the schema preparation of the `oasExample` function (`relaxRequired`, the copy Spectral hands to Ajv) and `rewriteNullable` and the OpenAPI 2.0 `x-nullable` rewrite of the `oasSchema` function (src/relax.ts, src/spectral-copy.ts, src/spectral-results.ts), and the example functions `oasExample` (with `getMediaValidationItems`, `getSchemaValidationItems`, `cleanSchema`), `oasSchema`, `asyncApi2MessageExamplesValidation` and `asyncApiSchemaValidation` as kernels of the example engine (src/examples/spectral-*.ts). Modified: the request/response relaxation and `nullable` are options of a validation call instead of rewritten schema copies; `oasExample` validates schemas of the document in place.
-
-@stoplight/better-ajv-errors 1.0.3 (https://github.com/stoplightio/better-ajv-errors), Copyright 2018 Atlassian Pty Ltd. Ported: grouping of Ajv errors by instance path, filtering of redundant errors, wording per keyword and the enum suggestion (src/better-errors.ts). Modified: runs only for invalid values.
-
-@stoplight/json 3.21.7 (https://github.com/stoplightio/json), Copyright 2018 Stoplight, Inc. Ported: `pointerToPath` as Spectral's and Redocly's example rules decode references (src/examples/json.ts).
-
-@stoplight/json-ref-resolver 3.1.6 (https://github.com/stoplightio/json-ref-resolver), Copyright 2018 Stoplight, Inc. Behaviour reproduced: its rule for references cut on a cycle, and the resolved tree it builds (src/cuts.ts, src/examples/locate.ts).
-
-@asyncapi/parser 3.6.6 (https://github.com/asyncapi/parser-js, commit 0541953520cf08a56b93473f4ddc193bd00f458d), Copyright 2016-2025 AsyncAPI Initiative; its NOTICE file is reproduced at the top of this file. Ported: the example loop of the `asyncapi2-message-examples-custom-format` rule (src/examples/spectral-asyncapi.ts).
+Each entry names the project and version, its licence and copyright holder, what @api-spec/jv took from it, and the files it went into. "Ported" means rewritten in TypeScript after the original so that it behaves the same; "copied" means taken verbatim (data, regular expressions, JSON Schema documents). None of these projects is a runtime dependency: the only runtime dependency of @api-spec/jv is json-crawl.
 
 MIT License
 
-Ajv 8.20.0 (https://github.com/ajv-validator/ajv), Copyright (c) 2015-2021 Evgeny Poberezkin. Copied: the JSON Schema meta-schemas Ajv ships for draft-06, draft-07, 2019-09 and 2020-12, published by the JSON Schema project (src/meta/draft-06.json, src/meta/draft-07.json, src/meta/2019-09/*.json, src/meta/2020-12/*.json). Ported: `ucs2length`, the data type checks, the keyword rules and their order, and the error objects and compile errors of its generated code (src/equal.ts, src/datatype.ts, src/keywords.ts, src/state.ts, src/compile-issue.ts and the keyword modules).
-
-ajv-draft-04 1.0.0 (https://github.com/ajv-validator/ajv-draft-04), Copyright (c) 2021 Evgeny Poberezkin. Copied: the draft-04 meta-schema (src/meta/draft-04.json).
-
-ajv-errors 3.0.0 (https://github.com/ajv-validator/ajv-errors), Copyright (c) 2017 Evgeny Poberezkin. Behaviour reproduced: the `errorMessage` keyword with its message templates (src/error-message.ts, src/kw-error-message.ts).
+Ajv 8.20.0 (https://github.com/ajv-validator/ajv), Copyright (c) 2015-2021 Evgeny Poberezkin. Ported: the data type checks, the keyword rules and their order, and the error objects and compile errors of its generated code (src/datatype.ts, src/keywords.ts, src/state.ts, src/compile-issue.ts and the keyword modules).
 
 ajv-formats 2.1.1 (https://github.com/ajv-validator/ajv-formats), Copyright (c) 2020 Evgeny Poberezkin. Copied: the regular expressions of its "full" mode (src/format-patterns.ts). Ported: the format checkers and the `formatMaximum`/`formatMinimum` comparisons (src/formats.ts).
 
-Redocly CLI 2.87.0 (https://github.com/Redocly/redocly-cli, packages `@redocly/cli` and `@redocly/openapi-core`), Copyright 2019 Redocly Inc. Ported: the `discriminator` keyword of its Ajv fork `@redocly/ajv` (as Redocly CLI 2.87.0 bundles it: `oneOf` or `anyOf`, `mapping`, tag properties in `allOf` members) with its compile errors and messages (src/prepare-discriminator.ts, src/kw-discriminator.ts); the example rules' Ajv configuration (`rules/ajv.ts`: closed objects, draft 4 bounds, `readOnly`/`writeOnly` members by side) and their wording (`beatifyErrorMessage`, `validateExample`) (src/examples/redocly-copy.ts, src/examples/redocly-errors.ts). Redocly is not a runtime dependency.
+BSD 3-Clause License (or, at your option, the Academic Free License 3.0)
 
-fast-deep-equal 3.1.3 (https://github.com/epoberezkin/fast-deep-equal), Copyright (c) 2017 Evgeny Poberezkin. Ported (src/equal.ts).
-
-json-schema-traverse 1.0.0 (https://github.com/epoberezkin/json-schema-traverse), Copyright (c) 2017 Evgeny Poberezkin. Ported (src/traverse.ts, src/examples/spectral-traverse.ts).
-
-leven 3.1.0 (https://github.com/sindresorhus/leven), Copyright (c) Sindre Sorhus. Ported (src/better-errors.ts).
+JSON Schema (https://json-schema.org/, repository https://github.com/json-schema-org/json-schema-spec), Copyright (c) 2022 JSON Schema Specification Authors. Copied: the meta-schemas of draft-04, draft-06, draft-07, 2019-09 and 2020-12 with their vocabulary meta-schemas, as published in that repository (src/meta/*.json, src/meta/2019-09/*.json, src/meta/2020-12/*.json).
 
 Licence texts
 
@@ -54,4 +24,14 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-The Apache License 2.0 text that applies to the Apache-2.0 sources above is in LICENSE-APACHE-2.0.
+The BSD-licensed work above is used under this licence:
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

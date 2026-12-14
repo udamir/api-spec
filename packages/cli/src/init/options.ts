@@ -17,6 +17,9 @@ export interface InitOptions {
   readonly name?: string;
   readonly mode: SharingMode;
   readonly localTypes: boolean;
+  readonly entityCatalog?: string;
+  readonly inferDecisions?: string;
+  readonly infer?: boolean;
   readonly apiFolder?: string;
   readonly stripApiPathPrefix?: string;
   readonly refSiblings: 'drop' | 'keep';

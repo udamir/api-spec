@@ -1,6 +1,6 @@
 /**
  * `aspec init [<input>]`: imports a contract into a versioned tree, or creates an empty tree, and sets up the
- * repository. `--infer` is out of scope in this release (IN-006). After a written import in a git clone, the merge
+ * repository. Shared imports can reuse a catalog of flat entities. After a written import in a git clone, the merge
  * driver is installed in that clone unless `--no-git-setup`.
  */
 import { existsSync } from 'node:fs';
@@ -30,6 +30,8 @@ export interface InitFlags {
   readonly mode: string;
   readonly localTypes?: boolean;
   readonly infer?: boolean;
+  readonly entityCatalog?: string;
+  readonly inferDecisions?: string;
   readonly apiFolder?: string;
   readonly stripApiPathPrefix?: string;
   readonly refSiblings: string;
@@ -47,7 +49,7 @@ export interface InitFlags {
   readonly dryRun?: boolean;
 }
 
-const MODES: readonly SharingMode[] = ['isolated', 'shared'];
+const MODES: readonly SharingMode[] = ['shared', 'isolated'];
 const EXTRACT: readonly ExtractMode[] = ['off', 'objects', 'all'];
 
 /** The command that starts this aspec (for the driver wrapper). */
@@ -57,14 +59,23 @@ export function currentCommand(argv: readonly string[] = process.argv): AspecCom
 
 /** Init options from the parsed flags. */
 export function initOptions(env: CommandEnv, input: string | undefined, flags: InitFlags): InitOptions {
-  if (flags.infer === true)
-    throw new AspecError('config', { rule: 'IN-006', template: 'invalid-option', actual: '--infer' });
+  const mode = choice(flags.mode, MODES, '--mode');
+  const usesEntities = flags.infer === true || flags.entityCatalog !== undefined || flags.inferDecisions !== undefined;
+  if (usesEntities && (mode !== 'shared' || input === undefined))
+    throw new AspecError('config', {
+      rule: 'IN-006',
+      template: 'invalid-option',
+      actual: 'Entity reuse requires a shared import with a contract input.',
+    });
   return {
     cwd: env.cwd,
     out: resolve(env.cwd, flags.out ?? '.'),
     ...optional('input', input),
     ...optional('name', flags.name),
-    mode: choice(flags.mode, MODES, '--mode'),
+    mode,
+    ...optional('entityCatalog', flags.entityCatalog),
+    ...optional('inferDecisions', flags.inferDecisions),
+    ...(flags.infer === true && { infer: true }),
     localTypes: flags.localTypes === true,
     ...optional('apiFolder', flags.apiFolder),
     ...optional('stripApiPathPrefix', flags.stripApiPathPrefix),
@@ -123,9 +134,11 @@ export function register(program: Command, ctx: CliContext): void {
     .description('create an aspec repository from a contract, once')
     .option('--out <dir>', 'repository root (default: the working directory)')
     .option('--name <api-name>', 'API name (default: info.title in kebab case)')
-    .option('--mode <mode>', 'sharing mode: isolated or shared', 'isolated')
+    .option('--mode <mode>', 'sharing mode: shared or isolated', 'shared')
     .option('--local-types', 'inline simple types reached by one endpoint')
-    .option('--infer', 'base schema inference (not in this release)')
+    .option('--entity-catalog <file>', 'reuse versioned table entities in shared mode')
+    .option('--infer', 'match compatible shared-mode payloads to their entities')
+    .option('--infer-decisions <file>', 'map operation schema positions to entities')
     .option('--api-folder <path>', 'endpoint folder (default /api)')
     .option('--strip-api-path-prefix <prefix>', 'route prefix not mirrored as folders')
     .option('--ref-siblings <mode>', '3.0 input: validation siblings next to $ref, drop or keep', 'drop')

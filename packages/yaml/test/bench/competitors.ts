@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url"
 import { INPUTS } from "./inputs.ts"
 import { PARSERS } from "./parsers.ts"
 
-const CAPABILITIES = ["data", "full", "tree"] as const
+const CAPABILITIES = ["data", "full"] as const
 /** A cell (one process: warm-up and timed iterations) that takes longer is recorded as a timeout. */
 const TIMEOUT_MS = 180_000
 const worker = fileURLToPath(new URL("./worker.ts", import.meta.url))

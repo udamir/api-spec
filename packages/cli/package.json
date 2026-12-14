@@ -1,6 +1,6 @@
 {
   "name": "@api-spec/cli",
-  "version": "1.0.0-rc.1",
+  "version": "0.1.0",
   "description": "Manage an OpenAPI contract as a versioned source tree in git, changed only through reviewed migrations, and lint OpenAPI, AsyncAPI, Arazzo, GraphQL and protobuf with aspec lint",
   "keywords": [
     "api",
@@ -60,10 +60,9 @@
     "prepublishOnly": "pnpm verify && pnpm build"
   },
   "dependencies": {
+    "@api-spec/jv": "workspace:*",
     "@api-spec/lint": "workspace:*",
     "@api-spec/yaml": "workspace:*",
-    "@redocly/openapi-core": "2.54.3",
-    "ajv": "8.20.0",
     "allof-merge": "1.1.0",
     "api-ref-bundler": "1.0.0",
     "commander": "15.1.0",
@@ -72,6 +71,7 @@
   "devDependencies": {
     "@types/node": "24.19.0",
     "@vitest/coverage-v8": "5.1.1",
+    "ajv": "8.20.0",
     "api-smart-diff": "2.0.2",
     "fast-check": "4.11.0",
     "typescript": "7.0.2",

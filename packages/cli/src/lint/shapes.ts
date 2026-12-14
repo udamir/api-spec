@@ -50,8 +50,21 @@ export function fullShape(value: JsonObject, file: string, marker: string, alias
   return canonicalJson(normalizeRefs(own, file, alias));
 }
 
-/** A schema with a `$ref` and at least one sibling that is not an annotation: a projection. */
+function assertions(key: string, value: Json): boolean {
+  if (isAnnotation(key) || key === 'default' || key === 'xml') return false;
+  if (key === 'items' && isJsonObject(value)) {
+    return Object.entries(value).some(([keyword, child]) => assertions(keyword, child));
+  }
+  if (key === 'properties' && isJsonObject(value)) {
+    return Object.values(value).some(
+      (child) => !isJsonObject(child) || Object.entries(child).some(([keyword, member]) => assertions(keyword, member)),
+    );
+  }
+  return true;
+}
+
+/** A schema reference with inline assertions, rather than a site that only carries annotations. */
 export function isProjection(value: Json): boolean {
   if (!isJsonObject(value) || !isString(getProp(value, '$ref'))) return false;
-  return Object.keys(value).some((key) => key !== '$ref' && !isAnnotation(key));
+  return Object.entries(value).some(([key, member]) => key !== '$ref' && assertions(key, member));
 }

@@ -10,6 +10,8 @@ import { formatPointer, getObject, isJsonObject, sortCodePoint, type JsonObject 
 import { emitTree, type CopyGroup, type Provenance, type TreeFileValue } from '../emit/tree.ts';
 import type { ExtractMode } from '../emit/endpoint.ts';
 import { mergeable } from '../emit/schemas.ts';
+import type { EntityDecisions } from '../entity-catalog.ts';
+import { reuseEntities, type EntityPlacement } from './entities.ts';
 import { InitStop, initFinding } from '../findings.ts';
 import { explicitMappings, type ExplicitMapping } from './discriminators.ts';
 import { planEndpoints, type PlannedEndpoint } from './endpoints.ts';
@@ -21,12 +23,17 @@ import { renameSchemas } from './names.ts';
 import { placeSchemas, type PlacementPlan } from './placement.ts';
 import { promoteTargets, type Promotion } from './promote.ts';
 import { componentName, refOf, siblingsOf } from './refs.ts';
+import { removeRedundantSiblings } from './redundant.ts';
+import { extractSharedViews } from './views.ts';
 import { SCHEMA, eachSchema } from './walk.ts';
 import { object } from '../../oas/index.ts';
 
 export interface PlanOptions {
   readonly mode: SharingMode;
   readonly localTypes: boolean;
+  readonly catalog?: { readonly schemas: JsonObject; readonly entities: ReadonlySet<string> };
+  readonly decisions?: EntityDecisions;
+  readonly infer?: boolean;
   readonly extract: ExtractMode;
   readonly dropUnused: boolean;
   readonly operationIds: ReadonlyMap<string, string>;
@@ -40,6 +47,7 @@ export interface ImportPlan {
   readonly changes: readonly PlannedChange[];
   readonly findings: readonly Finding[];
   readonly placement: PlacementPlan;
+  readonly entityPlacement: readonly EntityPlacement[];
   readonly copyGroups: readonly CopyGroup[];
   readonly endpoints: readonly PlannedEndpoint[];
   readonly mappings: readonly ExplicitMapping[];
@@ -109,10 +117,14 @@ function unusedComponents(doc: JsonObject, used: ReadonlySet<string>, dropUnused
 }
 
 /** Business schemas that must be files: aliases, non-object schemas, and targets of siblings that cannot be merged. */
-function forcedFiles(schemas: JsonObject, endpoints: readonly Inlined[]): Set<string> {
+function forcedFiles(schemas: JsonObject, endpoints: readonly Inlined[], mode: SharingMode): Set<string> {
   const forced = new Set(
     Object.entries(schemas)
-      .filter(([, value]) => !isJsonObject(value) || refOf(value) !== undefined)
+      .filter(
+        ([, value]) =>
+          !isJsonObject(value) ||
+          (refOf(value) !== undefined && (mode === 'isolated' || Object.keys(value).length === 1)),
+      )
       .map(([name]) => name),
   );
   const visit = (node: JsonObject): void => {
@@ -150,6 +162,98 @@ function placementFindings(placement: PlacementPlan, mode: SharingMode): Finding
   );
 }
 
+function hasEntityReuse(options: PlanOptions, entities: ReadonlySet<string>): boolean {
+  return options.mode === 'shared' && (entities.size > 0 || options.decisions !== undefined);
+}
+
+function checkCatalogNames(declared: JsonObject, supplied: JsonObject): void {
+  const folded = new Set(Object.keys(declared).map((name) => name.toLowerCase()));
+  for (const name of Object.keys(supplied)) {
+    if (folded.has(name.toLowerCase()))
+      throw new InitStop([
+        initFinding('IN-006', {
+          template: 'invalid-option',
+          actual: 'Entity catalog schema already exists: ' + name,
+        }),
+      ]);
+  }
+}
+
+function importedEntities(declared: JsonObject, options: PlanOptions): ReadonlySet<string> {
+  return new Set([
+    ...(options.catalog?.entities ?? []),
+    ...Object.keys(declared).filter((name) => getObject(declared, name)?.['x-postgresql-table'] !== undefined),
+  ]);
+}
+
+function applyEntityReuse(
+  inlined: readonly Inlined[],
+  schemas: JsonObject,
+  entities: ReadonlySet<string>,
+  options: PlanOptions,
+) {
+  if (!hasEntityReuse(options, entities)) return undefined;
+  return reuseEntities({
+    endpoints: inlined.map((endpoint) => ({ ...endpoint, operation: endpoint.content })),
+    schemas,
+    entities,
+    decisions: options.decisions ?? new Map(),
+    infer: options.infer === true,
+  });
+}
+
+function schemaInputs(input: JsonObject, options: PlanOptions) {
+  const components = getObject(input, 'components') ?? {};
+  const declared = getObject(components, 'schemas') ?? {};
+  const supplied = options.catalog?.schemas ?? {};
+  checkCatalogNames(declared, supplied);
+  return { components, declared, supplied };
+}
+
+function planModels(input: JsonObject, inlined: readonly Inlined[], options: PlanOptions) {
+  const { components, declared, supplied } = schemaInputs(input, options);
+  const combined = { ...declared, ...supplied };
+  const normalized =
+    options.mode === 'shared' ? removeRedundantSiblings(combined, inlined) : { schemas: combined, endpoints: inlined };
+  const reuse = applyEntityReuse(
+    normalized.endpoints,
+    normalized.schemas,
+    importedEntities(declared, options),
+    options,
+  );
+  const entities =
+    reuse === undefined
+      ? { ...normalized, added: [], bases: [], placement: [] }
+      : { ...reuse, endpoints: reuse.endpoints.map((endpoint) => ({ ...endpoint, content: endpoint.operation })) };
+  const shared =
+    options.mode === 'shared'
+      ? extractSharedViews(entities.schemas, entities.endpoints)
+      : { schemas: entities.schemas, endpoints: entities.endpoints, added: [] };
+  return {
+    doc: { ...input, components: { ...components, schemas: shared.schemas } },
+    schemas: shared.schemas,
+    endpoints: shared.endpoints,
+    bases: entities.bases,
+    entityPlacement: entities.placement,
+    catalogNames: Object.keys(supplied),
+    entityNames: entities.added,
+    viewNames: shared.added,
+  };
+}
+
+function modelPlacement(models: ReturnType<typeof planModels>, options: PlanOptions): PlacementPlan {
+  const { schemas, endpoints, bases, viewNames } = models;
+  const graph = buildSchemaGraph(schemas, endpoints);
+  const forced = forcedFiles(schemas, endpoints, options.mode);
+  for (const name of [...bases, ...viewNames]) forced.add(name);
+  return placeSchemas({ graph, schemas, mode: options.mode, localTypes: options.localTypes, forced });
+}
+
+function modelChanges(models: ReturnType<typeof planModels>): PlannedChange[] {
+  const names = [...models.catalogNames, ...models.entityNames, ...models.viewNames];
+  return names.length > 0 ? [{ type: 'inference', names }] : [];
+}
+
 /** Plans and emits the tree of a converted (OpenAPI 3.1) input document. */
 export function planImport(input: JsonObject, options: PlanOptions): ImportPlan {
   const explicit = explicitMappings(input);
@@ -162,19 +266,13 @@ export function planImport(input: JsonObject, options: PlanOptions): ImportPlan 
     linked.doc,
     planned.endpoints.map((endpoint) => endpoint.operation),
   );
-  const doc = lifted.doc;
-  const inlined = inlineEndpoints(doc, planned.endpoints);
-  const removals = unusedComponents(doc, inlined.used, options.dropUnused);
-  const schemas = getObject(getObject(doc, 'components') ?? {}, 'schemas') ?? {};
-  const graph = buildSchemaGraph(
-    schemas,
-    inlined.endpoints.map((endpoint) => ({ operationId: endpoint.operationId, content: endpoint.content })),
-  );
-  const forced = forcedFiles(schemas, inlined.endpoints);
-  const placement = placeSchemas({ graph, schemas, mode: options.mode, localTypes: options.localTypes, forced });
+  const inlined = inlineEndpoints(lifted.doc, planned.endpoints);
+  const removals = unusedComponents(lifted.doc, inlined.used, options.dropUnused);
+  const models = planModels(lifted.doc, inlined.endpoints, options);
+  const placement = modelPlacement(models, options);
   const tree = emitTree({
-    doc,
-    endpoints: inlined.endpoints,
+    doc: models.doc,
+    endpoints: models.endpoints,
     placement,
     layout: options.layout,
     mode: options.mode,
@@ -192,9 +290,11 @@ export function planImport(input: JsonObject, options: PlanOptions): ImportPlan 
       ...planned.changes,
       ...removals,
       ...tree.changes,
+      ...modelChanges(models),
     ],
     findings: [...planned.findings, ...placementFindings(placement, options.mode)],
     placement,
+    entityPlacement: models.entityPlacement,
     copyGroups: tree.copyGroups,
     endpoints: planned.endpoints,
     mappings: explicit.mappings,

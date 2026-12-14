@@ -1,10 +1,9 @@
 /**
  * Version-link and view rules that need only the tree: supersede links between endpoint versions are
- * two-sided and name existing endpoints, and a superseded endpoint is deprecated (RV-010); a `schemas/` file is used by
- * two or more files unless it is an error model, a public model (no user), recursive, a discriminator mapping target or,
+ * two-sided and name existing endpoints, and a superseded endpoint is deprecated (RV-010); a shared view is used by two or more operations unless it is an error model, a public model (no user), recursive, a discriminator mapping target or,
  * in isolated mode, an endpoint copy file (RV-008 `single-use`): those cannot be inlined.
  */
-import { usersOf } from '../../graph/index.ts';
+import { reach, usersOf } from '../../graph/index.ts';
 import { filesOfKind, formatRoute, type Tree, type TreeFile } from '../../layout/index.ts';
 import type { Finding } from '../../report/index.ts';
 import { childPointer, getAtPointer, isString, type Json } from '../../util/index.ts';
@@ -56,6 +55,10 @@ function linkFindings(tree: Tree, file: TreeFile, index: ReadonlyMap<string, Tre
   });
 }
 
+function memberOfEntity(file: TreeFile): boolean {
+  return typeof getAtPointer(file.content, '/x-postgresql-table') === 'string';
+}
+
 function singleUse(ctx: StageContext): Finding[] {
   const { tree } = ctx;
   const graph = ctx.graph();
@@ -66,9 +69,14 @@ function singleUse(ctx: StageContext): Finding[] {
     ...mappingTargets(tree, graph),
     ...copies,
   ]);
-  return filesOfKind(tree, 'schema-model').flatMap((file) => {
-    const users = usersOf(graph, file.path);
+  const modelFiles = filesOfKind(tree, 'schema-model');
+  const operations = ctx.manifest.sharing === 'shared' ? reach(tree, graph) : undefined;
+  const entities = new Set(modelFiles.filter(memberOfEntity).map((file) => file.path));
+  return modelFiles.flatMap((file) => {
+    const direct = usersOf(graph, file.path);
+    const users = operations === undefined ? direct : (operations.get(file.path) ?? []);
     if (file.folder !== 'schemas' || exempt.has(file.path) || users.length !== 1) return [];
+    if (entities.has(file.path) || direct.some((user) => entities.has(user))) return [];
     const related = users.map((user) => ({ file: user, role: 'user' }));
     return [treeFinding(tree, 'RV-008', { template: 'single-use', file: file.path, pointer: '', related })];
   });

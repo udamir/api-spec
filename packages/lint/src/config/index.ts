@@ -26,6 +26,7 @@ export type { IgnoreEntry, IgnoreFile, IgnoreFormat, IgnoredProblem, LintedDocum
 export { compatImporter, defaultIO, type LoaderIO, type ModuleImporter } from "./io.ts"
 export type { ConfigReport, ReportRule, ReportSetting } from "./layers/report.ts"
 export { describeConfiguration, loadRuleset, loadVendorFiles, type LoadOptions } from "./load.ts"
+export { redoclyRuleset, type RedoclyRuleSeverity } from "./redocly-rules.ts"
 export { migrateConfiguration, migrateWithRules } from "./migration/lazy.ts"
 export type { MigrationWithRules } from "./migration/index.ts"
 export type * from "./migration/types.ts"

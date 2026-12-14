@@ -151,7 +151,7 @@ describe("liteErrors and compileValid", () => {
   })
 
   it("agree with Ajv on generated values", () => {
-    // fast-deep-equal (Ajv's and the validator's `enum`) calls an own `toString`/`valueOf` member: both throw
+    // Ajv's `enum` (fast-deep-equal) calls an own `toString`/`valueOf` member and throws; such values are left out
     const value = fc.jsonValue({ maxDepth: 3 }).filter((v) => !/"(toString|valueOf)"/.test(JSON.stringify(v)))
     const options = fc.oneof(
       value,

@@ -85,6 +85,10 @@ describe('references stage', () => {
     expect(finding?.expected).toBe('v1.0');
   });
 
+  it('rejects a pointer inside an existing schema version', async () => {
+    expect(await refFindings('../../schemas/Order.yaml#/v1.0/properties/id')).toEqual([`RV-001 schema-fragment ${AT}`]);
+  });
+
   it('reports references that leave the tree (RF-001)', async () => {
     expect(await refFindings('https://example.com/a.yaml')).toEqual([`RF-001 remote ${AT}`]);
     expect(await refFindings('/types/OrderId.yaml#/v1.0')).toEqual([`RF-001 absolute ${AT}`]);

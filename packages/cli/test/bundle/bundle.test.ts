@@ -58,7 +58,7 @@ function documentOf(result: BundleResult, kind: 'render' | 'generator'): JsonObj
 }
 
 describe('bundleTree on the catalog tree', () => {
-  it('merges projections, drops exclusions and filters positions in the render output', async () => {
+  it('merges projections, keeps open-object exclusions and filters positions in the render output', async () => {
     const result = await bundled(CATALOG);
     expect(result.findings).toEqual([]);
     expect(result.blocked).toBe(false);
@@ -78,6 +78,7 @@ describe('bundleTree on the catalog tree', () => {
       properties: {
         id: { type: 'string', readOnly: true },
         name: { type: 'string', maxLength: 32 },
+        secret: false,
         status: { $ref: '#/components/schemas/ItemStatus' },
       },
     });
@@ -438,6 +439,7 @@ describe('names', () => {
       'schemas/Item/part.yaml': model('  $ref: ./Item.yaml#/v1.0/properties/name\n'),
       'schemas/Self.yaml': model('  $ref: ./Self.yaml#/v1.0\n'),
       'schemas/Plain.yaml': model('  $ref: 1\n'),
+      'schemas/StatusAlias.yaml': model('  $ref: ../types/ItemStatus.yaml#/v1.0\n'),
     };
     const table = bundleComponents(await buildTree(files));
     expect(table.byFile.get('schemas/Item/summary.yaml')).toBe('ItemSummary2');
@@ -445,6 +447,7 @@ describe('names', () => {
     expect(table.byFile.get('schemas/Item/ItemDetail.yaml')).toBe('ItemDetail');
     expect(table.byFile.get('schemas/Item/part.yaml')).toBe('part');
     expect(table.byFile.get('schemas/Self.yaml')).toBe('Self');
+    expect(table.byFile.get('schemas/StatusAlias.yaml')).toBe('StatusAlias');
     expect(table.byName.get('ItemSummary2')).toBe('schemas/Item/summary.yaml');
   });
 

@@ -76,6 +76,21 @@ describe('aspec init', () => {
     expect(run.report?.referenceDate?.source).toBe('clock');
   });
 
+  it('places shared by default and per endpoint with --mode isolated', async () => {
+    const dir = await ordersRepo();
+    const shared = await runCli(['init', 'orders.yaml', '--out', 'default', '--report', 'json'], dir);
+    expect(shared.report?.data).toMatchObject({ status: 'committed', mode: 'shared' });
+    expect(await readFile(join(dir, 'default/aspec.yaml'), 'utf8')).toContain('sharing: shared\n');
+    expect(await readdir(join(dir, 'default/schemas'))).toEqual(expect.arrayContaining(['Money.yaml', 'Order.yaml']));
+    const isolated = await runCli(
+      ['init', 'orders.yaml', '--out', 'isolated', '--mode', 'isolated', '--report', 'json'],
+      dir,
+    );
+    expect(isolated.report?.data).toMatchObject({ status: 'committed', mode: 'isolated' });
+    expect(await readFile(join(dir, 'isolated/aspec.yaml'), 'utf8')).toContain('sharing: isolated\n');
+    expect(await readdir(join(dir, 'isolated/schemas'))).toEqual(['errors']);
+  });
+
   it('skips the driver on a dry run or with --no-git-setup', async () => {
     const dir = await ordersRepo();
     const dry = await runCli(['init', 'orders.yaml', '--dry-run', '--report', 'json'], dir);
@@ -84,9 +99,14 @@ describe('aspec init', () => {
     expect(noSetup.report?.data).toMatchObject({ status: 'committed', git: 'skipped' });
   });
 
-  it('refuses --infer and invalid option values (IN-006)', async () => {
+  it('refuses entity reuse in isolated mode and invalid option values (IN-006)', async () => {
     const dir = await ordersRepo();
-    for (const args of [['--infer'], ['--mode', 'both'], ['--extract-inline', 'some'], ['--operation-id', 'nope']]) {
+    for (const args of [
+      ['--mode', 'isolated', '--infer'],
+      ['--mode', 'both'],
+      ['--extract-inline', 'some'],
+      ['--operation-id', 'nope'],
+    ]) {
       const run = await runCli(['init', 'orders.yaml', ...args, '--report', 'json'], dir);
       expect(run.exitCode, args.join(' ')).toBe(2);
       expect(run.report?.findings.map((finding) => finding.rule)).toEqual(['IN-006']);

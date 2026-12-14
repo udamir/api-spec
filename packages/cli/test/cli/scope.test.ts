@@ -22,7 +22,7 @@ const OUT_OF_SCOPE: readonly (readonly string[])[] = [
   ['locate', 'GET /orders', '/x'],
   ['explain', 'LB-1#0'],
   ['infer'],
-  ['init', 'in.yaml', '--infer'],
+  ['init', 'in.yaml', '--mode', 'isolated', '--infer'],
   ['init', 'in.yaml', '--names', 'names.yaml'],
   ['check', '--engine', 'spectral'],
   ['bundle', '--refs', 'inline'],

@@ -1,9 +1,9 @@
-// `uniqueItems` without item types: Ajv's code compares every pair with fast-deep-equal, from the last item down
+// `uniqueItems` without item types: Ajv's code compares every pair with `equal`, from the last item down
 // (`for (i = n; i--;) for (j = i; j--;)`), and reports the first pair it finds: the largest `i` that has an equal
 // item before it, and the largest such `j`. That is quadratic (a 200,000-value `enum` checked against the meta-schema
 // takes minutes); long arrays get the same pair from one pass over canonical keys, which are equal exactly when
-// fast-deep-equal says so for JSON values (arrays, plain or null-prototype objects, strings, numbers with NaN equal
-// to NaN and 0 to -0, booleans, null). An item of any other kind keeps the pairwise search.
+// `equal` says so for JSON values (arrays, plain or null-prototype objects, which compare alike, strings, numbers with
+// NaN equal to NaN and 0 to -0, booleans, null). An item of any other kind keeps the pairwise search.
 
 import { equal } from "./equal.ts"
 
@@ -15,7 +15,7 @@ const pairwise = (data: readonly unknown[]): readonly [number, number] | null =>
   return null
 }
 
-/** The canonical key of a JSON value, or `undefined` for a value fast-deep-equal compares otherwise. */
+/** The canonical key of a JSON value, or `undefined` for a value `equal` compares otherwise. */
 export const canonicalKey = (value: unknown): string | undefined => {
   if (typeof value === "string") return JSON.stringify(value)
   if (typeof value === "number") return value === 0 ? "0" : String(value)
@@ -29,7 +29,7 @@ const containerKey = (value: object): string | undefined => {
   const proto: unknown = Object.getPrototypeOf(value)
   if (proto !== Object.prototype && proto !== null) return undefined
   const keys = Object.keys(value).sort()
-  let out = proto === null ? "{0" : "{"
+  let out = "{"
   for (const key of keys) {
     const member = canonicalKey(Reflect.get(value, key))
     if (member === undefined) return undefined

@@ -114,7 +114,8 @@ function duplicates(tree: Tree): Finding[] {
   const groups = new Map<string, Member[]>();
   for (const node of treeSchemaNodes(tree)) {
     if (node.file.kind !== 'endpoint') continue;
-    if (!isProjection(node.value) && !isString(getProp(node.value, SCHEMA_MARKER))) continue;
+    const namedInline = !isString(getProp(node.value, '$ref')) && isString(getProp(node.value, SCHEMA_MARKER));
+    if (!isProjection(node.value) && !namedInline) continue;
     const shape = fullShape(node.value, node.file.path, '');
     pushTo(groups, shape, { file: node.file.path, pointer: node.pointer, shape });
   }

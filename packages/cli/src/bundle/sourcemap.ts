@@ -45,6 +45,8 @@ export interface Lineage {
   readonly relocations: ReadonlyMap<string, string>;
   /** Output component names that stand for a pre-document component (position splits) */
   readonly renamed: ReadonlyMap<string, string>;
+  /** Output component name → its position before factoring equal schemas. */
+  readonly extracted?: ReadonlyMap<string, string>;
   readonly origins: OriginIndex;
 }
 
@@ -113,6 +115,21 @@ function next(lineage: Lineage, candidates: Candidates, key: string, parentKey: 
   return step(lineage, candidates, key);
 }
 
+function candidatesAt(lineage: Lineage, pointer: string): Candidates {
+  let parent = '';
+  let candidates: Candidates = [{ pointer: '', value: lineage.pre }];
+  for (const key of parsePointer(pointer) ?? []) {
+    candidates = next(lineage, candidates, key, parent);
+    parent = key;
+  }
+  return candidates;
+}
+
+function outputCandidates(lineage: Lineage, node: Node, member: string): Candidates {
+  const source = node.pointer === SCHEMAS ? lineage.extracted?.get(member) : undefined;
+  return source === undefined ? next(lineage, node.candidates, member, node.key) : candidatesAt(lineage, source);
+}
+
 function relocate(lineage: Lineage, pointer: string): string {
   for (const [prefix, source] of lineage.relocations)
     if (pointer === prefix || pointer.startsWith(`${prefix}/`)) return `${source}${pointer.slice(prefix.length)}`;
@@ -158,7 +175,7 @@ function extended(origin: Origin | undefined, member: string): Origin | undefine
 function visit(walk: Walk, node: Node): void {
   for (const [member, item] of membersOf(node.value)) {
     const pointer = childPointer(node.pointer, member);
-    const candidates = next(walk.lineage, node.candidates, member, node.key);
+    const candidates = outputCandidates(walk.lineage, node, member);
     const found = originOf(walk, candidates);
     const expected = extended(node.origin, member);
     if (found !== undefined && (expected?.file !== found.file || expected.pointer !== found.pointer))

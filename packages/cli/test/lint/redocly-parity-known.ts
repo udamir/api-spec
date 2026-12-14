@@ -4,7 +4,7 @@
 
 export interface ParityCase {
   readonly key: string;
-  readonly kind: 'unit' | 'e2e';
+  readonly kind: 'unit' | 'e2e' | 'multi';
   readonly file: string;
   readonly name: string;
   readonly config: unknown;
@@ -35,6 +35,9 @@ const NO_RULES_DECISION =
 const MARKDOWN =
   "a scalar field (`description`) written as a `$ref` to a Markdown file: Redocly reads the text, fast-lint's bundler reads JSON and YAML only and `struct` sees the Reference Object";
 const MARKDOWN_DECISION = 'open: references to text files in scalar fields';
+const SCALAR_REF =
+  "a scalar field of a declared extension (`x-codeSamples[].source`) written as a `$ref` to a file that is not JSON or YAML: Redocly checks the resolved value (none), fast-lint's `struct` sees the Reference Object";
+const SCALAR_REF_DECISION = MARKDOWN_DECISION;
 const COMPONENT_CHAIN =
   '`component-name-unique` on schemas reached through a chain of `$ref`s across files (a re-exported schema, a composed `$ref` with its own `title`): fast-lint names the component after the final target';
 const COMPONENT_CHAIN_DECISION = "open: the port follows Redocly's naming for direct references only";
@@ -105,9 +108,45 @@ const CASES: Readonly<Record<string, readonly [string, string]>> = {
     [COMPONENT_CHAIN, COMPONENT_CHAIN_DECISION],
 };
 
+/** Multi-rule cases (`multi-rule.json`): the documents of unit cases with the rules of the engine stage and more. */
+const MULTI = 'multi:';
+const MULTI_CASES: Readonly<Record<string, readonly [string, string]>> = {
+  [`${MULTI}common/__tests__/no-unresolved-refs.test.ts › should report on unresolved $ref yaml error #82`]: [
+    'a referenced file that is not valid YAML: fast-lint reports its parser diagnostic in that file (and `struct` on what it parsed); Redocly reports `no-unresolved-refs` at the reference and "Failed to parse" in the file',
+    "kept: parser diagnostics are fast-lint's own (D-102)",
+  ],
+  [`${MULTI}common/__tests__/no-unresolved-refs.test.ts › should not report on nested refs inside specification extensions #86`]:
+    [SCALAR_REF, SCALAR_REF_DECISION],
+  [`${MULTI}common/__tests__/no-unresolved-refs.test.ts › should not report on nested refs inside specification extensions for 3.1 #87`]:
+    [SCALAR_REF, SCALAR_REF_DECISION],
+  [`${MULTI}common/__tests__/spec-ref-siblings.test.ts › does not report Path Item siblings, because \`$ref\` is one of its own fields #165`]:
+    [
+      'an operation of a Path Item reached through a composed `$ref` (a `$ref` with sibling fields) and in `components`: Redocly reports `operation-operationId` (a visitor nested under Path Item) once per Path Item, fast-lint once',
+      'kept: one problem per place',
+    ],
+  [`${MULTI}oas3/__tests__/no-undefined-server-variable.test.ts › should not crash on null server #309`]: [
+    '`servers: [null]`: Redocly CLI crashes ("Cannot read properties of null"); fast-lint reports `struct`',
+    'kept: a malformed document is reported, not a crash',
+  ],
+  [`${MULTI}oas3/__tests__/spec-no-invalid-additionalOperations.test.ts › should report only the methods that have their own field in a path item #356`]:
+    [
+      "the operations written next to a Path Item's `$ref` (a composed `$ref`, OpenAPI 3.2 `additionalOperations`): Redocly runs the operation rules on them, fast-lint does not",
+      'open: operation rules on the siblings of a composed Path Item `$ref`',
+    ],
+  [`${MULTI}oas3/__tests__/struct/referenceableScalars.test.ts › should not report $ref description #404`]: [
+    MARKDOWN,
+    MARKDOWN_DECISION,
+  ],
+  [`${MULTI}oas3/__tests__/struct/referenceableScalars.test.ts › should not report invalid $ref on example with doNotResolveExamples #405`]:
+    [
+      "an `example` written as a `$ref` that does not resolve: Redocly reports `no-unresolved-refs`, fast-lint treats an example's content as data",
+      'kept: example values are not references (Spectral, OpenAPI 3.0 `example`)',
+    ],
+};
+
 /** The known difference of a case, if any. */
 export const knownDifference = (item: ParityCase): Known | undefined => {
-  const exact = CASES[item.key];
+  const exact = CASES[item.key] ?? MULTI_CASES[item.key];
   if (exact !== undefined) return { cause: exact[0], decision: exact[1], exact: true };
   const group = GROUPS.find(([prefix]) => item.key.startsWith(prefix));
   return group === undefined ? undefined : { cause: group[1], decision: group[2], exact: false };

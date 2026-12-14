@@ -12,6 +12,40 @@ const AjvDraft4 = require("ajv-draft-04")
 const addFormats = require("ajv-formats")
 const ajvErrors = require("ajv-errors")
 
+const DRAFT_04 = "http://json-schema.org/draft-04/schema"
+
+interface MetaCheck {
+  validateSchema(schema: unknown, throwOrLogError?: boolean): boolean
+  errorsText(): string
+  errors?: unknown
+  readonly opts: { readonly allErrors?: boolean }
+}
+
+/**
+ * The default instance without Spectral's draft-04 variant: a schema declaring draft-04 is checked against the
+ * standard draft-04 meta-schema of ajv-draft-04 (Spectral's draft4 instance), then compiled as Ajv compiles it.
+ */
+export const standardDraft04 = (target: object): void => {
+  const ajv = target as MetaCheck
+  const draft4 = new AjvDraft4({
+    allErrors: ajv.opts.allErrors,
+    meta: true,
+    messages: true,
+    strict: false,
+    logger: false,
+  }) as MetaCheck
+  const own = ajv.validateSchema.bind(ajv)
+  ajv.validateSchema = (schema, throwOrLogError) => {
+    const declared = typeof schema === "object" && schema !== null ? (schema as Record<string, unknown>)["$schema"] : 0
+    const id = typeof declared === "string" ? declared.replace(/#$/, "") : ""
+    if (id !== DRAFT_04 && !id.startsWith(`${DRAFT_04}#`)) return own(schema, throwOrLogError)
+    const valid = draft4.validateSchema(schema)
+    ajv.errors = draft4.errors
+    if (!valid && throwOrLogError === true) throw new Error(`schema is invalid: ${ajv.errorsText()}`)
+    return valid
+  }
+}
+
 export type Dialect = Exclude<DialectName, "auto" | "draft6">
 
 interface AjvInstance {
@@ -45,7 +79,7 @@ export const spectralAjv = (
   addFormats(ajv)
   if (allErrors) ajvErrors(ajv)
   if (Ajv === AjvBase) {
-    ajv.addSchema(require("@stoplight/spectral-functions/dist/schema/draft4.json"))
+    standardDraft04(ajv)
     ajv.addSchema(require("ajv/dist/refs/json-schema-draft-06.json"))
   }
   for (const [key, schema] of Object.entries(schemas)) ajv.addSchema(structuredClone(schema), key)

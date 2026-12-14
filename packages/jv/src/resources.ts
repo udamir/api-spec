@@ -130,6 +130,24 @@ export class Resources {
     return this.lookup(resolveUri(this.baseOf(site), ref))
   }
 
+  /**
+   * The pointer of `ref` (to a resource of these resources) passes a `null`, whose id Ajv's `getJsonPointer` reads:
+   * it throws a TypeError where a reference through another non-object is missing.
+   */
+  nullOnPointer(site: object, ref: string): boolean {
+    const uri = this.idKey === null ? ref : resolveUri(this.baseOf(site), ref)
+    const [resource, fragment] = splitFragment(uri)
+    if (!fragment.startsWith("/")) return false
+    const root = this.idKey === null ? (resource === "" ? this.root : undefined) : this.ids.get(resource)
+    let value = this.view(root)
+    for (const token of refTokens(`#${fragment}`)) {
+      if (!isObjectLike(value)) return false
+      value = this.view(getProp(value, token))
+      if (value === null) return true
+    }
+    return false
+  }
+
   /** An absolute reference in these resources, then in the parent's (the instance's meta-schemas). */
   lookup(uri: string): readonly [unknown, Resources] | undefined {
     const [resource, fragment] = splitFragment(uri)

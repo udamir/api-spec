@@ -1,135 +1,181 @@
-// `discriminator` with Ajv's `discriminator` option, as Redocly's Ajv fork (`@redocly/ajv`, the one Redocly CLI 2.87.0
-// bundles) compiles it: the tag property names a branch of `oneOf` (else `anyOf`); a branch whose `$ref` a `mapping`
-// value names takes those tag values, any other branch (its `$ref` resolved) the `const` or `enum` of its tag property
-// (in `properties`, or in the `properties` of an `allOf` member); the tag must be required at the top or in every
-// branch. What the fork throws becomes the node's compile issue, with its message.
+// Prepares `discriminator` under Ajv's `discriminator` option as Redocly's Ajv fork (`@redocly/ajv`, the one Redocly
+// CLI 2.87.0 bundles) compiles it; written from the tests and from the fork's observed behaviour. The tag property
+// selects a branch of `oneOf` (else `anyOf`): a branch whose `$ref` a `mapping` value names takes those tag values,
+// any other branch (its `$ref` followed one step) the `const` or `enum` of its tag property, read from its
+// `properties` or else from the `properties` of an `allOf` member. The tag must be required at the top or in every
+// such branch. What the fork throws becomes the node's compile issue, with the fork's message.
 
 import { isObject } from "./base.ts"
+import { K_MISSING } from "./constants.ts"
 import type { Factory } from "./factory.ts"
 import { addIssue, type Discriminator, type Raw, type SNode } from "./node.ts"
+import type { CompileIssue } from "./types.ts"
 import { childStep } from "./steps.ts"
 
-/** What the fork throws while it compiles the keyword. */
-class DiscriminatorIssue extends Error {
-  readonly missing: boolean
+/** A compile error of the fork: thrown out of the keyword, it ends the preparation. */
+class Refusal {
+  readonly issue: CompileIssue
   constructor(message: string, missing = false) {
-    super(message)
-    this.missing = missing
+    this.issue = { missing, message }
   }
 }
 
-const hasRequired = (schema: unknown, tag: string): boolean =>
-  isObject(schema) && Array.isArray(schema["required"]) && schema["required"].includes(tag)
-
-/** The fork's required check: the schema's own `required`, or that of an `allOf` member as written. */
-const requires = (schema: Raw, tag: string): boolean => {
-  const allOf = schema["allOf"]
-  return hasRequired(schema, tag) || (Array.isArray(allOf) && allOf.some((member: unknown) => hasRequired(member, tag)))
+/** The tag values found so far, each with its branch; the fork keeps them in a plain object. */
+class TagValues {
+  readonly mapping = new Map<string, number>()
+  private readonly tagName: string
+  constructor(tagName: string) {
+    this.tagName = tagName
+  }
+  /** A value must be a string not seen before; the members of `Object.prototype` count as seen (a plain object's). */
+  add(value: unknown, branch: number): void {
+    if (typeof value !== "string" || this.mapping.has(value) || value in Object.prototype)
+      throw new Refusal(`discriminator: "${this.tagName}" values must be unique strings`)
+    this.mapping.set(value, branch)
+  }
 }
 
-/** The tag property of a branch: in its `properties`, else in the first `allOf` member's that has it. */
-const tagProperty = (schema: Raw, tag: string): unknown => {
-  const own = isObject(schema["properties"]) ? schema["properties"][tag] : undefined
-  const allOf = schema["allOf"]
-  if (own || !allOf) return own
-  if (!Array.isArray(allOf)) return undefined
-  const member = (allOf as unknown[]).find(
-    (item) => isObject(item) && isObject(item["properties"]) && item["properties"][tag],
-  )
-  return isObject(member) && isObject(member["properties"]) ? member["properties"][tag] : undefined
+const includes = (required: unknown, tagName: string): boolean => Array.isArray(required) && required.includes(tagName)
+
+/** The members of the branch's `allOf`: `null` when it is falsy, none when it is not an array. */
+const allOfOf = (f: Factory, schema: Raw): readonly unknown[] | null => {
+  const allOf = f.view(schema["allOf"])
+  if (!allOf) return null
+  return Array.isArray(allOf) ? allOf.map((member) => f.view(member)) : []
 }
 
-interface Build {
+/** Reads `name` of a value as JavaScript's `value?.[name]` does (through the prototype, primitives boxed). */
+const read = (value: unknown, name: string): unknown =>
+  value === null || value === undefined ? undefined : Reflect.get(Object(value), name)
+
+/**
+ * The tag property's schema: from the branch's `properties`; with a truthy `allOf`, a falsy one there gives way to
+ * the first truthy one in the `properties` of an `allOf` member.
+ */
+const tagSchema = (f: Factory, schema: Raw, tagName: string): unknown => {
+  const own = f.view(read(f.view(schema["properties"]), tagName))
+  const members = allOfOf(f, schema)
+  if (members === null || own) return own
+  for (const member of members) {
+    const found = f.view(read(f.view(read(member, "properties")), tagName))
+    if (found) return found
+  }
+  return undefined
+}
+
+/** The tag is required by the branch's `required` or by the `required` of one of its `allOf` members. */
+const requiresTag = (f: Factory, schema: Raw, tagName: string): boolean =>
+  includes(f.view(schema["required"]), tagName) ||
+  (allOfOf(f, schema)?.some((member) => includes(f.view(read(member, "required")), tagName)) ?? false)
+
+/** The fork's loop over the branches: tag values, and whether every branch requires the tag. */
+class Preparation {
   readonly f: Factory
-  readonly tag: string
+  readonly tagName: string
   readonly keyword: "anyOf" | "oneOf"
-  readonly mapping: Map<string, number>
-}
-
-/** The fork's `addMapping`: unique string values (`in` an object literal: inherited names count as taken). */
-const addValue = (build: Build, value: unknown, index: number): void => {
-  if (typeof value !== "string" || build.mapping.has(value) || value in {})
-    throw new DiscriminatorIssue(`discriminator: "${build.tag}" values must be unique strings`)
-  build.mapping.set(value, index)
-}
-
-const addValues = (build: Build, property: Raw, index: number): void => {
-  const values: unknown = property["enum"]
-  if (property["const"]) addValue(build, property["const"], index)
-  else if (values)
-    for (const value of Array.isArray(values) ? (values as readonly unknown[]) : []) addValue(build, value, index)
-  else throw new DiscriminatorIssue(`discriminator: "properties/${build.tag}" must have "const" or "enum"`)
-}
-
-/** The tag values `mapping` gives a branch written as `$ref`. */
-const mapped = (mapping: unknown, ref: unknown): string[] =>
-  typeof ref === "string" && ref !== "" && isObject(mapping)
-    ? Object.keys(mapping).filter((key) => mapping[key] === ref)
-    : []
-
-/** Adds the tag values of one branch; true when the branch counts for the required check. */
-const addBranch = (build: Build, mapping: unknown, written: unknown, index: number): boolean | undefined => {
-  const branch = build.f.view(written)
-  const ref = isObject(branch) ? branch["$ref"] : undefined
-  const names = mapped(mapping, ref)
-  if (names.length > 0) {
-    for (const name of names) addValue(build, name, index)
-    return undefined
+  readonly values: TagValues
+  readonly mapping: Raw | null
+  readonly topRequired: boolean
+  tagRequired = true
+  constructor(f: Factory, raw: Raw, tagName: string, mapping: unknown) {
+    this.f = f
+    this.tagName = tagName
+    this.keyword = raw["oneOf"] !== undefined ? "oneOf" : "anyOf"
+    this.values = new TagValues(tagName)
+    this.mapping = isObject(mapping) ? mapping : null
+    this.topRequired = includes(f.view(raw["required"]), tagName)
   }
-  const schema = branchSchema(build.f, branch, ref)
-  const property = isObject(schema) ? tagProperty(schema, build.tag) : undefined
-  if (!isObject(schema) || typeof property !== "object")
-    throw new DiscriminatorIssue(
-      `discriminator: ${build.keyword} subschemas (or referenced schemas) must have "properties/${build.tag}" or match mapping`,
+
+  /** The `mapping` keys whose value is the branch's `$ref`. */
+  private mappedKeys(branch: unknown): string[] {
+    if (this.mapping === null || !isObject(branch)) return []
+    const ref = branch["$ref"]
+    if (typeof ref !== "string") return []
+    const keys: string[] = []
+    for (const key of Object.keys(this.mapping)) if (this.mapping[key] === ref) keys.push(key)
+    return keys
+  }
+
+  /** The schema the fork reads a branch from: a `$ref` without other rules is followed one step. */
+  private schemaOf(branch: unknown): unknown {
+    if (!isObject(branch)) return branch
+    const ref = branch["$ref"]
+    if (typeof ref !== "string" || this.f.hasRules(branch, "$ref")) return branch
+    const node = this.f.member(branch)
+    const unresolved = node.kind === K_MISSING ? node.issues?.get("$ref") : undefined
+    if (unresolved !== undefined) throw new Refusal(unresolved.message, unresolved.missing)
+    return this.f.view(this.f.targetRaw(branch, ref))
+  }
+
+  private missing(): Refusal {
+    return new Refusal(
+      `discriminator: ${this.keyword} subschemas (or referenced schemas) must have "properties/${this.tagName}" or match mapping`,
     )
-  if (!isObject(property)) throw new DiscriminatorIssue("Cannot read properties of null (reading 'const')")
-  addValues(build, property, index)
-  return requires(schema, build.tag)
-}
+  }
 
-/** A branch, or the target of its `$ref` when the branch has no other keyword with rules. */
-const branchSchema = (f: Factory, branch: unknown, ref: unknown): unknown => {
-  if (typeof ref !== "string" || ref === "" || !isObject(branch) || f.hasRules(branch, "$ref")) return branch
-  const schema = f.targetRaw(branch, ref)
-  if (schema === undefined) throw new DiscriminatorIssue(`can't resolve reference ${ref} from id #`, true)
-  return schema
-}
+  /** The schema of the branch's tag property; an array or `null` there is what the fork's code cannot read. */
+  private tagProperty(schema: Raw): Raw {
+    const property = tagSchema(this.f, schema, this.tagName)
+    if (typeof property !== "object") throw this.missing()
+    if (!isObject(property)) throw new Refusal("Cannot read properties of null (reading 'const')")
+    return property
+  }
 
-const build = (f: Factory, raw: Raw, schema: Raw): Discriminator => {
-  const tag = schema["propertyName"]
-  if (typeof tag !== "string") throw new DiscriminatorIssue("discriminator: requires propertyName")
-  const keyword = raw["oneOf"] ? "oneOf" : raw["anyOf"] ? "anyOf" : undefined
-  if (keyword === undefined) throw new DiscriminatorIssue("discriminator: requires oneOf or anyOf composite keyword")
-  const list = raw[keyword]
-  const branches: readonly unknown[] = Array.isArray(list) ? list : []
-  const state: Build = { f, tag, keyword, mapping: new Map() }
-  const top = hasRequired(raw, tag)
-  let required = true
-  branches.forEach((branch, index) => {
-    const counts = addBranch(state, f.view(schema["mapping"]), branch, index)
-    if (counts !== undefined) required = required && (top || counts)
-  })
-  if (!required) throw new DiscriminatorIssue(`discriminator: "${tag}" must be required`)
-  return {
-    tagName: tag,
-    keyword,
-    mapping: state.mapping,
-    branches: branches.map((branch) => f.node(branch)),
-    steps: branches.map((_, index) => childStep(keyword, index, null)),
+  /** The `const` (when truthy) or else the `enum` values of the tag property, for branch `i`. */
+  private addValues(property: Raw, i: number): void {
+    const constant = this.f.view(property["const"])
+    const enumerated = this.f.view(property["enum"])
+    if (constant) this.values.add(constant, i)
+    else if (Array.isArray(enumerated)) for (const value of enumerated) this.values.add(value, i)
+    // a non-array `enum` adds nothing: Ajv's own check of the branch reports it
+    else if (!enumerated) throw new Refusal(`discriminator: "properties/${this.tagName}" must have "const" or "enum"`)
+  }
+
+  branch(raw: unknown, i: number): void {
+    const branch = this.f.view(raw)
+    const keys = this.mappedKeys(branch)
+    if (keys.length > 0) {
+      for (const key of keys) this.values.add(key, i)
+      return
+    }
+    const schema = this.schemaOf(branch)
+    if (!isObject(schema)) throw this.missing()
+    const property = this.tagProperty(schema)
+    this.tagRequired &&= this.topRequired || requiresTag(this.f, schema, this.tagName)
+    this.addValues(property, i)
   }
 }
 
-/** The prepared `discriminator` of a schema (Ajv's option on), or `null` with the fork's compile issue recorded. */
+const prepare = (f: Factory, raw: Raw): Discriminator => {
+  const discriminator = f.view(raw["discriminator"])
+  if (!isObject(discriminator)) throw new Refusal('discriminator value must be ["object"]')
+  const tagName = discriminator["propertyName"]
+  if (typeof tagName !== "string") throw new Refusal("discriminator: requires propertyName")
+  const keyword = raw["oneOf"] !== undefined ? "oneOf" : raw["anyOf"] !== undefined ? "anyOf" : null
+  if (keyword === null) throw new Refusal("discriminator: requires oneOf or anyOf composite keyword")
+  const list = f.view(raw[keyword])
+  if (!Array.isArray(list)) throw new Refusal(`${keyword} value must be ["array"]`)
+  const preparation = new Preparation(f, raw, tagName, f.view(discriminator["mapping"]))
+  list.forEach((branch, i) => preparation.branch(branch, i))
+  if (!preparation.tagRequired) throw new Refusal(`discriminator: "${tagName}" must be required`)
+  return {
+    tagName,
+    keyword,
+    mapping: preparation.values.mapping,
+    branches: list.map((branch) => f.member(branch)),
+    steps: list.map((_, i) => childStep(keyword, i, null)),
+  }
+}
+
+/** The prepared `discriminator` of a schema, or `null` (no option, no keyword, or a compile issue recorded). */
 export const prepareDiscriminator = (f: Factory, raw: Raw, node: SNode): Discriminator | null => {
-  const schema = f.view(raw["discriminator"])
-  if (!f.discriminator || schema === undefined) return null
+  if (!f.discriminator || raw["discriminator"] === undefined) return null
   try {
-    if (!isObject(schema)) throw new DiscriminatorIssue('discriminator value must be ["object"]')
-    return build(f, raw, schema)
+    return prepare(f, raw)
   } catch (error) {
-    /* v8 ignore next -- every throw above is a DiscriminatorIssue */
-    if (!(error instanceof DiscriminatorIssue)) throw error
-    addIssue(node, "discriminator", { missing: error.missing, message: error.message })
+    /* v8 ignore next -- only refusals are thrown above */
+    if (!(error instanceof Refusal)) throw error
+    addIssue(node, "discriminator", error.issue)
     return null
   }
 }

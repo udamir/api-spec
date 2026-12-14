@@ -11,7 +11,7 @@
  *   schema with one user, counting users after inlining until no placement changes.
  */
 import type { SharingMode } from '../../layout/index.ts';
-import { getOr, sortCodePoint, type Json, type JsonObject } from '../../util/index.ts';
+import { getOr, isJsonObject, sortCodePoint, type Json, type JsonObject } from '../../util/index.ts';
 import type { SchemaGraph } from './graph.ts';
 import { isEnumShape, isSimpleShape } from './shapes.ts';
 
@@ -139,6 +139,13 @@ export function countUsers(input: PlacementInput, decisions: ReadonlyMap<string,
 }
 
 /** Shared mode: a business schema with fewer than two users is inlined, until nothing changes. */
+function placedUsers(input: PlacementInput, name: string, users: Map<string, Set<string>>): number {
+  const schema = input.schemas[name];
+  const operations = input.graph.reach.get(name)?.size ?? 0;
+  if (isJsonObject(schema) && typeof schema['$ref'] === 'string' && Object.keys(schema).length > 1) return operations;
+  return Math.min(operations, getOr(users, name, new Set<string>()).size);
+}
+
 function settleUsers(
   input: PlacementInput,
   decisions: Map<string, Decision>,
@@ -148,7 +155,7 @@ function settleUsers(
   for (let changed = input.mode === 'shared'; changed; iterations++) {
     changed = false;
     for (const [name, decision] of decisions) {
-      if (decision.kind !== 'shared' || needsFile(input, name) !== undefined || getOr(users, name, new Set()).size >= 2)
+      if (decision.kind !== 'shared' || needsFile(input, name) !== undefined || placedUsers(input, name, users) >= 2)
         continue;
       decisions.set(name, { kind: 'inline', reason: 'one user' });
       changed = true;

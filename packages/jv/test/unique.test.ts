@@ -29,7 +29,7 @@ describe("uniqueItems duplicate search", () => {
     )
   })
 
-  it("keys values equal exactly when fast-deep-equal says so", () => {
+  it("keys values equal exactly when equal says so", () => {
     fc.assert(
       fc.property(json, json, (a, b) => {
         expect(canonicalKey(a) === canonicalKey(b)).toBe(equal(a, b))
@@ -38,9 +38,9 @@ describe("uniqueItems duplicate search", () => {
     )
   })
 
-  it("orders object keys, tells prototypes apart and falls back for other values", () => {
+  it("orders object keys, keys null-prototype objects as plain ones and falls back for other values", () => {
     expect(canonicalKey({ b: 1, a: [2] })).toBe(canonicalKey({ a: [2], b: 1 }))
-    expect(canonicalKey(Object.assign(Object.create(null) as object, { a: 1 }))).not.toBe(canonicalKey({ a: 1 }))
+    expect(canonicalKey(Object.assign(Object.create(null) as object, { a: 1 }))).toBe(canonicalKey({ a: 1 }))
     expect(canonicalKey(new Date(0))).toBeUndefined()
     expect(canonicalKey({ a: undefined })).toBeUndefined()
     expect(canonicalKey([() => 1])).toBeUndefined()

@@ -1,6 +1,6 @@
 import { defineConfig } from "vite-plus"
 
-/** The parity runner lints with aspec lint's sources (`@api-spec/jv` and `@api-spec/yaml` through their `source` export condition). */
+/** The parity runner lints with aspec lint's sources (`@api-spec/jv` through its `source` export condition). */
 export default defineConfig({
   resolve: { conditions: ["source"] },
   ssr: { resolve: { conditions: ["source"], externalConditions: ["source"] } },

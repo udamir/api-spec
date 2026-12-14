@@ -1,6 +1,6 @@
 # Releasing
 
-`@api-spec/jv`, `@api-spec/yaml`, `@api-spec/lint` and `@api-spec/cli` are released together with one version. Their dependencies on each other are `workspace:*`, which `pnpm publish` writes as the exact version: `@api-spec/lint` pins `@api-spec/jv` and `@api-spec/yaml`, `@api-spec/cli` pins `@api-spec/lint` and `@api-spec/yaml`. The private `@api-spec/lint-*` packages are bundled into `@api-spec/lint` and never published.
+`@api-spec/jv`, `@api-spec/yaml`, `@api-spec/lint` and `@api-spec/cli` are released together with one version. Their dependencies on each other are `workspace:*`, which `pnpm publish` writes as the exact version: `@api-spec/lint` pins `@api-spec/jv`, `@api-spec/cli` pins `@api-spec/lint` and `@api-spec/yaml`. The private `@api-spec/lint-*` packages are bundled into `@api-spec/lint` and never published.
 
 ## Steps
 

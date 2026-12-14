@@ -31,7 +31,7 @@ const prepareProperties = (f: Factory, raw: Raw, k: ObjKw): void => {
   const names = propertyNames(properties)
   k.propsRaw = properties
   k.propKeys = names
-  k.propNodes = names.map((name) => f.node(properties[name]))
+  k.propNodes = names.map((name) => f.member(properties[name]))
   k.propSteps = names.map((name) => childStep("properties", name, name))
   if (names.length >= INDEXED && !names.some((name) => name in Object.prototype))
     k.propIndex = new Map(names.map((name, i) => [name, i]))
@@ -45,7 +45,7 @@ const preparePatterns = (f: Factory, raw: Raw, node: SNode, k: ObjKw): void => {
   if (!isObject(patterns)) return
   const sources = propertyNames(patterns)
   k.patternSrcs = sources
-  k.patternNodes = sources.map((source) => f.node(patterns[source]))
+  k.patternNodes = sources.map((source) => f.member(patterns[source]))
   k.patternSteps = sources.map((source) => new Step(childStep("patternProperties", source, null).seg, "", true, true))
   k.patterns = sources.map((source) => {
     const re = f.regex(source)
@@ -65,7 +65,7 @@ const schemaDeps = (f: Factory, map: JsonObject, keyword: string): DependentSche
   propertyNames(map).flatMap((name) => {
     const schema = map[name]
     if (Array.isArray(schema)) return []
-    return [new DependentSchema(name, f.node(schema), childStep(keyword, name, null, keyword === "dependencies"))]
+    return [new DependentSchema(name, f.member(schema), childStep(keyword, name, null, keyword === "dependencies"))]
   })
 
 const prepareDependencies = (f: Factory, raw: Raw, k: ObjKw): void => {

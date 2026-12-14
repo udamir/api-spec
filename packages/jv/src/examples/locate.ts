@@ -1,6 +1,7 @@
-// Maps a path of Spectral's resolved tree to the JSON pointer of the same node in the raw (unresolved) document:
-// local `$ref`s are followed before every step, as json-ref-resolver substituted them. The target of each reference
-// text is looked up once per document (a large document repeats the same `$ref`s at thousands of sites).
+// Reproduces the behaviour of json-ref-resolver's resolved tree: maps a path of Spectral's resolved tree to the JSON
+// pointer of the same node in the raw (unresolved) document: local `$ref`s are followed before every step, as
+// json-ref-resolver substituted them. The target of each reference text is looked up once per document (a large
+// document repeats the same `$ref`s at thousands of sites).
 
 import { getProp, isObject, isObjectLike, type JsonPath } from "../base.ts"
 import { getPath, pointerToPath, toPointer } from "./json.ts"

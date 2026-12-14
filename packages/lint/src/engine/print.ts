@@ -19,7 +19,7 @@ export const decodePath = (path: JsonPath): JsonPath => {
 /** spectral-runtime `printPath(path, PrintStyle.EscapedPointer)`: `#/paths/~1pets/get`. */
 export const escapedPointer = (path: JsonPath): string => pathToPointer(path.map(decodeSegment))
 
-/** lodash `isObject`: objects and functions. */
+/** Objects and functions (what lodash's `isObject` accepts, as Spectral's runner checks values). */
 const isLodashObject = (value: unknown): value is object => isObjectLike(value) || typeof value === "function"
 
 const constructorName = (value: object): string | undefined => {
@@ -60,7 +60,10 @@ const member = (node: unknown, segment: Segment): unknown => {
   return Reflect.get(boxed, segment)
 }
 
-/** lodash `get(data, path)` for an array path: inherited members and members of primitives included. */
+/**
+ * The value at a path (Spectral reads it with lodash 4.18.1's `get`; reproduced, written independently, checked
+ * against it): inherited members and members of primitives included, `undefined` below `null` and `undefined`.
+ */
 export const lodashGet = (data: unknown, path: JsonPath): unknown => {
   let node = data
   for (const segment of path) node = member(node, segment)

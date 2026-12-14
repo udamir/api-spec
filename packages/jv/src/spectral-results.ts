@@ -1,6 +1,6 @@
-// Spectral's wording on top of better-ajv-errors: the `schema` function's results (suggestion joined, array items
-// named "Item at index N", unmatched oneOf/anyOf noted, error paths appended to the target path), the plain variant
-// of `asyncApiPayloadValidation`, and oasSchema's `rewriteNullable`.
+// Reproduces the behaviour of Spectral's wording on top of better-ajv-errors: the `schema` function's results
+// (suggestion joined, array items named "Item at index N", unmatched oneOf/anyOf noted, error paths appended to the
+// target path), the plain variant of `asyncApiPayloadValidation`, and oasSchema's `rewriteNullable`.
 
 import { fromPointer, isPlainObject, type Segment } from "./base.ts"
 import { betterAjvErrors } from "./better-errors.ts"

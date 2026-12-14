@@ -71,7 +71,7 @@ describe('parseManifest', () => {
     expect(manifest).toMatchObject({
       apiFolder: 'api',
       stripApiPathPrefix: '',
-      sharing: 'isolated',
+      sharing: 'shared',
       change: { tagPattern: DEFAULT_TAG_PATTERN },
       layout: { clonePrefixLength: 60 },
       bundle: { outputs: ['render', 'generator'], dialect: 'tree', stampSource: false, stripExtensions: [] },
@@ -158,7 +158,7 @@ describe('effectiveLayout', () => {
     expect(effectiveLayout(undefined)).toEqual({
       apiFolder: { value: 'api', source: 'default' },
       stripApiPathPrefix: { value: '', source: 'default' },
-      sharing: { value: 'isolated', source: 'default' },
+      sharing: { value: 'shared', source: 'default' },
     });
   });
 });

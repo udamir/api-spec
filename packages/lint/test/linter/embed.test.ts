@@ -1,6 +1,6 @@
 import { parseYaml } from "../../src/parse/index.ts"
 import type { Ruleset } from "../../src/core/index.ts"
-import { compileRuleset } from "../../src/config/index.ts"
+import { compileRuleset, redoclyRuleset } from "../../src/config/index.ts"
 import { describe, expect, it } from "vite-plus/test"
 import { asLoaded } from "../../src/linter/builtin.ts"
 import { lintDocument, lintOperation } from "../../src/linter/embed.ts"
@@ -41,6 +41,9 @@ const custom: Ruleset = compileRuleset({
   },
 }).ruleset
 
+const codes = (report: { readonly results: readonly { code: string; pointer: string }[] }): string[] =>
+  report.results.map((r) => `${r.code} ${r.pointer}`).sort()
+
 describe("lintDocument", () => {
   it("lints the host's data with aspec:recommended, by pointer, with a summary per operation", async () => {
     const report = await lintDocument(host)
@@ -74,6 +77,23 @@ describe("lintDocument", () => {
     const controller = new AbortController()
     controller.abort()
     await expect(lintDocument(host, { signal: controller.signal })).rejects.toMatchObject({ code: "aborted" })
+  })
+
+  it("under a Redocly configuration, drops what Redocly's walk does not visit (D-108)", async () => {
+    const ruleset = await redoclyRuleset({ struct: "error", "security-defined": "error", "operation-summary": "error" })
+    const data = {
+      openapi: "3.1.0",
+      info: { title: "t", version: "1" },
+      paths: { "/a": { get: null, put: { summary: "s", responses: { "200": { description: "ok" } } } } },
+    }
+    expect(codes(await lintDocument({ data, source: "/api/a.json" }, { ruleset }))).toEqual([
+      "security-defined /paths/~1a/put",
+      "struct /paths/~1a/get",
+    ])
+    // without a source no place can be named: every result is kept
+    const all = ["security-defined /paths/~1a/get", "security-defined /paths/~1a/put", "struct /paths/~1a/get"]
+    expect(codes(await lintDocument({ data }, { ruleset }))).toEqual(all)
+    expect(codes(await lintDocument({ data, source: null }, { ruleset }))).toEqual(all)
   })
 
   it("is the embedding entry's API", () => {

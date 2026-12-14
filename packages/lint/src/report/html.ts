@@ -15,8 +15,12 @@ import {
 import { PAGE_HEAD, PAGE_TAIL } from "./html-page.ts"
 import type { FormatOptions } from "./types.ts"
 
-/** lodash `escape` (the `<%- %>` delimiter). */
-const escapeHtml = (value: string): string =>
+/**
+ * `&`, `<`, `>`, `"` and `'` as `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&#39;`, every other character as it is: the
+ * `<%- %>` delimiter of Spectral's templates (lodash 4.18.1's `escape`; reproduced, written independently, checked
+ * against it).
+ */
+export const escapeHtml = (value: string): string =>
   value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")

@@ -13,13 +13,14 @@ export const RV_RULES: readonly RuleDef[] = [
     id: 'RV-001',
     level: 'E',
     title: 'stale-reference',
-    description:
-      'A reference into a model file has no version fragment, or names a version that is not the current one.',
+    description: 'A reference lacks the current model version or points inside a schema version.',
     fixability: 'safe',
     action: REAPPLY,
     templates: {
       'no-version': 'A reference into a model file has no version fragment.',
       'stale-version': 'A reference names a version of a model file that is not the current one.',
+      'schema-fragment':
+        'A schema reference must target the whole version. Promote the referenced fragment to a named schema.',
     },
   }),
   defineRule({
@@ -107,11 +108,11 @@ export const RV_RULES: readonly RuleDef[] = [
     level: 'W',
     title: 'view-use',
     description:
-      'A schemas/ file used by fewer than two files (except error models, public models and recursive files), or the same inline projection or payload in two files in shared mode.',
+      'A shared view used by fewer than two operations, a single-use schema file in isolated mode, or the same inline projection or payload in two operations in shared mode.',
     fixability: 'conditional',
     action: 'Inline the view (aspec migrate inline-view) or extract it (aspec migrate extract-view).',
     templates: {
-      'single-use': 'The schema file is used by fewer than two files.',
+      'single-use': 'The schema file has only one user.',
       duplicate: 'The same inline projection appears in two files.',
     },
   }),

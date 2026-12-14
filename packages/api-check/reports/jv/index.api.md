@@ -18,7 +18,7 @@ export interface AjvError {
 // @public
 export const betterAjvErrors: (errors: readonly AjvError[], propertyPath: readonly Segment[], targetValue: unknown) => BetterError[];
 
-// @public
+// @public (undocumented)
 export interface BetterError {
     readonly error: string;
     readonly path: string;
@@ -56,11 +56,15 @@ export interface DocumentValidatorOptions {
     readonly cycles?: "cut" | "follow";
     readonly dialect?: Exclude<DialectName, "auto">;
     readonly discriminator?: boolean;
+    readonly formats?: boolean;
+    readonly ignoreErrorMessage?: boolean;
     readonly metaValidation?: boolean;
     readonly multipleOfPrecision?: number;
     readonly nullableMessage?: boolean;
     readonly oas2?: boolean;
     readonly overlay?: ReadonlyMap<object, object>;
+    readonly refSiblings?: boolean;
+    readonly unicodeRegExp?: boolean;
 }
 
 // @public
@@ -99,6 +103,7 @@ export class SchemaValidator {
 
 // @public
 export interface SchemaValidatorOptions {
+    readonly formats?: boolean;
     readonly schemas?: Readonly<Record<string, unknown>>;
     readonly unicodeRegExp?: boolean;
 }

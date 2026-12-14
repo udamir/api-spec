@@ -1,5 +1,5 @@
-// Redocly's example problems (Redocly CLI 2.87.0 `rules/ajv.ts` `beatifyErrorMessage`, `rules/utils.ts`
-// `validateExample`, MIT): Ajv's errors with Redocly's wording and places, and the errors its Ajv fork adds for a
+// Reproduces the behaviour of Redocly's example problems (Redocly CLI 2.87.0 `beatifyErrorMessage` and
+// `validateExample`): Ajv's errors with Redocly's wording and places, and the errors its Ajv fork adds for a
 // `readOnly` property in a request example and a `writeOnly` property in a response example.
 
 import { isObjectLike, isPlainObject, type JsonPath } from "../base.ts"

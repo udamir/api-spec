@@ -1,8 +1,9 @@
-// ajv-errors 3.0.0's `errorMessage` value, prepared: a message for every error, per keyword, per keyword and
-// property, per property and per item. A message is plain text or a template whose `${pointer}` parts read the data
-// when the message is reported (ajv-errors' `templateExpr`: an absolute JSON pointer from the root data, a relative
-// one `N/…` from the data N levels up, or `N#` for the property name or index N levels up). A value ajv-errors'
-// meta-schema rejects is not prepared (`null`): Ajv's compile throws, see `errorMessageValueIssue`.
+// Reproduces the behaviour of ajv-errors 3.0.0's `errorMessage` keyword, prepared: a message for every error, per
+// keyword, per keyword and property, per property and per item. A message is plain text or a template whose
+// `${pointer}` parts read the data when the message is reported (ajv-errors' `templateExpr`: an absolute JSON pointer
+// from the root data, a relative one `N/…` from the data N levels up, or `N#` for the property name or index N levels
+// up). A value ajv-errors' meta-schema rejects is not prepared (`null`): Ajv's compile throws, see
+// `errorMessageValueIssue`.
 
 import { isObject } from "./base.ts"
 

@@ -4,9 +4,9 @@
 //
 // 1. Areas: a module imports another area only if the table `AREAS` allows it (the area graph is acyclic), and only
 //    through that area's entries (`ENTRIES`: its `index.ts` and named sub-entries), statically, dynamically or as a
-//    type; the entry files import only area entries and each other. `@api-spec/jv` and `@api-spec/yaml` are imported
-//    only by the areas that declare them; every other package a module imports is a dependency of `@api-spec/lint`; no
-//    module imports `@api-spec/lint` itself, `@api-spec/cli`, or a file outside `src/` but the package's `package.json`.
+//    type; the entry files import only area entries and each other. `@api-spec/jv` is imported only by the areas that
+//    declare it; every other package a module imports is a dependency of `@api-spec/lint`; no module imports
+//    `@api-spec/lint` itself, `@api-spec/cli`, or a file outside `src/` but the package's `package.json`.
 // 2. The module import graph of `src/` is acyclic.
 // 3. Startup-path rules (design P7): no Spectral, nimma, lodash or Ajv import in any `src` module, and protoapi,
 //    `@bufbuild/protobuf`, graphql, gqlapi, the native rule ports (`src/rules/native/`), the GraphQL rules
@@ -19,12 +19,13 @@
 //    no module of the tree engine (`src/engine/tree/`) imports `src/model`, and no module of the engine imports more of
 //    the model than format detection and tree keys: the model crawl (`buildModel`, `Model`) is an on-demand library for
 //    helpers and the embed API, never the engine's dispatch.
-// 6. Monorepo rules: `@api-spec/jv` imports no linter package (it has no dependencies at all), `@api-spec/yaml` imports
-//    no package at all (no dependencies, no Node built-ins: it runs on the `/embed` path), its Spectral and universal
-//    modules import nothing of each other and its writer (`src/emit/`, the `/emit` entry) nothing else. The `aspec`
-//    command line (`@api-spec/cli`) imports only the workspace packages it declares, imports `@api-spec/lint` only from
-//    its `lint` command (`src/cli/commands/lint.ts`) and the command group (`src/lint-command/`), so no other command
-//    loads the linter, and loads `@api-spec/lint/convert` and `@api-spec/lint/reporters/redocly` only through `import()`.
+// 6. Monorepo rules: `@api-spec/jv` imports no linter package (its only dependency is json-crawl), `@api-spec/yaml`
+//    imports no package at all (no dependencies, no Node built-ins) and its writer (`src/emit/`, the `/emit` entry)
+//    nothing else. The `aspec` command line (`@api-spec/cli`) imports only the workspace packages it declares, imports
+//    `@api-spec/lint` only from its `lint` command (`src/cli/commands/lint.ts`), the command group
+//    (`src/lint-command/`) and, through `import()`, the lint engine of the engine stage (`src/lint/engine.ts`), so no
+//    other command loads the linter before it lints, and loads `@api-spec/lint/convert` and
+//    `@api-spec/lint/reporters/redocly` only through `import()`.
 //
 // Usage: node scripts/check-architecture.ts
 
@@ -44,7 +45,7 @@ const AREAS: Readonly<Record<string, { readonly areas: readonly string[]; readon
   query: { areas: ["core"], packages: [] },
   model: { areas: ["core", "kinds"], packages: [] },
   resolve: { areas: ["core"], packages: [] },
-  parse: { areas: ["core"], packages: ["yaml"] },
+  parse: { areas: ["core"], packages: [] },
   engine: { areas: ["core", "kinds", "model", "query", "resolve"], packages: ["jv"] },
   rules: { areas: ["core", "model", "query"], packages: ["jv"] },
   report: { areas: ["core"], packages: [] },
@@ -239,7 +240,6 @@ const checkBrowserSafe = (entry: string): void => {
     [`${SCOPE}/jv/examples`, join(PACKAGES, "jv", "src", "examples.ts")],
     [`${SCOPE}/jv/internal`, join(PACKAGES, "jv", "src", "internal.ts")],
     [`${SCOPE}/yaml`, join(PACKAGES, "yaml", "src", "index.ts")],
-    [`${SCOPE}/yaml/spectral`, join(PACKAGES, "yaml", "src", "spectral.ts")],
   ])
   const seen = new Set<string>()
   const stack = [entry]
@@ -304,14 +304,12 @@ const checkTreeEngine = (): void => {
 }
 
 /**
- * `@api-spec/yaml` (D-184): it imports no package (its own modules only). Its two grammars share nothing: the Spectral
- * modules (the files directly in `src/` but the root entry `index.ts`) import no module of a subdirectory, and the
- * universal modules (in subdirectories, and the root entry) import no Spectral module. The writer (`src/emit/`)
- * imports nothing outside `src/emit/`, so the `/emit` entry never loads a parser.
+ * `@api-spec/yaml` (D-184): it imports no package (its own modules only). The writer (`src/emit/`) imports nothing
+ * outside `src/emit/`, so the `/emit` entry never loads a parser. (Spectral's YAML loader, once its internal
+ * `/spectral` entry, is `src/parse/spectral-yaml/` of this package.)
  */
 const checkYaml = (): void => {
   const src = join(PACKAGES, "yaml", "src")
-  const spectral = (path: string): boolean => dirname(path) === src && !path.endsWith("/index.ts")
   for (const file of listFiles(src)) {
     const text = readFileSync(file, "utf8")
     const where = relative(PACKAGES, file)
@@ -322,8 +320,6 @@ const checkYaml = (): void => {
       }
       const target = resolve(dirname(file), spec)
       if (!target.startsWith(`${src}/`)) errors.push(`${where}: imports ${spec} outside src`)
-      else if (spectral(file) !== spectral(target))
-        errors.push(`${where}: imports ${spec} across the Spectral and the universal grammar`)
       else if (file.startsWith(join(src, "emit")) && !target.startsWith(`${join(src, "emit")}/`))
         errors.push(`${where}: the writer imports ${spec}, outside src/emit`)
     }
@@ -333,10 +329,13 @@ const checkYaml = (): void => {
 /** The lint command's modules in `@api-spec/cli`: the command and the command group. */
 const LINT_COMMAND = /[\\/]cli[\\/]commands[\\/]lint\.ts$|[\\/]lint-command[\\/]/
 
+/** The engine stage's lint engine in `@api-spec/cli`: it loads `@api-spec/lint` only through `import()`. */
+const ENGINE = /[\\/]src[\\/]lint[\\/]engine\.ts$/
+
 /** Entries of `@api-spec/lint` the command line loads only when a run needs them. */
 const CLI_LAZY = [`${SCOPE}/lint/convert`, `${SCOPE}/lint/reporters/redocly`]
 
-/** The `aspec` command line: declared workspace packages, the linter only in the lint command, lazy entries. */
+/** The `aspec` command line: declared workspace packages, the linter only in the lint command and lazily in the engine. */
 const checkCli = (): void => {
   const deps = readDeps(join(PACKAGES, "cli"))
   for (const file of listFiles(join(PACKAGES, "cli", "src"))) {
@@ -347,9 +346,11 @@ const checkCli = (): void => {
       if (!deps.has(packageName(spec)))
         errors.push(`${where}: imports ${spec}, which is not a dependency of ${SCOPE}/cli`)
       if (!spec.startsWith(`${SCOPE}/lint`)) continue
-      if (!LINT_COMMAND.test(file)) errors.push(`${where}: imports ${spec} outside the lint command`)
-      if (CLI_LAZY.includes(spec) && staticImports(text).includes(spec) && !isTypeOnly(text, spec))
-        errors.push(`${where}: ${spec} must be imported lazily with import()`)
+      const eager = staticImports(text).includes(spec) && !isTypeOnly(text, spec)
+      if (ENGINE.test(file) && eager) errors.push(`${where}: ${spec} must be imported lazily with import()`)
+      else if (!LINT_COMMAND.test(file) && !ENGINE.test(file))
+        errors.push(`${where}: imports ${spec} outside the lint command and the engine stage`)
+      if (CLI_LAZY.includes(spec) && eager) errors.push(`${where}: ${spec} must be imported lazily with import()`)
     }
   }
 }
@@ -377,7 +378,7 @@ const main = (): void => {
     process.exit(1)
   }
   console.log(
-    `architecture: ${Object.keys(AREAS).length} areas, imports through area entries as AREAS allows, no cycles, startup path clean, @api-spec/lint/embed free of Node built-ins, kind trees independent, tree engine without the model, engine without the model crawl, @api-spec/jv and @api-spec/yaml independent, @api-spec/yaml grammars and writer separate, aspec loads the linter only in its lint command`,
+    `architecture: ${Object.keys(AREAS).length} areas, imports through area entries as AREAS allows, no cycles, startup path clean, @api-spec/lint/embed free of Node built-ins, kind trees independent, tree engine without the model, engine without the model crawl, @api-spec/jv and @api-spec/yaml independent, @api-spec/yaml writer separate, aspec loads the linter only in its lint command`,
   )
 }
 

@@ -6,8 +6,8 @@
 import { getProp, isObject, isObjectLike, type Segment } from "./base.ts"
 import { rootIssue } from "./compile-issue.ts"
 import { replayFor, someNode } from "./replay.ts"
-import { Compiler } from "./compiler.ts"
-import { K_NORMAL, K_REF, SCOPE_NONE, SCOPE_REQUEST, SCOPE_RESPONSE } from "./constants.ts"
+import { Compiler, type CompilerOptions } from "./compiler.ts"
+import { K_NORMAL, K_REF, SCOPE_NONE, SCOPE_REQUEST, SCOPE_RESPONSE, type Vocab } from "./constants.ts"
 import { instanceOf } from "./dialect.ts"
 import { metaRegistry, schemaInvalid, type MetaRegistry, type MetaValidator } from "./meta.ts"
 import { SNode } from "./node.ts"
@@ -43,6 +43,25 @@ interface Side {
   readonly compiler: Compiler
   readonly st: State
   readonly programs: WeakMap<SNode, Programs | null>
+}
+
+/** The compiler options of a document validator; `errorMessages` for the allErrors side (ajv-errors). */
+const compilerOptions = (options: DocumentValidatorOptions, vocab: Vocab, errorMessages: boolean): CompilerOptions => ({
+  vocab,
+  oas2: options.oas2 ?? false,
+  applyRefSiblings: options.refSiblings ?? false,
+  unicodeRegExp: options.unicodeRegExp ?? false,
+  assertFormats: options.formats ?? true,
+  errorMessages,
+  discriminator: options.discriminator ?? false,
+})
+
+/** The validation state of a compiler: Ajv's `multipleOfPrecision`, schema paths across applied `$ref` siblings. */
+const newState = (compiler: Compiler, options: DocumentValidatorOptions): State => {
+  const st = new State(compiler)
+  st.precision = options.multipleOfPrecision
+  st.refPaths = compiler.applyRefSiblings
+  return st
 }
 
 /** `errorMessage` makes validity Ajv's error count, and child messages take errors from anywhere (prepared.ts). */
@@ -90,15 +109,10 @@ export class DocumentValidator {
       followCycles: options.cycles === "follow",
       ...(overlay === undefined ? {} : { overlay }),
     })
-    const registry = metaRegistry(name)
-    this.compiler = new Compiler(this.resources, {
-      vocab: registry.instance.vocab,
-      oas2: options.oas2 ?? false,
-      discriminator: options.discriminator ?? false,
-    })
+    const registry = metaRegistry(name, options.formats ?? true)
+    this.compiler = new Compiler(this.resources, compilerOptions(options, registry.instance.vocab, false))
     this.registry = options.metaValidation === false ? null : registry
-    this.st = new State(this.compiler)
-    this.st.precision = options.multipleOfPrecision
+    this.st = newState(this.compiler, options)
     this.main = { compiler: this.compiler, st: this.st, programs: new WeakMap() }
   }
 
@@ -158,7 +172,8 @@ export class DocumentValidator {
 
   /** The compile issue or the validation of the schema, on the compiler of the allErrors setting. */
   private outcome(node: SNode, value: unknown, scope: number, allErrors: boolean): CheckResult {
-    const side = allErrors && this.hasMessages(node) ? this.messagesSide() : this.main
+    const messages = allErrors && this.options.ignoreErrorMessage !== true && this.hasMessages(node)
+    const side = messages ? this.messagesSide() : this.main
     const target = side.compiler === this.compiler ? node : side.compiler.node(node.raw)
     const root = this.rootOf(side.compiler, target)
     side.compiler.programs = this.programsOf(side, root)
@@ -184,14 +199,8 @@ export class DocumentValidator {
 
   private messagesSide(): Side {
     if (this.messageSide === null) {
-      const compiler = new Compiler(this.resources, {
-        vocab: this.compiler.vocab,
-        oas2: this.options.oas2 ?? false,
-        errorMessages: true,
-        discriminator: this.options.discriminator ?? false,
-      })
-      const st = new State(compiler)
-      st.precision = this.options.multipleOfPrecision
+      const compiler = new Compiler(this.resources, compilerOptions(this.options, this.compiler.vocab, true))
+      const st = newState(compiler, this.options)
       this.messageSide = { compiler, st, programs: new WeakMap() }
     }
     return this.messageSide
@@ -199,7 +208,9 @@ export class DocumentValidator {
 
   /** The replay programs of a root (evaluation Ajv merges at run time, eval-props.ts), memoized per root. */
   private programsOf(side: Side, root: SNode): Programs | null {
-    if (!side.programs.has(root)) side.programs.set(root, replayFor(side.compiler, root, side.compiler.vocab, true))
+    const compiler = side.compiler
+    if (!side.programs.has(root))
+      side.programs.set(root, replayFor(compiler, root, compiler.vocab, !compiler.applyRefSiblings))
     return side.programs.get(root) ?? null
   }
 

@@ -33,6 +33,14 @@ const outcome = (call: () => unknown): unknown => {
   }
 }
 
+/** A list with a hole at `index` (parsed JSON and YAML have none; Spectral's functions read them in their own way). */
+const withHole = (items: unknown[], index: number): unknown[] => {
+  const list = [...items]
+  // oxlint-disable-next-line typescript/no-array-delete -- the hole is the case under test
+  delete list[index]
+  return list
+}
+
 const host = (): SpectralHost => ({ ...standaloneHost(), invalidOptions: (fn) => new TypeError(fn) })
 
 describe("AsyncAPI message examples", () => {
@@ -45,6 +53,12 @@ describe("AsyncAPI message examples", () => {
     { examples: [] },
     { examples: [null] },
     { payload: { type: "string" } },
+    { payload: { type: "string" }, examples: withHole([0, { payload: 1 }], 0) },
+    { payload: [], examples: withHole([{ payload: 1 }, 0], 1) },
+    { payload: null, headers: { type: "string" }, examples: [{ payload: 1, headers: 2 }, 1, "x"] },
+    { payload: { type: 5 }, examples: [{ payload: "a" }, { payload: 1 }] },
+    { payload: { type: "string" }, examples: 0 },
+    { payload: { type: "string" }, examples: { a: { payload: 1 } } },
   ]
 
   it("gives Spectral's results", () => {
@@ -63,6 +77,9 @@ describe("AsyncAPI schema defaults and examples", () => {
     { type: "object", required: ["a"], default: {}, examples: [{}, { a: 1 }] },
     { type: "string" },
     { type: "string", minimum: "x", examples: [1, 2], default: 1 },
+    { type: "number", examples: [true, "a", 1, null], default: "a" },
+    { type: 5, examples: withHole(["a", 1, 0, 2], 2) },
+    { $schema: "https://example.com/y", type: "number", examples: ["a", 1, "b"] },
   ]
 
   it("gives Spectral's results", () => {
@@ -86,6 +103,16 @@ describe("parser-js message examples", () => {
     expect(payloadExampleResults([1], schema, ["m"], host())).toEqual([])
     expect(() => payloadExampleResults([null], undefined, ["m"], host())).toThrow(TypeError)
     expect(() => payloadExampleResults([{ payload: 1 }], 1, ["m"], host())).toThrow("schema")
+    // the loop visits the entries of the list: holes are skipped
+    expect(payloadExampleResults(withHole([0, { payload: 1 }], 0), schema, ["m"], host())).toHaveLength(1)
+  })
+
+  it("lists that the input check would reject: none checks nothing, others fail as a list's map does", () => {
+    const schema = { type: "string" }
+    const fragment = { type: "string", default: 1 }
+    expect(schemaExampleResults(fragment, "examples", ["s"], host())).toEqual([])
+    const examples = "x" as unknown as readonly unknown[]
+    expect(() => schemaExampleResults({ ...schema, examples }, "examples", ["s"], host())).toThrow(TypeError)
   })
 })
 

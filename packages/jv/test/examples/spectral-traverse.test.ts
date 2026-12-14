@@ -1,4 +1,4 @@
-// The json-schema-traverse port against json-schema-traverse 1.0.0, and oasExample's schema rewrites.
+// The json-schema-traverse walk of Spectral against json-schema-traverse 1.0.0, and oasExample's schema rewrites.
 
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"

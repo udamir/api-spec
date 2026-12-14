@@ -1,6 +1,6 @@
 # `@api-spec/yaml` benchmark
 
-Measured on 2026-12-07 after the YAML 1.2.2 completeness work (commits `ecf8815` … `aec17b9` on `feature/lint`), on Node 26.13.1: every cell in a fresh process, interleaved, the order reversed every round, medians of 3 rounds. The machine was shared with other work (load average 2.8–4.7), so compare within a row. Earlier sections keep the dates of their own measurements.
+Measured on 2026-12-07 after the YAML 1.2.2 completeness work (commits `ecf8815` … `aec17b9` on `feature/lint`), on Node 26.13.1: every cell in a fresh process, interleaved, the order reversed every round, medians of 3 rounds. The machine was shared with other work (load average 2.8–4.7), so compare within a row. Earlier sections keep the dates of their own measurements. aspec lint's Spectral-compatible YAML loader, measured here while it was this package's internal `/spectral` entry, is now part of `@api-spec/lint`; its numbers are in `packages/lint/src/parse/spectral-yaml/README.md`.
 
 ## Inputs
 
@@ -14,7 +14,6 @@ Measured on 2026-12-07 after the YAML 1.2.2 completeness work (commits `ecf8815`
 |---|---|---|---|---|---|
 | `parse` | data (YAML 1.2.2) | 85 ms | 52 MB | 19.4 ms | none (1,000,000 levels in linear time) |
 | `parseDocument` with `jsonModel: true` | data, issues, every node's span | 148 ms | 64 MB | 32.1 ms | none |
-| `@api-spec/yaml/spectral` (internal) | Spectral's data, tree and locations | 178 ms | 250 MB | 39.8 ms | none |
 | js-yaml 4.3.2 `load` | data | 165 ms | 229 MB | 34.6 ms | `maxDepth` 100 |
 | yaml 2.9.1 `parse` | data | 1,549 ms | 4.7 GB | 303 ms | fails at 1,000 |
 
@@ -25,7 +24,6 @@ Measured on 2026-12-07 after the YAML 1.2.2 completeness work (commits `ecf8815`
 | Reader | Valid | Invalid |
 |---|---|---|
 | `@api-spec/yaml` `parse` | 306 / 308 (308 with `duplicateKeys`) | 94 / 94 |
-| `@api-spec/yaml/spectral` (yaml-ast-parser's grammar, for Spectral parity) | 210 / 308 (2 throw) | 71 / 94 |
 | js-yaml 4.3.2 | 258 / 308 | 81 / 94 |
 | yaml 2.9.1 | 285 / 308 | 93 / 94 |
 
@@ -46,21 +44,6 @@ What the specification's requirements cost, in an interleaved A/B of the builds 
 Measured on the sources, the event parser alone takes about 2 ms more on the corpus (52 → 54 ms) and the composers nothing measurable: the cost is the character checks YAML 1.2 requires (every character of a plain or block scalar, a comment, an anchor and a directive must be printable; a quoted scalar's must not be a C0 control). They ride on loops that already read every character: a plain scalar's line collects the bits of its characters and is checked again only when one of them is DEL or above; comments and block scalars scan their ASCII lines in one tight loop. A 64 K lookup table, an unsigned range test and a running maximum were no faster. The composers gained `maps`, the JSON and failsafe schemas and the tag rules without a measurable cost on the default path (a typed plain key is resolved from its text, as before).
 
 Bundle (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `parse` 11.8 → 13.7 KB (UTF-16 and UTF-32 input, `Map` keys and node equality, the JSON and failsafe schemas, the tag and character rules), `parseDocument` 17.8 → 21.7 KB (also collection keys composed by `parse`'s composer and `tag(path)`), `stringify` with `yamlScalar` and `yamlKey` from `/emit` 5.2 → 5.5 KB (`Map`s). The budgets of `check:size` rose by these amounts, rounded up to the next half kilobyte.
-
-## In the linter (before → after)
-
-| Measure | Before | After | Change |
-|---|---|---|---|
-| Parse, YAML corpus | 302 ms | 220 ms | −24 % (Zoom −26 %, Stripe −26 %, Atlassian −37 %) |
-| Allocation per corpus pass | 359 MB | 250 MB | −30 % |
-| `spectral:oas`, 49 YAML documents | 935 ms | 840 ms | −10 % |
-| `aspec:recommended`, 49 YAML documents | | | −6 % |
-| Redocly `recommended`, 49 YAML documents | | | −7 % |
-| All 79 documents (YAML and JSON) | | | within noise |
-
-## Against aspec's own strict parser (`packages/cli/src/yaml`)
-
-On parsing with ranges, `@api-spec/yaml` took 414 ms against 2,037 ms for aspec's strict parser (built on `yaml`), 4.9× faster — but the strict parser is a different grammar with its own findings, so the numbers are not results-identical.
 
 ## YAML 1.2 scanner and events (internal)
 
@@ -114,14 +97,14 @@ Correctness (`test/parse/`):
 
 ## Document parse
 
-Measured on 2026-12-07 with `parseDocument` (a document with issues, spans by path and comments on the YAML 1.2 event parser; `src/document/`), after the YAML 1.2.2 completeness work, from source. Method: `test/document/bench.ts`, each cell in a fresh process, interleaved, the order reversed every round, median of 3 rounds of 5 timed passes (3 warm-up); load average 4.0–4.7. `json-model` is the read of aspec's CLI (`{ jsonModel: true, duplicateKeys: "first" }`: values, findings, every node's span kept for `locate`); `+ranges` adds the CLI's whole result, a range for every node by JSON Pointer through `locate` (the test's adapter, `test/document/cli.ts`); `cli` is the CLI's strict parse on yaml 2.9.1 with ranges (the CLI's frozen `test/support/yamlOracle.ts`, since its `parse.ts` reads with `@api-spec/yaml`); `yaml` is yaml 2.9.1's `parseDocument` (nodes with ranges and comments, no data); `spectral` this package's Spectral reader (tree, data, locations).
+Measured on 2026-12-07 with `parseDocument` (a document with issues, spans by path and comments on the YAML 1.2 event parser; `src/document/`), after the YAML 1.2.2 completeness work, from source. Method: `test/document/bench.ts`, each cell in a fresh process, interleaved, the order reversed every round, median of 3 rounds of 5 timed passes (3 warm-up); load average 4.0–4.7. `json-model` is the read of aspec's CLI (`{ jsonModel: true, duplicateKeys: "first" }`: values, findings, every node's span kept for `locate`); `+ranges` adds the CLI's whole result, a range for every node by JSON Pointer through `locate` (the test's adapter, `test/document/cli.ts`); `cli` is the CLI's strict parse on yaml 2.9.1 with ranges (the CLI's frozen `test/support/yamlOracle.ts`, since its `parse.ts` reads with `@api-spec/yaml`); `yaml` is yaml 2.9.1's `parseDocument` (nodes with ranges and comments, no data).
 
-| Input | `json-model` | `+ranges` | `comments` | `parse` (data) | CLI on yaml 2.9.1 | yaml `parseDocument` | Spectral reader |
-|---|---|---|---|---|---|---|---|
-| Corpus, 49 YAML documents (17.2 MB) | 148 ms, 64 MB | 467 ms, 564 MB | 143 ms, 64 MB | 91 ms, 52 MB | 1,710 ms, 5.3 GB | 1,252 ms, 4.6 GB | 178 ms, 250 MB |
-| Stripe (3.6 MB) | 32 ms, 12 MB | 100 ms, 117 MB | 31 ms, 11 MB | 19 ms, 9 MB | 340 ms, 1.2 GB | 288 ms, 1.1 GB | 40 ms, 53 MB |
+| Input | `json-model` | `+ranges` | `comments` | `parse` (data) | CLI on yaml 2.9.1 | yaml `parseDocument` |
+|---|---|---|---|---|---|---|
+| Corpus, 49 YAML documents (17.2 MB) | 148 ms, 64 MB | 467 ms, 564 MB | 143 ms, 64 MB | 91 ms, 52 MB | 1,710 ms, 5.3 GB | 1,252 ms, 4.6 GB |
+| Stripe (3.6 MB) | 32 ms, 12 MB | 100 ms, 117 MB | 31 ms, 11 MB | 19 ms, 9 MB | 340 ms, 1.2 GB | 288 ms, 1.1 GB |
 
-The CLI's read is 11–12× faster than the CLI's strict parse on yaml 2.9.1 (target: at least 3×), with 1 % of its allocation, 8–9× faster than yaml's `parseDocument`, and faster than the Spectral reader (target: no slower). Over `parse` it costs 60–65 % for the node table (eight 32-bit slots per kept node), the spans' ends by yaml's conventions, the JSON model's checks and a scan of the text for conflict markers. Comments cost nothing measurable. Materializing every range by pointer (`+ranges`) is the adapter's own work (a pointer string and a path array per node); the CLI needs only the ranges of its findings, which `locate` gives on demand.
+The CLI's read is 11–12× faster than the CLI's strict parse on yaml 2.9.1 (target: at least 3×), with 1 % of its allocation, 8–9× faster than yaml's `parseDocument`, and faster than aspec lint's Spectral loader in the same run (178 and 40 ms; target: no slower). Over `parse` it costs 60–65 % for the node table (eight 32-bit slots per kept node), the spans' ends by yaml's conventions, the JSON model's checks and a scan of the text for conflict markers. Comments cost nothing measurable. Materializing every range by pointer (`+ranges`) is the adapter's own work (a pointer string and a path array per node); the CLI needs only the ranges of its findings, which `locate` gives on demand.
 
 Bundle (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `parseDocument` alone 21.7 KB, `parse` alone 13.7 KB, `patch` alone 27.7 KB, the whole root (`parse`, `parseDocument`, `patch`, the writer) 29.4 KB (the root keeps `patch`, which every import tree-shakes away).
 

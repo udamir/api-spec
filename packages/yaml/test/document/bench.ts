@@ -1,13 +1,13 @@
-// `parseDocument` against aspec's CLI's strict parse (yaml 2.9.1 with ranges by pointer, `packages/cli`), yaml's
-// `parseDocument` and the package's Spectral reader, each cell in a fresh process, interleaved, the order reversed
-// every round (the package's method, `test/parse/bench.ts`):
+// `parseDocument` against aspec's CLI's strict parse (yaml 2.9.1 with ranges by pointer, `packages/cli`) and yaml's
+// `parseDocument`, each cell in a fresh process, interleaved, the order reversed every round (the package's method,
+// `test/parse/bench.ts`):
 //   node --conditions=source test/document/bench.ts [rounds]               the table (median of rounds, ms per pass)
 //   node --conditions=source test/document/bench.ts --cell <name> <input>  one cell: JSON samples
 // Cells: `json-model` (`parseDocument` with `jsonModel: true`, `duplicateKeys: 'first'`: the CLI's read, spans kept
 // for `locate`), `json-model+ranges` (the same, and the CLI's result: findings and every node's range by pointer
 // through `locate`), `comments` (`comments: true`), `parse` (the data alone, the floor), `cli` (the CLI's
-// `parseYaml`), `yaml` (yaml 2.9.1 `parseDocument`: nodes with ranges and comments), `spectral` (this package's
-// Spectral reader: tree and data). Inputs: the 49 corpus YAML documents, Stripe.
+// `parseYaml`), `yaml` (yaml 2.9.1 `parseDocument`: nodes with ranges and comments). Inputs: the 49 corpus YAML
+// documents, Stripe.
 
 import { execFileSync } from "node:child_process"
 import { createRequire } from "node:module"
@@ -50,7 +50,6 @@ const CELLS: Record<string, () => Promise<Run>> = {
     const { parseDocument } = require("yaml") as { parseDocument: (text: string, options: object) => unknown }
     return (text) => parseDocument(text, { uniqueKeys: false })
   },
-  spectral: async () => (await import("../../src/spectral.ts")).parse,
 }
 
 const median = (values: readonly number[]): number => [...values].sort((a, b) => a - b)[values.length >> 1] ?? 0

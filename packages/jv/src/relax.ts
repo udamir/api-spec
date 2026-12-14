@@ -1,6 +1,6 @@
-// OpenAPI request/response context: `required` without the properties whose schema is readOnly (request) or
-// writeOnly (response), exactly where oasExample's `relaxRequired` removes them from Spectral's prepared copy. The
-// relaxed lists are computed once per node and scope.
+// OpenAPI request/response context (reproduces the behaviour of Spectral's oasExample): `required` without the
+// properties whose schema is readOnly (request) or writeOnly (response), exactly where oasExample's `relaxRequired`
+// removes them from Spectral's prepared copy. The relaxed lists are computed once per node and scope.
 
 import { getProp } from "./base.ts"
 import { K_REF, SCOPE_NONE, SCOPE_REQUEST } from "./constants.ts"

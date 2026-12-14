@@ -1,4 +1,4 @@
-// Standalone validation with the semantics of Spectral's `schema` function: the dialect from the option or
+// Standalone validation that reproduces the behaviour of Spectral's `schema` function: the dialect from the option or
 // `$schema`, one of Spectral's Ajv instances per dialect and allErrors setting, schemas prepared once and cached by
 // object identity (or by `$id`, as `ajv.getSchema($id)` does), then Ajv's errors, compile errors or Spectral's
 // results.
@@ -24,6 +24,8 @@ export interface SchemaValidatorOptions {
   readonly unicodeRegExp?: boolean
   /** Schemas Ajv knows by key or URI (`ajv.addSchema(schema, key)`), for references from the validated schemas. */
   readonly schemas?: Readonly<Record<string, unknown>>
+  /** Ajv's `validateFormats`: `false` ignores the `format` keyword and ajv-formats' `format*imum` (default true). */
+  readonly formats?: boolean
 }
 
 /** Options of one standalone check. */
@@ -39,6 +41,7 @@ const MUST_EXIST = '#{{print("property")}}must exist'
 /** A cache of prepared schemas per Ajv instance and allErrors setting, like Spectral's instances per document. */
 export class SchemaValidator {
   private readonly unicodeRegExp: boolean
+  private readonly formats: boolean
   private readonly schemas: readonly (readonly [string, unknown])[]
   private readonly byObject = new Map<string, WeakMap<object, PreparedSchema>>()
   private readonly byId = new Map<string, Map<string, PreparedSchema>>()
@@ -46,6 +49,7 @@ export class SchemaValidator {
   /** A validator playing the role of Spectral's Ajv instances for one document. */
   constructor(options: SchemaValidatorOptions = {}) {
     this.unicodeRegExp = options.unicodeRegExp ?? false
+    this.formats = options.formats ?? true
     this.schemas = Object.entries(options.schemas ?? {})
   }
 
@@ -118,14 +122,14 @@ export class SchemaValidator {
     } catch (error) {
       const issue = issueOf(error)
       if (issue === undefined) throw error
-      const vocab = metaRegistry(name).instance.vocab
+      const vocab = metaRegistry(name, this.formats).instance.vocab
       const compiler = new Compiler(new Resources({}, { idKey: null, cuts: false }), { vocab })
       return PreparedSchema.of(compiler, compiler.trueNode, { always: issue, once: null })
     }
   }
 
   private compile(schema: unknown, name: Instance["name"], allErrors: boolean): PreparedSchema {
-    const registry = metaRegistry(name)
+    const registry = metaRegistry(name, this.formats)
     const vocab = registry.instance.vocab
     const idKey = vocab === VOCAB_4 ? "id" : "$id"
     const resources = new Resources(schema, { idKey, cuts: false })
@@ -135,6 +139,7 @@ export class SchemaValidator {
       vocab,
       applyRefSiblings: true,
       unicodeRegExp: this.unicodeRegExp,
+      assertFormats: this.formats,
       errorMessages: allErrors,
       parent: registry,
     })
