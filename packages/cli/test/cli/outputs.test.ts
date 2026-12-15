@@ -3,6 +3,8 @@
  * scale, built by the same generators): every report and every written file is digested and compared with the digest
  * the code produced before the optimizations (commit 69fad9d). A digest that changes means an optimization changed an
  * output: find the step in `steps` and compare its outputs with the previous code before updating the golden value.
+ * `many-operations` and `long-history` were re-recorded when shared-mode `init` started to extract repeated inline
+ * shapes as view files (`src/init/plan/views.ts`): the init tree, and with it every later output, gained those views.
  */
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -115,7 +117,7 @@ describe('byte-identical outputs on generated trees', () => {
     const ws = await workspace('many-operations');
     const digests: Digests = {};
     await step(ws, digests, 'check', ['check', '--report', 'json']);
-    expect(digests).toEqual({ check: '55818868a5cbb8b13c5f726524d173903e4524c0669ac342d0a3c7584a6f80fd' });
+    expect(digests).toEqual({ check: '9166562ce740992eb6e882e98362ce7fb93d0c932e1eeb80a7172f73a6b32838' });
   });
 
   it('long-history: changelog, verify-history, rebase', async () => {
@@ -127,10 +129,10 @@ describe('byte-identical outputs on generated trees', () => {
     await prepareRebase(ws);
     await step(ws, digests, 'rebase', ['rebase', '--target', 'main', '--report', 'json']);
     expect(digests).toEqual({
-      changelog: '23ee05e339b038cbc93875a0ae441ef2df394cb64be40f7c287f1f42082309f2',
-      'changelog-md': 'a96a2dc5ccf7cd3af92945d6375de4c8253599246ab2933eb0f43cfbc5b09f88',
-      'verify-history': '84d930a052566b363ddeda5f0089391940e3ceb7260fcf0b921c7a0832dc4272',
-      rebase: 'd7236c3ea51df4a7a2619eb57127b64b94fb7bb4c355c0a21ff3f51c938ba96a',
+      changelog: '64a4874b9b59c1492ef8cb498bba06e920aec3931c285857e4ab8349a1fc9b4b',
+      'changelog-md': 'a7ca94ca34e6debea84d9ccfa30bbf59fbac185200d4e8f58c94bcb4cbde4971',
+      'verify-history': '9da492a5727465a8fdd4fc6a85875558d1272a5b5f22b94449707a46ff0f63fa',
+      rebase: '4bde8195ff12fdae55dec9b2644fffa97db88edcbddd1fe0fc84fe1fcf7e392c',
     });
   });
 });

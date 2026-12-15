@@ -2,6 +2,7 @@
 /**
  * Verification harness (merge orders): invariants of one queue run, beyond the exits checked while it ran.
  */
+import { isExcluded } from '../../../../src/compose/index.ts';
 import { isJsonObject, type Json, type JsonObject } from '../../../../src/util/index.ts';
 import { parseYaml } from '../../../../src/yaml/index.ts';
 import type { TicketId } from '../tickets.ts';
@@ -96,9 +97,15 @@ function bundleChecks(bundle: string, want: Expected): string[] {
     problems.push('API: POST /api/v1/orders not deprecated (T5)');
   const request = (route: string): Json | undefined =>
     at(doc, 'paths', route, 'post', 'requestBody', 'content', 'application/json', 'schema', 'properties');
-  if (at(request('/api/v1/orders'), 'trackingNumber') !== undefined)
+  // The render form keeps an exclusion (`trackingNumber: false`) where the object is open, so an excluded property
+  // may be listed: only a property that is listed and not an exclusion is accepted.
+  const accepts = (route: string): boolean => {
+    const property = at(request(route), 'trackingNumber');
+    return property !== undefined && !isExcluded(property);
+  };
+  if (accepts('/api/v1/orders'))
     problems.push('API: POST /api/v1/orders request accepts trackingNumber (T1 excluded it)');
-  const v2Accepts = at(request('/api/v2/orders'), 'trackingNumber') !== undefined;
+  const v2Accepts = accepts('/api/v2/orders');
   if (v2Accepts !== want.v2AcceptsTracking)
     problems.push(
       `API: POST /api/v2/orders request ${v2Accepts ? 'accepts' : 'excludes'} trackingNumber (model: ${want.v2AcceptsTracking ? 'accepts' : 'excludes'})`,
