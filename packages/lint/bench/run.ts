@@ -464,7 +464,7 @@ const presets = (): Case[] => {
 }
 
 // vacuum like-for-like: the same vacuum ruleset (`config/vacuum-owasp.yaml`: every rule of `vacuum:owasp`) run by
-// aspec lint and by vacuum 0.43.0 on the same OpenAPI documents (vacuum refuses AsyncAPI 2.x, and the OWASP rules are
+// aspec lint and by vacuum (this project's pin) on the same OpenAPI documents (vacuum refuses AsyncAPI 2.x, and the OWASP rules are
 // OpenAPI rules): a small document, GitHub, and the OpenAPI documents of the corpus in one invocation each.
 const vacuumScenario = (): Case[] => {
   const openapi = corpusFiles().filter((file) => !isAsyncApi(file))

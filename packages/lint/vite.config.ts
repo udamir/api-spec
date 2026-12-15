@@ -51,6 +51,8 @@ export default defineConfig({
       "typescript/no-unsafe-return": "error",
       "typescript/switch-exhaustiveness-check": "error",
       "typescript/consistent-type-imports": "error",
+      // oxlint 1.97 (vite-plus 1.10) reports `return voidCall()` in a `void` function; that tail call is this code's style
+      "typescript/consistent-return": "off",
       "unicorn/no-array-sort": "off",
     },
     overrides: [

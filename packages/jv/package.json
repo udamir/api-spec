@@ -87,7 +87,7 @@
     "@stoplight/spectral-functions": "1.11.1",
     "@stoplight/spectral-rulesets": "1.23.1",
     "@stoplight/yaml": "4.3.0",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "ajv": "8.20.0",
     "ajv-draft-04": "1.0.0",
@@ -95,7 +95,7 @@
     "ajv-formats": "2.1.1",
     "fast-check": "4.11.0",
     "typescript": "7.0.2",
-    "vite-plus": "1.9.0",
+    "vite-plus": "1.10.0",
     "vitest": "5.1.2"
   },
   "engines": {

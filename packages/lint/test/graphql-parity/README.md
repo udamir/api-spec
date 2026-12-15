@@ -27,7 +27,7 @@ Tests: `pnpm test:graphql` in `packages/lint` (the suite's own vitest root; `pac
 
 ## The oracle
 
-`@graphql-eslint/eslint-plugin` **4.4.2** (2026-10-14) is the latest stable release at least two weeks old (5.0.0 came out on 2026-11-23); the design's "vendored graphql-eslint 4.x". Its peer `eslint` is pinned at **10.15.0** (supported since 4.4.1, which removed `context.getSourceCode`), `graphql` at **16.15.0** (4.4.2 requires `^16`); the optional peers `@apollo/subgraph` (federation) and `json-schema-to-ts` (types) are not installed. graphql-eslint's own tests ran under ESLint 9.22.0: the converter compares the start positions of every invalid case with the test's snapshot, and all 129 cases with a snapshot agree under ESLint 10.
+`@graphql-eslint/eslint-plugin` **4.4.2** (2026-10-14) is the latest stable release at least two weeks old (5.0.0 came out on 2026-11-23); the design's "vendored graphql-eslint 4.x". Its peer `eslint` is pinned at **10.17.0** (supported since 4.4.1, which removed `context.getSourceCode`), `graphql` at **16.15.0** (4.4.2 requires `^16`); the optional peers `@apollo/subgraph` (federation) and `json-schema-to-ts` (types) are not installed. graphql-eslint's own tests ran under ESLint 9.22.0: the converter compares the start positions of every invalid case with the test's snapshot, and all 129 cases with a snapshot agree under ESLint 10.
 
 ## Converted rule tests
 

@@ -6,16 +6,16 @@ The benchmarks of `@api-spec/yaml` against js-yaml, yaml and `@stoplight/yaml`: 
 
 ## Summary
 
-|  | `@api-spec/yaml` | js-yaml 4.3.2 | yaml 2.9.1 |
+|  | `@api-spec/yaml` | js-yaml 5.6.0 | yaml 2.9.1 |
 | --- | --- | --- | --- |
-| Read 49 YAML API descriptions (17.2 MB) to data | 85 ms, 52 MB | 165 ms, 229 MB | 1,549 ms, 4.7 GB |
-| Read Stripe (3.6 MB) to data | 19.4 ms, 9 MB | 34.6 ms, 50 MB | 303 ms, 1.1 GB |
-| YAML test suite: valid, invalid cases right | 306 / 308, 94 / 94 | 258 / 308, 81 / 94 | 285 / 308, 93 / 94 |
+| Read 49 YAML API descriptions (17.2 MB) to data | 78 ms, 51.6 MB | 155 ms, 290 MB | 1,353 ms, 4.7 GB |
+| Read Stripe (3.6 MB) to data | 17.3 ms, 8.6 MB | 34.3 ms, 63.3 MB | 278 ms, 1.1 GB |
+| YAML test suite: valid, invalid cases right | 306 / 308, 94 / 94 | 255 / 308, 94 / 94 | 285 / 308, 93 / 94 |
 | Deepest flow sequence read | no limit (1,000,000 levels probed) | fails at 500 | fails at 1,000 |
-| Write Stripe as a YAML document | 11.7 ms, 19 MB | 53.4 ms, 141 MB | 145 ms, 385 MB |
-| Write one scalar (49,179 strings) | 97 ns | 324 ns | 1,189 ns |
+| Write Stripe as a YAML document | 10.7 ms, 18.6 MB | 64.1 ms, 177 MB | 126 ms, 385 MB |
+| Write one scalar (49,179 strings) | 90 ns | 4,128 ns | 1,039 ns |
 
-Timings: medians of fresh processes, interleaved, on Node 26.13.1, measured 2026-12-07, `@api-spec/yaml` from its build; the test suite and depth from `conformance.ts` (2026-12-14). Method and every result: the sections below.
+Timings: medians of fresh processes, interleaved, on Node 26.13.1, measured 2026-12-14, `@api-spec/yaml` from its build; the test suite and depth from `conformance.ts` (2026-12-14). Method and every result: the sections below.
 
 ## Running
 
@@ -50,10 +50,10 @@ The scanner, parse and deep scripts measure the internal event parser, which the
 | --- | --- | --- | --- |
 | `@api-spec/yaml` `parse` | 306 / 308 | 94 / 94 | 0 |
 | `@stoplight/yaml` 4.3.0 | 210 / 308 | 71 / 94 | 2 |
-| js-yaml 4.3.2 | 258 / 308 | 81 / 94 | 129 |
+| js-yaml 5.6.0 | 255 / 308 | 94 / 94 | 147 |
 | yaml 2.9.1 | 285 / 308 | 93 / 94 | 113 |
 
-Measured on 2026-12-14 on Node 26.13.1, Apple M5 Pro (15 cores), load average 2.3.
+Measured on 2026-12-14 on Node 26.13.1, Apple M5 Pro (15 cores), load average 1.8.
 
 `conformance.ts`: a valid case passes when no error is reported and, for a case with one JSON document in `in.json`, the data equals it; an invalid case when an error is reported (a throw counts as an error). `@api-spec/yaml` passes all 308 valid cases with `duplicateKeys`. `parse` reads the 15 cases with a collection as a key with `maps: true`; the two valid cases it rejects define a key twice (2JQS: the empty key; X38W: a key and its own alias), which the specification's unique keys forbid, and read with `duplicateKeys: "first"` or `"last"`. Beyond this score, the tests check every valid case's data against its events (`test.event`), its `out.yaml` and `emit.yaml`, and a round trip through `stringify` (see [Data parse](#data-parse)).
 
@@ -63,7 +63,7 @@ Corpus files each reader throws on or reports an error for:
 | --- | --- | --- |
 | `@api-spec/yaml` `parse` | 0 | 0 |
 | `@stoplight/yaml` 4.3.0 | 0 | 0 |
-| js-yaml 4.3.2 | 0 | 0 |
+| js-yaml 5.6.0 | 0 | 0 |
 | yaml 2.9.1 | 0 | 0 |
 
 The deepest flow sequence (`[[[…]]]`) each reader reads, each depth in a fresh process with the default stack:
@@ -72,14 +72,79 @@ The deepest flow sequence (`[[[…]]]`) each reader reads, each depth in a fresh
 | --- | --- | --- |
 | `@api-spec/yaml` `parse` | 1,000,000 | - |
 | `@stoplight/yaml` 4.3.0 | 1,000 | 2,000 (RangeError) |
-| js-yaml 4.3.2 | none of the depths probed | 500 (YAMLException) |
+| js-yaml 5.6.0 | none of the depths probed | 500 (YAMLException) |
 | yaml 2.9.1 | 500 | 1,000 (YAMLParseError) |
 
 ## Parser comparison
 
-Every parser on every input of `competitors.ts` (the corpus, its three largest documents, a small one 100 times, the JSON documents, flow sequences 1,000 deep, 100,000 keys, 5,000 anchors with 100,000 aliases), as data and as data with the positions a linter needs (`full`).
+Every parser on every input of `competitors.ts` (the corpus, its three largest documents, a small one 100 times, the JSON documents, flow sequences 1,000 deep, 100,000 keys, 5,000 anchors with 100,000 aliases), as data and as data with the positions a linter needs (`full`). Measured on 2026-12-14 on Node 26.13.1, Apple M5 Pro (15 cores), load average 1.4–2.2; medians of 3 rounds, `@api-spec/yaml` from its source.
 
-_No results yet: run `pnpm competitors` in `bench/`._
+| Input | Parser | Gives | Median (min–max) | Allocated | GC share | Max RSS |
+| --- | --- | --- | --- | --- | --- | --- |
+| corpus | @api-spec/yaml | data | 84.1 ms (81.9–94.5) | 53.1 MB | 1 % | 251 MB |
+| corpus | @api-spec/yaml | full | 157 ms (154–173) | 77.7 MB | 1 % | 278 MB |
+| corpus | @stoplight/yaml | data | 281 ms (272–290) | 713 MB | 12 % | 565 MB |
+| corpus | @stoplight/yaml | full | 281 ms (274–288) | 713 MB | 12 % | 565 MB |
+| corpus | js-yaml | data | 156 ms (146–165) | 291 MB | 12 % | 441 MB |
+| corpus | yaml (eemeli) | data | 1,341 ms (1,319–1,380) | 4.7 GB | 11 % | 738 MB |
+| corpus | yaml (eemeli) | full | 1,345 ms (1,316–1,395) | 4.7 GB | 10 % | 739 MB |
+| zoom | @api-spec/yaml | data | 19 ms (18–25.6) | 10.4 MB | 1 % | 178 MB |
+| zoom | @api-spec/yaml | full | 39.7 ms (35.2–55.9) | 15.6 MB | 1 % | 227 MB |
+| zoom | @stoplight/yaml | data | 66.3 ms (63.2–94.6) | 165 MB | 13 % | 513 MB |
+| zoom | @stoplight/yaml | full | 66.9 ms (63.5–95.8) | 165 MB | 13 % | 504 MB |
+| zoom | js-yaml | data | 41 ms (37.1–47.2) | 67.9 MB | 15 % | 369 MB |
+| zoom | yaml (eemeli) | data | 274 ms (266–315) | 1.1 GB | 9 % | 673 MB |
+| zoom | yaml (eemeli) | full | 278 ms (268–306) | 1.1 GB | 9 % | 668 MB |
+| stripe | @api-spec/yaml | data | 18.4 ms (17.1–24.7) | 8.7 MB | 2 % | 158 MB |
+| stripe | @api-spec/yaml | full | 34.4 ms (31.9–45) | 13.9 MB | 1 % | 175 MB |
+| stripe | @stoplight/yaml | data | 63.7 ms (58.7–90.4) | 162 MB | 16 % | 491 MB |
+| stripe | @stoplight/yaml | full | 62.8 ms (58.3–85.3) | 162 MB | 14 % | 498 MB |
+| stripe | js-yaml | data | 33.9 ms (31.6–42.1) | 63.4 MB | 19 % | 365 MB |
+| stripe | yaml (eemeli) | data | 283 ms (271–307) | 1.1 GB | 8 % | 582 MB |
+| stripe | yaml (eemeli) | full | 283 ms (274–307) | 1.1 GB | 9 % | 611 MB |
+| atlassian | @api-spec/yaml | data | 10.4 ms (9.5–14.8) | 8.3 MB | 2 % | 153 MB |
+| atlassian | @api-spec/yaml | full | 18.8 ms (17.5–26.3) | 10.7 MB | 1 % | 163 MB |
+| atlassian | @stoplight/yaml | data | 33.2 ms (30.2–43.2) | 84.8 MB | 9 % | 381 MB |
+| atlassian | @stoplight/yaml | full | 36.2 ms (30.1–43) | 84.8 MB | 9 % | 381 MB |
+| atlassian | js-yaml | data | 16 ms (15.3–20.6) | 36.5 MB | 7 % | 240 MB |
+| atlassian | yaml (eemeli) | data | 143 ms (137–156) | 550 MB | 9 % | 445 MB |
+| atlassian | yaml (eemeli) | full | 142 ms (139–156) | 552 MB | 9 % | 462 MB |
+| small | @api-spec/yaml | data | 1.4 ms (1.2–2.1) | 1.8 MB | 1 % | 112 MB |
+| small | @api-spec/yaml | full | 2.3 ms (2.1–3.1) | 2.7 MB | 1 % | 113 MB |
+| small | @stoplight/yaml | data | 3.1 ms (2.9–3.9) | 11.4 MB | 3 % | 105 MB |
+| small | @stoplight/yaml | full | 3.2 ms (3–4) | 11.4 MB | 3 % | 114 MB |
+| small | js-yaml | data | 2.1 ms (1.9–3) | 5.9 MB | 2 % | 105 MB |
+| small | yaml (eemeli) | data | 16.6 ms (16.1–20.2) | 75.1 MB | 1 % | 138 MB |
+| small | yaml (eemeli) | full | 16.6 ms (16.2–19.9) | 75.2 MB | 2 % | 139 MB |
+| json | @api-spec/yaml | data | 172 ms (166–177) | 93.8 MB | 3 % | 384 MB |
+| json | @api-spec/yaml | full | 255 ms (245–266) | 140 MB | 2 % | 390 MB |
+| json | @stoplight/yaml | data | 325 ms (313–340) | 728 MB | 17 % | 867 MB |
+| json | @stoplight/yaml | full | 325 ms (310–334) | 728 MB | 16 % | 891 MB |
+| json | js-yaml | data | 198 ms (191–219) | 438 MB | 22 % | 617 MB |
+| json | yaml (eemeli) | data | 2,282 ms (2,125–2,326) | 9.0 GB | 16 % | 1.9 GB |
+| json | yaml (eemeli) | full | 2,219 ms (2,117–2,319) | 9.0 GB | 15 % | 2.1 GB |
+| json | JSON.parse | data | 42.1 ms (40.5–48.1) | 31.1 MB | 1 % | 245 MB |
+| deep 1k | @api-spec/yaml | data | 0.4 ms (0.3–0.6) | 0.8 MB | 2 % | 104 MB |
+| deep 1k | @api-spec/yaml | full | 0.5 ms (0.4–0.6) | 0.8 MB | 2 % | 106 MB |
+| deep 1k | @stoplight/yaml | data | 0.2 ms (0.2–0.5) | 0.9 MB | 11 % | 105 MB |
+| deep 1k | @stoplight/yaml | full | 0.3 ms (0.2–0.5) | 0.9 MB | 10 % | 105 MB |
+| deep 1k | js-yaml | data | YAMLException: nesting exceeded maxDepth (100) (1:100) |  |  |  |
+| deep 1k | yaml (eemeli) | data | YAMLParseError: Maximum call stack size exceeded at line 1, column 743: |  |  |  |
+| deep 1k | yaml (eemeli) | full | 1.8 ms (1.6–3.1) | 8.3 MB | 11 % | 120 MB |
+| wide | @api-spec/yaml | data | 16.9 ms (15.5–22.9) | 18.9 MB | 7 % | 218 MB |
+| wide | @api-spec/yaml | full | 26.3 ms (22.4–34) | 24.4 MB | 6 % | 238 MB |
+| wide | @stoplight/yaml | data | 6,554 ms (6,313–8,851) | 199 MB | 0 % | 301 MB |
+| wide | @stoplight/yaml | full | 6,527 ms (6,368–8,883) | 199 MB | 0 % | 302 MB |
+| wide | js-yaml | data | 28 ms (25.1–40.9) | 74.6 MB | 4 % | 380 MB |
+| wide | yaml (eemeli) | data | no result within 180 s |  |  |  |
+| wide | yaml (eemeli) | full | no result within 180 s |  |  |  |
+| anchors | @api-spec/yaml | data | 24.4 ms (23.5–28.3) | 8.8 MB | 1 % | 160 MB |
+| anchors | @api-spec/yaml | full | 37.1 ms (34.6–43.7) | 53.2 MB | 3 % | 340 MB |
+| anchors | @stoplight/yaml | data | 411 ms (334–420) | 1.0 GB | 9 % | 942 MB |
+| anchors | @stoplight/yaml | full | 414 ms (337–430) | 1.0 GB | 9 % | 962 MB |
+| anchors | js-yaml | data | 26.4 ms (24.4–30.8) | 50.9 MB | 2 % | 327 MB |
+| anchors | yaml (eemeli) | data | no result within 180 s |  |  |  |
+| anchors | yaml (eemeli) | full | no result within 180 s |  |  |  |
 
 ## YAML 1.2.2 completeness (before → after)
 
@@ -99,14 +164,14 @@ Bundle (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `parse` 11.8 
 
 ## YAML 1.2 scanner and events (internal)
 
-Measured on 2026-12-06 on Node 26.13.1, load average 3.9–5.6; medians of 3 rounds. The internal YAML 1.2 event parser (`src/scanner/`), after the follow-up that added the fast paths (commits `8426bc5` … `4affa33`). It produces events only (no data, no tree); the data parse builds on it. Method: `scanner.ts`, median of the rounds' 7 timed passes each (3 warm-up).
+Measured on 2026-12-14 on Node 26.13.1, Apple M5 Pro (15 cores), load average 2.4; medians of 3 rounds. The internal YAML 1.2 event parser (`src/scanner/`), after the follow-up that added the fast paths (commits `8426bc5` … `4affa33`). It produces events only (no data, no tree); the data parse builds on it. Method: `scanner.ts`, median of the rounds' 7 timed passes each (3 warm-up).
 
 | Input | Events | Events + every value and anchor read | js-yaml `load` (data) | yaml `parse` (data) | yaml `Parser` (CST) |
 | --- | --- | --- | --- | --- | --- |
-| Corpus, 49 YAML documents (17.2 MB) | 56 ms, 3 MB | 58 ms, 18 MB | 163 ms, 227 MB | 1,456 ms, 4.7 GB | 1,021 ms, 4.0 GB |
-| Stripe (3.6 MB) | 12.8 ms, 1 MB | 13.8 ms, 4 MB | 34.5 ms, 50 MB | 304 ms, 1.1 GB | 225 ms, 940 MB |
+| Corpus, 49 YAML documents (17.2 MB) | 50.6 ms, 2.9 MB | 54.6 ms, 17.9 MB | 154 ms, 292 MB | 1,332 ms, 4.7 GB | 958 ms, 4.0 GB |
+| Stripe (3.6 MB) | 12 ms, 0.6 MB | 12.6 ms, 3.9 MB | 33.3 ms, 63.8 MB | 271 ms, 1.1 GB | 206 ms, 940 MB |
 
-Producing every event is 2.5–2.9× faster than js-yaml's whole `load` and allocates 1–2 % of it: one-line scalars are source spans, tokens are typed-array slots and an event is a set of fields, so the 3 MB are the multi-line scalars' strings and the queue. Against yaml's own syntax layer (its CST `Parser`) the events are 17–18× faster. Before the follow-up the events took 73 and 16 ms (load 6–10).
+Producing every event is 2.8–3.0× faster than js-yaml's whole `load` and allocates about 1 % of it: one-line scalars are source spans, tokens are typed-array slots and an event is a set of fields, so the 3 MB are the multi-line scalars' strings and the queue. Against yaml's own syntax layer (its CST `Parser`) the events are 17–19× faster. Before the follow-up the events took 73 and 16 ms (load 6–10).
 
 What the follow-up changed (each step measured against the previous one in fresh processes, `parse` from its build, minimums; A/A noise ±3 %):
 
@@ -117,39 +182,43 @@ What the follow-up changed (each step measured against the previous one in fresh
 
 The fast paths give the same events (kind, span, style, value, anchor, tag) and the same errors (code and span) as the regular path: `test/scanner/fast.test.ts` compares both on edge cases, the YAML test suite, the reference corpus, 30,000 generated and mutated inputs (300,000 and the vendors' 8,472 files with `FAST_LINT_FULL=1`). Against the event parser before the follow-up, on the same 308,472 inputs: valid input gives identical events; on 1,818 invalid inputs the events before the error now include the block ends (and nodes they release) that the old fetch had queued behind a later error, and in 12 of them the error reported is an earlier one in the text.
 
-YAML test suite (data-2022-01-17, 402 cases; `scanner-suite.ts`): **308 / 308 valid**, **94 / 94 invalid** (2026-12-14): valid cases give events equal to `test.event` line for line, invalid cases throw a `YamlSyntaxError`; for comparison yaml 2.9.1 passes 285 / 308 and 93 / 94 of the same cases (data rather than events), js-yaml 258 / 308 and 81 / 94.
+YAML test suite (data-2022-01-17, 402 cases; `scanner-suite.ts`): **308 / 308 valid**, **94 / 94 invalid** (2026-12-14): valid cases give events equal to `test.event` line for line, invalid cases throw a `YamlSyntaxError`; for comparison yaml 2.9.1 passes 285 / 308 and 93 / 94 of the same cases (data rather than events), js-yaml 5.6.0 255 / 308 and 94 / 94.
 
 Leniency for real files: a line that starts with a flow collection's closing `]` or `}` may stand at any indentation, also at or below its block's (an error in YAML 1.2 that js-yaml and libyaml accept, and yaml 2 at the block's indentation; JSON-like examples in API descriptions are written so). The other lines of a flow collection must still be indented past their block, which is what the suite's invalid cases test (9C9N, Y79Y/003), so 94 / 94 stay rejected. The scanner records the offsets of such ends (`looseFlowEnds`) for a warning.
 
-Depth and size (`deep.ts`, one process, every event produced). Measured on 2026-12-06 on Node 26.13.1, load average 5.6.
+Depth and size (`deep.ts`, one process, every event produced). Measured on 2026-12-14 on Node 26.13.1, Apple M5 Pro (15 cores), load average 1.3.
 
 | Shape | Levels, entries or repetitions | Every event produced |
 | --- | --- | --- |
-| flow sequences | 1,000,000 | 132 ms |
-| flow maps | 1,000,000 | 181 ms |
-| compact block sequences | 1,000,000 | 128 ms |
-| explicit keys | 1,000,000 | 140 ms |
-| an anchor chain | 1,000,000 | 239 ms |
-| a wide map | 1,000,000 | 75 ms |
-| single-pair flow mappings | 1,000,000 | 198 ms |
-| a plain scalar | 1,000,000 | 10 ms |
-| a double-quoted scalar | 1,000,000 | 70 ms |
-| a literal block scalar | 1,000,000 | 54 ms |
-| a folded block scalar | 1,000,000 | 64 ms |
+| flow sequences | 1,000,000 | 120 ms |
+| flow maps | 1,000,000 | 177 ms |
+| compact block sequences | 1,000,000 | 131 ms |
+| explicit keys | 1,000,000 | 136 ms |
+| an anchor chain | 1,000,000 | 251 ms |
+| a wide map | 1,000,000 | 79.1 ms |
+| a wide flow sequence | 1,000,000 | 101 ms |
+| single-pair flow mappings | 1,000,000 | 194 ms |
+| flow maps in flow sequences | 1,000,000 | 492 ms |
+| a plain scalar | 1,000,000 | 11.5 ms |
+| a double-quoted scalar | 1,000,000 | 52.5 ms |
+| a literal block scalar | 1,000,000 | 69.2 ms |
+| a folded block scalar | 1,000,000 | 68.6 ms |
+| a multi-line plain scalar | 1,000,000 | 58 ms |
 | an alias chain | 1,000,000 | 250 ms |
+| aliases of one anchor | 1,000,000 | 93.5 ms |
 
 Eight times the size takes at most 32 times as long on every shape (`deep.test.ts`; linear in practice). Fuzz (`fuzz.test.ts`, 300,000 generated, mutated and random inputs with `FAST_LINT_FULL=1`; `scanner-fuzz.ts` at any size): no throw other than `YamlSyntaxError`, every event stream well formed, about 7 µs per input.
 
 ## Data parse
 
-Measured on 2026-12-07 on Node 26.13.1, load average 2.8–5.5; medians of 3 rounds, `@api-spec/yaml` from its build. `parse` (YAML text to plain data on the YAML 1.2 event parser, no tree; `src/parse/`), after the YAML 1.2.2 completeness work. Method: `parse.ts --dist`, median of the rounds' 7 timed passes each (3 warm-up). `events` is the event parser alone with every value read (the floor under `parse`); yaml with `maxAliasCount: -1`.
+Measured on 2026-12-14 on Node 26.13.1, Apple M5 Pro (15 cores), load average 2.0–2.1; medians of 3 rounds, `@api-spec/yaml` from its build. `parse` (YAML text to plain data on the YAML 1.2 event parser, no tree; `src/parse/`), after the YAML 1.2.2 completeness work. Method: `parse.ts --dist`, median of the rounds' 7 timed passes each (3 warm-up). `events` is the event parser alone with every value read (the floor under `parse`); yaml with `maxAliasCount: -1`.
 
 | Input | `parse` | events + values | js-yaml `load` | yaml `parse` |
 | --- | --- | --- | --- | --- |
-| Corpus, 49 YAML documents (17.2 MB) | 85 ms, 52 MB, GC 2 % | 57.8 ms, 18 MB | 164.8 ms, 229 MB, GC 4 % | 1,549 ms, 4.7 GB, GC 13 % |
-| Stripe (3.6 MB) | 19.4 ms, 9 MB, GC 1 % | 14.2 ms, 4 MB | 34.6 ms, 50 MB, GC 5 % | 303 ms, 1.1 GB, GC 9 % |
+| Corpus, 49 YAML documents (17.2 MB) | 78 ms, 51.6 MB, GC 1 % | 55.1 ms, 17.8 MB, GC 0 % | 155 ms, 290 MB, GC 13 % | 1,353 ms, 4.7 GB, GC 11 % |
+| Stripe (3.6 MB) | 17.3 ms, 8.6 MB, GC 1 % | 12.8 ms, 3.9 MB, GC 0 % | 34.3 ms, 63.3 MB, GC 20 % | 278 ms, 1.1 GB, GC 7 % |
 
-`parse` takes 0.52× js-yaml's time on the corpus and 0.56× on Stripe (minimums 0.52× and 0.56×; 1.8–1.9× faster) and allocates 4.4–5.6× less; it is 16–18× faster than yaml. The events are 68–73 % of `parse`. The scanner's fast paths (an earlier follow-up) took the corpus from 89.2 to 71.1 ms and Stripe from 18.8 to 15.1 ms in an A/B of their own; the character checks of YAML 1.2.2 added about 2 ms on the corpus ([above](#yaml-122-completeness-before--after)).
+`parse` takes 0.50× js-yaml's time on the corpus and on Stripe (minimums 0.51×; 2.0× faster) and allocates 5.6–7.4× less; it is 16–17× faster than yaml. The events are 71–74 % of `parse`. The scanner's fast paths (an earlier follow-up) took the corpus from 89.2 to 71.1 ms and Stripe from 18.8 to 15.1 ms in an A/B of their own; the character checks of YAML 1.2.2 added about 2 ms on the corpus ([above](#yaml-122-completeness-before--after)).
 
 The composer's share (about 21 ms on the corpus) is mostly building the objects: a variant that skipped storing the members (wrong on purpose) was 15–18 % faster, one that skipped only the duplicate-key check (`Object.hasOwn`) 2–3 %. Replaying the corpus's 320,038 keys into 122,298 fresh objects costs 18 ms with sliced keys and 13 ms with keys V8 has already internalized, so interning could save at most 5 ms, and it did not: a `Map` from key to the first such string and a hash table on the key's characters cost what they save (no measurable gain), as did comparing the core schema's words by length instead of a `Map` lookup (the hash a lookup computes is reused when the key is stored).
 
@@ -162,14 +231,14 @@ Correctness (`test/parse/`):
 - Round trip with the writer: generated JSON values under the writer's ten option sets (every scalar style) read back equal with `parse` under the core schema and YAML 1.1, and every scalar and key through `yamlScalar` and `yamlKey`: 0 mismatches in 100,000 values per option set (`FAST_LINT_FULL=1`).
 - Depth and size: every shape of the scanner's deep inputs at 1,000,000 levels or entries, linear (eight times the size at most 32 times the time); 1,000,000 nested flow sequences give a value 1,000,000 levels deep.
 - Fuzz: 300,000 generated and mutated inputs under four option sets: data or a `YamlSyntaxError` with a valid span, `Object.prototype` untouched.
-- Differential on the corpora's 8,472 YAML files: against yaml 2.9.1 (YAML 1.2), 206 files differ, every one for a listed cause: a collection as a key without `maps` (170, all in the YAML test suite and its `name/` and `tags/` copies), `!!set`, `!!omap`, `!!binary` (28: yaml builds a `Set`, a `Map`, a `Uint8Array`; `parse` keeps their content as written), two `%YAML` directives (4: an error in YAML 1.2; yaml accepts them), a byte order mark before an indented mapping (3: yaml miscounts the column and throws), and a flow collection's `}` on a line below its block's indentation (1, an OAI example in mermade's set: `parse` reads it as js-yaml does, yaml throws). The two files with such a `}` at the block's indentation (Docker's API description, an openapi-net sample) are now read alike. Against js-yaml 4.3.2 (merge keys on in both), 542 files differ: outside the YAML test suite 42, from timestamps (js-yaml makes `2013-11-01` a `Date`, YAML 1.2 a string), empty documents (7: js-yaml gives `undefined`, `parse` `null`) and a date as a key; inside the suite, js-yaml's own gaps (it throws on unknown tags and some valid flow and explicit-key forms, and accepts invalid cases: every file `parse` rejects and js-yaml reads is a collection as a key or one of the suite's invalid cases). No real-world file that yaml or js-yaml reads is rejected.
+- Differential on the corpora's 8,472 YAML files: against yaml 2.9.1 (YAML 1.2), 206 files differ, every one for a listed cause: a collection as a key without `maps` (170, all in the YAML test suite and its `name/` and `tags/` copies), `!!set`, `!!omap`, `!!binary` (28: yaml builds a `Set`, a `Map`, a `Uint8Array`; `parse` keeps their content as written), two `%YAML` directives (4: an error in YAML 1.2; yaml accepts them), a byte order mark before an indented mapping (3: yaml miscounts the column and throws), and a flow collection's `}` on a line below its block's indentation (1, an OAI example in mermade's set: `parse` reads it as js-yaml does, yaml throws). The two files with such a `}` at the block's indentation (Docker's API description, an openapi-net sample) are now read alike. Against js-yaml 5.6.0 (merge keys on in both), 296 files differ: outside the YAML test suite 11, where js-yaml throws (8 empty documents, which `parse` reads as `null`, and 3 flow collections whose `}` or `]` stands below the block's indentation, read as js-yaml 4 and libyaml read them: Docker's API description and two examples); inside the suite, js-yaml's own gaps (it throws on unknown tags and some valid flow and explicit-key forms, and on empty documents; the remaining differences are empty keys, which js-yaml names `"null"` and `parse` `""`). No real-world file that yaml or js-yaml reads is rejected.
 
-The data differential (`parse-differential.ts`). Measured on 2026-12-07 on Node 26.13.1.
+The data differential (`parse-differential.ts`). Measured on 2026-12-14 on Node 26.13.1, Apple M5 Pro (15 cores), load average 2.0.
 
 | Against | Files that differ |
 | --- | --- |
 | yaml 2.9.1 | 206 of 8,472 |
-| js-yaml 4.3.2 | 542 of 8,472 |
+| js-yaml 5.6.0 | 296 of 8,472 |
 
 ## Document parse
 
@@ -209,32 +278,32 @@ Not reproduced on purpose: yaml's recursion (it overflows the stack on deep inpu
 
 ## Writer
 
-Measured on 2026-12-07 on Node 26.13.1, load average 3.6–4.1; medians of 3 rounds, `@api-spec/yaml` from its build. The writer (`stringify`, `yamlScalar`, `yamlKey`; `emit.ts`). An earlier separate A/B of `yamlScalar` against the viewer's `yamlString` (5 interleaved pairs at load 3–5) gave 3.7–4.1 against 3.9–4.2 ms per 49,179 strings.
+Measured on 2026-12-14 on Node 26.13.1, Apple M5 Pro (15 cores), load average 1.9–3.0; medians of 3 rounds, `@api-spec/yaml` from its build. The writer (`stringify`, `yamlScalar`, `yamlKey`; `emit.ts`). An earlier separate A/B of `yamlScalar` against the viewer's `yamlString` (5 interleaved pairs at load 3–5) gave 3.7–4.1 against 3.9–4.2 ms per 49,179 strings.
 
-- Scalars: the 49,179 string values of Stripe's description (`3.6 MB`, read with yaml 2.9.1), 91 % of them plain; `yamlScalar(s, { quote: "double", multiline: "double" })` (the viewer's settings), the viewer's `yamlString` (api-doc-viewer branch `next`, copied into `lib/view-yaml-string.ts`), yaml 2.9.1 `stringify(s)` and js-yaml 4.3.2 `dump(s)` of the scalar alone.
+- Scalars: the 49,179 string values of Stripe's description (`3.6 MB`, read with yaml 2.9.1), 91 % of them plain; `yamlScalar(s, { quote: "double", multiline: "double" })` (the viewer's settings), the viewer's `yamlString` (api-doc-viewer branch `next`, copied into `lib/view-yaml-string.ts`), yaml 2.9.1 `stringify(s)` and js-yaml 5.6.0 `dump(s)` of the scalar alone.
 - Keys: its 70,145 keys, `yamlKey` against the same.
 - Documents: Stripe and the 49 YAML documents of the corpus read as data (YAML 1.2 core); `stringify(v)`, yaml 2.9.1 `stringify(v, { lineWidth: 0, aliasDuplicateObjects: false })`, js-yaml `dump(v, { lineWidth: -1, noRefs: true })` and `JSON.stringify(v, null, 2)` as the floor.
 
 | Writer | Work | ms per pass | ns per call | Allocated per pass | GC share |
 | --- | --- | --- | --- | --- | --- |
-| `@api-spec/yaml` `yamlScalar` | 49,179 scalars | 4.8 | 97 | 2.7 MB | 2 % |
-| viewer `yamlString` | 49,179 scalars | 4.7 | 96 | 3.1 MB | 2 % |
-| js-yaml `dump` | 49,179 scalars | 15.9 | 324 | 28 MB | 1 % |
-| yaml `stringify` | 49,179 scalars | 58.5 | 1,189 | 193 MB | 1 % |
-| `@api-spec/yaml` `yamlKey` | 70,145 keys | 1.4 | 21 | 0.2 MB | 0 % |
-| viewer `yamlString` | 70,145 keys | 2 | 29 | 3 MB | 5 % |
-| js-yaml `dump` | 70,145 keys | 13.5 | 193 | 39 MB | 1 % |
-| yaml `stringify` | 70,145 keys | 74.2 | 1,057 | 274 MB | 1 % |
-| `@api-spec/yaml` `stringify` | Stripe | 11.7 |  | 19 MB | 7 % |
-| js-yaml `dump` | Stripe | 53.4 |  | 141 MB | 2 % |
-| yaml `stringify` | Stripe | 144.9 |  | 385 MB | 5 % |
-| `JSON.stringify` | Stripe | 10.7 |  | 11 MB | 5 % |
-| `@api-spec/yaml` `stringify` | 49 documents | 94.4 |  | 87 MB | 5 % |
-| js-yaml `dump` | 49 documents | 300.6 |  | 669 MB | 2 % |
-| yaml `stringify` | 49 documents | 669.4 |  | 1.7 GB | 5 % |
-| `JSON.stringify` | 49 documents | 48.4 |  | 52 MB | 1 % |
+| `@api-spec/yaml` `yamlScalar` | 49,179 scalars | 4.4 | 90 | 2.7 MB | 2 % |
+| viewer `yamlString` | 49,179 scalars | 4.6 | 93 | 3.2 MB | 2 % |
+| js-yaml `dump` | 49,179 scalars | 203 | 4,128 | 562 MB | 0 % |
+| yaml `stringify` | 49,179 scalars | 51.1 | 1,039 | 193 MB | 1 % |
+| `@api-spec/yaml` `yamlKey` | 70,145 keys | 1.8 | 26 | 3 MB | 4 % |
+| viewer `yamlString` | 70,145 keys | 2.1 | 31 | 3 MB | 4 % |
+| js-yaml `dump` | 70,145 keys | 276 | 3,940 | 801 MB | 0 % |
+| yaml `stringify` | 70,145 keys | 65.2 | 929 | 274 MB | 1 % |
+| `@api-spec/yaml` `stringify` | Stripe | 10.7 |  | 18.6 MB | 8 % |
+| js-yaml `dump` | Stripe | 64.1 |  | 177 MB | 5 % |
+| yaml `stringify` | Stripe | 126 |  | 385 MB | 5 % |
+| `JSON.stringify` | Stripe | 9 |  | 11 MB | 2 % |
+| `@api-spec/yaml` `stringify` | 49 documents | 79 |  | 87 MB | 5 % |
+| js-yaml `dump` | 49 documents | 278 |  | 819 MB | 5 % |
+| yaml `stringify` | 49 documents | 579 |  | 1.7 GB | 4 % |
+| `JSON.stringify` | 49 documents | 43.3 |  | 51.8 MB | 1 % |
 
-`yamlScalar` is as fast as the viewer's `yamlString` per scalar in this run (15 % faster in the earlier one; it also escapes U+0085, U+2028, U+2029, the C1 controls and U+FEFF, and writes plain the strings that read back unchanged, such as `/pets/{id}`), 3.3× faster than js-yaml and 12× faster than yaml; `yamlKey` 1.4× faster than `yamlString`; `stringify` is 3.2–4.6× faster than js-yaml, 7.1–12× faster than yaml, and within 1.1–2.0× of `JSON.stringify(v, null, 2)`, with 7–8× less allocation than js-yaml. What made the scalar path fast: one regular expression for the common plain ASCII string (the engine's scan is faster than a loop over the characters; the loop with a table handles the rest), and only the `string` and `quote` options read when the result is plain or quoted on one row (an options object is checked when first used).
+`yamlScalar` is as fast as the viewer's `yamlString` per scalar in this run (15 % faster in the earlier one; it also escapes U+0085, U+2028, U+2029, the C1 controls and U+FEFF, and writes plain the strings that read back unchanged, such as `/pets/{id}`), 46× faster than js-yaml 5.6.0 (whose `dump` costs 4.1 µs and 11 KB per call, against 324 ns with js-yaml 4.3.2) and 12× faster than yaml; `yamlKey` 1.2× faster than `yamlString`; `stringify` is 3.5–6.0× faster than js-yaml, 7.3–12× faster than yaml, and within 1.2–1.8× of `JSON.stringify(v, null, 2)`, with 9–10× less allocation than js-yaml. What made the scalar path fast: one regular expression for the common plain ASCII string (the engine's scan is faster than a loop over the characters; the loop with a table handles the rest), and only the `string` and `quote` options read when the result is plain or quoted on one row (an options object is checked when first used).
 
 Bundle size (esbuild 0.28, `--bundle --minify`, ESM, browser, gzip -9): `stringify`, `yamlScalar` and `yamlKey` from `@api-spec/yaml/emit` 5.5 KB (with `Map`s); `yamlScalar` and `yamlKey` alone 2.8 KB. No parser module is in `/emit`'s graph (`check:arch`).
 

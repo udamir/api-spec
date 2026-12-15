@@ -134,27 +134,27 @@ One style per kind of string. Numbers, booleans and null are always plain.
 
 JSON's, and `Map`s: an object is a mapping of its own enumerable string keys in their order, a `Map` a mapping of its entries (a string key as an object's, a number, boolean or null key in its plain form, a collection key as an explicit `? ` key), so what `parse` reads with `maps: true` is written back; `toJSON` is called (a `Date` becomes its ISO string, quoted), a member whose value is `undefined`, a function or a symbol is left out and such an item is `null`. Numbers JSON cannot write are `.inf`, `-.inf` and `.nan`, and `-0` is `-0.0` (js-yaml reads `-0` as 0); every integer is written as JavaScript prints it (`9007199254740994`, `1e+21`). An object met twice is written twice (no anchors); a value that contains itself throws a TypeError naming its JSON pointer, as do a BigInt, a root that is `undefined`, a function or a symbol, and an invalid option.
 
-There is no depth limit: the writer keeps its state on an explicit stack, so 1,000,000 nested sequences (`- - - … x`) are written in linear time (about 0.1 s). A deep chain of maps is as long as its indentation (n levels take about n² spaces); yaml 2.9.1 and js-yaml 4.3.2 fail at 2,000 and 5,000 levels.
+There is no depth limit: the writer keeps its state on an explicit stack, so 1,000,000 nested sequences (`- - - … x`) are written in linear time (about 0.1 s). A deep chain of maps is as long as its indentation (n levels take about n² spaces); yaml 2.9.1 and js-yaml 5.6.0 overflow the stack at a few thousand levels at most.
 
 ### Correctness
 
-Checked by the tests: every style and fallback with exact texts, at the top level, as a member value, a sequence item and nested; and a round-trip fuzz with 0 mismatches: generated JSON values (strings biased to YAML 1.1 words, number- and date-like strings, indicators, blanks, line breaks, U+2028, U+2029, U+0085, U+FEFF, C0 and C1 controls, lone surrogates, `<<`, `__proto__`, `""`) written under ten option sets that use every style, read back by yaml 2.9.1 (YAML 1.2 and 1.1) and js-yaml 4.3.2, 200,000 values per option set in the full run (`FAST_LINT_FULL=1`), and by `@stoplight/yaml` 4.3.0 (Spectral's reader) where yaml-ast-parser's grammar applies; every scalar and key through `yamlScalar` and `yamlKey`, each equal to what `stringify` writes.
+Checked by the tests: every style and fallback with exact texts, at the top level, as a member value, a sequence item and nested; and a round-trip fuzz with 0 mismatches: generated JSON values (strings biased to YAML 1.1 words, number- and date-like strings, indicators, blanks, line breaks, U+2028, U+2029, U+0085, U+FEFF, C0 and C1 controls, lone surrogates, `<<`, `__proto__`, `""`) written under ten option sets that use every style, read back by yaml 2.9.1 (YAML 1.2 and 1.1) and js-yaml 5.6.0, 100,000 values per option set in the full run (`FAST_LINT_FULL=1`), and by `@stoplight/yaml` 4.3.0 (Spectral's reader) where yaml-ast-parser's grammar applies; every scalar and key through `yamlScalar` and `yamlKey`, each equal to what `stringify` writes.
 
 ## Benchmark
 
 Against js-yaml and yaml on the reference corpus of API descriptions, the YAML test suite and generated inputs:
 
 <!-- bench:summary:start -->
-|  | `@api-spec/yaml` | js-yaml 4.3.2 | yaml 2.9.1 |
+|  | `@api-spec/yaml` | js-yaml 5.6.0 | yaml 2.9.1 |
 | --- | --- | --- | --- |
-| Read 49 YAML API descriptions (17.2 MB) to data | 85 ms, 52 MB | 165 ms, 229 MB | 1,549 ms, 4.7 GB |
-| Read Stripe (3.6 MB) to data | 19.4 ms, 9 MB | 34.6 ms, 50 MB | 303 ms, 1.1 GB |
-| YAML test suite: valid, invalid cases right | 306 / 308, 94 / 94 | 258 / 308, 81 / 94 | 285 / 308, 93 / 94 |
+| Read 49 YAML API descriptions (17.2 MB) to data | 78 ms, 51.6 MB | 155 ms, 290 MB | 1,353 ms, 4.7 GB |
+| Read Stripe (3.6 MB) to data | 17.3 ms, 8.6 MB | 34.3 ms, 63.3 MB | 278 ms, 1.1 GB |
+| YAML test suite: valid, invalid cases right | 306 / 308, 94 / 94 | 255 / 308, 94 / 94 | 285 / 308, 93 / 94 |
 | Deepest flow sequence read | no limit (1,000,000 levels probed) | fails at 500 | fails at 1,000 |
-| Write Stripe as a YAML document | 11.7 ms, 19 MB | 53.4 ms, 141 MB | 145 ms, 385 MB |
-| Write one scalar (49,179 strings) | 97 ns | 324 ns | 1,189 ns |
+| Write Stripe as a YAML document | 10.7 ms, 18.6 MB | 64.1 ms, 177 MB | 126 ms, 385 MB |
+| Write one scalar (49,179 strings) | 90 ns | 4,128 ns | 1,039 ns |
 
-Timings: medians of fresh processes, interleaved, on Node 26.13.1, measured 2026-12-07, `@api-spec/yaml` from its build; the test suite and depth from `conformance.ts` (2026-12-14). Method and every result: [bench/README.md](bench/README.md).
+Timings: medians of fresh processes, interleaved, on Node 26.13.1, measured 2026-12-14, `@api-spec/yaml` from its build; the test suite and depth from `conformance.ts` (2026-12-14). Method and every result: [bench/README.md](bench/README.md).
 <!-- bench:summary:end -->
 
 ## Licence

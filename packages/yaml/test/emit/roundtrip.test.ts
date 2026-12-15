@@ -1,5 +1,5 @@
 // Round-trip fuzz of the writer: generated JSON values written with `stringify` under every scalar style read back
-// unchanged by yaml 2.9.1 (YAML 1.2 core and YAML 1.1) and js-yaml 4.3.2, and by `@stoplight/yaml` 4.3.0 (Spectral's
+// unchanged by yaml 2.9.1 (YAML 1.2 core and YAML 1.1) and js-yaml 5.6.0, and by `@stoplight/yaml` 4.3.0 (Spectral's
 // reader, over yaml-ast-parser) where its grammar applies; every scalar through `yamlScalar` and every key through
 // `yamlKey` likewise, each byte-identical to what `stringify` writes. 100,000 values per option set with
 // FAST_LINT_FULL=1, else 5,000.

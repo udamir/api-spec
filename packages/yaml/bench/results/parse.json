@@ -1,13 +1,14 @@
 {
   "bench": "parse",
   "environment": {
-    "date": "2026-12-07",
+    "date": "2026-12-14",
     "node": "v26.13.1",
-    "machine": null,
-    "platform": null,
+    "machine": "Apple M5 Pro (15 cores)",
+    "platform": "darwin arm64",
     "loads": [
-      2.8,
-      5.5
+      2,
+      2.1,
+      2.1
     ]
   },
   "method": {
@@ -18,66 +19,66 @@
     {
       "input": "corpus",
       "cell": "parse",
-      "medianMs": 85.0,
-      "minMs": null,
-      "allocatedMB": 52,
-      "gcShare": 0.02
+      "medianMs": 78,
+      "minMs": 76.6,
+      "allocatedMB": 51.6,
+      "gcShare": 0.01
     },
     {
       "input": "corpus",
       "cell": "events",
-      "medianMs": 57.8,
-      "minMs": null,
-      "allocatedMB": 18,
-      "gcShare": null
+      "medianMs": 55.1,
+      "minMs": 53.5,
+      "allocatedMB": 17.8,
+      "gcShare": 0
     },
     {
       "input": "corpus",
       "cell": "js-yaml",
-      "medianMs": 164.8,
-      "minMs": null,
-      "allocatedMB": 229,
-      "gcShare": 0.04
+      "medianMs": 155,
+      "minMs": 149,
+      "allocatedMB": 290,
+      "gcShare": 0.13
     },
     {
       "input": "corpus",
       "cell": "yaml",
-      "medianMs": 1549,
-      "minMs": null,
-      "allocatedMB": 4700,
-      "gcShare": 0.13
+      "medianMs": 1353,
+      "minMs": 1318,
+      "allocatedMB": 4723,
+      "gcShare": 0.11
     },
     {
       "input": "stripe",
       "cell": "parse",
-      "medianMs": 19.4,
-      "minMs": null,
-      "allocatedMB": 9,
+      "medianMs": 17.3,
+      "minMs": 16.6,
+      "allocatedMB": 8.6,
       "gcShare": 0.01
     },
     {
       "input": "stripe",
       "cell": "events",
-      "medianMs": 14.2,
-      "minMs": null,
-      "allocatedMB": 4,
-      "gcShare": null
+      "medianMs": 12.8,
+      "minMs": 12.5,
+      "allocatedMB": 3.9,
+      "gcShare": 0
     },
     {
       "input": "stripe",
       "cell": "js-yaml",
-      "medianMs": 34.6,
-      "minMs": null,
-      "allocatedMB": 50,
-      "gcShare": 0.05
+      "medianMs": 34.3,
+      "minMs": 32.7,
+      "allocatedMB": 63.3,
+      "gcShare": 0.2
     },
     {
       "input": "stripe",
       "cell": "yaml",
-      "medianMs": 303,
-      "minMs": null,
-      "allocatedMB": 1100,
-      "gcShare": 0.09
+      "medianMs": 278,
+      "minMs": 270,
+      "allocatedMB": 1101,
+      "gcShare": 0.07
     }
   ]
 }

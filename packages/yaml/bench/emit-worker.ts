@@ -1,7 +1,7 @@
 // One cell of the writer comparison in a fresh process:
 //   node [--conditions=source] emit-worker.ts <writer> <scalar|key|document> <input> <iterations> <warm-up>
 // The writers: `@api-spec/yaml` (`@api-spec/yaml/emit`: the build, or the source with `--conditions=source`), the viewer's `yamlString` (scalars and keys only), yaml 2.9.1
-// `stringify`, js-yaml 4.3.2 `dump`, and `JSON.stringify(v, null, 2)` (documents only). Prints one JSON line: ms per
+// `stringify`, js-yaml 5.6.0 `dump`, and `JSON.stringify(v, null, 2)` (documents only). Prints one JSON line: ms per
 // iteration (samples), calls per iteration, allocation per iteration (median bytes), the GC share.
 
 import { createRequire } from "node:module"
@@ -34,7 +34,7 @@ const WRITERS: Readonly<Record<string, Partial<Record<string, Write>>>> = {
     key: (s: string) => yaml.stringify(s, YAML_OPTIONS),
     document: (v: unknown) => yaml.stringify(v, YAML_OPTIONS),
   },
-  "js-yaml 4.3.2": {
+  "js-yaml 5.6.0": {
     scalar: (s: string) => jsYaml.dump(s, JS_YAML_OPTIONS),
     key: (s: string) => jsYaml.dump(s, JS_YAML_OPTIONS),
     document: (v: unknown) => jsYaml.dump(v, JS_YAML_OPTIONS),

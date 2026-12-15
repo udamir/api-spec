@@ -10,6 +10,8 @@
 
 ## Summary
 
+**Final benchmark** (2026-12-14, section above; every scenario of `run.ts`, quiet machine): with Spectral's rules aspec lint lints GitHub in 0.43 s against Spectral 6.17.1's 11.17 s (26×) and the corpus in 2.11 s with one worker (16×), 0.76 s with `--workers auto` (44×); with Redocly's rules 0.56 s against Redocly CLI 2.92.0's 0.94 s (`all`: 0.84 s against 1.34 s) and the corpus in 1.85 s against 4.01 s (`all`: 2.57 s against 5.10 s); with vacuum's OWASP rules 0.32 s against vacuum 0.43.1's 0.72 s on GitHub and 0.73 s against 2.74 s on the 62 OpenAPI documents; googleapis 2.86 s against buf 1.76.0's 4.06 s; `aspec:recommended` 0.38 s on GitHub, 1.74 s and 0.73 s on the corpus; startup 94 ms (Spectral 284 ms, Redocly CLI 99 ms, vacuum 70 ms, buf 68 ms).
+
 **Before the 1.0 freeze** (2026-12-06, section above): with Spectral's rules aspec lint lints GitHub in 0.47 s against Spectral's 11.28 s (24×) and the corpus in 2.37 s with one worker (14×), 0.81 s with `--workers auto` (42×); with Redocly's rules 0.58 s against Redocly CLI's 0.95 s (`all`: 0.83 s against 1.36 s) and the corpus in 1.98 s against 4.04 s (`all`: 2.73 s against 5.22 s); `aspec:recommended` 0.40 s on GitHub, 1.88 s and 0.78 s on the corpus; googleapis 2.85 s against buf's 4.08 s; startup 89 ms (Spectral 268 ms, Redocly CLI 96 ms, 68 ms with warm caches).
 
 **After performance step S4** (2026-12-05, section "Performance step S4"; cold processes, `--no-cache`, baseline `c049a64` measured in the same session on a quiet machine): with Spectral's rules fast-lint lints GitHub in 0.47 s against Spectral 6.17.1's 11.26 s (24×) and the corpus in 2.45 s against 34.12 s (14×; 0.84 s with `--workers auto`, 41×); with Redocly's rules 0.60 s against Redocly CLI 2.87.0's 0.94 s (`all`: 0.89 s against 1.33 s) and the corpus in 2.07 s against 4.02 s (`all`: 3.05 s against 5.20 s; with `--workers auto` 0.93 s and 1.58 s); `fast-lint:recommended` 0.45 s on GitHub, 2.21 s on the corpus with one worker, 0.88 s with `--workers auto`.
@@ -40,14 +42,121 @@ Median wall time; CPU is user + system of the process (all threads). fast-lint r
 
 ## aspec lint against vacuum
 
-Like-for-like: the same vacuum ruleset, `config/vacuum-owasp.yaml` (`extends: [[vacuum:owasp, all]]`, every rule of vacuum's OWASP set), read by aspec lint and run by vacuum 0.43.0 itself (`@quobix/vacuum`, a devDependency of this project pinned exactly; its install script downloads the vacuum 0.43.0 Go binary from the project's GitHub release, which `allowBuilds` in `pnpm-workspace.yaml` permits) on the same OpenAPI documents: the small open511 document, GitHub (11.6 MB) and the OpenAPI documents of the corpus in one invocation (vacuum refuses AsyncAPI 2.x; the OWASP rules are OpenAPI rules). aspec lint runs `--no-cache`; vacuum runs its rules in parallel on every core, so compare its wall time with `--workers auto`, its CPU time with `--workers 1`. Result counts differ by vacuum's own rule behaviour (its counts also vary between identical runs on the corpus); the rule-by-rule differences are checked by `scripts/vacuum-differential.ts`. `pnpm bench vacuum 5` re-measures it; every sample is in section "Raw samples" (`vacuum`).
+Like-for-like: the same vacuum ruleset, `config/vacuum-owasp.yaml` (`extends: [[vacuum:owasp, all]]`, every rule of vacuum's OWASP set), read by aspec lint and run by vacuum 0.43.1 itself (`@quobix/vacuum`, a devDependency of this project pinned exactly; its install script downloads the vacuum 0.43.1 Go binary from the project's GitHub release, which `allowBuilds` in `pnpm-workspace.yaml` permits) on the same OpenAPI documents: the small open511 document, GitHub (11.6 MB) and the OpenAPI documents of the corpus in one invocation (vacuum refuses AsyncAPI 2.x; the OWASP rules are OpenAPI rules). aspec lint runs `--no-cache`; vacuum runs its rules in parallel on every core, so compare its wall time with `--workers auto`, its CPU time with `--workers 1`. Result counts differ by vacuum's own rule behaviour (its counts also vary between identical runs on the corpus); the rule-by-rule differences are checked by `scripts/vacuum-differential.ts`. `pnpm bench vacuum 5` re-measures it; every sample is in section "Raw samples" (`vacuum`).
 
-| Input (vacuum OWASP ruleset) | aspec lint | vacuum 0.43.0 | Faster (wall) | Results (aspec lint / vacuum) |
+| Input (vacuum OWASP ruleset) | aspec lint | vacuum 0.43.1 | Faster (wall) | Results (aspec lint / vacuum) |
 |---|---|---|---|---|
-| oas-gov_bc_ca_open511.yaml | **93 ms** (CPU 110 ms, 83 MB) | 71 ms (CPU 70 ms, 45 MB) | 0.8× | 39 / 39 |
-| oas-github_com_api_github_com.json | **353 ms** (CPU 580 ms, 336 MB) | 1.07 s (CPU 2.14 s, 1346 MB) | 3.0× | 27,114 / 28,038 |
-| OpenAPI corpus (62), `--workers 1` | **1.51 s** (CPU 2.65 s, 858 MB) | 4.12 s (CPU 9.04 s, 1795 MB) | 2.7× | 114,371 / 115,779 / 115,782 / 115,781 |
-| OpenAPI corpus (62), `--workers auto` | **825 ms** (CPU 6.11 s, 650 MB) | 4.12 s (CPU 9.04 s, 1795 MB) | 5.0× | 114,371 / 115,779 / 115,782 / 115,781 |
+| oas-gov_bc_ca_open511.yaml | **84 ms** (CPU 90 ms, 84 MB) | 66 ms (CPU 50 ms, 45 MB) | 0.8× | 39 / 39 |
+| oas-github_com_api_github_com.json | **316 ms** (CPU 520 ms, 339 MB) | 719 ms (CPU 1.74 s, 1141 MB) | 2.3× | 27,114 / 28,038 |
+| OpenAPI corpus (62), `--workers 1` | **1.31 s** (CPU 2.34 s, 863 MB) | 2.74 s (CPU 7.64 s, 1854 MB) | 2.1× | 114,371 / 115,781 / 115,782 / 115,778 / 115,779 |
+| OpenAPI corpus (62), `--workers auto` | **731 ms** (CPU 5.66 s, 667 MB) | 2.74 s (CPU 7.64 s, 1854 MB) | 3.7× | 114,371 / 115,781 / 115,782 / 115,778 / 115,779 |
+
+## Final benchmark (2026-12-14)
+
+<sub>recorded 2026-12-14 · commit 6f54105 + the uncommitted dependency update · Apple M5 Pro, 15 cores, 24 GB, macOS 26.3 (25D2125) · Node 26.13.1 · load average 1.68–1.97 at the start of each scenario</sub>
+
+The final cross-tool measurement of `aspec lint` before the release: every scenario of `run.ts` with every competitor, on the tree at `6f54105` (the jv keyword handlers and format checkers) with the dependency update of 2026-12-14 (vite-plus 1.10.0, js-yaml 5.6.0 in the YAML tests, the bench project's competitors), built `dist` (`pnpm build`). Competitors from this project's exact pins: Spectral 6.17.1 (`@stoplight/spectral-cli`, the latest), Redocly CLI 2.92.0 (`REDOCLY_TELEMETRY=off`), vacuum 0.43.1, buf 1.76.0; protolint 0.59.1 (Homebrew) and speclint-poc from `../speclint-poc`. Node 26.13.1, Apple M5 Pro, 15 cores, 24 GB.
+
+**Method.** `node run.ts startup 10` and `node run.ts <scenario> 5` for `per-file`, `corpus`, `stripe-split`, `proto`, `presets`, `vacuum` (raw samples in section "Raw samples"; the case ids still say `fast-lint`): every run a fresh process under `/usr/bin/time -l` (CPU = user + system of all processes and threads; memory = maximum RSS of the largest process), one unmeasured warm-up run per case, then 5 rounds (startup: 10) with every case of the scenario interleaved and the order reversed every round; medians with min–max. `aspec lint` runs with `-f json -q --no-cache` unless a row says otherwise. Nothing else ran on the machine; each scenario started only once the 1-minute load average was below 2, sampled every 15 s (the load before the run was 7–8 from earlier work and decayed during the session):
+
+| Scenario | Command | 1-minute load, start → end |
+|---|---|---|
+| startup (12 cases × 11 runs) | startup 10 | 1.93 → 2.09 |
+| per-file (30 cases × 6 runs) | per-file 5 | 1.92 → 2.99 |
+| corpus (14 cases × 6 runs, 17 min) | corpus 5 | 1.68 → 1.71 |
+| stripe-split (4 of 6 cases × 6 runs) | `BENCH_ONLY='^(fast-lint|vacuum|redocly)'` stripe-split 5 | 1.71 → 3.05 |
+| proto (9 cases × 6 runs) | proto 5 | 1.84 → 2.69 |
+| presets (33 cases × 6 runs, 8 min) | presets 5 | 1.81 → 3.56 |
+| vacuum (7 cases × 6 runs) | vacuum 5 | 1.97 → 2.85 |
+
+The Stripe split ran without Spectral and speclint-poc: Spectral did not finish it in 31 minutes and speclint-poc ran out of its 8 GB heap on 2026-12-03 (`run.ts` has no time limit), so their rows in "Raw samples" are that run's failures.
+
+### Like-for-like
+
+Same rules, same inputs. Spectral's rules: `config/spectral-all.yaml` (`spectral:oas` and `spectral:asyncapi`, every rule); Redocly's rules: the same `redocly.yaml` (`recommended`; `redocly-all/redocly.yaml`: `all`) for both tools; vacuum's rules: `config/vacuum-owasp.yaml` (every rule of `vacuum:owasp`) for both tools; buf: the same `buf.yaml`. vacuum and buf run on every core: compare them with `--workers auto` by wall time and with one worker by CPU.
+
+| Case | aspec lint | Vendor | Ratio (wall) | Ratio (CPU) | Results (aspec / vendor) |
+|---|---|---|---|---|---|
+| GitHub (11.6 MB), Spectral's rules | **430 ms** (427 ms–432 ms; CPU 0.76 s, 242 MB) | Spectral 11.17 s (11.11 s–11.27 s; CPU 13.72 s, 1,993 MB) | **26×** | 18× | 687 / 687 |
+| Corpus (81), Spectral's rules, `--workers 1` | **2.11 s** (2.10 s–2.12 s; CPU 3.42 s, 642 MB) | Spectral 33.39 s (33.29 s–33.95 s; CPU 41.00 s, 3,255 MB) | **16×** | 12× | 13,553 / 13,565 |
+| Corpus (81), Spectral's rules, `--workers auto` | **761 ms** (744 ms–764 ms; CPU 8.46 s, 287 MB) | Spectral 33.39 s (33.29 s–33.95 s; CPU 41.00 s, 3,255 MB) | **44×** | 4.85× | 13,553 / 13,565 |
+| Small document (open511, 7.9 KB), Spectral's rules | **91 ms** (90 ms–92 ms; CPU 0.11 s, 83 MB) | Spectral 272 ms (270 ms–278 ms; CPU 0.32 s, 130 MB) | **2.99×** | 2.91× | 10 / 10 |
+| GitHub, Redocly `recommended` | **563 ms** (561 ms–579 ms; CPU 1.04 s, 382 MB) | Redocly CLI 941 ms (935 ms–954 ms; CPU 1.42 s, 522 MB) | **1.67×** | 1.37× | 2,271 / 2,335 |
+| GitHub, Redocly `all` | **838 ms** (835 ms–844 ms; CPU 1.56 s, 571 MB) | Redocly CLI 1.34 s (1.33 s–1.35 s; CPU 1.90 s, 750 MB) | **1.60×** | 1.22× | 49,754 / 49,854 |
+| Corpus, Redocly `recommended`, `--workers 1` | **1.85 s** (1.77 s–1.87 s; CPU 3.31 s, 503 MB) | Redocly CLI 4.01 s (3.98 s–4.38 s; CPU 5.36 s, 809 MB) | **2.17×** | 1.62× | 15,670 / 15,755 |
+| Corpus, Redocly `recommended`, `--workers auto` | **855 ms** (840 ms–861 ms; CPU 7.39 s, 375 MB) | Redocly CLI 4.01 s (3.98 s–4.38 s; CPU 5.36 s, 809 MB) | **4.69×** | 0.73× | 15,670 / 15,755 |
+| Corpus, Redocly `all`, `--workers 1` | **2.57 s** (2.56 s–2.73 s; CPU 4.46 s, 1,505 MB) | Redocly CLI 5.10 s (5.07 s–5.20 s; CPU 6.77 s, 1,035 MB) | **1.98×** | 1.52× | 135,976 / 136,101 |
+| Corpus, Redocly `all`, `--workers auto` | **1.42 s** (1.39 s–1.43 s; CPU 9.97 s, 923 MB) | Redocly CLI 5.10 s (5.07 s–5.20 s; CPU 6.77 s, 1,035 MB) | **3.59×** | 0.68× | 135,976 / 136,101 |
+| Small document, Redocly `recommended` | **93 ms** (92 ms–94 ms; CPU 0.12 s, 91 MB) | Redocly CLI 98 ms (97 ms–99 ms; CPU 0.11 s, 80 MB) | **1.05×** | 0.92× | 15 / 15 |
+| Small document, Redocly `all` | **95 ms** (93 ms–96 ms; CPU 0.12 s, 92 MB) | Redocly CLI 101 ms (100 ms–102 ms; CPU 0.11 s, 82 MB) | **1.06×** | 0.92× | 20 / 20 |
+| GitHub, vacuum OWASP | **316 ms** (313 ms–319 ms; CPU 0.52 s, 339 MB) | vacuum 719 ms (709 ms–735 ms; CPU 1.74 s, 1,141 MB) | **2.28×** | 3.35× | 27,114 / 28,038 |
+| OpenAPI corpus (62), vacuum OWASP, `--workers 1` | **1.31 s** (1.30 s–1.35 s; CPU 2.34 s, 863 MB) | vacuum 2.74 s (2.73 s–2.76 s; CPU 7.64 s, 1,854 MB) | **2.09×** | 3.26× | 114,371 / 115,781 / 115,782 / 115,778 / 115,779 |
+| OpenAPI corpus (62), vacuum OWASP, `--workers auto` | **731 ms** (720 ms–745 ms; CPU 5.66 s, 667 MB) | vacuum 2.74 s (2.73 s–2.76 s; CPU 7.64 s, 1,854 MB) | **3.75×** | 1.35× | 114,371 / 115,781 / 115,782 / 115,778 / 115,779 |
+| Small document, vacuum OWASP | **84 ms** (84 ms–84 ms; CPU 0.09 s, 84 MB) | vacuum 66 ms (62 ms–68 ms; CPU 0.05 s, 45 MB) | **0.79×** | 0.56× | 39 / 39 |
+| googleapis (7,466 files), `buf.yaml` STANDARD | **2.86 s** (2.83 s–2.89 s; CPU 16.52 s, 2,945 MB) | buf 4.06 s (4.06 s–4.15 s; CPU 16.90 s, 4,916 MB) | **1.42×** | 1.02× | 89,537 / 89,529 |
+| googleapis without the two `compute.proto` (7,464 files) | **2.73 s** (2.69 s–2.84 s; CPU 16.15 s, 2,988 MB) | buf 3.68 s (3.63 s–3.71 s; CPU 15.42 s, 4,540 MB) | **1.35×** | 0.95× | 77,064 / 77,060 |
+
+### Startup
+
+Trivial document, 10 runs.
+
+| Case | Wall | CPU | Max RSS |
+|---|---|---|---|
+| aspec lint `spectral:oas` all, `--no-cache` | 94 ms (89–97) | 110 ms | 82 MB |
+| aspec lint, no configuration (`aspec:recommended`), `--no-cache` | 102 ms (99–113) | 120 ms | 91 MB |
+| aspec lint `-r aspec:all`, `--no-cache` | 103 ms (96–117) | 125 ms | 92 MB |
+| aspec lint `spectral:oas` all, compile and result cache warm | 72 ms (66–80) | 65 ms | 70 MB |
+| Spectral 6.17.1 | 284 ms (271–332) | 340 ms | 129 MB |
+| speclint-poc | 223 ms (214–251) | 320 ms | 136 MB |
+| vacuum 0.43.1, Spectral rule names | 72 ms (66–78) | 70 ms | 46 MB |
+| vacuum 0.43.1 recommended | 70 ms (66–75) | 70 ms | 46 MB |
+| Redocly CLI 2.92.0 `recommended` | 99 ms (94–110) | 105 ms | 77 MB |
+| aspec lint, trivial proto module, `--no-cache` | 84 ms (81–96) | 90 ms | 83 MB |
+| buf 1.76.0, trivial proto module | 68 ms (64–70) | 65 ms | 51 MB |
+| protolint 0.59.1, trivial proto module | 7 ms (7–9) | 0 ms | 17 MB |
+
+### aspec's own presets
+
+| Preset | Small document | GitHub | Corpus, `--workers 1` | Corpus, `--workers auto` |
+|---|---|---|---|---|
+| `aspec:recommended` | 101 ms | **375 ms** (372 ms–378 ms; CPU 0.65 s, 248 MB) | **1.74 s** (1.73 s–1.75 s; CPU 2.99 s, 874 MB) | **728 ms** (723 ms–730 ms; CPU 7.93 s, 277 MB) |
+| `aspec:all` | 102 ms | **604 ms** (599 ms–613 ms; CPU 1.05 s, 563 MB) | **2.41 s** (2.40 s–2.56 s; CPU 4.20 s, 1,457 MB) | **1.20 s** (1.19 s–1.22 s; CPU 10.20 s, 991 MB) |
+| `spectral:oas all` | 91 ms | **430 ms** (427 ms–432 ms; CPU 0.76 s, 242 MB) | **2.11 s** (2.10 s–2.12 s; CPU 3.42 s, 642 MB) | **761 ms** (744 ms–764 ms; CPU 8.46 s, 287 MB) |
+| `Redocly recommended` | 93 ms | **563 ms** (561 ms–579 ms; CPU 1.04 s, 382 MB) | **1.85 s** (1.77 s–1.87 s; CPU 3.31 s, 503 MB) | **855 ms** (840 ms–861 ms; CPU 7.39 s, 375 MB) |
+| `Redocly all` | 95 ms | **838 ms** (835 ms–844 ms; CPU 1.56 s, 571 MB) | **2.57 s** (2.56 s–2.73 s; CPU 4.46 s, 1,505 MB) | **1.42 s** (1.39 s–1.43 s; CPU 9.97 s, 923 MB) |
+| `vacuum OWASP` | 84 ms | **318 ms** (315 ms–322 ms; CPU 0.52 s, 339 MB) | **1.30 s** (1.29 s–1.31 s; CPU 2.32 s, 833 MB) | **734 ms** (731 ms–752 ms; CPU 5.68 s, 651 MB) |
+
+### Against the previous recording
+
+Against section "Before 1.0 freeze" (2026-12-06, commit `399c7b5`, same machine, method and Node; the vacuum scenario against its run of 2026-12-14):
+
+| Preset | GitHub | Corpus, `--workers 1` | Corpus, `--workers auto` |
+|---|---|---|---|
+| `aspec:recommended` | 397 ms → **375 ms** (−6%) | 1.88 s → **1.74 s** (−8%) | 781 ms → **728 ms** (−7%) |
+| `aspec:all` | 627 ms → **604 ms** (−4%) | 2.63 s → **2.41 s** (−8%) | 1.23 s → **1.20 s** (−2%) |
+| `spectral:oas all` | 467 ms → **430 ms** (−8%) | 2.37 s → **2.11 s** (−11%) | 811 ms → **761 ms** (−6%) |
+| `Redocly recommended` | 584 ms → **563 ms** (−4%) | 1.98 s → **1.85 s** (−6%) | 884 ms → **855 ms** (−3%) |
+| `Redocly all` | 829 ms → **838 ms** (+1%) | 2.73 s → **2.57 s** (−6%) | 1.48 s → **1.42 s** (−4%) |
+| `vacuum OWASP` | 327 ms → **318 ms** (−3%) | 1.41 s → **1.30 s** (−8%) | 760 ms → **734 ms** (−3%) |
+
+| Tool | GitHub | Corpus |
+|---|---|---|
+| Spectral 6.17.1 | 11.28 s → **11.17 s** (−1%) | 34.03 s → **33.39 s** (−2%) |
+| Redocly CLI 2.87.0 → 2.92.0 `recommended` | 948 ms → **941 ms** (−1%) | 4.04 s → **4.01 s** (−1%) |
+| Redocly CLI 2.87.0 → 2.92.0 `all` | 1.35 s → **1.34 s** (−1%) | 5.22 s → **5.10 s** (−2%) |
+| vacuum 0.43.0 → 0.43.1 OWASP (corpus: the 62 OpenAPI documents) | 1.07 s → **719 ms** (−33%) | 4.12 s → **2.74 s** (−34%) |
+| buf 1.75.0 → 1.76.0, googleapis | 4.08 s → **4.06 s** (±0%) | |
+| aspec lint, googleapis | 2.85 s → **2.86 s** (+1%) | |
+
+Spectral (unchanged at 6.17.1), Redocly CLI and buf ran 0–2% faster than on 2026-12-06 and protolint the same, so the sessions are comparable. aspec lint is 2–11% faster in every preset and input but one (Redocly `all` on GitHub, +1%, within the noise); the corpus with one worker gains most (−6 to −11%), `spectral:oas` most of all (−8% on GitHub, −11% on the corpus). Between `399c7b5` and this tree the changes on the lint path are jv's faster keyword handlers and format checkers (`6f54105`; the example and schema rules validate with jv), the merged source tree, the ambiguous-paths index (measured within the noise on its own) and the dependency update (vite-plus 1.10.0 builds the `dist`); no A/B of the single changes was run here, so the gain is not attributed to one of them. googleapis is unchanged (2.85 → 2.86 s). The startup rows ran first, at a 5-minute load of 5, and every tool in them, the vendors included, measured 3–6% slower than on 2026-12-06 (aspec lint 89 → 94 ms, Spectral 268 → 284 ms, buf 64 → 68 ms): the same ratios, a busier machine. vacuum 0.43.1 is markedly faster than 0.43.0 (GitHub −33%, the 62 OpenAPI documents −34%; on the Stripe split its Spectral-named rule set no longer stops with a rule timeout: 0.43 s), so aspec's lead against vacuum narrowed from 3.0× to 2.3× on GitHub and from 5.0× to 3.7× on the corpus with `--workers auto`. Against per-file and corpus of 2026-12-03/04 (before stages S1–S4, T0–T6 and P), aspec lint is 32% faster on GitHub (0.66 → 0.45 s) and 39–40% on the corpus (3.50 → 2.13 s with one worker, 1.28 → 0.76 s with `--workers auto`)
+
+### Result counts
+
+Every run of an aspec case gave the same count, the same counts as on 2026-12-06. Spectral's rules: 687 on GitHub for both tools, 13,553 (aspec) against 13,565 (Spectral) on the corpus. Redocly `recommended` 15,670 against 15,755 and `all` 135,976 against 136,101 problems on the corpus (Redocly CLI 2.92.0 reports 2 more than 2.87.0's 136,099), 2,271 against 2,335 and 49,754 against 49,854 on GitHub. vacuum OWASP 27,114 against 28,038 on GitHub and 114,371 against 115,781 / 115,782 / 115,778 / 115,779 on the OpenAPI corpus (vacuum's count varies between identical runs). googleapis 89,537 against buf's 89,529 (the 8 ProtoAPI build diagnostics). vacuum's own rule sets on the corpus still stop with `oas3-valid-schema-example` timeouts on two documents (exit 2, as with 0.43.0).
+
+### Not measured
+
+GraphQL against graphql-eslint (no command-line runner, as before), Arazzo and AsyncAPI 3 against a vendor of their own (the corpus's 19 AsyncAPI documents are in the Spectral and Redocly corpus rows). Spectral and speclint-poc on the Stripe split (see above). The CI budgets (`node budget.ts`) passed right after the runs (calibration 38 ms, load 1.83 at the start); `budget.json` was not re-recorded.
 
 ## Ambiguous paths index and Redocly's walk skips (2026-12-14)
 
@@ -523,151 +632,151 @@ Profiled per phase in fresh processes (`--cpu-prof`); each change keeps the outp
 
 Every case of the latest `run.ts` run of each scenario.
 
-### startup (2026-12-06, Node 26.13.1, load average 1.27; n = measured runs, after one unmeasured warm-up run)
+### startup (2026-12-14, Node 26.13.1, load average 2.09 / 5.03 / 6.97 (1.93 / 5.1 / 7.02 at the start); n = measured runs, after one unmeasured warm-up run)
 
 | case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
 |---|---|---|---|---|---|---|---|
-| fast-lint --no-cache | trivial.yaml | 89 ms (86 ms–92 ms, n=10) | 110 ms | 81 MB | 5 | 0 | |
-| fast-lint no configuration --no-cache | trivial.yaml | 99 ms (97 ms–101 ms, n=10) | 120 ms | 91 MB | 1 | 0 | |
-| fast-lint aspec:all --no-cache | trivial.yaml | 98 ms (96 ms–107 ms, n=10) | 120 ms | 91 MB | 5 | 0 | |
-| fast-lint warm caches | trivial.yaml | 68 ms (65 ms–95 ms, n=10) | 60 ms | 69 MB | 5 | 0 | |
-| spectral | trivial.yaml | 268 ms (260 ms–289 ms, n=10) | 325 ms | 129 MB | 5 | 0 | |
-| speclint-poc | trivial.yaml | 210 ms (207 ms–217 ms, n=10) | 300 ms | 136 MB | 5 | 0 | |
-| vacuum same rules | trivial.yaml | 69 ms (66 ms–72 ms, n=10) | 70 ms | 46 MB | 4 | 0 | |
-| vacuum recommended | trivial.yaml | 67 ms (64 ms–73 ms, n=10) | 65 ms | 46 MB | 0 | 0 | |
-| redocly recommended | trivial.yaml | 96 ms (94 ms–100 ms, n=10) | 100 ms | 77 MB | 2 | 0 | |
-| fast-lint proto --no-cache | trivial proto module | 80 ms (78 ms–83 ms, n=10) | 80 ms | 82 MB | 0 | 0 | |
-| buf | trivial proto module | 64 ms (63 ms–70 ms, n=10) | 60 ms | 51 MB | 0 | 0 | |
-| protolint | trivial proto module | 7 ms (6 ms–8 ms, n=10) | 0 ms | 17 MB | 0 | 0 | |
+| fast-lint --no-cache | trivial.yaml | 94 ms (89 ms–97 ms, n=10) | 110 ms | 82 MB | 5 | 0 | |
+| fast-lint no configuration --no-cache | trivial.yaml | 102 ms (99 ms–113 ms, n=10) | 120 ms | 91 MB | 1 | 0 | |
+| fast-lint aspec:all --no-cache | trivial.yaml | 103 ms (96 ms–117 ms, n=10) | 125 ms | 92 MB | 5 | 0 | |
+| fast-lint warm caches | trivial.yaml | 72 ms (66 ms–80 ms, n=10) | 65 ms | 70 MB | 5 | 0 | |
+| spectral | trivial.yaml | 284 ms (271 ms–332 ms, n=10) | 340 ms | 129 MB | 5 | 0 | |
+| speclint-poc | trivial.yaml | 223 ms (214 ms–251 ms, n=10) | 320 ms | 136 MB | 5 | 0 | |
+| vacuum same rules | trivial.yaml | 72 ms (66 ms–78 ms, n=10) | 70 ms | 46 MB | 4 | 0 | |
+| vacuum recommended | trivial.yaml | 70 ms (66 ms–75 ms, n=10) | 70 ms | 46 MB | 0 | 0 | |
+| redocly recommended | trivial.yaml | 99 ms (94 ms–110 ms, n=10) | 105 ms | 77 MB | 2 | 0 | |
+| fast-lint proto --no-cache | trivial proto module | 84 ms (81 ms–96 ms, n=10) | 90 ms | 83 MB | 0 | 0 | |
+| buf | trivial proto module | 68 ms (64 ms–70 ms, n=10) | 65 ms | 51 MB | 0 | 0 | |
+| protolint | trivial proto module | 7 ms (7 ms–9 ms, n=10) | 0 ms | 17 MB | 0 | 0 | |
 
-### per-file (2026-12-04, Node 26.13.1, load average not recorded; n = measured runs, after one unmeasured warm-up run)
-
-| case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
-|---|---|---|---|---|---|---|---|
-| aas-v2.6.0-streetlights-mqtt.yml fast-lint | aas-v2.6.0-streetlights-mqtt.yml | 103 ms (103 ms–105 ms, n=5) | 110 ms | 79 MB | 7 | 0 | |
-| aas-v2.6.0-streetlights-mqtt.yml spectral | aas-v2.6.0-streetlights-mqtt.yml | 314 ms (310 ms–315 ms, n=5) | 380 ms | 148 MB | 7 | 0 | |
-| aas-v2.6.0-streetlights-mqtt.yml speclint-poc | aas-v2.6.0-streetlights-mqtt.yml | 239 ms (235 ms–240 ms, n=5) | 350 ms | 145 MB | 7 | 0 | |
-| aas-v2.6.0-streetlights-mqtt.yml fast-lint recommended | aas-v2.6.0-streetlights-mqtt.yml | 105 ms (104 ms–105 ms, n=5) | 110 ms | 79 MB | 7 | 0 | |
-| aas-v2.6.0-streetlights-mqtt.yml spectral recommended | aas-v2.6.0-streetlights-mqtt.yml | 311 ms (308 ms–322 ms, n=5) | 370 ms | 148 MB | 7 | 0 | |
-| aas-v2.6.0-streetlights-mqtt.yml redocly | aas-v2.6.0-streetlights-mqtt.yml | 98 ms (98 ms–101 ms, n=5) | 110 ms | 78 MB | 0 | 0 | |
-| oas-box_com.json fast-lint | oas-box_com.json | 232 ms (231 ms–240 ms, n=5) | 430 ms | 118 MB | 97 | 1 | |
-| oas-box_com.json spectral | oas-box_com.json | 1.63 s (1.62 s–1.63 s, n=5) | 2.20 s | 407 MB | 97 | 1 | |
-| oas-box_com.json speclint-poc | oas-box_com.json | 322 ms (321 ms–333 ms, n=5) | 570 ms | 198 MB | 97 | 0 | |
-| oas-box_com.json fast-lint recommended | oas-box_com.json | 230 ms (229 ms–252 ms, n=5) | 420 ms | 119 MB | 29 | 1 | |
-| oas-box_com.json spectral recommended | oas-box_com.json | 1.62 s (1.60 s–1.62 s, n=5) | 2.19 s | 408 MB | 29 | 1 | |
-| oas-box_com.json redocly | oas-box_com.json | 228 ms (225 ms–229 ms, n=5) | 350 ms | 147 MB | 293 | 1 | |
-| oas-box_com.json vacuum same rules | oas-box_com.json | 201 ms (193 ms–204 ms, n=5) | 510 ms | 251 MB | 217 | 1 | |
-| oas-box_com.json vacuum | oas-box_com.json | 212 ms (208 ms–213 ms, n=5) | 560 ms | 275 MB | 2,854 | 1 | |
-| oas-stripe_com.yaml fast-lint | oas-stripe_com.yaml | 460 ms (453 ms–465 ms, n=5) | 720 ms | 224 MB | 830 | 0 | |
-| oas-stripe_com.yaml spectral | oas-stripe_com.yaml | 2.94 s (2.92 s–3.03 s, n=5) | 3.27 s | 335 MB | 830 | 0 | |
-| oas-stripe_com.yaml speclint-poc | oas-stripe_com.yaml | 461 ms (457 ms–463 ms, n=5) | 800 ms | 290 MB | 830 | 0 | |
-| oas-stripe_com.yaml fast-lint recommended | oas-stripe_com.yaml | 455 ms (450 ms–460 ms, n=5) | 710 ms | 222 MB | 452 | 0 | |
-| oas-stripe_com.yaml spectral recommended | oas-stripe_com.yaml | 2.87 s (2.85 s–2.94 s, n=5) | 3.19 s | 333 MB | 452 | 0 | |
-| oas-stripe_com.yaml redocly | oas-stripe_com.yaml | 318 ms (311 ms–326 ms, n=5) | 530 ms | 230 MB | 1,534 | 1 | |
-| oas-stripe_com.yaml vacuum same rules | oas-stripe_com.yaml | 468 ms (464 ms–470 ms, n=5) | 1.07 s | 574 MB | 1,300 | 1 | |
-| oas-stripe_com.yaml vacuum | oas-stripe_com.yaml | 530 ms (522 ms–541 ms, n=5) | 1.21 s | 654 MB | 14,615 | 1 | |
-| oas-github_com_api_github_com.json fast-lint | oas-github_com_api_github_com.json | 659 ms (654 ms–660 ms, n=5) | 1.03 s | 235 MB | 687 | 1 | |
-| oas-github_com_api_github_com.json spectral | oas-github_com_api_github_com.json | 11.39 s (11.37 s–11.40 s, n=5) | 13.97 s | 1984 MB | 687 | 1 | |
-| oas-github_com_api_github_com.json speclint-poc | oas-github_com_api_github_com.json | 631 ms (630 ms–642 ms, n=5) | 1.08 s | 318 MB | 687 | 0 | |
-| oas-github_com_api_github_com.json fast-lint recommended | oas-github_com_api_github_com.json | 659 ms (649 ms–670 ms, n=5) | 1.04 s | 236 MB | 634 | 1 | |
-| oas-github_com_api_github_com.json spectral recommended | oas-github_com_api_github_com.json | 11.43 s (11.34 s–11.81 s, n=5) | 14.03 s | 1985 MB | 634 | 1 | |
-| oas-github_com_api_github_com.json redocly | oas-github_com_api_github_com.json | 961 ms (951 ms–997 ms, n=5) | 1.45 s | 522 MB | 2,335 | 1 | |
-| oas-github_com_api_github_com.json vacuum same rules | oas-github_com_api_github_com.json | 1.54 s (1.52 s–1.57 s, n=5) | 3.69 s | 1831 MB | 573 | 0 | |
-| oas-github_com_api_github_com.json vacuum | oas-github_com_api_github_com.json | 1.70 s (1.68 s–1.71 s, n=5) | 4.02 s | 2016 MB | 33,224 | 1 | |
-
-### corpus (2026-12-03, Node 26.13.1, load average not recorded; n = measured runs, after one unmeasured warm-up run)
+### per-file (2026-12-14, Node 26.13.1, load average 2.99 / 3.87 / 5.89 (1.92 / 4.85 / 6.87 at the start); n = measured runs, after one unmeasured warm-up run)
 
 | case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
 |---|---|---|---|---|---|---|---|
-| fast-lint w1 --no-cache | corpus (81) | 3.50 s (3.40 s–3.72 s, n=5) | 4.97 s | 493 MB | 13,553 | 1 | |
-| fast-lint auto --no-cache | corpus (81) | 1.28 s (1.26 s–1.31 s, n=5) | 9.67 s | 1419 MB | 13,553 | 1 | |
-| fast-lint w1 warm | corpus (81) | 149 ms (147 ms–177 ms, n=5) | 170 ms | 204 MB | 13,553 | 1 | |
-| fast-lint auto warm | corpus (81) | 152 ms (146 ms–178 ms, n=5) | 170 ms | 208 MB | 13,553 | 1 | |
-| spectral | corpus (81) | 34.97 s (34.48 s–35.67 s, n=5) | 42.23 s | 3162 MB | 13,565 | 1 | |
-| speclint-poc | corpus (81), one process per document | 21.86 s (21.55 s–22.64 s, n=5) | 32.90 s | 312 MB | 13,549 | 0 | |
-| fast-lint OpenAPI w1 --no-cache | OpenAPI subset (62) | 3.58 s (3.40 s–3.64 s, n=5) | 5.10 s | 500 MB | 13,393 | 1 | |
-| spectral OpenAPI | OpenAPI subset (62) | 34.21 s (33.31 s–34.97 s, n=5) | 42.26 s | 3257 MB | 13,407 | 1 | |
-| vacuum same rules OpenAPI | OpenAPI subset (62) | 17.59 s (17.31 s–17.71 s, n=5) | 54.04 s | 2304 MB | 13,025 / 13,024 / 13,023 | 2 | /Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more time / |
-| fast-lint recommended w1 --no-cache | corpus (81) | 3.58 s (3.37 s–3.65 s, n=5) | 4.99 s | 608 MB | 8,983 | 1 | |
-| fast-lint recommended auto --no-cache | corpus (81) | 1.30 s (1.25 s–1.36 s, n=5) | 9.77 s | 1459 MB | 8,983 | 1 | |
-| spectral recommended | corpus (81) | 34.71 s (34.00 s–36.01 s, n=5) | 41.75 s | 3176 MB | 8,995 | 1 | |
-| vacuum recommended | corpus without AsyncAPI 2.x (72) | 17.55 s (17.37 s–17.76 s, n=5) | 54.12 s | 3154 MB | 154,597 / 154,596 / 154,595 | 2 | /Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint --format … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow more  |
-| redocly recommended | corpus (81) | 4.16 s (4.07 s–4.25 s, n=5) | 5.44 s | 809 MB | 15,755 | 1 | |
+| aas-v2.6.0-streetlights-mqtt.yml fast-lint | aas-v2.6.0-streetlights-mqtt.yml | 106 ms (100 ms–109 ms, n=5) | 130 ms | 89 MB | 7 | 0 | |
+| aas-v2.6.0-streetlights-mqtt.yml spectral | aas-v2.6.0-streetlights-mqtt.yml | 326 ms (312 ms–331 ms, n=5) | 400 ms | 134 MB | 7 | 0 | |
+| aas-v2.6.0-streetlights-mqtt.yml speclint-poc | aas-v2.6.0-streetlights-mqtt.yml | 234 ms (227 ms–248 ms, n=5) | 340 ms | 145 MB | 7 | 0 | |
+| aas-v2.6.0-streetlights-mqtt.yml fast-lint recommended | aas-v2.6.0-streetlights-mqtt.yml | 104 ms (99 ms–109 ms, n=5) | 130 ms | 89 MB | 7 | 0 | |
+| aas-v2.6.0-streetlights-mqtt.yml spectral recommended | aas-v2.6.0-streetlights-mqtt.yml | 324 ms (317 ms–327 ms, n=5) | 400 ms | 134 MB | 7 | 0 | |
+| aas-v2.6.0-streetlights-mqtt.yml redocly | aas-v2.6.0-streetlights-mqtt.yml | 101 ms (96 ms–143 ms, n=5) | 110 ms | 78 MB | 0 | 0 | |
+| oas-box_com.json fast-lint | oas-box_com.json | 189 ms (184 ms–230 ms, n=5) | 360 ms | 126 MB | 97 | 1 | |
+| oas-box_com.json spectral | oas-box_com.json | 1.68 s (1.62 s–1.70 s, n=5) | 2.27 s | 407 MB | 97 | 1 | |
+| oas-box_com.json speclint-poc | oas-box_com.json | 319 ms (310 ms–326 ms, n=5) | 550 ms | 196 MB | 97 | 0 | |
+| oas-box_com.json fast-lint recommended | oas-box_com.json | 183 ms (181 ms–189 ms, n=5) | 350 ms | 126 MB | 29 | 1 | |
+| oas-box_com.json spectral recommended | oas-box_com.json | 1.68 s (1.61 s–1.69 s, n=5) | 2.26 s | 407 MB | 29 | 1 | |
+| oas-box_com.json redocly | oas-box_com.json | 229 ms (227 ms–235 ms, n=5) | 350 ms | 148 MB | 293 | 1 | |
+| oas-box_com.json vacuum same rules | oas-box_com.json | 165 ms (162 ms–176 ms, n=5) | 470 ms | 245 MB | 217 | 1 | |
+| oas-box_com.json vacuum | oas-box_com.json | 176 ms (173 ms–182 ms, n=5) | 500 ms | 280 MB | 2,853 | 1 | |
+| oas-stripe_com.yaml fast-lint | oas-stripe_com.yaml | 352 ms (344 ms–359 ms, n=5) | 600 ms | 217 MB | 830 | 0 | |
+| oas-stripe_com.yaml spectral | oas-stripe_com.yaml | 2.99 s (2.91 s–3.03 s, n=5) | 3.32 s | 335 MB | 830 | 0 | |
+| oas-stripe_com.yaml speclint-poc | oas-stripe_com.yaml | 472 ms (453 ms–562 ms, n=5) | 790 ms | 277 MB | 830 | 0 | |
+| oas-stripe_com.yaml fast-lint recommended | oas-stripe_com.yaml | 354 ms (344 ms–371 ms, n=5) | 600 ms | 217 MB | 452 | 0 | |
+| oas-stripe_com.yaml spectral recommended | oas-stripe_com.yaml | 2.93 s (2.87 s–3.01 s, n=5) | 3.27 s | 333 MB | 452 | 0 | |
+| oas-stripe_com.yaml redocly | oas-stripe_com.yaml | 324 ms (313 ms–332 ms, n=5) | 540 ms | 230 MB | 1,534 | 1 | |
+| oas-stripe_com.yaml vacuum same rules | oas-stripe_com.yaml | 335 ms (325 ms–339 ms, n=5) | 980 ms | 538 MB | 1,300 | 1 | |
+| oas-stripe_com.yaml vacuum | oas-stripe_com.yaml | 400 ms (396 ms–401 ms, n=5) | 1.13 s | 645 MB | 14,169 | 1 | |
+| oas-github_com_api_github_com.json fast-lint | oas-github_com_api_github_com.json | 449 ms (437 ms–466 ms, n=5) | 790 ms | 244 MB | 687 | 1 | |
+| oas-github_com_api_github_com.json spectral | oas-github_com_api_github_com.json | 11.85 s (11.49 s–11.95 s, n=5) | 14.50 s | 1978 MB | 687 | 1 | |
+| oas-github_com_api_github_com.json speclint-poc | oas-github_com_api_github_com.json | 641 ms (620 ms–650 ms, n=5) | 1.07 s | 312 MB | 687 | 0 | |
+| oas-github_com_api_github_com.json fast-lint recommended | oas-github_com_api_github_com.json | 456 ms (437 ms–456 ms, n=5) | 790 ms | 242 MB | 634 | 1 | |
+| oas-github_com_api_github_com.json spectral recommended | oas-github_com_api_github_com.json | 11.86 s (11.69 s–11.99 s, n=5) | 14.51 s | 1979 MB | 634 | 1 | |
+| oas-github_com_api_github_com.json redocly | oas-github_com_api_github_com.json | 986 ms (952 ms–1.00 s, n=5) | 1.49 s | 523 MB | 2,335 | 1 | |
+| oas-github_com_api_github_com.json vacuum same rules | oas-github_com_api_github_com.json | 1.29 s (1.24 s–1.31 s, n=5) | 3.33 s | 1782 MB | 573 | 0 | |
+| oas-github_com_api_github_com.json vacuum | oas-github_com_api_github_com.json | 1.44 s (1.39 s–1.47 s, n=5) | 3.61 s | 2049 MB | 33,225 | 1 | |
 
-### stripe-split (2026-12-03, Node 26.13.1, load average not recorded; n = measured runs, after one unmeasured warm-up run)
+### corpus (2026-12-14, Node 26.13.1, load average 1.71 / 2.25 / 3.34 (1.68 / 3.29 / 5.5 at the start); n = measured runs, after one unmeasured warm-up run)
 
 | case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
 |---|---|---|---|---|---|---|---|
-| fast-lint | Stripe split (747 files) | 474 ms (464 ms–485 ms, n=5) | 820 ms | 233 MB | 830 | 0 | |
+| fast-lint w1 --no-cache | corpus (81) | 2.13 s (2.11 s–2.16 s, n=5) | 3.45 s | 641 MB | 13,553 | 1 | |
+| fast-lint auto --no-cache | corpus (81) | 764 ms (749 ms–769 ms, n=5) | 8.51 s | 284 MB | 13,553 | 1 | |
+| fast-lint w1 warm | corpus (81) | 160 ms (152 ms–176 ms, n=5) | 190 ms | 208 MB | 13,553 | 1 | |
+| fast-lint auto warm | corpus (81) | 159 ms (154 ms–173 ms, n=5) | 190 ms | 214 MB | 13,553 | 1 | |
+| spectral | corpus (81) | 33.67 s (33.29 s–34.78 s, n=5) | 41.23 s | 3256 MB | 13,565 | 1 | |
+| speclint-poc | corpus (81), one process per document | 21.06 s (20.80 s–22.38 s, n=5) | 31.90 s | 312 MB | 13,549 | 0 | |
+| fast-lint OpenAPI w1 --no-cache | OpenAPI subset (62) | 2.08 s (2.07 s–2.27 s, n=5) | 3.39 s | 489 MB | 13,393 | 1 | |
+| spectral OpenAPI | OpenAPI subset (62) | 32.01 s (31.82 s–34.50 s, n=5) | 39.41 s | 3266 MB | 13,407 | 1 | |
+| vacuum same rules OpenAPI | OpenAPI subset (62) | 14.76 s (14.74 s–15.02 s, n=5) | 48.05 s | 2351 MB | 13,022 | 2 | /Users/damiryusipov/devProjects/jsProjects/github/aspec/packages/lint/bench/node_modules/.bin/vacuum lint -r … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to allow m |
+| fast-lint recommended w1 --no-cache | corpus (81) | 2.08 s (2.08 s–2.20 s, n=5) | 3.32 s | 621 MB | 8,983 | 1 | |
+| fast-lint recommended auto --no-cache | corpus (81) | 748 ms (743 ms–839 ms, n=5) | 8.36 s | 281 MB | 8,983 | 1 | |
+| spectral recommended | corpus (81) | 33.69 s (33.14 s–35.63 s, n=5) | 40.65 s | 3170 MB | 8,995 | 1 | |
+| vacuum recommended | corpus without AsyncAPI 2.x (72) | 15.88 s (15.84 s–16.10 s, n=5) | 53.03 s | 3191 MB | 154,216 | 2 | /Users/damiryusipov/devProjects/jsProjects/github/aspec/packages/lint/bench/node_modules/.bin/vacuum lint --format … exit 2 : /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/oas-pandascore_co.yaml: rule oas3-valid-schema-example timed out after 5s; increase --timeout to a |
+| redocly recommended | corpus (81) | 4.28 s (4.08 s–4.53 s, n=5) | 5.55 s | 807 MB | 15,755 | 1 | |
+
+### stripe-split (2026-12-14, Node 26.13.1, load average 3.05 / 2.51 / 3.42 (1.71 / 2.25 / 3.34 at the start); n = measured runs, after one unmeasured warm-up run)
+
+| case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
+|---|---|---|---|---|---|---|---|
+| fast-lint | Stripe split (747 files) | 362 ms (361 ms–369 ms, n=5) | 720 ms | 227 MB | 830 | 0 | |
 | spectral | Stripe split (747 files) | 1872.40 s (1872.40 s–1872.40 s, n=1) | 1689.51 s | 611 MB | ? | -1 | /Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/spectral lint -r … exit -1 SIGTERM: time: command terminated abnormally      1872.40 real      1675.06 user        14.45 sys            640794624  maximum resident set size                    0  average shared memory |
 | speclint-poc | Stripe split (747 files) | 36.24 s (36.24 s–36.24 s, n=1) | 70.16 s | 8529 MB | ? | -1 | node --max-old-space-size=8192 /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/poc/p8-one.ts … exit -1 SIGABRT:  <--- Last few GCs --->  [93527:0xb7f40c000]    35652 ms: Mark-Compact 7971.8 (8254.7) -> 7971.8 (8254.7) MB, pooled: 0.0 MB, 581.40 / 0.00 ms (average mu = 0.284, current m |
-| vacuum same rules | Stripe split (747 files) | 5.47 s (5.47 s–5.67 s, n=5) | 6.65 s | 519 MB | ? | 2 | /Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/vacuum lint -r … exit 2 : Unable to process spec "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache/multi/oas-stripe_com/openapi.yaml": rule openapi-tags timed out after 5s; increase --timeo |
-| vacuum recommended | Stripe split (747 files) | 1.55 s (1.16 s–2.41 s, n=5) | 3.27 s | 613 MB | 10,505 / 10,506 / 10,507 / 10,508 | 1 | |
-| redocly recommended | Stripe split (747 files) | 336 ms (320 ms–350 ms, n=5) | 580 ms | 241 MB | 1,534 | 1 | |
+| vacuum same rules | Stripe split (747 files) | 434 ms (415 ms–443 ms, n=5) | 1.36 s | 487 MB | 1,322 / 1,321 / 1,323 | 1 | |
+| vacuum recommended | Stripe split (747 files) | 891 ms (888 ms–912 ms, n=5) | 3.00 s | 752 MB | 10,538 / 10,535 / 10,536 | 1 | |
+| redocly recommended | Stripe split (747 files) | 321 ms (318 ms–327 ms, n=5) | 560 ms | 241 MB | 1,534 | 1 | |
 
-### proto (2026-12-06, Node 26.13.1, load average 1.4; n = measured runs, after one unmeasured warm-up run)
-
-| case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
-|---|---|---|---|---|---|---|---|
-| fast-lint modules | buf lint testdata (63 modules), one process per module | 5.77 s (5.71 s–5.95 s, n=5) | 6.02 s | 113 MB | 718 | 1, 0 | |
-| fast-lint modules one process | buf lint testdata (63 modules), one process | 279 ms (275 ms–287 ms, n=5) | 420 ms | 131 MB | 718 | 1 | |
-| buf modules | buf lint testdata (63 modules), one process per module | 4.11 s (4.06 s–4.33 s, n=5) | 3.94 s | 97 MB | 896 | 100, 0 | |
-| protolint modules | buf lint testdata (63 modules), one process per module | 956 ms (950 ms–1.04 s, n=5) | 970 ms | 30 MB | 2,323 | 1, 0 | |
-| fast-lint googleapis | googleapis (7,466 files) | 2.85 s (2.81 s–2.86 s, n=5) | 16.76 s | 2894 MB | 89,537 | 1 | |
-| buf googleapis | googleapis (7,466 files) | 4.08 s (4.07 s–4.08 s, n=5) | 16.89 s | 4930 MB | 89,529 | 100 | |
-| fast-lint googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 2.69 s (2.65 s–2.72 s, n=5) | 16.10 s | 2990 MB | 77,064 | 1 | |
-| buf googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 3.67 s (3.63 s–3.73 s, n=5) | 15.32 s | 4568 MB | 77,060 | 100 | |
-| protolint googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 34.12 s (34.00 s–34.24 s, n=5) | 99.93 s | 954 MB | 93,826 | 1 | |
-
-### presets (2026-12-06, Node 26.13.1, load average 1.29; n = measured runs, after one unmeasured warm-up run)
+### proto (2026-12-14, Node 26.13.1, load average 2.69 / 2.98 / 3.3 (1.84 / 2.27 / 3.28 at the start); n = measured runs, after one unmeasured warm-up run)
 
 | case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
 |---|---|---|---|---|---|---|---|
-| oas-gov_bc_ca_open511.yaml fast-lint aspec:recommended | oas-gov_bc_ca_open511.yaml | 107 ms (104 ms–115 ms, n=5) | 130 ms | 96 MB | 14 | 0 | |
-| oas-gov_bc_ca_open511.yaml fast-lint aspec:all | oas-gov_bc_ca_open511.yaml | 109 ms (108 ms–116 ms, n=5) | 130 ms | 93 MB | 20 | 0 | |
-| oas-gov_bc_ca_open511.yaml fast-lint spectral:oas all | oas-gov_bc_ca_open511.yaml | 96 ms (94 ms–101 ms, n=5) | 120 ms | 84 MB | 10 | 0 | |
-| oas-gov_bc_ca_open511.yaml fast-lint Redocly recommended | oas-gov_bc_ca_open511.yaml | 95 ms (94 ms–102 ms, n=5) | 120 ms | 91 MB | 15 | 1 | |
-| oas-gov_bc_ca_open511.yaml fast-lint Redocly all | oas-gov_bc_ca_open511.yaml | 95 ms (95 ms–108 ms, n=5) | 120 ms | 92 MB | 20 | 1 | |
-| oas-gov_bc_ca_open511.yaml fast-lint vacuum OWASP | oas-gov_bc_ca_open511.yaml | 85 ms (84 ms–91 ms, n=5) | 90 ms | 83 MB | 39 | 1 | |
-| oas-gov_bc_ca_open511.yaml spectral | oas-gov_bc_ca_open511.yaml | 276 ms (274 ms–309 ms, n=5) | 330 ms | 130 MB | 10 | 0 | |
-| oas-gov_bc_ca_open511.yaml redocly recommended | oas-gov_bc_ca_open511.yaml | 101 ms (99 ms–110 ms, n=5) | 110 ms | 80 MB | 15 | 1 | |
-| oas-gov_bc_ca_open511.yaml redocly all | oas-gov_bc_ca_open511.yaml | 103 ms (101 ms–109 ms, n=5) | 110 ms | 81 MB | 20 | 1 | |
-| oas-github_com_api_github_com.json fast-lint aspec:recommended | oas-github_com_api_github_com.json | 397 ms (394 ms–409 ms, n=5) | 670 ms | 251 MB | 718 | 0 | |
-| oas-github_com_api_github_com.json fast-lint aspec:all | oas-github_com_api_github_com.json | 627 ms (626 ms–663 ms, n=5) | 1.09 s | 558 MB | 51,037 | 0 | |
-| oas-github_com_api_github_com.json fast-lint spectral:oas all | oas-github_com_api_github_com.json | 467 ms (463 ms–485 ms, n=5) | 790 ms | 243 MB | 687 | 1 | |
-| oas-github_com_api_github_com.json fast-lint Redocly recommended | oas-github_com_api_github_com.json | 584 ms (581 ms–615 ms, n=5) | 1.08 s | 384 MB | 2,271 | 1 | |
-| oas-github_com_api_github_com.json fast-lint Redocly all | oas-github_com_api_github_com.json | 829 ms (826 ms–903 ms, n=5) | 1.61 s | 576 MB | 49,754 | 1 | |
-| oas-github_com_api_github_com.json fast-lint vacuum OWASP | oas-github_com_api_github_com.json | 327 ms (326 ms–355 ms, n=5) | 530 ms | 342 MB | 27,114 | 1 | |
-| oas-github_com_api_github_com.json spectral | oas-github_com_api_github_com.json | 11.28 s (11.25 s–12.31 s, n=5) | 13.84 s | 1986 MB | 687 | 1 | |
-| oas-github_com_api_github_com.json redocly recommended | oas-github_com_api_github_com.json | 948 ms (938 ms–990 ms, n=5) | 1.45 s | 542 MB | 2,335 | 1 | |
-| oas-github_com_api_github_com.json redocly all | oas-github_com_api_github_com.json | 1.36 s (1.35 s–1.50 s, n=5) | 1.91 s | 750 MB | 49,854 | 1 | |
-| corpus (81) fast-lint aspec:recommended w1 | corpus (81) | 1.88 s (1.88 s–2.01 s, n=5) | 3.12 s | 567 MB | 21,783 | 1 | |
-| corpus (81) fast-lint aspec:all w1 | corpus (81) | 2.63 s (2.60 s–2.75 s, n=5) | 4.57 s | 1505 MB | 137,292 | 1 | |
-| corpus (81) fast-lint spectral:oas all w1 | corpus (81) | 2.37 s (2.37 s–2.53 s, n=5) | 3.63 s | 712 MB | 13,553 | 1 | |
-| corpus (81) fast-lint Redocly recommended w1 | corpus (81) | 1.98 s (1.93 s–2.16 s, n=5) | 3.42 s | 913 MB | 15,670 | 1 | |
-| corpus (81) fast-lint Redocly all w1 | corpus (81) | 2.73 s (2.72 s–2.93 s, n=5) | 4.75 s | 1211 MB | 135,976 | 1 | |
-| corpus (81) fast-lint vacuum OWASP w1 | corpus (81) | 1.41 s (1.40 s–1.52 s, n=5) | 2.36 s | 955 MB | 114,379 | 1 | |
-| corpus (81) fast-lint aspec:recommended auto | corpus (81) | 781 ms (779 ms–824 ms, n=5) | 8.47 s | 302 MB | 21,783 | 1 | |
-| corpus (81) fast-lint aspec:all auto | corpus (81) | 1.23 s (1.20 s–1.28 s, n=5) | 10.75 s | 988 MB | 137,292 | 1 | |
-| corpus (81) fast-lint spectral:oas all auto | corpus (81) | 811 ms (800 ms–851 ms, n=5) | 8.86 s | 307 MB | 13,553 | 1 | |
-| corpus (81) fast-lint Redocly recommended auto | corpus (81) | 884 ms (859 ms–937 ms, n=5) | 7.75 s | 387 MB | 15,670 | 1 | |
-| corpus (81) fast-lint Redocly all auto | corpus (81) | 1.48 s (1.46 s–1.57 s, n=5) | 10.40 s | 924 MB | 135,976 | 1 | |
-| corpus (81) fast-lint vacuum OWASP auto | corpus (81) | 760 ms (756 ms–805 ms, n=5) | 5.99 s | 665 MB | 114,379 | 1 | |
-| corpus (81) spectral | corpus (81) | 34.03 s (33.81 s–34.44 s, n=5) | 41.41 s | 3321 MB | 13,565 | 1 | |
-| corpus (81) redocly recommended | corpus (81) | 4.04 s (4.04 s–4.33 s, n=5) | 5.42 s | 809 MB | 15,755 | 1 | |
-| corpus (81) redocly all | corpus (81) | 5.22 s (5.14 s–5.33 s, n=5) | 6.83 s | 1039 MB | 136,099 | 1 | |
+| fast-lint modules | buf lint testdata (63 modules), one process per module | 5.51 s (5.49 s–5.67 s, n=5) | 6.07 s | 119 MB | 718 | 1, 0 | |
+| fast-lint modules one process | buf lint testdata (63 modules), one process | 282 ms (277 ms–283 ms, n=5) | 430 ms | 157 MB | 718 | 1 | |
+| buf modules | buf lint testdata (63 modules), one process per module | 4.07 s (4.00 s–4.13 s, n=5) | 3.62 s | 99 MB | 896 | 100, 0 | |
+| protolint modules | buf lint testdata (63 modules), one process per module | 963 ms (944 ms–995 ms, n=5) | 970 ms | 30 MB | 2,323 | 1, 0 | |
+| fast-lint googleapis | googleapis (7,466 files) | 2.86 s (2.83 s–2.89 s, n=5) | 16.52 s | 2945 MB | 89,537 | 1 | |
+| buf googleapis | googleapis (7,466 files) | 4.06 s (4.06 s–4.15 s, n=5) | 16.90 s | 4916 MB | 89,529 | 100 | |
+| fast-lint googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 2.73 s (2.69 s–2.84 s, n=5) | 16.15 s | 2988 MB | 77,064 | 1 | |
+| buf googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 3.68 s (3.63 s–3.71 s, n=5) | 15.42 s | 4540 MB | 77,060 | 100 | |
+| protolint googleapis-nocompute | googleapis without compute.proto v1, v1beta (7,464 files) | 33.74 s (33.67 s–34.33 s, n=5) | 98.09 s | 969 MB | 93,826 | 1 | |
 
-### vacuum (2026-12-14, Node 26.13.1, load average 7.23 / 4.89 / 3.3 (4.58 / 4.2 / 2.98 at the start); n = measured runs, after one unmeasured warm-up run)
+### presets (2026-12-14, Node 26.13.1, load average 3.56 / 3.09 / 3.16 (1.81 / 2.71 / 3.19 at the start); n = measured runs, after one unmeasured warm-up run)
 
 | case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
 |---|---|---|---|---|---|---|---|
-| oas-gov_bc_ca_open511.yaml fast-lint vacuum OWASP | oas-gov_bc_ca_open511.yaml | 93 ms (90 ms–110 ms, n=5) | 110 ms | 83 MB | 39 | 1 | |
-| oas-gov_bc_ca_open511.yaml vacuum OWASP | oas-gov_bc_ca_open511.yaml | 71 ms (69 ms–78 ms, n=5) | 70 ms | 45 MB | 39 | 1 | |
-| oas-github_com_api_github_com.json fast-lint vacuum OWASP | oas-github_com_api_github_com.json | 353 ms (347 ms–381 ms, n=5) | 580 ms | 336 MB | 27,114 | 1 | |
-| oas-github_com_api_github_com.json vacuum OWASP | oas-github_com_api_github_com.json | 1.07 s (1.04 s–1.07 s, n=5) | 2.14 s | 1346 MB | 28,038 | 1 | |
-| OpenAPI corpus (62) fast-lint vacuum OWASP w1 | OpenAPI corpus (62) | 1.51 s (1.46 s–1.51 s, n=5) | 2.65 s | 858 MB | 114,371 | 1 | |
-| OpenAPI corpus (62) fast-lint vacuum OWASP auto | OpenAPI corpus (62) | 825 ms (805 ms–980 ms, n=5) | 6.11 s | 650 MB | 114,371 | 1 | |
-| OpenAPI corpus (62) vacuum OWASP | OpenAPI corpus (62) | 4.12 s (4.07 s–4.20 s, n=5) | 9.04 s | 1795 MB | 115,779 / 115,782 / 115,781 | 1 | |
+| oas-gov_bc_ca_open511.yaml fast-lint aspec:recommended | oas-gov_bc_ca_open511.yaml | 101 ms (100 ms–103 ms, n=5) | 130 ms | 93 MB | 14 | 0 | |
+| oas-gov_bc_ca_open511.yaml fast-lint aspec:all | oas-gov_bc_ca_open511.yaml | 102 ms (101 ms–104 ms, n=5) | 130 ms | 93 MB | 20 | 0 | |
+| oas-gov_bc_ca_open511.yaml fast-lint spectral:oas all | oas-gov_bc_ca_open511.yaml | 91 ms (90 ms–92 ms, n=5) | 110 ms | 83 MB | 10 | 0 | |
+| oas-gov_bc_ca_open511.yaml fast-lint Redocly recommended | oas-gov_bc_ca_open511.yaml | 93 ms (92 ms–94 ms, n=5) | 120 ms | 91 MB | 15 | 1 | |
+| oas-gov_bc_ca_open511.yaml fast-lint Redocly all | oas-gov_bc_ca_open511.yaml | 95 ms (93 ms–96 ms, n=5) | 120 ms | 92 MB | 20 | 1 | |
+| oas-gov_bc_ca_open511.yaml fast-lint vacuum OWASP | oas-gov_bc_ca_open511.yaml | 84 ms (83 ms–86 ms, n=5) | 90 ms | 83 MB | 39 | 1 | |
+| oas-gov_bc_ca_open511.yaml spectral | oas-gov_bc_ca_open511.yaml | 272 ms (270 ms–278 ms, n=5) | 320 ms | 130 MB | 10 | 0 | |
+| oas-gov_bc_ca_open511.yaml redocly recommended | oas-gov_bc_ca_open511.yaml | 98 ms (97 ms–99 ms, n=5) | 110 ms | 80 MB | 15 | 1 | |
+| oas-gov_bc_ca_open511.yaml redocly all | oas-gov_bc_ca_open511.yaml | 101 ms (100 ms–102 ms, n=5) | 110 ms | 82 MB | 20 | 1 | |
+| oas-github_com_api_github_com.json fast-lint aspec:recommended | oas-github_com_api_github_com.json | 375 ms (372 ms–378 ms, n=5) | 650 ms | 248 MB | 718 | 0 | |
+| oas-github_com_api_github_com.json fast-lint aspec:all | oas-github_com_api_github_com.json | 604 ms (599 ms–613 ms, n=5) | 1.05 s | 563 MB | 51,037 | 0 | |
+| oas-github_com_api_github_com.json fast-lint spectral:oas all | oas-github_com_api_github_com.json | 430 ms (427 ms–432 ms, n=5) | 760 ms | 242 MB | 687 | 1 | |
+| oas-github_com_api_github_com.json fast-lint Redocly recommended | oas-github_com_api_github_com.json | 563 ms (561 ms–579 ms, n=5) | 1.04 s | 382 MB | 2,271 | 1 | |
+| oas-github_com_api_github_com.json fast-lint Redocly all | oas-github_com_api_github_com.json | 838 ms (835 ms–844 ms, n=5) | 1.56 s | 571 MB | 49,754 | 1 | |
+| oas-github_com_api_github_com.json fast-lint vacuum OWASP | oas-github_com_api_github_com.json | 318 ms (315 ms–322 ms, n=5) | 520 ms | 339 MB | 27,114 | 1 | |
+| oas-github_com_api_github_com.json spectral | oas-github_com_api_github_com.json | 11.17 s (11.11 s–11.27 s, n=5) | 13.72 s | 1993 MB | 687 | 1 | |
+| oas-github_com_api_github_com.json redocly recommended | oas-github_com_api_github_com.json | 941 ms (935 ms–954 ms, n=5) | 1.42 s | 522 MB | 2,335 | 1 | |
+| oas-github_com_api_github_com.json redocly all | oas-github_com_api_github_com.json | 1.34 s (1.33 s–1.35 s, n=5) | 1.90 s | 750 MB | 49,854 | 1 | |
+| corpus (81) fast-lint aspec:recommended w1 | corpus (81) | 1.74 s (1.73 s–1.75 s, n=5) | 2.99 s | 874 MB | 21,783 | 1 | |
+| corpus (81) fast-lint aspec:all w1 | corpus (81) | 2.41 s (2.40 s–2.56 s, n=5) | 4.20 s | 1457 MB | 137,292 | 1 | |
+| corpus (81) fast-lint spectral:oas all w1 | corpus (81) | 2.11 s (2.10 s–2.12 s, n=5) | 3.42 s | 642 MB | 13,553 | 1 | |
+| corpus (81) fast-lint Redocly recommended w1 | corpus (81) | 1.85 s (1.77 s–1.87 s, n=5) | 3.31 s | 503 MB | 15,670 | 1 | |
+| corpus (81) fast-lint Redocly all w1 | corpus (81) | 2.57 s (2.56 s–2.73 s, n=5) | 4.46 s | 1505 MB | 135,976 | 1 | |
+| corpus (81) fast-lint vacuum OWASP w1 | corpus (81) | 1.30 s (1.29 s–1.31 s, n=5) | 2.32 s | 833 MB | 114,379 | 1 | |
+| corpus (81) fast-lint aspec:recommended auto | corpus (81) | 728 ms (723 ms–730 ms, n=5) | 7.93 s | 277 MB | 21,783 | 1 | |
+| corpus (81) fast-lint aspec:all auto | corpus (81) | 1.20 s (1.19 s–1.22 s, n=5) | 10.20 s | 991 MB | 137,292 | 1 | |
+| corpus (81) fast-lint spectral:oas all auto | corpus (81) | 761 ms (744 ms–764 ms, n=5) | 8.46 s | 287 MB | 13,553 | 1 | |
+| corpus (81) fast-lint Redocly recommended auto | corpus (81) | 855 ms (840 ms–861 ms, n=5) | 7.39 s | 375 MB | 15,670 | 1 | |
+| corpus (81) fast-lint Redocly all auto | corpus (81) | 1.42 s (1.39 s–1.43 s, n=5) | 9.97 s | 923 MB | 135,976 | 1 | |
+| corpus (81) fast-lint vacuum OWASP auto | corpus (81) | 734 ms (731 ms–752 ms, n=5) | 5.68 s | 651 MB | 114,379 | 1 | |
+| corpus (81) spectral | corpus (81) | 33.39 s (33.29 s–33.94 s, n=5) | 41.00 s | 3255 MB | 13,565 | 1 | |
+| corpus (81) redocly recommended | corpus (81) | 4.01 s (3.97 s–4.38 s, n=5) | 5.36 s | 809 MB | 15,755 | 1 | |
+| corpus (81) redocly all | corpus (81) | 5.10 s (5.07 s–5.20 s, n=5) | 6.77 s | 1035 MB | 136,101 | 1 | |
+
+### vacuum (2026-12-14, Node 26.13.1, load average 2.85 / 2.87 / 3.06 (1.97 / 2.73 / 3.02 at the start); n = measured runs, after one unmeasured warm-up run)
+
+| case | input | wall, median (min–max) | CPU, median | max RSS, median | results | exit | failures |
+|---|---|---|---|---|---|---|---|
+| oas-gov_bc_ca_open511.yaml fast-lint vacuum OWASP | oas-gov_bc_ca_open511.yaml | 84 ms (84 ms–84 ms, n=5) | 90 ms | 84 MB | 39 | 1 | |
+| oas-gov_bc_ca_open511.yaml vacuum OWASP | oas-gov_bc_ca_open511.yaml | 66 ms (62 ms–68 ms, n=5) | 50 ms | 45 MB | 39 | 1 | |
+| oas-github_com_api_github_com.json fast-lint vacuum OWASP | oas-github_com_api_github_com.json | 316 ms (313 ms–319 ms, n=5) | 520 ms | 339 MB | 27,114 | 1 | |
+| oas-github_com_api_github_com.json vacuum OWASP | oas-github_com_api_github_com.json | 719 ms (709 ms–735 ms, n=5) | 1.74 s | 1141 MB | 28,038 | 1 | |
+| OpenAPI corpus (62) fast-lint vacuum OWASP w1 | OpenAPI corpus (62) | 1.31 s (1.30 s–1.35 s, n=5) | 2.34 s | 863 MB | 114,371 | 1 | |
+| OpenAPI corpus (62) fast-lint vacuum OWASP auto | OpenAPI corpus (62) | 731 ms (720 ms–745 ms, n=5) | 5.66 s | 667 MB | 114,371 | 1 | |
+| OpenAPI corpus (62) vacuum OWASP | OpenAPI corpus (62) | 2.74 s (2.73 s–2.76 s, n=5) | 7.64 s | 1854 MB | 115,781 / 115,782 / 115,778 / 115,779 | 1 | |
 
 ## Budgets
 

@@ -50,6 +50,10 @@ const generic = resultFiles
   .filter((name) => !SCENARIOS.includes(name.replace(/\.json$/, "")))
   .map((name) => json(join(RESULTS, name)) as GenericResult)
 const budgets = json(join(HERE, "budget.json")) as Budgets
+/** The measured vacuum: this project's exact pin of `@quobix/vacuum`. */
+const VACUUM_VERSION = (json(join(HERE, "package.json")) as { devDependencies: Record<string, string> })
+  .devDependencies["@quobix/vacuum"]
+const VACUUM_TOOL = `vacuum ${VACUUM_VERSION ?? "(not pinned)"}`
 
 const INTRO = [
   "# aspec lint benchmarks",
@@ -170,8 +174,10 @@ const summary = [
 const vacuumResult = scenarios.find((result) => result.scenario === "vacuum")
 const VACUUM = [
   "## aspec lint against vacuum",
-  "Like-for-like: the same vacuum ruleset, `config/vacuum-owasp.yaml` (`extends: [[vacuum:owasp, all]]`, every rule of vacuum's OWASP set), read by aspec lint and run by vacuum 0.43.0 itself (`@quobix/vacuum`, a devDependency of this project pinned exactly; its install script downloads the vacuum 0.43.0 Go binary from the project's GitHub release, which `allowBuilds` in `pnpm-workspace.yaml` permits) on the same OpenAPI documents: the small open511 document, GitHub (11.6 MB) and the OpenAPI documents of the corpus in one invocation (vacuum refuses AsyncAPI 2.x; the OWASP rules are OpenAPI rules). aspec lint runs `--no-cache`; vacuum runs its rules in parallel on every core, so compare its wall time with `--workers auto`, its CPU time with `--workers 1`. Result counts differ by vacuum's own rule behaviour (its counts also vary between identical runs on the corpus); the rule-by-rule differences are checked by `scripts/vacuum-differential.ts`. `pnpm bench vacuum 5` re-measures it; every sample is in section \"Raw samples\" (`vacuum`).",
-  ...(vacuumResult === undefined ? ["Not measured yet: `pnpm bench vacuum 5`."] : [renderVacuum(vacuumResult)]),
+  `Like-for-like: the same vacuum ruleset, \`config/vacuum-owasp.yaml\` (\`extends: [[vacuum:owasp, all]]\`, every rule of vacuum's OWASP set), read by aspec lint and run by ${VACUUM_TOOL} itself (\`@quobix/vacuum\`, a devDependency of this project pinned exactly; its install script downloads the ${VACUUM_TOOL} Go binary from the project's GitHub release, which \`allowBuilds\` in \`pnpm-workspace.yaml\` permits) on the same OpenAPI documents: the small open511 document, GitHub (11.6 MB) and the OpenAPI documents of the corpus in one invocation (vacuum refuses AsyncAPI 2.x; the OWASP rules are OpenAPI rules). aspec lint runs \`--no-cache\`; vacuum runs its rules in parallel on every core, so compare its wall time with \`--workers auto\`, its CPU time with \`--workers 1\`. Result counts differ by vacuum's own rule behaviour (its counts also vary between identical runs on the corpus); the rule-by-rule differences are checked by \`scripts/vacuum-differential.ts\`. \`pnpm bench vacuum 5\` re-measures it; every sample is in section "Raw samples" (\`vacuum\`).`,
+  ...(vacuumResult === undefined
+    ? ["Not measured yet: `pnpm bench vacuum 5`."]
+    : [renderVacuum(vacuumResult, VACUUM_TOOL)]),
 ].join("\n\n")
 
 const page = [
@@ -193,7 +199,7 @@ const page = [
 
 const latest = records.find((record) => record.headline !== undefined)
 if (latest?.headline === undefined) throw new Error("no record with a headline")
-const vacuumRows = vacuumResult === undefined ? [] : vacuumHeadline(vacuumResult)
+const vacuumRows = vacuumResult === undefined ? [] : vacuumHeadline(vacuumResult, VACUUM_TOOL)
 const vacuumNote =
   vacuumResult?.environment === undefined
     ? ""

@@ -1,5 +1,5 @@
 // Shared helpers of the graphql-eslint converters (stage TG, design 16 §16.6.7): the pinned oracle (graphql-eslint
-// 4.4.2 under ESLint 10.15.0 and graphql 16.15.0, dev dependencies of `@api-spec/lint`), the rules in scope
+// 4.4.2 under ESLint 10.17.0 and graphql 16.15.0, dev dependencies of `@api-spec/lint`), the rules in scope
 // (graphql-eslint's schema rules: its own `Schema` rules and the graphql-js type-system validations it wraps, without
 // `no-unused-fields`, which needs operation documents) and one oracle run of a case.
 

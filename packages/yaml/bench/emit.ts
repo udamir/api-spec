@@ -17,10 +17,10 @@ const rounds = Number(positional[0] ?? 3)
 const kinds = positional.slice(1)
 
 const CELLS: readonly (readonly [string, string, string])[] = [
-  ...["@api-spec/yaml", "viewer yamlString", "yaml 2.9.1", "js-yaml 4.3.2"].flatMap((writer) =>
+  ...["@api-spec/yaml", "viewer yamlString", "yaml 2.9.1", "js-yaml 5.6.0"].flatMap((writer) =>
     ["scalar", "key"].map((kind) => [writer, kind, "stripe"] as const),
   ),
-  ...["@api-spec/yaml", "yaml 2.9.1", "js-yaml 4.3.2", "JSON.stringify"].flatMap((writer) =>
+  ...["@api-spec/yaml", "yaml 2.9.1", "js-yaml 5.6.0", "JSON.stringify"].flatMap((writer) =>
     ["stripe", "corpus"].map((input) => [writer, "document", input] as const),
   ),
 ].filter(([, kind]) => kinds.length === 0 || kinds.includes(kind))

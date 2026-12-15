@@ -1,4 +1,4 @@
-// The data differential of `parse` against yaml 2.9.1 (YAML 1.2 core, no merge keys) and js-yaml 4.3.2 (its default
+// The data differential of `parse` against yaml 2.9.1 (YAML 1.2 core, no merge keys) and js-yaml 5.6.0 (its default
 // schema: merge keys on, timestamps as dates) on the corpora: per file, whether the data is equal and, when not, the
 // first differing path. Equality is structural with `Object.is` for scalars and follows shared objects once.
 

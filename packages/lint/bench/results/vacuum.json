@@ -6,131 +6,131 @@
  "benchmark": "vacuum",
  "cases": [
   {
-   "date": "2026-12-14T09:13:21.302Z",
+   "date": "2026-12-14T22:29:45.389Z",
    "id": "oas-gov_bc_ca_open511.yaml fast-lint vacuum OWASP",
    "input": "oas-gov_bc_ca_open511.yaml",
    "processes": 1,
    "ruleset": "vacuum OWASP",
    "samples": [
     {
-     "cpu": 120.00000000000001,
+     "cpu": 90,
      "exits": [
       1
      ],
      "failures": [],
      "results": 39,
-     "rss": 87326720,
-     "wall": 109.96775
+     "rss": 87851008,
+     "wall": 84.371917
     },
     {
-     "cpu": 110,
+     "cpu": 90,
      "exits": [
       1
      ],
      "failures": [],
      "results": 39,
-     "rss": 86933504,
-     "wall": 93.0195
+     "rss": 87310336,
+     "wall": 83.848083
     },
     {
-     "cpu": 110,
+     "cpu": 90,
      "exits": [
       1
      ],
      "failures": [],
      "results": 39,
-     "rss": 88604672,
-     "wall": 90.248084
+     "rss": 87769088,
+     "wall": 83.507708
     },
     {
-     "cpu": 110,
+     "cpu": 90,
      "exits": [
       1
      ],
      "failures": [],
      "results": 39,
-     "rss": 87179264,
-     "wall": 93.784833
+     "rss": 87719936,
+     "wall": 83.6905
     },
     {
-     "cpu": 110,
+     "cpu": 90,
      "exits": [
       1
      ],
      "failures": [],
      "results": 39,
-     "rss": 87801856,
-     "wall": 93.302333
+     "rss": 87408640,
+     "wall": 84.006542
     }
    ],
    "tool": "fast-lint",
    "warmup": {
-    "cpu": 110,
+    "cpu": 100,
     "exits": [
      1
     ],
     "failures": [],
     "results": 39,
-    "rss": 87621632,
-    "wall": 110.789334
+    "rss": 87801856,
+    "wall": 88.725042
    }
   },
   {
-   "date": "2026-12-14T09:13:21.302Z",
+   "date": "2026-12-14T22:29:45.389Z",
    "id": "oas-gov_bc_ca_open511.yaml vacuum OWASP",
    "input": "oas-gov_bc_ca_open511.yaml",
    "processes": 1,
    "ruleset": "vacuum OWASP",
    "samples": [
     {
-     "cpu": 70,
+     "cpu": 60,
      "exits": [
       1
      ],
      "failures": [],
      "results": 39,
-     "rss": 47661056,
-     "wall": 68.911875
+     "rss": 47693824,
+     "wall": 67.641833
     },
     {
-     "cpu": 70,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 39,
-     "rss": 47874048,
-     "wall": 70.420334
-    },
-    {
-     "cpu": 70,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 39,
-     "rss": 47562752,
-     "wall": 71.235125
-    },
-    {
-     "cpu": 70,
+     "cpu": 50,
      "exits": [
       1
      ],
      "failures": [],
      "results": 39,
      "rss": 47316992,
-     "wall": 71.45475
+     "wall": 62.6065
     },
     {
-     "cpu": 70,
+     "cpu": 50,
      "exits": [
       1
      ],
      "failures": [],
      "results": 39,
-     "rss": 48398336,
-     "wall": 77.507584
+     "rss": 47611904,
+     "wall": 66.371458
+    },
+    {
+     "cpu": 60.00000000000001,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 39,
+     "rss": 46514176,
+     "wall": 68.17525
+    },
+    {
+     "cpu": 50,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 39,
+     "rss": 47611904,
+     "wall": 61.810917
     }
    ],
    "tool": "vacuum",
@@ -141,368 +141,368 @@
     ],
     "failures": [],
     "results": 39,
-    "rss": 48840704,
-    "wall": 139.710666
+    "rss": 48496640,
+    "wall": 134.984792
    }
   },
   {
-   "date": "2026-12-14T09:13:21.302Z",
+   "date": "2026-12-14T22:29:45.389Z",
    "id": "oas-github_com_api_github_com.json fast-lint vacuum OWASP",
    "input": "oas-github_com_api_github_com.json",
    "processes": 1,
    "ruleset": "vacuum OWASP",
    "samples": [
     {
-     "cpu": 570.0000000000001,
+     "cpu": 520,
      "exits": [
       1
      ],
      "failures": [],
      "results": 27114,
-     "rss": 352206848,
-     "wall": 347.247792
+     "rss": 355352576,
+     "wall": 313.606834
     },
     {
-     "cpu": 580.0000000000001,
+     "cpu": 520,
      "exits": [
       1
      ],
      "failures": [],
      "results": 27114,
-     "rss": 352092160,
-     "wall": 352.942791
+     "rss": 356319232,
+     "wall": 316.098959
     },
     {
-     "cpu": 570.0000000000001,
+     "cpu": 520,
      "exits": [
       1
      ],
      "failures": [],
      "results": 27114,
-     "rss": 354320384,
-     "wall": 349.446292
+     "rss": 355057664,
+     "wall": 313.299458
     },
     {
-     "cpu": 610.0000000000001,
+     "cpu": 520,
      "exits": [
       1
      ],
      "failures": [],
      "results": 27114,
-     "rss": 345899008,
-     "wall": 381.486834
+     "rss": 356597760,
+     "wall": 318.938417
     },
     {
-     "cpu": 580.0000000000001,
+     "cpu": 520,
      "exits": [
       1
      ],
      "failures": [],
      "results": 27114,
-     "rss": 352321536,
-     "wall": 357.376875
+     "rss": 355860480,
+     "wall": 317.479125
     }
    ],
    "tool": "fast-lint",
    "warmup": {
-    "cpu": 590.0000000000001,
+    "cpu": 520,
     "exits": [
      1
     ],
     "failures": [],
     "results": 27114,
-    "rss": 355254272,
-    "wall": 363.584209
+    "rss": 356089856,
+    "wall": 311.495084
    }
   },
   {
-   "date": "2026-12-14T09:13:21.302Z",
+   "date": "2026-12-14T22:29:45.389Z",
    "id": "oas-github_com_api_github_com.json vacuum OWASP",
    "input": "oas-github_com_api_github_com.json",
    "processes": 1,
    "ruleset": "vacuum OWASP",
    "samples": [
     {
-     "cpu": 2160,
+     "cpu": 1730,
      "exits": [
       1
      ],
      "failures": [],
      "results": 28038,
-     "rss": 1396801536,
-     "wall": 1073.680541
+     "rss": 1148829696,
+     "wall": 709.045625
     },
     {
-     "cpu": 2139.9999999999995,
+     "cpu": 1869.9999999999998,
      "exits": [
       1
      ],
      "failures": [],
      "results": 28038,
-     "rss": 1285259264,
-     "wall": 1043.368042
+     "rss": 1284784128,
+     "wall": 734.889292
     },
     {
-     "cpu": 2179.9999999999995,
+     "cpu": 1900,
      "exits": [
       1
      ],
      "failures": [],
      "results": 28038,
-     "rss": 1427472384,
-     "wall": 1070.281583
+     "rss": 1268187136,
+     "wall": 733.043167
     },
     {
-     "cpu": 2110.0000000000005,
+     "cpu": 1720,
      "exits": [
       1
      ],
      "failures": [],
      "results": 28038,
-     "rss": 1411022848,
-     "wall": 1068.604542
+     "rss": 1195917312,
+     "wall": 718.049542
     },
     {
-     "cpu": 2100,
+     "cpu": 1740,
      "exits": [
       1
      ],
      "failures": [],
      "results": 28038,
-     "rss": 1428701184,
-     "wall": 1051.084208
+     "rss": 1171177472,
+     "wall": 718.920708
     }
    ],
    "tool": "vacuum",
    "warmup": {
-    "cpu": 2160,
+    "cpu": 1770,
     "exits": [
      1
     ],
     "failures": [],
     "results": 28038,
-    "rss": 1444577280,
-    "wall": 1112.003958
+    "rss": 1165606912,
+    "wall": 730.247833
    }
   },
   {
-   "date": "2026-12-14T09:13:21.302Z",
+   "date": "2026-12-14T22:29:45.389Z",
    "id": "OpenAPI corpus (62) fast-lint vacuum OWASP w1",
    "input": "OpenAPI corpus (62)",
    "processes": 1,
    "ruleset": "vacuum OWASP",
    "samples": [
     {
-     "cpu": 2640,
+     "cpu": 2330,
      "exits": [
       1
      ],
      "failures": [],
      "results": 114371,
-     "rss": 899825664,
-     "wall": 1506.681334
+     "rss": 913686528,
+     "wall": 1296.177375
     },
     {
-     "cpu": 2650.0000000000005,
+     "cpu": 2340,
      "exits": [
       1
      ],
      "failures": [],
      "results": 114371,
-     "rss": 900497408,
-     "wall": 1507.872625
+     "rss": 905003008,
+     "wall": 1305.186917
     },
     {
-     "cpu": 2679.9999999999995,
+     "cpu": 2340.0000000000005,
      "exits": [
       1
      ],
      "failures": [],
      "results": 114371,
-     "rss": 899088384,
-     "wall": 1510.302792
+     "rss": 905232384,
+     "wall": 1310.74925
     },
     {
-     "cpu": 2660,
+     "cpu": 2390,
      "exits": [
       1
      ],
      "failures": [],
      "results": 114371,
-     "rss": 897826816,
-     "wall": 1494.944125
+     "rss": 878690304,
+     "wall": 1346.460208
     },
     {
-     "cpu": 2590.0000000000005,
+     "cpu": 2300,
      "exits": [
       1
      ],
      "failures": [],
      "results": 114371,
-     "rss": 902414336,
-     "wall": 1461.41725
+     "rss": 883720192,
+     "wall": 1312.878167
     }
    ],
    "tool": "fast-lint",
    "warmup": {
-    "cpu": 2710,
+    "cpu": 2330,
     "exits": [
      1
     ],
     "failures": [],
     "results": 114371,
-    "rss": 902791168,
-    "wall": 1519.42875
+    "rss": 907771904,
+    "wall": 1279.210583
    }
   },
   {
-   "date": "2026-12-14T09:13:21.302Z",
+   "date": "2026-12-14T22:29:45.389Z",
    "id": "OpenAPI corpus (62) fast-lint vacuum OWASP auto",
    "input": "OpenAPI corpus (62)",
    "processes": 1,
    "ruleset": "vacuum OWASP",
    "samples": [
     {
-     "cpu": 6529.999999999999,
+     "cpu": 5689.999999999999,
      "exits": [
       1
      ],
      "failures": [],
      "results": 114371,
-     "rss": 681934848,
-     "wall": 979.793666
+     "rss": 700694528,
+     "wall": 730.847708
     },
     {
-     "cpu": 5910,
+     "cpu": 5690,
      "exits": [
       1
      ],
      "failures": [],
      "results": 114371,
-     "rss": 697024512,
-     "wall": 804.930917
+     "rss": 678805504,
+     "wall": 720.141125
     },
     {
-     "cpu": 6050,
+     "cpu": 5660,
      "exits": [
       1
      ],
      "failures": [],
      "results": 114371,
-     "rss": 680968192,
-     "wall": 813.697208
+     "rss": 730103808,
+     "wall": 744.83575
     },
     {
-     "cpu": 6109.999999999999,
+     "cpu": 5600.000000000001,
      "exits": [
       1
      ],
      "failures": [],
      "results": 114371,
-     "rss": 686653440,
-     "wall": 824.761667
+     "rss": 685621248,
+     "wall": 729.116083
     },
     {
-     "cpu": 6140,
+     "cpu": 5600,
      "exits": [
       1
      ],
      "failures": [],
      "results": 114371,
-     "rss": 680001536,
-     "wall": 827.498541
+     "rss": 699629568,
+     "wall": 732.035292
     }
    ],
    "tool": "fast-lint",
    "warmup": {
-    "cpu": 6149.999999999999,
+    "cpu": 5590,
     "exits": [
      1
     ],
     "failures": [],
     "results": 114371,
-    "rss": 696762368,
-    "wall": 851.461583
+    "rss": 679510016,
+    "wall": 722.864166
    }
   },
   {
-   "date": "2026-12-14T09:13:21.302Z",
+   "date": "2026-12-14T22:29:45.389Z",
    "id": "OpenAPI corpus (62) vacuum OWASP",
    "input": "OpenAPI corpus (62)",
    "processes": 1,
    "ruleset": "vacuum OWASP",
    "samples": [
     {
-     "cpu": 9040,
+     "cpu": 7609.999999999999,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 115781,
+     "rss": 1943699456,
+     "wall": 2738.643625
+    },
+    {
+     "cpu": 7640,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 115782,
+     "rss": 2118664192,
+     "wall": 2758.52975
+    },
+    {
+     "cpu": 7680,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 115778,
+     "rss": 2092662784,
+     "wall": 2728.52225
+    },
+    {
+     "cpu": 7510.000000000001,
      "exits": [
       1
      ],
      "failures": [],
      "results": 115779,
-     "rss": 2122924032,
-     "wall": 4149.725541
+     "rss": 1812971520,
+     "wall": 2725.616125
     },
     {
-     "cpu": 8940,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 115782,
-     "rss": 2083487744,
-     "wall": 4120.243083
-    },
-    {
-     "cpu": 8910,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 115782,
-     "rss": 1667776512,
-     "wall": 4069.188083
-    },
-    {
-     "cpu": 9080,
+     "cpu": 7670,
      "exits": [
       1
      ],
      "failures": [],
      "results": 115781,
-     "rss": 1882112000,
-     "wall": 4196.157625
-    },
-    {
-     "cpu": 9090,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 115781,
-     "rss": 1729675264,
-     "wall": 4110.89225
+     "rss": 1811464192,
+     "wall": 2742.189125
     }
    ],
    "tool": "vacuum",
    "warmup": {
-    "cpu": 8960,
+    "cpu": 7610,
     "exits": [
      1
     ],
     "failures": [],
     "results": 115782,
-    "rss": 1869135872,
-    "wall": 3998.210583
+    "rss": 1682685952,
+    "wall": 2779.430417
    }
   }
  ],
- "date": "2026-12-14T09:13:21.302Z",
+ "date": "2026-12-14T22:29:45.389Z",
  "environment": {
-  "date": "2026-12-14T09:13:21.303Z",
+  "date": "2026-12-14T22:29:45.390Z",
   "loadAverage": [
-   7.23,
-   4.89,
-   3.3
+   2.85,
+   2.87,
+   3.06
   ],
   "machine": {
    "arch": "arm64",
@@ -514,9 +514,9 @@
   "node": "v26.13.1"
  },
  "loadAverageAtStart": [
-  4.58,
-  4.2,
-  2.98
+  1.97,
+  2.73,
+  3.02
  ],
  "runs": 5,
  "scenario": "vacuum"

@@ -177,19 +177,19 @@ interface EmitCell {
   readonly gcShare: number
 }
 
-const WRITERS = ["@api-spec/yaml", "viewer yamlString", "js-yaml 4.3.2", "yaml 2.9.1", "JSON.stringify"]
+const WRITERS = ["@api-spec/yaml", "viewer yamlString", "js-yaml 5.6.0", "yaml 2.9.1", "JSON.stringify"]
 const GROUPS = ["scalar stripe", "key stripe", "document stripe", "document corpus"]
 const FUNCTIONS: Record<string, Record<string, string>> = {
   "@api-spec/yaml": { scalar: "`yamlScalar`", key: "`yamlKey`", document: "`stringify`" },
   "viewer yamlString": { scalar: "`yamlString`", key: "`yamlString`" },
-  "js-yaml 4.3.2": { scalar: "`dump`", key: "`dump`", document: "`dump`" },
+  "js-yaml 5.6.0": { scalar: "`dump`", key: "`dump`", document: "`dump`" },
   "yaml 2.9.1": { scalar: "`stringify`", key: "`stringify`", document: "`stringify`" },
   "JSON.stringify": { document: "" },
 }
 const WRITER_NAMES: Record<string, string> = {
   "@api-spec/yaml": "`@api-spec/yaml`",
   "viewer yamlString": "viewer",
-  "js-yaml 4.3.2": "js-yaml",
+  "js-yaml 5.6.0": "js-yaml",
   "yaml 2.9.1": "yaml",
   "JSON.stringify": "`JSON.stringify`",
 }
@@ -458,11 +458,11 @@ const summary = (link: string): string => {
     ["Deepest flow sequence read", ...["@api-spec/yaml parse", "js-yaml", "yaml (eemeli)"].map(depth)],
     [
       "Write Stripe as a YAML document",
-      ...["@api-spec/yaml", "js-yaml 4.3.2", "yaml 2.9.1"].map((w) => written(emitOf(w, "document", "stripe"))),
+      ...["@api-spec/yaml", "js-yaml 5.6.0", "yaml 2.9.1"].map((w) => written(emitOf(w, "document", "stripe"))),
     ],
     [
       "Write one scalar (49,179 strings)",
-      ...["@api-spec/yaml", "js-yaml 4.3.2", "yaml 2.9.1"].map((w) => perCall(emitOf(w, "scalar", "stripe"))),
+      ...["@api-spec/yaml", "js-yaml 5.6.0", "yaml 2.9.1"].map((w) => perCall(emitOf(w, "scalar", "stripe"))),
     ],
   ]
   const dates = ["parse", "emit"].flatMap((bench) => result(bench)?.environment.date ?? []).sort()

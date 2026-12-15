@@ -1,85 +1,109 @@
 {
   "bench": "deep",
   "environment": {
-    "date": "2026-12-06",
+    "date": "2026-12-14",
     "node": "v26.13.1",
-    "machine": null,
-    "platform": null,
+    "machine": "Apple M5 Pro (15 cores)",
+    "platform": "darwin arm64",
     "loads": [
-      5.6
+      1.3
     ]
   },
   "rows": [
     {
       "shape": "flowSeq",
       "size": 1000000,
-      "ms": 132,
+      "ms": 120,
       "error": null
     },
     {
       "shape": "flowMap",
       "size": 1000000,
-      "ms": 181,
+      "ms": 177,
       "error": null
     },
     {
       "shape": "blockSeq",
       "size": 1000000,
-      "ms": 128,
+      "ms": 131,
       "error": null
     },
     {
       "shape": "explicitKey",
       "size": 1000000,
-      "ms": 140,
+      "ms": 136,
       "error": null
     },
     {
       "shape": "anchorChain",
       "size": 1000000,
-      "ms": 239,
+      "ms": 251,
       "error": null
     },
     {
       "shape": "wideMap",
       "size": 1000000,
-      "ms": 75,
+      "ms": 79.1,
+      "error": null
+    },
+    {
+      "shape": "wideSeq",
+      "size": 1000000,
+      "ms": 101,
       "error": null
     },
     {
       "shape": "flowPairs",
       "size": 1000000,
-      "ms": 198,
+      "ms": 194,
+      "error": null
+    },
+    {
+      "shape": "mixed",
+      "size": 1000000,
+      "ms": 492,
       "error": null
     },
     {
       "shape": "longPlain",
       "size": 1000000,
-      "ms": 10,
+      "ms": 11.5,
       "error": null
     },
     {
       "shape": "longDouble",
       "size": 1000000,
-      "ms": 70,
+      "ms": 52.5,
       "error": null
     },
     {
       "shape": "longLiteral",
       "size": 1000000,
-      "ms": 54,
+      "ms": 69.2,
       "error": null
     },
     {
       "shape": "longFolded",
       "size": 1000000,
-      "ms": 64,
+      "ms": 68.6,
+      "error": null
+    },
+    {
+      "shape": "multilinePlain",
+      "size": 1000000,
+      "ms": 58,
       "error": null
     },
     {
       "shape": "aliasChain",
       "size": 1000000,
       "ms": 250,
+      "error": null
+    },
+    {
+      "shape": "manyAliases",
+      "size": 1000000,
+      "ms": 93.5,
       "error": null
     }
   ]

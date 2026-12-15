@@ -1,13 +1,12 @@
 {
   "bench": "scanner",
   "environment": {
-    "date": "2026-12-06",
+    "date": "2026-12-14",
     "node": "v26.13.1",
-    "machine": null,
-    "platform": null,
+    "machine": "Apple M5 Pro (15 cores)",
+    "platform": "darwin arm64",
     "loads": [
-      3.9,
-      5.6
+      2.4
     ]
   },
   "method": {
@@ -17,80 +16,80 @@
     {
       "input": "corpus",
       "cell": "events",
-      "medianMs": 56,
-      "minMs": null,
-      "allocatedMB": 3,
+      "medianMs": 50.6,
+      "minMs": 49.1,
+      "allocatedMB": 2.9,
       "gcShare": null
     },
     {
       "input": "corpus",
       "cell": "events+values",
-      "medianMs": 58,
-      "minMs": null,
-      "allocatedMB": 18,
+      "medianMs": 54.6,
+      "minMs": 53.7,
+      "allocatedMB": 17.9,
       "gcShare": null
     },
     {
       "input": "corpus",
       "cell": "js-yaml",
-      "medianMs": 163,
-      "minMs": null,
-      "allocatedMB": 227,
+      "medianMs": 154,
+      "minMs": 146,
+      "allocatedMB": 292,
       "gcShare": null
     },
     {
       "input": "corpus",
       "cell": "yaml",
-      "medianMs": 1456,
-      "minMs": null,
-      "allocatedMB": 4700,
+      "medianMs": 1332,
+      "minMs": 1303,
+      "allocatedMB": 4724,
       "gcShare": null
     },
     {
       "input": "corpus",
       "cell": "yaml-cst",
-      "medianMs": 1021,
-      "minMs": null,
-      "allocatedMB": 4000,
+      "medianMs": 958,
+      "minMs": 923,
+      "allocatedMB": 3962,
       "gcShare": null
     },
     {
       "input": "stripe",
       "cell": "events",
-      "medianMs": 12.8,
-      "minMs": null,
-      "allocatedMB": 1,
+      "medianMs": 12,
+      "minMs": 11.8,
+      "allocatedMB": 0.6,
       "gcShare": null
     },
     {
       "input": "stripe",
       "cell": "events+values",
-      "medianMs": 13.8,
-      "minMs": null,
-      "allocatedMB": 4,
+      "medianMs": 12.6,
+      "minMs": 12.2,
+      "allocatedMB": 3.9,
       "gcShare": null
     },
     {
       "input": "stripe",
       "cell": "js-yaml",
-      "medianMs": 34.5,
-      "minMs": null,
-      "allocatedMB": 50,
+      "medianMs": 33.3,
+      "minMs": 32.1,
+      "allocatedMB": 63.8,
       "gcShare": null
     },
     {
       "input": "stripe",
       "cell": "yaml",
-      "medianMs": 304,
-      "minMs": null,
-      "allocatedMB": 1100,
+      "medianMs": 271,
+      "minMs": 268,
+      "allocatedMB": 1101,
       "gcShare": null
     },
     {
       "input": "stripe",
       "cell": "yaml-cst",
-      "medianMs": 225,
-      "minMs": null,
+      "medianMs": 206,
+      "minMs": 198,
       "allocatedMB": 940,
       "gcShare": null
     }

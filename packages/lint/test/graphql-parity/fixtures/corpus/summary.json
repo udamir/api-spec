@@ -1,5 +1,5 @@
 {
-  "versions": {"@graphql-eslint/eslint-plugin":"4.4.2","eslint":"10.15.0","graphql":"16.15.0"},
+  "versions": {"@graphql-eslint/eslint-plugin":"4.4.2","eslint":"10.17.0","graphql":"16.15.0"},
   "presets": ["schema-recommended","schema-all","schema-relay"],
   "rules": {
     "description-style": [],

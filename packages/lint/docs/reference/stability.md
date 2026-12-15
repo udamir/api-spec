@@ -84,7 +84,7 @@ These unions are closed in 1.0. Where a caller reads them, a new value widens a 
 
 ## Prereleases
 
-Builds before 1.0 are published, if at all, only as prereleases without guarantees. The first publication is `1.0.0-rc.1` on the dist-tag `next`: it carries the frozen API, and 1.0.0 is the same code promoted after a smoke test of the published tarballs (the first publication of a semver-frozen API under a new npm scope).
+The first publication is `0.1.0` on the dist-tag `latest`. Prerelease versions (such as `1.0.0-rc.1`) are published on the dist-tag `next`; a final version is the same code promoted after a smoke test of the published tarballs.
 
 ## Deprecation
 

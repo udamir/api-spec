@@ -104,8 +104,11 @@ const runs = new Map<string, Promise<OrderResult>>();
 function pooled<T>(tasks: readonly (() => Promise<T>)[], limit: number): Promise<T>[] {
   const slots: (() => void)[] = [];
   let free = limit;
-  const acquire = (): Promise<void> =>
-    free > 0 ? Promise.resolve(void free--) : new Promise<void>((resolve) => slots.push(resolve));
+  const acquire = (): Promise<void> => {
+    if (free === 0) return new Promise<void>((resolve) => slots.push(resolve));
+    free--;
+    return Promise.resolve();
+  };
   const release = (): void => {
     const waiting = slots.shift();
     if (waiting === undefined) free++;

@@ -6,7 +6,7 @@
     "machine": "Apple M5 Pro (15 cores)",
     "platform": "darwin arm64",
     "loads": [
-      2.3
+      1.8
     ]
   },
   "suite": {
@@ -31,10 +31,10 @@
       {
         "parser": "js-yaml",
         "valid": 308,
-        "validPassed": 258,
+        "validPassed": 255,
         "invalid": 94,
-        "invalidPassed": 81,
-        "threw": 129
+        "invalidPassed": 94,
+        "threw": 147
       },
       {
         "parser": "yaml (eemeli)",

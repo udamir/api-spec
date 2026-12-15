@@ -1,5 +1,5 @@
 // The readers a written text must be read back by with the same value: yaml 2.9.1 (YAML 1.2 core and YAML 1.1) and
-// js-yaml 4.3.2, test-only devDependencies (D-181).
+// js-yaml 5.6.0, test-only devDependencies (D-181).
 
 import { createRequire } from "node:module"
 import { parse } from "yaml"

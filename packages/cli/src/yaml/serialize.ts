@@ -17,7 +17,7 @@ import { withHeader } from './header.ts';
 export type { PlacedComment };
 
 /** The writer and its version: the canonical bytes are qualified against exactly this version. */
-export const SERIALIZER_ID = '@api-spec/yaml@1.0.0-rc.1';
+export const SERIALIZER_ID = '@api-spec/yaml@0.1.0';
 
 /** The writer's styles for every file aspec writes (the rest are the writer's defaults). */
 export const SERIALIZER_OPTIONS = { quote: 'single' } as const satisfies StringifyOptions;

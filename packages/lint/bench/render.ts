@@ -273,22 +273,17 @@ export const vacuumRows = (result: ScenarioResult): string[][] => {
   })
 }
 
-export const renderVacuum = (result: ScenarioResult): string =>
+/** `vendor`: the measured vacuum, e.g. `vacuum 0.43.1` (the pin of this project's `@quobix/vacuum`). */
+export const renderVacuum = (result: ScenarioResult, vendor: string): string =>
   renderBlock({
     table: {
-      header: [
-        "Input (vacuum OWASP ruleset)",
-        "aspec lint",
-        "vacuum 0.43.0",
-        "Faster (wall)",
-        "Results (aspec lint / vacuum)",
-      ],
+      header: ["Input (vacuum OWASP ruleset)", "aspec lint", vendor, "Faster (wall)", "Results (aspec lint / vacuum)"],
       rows: vacuumRows(result),
     },
   })
 
 /** Headline rows of the vacuum scenario: GitHub and the OpenAPI corpus with `--workers auto`. */
-export const vacuumHeadline = (result: ScenarioResult): Headline[] => {
+export const vacuumHeadline = (result: ScenarioResult, vendor: string): Headline[] => {
   const wall = (id: string): number => {
     const c = result.cases.find((x) => x.id === id)
     return c === undefined ? Number.NaN : Math.round(median(c.samples.map((s) => s.wall)))
@@ -298,7 +293,7 @@ export const vacuumHeadline = (result: ScenarioResult): Headline[] => {
     {
       case: "GitHub description, vacuum `owasp` ruleset",
       aspecMs: wall("oas-github_com_api_github_com.json fast-lint vacuum OWASP"),
-      vendor: "vacuum 0.43.0",
+      vendor,
       vendorMs: wall("oas-github_com_api_github_com.json vacuum OWASP"),
     },
     ...(corpus === undefined
@@ -307,7 +302,7 @@ export const vacuumHeadline = (result: ScenarioResult): Headline[] => {
           {
             case: `${corpus.input.replace(/\((\d+)\)/, "($1 documents)")}, vacuum \`owasp\`, \`--workers auto\``,
             aspecMs: wall(`${corpus.input} fast-lint vacuum OWASP auto`),
-            vendor: "vacuum 0.43.0",
+            vendor,
             vendorMs: wall(corpus.id),
           },
         ]),

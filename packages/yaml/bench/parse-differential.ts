@@ -1,4 +1,4 @@
-// The data differential of `parse` against yaml 2.9.1 and js-yaml 4.3.2 on the corpora (`../test/parse/differential.ts`:
+// The data differential of `parse` against yaml 2.9.1 and js-yaml 5.6.0 on the corpora (`../test/parse/differential.ts`:
 // per file, whether the data is equal and, when not, the first differing path).
 //   node --conditions=source parse-differential.ts [dir...]   (`pnpm parse:differential`; default: the reference and
 //   the vendors' test corpus)

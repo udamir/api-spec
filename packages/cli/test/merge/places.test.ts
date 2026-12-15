@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { listOf, mapOf, object, OPAQUE, SCALAR, SEQUENCE, SET } from '../../src/oas/index.ts';
+import { listOf, mapOf, object, OPAQUE, SEQUENCE, SET } from '../../src/oas/index.ts';
 import {
   ancestorPaths,
   commonShape,
@@ -90,6 +90,5 @@ describe('places and values', () => {
     });
     expect(commonShape(place, { base: { a: 1 }, current: 1, incoming: undefined })).toBeUndefined();
     expect(contextOf(place, 1)).toEqual(OPAQUE);
-    void SCALAR;
   });
 });

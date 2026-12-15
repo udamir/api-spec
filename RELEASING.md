@@ -4,7 +4,7 @@
 
 ## Steps
 
-1. **Version.** `pnpm release:version <version>` (for example `1.0.0-rc.2` or `1.0.0`, or `patch`, `minor`, `major`, `prerelease`) on a clean working tree: sets the version of the four packages and the `aspec` serializer id. It creates no commit and no tag.
+1. **Version.** `pnpm release:version <version>` (for example `0.2.0`, `1.0.0-rc.1` or `1.0.0`, or `patch`, `minor`, `major`, `prerelease`) on a clean working tree: sets the version of the four packages and the `aspec` serializer id. It creates no commit and no tag.
 2. **Changelogs.** Write each package's `CHANGELOG.md` entry by hand: what changed for users since the last published version, with measured numbers only. Commit the version and the changelogs.
 3. **Gates.** `pnpm release:check`, then the corpus gates below.
 4. **Publish**, either way:
@@ -29,9 +29,9 @@ Run from the repository root on a quiet machine, with the sibling corpora next t
 | Parity suites at full size | `pnpm verify:parity` | green; a known difference is listed in its suite's known file, never added to pass the gate |
 | GraphQL parity | `pnpm --filter @api-spec/lint test:graphql` | graphql-eslint's results, except the listed known differences |
 | Converter gate | in `packages/lint`: `node --conditions=source scripts/convert-gate.ts` | every vendor configuration converts and verifies identical (or is rejected as the vendor rejects it) |
-| Output differential | in `packages/lint`: `node scripts/output-differential.ts <baseline cli> <release cli>`, the baseline the built `dist/aspec.mjs` of the previous release | every cell byte-identical; each intended difference is listed in the changelog |
+| Output differential | in `packages/lint`: `node scripts/output-differential.ts <baseline cli> <release cli>`, the baseline the built `dist/aspec.mjs` of the previous release (none for the first release, 0.1.0) | every cell byte-identical; each intended difference is listed in the changelog |
 | Performance budgets | `pnpm --filter @api-spec/lint bench:check` | green with the corpus present |
-| Startup | in `packages/lint/bench`: `node startup.ts`, with `FAST_LINT_CLI=<previous dist/aspec.mjs>` for the previous release | no case slower than the previous release by more than 5 ms |
+| Startup | in `packages/lint/bench`: `node startup.ts`, with `FAST_LINT_CLI=<previous dist/aspec.mjs>` for the previous release (none for the first release, 0.1.0) | no case slower than the previous release by more than 5 ms |
 | Public API | `pnpm --filter @api-spec/api-check check`, then `git status --porcelain packages/api-check` | passes and leaves no change; review the API report diff against the version |
 | Benchmark numbers | in `packages/lint/bench`: `pnpm bench startup 10`, `pnpm bench presets 5`, `pnpm bench proto 5`, then `pnpm report` (method in `packages/lint/bench/README.md`) | rerun when the changelog quotes numbers; changelogs quote the run that `bench/README.md` and the README summary are rendered from |
 | jv benchmark numbers | `pnpm --filter @api-spec/jv build`, then in `packages/jv/bench`: `pnpm bench` (throughput, compile time and import time against Ajv, then `pnpm report`; method in `packages/jv/bench/README.md`) | rerun when a jv change affects performance or the changelog quotes numbers |
@@ -54,7 +54,7 @@ The api-check report diff tells the class of an API change: a removed or changed
 ## Dist-tags and release candidates
 
 - `next`: prerelease versions (`1.0.0-rc.1`), from a GitHub pre-release. Users install them with `@next`.
-- `latest`: final versions (`1.0.0`), from a GitHub release that is not a pre-release.
+- `latest`: final versions (`0.1.0`, `1.0.0`), from a GitHub release that is not a pre-release.
 
 To promote a release candidate after its smoke test: `pnpm release:version 1.0.0`, turn the `1.0.0-rc.n` changelog entries into the `1.0.0` entries (release candidates are not listed separately), commit, and release `v1.0.0`. Optionally move `next` as well: `npm dist-tag add @api-spec/<package>@1.0.0 next` for each package. A fix found in a release candidate goes into the next candidate, not directly into the final version.
 
@@ -66,15 +66,15 @@ To promote a release candidate after its smoke test: `pnpm release:version 1.0.0
 
 ## After publishing: smoke test
 
-In an empty directory, against the registry, with the dist-tag just published:
+In an empty directory, against the registry, with the dist-tag just published (`latest` for a final version such as 0.1.0, `next` for a prerelease):
 
 ```bash
 npm init -y >/dev/null && npm pkg set type=module
-npm install @api-spec/cli@next @api-spec/lint@next @api-spec/jv@next @api-spec/yaml@next
+npm install @api-spec/cli@latest @api-spec/lint@latest @api-spec/jv@latest @api-spec/yaml@latest
 npm ls @api-spec/jv @api-spec/yaml @api-spec/lint   # one copy each, the released version
 npx aspec --version
 printf 'openapi: 3.1.0\ninfo: { title: Smoke, version: "1" }\npaths: {}\n' > openapi.yaml
 npx aspec lint openapi.yaml; echo "exit $?"         # exit 0 or 1, with results
 ```
 
-`npm view <package>@next` shows the provenance attestation of a workflow publish (on npmjs.com: "Provenance").
+`npm view <package>@<version>` shows the provenance attestation of a workflow publish (on npmjs.com: "Provenance").

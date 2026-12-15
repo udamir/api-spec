@@ -1,5 +1,5 @@
 /**
- * Line-level three-way merges with node-diff3 (pinned 3.2.1): text fields and comments (MG-007) and
+ * Line-level three-way merges with node-diff3 (pinned 4.0.0): text fields and comments (MG-007) and
  * the text fallback of a whole file (MG-009) when git is not available.
  */
 import { diff3MergeRegions, type IRegion } from 'node-diff3';
