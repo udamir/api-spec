@@ -238,3 +238,41 @@ describe("run-time evaluated properties", () => {
     expect(evaluatedKey(new Set(["a"]), st, "a")).toBe(true)
   })
 })
+
+/**
+ * Subschemas whose keyword value has the wrong type (`allOf: false`) or is a boolean schema, below keywords Ajv merges
+ * evaluated properties or items through, next to `unevaluatedProperties`/`unevaluatedItems`: Ajv's compile error
+ * (here the meta-schema's), never an internal error of the replay.
+ */
+const WRONG_TYPE_SHAPES: readonly object[] = (() => {
+  const shapes: object[] = []
+  const inner = ["allOf", "anyOf", "oneOf", "not", "if", "then", "else", "items", "prefixItems", "properties", "$ref"]
+  for (const unevaluated of ["unevaluatedProperties", "unevaluatedItems"])
+    for (const value of [false, true, 1]) {
+      for (const outer of ["oneOf", "anyOf", "allOf"])
+        for (const keyword of inner) shapes.push({ [outer]: [{ [keyword]: value }], [unevaluated]: false })
+      for (const keyword of ["allOf", "anyOf", "oneOf", "dependentSchemas", "patternProperties"]) {
+        shapes.push({ not: { [keyword]: value }, [unevaluated]: false })
+        shapes.push({ if: { [keyword]: value }, then: {}, [unevaluated]: false })
+        shapes.push({ if: true, then: { [keyword]: value }, else: { [keyword]: value }, [unevaluated]: false })
+        shapes.push({ dependentSchemas: { a: { [keyword]: value } }, [unevaluated]: false })
+        shapes.push({ anyOf: [{}], [keyword]: value, [unevaluated]: false })
+      }
+    }
+  return shapes
+})()
+
+describe("keyword values of the wrong type below replayed keywords", () => {
+  it("gives Ajv's compile error for { oneOf: [{ allOf: false }], unevaluatedProperties: false }", () => {
+    expectParity({ oneOf: [{ allOf: false }], unevaluatedProperties: false }, [{ a: 1 }, [1], 1], MODERN)
+  })
+
+  it("gives Ajv's outcome in every sibling shape", () => {
+    for (const schema of WRONG_TYPE_SHAPES) expectParity(schema, [{ a: 1 }, [1]], MODERN)
+  })
+
+  it("prepares no replay past a keyword of the wrong type", () => {
+    const { programs } = programsOf({ oneOf: [{ allOf: false, anyOf: [{}] }], unevaluatedProperties: false })
+    expect(programs.values().length).toBeGreaterThan(0)
+  })
+})

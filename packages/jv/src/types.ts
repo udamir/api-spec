@@ -63,8 +63,8 @@ export interface DocumentValidatorOptions {
   readonly nullableMessage?: boolean
   /** Validate every schema against the dialect's meta-schema as Ajv's compile does (default true). */
   readonly metaValidation?: boolean
-  /** Ajv's `validateFormats`: `false` ignores the `format` keyword and ajv-formats' `format*imum` (default true). */
-  readonly formats?: boolean
+  /** The `format` keyword and ajv-formats' `format*imum` are not checked, as Ajv's `validateFormats: false` (default false). */
+  readonly ignoreFormats?: boolean
   /**
    * `$ref` as Ajv compiles it in one document: keywords next to it apply with it, a target is inlined or called as a
    * function (schema paths, evaluated properties). Default false: Spectral's resolved copy, siblings dropped.

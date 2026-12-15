@@ -1,4 +1,4 @@
-// The `formats` option: `false` is Ajv's `validateFormats: false` (no `format` checks, no ajv-formats `format*imum`
+// The `ignoreFormats` option: `true` is Ajv's `validateFormats: false` (no `format` checks, no ajv-formats `format*imum`
 // checks, no format checks in the meta-schemas), differential against Ajv configured that way.
 
 import { createRequire } from "node:module"
@@ -86,14 +86,14 @@ const CASES: readonly (readonly [string, unknown, unknown])[] = [
   ["nested", { properties: { a: { format: "uuid" }, b: { type: "number" } } }, { a: "x", b: "y" }],
 ]
 
-describe("formats: false (Ajv's validateFormats: false)", () => {
+describe("ignoreFormats (Ajv's validateFormats: false)", () => {
   for (const dialect of ["draft7", "draft2020-12"] as const)
     for (const allErrors of [false, true])
       for (const [name, schema, value] of CASES)
         it(`${name} (${dialect}, allErrors ${allErrors})`, () => {
           for (const validateFormats of [true, false]) {
             const expected = ajvOutcome(ajvFor(dialect, allErrors, validateFormats), schema, value)
-            const validator = new SchemaValidator({ formats: validateFormats })
+            const validator = new SchemaValidator({ ignoreFormats: !validateFormats })
             expect(mine(validator.check(schema, value, { dialect, allErrors }))).toEqual(expected)
           }
         })
@@ -101,7 +101,7 @@ describe("formats: false (Ajv's validateFormats: false)", () => {
   it("has no format errors where formats are checked by default", () => {
     const schema = { type: "string", format: "date-time" }
     expect(new SchemaValidator().check(schema, "x")).not.toBeNull()
-    expect(new SchemaValidator({ formats: false }).check(schema, "x")).toBeNull()
+    expect(new SchemaValidator({ ignoreFormats: true }).check(schema, "x")).toBeNull()
   })
 
   it("does not check formats in the draft-06 meta-schema Spectral adds with addSchema", () => {
@@ -109,7 +109,7 @@ describe("formats: false (Ajv's validateFormats: false)", () => {
     const schema = { $schema: "http://json-schema.org/draft-06/schema#", type: "string", pattern: "a\\Z" }
     for (const validateFormats of [true, false]) {
       const expected = ajvOutcome(ajvFor("draft7", false, validateFormats), schema, "aZ")
-      expect(mine(new SchemaValidator({ formats: validateFormats }).check(schema, "aZ"))).toEqual(expected)
+      expect(mine(new SchemaValidator({ ignoreFormats: !validateFormats }).check(schema, "aZ"))).toEqual(expected)
     }
     expect(mine(new SchemaValidator().check(schema, "aZ"))).toMatch(/^schema is invalid/)
   })
@@ -119,10 +119,10 @@ describe("formats: false (Ajv's validateFormats: false)", () => {
     const value = { pattern: "a\\Z" }
     for (const validateFormats of [true, false]) {
       const expected = ajvOutcome(ajvFor("draft7", false, validateFormats), schema, value)
-      expect(mine(new SchemaValidator({ formats: validateFormats }).check(schema, value))).toEqual(expected)
+      expect(mine(new SchemaValidator({ ignoreFormats: !validateFormats }).check(schema, value))).toEqual(expected)
     }
     expect(new SchemaValidator().check(schema, value)).not.toBeNull()
-    expect(new SchemaValidator({ formats: false }).check(schema, value)).toBeNull()
+    expect(new SchemaValidator({ ignoreFormats: true }).check(schema, value)).toBeNull()
   })
 
   it("keeps one meta-schema registry per formats setting", () => {
@@ -134,7 +134,7 @@ describe("formats: false (Ajv's validateFormats: false)", () => {
   it("keeps the prepared schemas of validators with different settings apart", () => {
     const schema = { type: "string", format: "date" }
     const withFormats = new SchemaValidator()
-    const without = new SchemaValidator({ formats: false })
+    const without = new SchemaValidator({ ignoreFormats: true })
     expect(withFormats.prepare(schema)).not.toBe(without.prepare(schema))
     expect(without.check(schema, "x")).toBeNull()
     expect(withFormats.check(schema, "x")).not.toBeNull()
@@ -142,7 +142,7 @@ describe("formats: false (Ajv's validateFormats: false)", () => {
   })
 })
 
-describe("DocumentValidator with formats: false", () => {
+describe("DocumentValidator with ignoreFormats", () => {
   const document = {
     components: {
       schemas: {
@@ -163,7 +163,7 @@ describe("DocumentValidator with formats: false", () => {
         ajv.addSchema(structuredClone(document), "doc")
         const validator = new DocumentValidator(document, {
           dialect: "draft2020-12",
-          formats: validateFormats,
+          ignoreFormats: !validateFormats,
           metaValidation: false,
         })
         for (const pointer of pointers) {

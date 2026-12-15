@@ -179,7 +179,7 @@ const registries = new Map<string, MetaRegistry>()
 
 /**
  * The meta-schema registry of an instance (`draft4`, `auto`, `draft2019-09`, `draft2020-12`), for Ajv's
- * `validateFormats` setting (`formats`, default true).
+ * `validateFormats` setting (`formats`: true unless the validator's `ignoreFormats`).
  */
 export const metaRegistry = (name: Instance["name"], formats = true): MetaRegistry => {
   const key = `${name}:${formats}`

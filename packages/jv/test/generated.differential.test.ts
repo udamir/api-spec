@@ -453,7 +453,7 @@ const plainAjvFor = (dialect: DialectName, allErrors: boolean) => {
 
 const PLAIN_DOCUMENT = {
   metaValidation: false,
-  formats: false,
+  ignoreFormats: true,
   cycles: "follow",
   refSiblings: true,
   unicodeRegExp: true,
@@ -520,7 +520,7 @@ describe("generated schemas against Ajv and Spectral's schema function", { timeo
     console.log(`generated differential (Ajv): ${checks} checks`)
   })
 
-  it("matches Ajv with validateFormats: false (formats: false)", () => {
+  it("matches Ajv with validateFormats: false (ignoreFormats)", () => {
     let checks = 0
     let formatted = 0
     fc.assert(
@@ -531,7 +531,7 @@ describe("generated schemas against Ajv and Spectral's schema function", { timeo
         fc.boolean(),
         (schema, values, dialect, allErrors) => {
           const ajv = ajvFor(dialect, allErrors, false)
-          const validator = new SchemaValidator({ formats: false })
+          const validator = new SchemaValidator({ ignoreFormats: true })
           if (JSON.stringify(schema).includes('"format"')) formatted++
           for (const value of values) {
             checks++
@@ -548,7 +548,7 @@ describe("generated schemas against Ajv and Spectral's schema function", { timeo
     console.log(`generated differential (validateFormats: false): ${checks} checks, ${formatted} schemas with format`)
   })
 
-  it("matches a plain Ajv on one document (refSiblings, unicodeRegExp, ignoreErrorMessage, formats: false)", () => {
+  it("matches a plain Ajv on one document (refSiblings, unicodeRegExp, ignoreErrorMessage, ignoreFormats)", () => {
     let checks = 0
     let siblings = 0
     fc.assert(

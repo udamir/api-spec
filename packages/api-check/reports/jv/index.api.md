@@ -56,8 +56,8 @@ export interface DocumentValidatorOptions {
     readonly cycles?: "cut" | "follow";
     readonly dialect?: Exclude<DialectName, "auto">;
     readonly discriminator?: boolean;
-    readonly formats?: boolean;
     readonly ignoreErrorMessage?: boolean;
+    readonly ignoreFormats?: boolean;
     readonly metaValidation?: boolean;
     readonly multipleOfPrecision?: number;
     readonly nullableMessage?: boolean;
@@ -103,7 +103,7 @@ export class SchemaValidator {
 
 // @public
 export interface SchemaValidatorOptions {
-    readonly formats?: boolean;
+    readonly ignoreFormats?: boolean;
     readonly schemas?: Readonly<Record<string, unknown>>;
     readonly unicodeRegExp?: boolean;
 }

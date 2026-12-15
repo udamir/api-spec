@@ -145,7 +145,7 @@ export class SchemaValidator {
 
 // @public
 export interface SchemaValidatorOptions {
-    readonly formats?: boolean;
+    readonly ignoreFormats?: boolean;
     readonly schemas?: Readonly<Record<string, unknown>>;
     readonly unicodeRegExp?: boolean;
 }

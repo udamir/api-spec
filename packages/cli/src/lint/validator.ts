@@ -57,7 +57,7 @@ export function documentValidator(document: JsonObject): DocumentValidator {
   const jv = new JsonDocumentValidator(document, {
     dialect: 'draft2020-12',
     metaValidation: false,
-    formats: false,
+    ignoreFormats: true,
     cycles: 'follow',
     refSiblings: true,
     unicodeRegExp: true,

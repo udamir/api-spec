@@ -22,7 +22,7 @@ import {
   type ItemsEvaluation,
   type Ops,
 } from "./eval-ops.ts"
-import { presentKeywords } from "./keywords.ts"
+import { presentKeywords, schemaTypes, validSchemaType } from "./keywords.ts"
 import { itemAt } from "./base.ts"
 import type { NodeSource, SNode } from "./node.ts"
 import { ELSE_STEP, THEN_STEP } from "./steps.ts"
@@ -185,7 +185,12 @@ export class EvalCompiler {
     const raw = site.node.raw
     /* v8 ignore next -- a normal node is prepared from an object */
     if (typeof raw !== "object" || raw === null) return
-    for (const keyword of presentKeywords(this.vocab, raw)) HANDLERS.get(keyword)?.(this, site)
+    for (const keyword of presentKeywords(this.vocab, raw)) {
+      // Ajv's compile throws at a keyword whose value has the wrong type (`allOf: false`): that compile issue is the
+      // result, and nothing after it is compiled. Such a keyword has no prepared group to replay.
+      if (!validSchemaType(Reflect.get(raw, keyword), schemaTypes(this.vocab, keyword))) break
+      HANDLERS.get(keyword)?.(this, site)
+    }
     site.prog.final = site.state
     site.prog.finalItems = site.items
   }
@@ -289,7 +294,7 @@ export class EvalCompiler {
   /** A tuple (`items` array up to 2019-09, `prefixItems`): Ajv's `validateTuple` merges its length. */
   tuple(site: Site): void {
     const r = group(site.node.arr)
-    const tuple = r.tuple ?? []
+    const tuple = group(r.tuple)
     if (tuple.length > 0 && site.items !== true) {
       const emit = this.emitter()
       site.items = emit.mergeItems(tuple.length, site.items, false)

@@ -73,7 +73,7 @@ const mine = (result: CheckResult): unknown => {
 const BASE: DocumentValidatorOptions = {
   dialect: "draft2020-12",
   metaValidation: false,
-  formats: false,
+  ignoreFormats: true,
   cycles: "follow",
 }
 
@@ -285,5 +285,36 @@ describe("malformed schemas Ajv compiles without its meta-schema check", () => {
     expect(check(document, { refSiblings: true, dialect: "draft4" }, "/components/schemas/ToNull", { a: 1 })).toBe(
       "Cannot read properties of null (reading 'id')",
     )
+  })
+})
+
+describe("keyword values of the wrong type below replayed keywords (no meta-schema check)", () => {
+  const schemas: Record<string, object> = {}
+  for (const unevaluated of ["unevaluatedProperties", "unevaluatedItems"])
+    for (const value of [false, true, 1])
+      for (const keyword of ["allOf", "anyOf", "oneOf", "not", "if", "items", "properties"]) {
+        schemas[`one-${keyword}-${String(value)}-${unevaluated}`] = {
+          oneOf: [{ [keyword]: value }],
+          [unevaluated]: false,
+        }
+        schemas[`any-${keyword}-${String(value)}-${unevaluated}`] = {
+          anyOf: [{ [keyword]: value }],
+          [unevaluated]: false,
+        }
+        schemas[`then-${keyword}-${String(value)}-${unevaluated}`] = {
+          if: true,
+          // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema has a "then" keyword
+          then: { [keyword]: value },
+          [unevaluated]: false,
+        }
+      }
+  const document = { components: { schemas } }
+  const pairs = Object.keys(schemas).flatMap((name) =>
+    [{ a: 1 }, [1]].map((value) => [`/components/schemas/${name}`, value] as const),
+  )
+
+  it("gives Ajv's compile error, in place and with refSiblings", () => {
+    differential(document, {}, PLAIN, pairs)
+    differential(document, { refSiblings: true }, PLAIN, pairs)
   })
 })

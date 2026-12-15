@@ -24,8 +24,8 @@ export interface SchemaValidatorOptions {
   readonly unicodeRegExp?: boolean
   /** Schemas Ajv knows by key or URI (`ajv.addSchema(schema, key)`), for references from the validated schemas. */
   readonly schemas?: Readonly<Record<string, unknown>>
-  /** Ajv's `validateFormats`: `false` ignores the `format` keyword and ajv-formats' `format*imum` (default true). */
-  readonly formats?: boolean
+  /** The `format` keyword and ajv-formats' `format*imum` are not checked, as Ajv's `validateFormats: false` (default false). */
+  readonly ignoreFormats?: boolean
 }
 
 /** Options of one standalone check. */
@@ -65,7 +65,7 @@ export class SchemaValidator {
   /** A validator playing the role of Spectral's Ajv instances for one document. */
   constructor(options: SchemaValidatorOptions = {}) {
     this.unicodeRegExp = options.unicodeRegExp ?? false
-    this.formats = options.formats ?? true
+    this.formats = !(options.ignoreFormats ?? false)
     this.schemas = Object.entries(options.schemas ?? {})
   }
 

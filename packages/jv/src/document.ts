@@ -51,7 +51,7 @@ const compilerOptions = (options: DocumentValidatorOptions, vocab: Vocab, errorM
   oas2: options.oas2 ?? false,
   applyRefSiblings: options.refSiblings ?? false,
   unicodeRegExp: options.unicodeRegExp ?? false,
-  assertFormats: options.formats ?? true,
+  assertFormats: !(options.ignoreFormats ?? false),
   errorMessages,
   discriminator: options.discriminator ?? false,
 })
@@ -109,7 +109,7 @@ export class DocumentValidator {
       followCycles: options.cycles === "follow",
       ...(overlay === undefined ? {} : { overlay }),
     })
-    const registry = metaRegistry(name, options.formats ?? true)
+    const registry = metaRegistry(name, !(options.ignoreFormats ?? false))
     this.compiler = new Compiler(this.resources, compilerOptions(options, registry.instance.vocab, false))
     this.registry = options.metaValidation === false ? null : registry
     this.st = newState(this.compiler, options)
