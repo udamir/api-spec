@@ -8,8 +8,8 @@ Dialects: draft 4, 6, 7, 2019-09 and 2020-12, selected as Spectral's `schema` fu
 
 | Entry | Contents | Compatibility |
 |---|---|---|
-| `@api-spec/jv` | Schema validation: `SchemaValidator`, `DocumentValidator`, `betterAjvErrors`, `equal` and their types (below) | public, semver (frozen at 1.0) |
-| `@api-spec/jv/examples` | The example-validation engine ([below](#example-validation-api-specjvexamples)) | public, semver (frozen at 1.0) |
+| `@api-spec/jv` | Schema validation: `SchemaValidator`, `DocumentValidator`, `betterAjvErrors`, `equal` and their types (below) | public; before 1.0 a breaking change raises the minor version, frozen at 1.0 |
+| `@api-spec/jv/examples` | The example-validation engine ([below](#example-validation-api-specjvexamples)) | public; before 1.0 a breaking change raises the minor version, frozen at 1.0 |
 | `@api-spec/jv/internal` | The Spectral-kernel helpers `@api-spec/lint` runs its Spectral functions with ([below](#internal-no-compatibility-guarantee-api-specjvinternal)) | **internal: no compatibility guarantee** |
 
 `SchemaNode` (what `nodeAt` returns) and `PreparedSchema` (what `prepare` returns) are opaque handles: they have no public members, cannot be constructed and are only passed back to the validator that made them.

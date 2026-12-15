@@ -48,7 +48,7 @@ Spectral, Redocly and vacuum configurations run unchanged: `aspec lint` reads `.
 
 ## API
 
-`@api-spec/lint` is also a library. Its public entries, and what each promises under semver (the rule API is frozen from 1.0):
+`@api-spec/lint` is also a library. Its public entries, and what each promises under semver (before 1.0 a breaking change raises the minor version; the rule API is frozen from 1.0):
 
 | Entry | What | Class | Reference |
 |---|---|---|---|

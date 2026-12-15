@@ -1,6 +1,6 @@
 # Stability, versioning and the compatibility suite
 
-What `@api-spec/lint` and `@api-spec/jv` promise from 1.0, entry by entry; which changes need a major version; how members are deprecated; and the suite that enforces it. The rule API is semver-stable from the first release, with no experimental period (design chapter 16 §16.4.8, decision TR-38), so the public surface is kept small and everything else is internal. The review that decided each export is [api-review.md](../api-review.md).
+What `@api-spec/lint` and `@api-spec/jv` promise from 1.0, entry by entry; which changes need a major version; how members are deprecated; and the suite that enforces it. Before 1.0 there is no compatibility promise: a 0.x version may change any entry, and a breaking change raises the minor version (0.1 → 0.2) and is listed in the changelog. The public surface is kept small so that it can be frozen at 1.0, and everything else is internal. The review that decided each export is [api-review.md](../api-review.md).
 
 ## Classes of entries
 
@@ -84,7 +84,7 @@ These unions are closed in 1.0. Where a caller reads them, a new value widens a 
 
 ## Prereleases
 
-The first publication is `0.1.0` on the dist-tag `latest`. Prerelease versions (such as `1.0.0-rc.1`) are published on the dist-tag `next`; a final version is the same code promoted after a smoke test of the published tarballs.
+The first publication is `0.1.0` on the dist-tag `latest`. Until 1.0, a breaking change raises the minor version and anything else the patch version. Prerelease versions (such as `1.0.0-rc.1`) are published on the dist-tag `next`; a final version is the same code promoted after a smoke test of the published tarballs.
 
 ## Deprecation
 

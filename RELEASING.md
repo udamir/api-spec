@@ -38,7 +38,7 @@ Run from the repository root on a quiet machine, with the sibling corpora next t
 
 ## Version numbers
 
-Semantic versioning, decided by the class of each public entry (the classes are in `packages/lint/docs/api-review.md`):
+Before 1.0 (0.x): a breaking change to any public entry raises the minor version (0.1.0 → 0.2.0), everything else the patch version; the table below applies from 1.0. From 1.0, semantic versioning, decided by the class of each public entry (the classes are in `packages/lint/docs/api-review.md`):
 
 | Entries | Major | Minor | Patch |
 |---|---|---|---|

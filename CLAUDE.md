@@ -18,7 +18,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `@api-spec/cli`, `@api-spec/lint`, `@api-spec/jv` and `@api-spec/yaml` are released in lockstep with one version (see `RELEASING.md`). Each package has its own toolchain config (`vite.config.ts` for vite-plus: oxfmt, oxlint, vitest, tsdown) and `tsconfig.json`. `src/` holds production code only: tests, snapshots, fixtures and test helpers live in the package's `test/`, unit tests mirroring `src/` (`src/x/y.ts` → `test/x/y.test.ts`). `packages/lint` has its own `ARCHITECTURE.md`, `CONTRIBUTING.md` and `DECISIONS.md`.
 
-Design documents are in `docs/` (`docs/ASPEC-Design.md` is the current ASpec design; `docs/old/` is history that code comments still cite).
+The design documents (`docs/`, including `docs/ASPEC-Design.md`) were removed from the repository in `c7101d47`; code comments that cite them refer to that history, and the code and tests are the reference. Settled since then: the render bundle keeps a `false` exclusion in an open object and drops it only from a closed one (`src/compose/projection.ts`).
 
 ## Commands
 
