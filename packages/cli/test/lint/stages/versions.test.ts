@@ -45,6 +45,25 @@ describe('versions stage', () => {
     expect(singleFindings[0]?.related).toEqual([{ file: 'api/orders/getOrder.yaml', role: 'user' }]);
   });
 
+  it('does not report an entity row (x-postgresql-table) with one user, nor the files only an entity uses', async () => {
+    const files = withFiles(singleOrderEndpoint, {
+      'schemas/Order.yaml': (shared['schemas/Order.yaml'] ?? '')
+        .replace('v1.0:\n  type: object\n', 'v1.0:\n  type: object\n  x-postgresql-table: orders\n')
+        .replace('    note:\n', '    extra:\n      $ref: ./Extra.yaml#/v1.0\n    note:\n'),
+      'schemas/Extra.yaml': modelFile({ type: 'string' }),
+      'schemas/Lonely.yaml': modelFile({ type: 'object', 'x-postgresql-table': 7 }),
+    });
+    expect(brief(await stageFindings(VERSIONS_STAGE, files))).toEqual([]);
+    const plain = withFiles(files, {
+      'schemas/Order.yaml': (files['schemas/Order.yaml'] ?? '').replace('  x-postgresql-table: orders\n', ''),
+    });
+    expect(brief(await stageFindings(VERSIONS_STAGE, plain))).toEqual([
+      'RV-008 single-use schemas/Extra.yaml ',
+      'RV-008 single-use schemas/Money.yaml ',
+      'RV-008 single-use schemas/Order.yaml ',
+    ]);
+  });
+
   it('does not report discriminator mapping targets, which must be files', async () => {
     const card = { type: 'object', properties: { kind: { type: 'string' } } };
     const files = withFiles(singleOrderEndpoint, {

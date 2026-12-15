@@ -17,6 +17,7 @@ import {
   mapSchemas,
   mergeDocument,
   referencedComponents,
+  withoutProperties,
 } from '../../src/compose/index.ts';
 
 function api(schemas: JsonObject, paths: JsonObject = {}): JsonObject {
@@ -371,6 +372,25 @@ describe('projection normalization', () => {
     expect(isExcluded({ not: { type: 'string' } })).toBe(false);
     expect(isExcluded({ type: 'string', not: {} })).toBe(false);
     expect(isExcluded(true)).toBe(false);
+  });
+
+  it('keeps an exclusion of a required property and drops a required list that ends up empty', () => {
+    const required = { type: 'object', additionalProperties: false, required: ['id'], properties: { id: false } };
+    const empty = { type: 'object', additionalProperties: false, required: [], properties: { id: false, n: {} } };
+    const out = dropExclusions(api({ Required: required, Empty: empty }));
+    expect(getAtPointer(out, '/components/schemas/Required')).toEqual(required);
+    expect(getAtPointer(out, '/components/schemas/Empty')).toEqual({
+      type: 'object',
+      additionalProperties: false,
+      properties: { n: {} },
+    });
+    expect(withoutProperties({ required: ['a', 'b', 7], properties: { a: {}, b: {} } }, new Set(['a', 'b']))).toEqual({
+      required: [7],
+      properties: {},
+    });
+    expect(withoutProperties({ required: ['a'], properties: { a: {}, b: {} } }, new Set(['a']))).toEqual({
+      properties: { b: {} },
+    });
   });
 });
 

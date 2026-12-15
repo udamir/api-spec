@@ -25,18 +25,25 @@ const OPERATION = object('Operation');
 const PAYLOAD = /^\/(?:requestBody|responses\/2\d\d)\/content\/[^/]+\/schema(?:\/|$)/;
 const MINIMUM = new Set(['minLength', 'minimum', 'minItems']);
 const MAXIMUM = new Set(['maxLength', 'maximum', 'maxItems']);
-function groupBy<T, K>(values: readonly T[], key: (value: T) => K): Map<K, T[]> {
-  const groups = new Map<K, T[]>();
+type NonEmpty<T> = readonly [T, ...T[]];
+
+function groupBy<T, K>(values: readonly T[], key: (value: T) => K): Map<K, NonEmpty<T>> {
+  const groups = new Map<K, [T, ...T[]]>();
   for (const value of values) pushTo(groups, key(value), value);
   return groups;
 }
 
 const COMMON_KEYWORDS = new Set(['type', 'enum', 'format', 'pattern', ...MINIMUM, ...MAXIMUM]);
 
+/** An object schema with only plain keywords; its `properties` are always present. */
+interface PlainSchema extends JsonObject {
+  readonly properties: JsonObject;
+}
+
 interface Site {
   readonly endpoint: PlannedEndpoint;
   readonly pointer: string;
-  readonly schema: JsonObject;
+  readonly schema: PlainSchema;
   readonly entity: string;
   readonly component?: string;
   readonly explicit?: boolean;
@@ -48,6 +55,8 @@ interface Candidate {
   readonly site: Site;
   readonly base: string;
   readonly schema: JsonObject;
+  /** The entity's own fields, as supplied */
+  readonly stored: JsonObject;
 }
 
 export interface EntityPlacement {
@@ -59,7 +68,7 @@ export interface EntityPlacement {
   readonly reason: 'entity' | 'common-base' | 'shared-fields' | 'incompatible';
 }
 
-function plainObject(schema: JsonObject): boolean {
+function plainObject(schema: JsonObject): schema is PlainSchema {
   const allowed = new Set([
     'type',
     'properties',
@@ -102,10 +111,15 @@ function intersectionIncludes(key: string, base: Json, value: Json | undefined):
 
 /** Omit a constraint only when the conjunction of the base and the residual is exactly the original. */
 function fieldDifference(base: Json, wire: Json): JsonObject | undefined {
+  // The same schema (also the same boolean schema or reference) leaves nothing to add.
+  if (deepEqual(base, wire)) return {};
   if (!isJsonObject(base) || !isJsonObject(wire) || Object.hasOwn(wire, '$ref')) return undefined;
   if (!Object.entries(base).every(([key, value]) => intersectionIncludes(key, value, wire[key]))) return undefined;
   return objectFromEntries(
-    Object.entries(wire).filter(([key, value]) => base[key] === undefined || !deepEqual(value, base[key] ?? null)),
+    Object.entries(wire).filter(([key, value]) => {
+      const shared = base[key];
+      return shared === undefined || !deepEqual(value, shared);
+    }),
   );
 }
 
@@ -123,9 +137,8 @@ function projectionFields(inherited: JsonObject, fields: JsonObject): JsonObject
   return objectFromEntries(properties);
 }
 
-function projection(name: string, base: JsonObject, wire: JsonObject): JsonObject | undefined {
-  if (!plainObject(wire)) return undefined;
-  const properties = projectionFields(getObject(base, 'properties') ?? {}, getObject(wire, 'properties') ?? {});
+function projection(name: string, base: PlainSchema, wire: PlainSchema): JsonObject | undefined {
+  const properties = projectionFields(base.properties, wire.properties);
   if (properties === undefined) return undefined;
   return {
     $ref: schemaRef(name),
@@ -170,7 +183,7 @@ function inferredEntity(input: EntityInput, site: Omit<Site, 'entity'>): string 
   const namesInCatalog = [...input.entities];
   const scoped = namesInCatalog.filter((name) => nested === entityKey(name));
   const resources = new Set(routeResources(site.endpoint));
-  const names = Object.keys(getObject(site.schema, 'properties') ?? {});
+  const names = Object.keys(site.schema.properties);
   const possible = scoped.length > 0 ? scoped : namesInCatalog.filter((name) => resources.has(entityKey(name)));
   const matches = possible.filter((entity) => {
     const owned = getObject(getObject(input.schemas, entity) ?? {}, 'properties') ?? {};
@@ -248,7 +261,6 @@ function nonOverlapping(sites: Site[]): Site[] {
 
 function componentSites(input: EntityInput): Site[] {
   if (!input.infer) return [];
-  const endpoints = new Map(input.endpoints.map((endpoint) => [endpoint.operationId, endpoint]));
   const { reach } = buildSchemaGraph(
     input.schemas,
     input.endpoints.map(({ operationId, operation }) => ({ operationId, content: operation })),
@@ -256,7 +268,8 @@ function componentSites(input: EntityInput): Site[] {
   return [...reach].flatMap(([component, operations]) => {
     const stem = component.replace(/(?:Base|View|Write)\d*$/, '');
     const entity = stem + 'Entity';
-    const endpoint = endpoints.get([...operations][0] ?? '');
+    // the first endpoint that reaches the component (the reach graph is built from these endpoints, in this order)
+    const endpoint = input.endpoints.find(({ operationId }) => operations.has(operationId));
     const schema = getObject(input.schemas, component);
     if (!input.entities.has(entity) || endpoint === undefined || schema === undefined || !plainObject(schema))
       return [];
@@ -264,12 +277,14 @@ function componentSites(input: EntityInput): Site[] {
   });
 }
 
-function sharedPrefix(base: JsonObject, sites: readonly Site[]): JsonObject {
-  const properties = sites.map((site) => Object.entries(getObject(site.schema, 'properties') ?? {}));
-  const owned = getObject(base, 'properties') ?? {};
+/**
+ * The fields every site and the entity lead with, in the same order: the entity inherits them first from the common
+ * base, so a base that is not a prefix of the entity's own order would reorder its effective properties.
+ */
+function sharedPrefix(owned: JsonObject, sites: readonly Site[]): JsonObject {
+  const properties = sites.map((site) => Object.entries(site.schema.properties));
   const prefix: [string, Json][] = [];
-  for (const [index, [name]] of (properties[0] ?? []).entries()) {
-    const field = owned[name];
+  for (const [index, [name, field]] of Object.entries(owned).entries()) {
     const corresponding = properties.map((fields) => fields[index]);
     if (!isJsonObject(field) || corresponding.some((entry) => entry?.[0] !== name)) break;
     const compatible = Object.entries(field).filter(
@@ -289,35 +304,21 @@ function commonBase(
   entity: string,
   sites: readonly Site[],
   names: Set<string>,
-): { name: string; schema: JsonObject } | undefined {
+): { name: string; schema: PlainSchema; stored: JsonObject } | undefined {
   const base = schemas.get(entity);
   if (!isJsonObject(base)) return undefined;
   const permitted = new Set(['type', 'properties', 'additionalProperties', 'x-postgresql-table']);
   if (base['type'] !== 'object' || Object.keys(base).some((key) => !permitted.has(key))) return undefined;
-  const families = groupBy(sites, (site) =>
-    Object.keys(sharedPrefix(base, [site]))
-      .slice(0, 2)
-      .join('/'),
-  );
-  const options = [...families.values()]
-    .map((family) => ({
-      family,
-      properties: sharedPrefix(base, family),
-      explicit: operationCount(family.filter((site) => site.explicit)),
-    }))
-    .filter(({ properties }) => Object.keys(properties).length >= 2)
-    .sort(
-      (a, b) =>
-        b.explicit - a.explicit ||
-        operationCount(b.family) - operationCount(a.family) ||
-        Object.keys(b.properties).length - Object.keys(a.properties).length,
-    );
-  const best = options[0];
-  if (best === undefined) return undefined;
-  const { properties } = best;
+  const owned = getObject(base, 'properties');
+  if (owned === undefined) return undefined;
+  // Every shared prefix is a prefix of the entity's own order, so the sites that share its first two fields are the
+  // only family that can have a common base of two or more fields.
+  const family = sites.filter((site) => Object.keys(sharedPrefix(owned, [site])).length >= 2);
+  if (family.length === 0) return undefined;
+  const properties = sharedPrefix(owned, family);
   const name = unique(entity.replace(/Entity$/, '') + 'Common', names);
   const schema = { type: 'object', properties };
-  const residual = Object.entries(getObject(base, 'properties') ?? {}).map(([field, definition]): [string, Json] => {
+  const residual = Object.entries(owned).map(([field, definition]): [string, Json] => {
     const shared = properties[field];
     if (shared === undefined) return [field, definition];
     const remains = fieldDifference(shared, definition);
@@ -331,7 +332,7 @@ function commonBase(
     ...(base['additionalProperties'] === false ? { additionalProperties: false } : {}),
     ...(base['x-postgresql-table'] === undefined ? {} : { 'x-postgresql-table': base['x-postgresql-table'] }),
   });
-  return { name, schema };
+  return { name, schema, stored: owned };
 }
 
 function unique(base: string, names: Set<string>): string {
@@ -378,9 +379,8 @@ function arrayAlias(source: Json | undefined, target: Json | undefined): JsonObj
 }
 
 /** An explicit wire alias may reuse the storage schema without evaluating other row fields. */
-function reuseAliases(candidate: Candidate, input: JsonObject, state: ReuseState): Candidate {
-  const { site } = candidate;
-  const stored = getObject(getObject(input, site.entity) ?? {}, 'properties') ?? {};
+function reuseAliases(candidate: Candidate, state: ReuseState): Candidate {
+  const { site, stored } = candidate;
   const fields = getObject(candidate.schema, 'properties');
   if (fields === undefined) return candidate;
   const wire = { ...fields };
@@ -396,11 +396,15 @@ function reuseAliases(candidate: Candidate, input: JsonObject, state: ReuseState
 const FIELD_ANNOTATIONS = new Set(['description', 'title', 'examples']);
 const FIELD_ASSERTIONS = new Set(['type', 'enum', 'minLength', 'maxLength', 'format', 'pattern']);
 
-function fieldAssertions(field: Json | undefined): JsonObject | undefined {
+/** A string field whose assertions can be shared as a component, split from its annotations. */
+function fieldParts(field: Json | undefined): { assertions: JsonObject; notes: JsonObject } | undefined {
   if (!isJsonObject(field) || field['type'] !== 'string') return undefined;
   const assertions = Object.entries(field).filter(([key]) => !FIELD_ANNOTATIONS.has(key));
   return assertions.length > 1 && assertions.every(([key]) => FIELD_ASSERTIONS.has(key))
-    ? objectFromEntries(assertions)
+    ? {
+        assertions: objectFromEntries(assertions),
+        notes: objectFromEntries(Object.entries(field).filter(([key]) => FIELD_ANNOTATIONS.has(key))),
+      }
     : undefined;
 }
 
@@ -410,22 +414,26 @@ interface WireFamily {
   readonly register: (name: string, schema: JsonObject) => string;
 }
 
-function replaceField(body: JsonObject, site: Site, field: string, component: string): JsonObject {
-  const original = getObject(getObject(site.schema, 'properties') ?? {}, field) ?? {};
-  const notes = Object.entries(original).filter(([key]) => FIELD_ANNOTATIONS.has(key));
+/** A site that uses a shared field: its schema before this family's rewrites and the field's annotations. */
+interface FieldUser {
+  readonly site: Site;
+  readonly schema: JsonObject;
+  readonly notes: JsonObject;
+}
+
+function replaceField(body: JsonObject, notes: JsonObject, field: string, component: string): JsonObject {
   const fields = getObject(body, 'properties') ?? {};
-  return { ...body, properties: { ...fields, [field]: { $ref: schemaRef(component), ...objectFromEntries(notes) } } };
+  return { ...body, properties: { ...fields, [field]: { $ref: schemaRef(component), ...notes } } };
 }
 
 function updateField(
   rewritten: Map<string, JsonObject>,
-  originals: ReadonlyMap<Site, JsonObject>,
-  site: Site,
+  user: FieldUser,
   component: { field: string; name: string },
 ): void {
-  const key = siteKey(site);
-  const original = rewritten.get(key) ?? originals.get(site) ?? site.schema;
-  rewritten.set(key, replaceField(original, site, component.field, component.name));
+  const key = siteKey(user.site);
+  const original = rewritten.get(key) ?? user.schema;
+  rewritten.set(key, replaceField(original, user.notes, component.field, component.name));
 }
 
 /** Share whole wire field schemas when inheriting an object would reorder its properties. */
@@ -437,16 +445,19 @@ function shareWireFields(family: WireFamily): Map<string, JsonObject> {
     ...family.mapped.map(({ site, schema }) => [site, schema] as const),
     ...family.unmatched.map((site) => [site, site.schema] as const),
   ]);
-  for (const [field, definition] of Object.entries(getObject(first.site.schema, 'properties') ?? {})) {
-    const assertions = fieldAssertions(definition);
+  for (const [field, definition] of Object.entries(first.site.schema.properties)) {
+    const assertions = fieldParts(definition)?.assertions;
     if (assertions === undefined) continue;
-    const users = [...originals.keys()].filter((site) =>
-      deepEqual(fieldAssertions(getObject(site.schema, 'properties')?.[field]) ?? null, assertions),
-    );
-    if (!users.some((site) => family.unmatched.includes(site))) continue;
+    const users = [...originals].flatMap(([site, schema]): FieldUser[] => {
+      const parts = fieldParts(site.schema.properties[field]);
+      return parts !== undefined && deepEqual(parts.assertions, assertions)
+        ? [{ site, schema, notes: parts.notes }]
+        : [];
+    });
+    if (!users.some(({ site }) => family.unmatched.includes(site))) continue;
     const name = family.register(first.site.entity.replace(/Entity$/, '') + pascalCase(field), assertions);
-    for (const site of users) {
-      updateField(rewritten, originals, site, { field, name });
+    for (const user of users) {
+      updateField(rewritten, user, { field, name });
     }
   }
   return rewritten;
@@ -490,30 +501,32 @@ function siteKey(site: Site): string {
 
 function projectSites(input: EntityInput, state: ReuseState, entity: string, family: readonly Site[]): Candidate[] {
   const base = getObject(input.schemas, entity) ?? {};
-  const direct = plainObject(base) ? projected(entity, base, family) : [];
+  const direct = plainObject(base) ? projected({ name: entity, schema: base, stored: base.properties }, family) : [];
   // Preserve the supplied entity when any direct projections already depend on its shape.
   if (direct.length > 0) return direct;
   const common = commonBase(state.models, entity, family, state.names);
   if (common === undefined) return [];
   state.bases.add(common.name);
   state.added.push(common.name);
-  return projected(common.name, common.schema, family);
+  return projected(common, family);
 }
 
-function projected(name: string, base: JsonObject, members: readonly Site[]): Candidate[] {
+function projected(
+  base: { readonly name: string; readonly schema: PlainSchema; readonly stored: JsonObject },
+  members: readonly Site[],
+): Candidate[] {
   return members.flatMap((site) => {
-    const schema = projection(name, base, site.schema);
-    return schema === undefined ? [] : [{ site, base: name, schema }];
+    const schema = projection(base.name, base.schema, site.schema);
+    return schema === undefined ? [] : [{ site, base: base.name, schema, stored: base.stored }];
   });
 }
 
 function replaceViews(
   state: ReuseState,
-  group: readonly Candidate[],
+  group: NonEmpty<Candidate>,
   replacements: Map<string, JsonObject>,
 ): EntityPlacement[] {
   const [first] = group;
-  if (first === undefined) return [];
   const entityName = first.site.entity.replace(/Entity$/, '');
   const suffix = group.every(({ site }) => site.pointer.startsWith('/requestBody')) ? 'Write' : 'View';
   const view =
@@ -602,7 +615,6 @@ export function reuseEntities(input: EntityInput) {
         ...item,
         schema: fields.get(siteKey(item.site)) ?? item.schema,
       },
-      input.schemas,
       state,
     ),
   );

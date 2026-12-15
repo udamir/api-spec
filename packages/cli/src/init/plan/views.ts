@@ -10,6 +10,7 @@ import {
   pushTo,
   sha256,
   sortCodePoint,
+  zip,
   type JsonObject,
 } from '../../util/index.ts';
 import { ANNOTATIONS } from '../convert/schema30.ts';
@@ -185,31 +186,33 @@ function candidates(owner: Owner, groups: Map<string, Site[]>, overlay: boolean)
   });
 }
 
-function owners(schemas: JsonObject, endpoints: readonly EndpointContent[]): Owner[] {
+/** One owner per endpoint, in the order of the endpoints. */
+function operationOwners(endpoints: readonly EndpointContent[]): Owner[] {
+  return endpoints.map(({ operationId, content }) => ({
+    name: operationId,
+    context: OPERATION,
+    value: content,
+    operations: new Set([operationId]),
+  }));
+}
+
+function schemaOwners(schemas: JsonObject, endpoints: readonly EndpointContent[]): Owner[] {
   const { reach, classes, recursive } = buildSchemaGraph(schemas, endpoints);
-  return [
-    ...endpoints.map(({ operationId, content }) => ({
-      name: operationId,
-      context: OPERATION,
-      value: content,
-      operations: new Set([operationId]),
-    })),
-    ...Object.keys(schemas).flatMap((name) => {
-      const value = getObject(schemas, name);
-      if (value === undefined || recursive.has(name)) return [];
-      const errorOnly = [...(classes.get(name) ?? [])].every((kind) => kind === 'error');
-      return [
-        {
-          name,
-          context: SCHEMA,
-          value,
-          errorOnly,
-          operations: reach.get(name) ?? new Set<string>(),
-          storage: Object.hasOwn(value, 'x-postgresql-table'),
-        },
-      ];
-    }),
-  ];
+  return Object.keys(schemas).flatMap((name) => {
+    const value = getObject(schemas, name);
+    if (value === undefined || recursive.has(name)) return [];
+    const errorOnly = [...(classes.get(name) ?? [])].every((kind) => kind === 'error');
+    return [
+      {
+        name,
+        context: SCHEMA,
+        value,
+        errorOnly,
+        operations: reach.get(name) ?? new Set<string>(),
+        storage: Object.hasOwn(value, 'x-postgresql-table'),
+      },
+    ];
+  });
 }
 
 function covered(site: Site, reserved: ReadonlyMap<Owner, Set<string>>): boolean {
@@ -276,9 +279,14 @@ function canReuseSingleOperation(root: Site | undefined, sites: readonly Site[],
   return sites.every((site) => isRoot(site) && site.owner.operations.size === 0);
 }
 
+/** Whether a list holds two or more items. */
+function several<T>(list: readonly T[]): list is readonly [T, T, ...T[]] {
+  return list.length >= 2;
+}
+
 function select(key: string, group: readonly Site[], picked: Selection, names: Set<string>): void {
   const sites = group.filter((site) => !covered(site, picked.reserved));
-  if (sites.length < 2) return;
+  if (!several(sites)) return;
   const root = sites.find((site) => isRoot(site) && Object.keys(site.annotations).length === 0);
   if (operationCount(sites) < 2 && !canReuseSingleOperation(root, sites, picked)) return;
   commitSelection({ key, sites, root, picked, names });
@@ -292,13 +300,12 @@ function commitSelection({
   names,
 }: {
   key: string;
-  sites: readonly Site[];
+  sites: readonly [Site, Site, ...Site[]];
   root: Site | undefined;
   picked: Selection;
   names: Set<string>;
 }): void {
   const first = root ?? sites[0];
-  if (first === undefined) return;
   const name = root === undefined ? viewName(first, key, names) : root.owner.name;
   if (root === undefined) registerView(picked, name, first);
   for (const site of sites) {
@@ -330,7 +337,8 @@ function extractOnce<T extends EndpointContent>(
   endpoints: readonly T[],
   mode: { overlay: boolean; bundle: boolean },
 ) {
-  const sources = owners(schemas, endpoints);
+  const operations = operationOwners(endpoints);
+  const sources = [...operations, ...schemaOwners(schemas, endpoints)];
   const groups = new Map<string, Site[]>();
   for (const owner of sources) candidates(owner, groups, mode.overlay);
   const names = new Set(Object.keys(schemas).map((name) => name.toLowerCase()));
@@ -344,19 +352,13 @@ function extractOnce<T extends EndpointContent>(
   const repeats = [...groups].filter(([, group]) => group.length > 1);
   repeats.sort(([a], [b]) => b.length - a.length);
   for (const [key, sites] of repeats) select(key, sites, picked, names);
-  const rewritten = (context: Context) =>
-    new Map(
-      sources
-        .filter((source) => source.context === context)
-        .map((source) => [source.name, rewrite(source, picked.replacements.get(source))]),
-    );
-  const operations = rewritten(OPERATION);
+  const rewritten = (source: Owner) => rewrite(source, picked.replacements.get(source));
+  const models = sources
+    .filter((source) => source.context === SCHEMA)
+    .map((source) => [source.name, rewritten(source)] as const);
   return {
-    schemas: { ...schemas, ...objectFromEntries(rewritten(SCHEMA)), ...objectFromEntries(picked.additions) },
-    endpoints: endpoints.map((endpoint) => ({
-      ...endpoint,
-      content: operations.get(endpoint.operationId) ?? endpoint.content,
-    })),
+    schemas: { ...schemas, ...objectFromEntries(models), ...objectFromEntries(picked.additions) },
+    endpoints: zip(endpoints, operations).map(([endpoint, owner]) => ({ ...endpoint, content: rewritten(owner) })),
     origins: picked.origins,
     changed: picked.replacements.size > 0,
   };

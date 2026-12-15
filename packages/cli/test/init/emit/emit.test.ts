@@ -281,4 +281,37 @@ describe('emitTree', () => {
     ]);
     expect(tree.changes).toEqual([{ type: 'copy', component: 'N', copies: ['GetNN', 'N'] }]);
   });
+
+  it('writes only the root document and endpoints for a document without components or with empty ones', () => {
+    const content = { responses: { '204': { description: 'none' } } };
+    const emit = (doc: JsonObject) =>
+      emitTree({
+        doc,
+        endpoints: [
+          {
+            route: { kind: 'path', method: 'GET', path: '/ping' },
+            operationId: 'ping',
+            generated: false,
+            pointer: '/paths/~1ping/get',
+            operation: content,
+            content,
+          },
+        ],
+        placement: { kinds: new Map<string, PlacementKind>(), records: [], iterations: 0 },
+        layout: { apiFolder: 'api', stripApiPathPrefix: '' },
+        mode: 'shared',
+        extract: 'off',
+        pathFields: {},
+        provenance: { input: 'in.yaml', version: '3.1.0', origins: new Map() },
+      });
+    const info = { title: 'T', version: '1' };
+    for (const doc of [
+      { openapi: '3.1.0', info },
+      { openapi: '3.1.0', info, components: { parameters: {} } },
+    ]) {
+      const tree = emit(doc);
+      expect([...tree.files.keys()].sort()).toEqual(['api/ping/ping.yaml', 'openapi.yaml']);
+      expect(tree.changes).toEqual([]);
+    }
+  });
 });

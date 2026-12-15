@@ -697,6 +697,14 @@ describe('planImport', () => {
     ]);
   });
 
+  it('stops on an entity catalog schema whose name the input already declares, ignoring ASCII case', () => {
+    const input = doc({ '/a': { get: { responses: { '200': ok } } } }, { schemas: { petentity: { type: 'object' } } });
+    const catalog = { schemas: { PetEntity: { type: 'object' } }, entities: new Set(['PetEntity']) };
+    const findings = stopped(() => planImport(input, { ...OPTIONS, catalog }));
+    expect(rules(findings)).toEqual(['IN-006 invalid-option']);
+    expect(findings[0]?.actual).toBe('Entity catalog schema already exists: PetEntity');
+  });
+
   it('keeps aliases and required reference targets as files', () => {
     const input = doc(
       {

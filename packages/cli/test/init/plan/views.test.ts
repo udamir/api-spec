@@ -93,3 +93,66 @@ it('does not pool inline discriminator alternatives or change their order', () =
   expect(result.added).toEqual([]);
   expect(result.endpoints).toEqual([first, second]);
 });
+
+function response(operationId: string, schema: JsonObject) {
+  return { operationId, content: { responses: { '200': { content: { 'application/json': { schema } } } } } };
+}
+
+const RESPONSE = '/responses/200' + body;
+
+const documented = (text: string): JsonObject => ({
+  type: 'object',
+  description: text,
+  properties: { v: { type: 'integer', minimum: 1, description: text }, any: true },
+});
+
+const list = (text: string): JsonObject => ({
+  type: 'array',
+  description: text,
+  items: { type: 'string', minLength: 1 },
+});
+
+it('does not move a shape that holds a scoped keyword', () => {
+  const anchored = { type: 'object', properties: { v: { type: 'integer', minimum: 1, $anchor: 'v' } } };
+  const endpoints = [response('a', anchored), response('b', anchored)];
+  expect(extractSharedViews({}, endpoints)).toMatchObject({ added: [], endpoints });
+});
+
+it('shares a shape whose documentation differs, boolean property schemas included, and keeps the documentation at each use', () => {
+  const result = extractSharedViews({}, [response('a', documented('A')), response('b', documented('B'))]);
+  expect(result.added).toEqual(['VAnyResponseView']);
+  expect(result.schemas['VAnyResponseView']).toEqual({
+    type: 'object',
+    properties: { v: { type: 'integer', minimum: 1 }, any: true },
+  });
+  expect(getAtPointer(result.endpoints[1]?.content ?? null, RESPONSE)).toEqual({
+    $ref: '#/components/schemas/VAnyResponseView',
+    description: 'B',
+    properties: { v: { description: 'B' } },
+  });
+});
+
+it('names a view of whole documented components without properties a payload view', () => {
+  const result = extractSharedViews({ One: list('one'), Two: list('two') }, [
+    response('a', { $ref: '#/components/schemas/One' }),
+    response('b', { $ref: '#/components/schemas/Two' }),
+  ]);
+  expect(result.added).toEqual(['PayloadView']);
+  expect(result.schemas).toEqual({
+    One: { $ref: '#/components/schemas/PayloadView', description: 'one' },
+    Two: { $ref: '#/components/schemas/PayloadView', description: 'two' },
+    PayloadView: { type: 'array', items: { type: 'string', minLength: 1 } },
+  });
+  expect(result.origins.get('PayloadView')).toEqual({ component: 'One', pointer: '' });
+});
+
+it('adds a digest to a taken view name, and a letter when that is taken as well', () => {
+  const amount: JsonObject = { type: 'object', properties: { amount: { type: 'integer', minimum: 1 } } };
+  const endpoints = [response('a', amount), response('b', amount)];
+  const taken = { type: 'string' };
+  const first = extractSharedViews({ AmountResponseView: taken }, endpoints);
+  const [digest = ''] = first.added;
+  expect(digest).toMatch(/^AmountResponseView[0-9a-f]{8}$/);
+  const second = extractSharedViews({ amountresponseview: taken, [digest]: taken }, endpoints);
+  expect(second.added).toEqual([digest + 'X']);
+});

@@ -299,6 +299,30 @@ describe('schemas', () => {
     expect(responseSchema(projection)?.hash).toBe(responseSchema(inline)?.hash);
   });
 
+  it('intersects items siblings with the items of an array target, and only of an array target', () => {
+    const targets = {
+      List: { type: 'array' },
+      Typed: { type: 'array', items: { type: 'string' } },
+      Tuple: { type: 'array', prefixItems: [{ type: 'string' }] },
+      Untyped: { maxItems: 3 },
+    };
+    const merged = (schema: JsonObject) =>
+      materialize(responseSchema(withSchema(schema, targets)) ?? new NodeFactory().leaf(null, ''));
+    const conflicts = (schema: JsonObject): readonly string[] =>
+      buildModel(withSchema(schema, targets)).refSiblingConflicts.map((conflict) => conflict.keyword);
+    expect(merged({ $ref: '#/components/schemas/List', items: { type: 'integer' } })).toEqual({
+      type: 'array',
+      items: { type: 'integer' },
+    });
+    expect(merged({ $ref: '#/components/schemas/Typed', items: { maxLength: 3 } })).toEqual({
+      type: 'array',
+      items: { type: 'string', maxLength: 3 },
+    });
+    // positions the target already evaluates with prefixItems, and a target without an array type
+    expect(conflicts({ $ref: '#/components/schemas/Tuple', items: { type: 'integer' } })).toEqual(['items']);
+    expect(conflicts({ $ref: '#/components/schemas/Untyped', items: { type: 'integer' } })).toEqual(['items']);
+  });
+
   it('keeps a projection unmerged where a sibling has no single-keyword intersection', () => {
     const closed = {
       C: { type: 'object', additionalProperties: false, properties: { a: { type: 'string' } } },

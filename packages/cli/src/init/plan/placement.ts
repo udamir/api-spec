@@ -141,7 +141,7 @@ export function countUsers(input: PlacementInput, decisions: ReadonlyMap<string,
 /** Shared mode: a business schema with fewer than two users is inlined, until nothing changes. */
 function placedUsers(input: PlacementInput, name: string, users: Map<string, Set<string>>): number {
   const schema = input.schemas[name];
-  const operations = input.graph.reach.get(name)?.size ?? 0;
+  const operations = getOr(input.graph.reach, name, new Set<string>()).size;
   if (isJsonObject(schema) && typeof schema['$ref'] === 'string' && Object.keys(schema).length > 1) return operations;
   return Math.min(operations, getOr(users, name, new Set<string>()).size);
 }

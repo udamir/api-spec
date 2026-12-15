@@ -4,22 +4,22 @@ import { expect, it } from 'vite-plus/test';
 import { runInit } from '../../src/init/index.ts';
 import { initOptions } from '../support/initOptions.ts';
 import { tempDir } from '../support/tempDir.ts';
-import { getAtPointer } from '../../src/util/index.ts';
+import { getAtPointer, isJsonObject, type Json } from '../../src/util/index.ts';
 import { parseYaml } from '../../src/yaml/index.ts';
 
-const row = {
-  'v2.1': {
-    type: 'object',
-    additionalProperties: false,
-    'x-postgresql-table': 'pricing_profile',
-    properties: {
-      id: { type: 'integer' },
-      name: { type: 'string', maxLength: 64 },
-      mode: { type: 'string', enum: ['FAILOVER', 'EXCHANGE'] },
-      lpPool: { type: 'array', items: { type: 'integer' } },
-    },
-  },
+const columns = {
+  name: { type: 'string', maxLength: 64 },
+  mode: { type: 'string', enum: ['FAILOVER', 'EXCHANGE'] },
+  lpPool: { type: 'array', items: { type: 'integer' } },
 };
+
+/** The row as the catalog supplies it, with its columns in the given order around `id`. */
+const rowOf = (properties: object) => ({
+  'v2.1': { type: 'object', additionalProperties: false, 'x-postgresql-table': 'pricing_profile', properties },
+});
+
+// the payload's leading fields lead the row too, so a common base of them keeps the row order
+const row = rowOf({ ...columns, id: { type: 'integer' } });
 
 function request(example: string) {
   return {
@@ -58,6 +58,12 @@ function operation(operationId: string, example: string) {
       },
     },
   };
+}
+
+/** The member names of the object at a pointer, in order. */
+function keysAt(value: Json, pointer: string): string[] {
+  const found = getAtPointer(value, pointer);
+  return isJsonObject(found) ? Object.keys(found) : [];
 }
 
 const input = (paths: object) => ({ openapi: '3.1.0', info: { title: 'Pricing', version: '1' }, paths });
@@ -115,6 +121,44 @@ it('keeps entity rows flat, shares equivalent writes by operation and retains an
   expect(ref).toMatch(/IdResponseView.yaml#\/v1\.0$/);
   expect(getAtPointer(update, created)).toMatch(/IdResponseView.yaml#\/v1\.0$/);
   expect(getAtPointer(await read('schemas/IdResponseView.yaml'), '/v1.0/required')).toEqual(['id']);
+  expect(keysAt(await read('schemas/PricingProfileEntity.yaml'), '/v1.0/properties')).toEqual([
+    'name',
+    'mode',
+    'lpPool',
+    'id',
+  ]);
+});
+
+it('makes no common base when the row leads with a field the payloads lack, keeping the row order', async () => {
+  const { path } = await tempDir();
+  const write = async (file: string, value: object) => writeFile(join(path, file), JSON.stringify(value));
+  await write('entity.yaml', rowOf({ id: { type: 'integer' }, ...columns }));
+  await write('catalog.yaml', { entities: { PricingProfileEntity: { $ref: './entity.yaml#/v2.1' } } });
+  const pointer = '/requestBody/content/application~1json/schema';
+  const decision = { entity: 'PricingProfileEntity' };
+  await write('decisions.yaml', { operations: { create: { [pointer]: decision }, update: { [pointer]: decision } } });
+  await write(
+    'source.yaml',
+    input({
+      '/pricing': { post: operation('create', 'Create example') },
+      '/pricing/update': { put: operation('update', 'Update example') },
+    }),
+  );
+  const result = await runInit(
+    initOptions(path, {
+      input: 'source.yaml',
+      mode: 'shared',
+      entityCatalog: 'catalog.yaml',
+      inferDecisions: 'decisions.yaml',
+    }),
+  );
+  expect(result.data['gate']).toEqual({ equal: true, differences: 0 });
+  const files = await readdir(join(path, 'schemas'));
+  expect(files).toContain('PricingProfileEntity.yaml');
+  expect(files).not.toContain('PricingProfileCommon.yaml');
+  const entity = parseYaml(await readFile(join(path, 'schemas/PricingProfileEntity.yaml'), 'utf8')).value;
+  expect(getAtPointer(entity, '/v1.0/allOf')).toBeUndefined();
+  expect(keysAt(entity, '/v1.0/properties')).toEqual(['id', 'name', 'mode', 'lpPool']);
 });
 
 it('leaves a one-operation projection inline with a version-only entity reference', async () => {

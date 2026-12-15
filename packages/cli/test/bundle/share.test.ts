@@ -1,7 +1,8 @@
 import { expect, it } from 'vite-plus/test';
 import { bundleTree, lookupSourceMap, verifyBundle, type BundleOptions } from '../../src/bundle/index.ts';
+import { shareBundleSchemas } from '../../src/bundle/share.ts';
 import { equalityGate } from '../../src/compare/index.ts';
-import { getAtPointer, getObject, type JsonObject } from '../../src/util/index.ts';
+import { getAtPointer, getObject, type Json, type JsonObject } from '../../src/util/index.ts';
 import { CATALOG, endpoint, model } from '../support/bundleFixture.ts';
 import { buildTree } from '../support/tree.ts';
 
@@ -68,3 +69,61 @@ it('factors both bundles, preserves named aliases and maps extracted payloads to
 function schemaNames(doc: JsonObject): string[] {
   return Object.keys(getObject(getObject(doc, 'components') ?? {}, 'schemas') ?? {});
 }
+
+function responds(schema: Json): JsonObject {
+  return { responses: { '200': { description: 'OK', content: { 'application/json': { schema } } } } };
+}
+
+const RESPONSE = '/responses/200/content/application~1json/schema';
+
+it('shares repeated shapes of paths, webhooks and components and records where each extracted schema came from', () => {
+  const amount = { type: 'object', properties: { value: { type: 'integer', minimum: 1 } } };
+  const first = { type: 'object', properties: { a: { type: 'string' }, amount } };
+  const second = { type: 'object', properties: { b: { type: 'boolean' }, amount } };
+  const codes = { type: 'array', items: { type: 'string', minLength: 2 } };
+  const document: JsonObject = {
+    openapi: '3.1.0',
+    paths: {
+      '/a': { get: responds(first), post: responds(first) },
+      '/b': { get: responds(second), put: responds(second), summary: 'B' },
+      '/odd': 'not a path item',
+    },
+    webhooks: {
+      one: { post: responds({ $ref: '#/components/schemas/One' }) },
+      two: { post: responds({ $ref: '#/components/schemas/Two' }) },
+    },
+    components: {
+      schemas: {
+        One: { type: 'object', properties: { x: { type: 'string', format: 'date' }, codes } },
+        Two: { type: 'object', properties: { y: { type: 'number' }, codes } },
+      },
+    },
+  };
+  const { extracted, document: shared } = shareBundleSchemas(document);
+  expect([...extracted]).toEqual([
+    ['BAmountResponseView', '/paths/~1b/get' + RESPONSE],
+    ['AAmountResponseView', '/paths/~1a/get' + RESPONSE],
+    // from an existing component, and from a schema extracted in an earlier round (mapped to that one's source)
+    ['CodesView', '/components/schemas/One/properties/codes'],
+    ['ValueView', '/paths/~1b/get' + RESPONSE + '/properties/amount'],
+  ]);
+  expect(getAtPointer(shared, '/paths/~1a/post' + RESPONSE)).toEqual({
+    $ref: '#/components/schemas/AAmountResponseView',
+  });
+  expect(getAtPointer(shared, '/paths/~1b/summary')).toBe('B');
+  expect(getAtPointer(shared, '/paths/~1odd')).toBe('not a path item');
+  expect(getAtPointer(shared, '/components/schemas/Two/properties/codes')).toEqual({
+    $ref: '#/components/schemas/CodesView',
+  });
+  expect(getAtPointer(shared, '/components/schemas/AAmountResponseView/properties/amount')).toEqual({
+    $ref: '#/components/schemas/ValueView',
+  });
+});
+
+it('leaves a document without repeated shapes and without components as it is', () => {
+  const document: JsonObject = {
+    openapi: '3.1.0',
+    paths: { '/a': { get: responds({ type: 'object', properties: { v: { type: 'integer', minimum: 1 } } }) } },
+  };
+  expect(shareBundleSchemas(document)).toEqual({ extracted: new Map(), document });
+});

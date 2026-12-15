@@ -103,6 +103,7 @@ describe('aspec init', () => {
     const dir = await ordersRepo();
     for (const args of [
       ['--mode', 'isolated', '--infer'],
+      ['--mode', 'isolated', '--infer-decisions', 'decisions.yaml'],
       ['--mode', 'both'],
       ['--extract-inline', 'some'],
       ['--operation-id', 'nope'],
@@ -111,6 +112,17 @@ describe('aspec init', () => {
       expect(run.exitCode, args.join(' ')).toBe(2);
       expect(run.report?.findings.map((finding) => finding.rule)).toEqual(['IN-006']);
     }
+    // entity reuse needs a contract to import
+    const empty = await runCli(['init', '--entity-catalog', 'catalog.yaml', '--report', 'json'], dir);
+    expect(empty.exitCode).toBe(2);
+    expect(empty.report?.findings.map((finding) => finding.rule)).toEqual(['IN-006']);
+  });
+
+  it('plans a shared import with --infer and no entities to match', async () => {
+    const dir = await ordersRepo();
+    const run = await runCli(['init', 'orders.yaml', '--infer', '--dry-run', '--report', 'json'], dir);
+    expect(run.exitCode).toBe(0);
+    expect(run.report?.data).toMatchObject({ status: 'planned', mode: 'shared' });
   });
 
   it('exits 3 on a missing input and 2 on a refused remote reference (shared RF rules)', async () => {

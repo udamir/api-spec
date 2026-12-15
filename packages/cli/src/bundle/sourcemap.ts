@@ -8,6 +8,7 @@
  * A pointer is listed only when its origin is not its parent's origin extended by the member name.
  */
 import type { Origin, OriginIndex } from '../assemble/index.ts';
+import { segmentsOf } from '../init/plan/refs.ts';
 import type { SourceRange } from '../report/index.ts';
 import {
   childPointer,
@@ -118,7 +119,7 @@ function next(lineage: Lineage, candidates: Candidates, key: string, parentKey: 
 function candidatesAt(lineage: Lineage, pointer: string): Candidates {
   let parent = '';
   let candidates: Candidates = [{ pointer: '', value: lineage.pre }];
-  for (const key of parsePointer(pointer) ?? []) {
+  for (const key of segmentsOf(pointer)) {
     candidates = next(lineage, candidates, key, parent);
     parent = key;
   }
