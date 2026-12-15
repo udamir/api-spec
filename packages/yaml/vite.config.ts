@@ -82,7 +82,6 @@ export default defineConfig({
     platform: "neutral",
     target: "node22",
     dts: true,
-    sourcemap: true,
     clean: true,
     fixedExtension: true,
   },

@@ -70,7 +70,7 @@ doc.comments // [{ path: [], placement: "after", text: " end" }]
 - `comments: true`: every comment at its node, `before` it (the lines above; a collection's leading comment goes to its first entry), on the `key` line of a member whose scalar value follows below, or `after` it (on its line, or below it indented deeper than its collection); the document's own at `[]`.
 - `jsonModel: true`: aspec's CLI's strict read. Values as yaml 2 reads the YAML 1.2 core schema (a tagged scalar that does not fit its tag is a string, an alias is null), merge-conflict marker lines are `conflict-marker` errors found before reading, and warnings for what JSON cannot hold: `alias`, `anchor`, `tag` (outside the core schema), `non-string-key` (the key is its text), `complex-key` (the member is dropped), `non-finite-number` (null), `inexact-integer`, `too-deep` (nesting deeper than 256 levels, the CLI's limit: null).
 
-The JSON model gives the findings, values, ranges and comments of aspec's CLI (`packages/cli/src/yaml/parse.ts` and `comments.ts` on yaml 2.9.1) on its test inputs, its fixtures and the reference corpus (949 files), 11–12× faster than it; the remaining differences, on invalid YAML and exotic inputs, are listed in [bench/README.md](bench/README.md#document-parse). No depth limit: 1,000,000 levels in linear time.
+No depth limit: 1,000,000 levels in linear time.
 
 ## Editing a document
 

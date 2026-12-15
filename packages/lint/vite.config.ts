@@ -111,7 +111,6 @@ export default defineConfig({
     platform: "node",
     target: "node22",
     dts: true,
-    sourcemap: true,
     clean: true,
     fixedExtension: true,
     inputOptions: { resolve: { conditionNames: ["source", "import", "default"] } },

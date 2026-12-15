@@ -8,6 +8,7 @@ import { readFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import type { LintResult, Ruleset } from "../../../src/core/index.ts"
+import type { RedoclyCase } from "./convert-redocly-tests.ts"
 import { lint, type LintOptions } from "../../../src/engine/index.ts"
 import { parseDocument } from "../../../src/parse/index.ts"
 import { bundle } from "../../../src/resolve/index.ts"
@@ -208,4 +209,27 @@ export const closest = (file: string, pointer: string): string => {
     path.push(key)
   }
   return pointerOf(path)
+}
+
+/** Problems of the composite `security-defined` that other catalog rules implement (operations). */
+const otherFacet = (problem: Omit<Problem, "file">): boolean =>
+  problem.rule === "security-defined" && !/^#\/(?:components\/)?servers\//.test(problem.pointer)
+
+/** The codes the case's rules compile to with a C4c implementation (other rules, e.g. `struct`, are not compared). */
+const c4cCodes = (ruleset: Ruleset): Set<string> =>
+  new Set(
+    Object.values(ruleset.rules)
+      .filter((rule) => rule.canonical !== undefined && Object.hasOwn(C4C_RULES, rule.canonical))
+      .map((rule) => rule.code ?? rule.name),
+  )
+
+/** The differences between a converted or recorded Redocly case and the C4c rules' problems on its document. */
+export const redoclyCaseOutcome = async (test: RedoclyCase): Promise<{ missing: Problem[]; extra: Problem[] }> => {
+  const { ruleset } = await compiled("redocly", test.rules as Record<string, RuleSetting>)
+  const codes = c4cCodes(ruleset)
+  const compared = (problem: Omit<Problem, "file">): boolean => codes.has(problem.rule) && !otherFacet(problem)
+  const file = tempFile("doc.yaml", test.document)
+  const actual = (await lintFile(ruleset, file)).map(fromResult).filter(compared)
+  const expected = test.expected.filter(compared).map((problem) => ({ ...problem, file }))
+  return differences(expected, actual)
 }

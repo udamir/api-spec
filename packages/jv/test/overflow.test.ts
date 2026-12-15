@@ -46,24 +46,32 @@ describe("depth safety of SchemaValidator", () => {
   })
 
   it("stops recursion over deep data at the interpreter's limit, whatever the caller's stack", () => {
-    const schema = { type: "object", properties: { a: { $ref: "#" } } }
-    const levels = MAX_DEPTH / 2
-    const validator = new SchemaValidator()
+    // In a plain Node process with a stack that V8's own limit cannot cut short (a loaded machine keeps frames in the
+    // interpreter tier longer, and vitest's caller stack is deep): the interpreter's limit alone decides, the same
+    // from a shallow caller and from one 2,000 frames deep.
+    const script = `import { SchemaValidator } from ${JSON.stringify(new URL("../src/index.ts", import.meta.url).href)}
+const nest = (depth) => { let v = {}; for (let i = 0; i < depth; i++) v = { a: v }; return v }
+const schema = { type: "object", properties: { a: { $ref: "#" } } }
+const levels = ${MAX_DEPTH / 2}
+const below = (frames, run) => (frames === 0 ? run() : below(frames - 1, run))
+const out = []
+for (const frames of [0, 2000]) {
+  const validator = new SchemaValidator()
+  out.push(below(frames, () => [levels - 1, levels, 100000].map((depth) => validator.check(schema, nest(depth)))))
+}
+console.log(JSON.stringify(out))`
+    const child = spawnSync(
+      process.execPath,
+      ["--stack-size=3000", "--conditions=source", "--input-type=module", "-e", script],
+      { encoding: "utf8" },
+    )
+    expect(child.stderr).toBe("")
+    const outcomes = [null, STACK_OVERFLOW, STACK_OVERFLOW]
+    expect(JSON.parse(child.stdout)).toEqual([outcomes, outcomes])
+    const recursive = { type: "object", properties: { a: { $ref: "#" } } }
     expect(
-      validator.check(
-        schema,
-        nest(levels - 1, (a) => ({ a }), {}),
-      ),
-    ).toBeNull()
-    expect(
-      validator.check(
-        schema,
-        nest(levels, (a) => ({ a }), {}),
-      ),
-    ).toEqual(STACK_OVERFLOW)
-    expect(
-      validator.check(
-        schema,
+      new SchemaValidator().check(
+        recursive,
         nest(100_000, (a) => ({ a }), {}),
       ),
     ).toEqual(STACK_OVERFLOW)

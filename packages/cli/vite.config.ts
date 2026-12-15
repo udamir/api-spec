@@ -121,7 +121,6 @@ export default defineConfig({
     target: 'node22',
     outExtensions: () => ({ js: '.mjs' }),
     dts: false,
-    sourcemap: true,
     clean: true,
     // Source modules have no import-time side effects (only the two process entries do), so a module whose exports
     // are unused is dropped together with its imports: the rule sets the CLI imports from module indexes no longer

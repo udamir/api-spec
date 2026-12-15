@@ -11,8 +11,9 @@ export type { JsonPath, Scope, Segment }
  * - `spectral`: spectral-rulesets' `oasExample` / `asyncApi2MessageExamplesValidation` / parser-js message examples
  *   (Spectral's items, Ajv options and better-ajv-errors wording, OpenAPI 2.0 `x-nullable` and 3.0 `nullable`);
  * - `redocly`: Redocly CLI's Ajv fork (a 2020-12 view of the bundle, `cycles: "follow"`, `discriminator: true`,
- *   `multipleOfPrecision: 6`, closed objects outside composition branches, its wording, `suggest`, "Example
- *   validation errored" compile reports);
+ *   `multipleOfPrecision: 6`, `u`-flag patterns, `$ref` siblings applied in every version, no ajv-errors
+ *   `errorMessage`, closed objects outside composition branches, its wording, `suggest`, "Example validation errored"
+ *   compile reports);
  * - `native`: Spectral's verdicts with aspec lint's wording, `$ref` siblings applied from OpenAPI 3.1 (and JSON
  *   Schema 2019-09) on;
  * - `ajv`: a plain Ajv 8.20.0 with ajv-formats (Ajv's verdicts and messages, one result per error) on the native items.

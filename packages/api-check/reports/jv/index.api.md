@@ -18,7 +18,7 @@ export interface AjvError {
 // @public
 export const betterAjvErrors: (errors: readonly AjvError[], propertyPath: readonly Segment[], targetValue: unknown) => BetterError[];
 
-// @public (undocumented)
+// @public
 export interface BetterError {
     readonly error: string;
     readonly path: string;

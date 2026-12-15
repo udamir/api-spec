@@ -26,7 +26,8 @@
   },
   "type": "module",
   "files": [
-    "dist",
+    "dist/*.mjs",
+    "dist/*.d.mts",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"

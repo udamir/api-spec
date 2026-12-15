@@ -29,6 +29,7 @@ import type {
   ExampleValidatorOptions,
   JsonPath as Path,
   ResolvedExampleParameters,
+  SchemaPosition,
   Semantics,
   SiteKind,
 } from "./types.ts"
@@ -95,6 +96,30 @@ const keyFor = (parameters: ResolvedExampleParameters, place: Placing, root: unk
   return parameters.forbidScopedMembers ? schemaKey(root, key) : key
 }
 
+/** The key of a schema position: its path. */
+const positionKey = (position: SchemaPosition): string => position.path.join("/")
+
+/**
+ * The schema positions the views read: the host's, or the built-in table's. A host's walk of an OpenAPI 2.0/3.0
+ * document takes a `$ref` next to other keywords as a reference (the versions ignore the keywords), so when they apply
+ * (`refSiblings: "apply"`) the table's positions the host did not list are added: those objects, the schemas below
+ * them and the components that are such objects, so the views close and rewrite them too.
+ */
+const schemasOf = (
+  root: unknown,
+  { schemas, version }: ExampleValidatorOptions,
+  parameters: ResolvedExampleParameters,
+): (() => readonly SchemaPosition[]) => {
+  if (schemas === undefined) return () => schemaPositions(root, version)
+  if (parameters.refSiblings !== "apply" || (version !== "oas2" && version !== "oas3_0")) return schemas
+  return () => {
+    const host = schemas()
+    const listed = new Set(host.map(positionKey))
+    const missing = schemaPositions(root, version).filter((position) => !listed.has(positionKey(position)))
+    return missing.length === 0 ? host : [...host, ...missing]
+  }
+}
+
 /** A site validated as one call of Spectral's `oasExample` (`metaValidation: "firstPerSite"`). */
 type SiteMode = (validator: Validator, items: readonly ExampleItem[]) => ExampleResult[]
 
@@ -145,7 +170,7 @@ class Validator implements ExampleValidator {
     this.semantics = options.semantics ?? "native"
     this.version = options.version
     this.parameters = parameters
-    const schemas = options.schemas ?? (() => schemaPositions(root, options.version))
+    const schemas = schemasOf(root, options, parameters)
     this.setup = { root, version: options.version, schemas, parameters }
     this.finders = findersOf(parameters, root)
     this.placed = placing(parameters.wording, parameters.compileIssueAt === "schema")

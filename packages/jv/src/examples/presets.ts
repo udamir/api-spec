@@ -255,13 +255,19 @@ const native = (version: ExampleVersion): ResolvedExampleParameters =>
     items: nativeItems(version),
   })
 
-/** Redocly CLI 2.87.0's example rules: its Ajv fork on a closed 2020-12 view of the bundle. */
+/**
+ * Redocly CLI 2.87.0's example rules: its Ajv fork on a closed 2020-12 view of the bundle, `u`-flag patterns, keywords
+ * next to `$ref` applied in every version, ajv-errors' `errorMessage` not a keyword.
+ */
 const redocly = (version: ExampleVersion): ResolvedExampleParameters =>
   freeze({
     ...CORE,
     oas2: false,
     nullableMessage: false,
     metaValidation: "off",
+    unicodeRegExp: true,
+    refSiblings: "apply",
+    ignoreErrorMessage: true,
     cycles: "follow",
     multipleOfPrecision: 6,
     discriminator: true,

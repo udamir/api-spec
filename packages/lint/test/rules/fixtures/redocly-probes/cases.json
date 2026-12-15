@@ -1,0 +1,203 @@
+[
+ {
+  "file": "probes",
+  "name": "OpenAPI 3.0: errorMessage ignored, u-flag patterns, $ref siblings applied, closed objects next to a $ref",
+  "document": "openapi: 3.0.3\ninfo: { title: probe, version: \"1\" }\npaths:\n  /a:\n    post:\n      requestBody:\n        content:\n          application/json:\n            schema: { $ref: \"#/components/schemas/Probe\" }\n            examples:\n              msg: { value: { msg: 1 } }\n              word: { value: { word: \"abc\" } }\n              short: { value: { short: \"abcdef\" } }\n              req: { value: { req: {} } }\n              merged: { value: { merged: { a: \"x\", b: \"y\" } } }\n              inAllOf: { value: { inAllOf: { a: \"x\", b: \"y\", c: 1 } } }\n              described: { value: { described: { a: \"x\", c: 1 } } }\n              bound: { value: { bound: 5 } }\n              deep: { value: { deep: { a: \"x\", b: \"y\" } } }\n      responses:\n        \"200\": { description: ok }\ncomponents:\n  schemas:\n    S: { type: string }\n    N: { type: number }\n    O: { type: object }\n    X: { type: object, properties: { a: { type: string } } }\n    Y: { $ref: \"#/components/schemas/X\", properties: { b: { type: string } } }\n    Probe:\n      type: object\n      properties:\n        msg: { type: string, errorMessage: \"CUSTOM-ERROR-MESSAGE\" }\n        word: { type: string, pattern: \"^\\\\p{L}+$\" }\n        short: { $ref: \"#/components/schemas/S\", maxLength: 2 }\n        req: { $ref: \"#/components/schemas/O\", required: [a] }\n        merged: { $ref: \"#/components/schemas/X\", properties: { b: { type: string } } }\n        inAllOf: { allOf: [{ $ref: \"#/components/schemas/X\", properties: { b: { type: string } } }] }\n        described: { $ref: \"#/components/schemas/X\", description: d }\n        bound: { $ref: \"#/components/schemas/N\", maximum: 5, exclusiveMaximum: true }\n        deep: { $ref: \"#/components/schemas/Y\" }\n",
+  "rules": {
+   "no-invalid-media-type-examples": "error"
+  },
+  "snapshot": null,
+  "expected": [
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/msg/value/msg",
+    "message": "Example value must conform to the schema: `msg` property type must be string."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/short/value/short",
+    "message": "Example value must conform to the schema: `short` property must NOT have more than 2 characters."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/req/value/req",
+    "message": "Example value must conform to the schema: `req` property must have required property 'a'."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/merged/value/merged/b",
+    "message": "Example value must conform to the schema: `merged` property must NOT have unevaluated properties `b`."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/described/value/described/c",
+    "message": "Example value must conform to the schema: `described` property must NOT have unevaluated properties `c`."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/bound/value/bound",
+    "message": "Example value must conform to the schema: `bound` property must be < 5."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/deep/value/deep/b",
+    "message": "Example value must conform to the schema: `deep` property must NOT have unevaluated properties `b`."
+   }
+  ]
+ },
+ {
+  "file": "probes",
+  "name": "OpenAPI 3.1: errorMessage ignored, u-flag patterns, $ref siblings applied, closed objects next to a $ref",
+  "document": "openapi: 3.1.0\ninfo: { title: probe, version: \"1\" }\npaths:\n  /a:\n    post:\n      requestBody:\n        content:\n          application/json:\n            schema: { $ref: \"#/components/schemas/Probe\" }\n            examples:\n              msg: { value: { msg: 1 } }\n              word: { value: { word: \"abc\" } }\n              short: { value: { short: \"abcdef\" } }\n              req: { value: { req: {} } }\n              merged: { value: { merged: { a: \"x\", b: \"y\" } } }\n              inAllOf: { value: { inAllOf: { a: \"x\", b: \"y\", c: 1 } } }\n              described: { value: { described: { a: \"x\", c: 1 } } }\n              bound: { value: { bound: 5 } }\n              deep: { value: { deep: { a: \"x\", b: \"y\" } } }\n      responses:\n        \"200\": { description: ok }\ncomponents:\n  schemas:\n    S: { type: string }\n    N: { type: number }\n    O: { type: object }\n    X: { type: object, properties: { a: { type: string } } }\n    Y: { $ref: \"#/components/schemas/X\", properties: { b: { type: string } } }\n    Probe:\n      type: object\n      properties:\n        msg: { type: string, errorMessage: \"CUSTOM-ERROR-MESSAGE\" }\n        word: { type: string, pattern: \"^\\\\p{L}+$\" }\n        short: { $ref: \"#/components/schemas/S\", maxLength: 2 }\n        req: { $ref: \"#/components/schemas/O\", required: [a] }\n        merged: { $ref: \"#/components/schemas/X\", properties: { b: { type: string } } }\n        inAllOf: { allOf: [{ $ref: \"#/components/schemas/X\", properties: { b: { type: string } } }] }\n        described: { $ref: \"#/components/schemas/X\", description: d }\n        bound: { $ref: \"#/components/schemas/N\", exclusiveMaximum: 5 }\n        deep: { $ref: \"#/components/schemas/Y\" }\n",
+  "rules": {
+   "no-invalid-media-type-examples": "error"
+  },
+  "snapshot": null,
+  "expected": [
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/msg/value/msg",
+    "message": "Example value must conform to the schema: `msg` property type must be string."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/short/value/short",
+    "message": "Example value must conform to the schema: `short` property must NOT have more than 2 characters."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/req/value/req",
+    "message": "Example value must conform to the schema: `req` property must have required property 'a'."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/merged/value/merged/b",
+    "message": "Example value must conform to the schema: `merged` property must NOT have unevaluated properties `b`."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/described/value/described/c",
+    "message": "Example value must conform to the schema: `described` property must NOT have unevaluated properties `c`."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/bound/value/bound",
+    "message": "Example value must conform to the schema: `bound` property must be < 5."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/deep/value/deep/b",
+    "message": "Example value must conform to the schema: `deep` property must NOT have unevaluated properties `b`."
+   }
+  ]
+ },
+ {
+  "file": "probes",
+  "name": "OpenAPI 3.0: a sibling nullable without type is Ajv's compile error",
+  "document": "openapi: 3.0.3\ninfo: { title: probe, version: \"1\" }\npaths:\n  /a:\n    post:\n      requestBody:\n        content:\n          application/json:\n            schema: { $ref: \"#/components/schemas/S\", nullable: true }\n            example: null\n      responses:\n        \"200\": { description: ok }\ncomponents:\n  schemas:\n    S: { type: string }\n",
+  "rules": {
+   "no-invalid-media-type-examples": "error"
+  },
+  "snapshot": null,
+  "expected": [
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/schema",
+    "message": "Example validation errored: \"nullable\" cannot be used without \"type\"."
+   }
+  ]
+ },
+ {
+  "file": "probes",
+  "name": "OpenAPI 3.0: a schema example checked against a keyword next to a property's $ref",
+  "document": "openapi: 3.0.3\ninfo: { title: probe, version: \"1\" }\npaths: {}\ncomponents:\n  schemas:\n    S: { type: string }\n    Probe:\n      type: object\n      properties:\n        short: { $ref: \"#/components/schemas/S\", maxLength: 2 }\n      example: { short: \"abcdef\" }\n",
+  "rules": {
+   "no-invalid-schema-examples": "error"
+  },
+  "snapshot": null,
+  "expected": [
+   {
+    "rule": "no-invalid-schema-examples",
+    "pointer": "#/components/schemas/Probe/example/short",
+    "message": "Example value must conform to the schema: `short` property must NOT have more than 2 characters."
+   }
+  ]
+ },
+ {
+  "file": "probes",
+  "name": "an extra member rejected by a closed $ref target and by the closed schema next to the $ref",
+  "document": "openapi: 3.1.0\ninfo: { title: probe, version: \"1\" }\npaths:\n  /a:\n    post:\n      requestBody:\n        content:\n          application/json:\n            schema: { $ref: \"#/components/schemas/Probe\" }\n            examples:\n              extra: { value: { merged: { a: \"x\", b: \"y\", c: 1 } } }\n      responses:\n        \"200\": { description: ok }\ncomponents:\n  schemas:\n    S: { type: string }\n    N: { type: number }\n    O: { type: object }\n    X: { type: object, properties: { a: { type: string } } }\n    Probe:\n      type: object\n      properties:\n        merged: { $ref: \"#/components/schemas/X\", properties: { b: { type: string } } }\n",
+  "rules": {
+   "no-invalid-media-type-examples": "error"
+  },
+  "snapshot": null,
+  "expected": [
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/extra/value/merged/b",
+    "message": "Example value must conform to the schema: `merged` property must NOT have unevaluated properties `b`."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/extra/value/merged/c",
+    "message": "Example value must conform to the schema: `merged` property must NOT have unevaluated properties `c`."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/extra/value/merged/c",
+    "message": "Example value must conform to the schema: `merged` property must NOT have unevaluated properties `c`."
+   }
+  ]
+ },
+ {
+  "file": "probes",
+  "name": "closed $ref targets of anyOf, oneOf and not branches",
+  "document": "openapi: 3.1.0\ninfo: { title: probe, version: \"1\" }\npaths:\n  /a:\n    post:\n      requestBody:\n        content:\n          application/json:\n            schema: { $ref: \"#/components/schemas/Probe\" }\n            examples:\n              oneOfPure: { value: { oneOfPure: { a: \"x\", c: 1 } } }\n              oneOfProps: { value: { oneOfProps: { a: \"x\", b: \"y\", c: 1 } } }\n              anyOfProps: { value: { anyOfProps: { a: \"x\", b: \"y\", c: 1 } } }\n              allOfProps: { value: { allOfProps: { a: \"x\", b: \"y\", c: 1 } } }\n              notProps: { value: { notProps: { a: \"x\", b: \"y\" } } }\n      responses:\n        \"200\": { description: ok }\ncomponents:\n  schemas:\n    S: { type: string }\n    N: { type: number }\n    O: { type: object }\n    X: { type: object, properties: { a: { type: string } } }\n    Probe:\n      type: object\n      properties:\n        oneOfPure: { oneOf: [{ $ref: \"#/components/schemas/X\" }] }\n        oneOfProps: { oneOf: [{ $ref: \"#/components/schemas/X\", properties: { b: { type: string } } }] }\n        anyOfProps: { anyOf: [{ $ref: \"#/components/schemas/X\", properties: { b: { type: string } } }] }\n        allOfProps: { allOf: [{ $ref: \"#/components/schemas/X\", properties: { b: { type: string } } }] }\n        notProps: { not: { $ref: \"#/components/schemas/X\", properties: { b: { type: string } } } }\n",
+  "rules": {
+   "no-invalid-media-type-examples": "error"
+  },
+  "snapshot": null,
+  "expected": [
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/oneOfPure/value/oneOfPure/c",
+    "message": "Example value must conform to the schema: `oneOfPure` property must NOT have unevaluated properties `c`."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/oneOfPure/value/oneOfPure",
+    "message": "Example value must conform to the schema: `oneOfPure` property must match exactly one schema in oneOf."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/oneOfProps/value/oneOfProps/b",
+    "message": "Example value must conform to the schema: `oneOfProps` property must NOT have unevaluated properties `b`."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/oneOfProps/value/oneOfProps/c",
+    "message": "Example value must conform to the schema: `oneOfProps` property must NOT have unevaluated properties `c`."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/oneOfProps/value/oneOfProps",
+    "message": "Example value must conform to the schema: `oneOfProps` property must match exactly one schema in oneOf."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/anyOfProps/value/anyOfProps/b",
+    "message": "Example value must conform to the schema: `anyOfProps` property must NOT have unevaluated properties `b`."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/anyOfProps/value/anyOfProps/c",
+    "message": "Example value must conform to the schema: `anyOfProps` property must NOT have unevaluated properties `c`."
+   },
+   {
+    "rule": "no-invalid-media-type-examples",
+    "pointer": "#/paths/~1a/post/requestBody/content/application~1json/examples/anyOfProps/value/anyOfProps",
+    "message": "Example value must conform to the schema: `anyOfProps` property must match a schema in anyOf."
+   }
+  ]
+ }
+]

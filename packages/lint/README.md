@@ -1,7 +1,5 @@
 # aspec lint (`@api-spec/lint`)
 
-> Formerly **fast-lint**. The linter moved into the aspec monorepo as `@api-spec/lint`; its command is `aspec lint` of the `@api-spec/cli` package. Old names keep working: `fast-lint.yaml` (after `aspec-lint.yaml` and the `lint:` section of `aspec.yaml`), the `fast-lint:*` presets, `// fast-lint:ignore`, the `FAST_LINT_*` environment variables. What changed is listed in [Migrating from fast-lint](docs/migration/README.md#from-fast-lint).
-
 A fast linter for OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, Arazzo 1.0–1.1, GraphQL schemas and Protocol Buffers (`.proto` modules and buf images, through ProtoAPI) that runs Spectral rulesets unchanged, reads `redocly.yaml` (Redocly's rules, presets, configurable rules and `.redocly.lint-ignore.yaml`) and vacuum rulesets with their ignore files and `x-lint-ignore`, accepts buf lint's rule IDs, categories, `buf.yaml` and ignore comments, and runs graphql-eslint's schema rules under their presets.
 
 ```bash

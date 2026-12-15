@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vite-plus/test"
 import { presets } from "../../src/examples/presets.ts"
 import { keyOfParameters, parametersKey, resolveParameters } from "../../src/examples/resolve.ts"
-import { exampleSites } from "../../src/examples/table-more.ts"
+import { exampleSites, schemaPositions } from "../../src/examples/table-more.ts"
 import type {
   ExampleResult,
   ExampleValidatorOptions,
@@ -148,6 +148,132 @@ describe("native $ref siblings follow the dialect", () => {
     expect(
       lint(documentOf("oas3_1"), { version: "oas3_1", refSiblings: "drop" }).filter((l) => l.includes("Siblings")),
     ).toEqual([])
+  })
+})
+
+/** Redocly CLI 2.87.0's verdicts on one media type example per member (recorded from the CLI run as a black box). */
+const redoclyProbe = (version: string) => ({
+  openapi: version,
+  paths: {
+    "/a": {
+      post: {
+        requestBody: {
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/Probe" },
+              examples: {
+                msg: { value: { msg: 1 } },
+                word: { value: { word: "abc" } },
+                short: { value: { short: "abcdef" } },
+                merged: { value: { merged: { a: "x", b: "y" } } },
+                inAllOf: { value: { inAllOf: { a: "x", b: "y", c: 1 } } },
+                bound: { value: { bound: 5 } },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+  components: {
+    schemas: {
+      S: { type: "string" },
+      N: { type: "number" },
+      X: { type: "object", properties: { a: { type: "string" } } },
+      Probe: {
+        type: "object",
+        properties: {
+          msg: { type: "string", errorMessage: "CUSTOM-ERROR-MESSAGE" },
+          word: { type: "string", pattern: "^\\p{L}+$" },
+          short: { $ref: "#/components/schemas/S", maxLength: 2 },
+          merged: { $ref: "#/components/schemas/X", properties: { b: { type: "string" } } },
+          inAllOf: { allOf: [{ $ref: "#/components/schemas/X", properties: { b: { type: "string" } } }] },
+          bound:
+            version === "3.0.3"
+              ? { $ref: "#/components/schemas/N", maximum: 5, exclusiveMaximum: true }
+              : { $ref: "#/components/schemas/N", exclusiveMaximum: 5 },
+        },
+      },
+    },
+  },
+})
+
+const AT = "paths//a/post/requestBody/content/application/json/examples"
+const CONFORM = "Example value must conform to the schema:"
+
+describe("the redocly preset as Redocly CLI 2.87.0 validates", () => {
+  const cases = [
+    ["oas3_0", "3.0.3"],
+    ["oas3_1", "3.1.0"],
+  ] as const
+
+  it.each(cases)(
+    "ignores errorMessage, matches patterns with the u flag, applies $ref siblings (%s)",
+    (version, text) => {
+      expect(lint(redoclyProbe(text), { semantics: "redocly", version })).toEqual([
+        `${AT}/msg/value/msg ${CONFORM} \`msg\` property type must be string.`,
+        `${AT}/short/value/short ${CONFORM} \`short\` property must NOT have more than 2 characters.`,
+        `${AT}/merged/value/merged/b ${CONFORM} \`merged\` property must NOT have unevaluated properties \`b\`. (key)`,
+        `${AT}/bound/value/bound ${CONFORM} \`bound\` property must be < 5.`,
+      ])
+    },
+  )
+
+  it.each(cases)("closes objects next to a $ref the same through the overlay and the copy (%s)", (version, text) => {
+    const document = redoclyProbe(text)
+    const overlay = lint(document, { semantics: "redocly", version })
+    expect(lint(document, { semantics: "redocly", version, metaValidation: "every" })).toEqual(overlay)
+  })
+
+  it("adds the $ref objects next to keywords that a host's OpenAPI 3.0 walk leaves out of its schema positions", () => {
+    // validators are shared per document root: each call gets its own copy
+    const listed = (filter: boolean) => {
+      const document = redoclyProbe("3.0.3")
+      const all = schemaPositions(document, "oas3_0")
+      return { document, schemas: () => (filter ? all.filter((p) => !("$ref" in (p.value as object))) : all) }
+    }
+    const expected = lint(redoclyProbe("3.0.3"), { semantics: "redocly", version: "oas3_0" })
+    const host = listed(true)
+    expect(lint(host.document, { semantics: "redocly", version: "oas3_0", schemas: host.schemas })).toEqual(expected)
+    const full = listed(false)
+    expect(lint(full.document, { semantics: "redocly", version: "oas3_0", schemas: full.schemas })).toEqual(expected)
+    const dropped = listed(true)
+    const drop = { semantics: "redocly", version: "oas3_0", refSiblings: "drop" } as const
+    expect(lint(dropped.document, { ...drop, schemas: dropped.schemas })).toEqual(lint(redoclyProbe("3.0.3"), drop))
+  })
+
+  it("gives each correction back as an override", () => {
+    const lines = lint(redoclyProbe("3.1.0"), {
+      semantics: "redocly",
+      version: "oas3_1",
+      ignoreErrorMessage: false,
+      unicodeRegExp: false,
+      refSiblings: "drop",
+    })
+    expect(lines).toContain(`${AT}/msg/value/msg ${CONFORM} \`msg\` property CUSTOM-ERROR-MESSAGE.`)
+    expect(lines).toContain(`${AT}/word/value/word ${CONFORM} \`word\` property must match pattern "^\\p{L}+$".`)
+    expect(lines.some((line) => line.includes("/short/") || line.includes("/bound/"))).toBe(false)
+  })
+
+  it("reports the compile error of a nullable next to a $ref, as Redocly does", () => {
+    const document = {
+      openapi: "3.0.3",
+      paths: {
+        "/a": {
+          post: {
+            requestBody: {
+              content: {
+                "application/json": { schema: { $ref: "#/components/schemas/S", nullable: true }, example: null },
+              },
+            },
+          },
+        },
+      },
+      components: { schemas: { S: { type: "string" } } },
+    }
+    expect(lint(document, { semantics: "redocly", version: "oas3_0" })).toEqual([
+      'paths//a/post/requestBody/content/application/json/schema Example validation errored: "nullable" cannot be used without "type". !',
+    ])
   })
 })
 

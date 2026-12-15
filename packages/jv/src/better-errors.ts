@@ -6,12 +6,24 @@
 import { getProp, isObjectLike, itemAt, unescapePointerToken, type Segment } from "./base.ts"
 import type { AjvError } from "./types.ts"
 
+/**
+ * One result of `betterAjvErrors`: a group of Ajv errors at one place of the value, worded as
+ * `@stoplight/better-ajv-errors` 1.0.3 words it (the form Spectral's `schema` function reads its messages from).
+ */
 export interface BetterError {
-  /** The message, as better-ajv-errors words it. */
+  /**
+   * The message: a subject (`"name" property`, from the instance path or the last segment of `propertyPath`, else
+   * the value's type, `Value` for a `type` error) followed by Ajv's message with `NOT` lowered and single quotes made
+   * double. An `enum` group lists every allowed value, an extra member reads `Property "name" is not expected to be
+   * here`, and an ajv-errors `errorMessage` is kept as written.
+   */
   readonly error: string
-  /** The JSON pointer of the offending value (`propertyPath` joined with the error's instance path). */
+  /** The instance path of the group's errors, as Ajv gives it (a JSON pointer relative to the validated value). */
   readonly path: string
-  /** For an `enum` error: the allowed value closest to the actual one (`Did you mean …?`). */
+  /**
+   * Only for an `enum` group whose value is a string: `Did you mean "<value>"?`, naming the only allowed value or the
+   * allowed string closest to the actual one when it is close enough.
+   */
   readonly suggestion?: string
 }
 

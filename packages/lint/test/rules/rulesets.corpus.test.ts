@@ -69,6 +69,8 @@ const lint = async (ruleset: Js, file: string): Promise<string[]> => {
 }
 
 describe.skipIf(documents().length === 0)("spectral:oas and spectral:asyncapi with fast-lint's functions", () => {
+  // Spectral runs every corpus document twice (its own functions and ours): 120–160 s on a busy machine, so the
+  // timeout leaves room above the default 120 s.
   it("gives Spectral's results on the corpus", async () => {
     const spectralTimes = new Map<string, number>()
     const fastTimes = new Map<string, number>()
@@ -104,5 +106,5 @@ describe.skipIf(documents().length === 0)("spectral:oas and spectral:asyncapi wi
         `function time Spectral ${total(spectralTimes).toFixed(0)} ms, fast-lint ${total(fastTimes).toFixed(0)} ms (${slowest.join(", ")})`,
     )
     expect(diffs).toEqual([])
-  })
+  }, 600_000)
 })
