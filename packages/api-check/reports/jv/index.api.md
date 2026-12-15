@@ -41,6 +41,33 @@ export interface CompileIssue {
 }
 
 // @public
+export interface CoreParameters {
+    readonly acceptBooleanRoot?: boolean;
+    readonly cycles?: "cut" | "follow";
+    readonly defaultDialect?: Exclude<DialectName, "auto">;
+    readonly discriminator?: boolean;
+    readonly duplicateIdError?: boolean;
+    readonly ignoreErrorMessage?: boolean;
+    readonly ignoreFormats?: boolean;
+    readonly isolatedMetaSchemas?: boolean;
+    readonly maxDepth?: number;
+    readonly metaValidation?: MetaValidation;
+    readonly missingRefs?: "report" | "ignore";
+    readonly multipleOfPrecision?: number | undefined;
+    readonly nullableMessage?: boolean;
+    readonly oas2?: boolean;
+    readonly ownPropertiesOnly?: boolean;
+    readonly refSiblings?: "drop" | "apply";
+    readonly unicodeRegExp?: boolean;
+}
+
+// @public
+export interface CorePresets {
+    readonly ajv: Readonly<Required<Omit<CoreParameters, "multipleOfPrecision">>>;
+    readonly spectral: Readonly<Required<Omit<CoreParameters, "multipleOfPrecision">>>;
+}
+
+// @public
 export type DialectName = "auto" | "draft4" | "draft6" | "draft7" | "draft2019-09" | "draft2020-12";
 
 // @public
@@ -52,33 +79,29 @@ export class DocumentValidator {
 }
 
 // @public
-export interface DocumentValidatorOptions {
-    readonly cycles?: "cut" | "follow";
+export interface DocumentValidatorOptions extends CoreParameters {
     readonly dialect?: Exclude<DialectName, "auto">;
-    readonly discriminator?: boolean;
-    readonly ignoreErrorMessage?: boolean;
-    readonly ignoreFormats?: boolean;
-    readonly metaValidation?: boolean;
-    readonly multipleOfPrecision?: number;
-    readonly nullableMessage?: boolean;
-    readonly oas2?: boolean;
     readonly overlay?: ReadonlyMap<object, object>;
-    readonly refSiblings?: boolean;
-    readonly unicodeRegExp?: boolean;
 }
 
 // @public
 export const equal: (a: unknown, b: unknown) => boolean;
 
 // @public
+export type MetaValidation = "off" | "first" | "every";
+
+// @public
 export class PreparedSchema {
 }
 
 // @public
+export const presets: CorePresets;
+
+// @public
 export interface SchemaFunctionOptions extends CheckOptions {
     readonly dialect?: DialectName;
+    readonly missingRefs?: "report" | "ignore";
     readonly prepareResults?: (errors: AjvError[]) => void;
-    readonly resolved?: boolean;
 }
 
 // @public
@@ -102,10 +125,8 @@ export class SchemaValidator {
 }
 
 // @public
-export interface SchemaValidatorOptions {
-    readonly ignoreFormats?: boolean;
+export interface SchemaValidatorOptions extends CoreParameters {
     readonly schemas?: Readonly<Record<string, unknown>>;
-    readonly unicodeRegExp?: boolean;
 }
 
 // @public

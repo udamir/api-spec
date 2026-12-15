@@ -3,9 +3,9 @@
 // then oasExample's preparation (a JSON copy, `relaxRequired` for request/response scope; OpenAPI 2.0: a boolean
 // `required` dropped) and oasSchema's OpenAPI 2.0 rewrite (`x-nullable: true` → `nullable: true`).
 
-import { getProp, isObject, isObjectLike, objectFromEntries } from "./base.ts"
+import { fromPointer, getProp, isObject, isObjectLike, objectFromEntries } from "./base.ts"
 import type { Resources } from "./resources.ts"
-import { traverse } from "./traverse.ts"
+import { AT_OUTSIDE, AT_SCHEMA, traverse, walkStep } from "./traverse.ts"
 
 /** The resolved tree below `node`, as json-ref-resolver builds it: targets shared, cut references kept. */
 export const resolvedView = (doc: Resources, node: unknown, memo = new Map<unknown, unknown>()): unknown => {
@@ -20,6 +20,37 @@ export const resolvedView = (doc: Resources, node: unknown, memo = new Map<unkno
     return view
   }
   return objectFromEntries(Object.keys(node).map((key) => [key, resolvedView(doc, getProp(node, key), memo)]))
+}
+
+/** A position of the resolved view: a local reference (not cut or broken) read as its target, followed to the end. */
+const viewAt = (doc: Resources, value: unknown): unknown => {
+  let at = value
+  for (;;) {
+    if (!isObject(at)) return at
+    const ref = getProp(at, "$ref")
+    if (typeof ref !== "string" || doc.cut.has(at) || doc.broken.has(at) || !ref.startsWith("#")) return at
+    at = doc.get(ref)
+  }
+}
+
+/**
+ * oasSchema's `rewriteNullable` test of one type error on the copy `spectralCopy(resolvedView(doc, raw), { oas2 })`
+ * makes, read from the document without making it: the schema at the error's `schemaPath` (object steps only, as
+ * `getSchemaProperty` reads the copy, which has own members only) has `nullable: true`, or (OpenAPI 2.0) `x-nullable: true` where the copy's
+ * subschema walk rewrites it.
+ */
+export const nullableAt = (doc: Resources, raw: unknown, schemaPath: string, oas2: boolean): boolean => {
+  const path = fromPointer(schemaPath)
+  let value = viewAt(doc, raw)
+  let at = isObject(value) ? AT_SCHEMA : AT_OUTSIDE
+  for (let i = 0; i < path.length - 1; i++) {
+    if (!isObject(value)) return false
+    const key = String(path[i])
+    value = viewAt(doc, getProp(value, key))
+    at = walkStep(at, key)
+  }
+  if (!isObject(value)) return false
+  return getProp(value, "nullable") === true || (oas2 && at === AT_SCHEMA && getProp(value, "x-nullable") === true)
 }
 
 /** oasExample's `relaxRequired`: readOnly (request) or writeOnly (response) properties are not required. */

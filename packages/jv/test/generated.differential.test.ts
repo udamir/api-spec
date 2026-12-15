@@ -452,10 +452,10 @@ const plainAjvFor = (dialect: DialectName, allErrors: boolean) => {
 }
 
 const PLAIN_DOCUMENT = {
-  metaValidation: false,
+  metaValidation: "off",
   ignoreFormats: true,
   cycles: "follow",
-  refSiblings: true,
+  refSiblings: "apply",
   unicodeRegExp: true,
   ignoreErrorMessage: true,
 } as const
@@ -661,7 +661,12 @@ describe("generated schemas against Ajv and Spectral's schema function", { timeo
           const expected = spectralSchema(value, { schema, dialect, allErrors }, context) ?? []
           // Endless recursion in Ajv (a `$ref` to itself): where the stack runs out depends on the runner.
           if (JSON.stringify(expected).includes('"message":"Maximum call stack')) return
-          const actual = new SchemaValidator().results(value, path, { schema, dialect, allErrors, resolved: true })
+          const actual = new SchemaValidator().results(value, path, {
+            schema,
+            dialect,
+            allErrors,
+            missingRefs: "ignore",
+          })
           checks++
           expect(JSON.stringify(actual)).toBe(JSON.stringify(expected))
         },

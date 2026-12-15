@@ -116,6 +116,36 @@ describe("valid-schema-example", () => {
   })
 })
 
+describe("keywords next to $ref in native example validation", () => {
+  const schemas = {
+    S: { type: "string" },
+    Short: {
+      type: "object",
+      properties: { s: { $ref: "#/components/schemas/S", maxLength: 2 } },
+      example: { s: "abc" },
+    },
+  }
+
+  it("are ignored in OpenAPI 3.0 and applied from 3.1 on", () => {
+    expect(run(validSchemaExample, oas30(schemas))).toEqual([])
+    expect(run(validSchemaExample, oas31(schemas))).toEqual([
+      '/components/schemas/Short/example/s Example does not match the schema: "s" property must not have more than 2 characters',
+    ])
+  })
+
+  it("are ignored in AsyncAPI's draft-07 schemas", () => {
+    const doc = {
+      asyncapi: "2.6.0",
+      info: { title: "t", version: "1" },
+      channels: {},
+      components: {
+        schemas: { S: { type: "string" }, Short: { ...schemas.Short, example: undefined, examples: [{ s: "abc" }] } },
+      },
+    }
+    expect(run(validSchemaExample, JSON.parse(JSON.stringify(doc)))).toEqual([])
+  })
+})
+
 describe("valid-media-example", () => {
   it("natively: media types with Spectral's messages, request and response scopes", () => {
     expect(run(validMediaExample, withExamples)).toEqual([

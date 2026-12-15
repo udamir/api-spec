@@ -68,7 +68,7 @@ class Pair {
   results(value: unknown, options: SpectralOptions, resolved = true): [SchemaResult[], SchemaResult[]] {
     const context = { path: PATH, documentInventory: this.inventory, document: {}, rule: { resolved } }
     const expected = spectralSchema(value, options, context)
-    const actual = this.validator.results(value, PATH, { ...options, resolved })
+    const actual = this.validator.results(value, PATH, { ...options, missingRefs: resolved ? "ignore" : "report" })
     return [expected, actual]
   }
 

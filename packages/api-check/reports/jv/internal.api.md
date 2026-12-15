@@ -31,6 +31,27 @@ export interface CompileIssue {
 }
 
 // @public
+export interface CoreParameters {
+    readonly acceptBooleanRoot?: boolean;
+    readonly cycles?: "cut" | "follow";
+    readonly defaultDialect?: Exclude<DialectName, "auto">;
+    readonly discriminator?: boolean;
+    readonly duplicateIdError?: boolean;
+    readonly ignoreErrorMessage?: boolean;
+    readonly ignoreFormats?: boolean;
+    readonly isolatedMetaSchemas?: boolean;
+    readonly maxDepth?: number;
+    readonly metaValidation?: MetaValidation;
+    readonly missingRefs?: "report" | "ignore";
+    readonly multipleOfPrecision?: number | undefined;
+    readonly nullableMessage?: boolean;
+    readonly oas2?: boolean;
+    readonly ownPropertiesOnly?: boolean;
+    readonly refSiblings?: "drop" | "apply";
+    readonly unicodeRegExp?: boolean;
+}
+
+// @public
 export const detectDialect: (schema: unknown) => string | null;
 
 // @public
@@ -46,6 +67,7 @@ export interface ExampleOptions {
 // @public
 export interface ExampleProblem {
     readonly message: string;
+    readonly missing?: boolean;
     readonly onKey: boolean;
     readonly path: JsonPath;
     readonly suggest?: readonly Suggestion[];
@@ -62,6 +84,9 @@ export type JsonPath = readonly Segment[];
 
 // @public
 export const messageExampleResults: (message: object, path: JsonPath, host: SpectralHost) => SchemaResult[] | undefined;
+
+// @public
+export type MetaValidation = "off" | "first" | "every";
 
 // @public
 export interface OasExampleCall {
@@ -103,7 +128,7 @@ export class PreparedSchema {
 export const redoclyProblem: (error: AjvError) => ExampleProblem;
 
 // @public
-export const resolveDialect: (option: DialectName | undefined, schema: unknown) => string;
+export const resolveDialect: (option: DialectName | undefined, schema: unknown, fallback?: string) => string;
 
 // @public
 export const rewriteNullable: (schema: unknown, errors: readonly AjvError[]) => void;
@@ -120,8 +145,8 @@ export interface SchemaFragment {
 // @public
 export interface SchemaFunctionOptions extends CheckOptions {
     readonly dialect?: DialectName;
+    readonly missingRefs?: "report" | "ignore";
     readonly prepareResults?: (errors: AjvError[]) => void;
-    readonly resolved?: boolean;
 }
 
 // @public
@@ -144,10 +169,8 @@ export class SchemaValidator {
 }
 
 // @public
-export interface SchemaValidatorOptions {
-    readonly ignoreFormats?: boolean;
+export interface SchemaValidatorOptions extends CoreParameters {
     readonly schemas?: Readonly<Record<string, unknown>>;
-    readonly unicodeRegExp?: boolean;
 }
 
 // @public

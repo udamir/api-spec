@@ -96,7 +96,7 @@ defineRule({
   kinds: ["Schema"],
   locations: { keys: true, related: true, missingMember: "member" } satisfies RuleLocations,
   visit(node, ctx) {
-    const options: ExamplesOptions = { semantics: "native", closed: true }
+    const options: ExamplesOptions = { semantics: "native", closed: true, refSiblings: "apply", allErrors: true }
     const validator = ctx.examples(options)
     expectTypeOf(validator.validateSite).toBeFunction()
     const location: FileLocation = { source: null, path: node.path }

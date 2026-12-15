@@ -16,7 +16,7 @@ import { ADDITIONAL_PROPERTIES_STEP, PROPERTY_NAMES_STEP } from "./steps.ts"
 
 type Data = Readonly<Record<string, unknown>>
 
-/** `data[name]` as Ajv's generated code reads it. */
+/** `data[name]` as Ajv's generated code reads it (for members found by iterating the data's own keys). */
 export const member = (data: Data, name: string): unknown => Reflect.get(data, name)
 
 const hasOwn = (value: object, key: string): boolean => Object.prototype.hasOwnProperty.call(value, key)
@@ -42,7 +42,7 @@ const requiredOk = (k: ObjKw, data: Data, st: State): boolean => {
   const required = requiredFor(k, k.required, st)
   let valid = true
   for (const name of required) {
-    if (member(data, name) !== undefined) continue
+    if (st.read(data, name) !== undefined) continue
     if (!st.collect) return false
     fail(st, "required", { missingProperty: name }, `must have required property '${name}'`)
     if (!st.allErrors) return false
@@ -115,7 +115,7 @@ const additionalPropertiesOk = (k: ObjKw, data: Data, st: State): boolean => {
 const propertyOk = (entry: PropEntry, data: Data, st: State): boolean => {
   const schema = entry.node
   if (schema.kind === K_TRUE) return true
-  const value = member(data, entry.name)
+  const value = st.read(data, entry.name)
   return value === undefined || sub(schema, value, st, entry.step)
 }
 

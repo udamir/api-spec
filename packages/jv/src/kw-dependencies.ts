@@ -11,7 +11,8 @@ import { fail, type State } from "./state.ts"
 type Data = Readonly<Record<string, unknown>>
 type PropertyDeps = readonly (readonly [string, readonly string[]])[]
 
-const present = (data: Data, name: string): boolean => Reflect.get(data, name) !== undefined
+/** The member is present as Ajv's code tests it (`data[name] !== undefined`), through the state's reader. */
+const present = (st: State, data: Data, name: string): boolean => st.read(data, name) !== undefined
 
 const missingError = (st: State, keyword: string, prop: string, deps: readonly [string, readonly string[]]): void => {
   const [missing, names] = deps
@@ -25,10 +26,10 @@ const missingError = (st: State, keyword: string, prop: string, deps: readonly [
 /** One property's dependency list; Ajv reports the first missing name, or every one with allErrors. */
 const propertyDepOk = (keyword: string, data: Data, entry: PropertyDeps[number], st: State): boolean => {
   const [prop, deps] = entry
-  if (deps.length === 0 || !present(data, prop)) return true
+  if (deps.length === 0 || !present(st, data, prop)) return true
   let valid = true
   for (const dep of deps) {
-    if (present(data, dep)) continue
+    if (present(st, data, dep)) continue
     if (!st.collect) return false
     missingError(st, keyword, prop, [dep, deps])
     if (!st.allErrors) return false
@@ -59,7 +60,7 @@ const schemaDepsOk = (
   let valid = true
   for (let i = 0; i < list.length; i++) {
     const dep = itemAt(list, i)
-    if (!present(data, dep.prop)) continue
+    if (!present(st, data, dep.prop)) continue
     if (sub(dep.node, data, st, dep.step)) {
       const merge = ops?.[i]
       if (merge !== undefined) runOps(merge, st)

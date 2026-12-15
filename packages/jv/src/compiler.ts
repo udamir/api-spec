@@ -61,10 +61,30 @@ const fragmentKind = (ref: string): number => {
   return fragment.startsWith("/") ? POINTER : ANCHOR
 }
 
-/** The known keywords with the optional ones that are on. */
-const withKeywords = (known: ReadonlySet<string>, optional: Readonly<Record<string, boolean>>): ReadonlySet<string> => {
-  const extra = Object.keys(optional).filter((keyword) => optional[keyword] === true)
-  return extra.length > 0 ? new Set([...known, ...extra]) : known
+/** The known keyword sets with optional keywords, by base set and the optional keywords that are on (bits). */
+const KNOWN_WITH = new WeakMap<ReadonlySet<string>, (ReadonlySet<string> | undefined)[]>()
+
+/**
+ * The known keywords with the optional ones that are on (`errorMessage`, `discriminator`); one shared set per
+ * combination, as a compiler is made for every standalone schema.
+ */
+const withKeywords = (known: ReadonlySet<string>, messages: boolean, discriminator: boolean): ReadonlySet<string> => {
+  const bits = (messages ? 1 : 0) | (discriminator ? 2 : 0)
+  if (bits === 0) return known
+  let sets = KNOWN_WITH.get(known)
+  if (sets === undefined) {
+    sets = []
+    KNOWN_WITH.set(known, sets)
+  }
+  let set = sets[bits]
+  if (set === undefined) {
+    const extra = new Set(known)
+    if (messages) extra.add("errorMessage")
+    if (discriminator) extra.add("discriminator")
+    set = extra
+    sets[bits] = set
+  }
+  return set
 }
 
 export class Compiler implements Factory, NodeSource {
@@ -98,10 +118,7 @@ export class Compiler implements Factory, NodeSource {
     this.assertFormats = options.assertFormats ?? true
     this.errorMessages = options.errorMessages ?? false
     this.discriminator = options.discriminator ?? false
-    this.known = withKeywords(knownKeywords(options.vocab), {
-      errorMessage: this.errorMessages,
-      discriminator: this.discriminator,
-    })
+    this.known = withKeywords(knownKeywords(options.vocab), this.errorMessages, this.discriminator)
     this.unicodeRegExp = options.unicodeRegExp ?? false
     this.flags = this.unicodeRegExp ? "u" : ""
     this.parent = options.parent ?? null

@@ -7,6 +7,16 @@ import { SCOPE_NONE } from "./constants.ts"
 import type { Programs, PropsProgram } from "./eval-ops.ts"
 import type { NodeSource, SNode } from "./node.ts"
 import type { AjvError } from "./types.ts"
+import { MAX_DEPTH } from "./overflow.ts"
+
+/** Reads a member of the validated data by name. */
+export type MemberReader = (data: Readonly<Record<string, unknown>>, name: string) => unknown
+
+/** `data[name]` as Ajv's generated code reads it (inherited members included). */
+export const member: MemberReader = (data, name) => Reflect.get(data, name)
+
+/** An own member of the data, `undefined` for an inherited one (`ownPropertiesOnly`). */
+export const ownMember: MemberReader = (data, name) => (Object.hasOwn(data, name) ? data[name] : undefined)
 
 export class State {
   allErrors = false
@@ -71,6 +81,10 @@ export class State {
   env: SNode | null = null
   /** Ajv's `multipleOfPrecision` (`undefined`: the quotient must be an integer). */
   precision: number | undefined = undefined
+  /** Nesting of `validate` calls at which validation stops with the overflow (`maxDepth`). */
+  maxDepth = MAX_DEPTH
+  /** How members of the data are read by name: as Ajv's code reads them, or own members only (`ownPropertiesOnly`). */
+  read: MemberReader = member
   constructor(source: NodeSource) {
     this.source = source
   }

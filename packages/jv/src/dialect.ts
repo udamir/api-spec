@@ -33,9 +33,9 @@ export const detectDialect = (schema: unknown): string | null => {
   return typeof uri === "string" && uri.includes("//json-schema.org/") ? extractDraftVersion(uri) : null
 }
 
-/** The `schema` function's dialect: the option, or `detectDialect` for `auto`/none, defaulting to `draft7`. */
-export const resolveDialect = (option: DialectName | undefined, schema: unknown): string =>
-  (option === undefined || option === "auto" ? detectDialect(schema) : option) ?? "draft7"
+/** The `schema` function's dialect: the option, or `detectDialect` for `auto`/none, defaulting to `fallback` (`draft7`). */
+export const resolveDialect = (option: DialectName | undefined, schema: unknown, fallback = "draft7"): string =>
+  (option === undefined || option === "auto" ? detectDialect(schema) : option) ?? fallback
 
 /** The Ajv instance Spectral uses for a dialect: draft 6 and 7 (and anything else) use the default instance. */
 export const instanceOf = (dialect: string): Instance["name"] => {

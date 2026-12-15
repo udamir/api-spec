@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { DocumentValidator } from "../src/document.ts"
 import type { AjvError, CheckResult } from "../src/types.ts"
 
-const OPTIONS = { dialect: "draft2020-12", metaValidation: false, discriminator: true } as const
+const OPTIONS = { dialect: "draft2020-12", metaValidation: "off", discriminator: true } as const
 
 const check = (document: unknown, pointer: string, value: unknown, options: object = OPTIONS): CheckResult => {
   const validator = new DocumentValidator(document, { ...OPTIONS, ...options })

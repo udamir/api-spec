@@ -8,7 +8,8 @@ import type { AjvError, SchemaResult } from "./types.ts"
 
 const INDEX = /^\d+$/
 
-const describeArrayItem = (message: string, errorPath: string): string => {
+/** Spectral's note: an array item's `"N" property` is `Item at index N`. */
+export const describeArrayItem = (message: string, errorPath: string): string => {
   const index = errorPath.slice(errorPath.lastIndexOf("/") + 1)
   if (!INDEX.test(index)) return message
   const typePrefix = `"${index}" property type`
@@ -18,7 +19,7 @@ const describeArrayItem = (message: string, errorPath: string): string => {
 }
 
 /** instancePath → keyword of `oneOf`/`anyOf` errors where no branch matched. */
-const unmatchedCombinators = (errors: readonly AjvError[]): Map<string, string> => {
+export const unmatchedCombinators = (errors: readonly AjvError[]): Map<string, string> => {
   const unmatched = new Map<string, string>()
   for (const { keyword, instancePath, params } of errors)
     if ((keyword === "oneOf" || keyword === "anyOf") && !Array.isArray(params["passingSchemas"]))
@@ -26,7 +27,8 @@ const unmatchedCombinators = (errors: readonly AjvError[]): Map<string, string> 
   return unmatched
 }
 
-const describeCombinator = (message: string, keyword: string | undefined): string =>
+/** Spectral's note after an unmatched `oneOf`/`anyOf`. */
+export const describeCombinator = (message: string, keyword: string | undefined): string =>
   keyword !== undefined && message.endsWith(` in ${keyword}`)
     ? `${message}. None of the schemas matched, see the other errors reported for this value`
     : message

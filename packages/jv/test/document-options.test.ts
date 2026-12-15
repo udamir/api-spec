@@ -5,7 +5,8 @@
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
 import { DocumentValidator } from "../src/document.ts"
-import type { AjvError, CheckResult, DocumentValidatorOptions } from "../src/types.ts"
+import type { AjvError, CheckResult } from "../src/types.ts"
+import type { DocumentValidatorOptions } from "../src/document.ts"
 
 const require = createRequire(import.meta.url)
 const Ajv2020 = require("ajv/dist/2020").default
@@ -72,7 +73,7 @@ const mine = (result: CheckResult): unknown => {
 
 const BASE: DocumentValidatorOptions = {
   dialect: "draft2020-12",
-  metaValidation: false,
+  metaValidation: "off",
   ignoreFormats: true,
   cycles: "follow",
 }
@@ -153,7 +154,7 @@ describe("refSiblings", () => {
   })
 
   it("applies them with refSiblings", () => {
-    expect(check(document, { refSiblings: true }, "/components/schemas/Order", { customerId: "abcd" })).toEqual([
+    expect(check(document, { refSiblings: "apply" }, "/components/schemas/Order", { customerId: "abcd" })).toEqual([
       {
         instancePath: "/customerId",
         keyword: "maxLength",
@@ -164,7 +165,7 @@ describe("refSiblings", () => {
   })
 
   it("matches Ajv on one document", () => {
-    differential(document, { refSiblings: true }, PLAIN, cases)
+    differential(document, { refSiblings: "apply" }, PLAIN, cases)
   })
 })
 
@@ -273,16 +274,16 @@ describe("malformed schemas Ajv compiles without its meta-schema check", () => {
     .map((name) => [`/components/schemas/${name}`, { a: 1 }] as const)
 
   it("throws as Ajv does at null members, null reference targets and an invalid additionalProperties", () => {
-    differential(document, { refSiblings: true }, PLAIN, pairs)
-    differential(document, { refSiblings: true, dialect: "draft7" }, { ...PLAIN, draft7: true }, pairs)
+    differential(document, { refSiblings: "apply" }, PLAIN, pairs)
+    differential(document, { refSiblings: "apply", dialect: "draft7" }, { ...PLAIN, draft7: true }, pairs)
   })
 
   it("follows Spectral's resolved copy without refSiblings (a reference to null is no compile issue there)", () => {
     expect(check(document, {}, "/components/schemas/ToNull", { a: 1 })).toBeNull()
-    expect(check(document, { refSiblings: true }, "/components/schemas/ToNull", { a: 1 })).toBe(
+    expect(check(document, { refSiblings: "apply" }, "/components/schemas/ToNull", { a: 1 })).toBe(
       "Cannot read properties of null (reading '$id')",
     )
-    expect(check(document, { refSiblings: true, dialect: "draft4" }, "/components/schemas/ToNull", { a: 1 })).toBe(
+    expect(check(document, { refSiblings: "apply", dialect: "draft4" }, "/components/schemas/ToNull", { a: 1 })).toBe(
       "Cannot read properties of null (reading 'id')",
     )
   })
@@ -315,6 +316,6 @@ describe("keyword values of the wrong type below replayed keywords (no meta-sche
 
   it("gives Ajv's compile error, in place and with refSiblings", () => {
     differential(document, {}, PLAIN, pairs)
-    differential(document, { refSiblings: true }, PLAIN, pairs)
+    differential(document, { refSiblings: "apply" }, PLAIN, pairs)
   })
 })

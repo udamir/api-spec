@@ -36,7 +36,12 @@ export const documentValidator = ({ raw, plan, dialect }: Setup, metaValidation:
   }
   let validator = byKey.get(key)
   if (validator === undefined) {
-    validator = new DocumentValidator(raw, { dialect, oas2: plan.oas2, nullableMessage: plan.nullable, metaValidation })
+    validator = new DocumentValidator(raw, {
+      dialect,
+      oas2: plan.oas2,
+      nullableMessage: plan.nullable,
+      metaValidation: metaValidation ? "every" : "off",
+    })
     byKey.set(key, validator)
   }
   return validator

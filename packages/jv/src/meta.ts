@@ -78,11 +78,15 @@ export class MetaRegistry implements ParentSource {
   private readonly compilers = new Map<boolean, Compiler>()
   /** Ajv's `validateFormats`: off, no meta-schema checks formats (draft-06, which Spectral adds with `addSchema`). */
   private readonly formats: boolean
+  /** The instance knows its own meta-schema only (a plain Ajv): no draft-06, no draft-04 redirect. */
+  private readonly isolated: boolean
 
-  constructor(instance: Instance, formats = true) {
-    this.instance = instance
+  constructor(instance: Instance, formats = true, isolated = false) {
+    // Spectral's draft-07 instance adds draft-06 (`metas[1]`); the other instances hold their own vocabularies only
+    this.instance = isolated && instance.name === "auto" ? { ...instance, metas: instance.metas.slice(0, 1) } : instance
     this.formats = formats
-    for (const meta of instance.metas) {
+    this.isolated = isolated
+    for (const meta of this.instance.metas) {
       const id = isObject(meta.schema) ? meta.schema[meta.idKey] : undefined
       if (typeof id === "string") this.byId.set(normalizeId(resolveUri("", id)), meta)
     }
@@ -118,7 +122,8 @@ export class MetaRegistry implements ParentSource {
 
   /** In the default instance, a `$schema` naming draft-04: the draft4 instance's standard meta-schema checks it. */
   private draft04(id: string, schema: unknown): MetaValidator | CompileIssue | null {
-    return this.instance.name === "auto" && isDraft04(id) ? metaRegistry("draft4", this.formats).find(schema) : null
+    if (this.isolated || this.instance.name !== "auto" || !isDraft04(id)) return null
+    return metaRegistry("draft4", this.formats).find(schema)
   }
 
   /** A `$schema` pointing into a meta-schema (`…/schema#/definitions/x`): Ajv validates with that subschema. */
@@ -179,13 +184,15 @@ const registries = new Map<string, MetaRegistry>()
 
 /**
  * The meta-schema registry of an instance (`draft4`, `auto`, `draft2019-09`, `draft2020-12`), for Ajv's
- * `validateFormats` setting (`formats`: true unless the validator's `ignoreFormats`).
+ * `validateFormats` setting (`formats`: true unless the validator's `ignoreFormats`); `isolated`: the instance knows its
+ * own meta-schema only (`isolatedMetaSchemas`).
  */
-export const metaRegistry = (name: Instance["name"], formats = true): MetaRegistry => {
-  const key = `${name}:${formats}`
+export const metaRegistry = (name: Instance["name"], formats = true, isolated = false): MetaRegistry => {
+  const key = `${name}:${formats}:${isolated}`
   let registry = registries.get(key)
   if (registry === undefined) {
-    registry = new MetaRegistry(INSTANCES.find((i) => i.name === name) ?? itemAt(INSTANCES, 1), formats)
+    const instance = INSTANCES.find((i) => i.name === name) ?? itemAt(INSTANCES, 1)
+    registry = new MetaRegistry(instance, formats, isolated)
     registries.set(key, registry)
   }
   return registry

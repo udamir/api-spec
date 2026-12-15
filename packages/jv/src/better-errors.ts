@@ -84,7 +84,7 @@ export const leven = (a: string, b: string): number => {
 }
 
 /** The value at an instance path inside `target`, read through objects and arrays only. */
-const valueAt = (target: unknown, instancePath: string): unknown => {
+export const valueAt = (target: unknown, instancePath: string): unknown => {
   if (instancePath === "") return target
   let value = target
   for (const token of instancePath.split("/").slice(1)) {
@@ -125,7 +125,7 @@ const wordError = (error: AjvError, propertyPath: readonly Segment[], target: un
 }
 
 /** The allowed values of enum errors, in order, each once (`SameValueZero`). */
-const allowedValues = (errors: readonly AjvError[]): unknown[] => {
+export const allowedValues = (errors: readonly AjvError[]): unknown[] => {
   const values: unknown[] = []
   for (const error of errors) {
     const allowed = error.params["allowedValues"]
@@ -135,7 +135,7 @@ const allowedValues = (errors: readonly AjvError[]): unknown[] => {
 }
 
 /** The allowed string to suggest for `actual`: the only allowed value, or the closest one if close enough. */
-const closest = (actual: unknown, allowed: readonly unknown[]): string | undefined => {
+export const closest = (actual: unknown, allowed: readonly unknown[]): string | undefined => {
   if (typeof actual !== "string") return undefined
   if (allowed.length === 1) {
     const only = allowed[0]
@@ -172,27 +172,42 @@ const wordEnums = (errors: readonly AjvError[], propertyPath: readonly Segment[]
     : { error: text, path: instancePath, suggestion: `Did you mean "${suggestion}"?` }
 }
 
-const collect = (level: Level, propertyPath: readonly Segment[], target: unknown, out: BetterError[]): void => {
+/** The errors of one result: one error, or (`enumOnly`) every `enum` error of a level. */
+export interface ErrorGroup {
+  readonly errors: readonly AjvError[]
+  readonly enumOnly: boolean
+}
+
+const collect = (level: Level, out: ErrorGroup[]): void => {
   for (const below of level.below.values()) {
     if (isEnumOnly(below)) {
-      out.push(wordEnums(below.errors, propertyPath, target))
+      out.push({ errors: below.errors, enumOnly: true })
       continue
     }
-    for (const error of below.errors) out.push(wordError(error, propertyPath, target))
-    collect(below, propertyPath, target, out)
+    for (const error of below.errors) out.push({ errors: [error], enumOnly: false })
+    collect(below, out)
   }
 }
+
+/** better-ajv-errors' selection: the errors grouped in a tree by instance path, pruned, in tree order. */
+export const groupErrors = (errors: readonly AjvError[]): ErrorGroup[] => {
+  if (errors.length === 0) return []
+  const root = buildTree(errors)
+  prune(root)
+  const out: ErrorGroup[] = []
+  collect(root, out)
+  return out
+}
+
+/** better-ajv-errors' wording of one group of errors of `target`, which sits at `propertyPath` in the document. */
+export const wordGroup = (group: ErrorGroup, propertyPath: readonly Segment[], target: unknown): BetterError =>
+  group.enumOnly
+    ? wordEnums(group.errors, propertyPath, target)
+    : wordError(itemAt(group.errors, 0), propertyPath, target)
 
 /** better-ajv-errors' results for Ajv errors of `targetValue`, which sits at `propertyPath` in the document. */
 export const betterAjvErrors = (
   errors: readonly AjvError[],
   propertyPath: readonly Segment[],
   targetValue: unknown,
-): BetterError[] => {
-  if (errors.length === 0) return []
-  const root = buildTree(errors)
-  prune(root)
-  const out: BetterError[] = []
-  collect(root, propertyPath, targetValue, out)
-  return out
-}
+): BetterError[] => groupErrors(errors).map((group) => wordGroup(group, propertyPath, targetValue))

@@ -18,7 +18,7 @@ interface Case {
 
 const CASES = JSON.parse(readFileSync(new URL("fixtures/discriminator-fork.json", import.meta.url), "utf8")) as Case[]
 
-const OPTIONS = { dialect: "draft2020-12", metaValidation: false, discriminator: true, cycles: "follow" } as const
+const OPTIONS = { dialect: "draft2020-12", metaValidation: "off", discriminator: true, cycles: "follow" } as const
 
 /** The outcome in the fixture's notation. */
 const outcome = (document: unknown, value: unknown, allErrors: boolean): string => {

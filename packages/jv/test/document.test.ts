@@ -8,7 +8,8 @@ import { createRequire } from "node:module"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 import { escapePointerToken, type Segment } from "../src/base.ts"
 import { DocumentValidator } from "../src/document.ts"
-import type { DocumentValidatorOptions, SchemaResult, Scope } from "../src/types.ts"
+import type { SchemaResult, Scope } from "../src/types.ts"
+import type { DocumentValidatorOptions } from "../src/document.ts"
 
 const require = createRequire(import.meta.url)
 
@@ -371,7 +372,7 @@ describe("DocumentValidator", () => {
   it("skips the meta-schema check when asked to", async () => {
     const pointer = "/components/schemas/EmptyRequired"
     const checked = new DocumentValidator(raw)
-    const unchecked = new DocumentValidator(raw, { metaValidation: false })
+    const unchecked = new DocumentValidator(raw, { metaValidation: "off" })
     const node = (validator: DocumentValidator) => {
       const found = validator.nodeAt(pointer)
       if (found === undefined) throw new Error("no schema")
@@ -399,6 +400,56 @@ describe("DocumentValidator", () => {
     expect(validator.results(node, undefined, path)).toEqual(
       spectralSchema(undefined, { schema: raw.components.schemas.Pet }, context),
     )
+  })
+
+  it("adds oasSchema's ,null with cycles followed as with cycles cut, on the copy of the resolved schema", () => {
+    const document = {
+      s: { type: "object", properties: { a: { $ref: "#/n" }, b: { type: "string" }, c: { minLength: 2 } } },
+      n: { type: "integer", nullable: true },
+    }
+    const messages = (cycles: "cut" | "follow"): unknown => {
+      const validator = new DocumentValidator(document, { nullableMessage: true, cycles })
+      const node = validator.nodeAt("/s")
+      if (node === undefined) throw new Error("no schema")
+      const outcome = validator.check(node, { a: "x", b: 1 }, { allErrors: true })
+      return Array.isArray(outcome) ? outcome.map((error) => error.message) : outcome
+    }
+    expect(messages("follow")).toEqual(["must be integer,null", "must be string"])
+    expect(messages("follow")).toEqual(messages("cut"))
+    const validator = new DocumentValidator(document, { nullableMessage: true, cycles: "follow" })
+    const node = validator.nodeAt("/s")
+    if (node === undefined) throw new Error("no schema")
+    expect(validator.check(node, { a: "x" })).toEqual(validator.check(node, { a: "x" }))
+    expect(validator.check(node, { c: "x" })).toMatchObject([{ message: "must NOT have fewer than 2 characters" }])
+  })
+
+  it("repeats a check as a fresh validator makes it, whatever the scopes and allErrors settings checked before", () => {
+    // a duplicate in `required` fails the meta-schema on the copy, except in request scope, where the readOnly
+    // property leaves `required` (oasExample's relaxRequired)
+    const document = {
+      s: { type: "object", required: ["a", "a"], properties: { a: { readOnly: true }, b: { type: "string" } } },
+    }
+    const value = { b: 1 }
+    const settings = [
+      { scope: "request", allErrors: false },
+      { scope: null, allErrors: false },
+      { scope: "request", allErrors: true },
+      { scope: "response", allErrors: true },
+      { scope: null, allErrors: true },
+    ] as const
+    const fresh = (options: (typeof settings)[number]): unknown => {
+      const validator = new DocumentValidator(document)
+      const node = validator.nodeAt("/s")
+      if (node === undefined) throw new Error("no schema")
+      return validator.check(node, value, options)
+    }
+    const validator = new DocumentValidator(document)
+    const node = validator.nodeAt("/s")
+    if (node === undefined) throw new Error("no schema")
+    for (const options of [...settings, ...settings.toReversed(), ...settings])
+      expect(validator.check(node, value, options)).toEqual(fresh(options))
+    expect(fresh(settings[0])).toMatchObject([{ keyword: "type" }])
+    expect(fresh(settings[1])).toMatchObject({ missing: false })
   })
 
   it("defaults to the draft4 instance", () => {

@@ -16,7 +16,7 @@ export const discriminatorOk = (k: ObjKw, data: Data, st: State): boolean => {
   const d = k.discr
   if (d === null) return true
   const tagName = d.tagName
-  const tag: unknown = Reflect.get(data, tagName)
+  const tag: unknown = st.read(data, tagName)
   if (typeof tag !== "string") {
     if (st.collect)
       fail(st, "discriminator", { error: "tag", tag: tagName, tagValue: tag }, `tag "${tagName}" must be string`)

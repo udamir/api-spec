@@ -2,68 +2,20 @@
 // `validateExample`): Ajv's errors with Redocly's wording and places, and the errors its Ajv fork adds for a
 // `readOnly` property in a request example and a `writeOnly` property in a response example.
 
-import { isObjectLike, isPlainObject, type JsonPath } from "../base.ts"
+import { isObjectLike, isPlainObject, itemAt, type JsonPath } from "../base.ts"
 import type { AjvError, Scope } from "../types.ts"
-import { isRef, resolveRef, templateText } from "./json.ts"
-import type { Suggestion } from "./types.ts"
+import { isRef, resolveRef } from "./json.ts"
+import { presets } from "./presets.ts"
+import { problemsOf, problemWording, type ExampleProblem } from "./wording.ts"
 
-/** A problem below the example value. */
-export interface ExampleProblem {
-  /** The path of the offending member below the value. */
-  readonly path: JsonPath
-  /** Redocly's message. */
-  readonly message: string
-  /** Report at the key (Redocly's `reportOnKey` for unexpected members). */
-  readonly onKey: boolean
-  /** Redocly's `suggest`: the allowed values of an `enum` error. */
-  readonly suggest?: readonly Suggestion[]
-}
+export type { ExampleProblem }
 
-/** A JSON value as a suggestion: scalars as they are, anything else as its JSON text. */
-const suggestion = (value: unknown): Suggestion => {
-  if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean")
-    return value
-  return JSON.stringify(value)
-}
-
-const decode = (segment: string): string => segment.replaceAll("~1", "/").replaceAll("~0", "~")
-
-const segmentsOf = (pointer: string): string[] => (pointer === "" ? [] : pointer.slice(1).split("/").map(decode))
-
-const escape = (segment: string): string => segment.replaceAll("~", "~0").replaceAll("/", "~1")
-
-/** The allowed values of an `enum` error. */
-const enumValues = (error: AjvError): readonly unknown[] | undefined => {
-  const allowed: unknown = error.params["allowedValues"]
-  return error.keyword === "enum" && Array.isArray(allowed) ? allowed : undefined
-}
-
-/** Ajv's message with Redocly's additions: an enum's values, `type`, the property's name. */
-const messageOf = (error: AjvError, values: readonly unknown[] | undefined): string => {
-  let message = error.message
-  if (values !== undefined) message += ` ${values.map((value) => `"${templateText(value)}"`).join(", ")}`
-  if (error.keyword === "type") message = `type ${message}`
-  const relative = error.instancePath.slice(1)
-  const name = relative.slice(relative.lastIndexOf("/") + 1)
-  return name === "" ? message : `\`${name}\` property ${message}`
-}
+/** Redocly's wording of problems (its preset's). */
+const REDOCLY = problemWording(presets.redocly("oas3_1").wording)
 
 /** One Ajv error as Redocly reports it (an enum's values as its suggestions). */
-export const redoclyProblem = (error: AjvError): ExampleProblem => {
-  const values = enumValues(error)
-  const message = messageOf(error, values)
-  const extra = error.keyword === "additionalProperties" || error.keyword === "unevaluatedProperties"
-  if (!extra) {
-    const place = { path: segmentsOf(error.instancePath), message, onKey: false }
-    return values === undefined ? place : { ...place, suggest: values.map(suggestion) }
-  }
-  const property = String(error.params["additionalProperty"] ?? error.params["unevaluatedProperty"])
-  return {
-    path: segmentsOf(`${error.instancePath}/${escape(property)}`),
-    message: `${message} \`${property}\``,
-    onKey: true,
-  }
-}
+export const redoclyProblem = (error: AjvError): ExampleProblem =>
+  itemAt(problemsOf(REDOCLY, [error], [], undefined), 0)
 
 const MAX_DEPTH = 64
 

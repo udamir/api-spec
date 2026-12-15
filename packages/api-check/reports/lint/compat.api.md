@@ -5,6 +5,7 @@
 ```ts
 
 import { DiagnosticSeverity } from '@stoplight/types';
+import { ExampleParameters } from '@api-spec/jv/examples';
 import { ExampleValidator } from '@api-spec/jv/examples';
 import { ExampleVersion } from '@api-spec/jv/examples';
 import { HttpOperationSecurityDeclarationTypes } from '@stoplight/types';
@@ -33,8 +34,8 @@ export class Document {
 }
 
 // @public
-export interface ExamplesOptions {
-    readonly closed?: boolean;
+export interface ExamplesOptions extends ExampleParameters {
+    readonly parameters?: ExampleParameters;
     readonly semantics: Semantics;
     readonly version?: ExampleVersion;
 }

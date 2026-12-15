@@ -76,7 +76,7 @@ describe.skipIf(documents().length === 0)("AsyncAPI checks on the corpus", () =>
         const actual = mine.results(target, [], {
           schema,
           allErrors: true,
-          resolved: true,
+          missingRefs: "ignore",
           ...(isResolved ? { prepareResults: (e: AjvError[]) => prepareResults(e) } : {}),
         })
         checks++
@@ -104,7 +104,7 @@ describe.skipIf(documents().length === 0)("AsyncAPI checks on the corpus", () =>
               { schema, allErrors: true },
               { ...context, path: at },
             ) as SchemaResult[]
-            const actual = mine.results(value, at, { schema, allErrors: true, resolved: true })
+            const actual = mine.results(value, at, { schema, allErrors: true, missingRefs: "ignore" })
             checks++
             if (normalize(expected) !== normalize(actual))
               diffs.push(

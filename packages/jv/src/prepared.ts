@@ -6,7 +6,8 @@ import { rootIssue } from "./compile-issue.ts"
 import { someNode } from "./replay.ts"
 import type { Compiler } from "./compiler.ts"
 import type { SNode } from "./node.ts"
-import { State } from "./state.ts"
+import { ownMember, State } from "./state.ts"
+import type { Core } from "./parameters.ts"
 import type { AjvError, CompileIssue } from "./types.ts"
 import { validate } from "./validate.ts"
 import { AjvCodeError } from "./eval-run.ts"
@@ -81,6 +82,14 @@ export class PreparedSchema {
   }
 
   /**
+   * The validation state's engine parameters: Ajv's `multipleOfPrecision`, the depth limit, how data members are read.
+   * @internal
+   */
+  tune(core: Pick<Core, "multipleOfPrecision" | "maxDepth" | "ownPropertiesOnly">): void {
+    tuneState(this.st, core)
+  }
+
+  /**
    * Ajv's errors for `value`, `null` when valid, or the error Ajv's generated code throws (stack overflow).
    * @internal
    */
@@ -88,6 +97,16 @@ export class PreparedSchema {
     this.st.scope = SCOPE_NONE
     return validateWith(this.st, this.root, value, allErrors)
   }
+}
+
+/** Sets the engine parameters a validation state reads. */
+export const tuneState = (
+  st: State,
+  core: Pick<Core, "multipleOfPrecision" | "maxDepth" | "ownPropertiesOnly">,
+): void => {
+  st.precision = core.multipleOfPrecision
+  st.maxDepth = core.maxDepth
+  if (core.ownPropertiesOnly) st.read = ownMember
 }
 
 /** Whether some node below `root` has `errorMessage`, and whether one has child messages; one walk. */

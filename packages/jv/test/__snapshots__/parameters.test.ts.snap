@@ -1,0 +1,42 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`presets > are frozen and match their snapshots 1`] = `
+{
+  "ajv": {
+    "acceptBooleanRoot": true,
+    "cycles": "follow",
+    "defaultDialect": "draft7",
+    "discriminator": false,
+    "duplicateIdError": true,
+    "ignoreErrorMessage": true,
+    "ignoreFormats": false,
+    "isolatedMetaSchemas": true,
+    "maxDepth": 640,
+    "metaValidation": "first",
+    "missingRefs": "report",
+    "nullableMessage": false,
+    "oas2": false,
+    "ownPropertiesOnly": false,
+    "refSiblings": "apply",
+    "unicodeRegExp": true,
+  },
+  "spectral": {
+    "acceptBooleanRoot": false,
+    "cycles": "follow",
+    "defaultDialect": "draft7",
+    "discriminator": false,
+    "duplicateIdError": false,
+    "ignoreErrorMessage": false,
+    "ignoreFormats": false,
+    "isolatedMetaSchemas": false,
+    "maxDepth": 640,
+    "metaValidation": "first",
+    "missingRefs": "report",
+    "nullableMessage": false,
+    "oas2": false,
+    "ownPropertiesOnly": false,
+    "refSiblings": "apply",
+    "unicodeRegExp": false,
+  },
+}
+`;

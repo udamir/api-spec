@@ -135,6 +135,25 @@ const map = (walk: Walk, node: Visit, keyword: string, schemas: JsonObject): voi
   }
 }
 
+// Where a step of a path through a schema lands, as the walk without `allKeys` sees it (`walkStep`).
+/** A subschema the walk visits. */
+export const AT_SCHEMA = 0
+/** An object of subschemas (`properties`, `definitions`, …): its object members are visited. */
+export const AT_MAP = 1
+/** A position the walk does not visit. */
+export const AT_OUTSIDE = 2
+
+/**
+ * The position of the object reached from an object at position `from` through `key` (`traverse` without
+ * `allKeys`); only for an object value (an array or a primitive is not an object step).
+ */
+export const walkStep = (from: number, key: string): number => {
+  if (from !== AT_SCHEMA) return from === AT_MAP ? AT_SCHEMA : AT_OUTSIDE
+  const flags = KEYWORDS.get(key) ?? ANY
+  if ((flags & MAP) !== 0) return AT_MAP
+  return (flags & ONE) !== 0 ? AT_SCHEMA : AT_OUTSIDE
+}
+
 /**
  * Calls `callback` for the root object and every subschema object below it, depth first, members in key order.
  * With `allKeys`, an object under any member that is not a known non-schema keyword is walked as a subschema too.

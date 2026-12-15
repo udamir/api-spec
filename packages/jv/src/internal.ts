@@ -22,6 +22,7 @@ export type {
 export type { JsonPath, Segment } from "./base.ts"
 export type { PreparedSchema } from "./prepared.ts"
 export type { SchemaValidator, SchemaValidatorOptions, StandaloneCheck } from "./standalone.ts"
+export type { CoreParameters, MetaValidation } from "./parameters.ts"
 export type { Suggestion } from "./examples/types.ts"
 
 export { detectDialect, extractDraftVersion, resolveDialect } from "./dialect.ts"

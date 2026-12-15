@@ -6,11 +6,14 @@ import {
   SchemaValidator,
   betterAjvErrors,
   equal,
+  presets as corePresets,
   type AjvError,
   type BetterError,
   type CheckOptions,
   type CheckResult,
   type CompileIssue,
+  type CoreParameters,
+  type MetaValidation,
   type PreparedSchema,
   type SchemaNode,
   type SchemaResult,
@@ -21,9 +24,13 @@ import {
   exampleSites,
   exampleValidator,
   holdsExamples,
+  presets,
+  resolveParameters,
   schemaPositions,
   validateExample,
   type ExampleItem,
+  type ExampleParameters,
+  type ResolvedExampleParameters,
   type ExampleResult,
   type ExampleSite,
   type JsonPath,
@@ -66,7 +73,7 @@ expectTypeOf<ExampleScope>().toEqualTypeOf<Scope>()
 expectTypeOf<CheckOptions["scope"]>().toEqualTypeOf<Scope | undefined>()
 
 // `@api-spec/jv/examples`
-expectTypeOf<Semantics>().toEqualTypeOf<"native" | "redocly" | "spectral">()
+expectTypeOf<Semantics>().toEqualTypeOf<"ajv" | "native" | "redocly" | "spectral">()
 const examples = exampleValidator({ openapi: "3.1.0" }, { semantics: "native", version: "oas3_1" })
 expectTypeOf(examples.validateSite("oas:MediaType", {}, [], "request")).toEqualTypeOf<readonly ExampleResult[]>()
 expectTypeOf(examples.validateSite("oas:Schema", {}, [], null)).toEqualTypeOf<readonly ExampleResult[]>()
@@ -80,13 +87,29 @@ expectTypeOf(holdsExamples("oas:Parameter", {})).toEqualTypeOf<boolean>()
 expectTypeOf<JsonPath>().toEqualTypeOf<readonly Segment[]>()
 expectTypeOf<ExampleSite["scope"]>().toEqualTypeOf<Scope>()
 
+// Parameters and presets: a preset spreads into the options; the example presets resolve per version
+expectTypeOf<MetaValidation>().toEqualTypeOf<"off" | "first" | "every">()
+expectTypeOf(corePresets.ajv).toMatchTypeOf<CoreParameters>()
+new SchemaValidator({ ...corePresets.ajv, unicodeRegExp: false })
+new DocumentValidator({}, { ...corePresets.spectral, dialect: "draft2020-12", metaValidation: "off" })
+expectTypeOf(presets.native("oas3_1")).toEqualTypeOf<ResolvedExampleParameters>()
+expectTypeOf(presets.native("oas3_1")).toMatchTypeOf<ExampleParameters>()
+expectTypeOf(resolveParameters({ version: "oas3_0", parameters: presets.redocly("oas3_0") })).toEqualTypeOf<
+  ResolvedExampleParameters
+>()
+exampleValidator({}, { version: "oas3_1", wording: { detail: (error) => error.keyword }, items: { "oas:Schema": null } })
+// @ts-expect-error metaValidation is an enum
+new SchemaValidator({ metaValidation: true })
+// @ts-expect-error refSiblings is an enum
+new DocumentValidator({}, { refSiblings: true })
+
 // `@api-spec/jv/internal` (no compatibility guarantee): reachable, typed
 expectTypeOf(schemaResults([], [], 1)).toEqualTypeOf<SchemaResult[]>()
 expectTypeOf(standaloneHost()).toEqualTypeOf<SpectralHost>()
 expectTypeOf(oasExampleResults).returns.toEqualTypeOf<SchemaResult[] | undefined>()
 
 // @ts-expect-error an unknown semantics
-exampleValidator({}, { semantics: "ajv", version: "oas3_1" })
+exampleValidator({}, { semantics: "vacuum", version: "oas3_1" })
 // @ts-expect-error an unknown dialect
 new DocumentValidator({}, { dialect: "draft3" })
 // @ts-expect-error jv's former "none" scope is `null`

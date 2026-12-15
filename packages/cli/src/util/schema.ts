@@ -1,10 +1,11 @@
 /**
  * JSON Schema validation (`@api-spec/jv`, Ajv-identical errors). One configuration for every schema aspec ships
- * (manifest, migration): JSON Schema 2020-12, all errors, Ajv's defaults (meta-schema check, Unicode patterns). Strict
- * mode is a unit test of the shipped schemas. Violations are typed: the instance pointer, the keyword and the
- * offending member name for `additionalProperties`; the validator's English messages never reach a finding's message.
+ * (manifest, migration): a plain Ajv (`presets.ajv`: meta-schema check, Unicode patterns), JSON Schema 2020-12, all
+ * errors. Strict mode is a unit test of the shipped schemas. Violations are typed: the instance pointer, the keyword
+ * and the offending member name for `additionalProperties`; the validator's English messages never reach a finding's
+ * message.
  */
-import { SchemaValidator as JsonSchemaValidator, type StandaloneCheck } from '@api-spec/jv';
+import { SchemaValidator as JsonSchemaValidator, presets, type StandaloneCheck } from '@api-spec/jv';
 import { sortCodePoint } from './canon.ts';
 import { isString, type JsonObject } from './guards.ts';
 import { childPointer } from './pointer.ts';
@@ -42,7 +43,7 @@ const CHECK: StandaloneCheck = { dialect: 'draft2020-12', allErrors: true };
 
 /** Compiles a JSON Schema 2020-12 document; throws when the schema itself is invalid (a programming error). */
 export function compileJsonSchema(schema: JsonObject): SchemaValidator {
-  const validator = new JsonSchemaValidator({ unicodeRegExp: true });
+  const validator = new JsonSchemaValidator(presets.ajv);
   const first = validator.check(schema, null, CHECK);
   if (typeof first === 'object' && first !== null && !Array.isArray(first)) throw new Error(first.message);
   return (value) => {

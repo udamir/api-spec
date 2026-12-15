@@ -127,7 +127,7 @@ describe("redoclyView", () => {
   })
 
   it("validates as the copy", () => {
-    const options = { dialect: "draft2020-12", metaValidation: false, cycles: "follow", discriminator: true } as const
+    const options = { dialect: "draft2020-12", metaValidation: "off", cycles: "follow", discriminator: true } as const
     const view = redoclyView(tricky, schemasOf(tricky), { closed: true, draft4: true })
     const onView = new DocumentValidator(view.document, { ...options, overlay: view.overlay })
     const copy = redoclyCopy(tricky, schemasOf(tricky), { closed: true, draft4: true })

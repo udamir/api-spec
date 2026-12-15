@@ -3,25 +3,33 @@
 
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
-import { planFor, spectralSite } from "../../src/examples/spectral-site.ts"
-import type { ExampleItem, ExampleVersion } from "../../src/examples/types.ts"
+import { dialectOf } from "../../src/examples/checkers.ts"
+import { presets } from "../../src/examples/presets.ts"
+import type { ExampleVersion } from "../../src/examples/types.ts"
 import { exampleValidator } from "../../src/examples/validator.ts"
 
 const require = createRequire(import.meta.url)
 const spectralFormats = require("@stoplight/spectral-formats")
 const oracle = require("@stoplight/spectral-rulesets/dist/oas/functions/oasExample").default
 
-const setup = (root: unknown, version: ExampleVersion) => ({ root, version, closed: false, schemas: () => [] })
+const setup = (root: unknown, version: ExampleVersion) => ({
+  root,
+  version,
+  schemas: () => [],
+  parameters: presets.spectral(version),
+})
 
-describe("the plan of a version", () => {
+describe("the dialect of a version", () => {
   it("follows oasSchema's dialects and rewrites", () => {
-    expect(planFor(setup({}, "oas2")).plan).toEqual({ dialect: "draft4", nullable: true, oas2: true })
-    expect(planFor(setup({}, "oas3_0")).plan).toEqual({ dialect: "draft4", nullable: true, oas2: false })
+    expect(dialectOf(setup({}, "oas2"))).toBe("draft4")
+    expect(presets.spectral("oas2")).toMatchObject({ oas2: true, nullableMessage: true })
+    expect(presets.spectral("oas3_0")).toMatchObject({ oas2: false, nullableMessage: true })
     const declared = { jsonSchemaDialect: "http://json-schema.org/draft-07/schema#" }
-    expect(planFor(setup(declared, "oas3_1")).dialect).toBe("draft7")
-    expect(planFor(setup({ jsonSchemaDialect: "x" }, "oas3_2")).dialect).toBe("draft2020-12")
-    expect(planFor(setup({ jsonSchemaDialect: 5 }, "oas3_1")).plan.nullable).toBe(false)
-    expect(planFor(setup(1, "oas3_1")).raw).toEqual({})
+    expect(dialectOf(setup(declared, "oas3_1"))).toBe("draft7")
+    expect(dialectOf(setup({ jsonSchemaDialect: "x" }, "oas3_2"))).toBe("draft2020-12")
+    expect(dialectOf(setup({ jsonSchemaDialect: 5 }, "oas3_1"))).toBe("draft2020-12")
+    expect(presets.spectral("oas3_1").nullableMessage).toBe(false)
+    expect(dialectOf({ ...setup(declared, "oas3_1"), parameters: presets.native("oas3_1") })).toBe("draft2020-12")
   })
 })
 
@@ -48,14 +56,6 @@ const spectral = (root: object, formats: string[], options: object, at: string[]
   )
 }
 
-const item = (schema: string, value: unknown, at: string): ExampleItem => ({
-  schema,
-  value,
-  at: [at],
-  scope: null,
-  member: "example",
-})
-
 describe("a site as one oasExample call", () => {
   const bad = { type: "string", minimum: "x", example: 1, default: 2 }
   const media = { schema: { type: "string", minimum: "x" }, examples: { a: { value: 1 }, b: {}, c: { value: 2 } } }
@@ -77,14 +77,15 @@ describe("a site as one oasExample call", () => {
     )
   })
 
-  it("validates a site's items with the schema and scope of the first; unknown schemas give nothing", () => {
-    const root = { components: { schemas: { A: bad, B: { type: "integer" } } } }
-    const items = [item("/components/schemas/A", 1, "a"), item("/components/schemas/B", { $ref: "#/nope" }, "b")]
-    expect(spectralSite(setup(root, "oas3_0"), items).map((r) => `${r.path.join("/")} ${r.message}`)).toEqual([
-      "a schema is invalid: data/minimum must be number",
-      'b #{{print("property")}}must exist',
-    ])
-    expect(spectralSite(setup(root, "oas3_0"), [item("/nope", 1, "c")])).toEqual([])
-    expect(spectralSite(setup(root, "oas3_0"), [])).toEqual([])
+  it("validates a site's items on the schema of the first; a site without a schema gives nothing", () => {
+    const root = {
+      openapi: "3.0.3",
+      components: { schemas: { A: bad }, parameters: { P: { in: "query", example: 1 } } },
+    }
+    const validator = exampleValidator(root, { semantics: "spectral", version: "oas3_0" })
+    const at = ["components", "parameters", "P"]
+    expect(validator.itemsAt("oas:Parameter", root.components.parameters.P, at, "request")).toHaveLength(1)
+    expect(validator.validateSite("oas:Parameter", root.components.parameters.P, at, "request")).toEqual([])
+    expect(validator.validateSite("oas:Parameter", { schema: {} }, at, "request")).toEqual([])
   })
 })

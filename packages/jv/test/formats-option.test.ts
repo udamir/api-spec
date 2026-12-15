@@ -164,7 +164,7 @@ describe("DocumentValidator with ignoreFormats", () => {
         const validator = new DocumentValidator(document, {
           dialect: "draft2020-12",
           ignoreFormats: !validateFormats,
-          metaValidation: false,
+          metaValidation: "off",
         })
         for (const pointer of pointers) {
           const node = validator.nodeAt(pointer)

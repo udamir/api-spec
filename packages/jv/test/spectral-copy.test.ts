@@ -1,7 +1,9 @@
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
 import { Resources } from "../src/resources.ts"
-import { relaxRequired, resolvedView, spectralCopy } from "../src/spectral-copy.ts"
+import { nullableAt, relaxRequired, resolvedView, spectralCopy } from "../src/spectral-copy.ts"
+import { rewriteNullable } from "../src/spectral-results.ts"
+import type { AjvError } from "../src/types.ts"
 
 const require = createRequire(import.meta.url)
 const { Resolver } = require("@stoplight/json-ref-resolver") as {
@@ -141,5 +143,72 @@ describe("spectralCopy", () => {
     expect(spectralCopy([{ required: true }], { oas2: true, readOnly: false, writeOnly: false })).toEqual([
       { required: true },
     ])
+  })
+})
+
+/** What `rewriteNullable` decides on the copy of the resolved schema, for a type error at `schemaPath`. */
+const onCopy = (doc: Resources, raw: unknown, schemaPath: string, oas2: boolean): boolean => {
+  const copy = spectralCopy(resolvedView(doc, raw), { oas2, readOnly: false, writeOnly: false })
+  const error = { keyword: "type", schemaPath, message: "must be string" } as unknown as AjvError
+  rewriteNullable(copy, [error])
+  return error.message.endsWith(",null")
+}
+
+describe("nullableAt", () => {
+  /** Every pointer of the resolved tree below the root (objects and arrays, references followed once) and below it. */
+  const pointers = (value: unknown, at: string, out: string[], depth: number): string[] => {
+    out.push(at)
+    if (depth === 0 || typeof value !== "object" || value === null) return out
+    for (const [key, item] of Object.entries(value))
+      pointers(item, `${at}/${key.replace(/~/g, "~0").replace(/\//g, "~1")}`, out, depth - 1)
+    return out
+  }
+
+  it("decides as rewriteNullable on the copy of the resolved schema, for every position", () => {
+    const document = {
+      definitions: {
+        Nullable: { type: "string", "x-nullable": true, nullable: false },
+        Pet: {
+          type: "object",
+          "x-nullable": true,
+          properties: {
+            name: { $ref: "#/definitions/Nullable" },
+            tag: { type: "string", nullable: true },
+            "x-nullable": { type: "string", "x-nullable": true },
+            nested: { properties: { deep: { "x-nullable": true, type: "integer" } } },
+            alias: { $ref: "#/definitions/Alias" },
+            self: { $ref: "#/definitions/Pet" },
+            broken: { $ref: "#/definitions/Missing" },
+            remote: { $ref: "other.json#/x" },
+          },
+          additionalProperties: { "x-nullable": true },
+          items: { "x-nullable": true },
+          not: { nullable: true, "x-nullable": true },
+          allOf: [{ "x-nullable": true }],
+          dependencies: { a: { "x-nullable": true }, b: ["c"] },
+          patternProperties: { "^x": { "x-nullable": true } },
+          "x-custom": { "x-nullable": true, nullable: true },
+          example: { "x-nullable": true },
+          __proto__: { nullable: true },
+        },
+        Alias: { $ref: "#/definitions/Nullable" },
+        List: [{ nullable: true }],
+      },
+    }
+    const own = JSON.parse(
+      '{ "__proto__": { "nullable": true, "type": "string" }, "properties": { "__proto__": { "x-nullable": true } } }',
+    )
+    Object.assign(document.definitions, { Own: own })
+    const doc = resources(document)
+    const raws = [own, document.definitions.Pet, document.definitions.Alias, document.definitions.Nullable, document, 1]
+    for (const raw of raws)
+      for (const at of pointers(resolvedView(doc, raw), "", [], 6))
+        for (const schemaPath of [`#${at}/type`, `${at}/type`, "#", "#/type"])
+          for (const oas2 of [false, true])
+            expect([schemaPath, oas2, nullableAt(doc, raw, schemaPath, oas2)]).toEqual([
+              schemaPath,
+              oas2,
+              onCopy(doc, raw, schemaPath, oas2),
+            ])
   })
 })

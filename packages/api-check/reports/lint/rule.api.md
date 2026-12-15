@@ -4,6 +4,7 @@
 
 ```ts
 
+import { ExampleParameters } from '@api-spec/jv/examples';
 import { ExampleValidator } from '@api-spec/jv/examples';
 import { ExampleVersion } from '@api-spec/jv/examples';
 import { Semantics } from '@api-spec/jv/examples';
@@ -12,8 +13,8 @@ import { Semantics } from '@api-spec/jv/examples';
 export const defineRule: <S = undefined, O extends Options = Options>(rule: RuleDefinition<S, O>) => RuleDefinition<S, O>;
 
 // @public
-export interface ExamplesOptions {
-    readonly closed?: boolean;
+export interface ExamplesOptions extends ExampleParameters {
+    readonly parameters?: ExampleParameters;
     readonly semantics: Semantics;
     readonly version?: ExampleVersion;
 }

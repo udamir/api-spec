@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vite-plus/test"
 import { DocumentValidator } from "../src/document.ts"
 
-const OPTIONS = { dialect: "draft2020-12", metaValidation: false } as const
+const OPTIONS = { dialect: "draft2020-12", metaValidation: "off" } as const
 
 const nodeAt = (validator: DocumentValidator, pointer: string) => {
   const node = validator.nodeAt(pointer)
@@ -71,7 +71,7 @@ describe("a document overlay", () => {
     ).toBeNull()
   })
 
-  it("needs metaValidation: false and no nullableMessage", () => {
+  it("needs metaValidation: off and no nullableMessage", () => {
     const overlay = new Map<object, object>()
     expect(() => new DocumentValidator({}, { overlay })).toThrow(TypeError)
     expect(() => new DocumentValidator({}, { ...OPTIONS, overlay, nullableMessage: true })).toThrow(TypeError)

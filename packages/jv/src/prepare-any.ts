@@ -2,7 +2,7 @@
 // references, and a `$ref` applied next to sibling keywords.
 
 import { K_TRUE, VOCAB_2019, VOCAB_4, VOCAB_7 } from "./constants.ts"
-import type { Factory } from "./factory.ts"
+import { hasAny, type Factory } from "./factory.ts"
 import { addIssue, AnyKw, DynamicRef, type Raw, type SNode } from "./node.ts"
 import { childStep } from "./steps.ts"
 
@@ -56,7 +56,7 @@ const dynamicRefsOf = (f: Factory, raw: Raw, node: SNode): readonly DynamicRef[]
   return refs.length > 0 ? refs : null
 }
 
-const hasAnyKeyword = (raw: Raw): boolean => ANY_KEYWORDS.some((k) => raw[k] !== undefined)
+const hasAnyKeyword = (raw: Raw): boolean => hasAny(raw, ANY_KEYWORDS)
 
 const prepareValues = (f: Factory, raw: Raw, k: AnyKw): void => {
   if (raw["const"] !== undefined) {

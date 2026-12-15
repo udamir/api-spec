@@ -5,7 +5,7 @@
 // and options type is still a `RuleDefinition` (the engine holds rules of many state types in one list).
 
 import type { Family } from "../kinds/index.ts"
-import type { ExampleValidator, ExampleVersion, Semantics } from "@api-spec/jv/examples"
+import type { ExampleParameters, ExampleValidator, ExampleVersion, Semantics } from "@api-spec/jv/examples"
 import type { AdapterFacts } from "./graphql-types.ts"
 import type { FileLocation, RuleLocations, UnresolvedReference, WrittenReference } from "./location-types.ts"
 import type { RuleBase, Scope } from "./ruleset-types.ts"
@@ -167,16 +167,18 @@ export type Messages = Readonly<
 >
 
 /**
- * Options of `RuleContext.examples`: the document's example validator for a semantics. One options object (extension
- * point, design §16.4.8): new optional fields are minor, their default keeps the previous behaviour.
+ * Options of `RuleContext.examples`: the document's example validator for a semantics, with any parameter of the example
+ * engine over its preset (`ExampleParameters` of `@api-spec/jv/examples`: `closed`, `allErrors`, `refSiblings`,
+ * `wording`, `items`, …). One options object (extension point, design §16.4.8): new optional fields are minor, their
+ * default keeps the previous behaviour.
  */
-export interface ExamplesOptions {
-  /** Whose results: aspec lint's native wording, Redocly's or Spectral's (`@api-spec/jv/examples` semantics). */
+export interface ExamplesOptions extends ExampleParameters {
+  /** The preset the parameters start from: aspec lint's native wording, Redocly's, Spectral's or a plain Ajv's. */
   readonly semantics: Semantics
-  /** Objects without `additionalProperties` are closed (default: Redocly's closed, the others open). */
-  readonly closed?: boolean
   /** The specification version (default: the document's, from its kind tree). */
   readonly version?: ExampleVersion
+  /** Parameters merged over the preset before the options' own (a host-defined preset). */
+  readonly parameters?: ExampleParameters
 }
 
 /**

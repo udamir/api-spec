@@ -8,12 +8,13 @@
 import {
   defineRule,
   isPlainObject,
+  type ExamplesOptions,
   type NativeRule,
   type NodeView,
   type RuleContext,
   type RuleDefinition,
 } from "../../../../core/index.ts"
-import { holdsExamples, type ExampleValidator, type ExampleValidatorOptions } from "@api-spec/jv/examples"
+import { holdsExamples, type ExampleValidator } from "@api-spec/jv/examples"
 import { portRule } from "../implementation.ts"
 import { specVersionIn, xWebhookNodes, type SpecVersion, type XWebhookNode } from "../sites.ts"
 import { documentOf } from "../tree-sites.ts"
@@ -41,7 +42,7 @@ const start = (run: ExampleRun, node: NodeView): void => {
 const validatorOf = (spec: ExampleRuleSpec, ctx: RuleContext<ExampleRun>): ExampleValidator => {
   const run = ctx.state
   if (run.validator !== undefined) return run.validator
-  const options: ExampleValidatorOptions = {
+  const options: ExamplesOptions = {
     semantics: spec.vendor ? "redocly" : "native",
     version: run.version,
     closed: spec.closed,

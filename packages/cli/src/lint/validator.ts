@@ -6,7 +6,7 @@
  * `xml`, `example`), ajv-errors' `errorMessage` and formats are not validated; violations are typed (`pointer`,
  * `keyword`, and for `required` and `dependentRequired` the missing `property`), never the validator's English messages.
  */
-import { DocumentValidator as JsonDocumentValidator, type AjvError } from '@api-spec/jv';
+import { DocumentValidator as JsonDocumentValidator, presets, type AjvError } from '@api-spec/jv';
 import {
   escapeSegment,
   formatPointer,
@@ -55,13 +55,10 @@ export function documentRef(pointer: string): string {
 /** A validator over one assembled document. */
 export function documentValidator(document: JsonObject): DocumentValidator {
   const jv = new JsonDocumentValidator(document, {
+    ...presets.ajv,
     dialect: 'draft2020-12',
-    metaValidation: false,
+    metaValidation: 'off',
     ignoreFormats: true,
-    cycles: 'follow',
-    refSiblings: true,
-    unicodeRegExp: true,
-    ignoreErrorMessage: true,
   });
   const nodes = new Map<string, ReturnType<JsonDocumentValidator['nodeAt']>>();
   const nodeAt = (pointer: string): ReturnType<JsonDocumentValidator['nodeAt']> => {

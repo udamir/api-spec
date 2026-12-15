@@ -1,23 +1,26 @@
-// The example validator of a document: one per (bundle root, semantics, version, closed), shared by every rule and
-// site; its DocumentValidator is prepared on the first item. Results are memoized per source location: an object value
+// The example validator of a document: one per (bundle root, resolved parameters), shared by every rule and site; its
+// DocumentValidator is prepared on the first item. Results are memoized per source location: an object value
 // validated against the same schema node in the same scope (a component example referenced from many sites) is
-// validated once, its outcome kept relative to the value and placed at each item.
+// validated once, its outcome kept relative to the value and placed at each item. Every choice the parameters make
+// (finders, checker, wording, memo key) is made when the validator is created.
 
 import { fromPointer, isObjectLike, isPlainObject, type JsonPath } from "../base.ts"
 import type { SNode } from "../node.ts"
 import type { Scope } from "../types.ts"
+import type { DocumentValidator } from "../document.ts"
 import {
-  redoclyChecker,
+  checkerOf,
   shareable,
-  spectralChecker,
+  validatorOf,
   type Checker,
   type CheckerSetup,
   type Outcome,
+  type Target,
 } from "./checkers.ts"
+import { findersOf } from "./items.ts"
+import type { Finder } from "./finders.ts"
 import { isRef, toPointer, valueAt } from "./json.ts"
-import { nativeExampleMessage } from "./native-wording.ts"
-import { itemsOf } from "./items.ts"
-import { spectralOasChecker, spectralSite } from "./spectral-site.ts"
+import { keyOfParameters, resolveParameters } from "./resolve.ts"
 import { schemaPositions } from "./table-more.ts"
 import type {
   ExampleItem,
@@ -25,38 +28,11 @@ import type {
   ExampleValidator,
   ExampleValidatorOptions,
   JsonPath as Path,
+  ResolvedExampleParameters,
+  Semantics,
   SiteKind,
 } from "./types.ts"
-
-const MESSAGE = "Example value must conform to the schema"
-
-/** Whether objects are closed: the option, else Redocly's default (closed) and Spectral's (open). */
-const closedOf = (options: ExampleValidatorOptions): boolean => options.closed ?? options.semantics === "redocly"
-
-const isOpenApi = (options: ExampleValidatorOptions): boolean => options.version.startsWith("oas")
-
-/** Places an outcome at the item, in the semantics' wording. */
-const place = (options: ExampleValidatorOptions, item: ExampleItem, outcome: Outcome): ExampleResult[] => {
-  const kind = outcome.errored ? "errored" : "invalid"
-  if (options.semantics !== "redocly")
-    return outcome.problems.map((problem) => {
-      const path = [...item.at, ...problem.path]
-      const message =
-        options.semantics === "native" ? nativeExampleMessage(problem.message, item.at, path) : problem.message
-      return { path, message, onKey: false, kind }
-    })
-  if (outcome.errored) {
-    const message = `Example validation errored: ${outcome.problems.map((problem) => problem.message).join("")}.`
-    return [{ path: item.erroredAt ?? fromPointer(item.schema), message, onKey: false, kind }]
-  }
-  return outcome.problems.map((problem) => ({
-    path: [...item.at, ...problem.path],
-    message: `${MESSAGE}: ${problem.message}.`,
-    onKey: problem.onKey,
-    ...(problem.suggest === undefined ? {} : { suggest: problem.suggest }),
-    kind,
-  }))
-}
+import { placeOutcome, placing, usesPlaceholder, type Placing } from "./wording.ts"
 
 /** The memo of one validator: outcomes by value object, then by (node, scope, options, wording) key. */
 class Memo {
@@ -89,100 +65,160 @@ class Memo {
   }
 }
 
-/** The memo key of an item on a node: what the outcome depends on besides the value. */
-const keyOf = (memo: Memo, setup: Setup, item: ExampleItem, node: SNode): string => {
-  const last = item.at.length === 0 ? "" : String(item.at.at(-1))
-  const base = `${memo.idOf(node)}:${item.scope}:${String(item.allErrors ?? false)}`
-  if (setup.semantics !== "redocly") return `${base}:${last}` // Spectral's wording names the last segment
-  // Redocly's context walk reads the schema object at the item's pointer
-  const schema = valueAt(setup.root, fromPointer(item.schema))
-  return isObjectLike(schema) ? `${base}:${memo.idOf(schema)}` : `${base}:${item.schema}`
+/** The memo key of an item on a node: what the outcome depends on besides the value (derived from the parameters). */
+type KeyOf = (memo: Memo, item: ExampleItem, node: SNode) => string
+
+const baseKey = (memo: Memo, item: ExampleItem, node: SNode): string =>
+  `${memo.idOf(node)}:${item.scope}:${String(item.allErrors ?? false)}`
+
+/** The wording reads the last segment of the item's path (better-ajv-errors names it; `{subject}`). */
+const lastKey: KeyOf = (memo, item, node) =>
+  `${baseKey(memo, item, node)}:${item.at.length === 0 ? "" : String(item.at.at(-1))}`
+
+/** A detail function may read the whole path of the item. */
+const pathKey: KeyOf = (memo, item, node) => `${baseKey(memo, item, node)}:${toPointer(item.at)}`
+
+/** The context walk (`forbidScopedMembers`) reads the schema object at the item's pointer. */
+const schemaKey =
+  (root: unknown, inner: KeyOf): KeyOf =>
+  (memo, item, node) => {
+    const schema = valueAt(root, fromPointer(item.schema))
+    return `${inner(memo, item, node)}:${isObjectLike(schema) ? memo.idOf(schema) : item.schema}`
+  }
+
+const keyFor = (parameters: ResolvedExampleParameters, place: Placing, root: unknown): KeyOf => {
+  const detail = parameters.wording.detail
+  const subject = usesPlaceholder(place.invalid, "subject") || usesPlaceholder(place.errored, "subject")
+  let key: KeyOf = baseKey
+  if (typeof detail === "function") key = pathKey
+  else if (detail === "betterAjv" || subject) key = lastKey
+  return parameters.forbidScopedMembers ? schemaKey(root, key) : key
 }
 
-interface Setup extends CheckerSetup {
-  readonly semantics: ExampleValidatorOptions["semantics"]
+/** A site validated as one call of Spectral's `oasExample` (`metaValidation: "firstPerSite"`). */
+type SiteMode = (validator: Validator, items: readonly ExampleItem[]) => ExampleResult[]
+
+/** An outcome reported as a result of the value (the site mode: no errored kind). */
+const asInvalid = (outcome: Outcome): Outcome => (outcome.errored ? { ...outcome, errored: false } : outcome)
+
+const isIssue = (outcome: Outcome): boolean => outcome.errored
+
+/**
+ * The site's items on the node of the first, in its scope: the first defined value checked with the meta-schema; when
+ * its schema does not compile there, the later values on the validator without the check (unless OpenAPI 2.0 rewrites,
+ * where Spectral compiles a fresh copy per value).
+ */
+const firstPerSite: SiteMode = (validator, items) => {
+  const head = items[0]
+  if (head === undefined) return []
+  const checker = validator.checker()
+  const node = checker.validator.nodeAt(head.schema)
+  if (node === undefined) return []
+  let target: Target = { validator: checker.validator, node }
+  let compiled = false
+  const results: ExampleResult[] = []
+  for (const item of items) {
+    const value = checker.valueOf(item)
+    const outcome = checker.outcomeOn(target, { ...item, scope: head.scope }, value)
+    if (value !== undefined && !compiled && !validator.parameters.oas2 && isIssue(outcome))
+      target = validator.laterTarget(head.schema, target)
+    if (value !== undefined) compiled = true
+    results.push(...validator.place(item, asInvalid(outcome)))
+  }
+  return results
 }
 
 class Validator implements ExampleValidator {
-  readonly semantics: ExampleValidatorOptions["semantics"]
+  readonly semantics: Semantics
   readonly version: ExampleValidatorOptions["version"]
-  private readonly options: ExampleValidatorOptions
-  private readonly setup: Setup
-  private checker: Checker | undefined
+  readonly parameters: ResolvedExampleParameters
   readonly memo = new Memo()
+  private readonly setup: CheckerSetup
+  private readonly finders: ReadonlyMap<SiteKind, Finder>
+  private readonly placed: Placing
+  private readonly keyOf: KeyOf
+  private readonly siteMode: SiteMode | null
+  private built: Checker | undefined
+  private later: DocumentValidator | undefined
 
-  constructor(root: unknown, options: ExampleValidatorOptions) {
-    this.semantics = options.semantics
+  constructor(root: unknown, options: ExampleValidatorOptions, parameters: ResolvedExampleParameters) {
+    this.semantics = options.semantics ?? "native"
     this.version = options.version
-    this.options = options
+    this.parameters = parameters
     const schemas = options.schemas ?? (() => schemaPositions(root, options.version))
-    this.setup = {
-      root,
-      version: options.version,
-      closed: closedOf(options),
-      schemas,
-      semantics: options.semantics,
-    }
+    this.setup = { root, version: options.version, schemas, parameters }
+    this.finders = findersOf(parameters, root)
+    this.placed = placing(parameters.wording, parameters.compileIssueAt === "schema")
+    this.keyOf = keyFor(parameters, this.placed, root)
+    this.siteMode = parameters.metaValidation === "firstPerSite" && !parameters.closed ? firstPerSite : null
   }
 
-  private checkerOf(): Checker {
-    this.checker ??= this.build()
-    return this.checker
+  checker(): Checker {
+    this.built ??= checkerOf(this.setup)
+    return this.built
   }
 
-  private build(): Checker {
-    if (this.semantics === "redocly") return redoclyChecker(this.setup)
-    if (this.semantics === "spectral" && isOpenApi(this.options) && !this.setup.closed)
-      return spectralOasChecker(this.setup)
-    return spectralChecker(this.setup)
+  /** The schema of a site on the validator without the meta-schema check (Ajv's later compiles of the same copy). */
+  laterTarget(pointer: string, first: Target): Target {
+    this.later ??= validatorOf(this.setup, "off")
+    const node = this.later.nodeAt(pointer)
+    /* v8 ignore next -- the pointer named a node of the same document on the first validator */
+    return node === undefined ? first : { validator: this.later, node }
+  }
+
+  place(item: ExampleItem, outcome: Outcome): ExampleResult[] {
+    return placeOutcome(this.placed, item, outcome)
   }
 
   itemsAt(kind: SiteKind, value: unknown, at: Path, scope: Scope): readonly ExampleItem[] {
     if (!isPlainObject(value)) return []
-    return itemsOf(this.setup, { kind, value, at, scope })
+    const finder = this.finders.get(kind)
+    return finder === undefined ? [] : finder({ kind, value, at, scope })
   }
 
   validate(item: ExampleItem): readonly ExampleResult[] {
-    const checker = this.checkerOf()
+    const checker = this.checker()
     const node = checker.validator.nodeAt(item.schema)
     if (node === undefined) return []
     const value = checker.valueOf(item)
     const outcome =
       (item.shared === true || isRef(item.value)) && shareable(value)
-        ? this.memo.outcome(value, keyOf(this.memo, this.setup, item, node), () => checker.outcome(item, node, value))
+        ? this.memo.outcome(value, this.keyOf(this.memo, item, node), () => checker.outcome(item, node, value))
         : checker.outcome(item, node, value)
-    return place(this.options, item, outcome)
+    return this.place(item, outcome)
   }
 
   validateSite(kind: SiteKind, value: unknown, at: Path, scope: Scope): readonly ExampleResult[] {
     const items = this.itemsAt(kind, value, at, scope)
-    if (this.semantics === "spectral" && isOpenApi(this.options) && !this.setup.closed)
-      return spectralSite(this.setup, items)
+    if (this.siteMode !== null) return this.siteMode(this, items)
     return items.flatMap((item) => this.validate(item))
   }
-}
-
-/** A validator for a root that is not an object: no items, no results. */
-const EMPTY: Omit<ExampleValidator, "semantics" | "version"> = {
-  itemsAt: () => [],
-  validate: () => [],
-  validateSite: () => [],
 }
 
 const validators = new WeakMap<object, Map<string, ExampleValidator>>()
 
 /**
  * The example validator of a document for these options, created on first use and shared by every caller with the
- * same root and options (`schemas` is read from the first caller's options).
+ * same root, semantics and resolved parameters (`schemas` is read from the first caller's options).
  */
 export const exampleValidator = (root: unknown, options: ExampleValidatorOptions): ExampleValidator => {
-  if (!isObjectLike(root)) return { ...EMPTY, semantics: options.semantics, version: options.version }
-  const key = `${options.semantics}:${options.version}:${String(closedOf(options))}`
+  const parameters = resolveParameters(options)
+  const semantics = options.semantics ?? "native"
+  if (!isObjectLike(root))
+    return {
+      semantics,
+      version: options.version,
+      parameters,
+      itemsAt: () => [],
+      validate: () => [],
+      validateSite: () => [],
+    }
+  const key = `${semantics}:${options.version}:${keyOfParameters(parameters)}`
   const byKey = validators.get(root) ?? new Map<string, ExampleValidator>()
   validators.set(root, byKey)
   let validator = byKey.get(key)
   if (validator === undefined) {
-    validator = new Validator(root, options)
+    validator = new Validator(root, options, parameters)
     byKey.set(key, validator)
   }
   return validator
@@ -202,11 +238,13 @@ export const validateExample = (
   schema: string | JsonPath,
   value: unknown,
   options: ValidateExampleOptions,
-): readonly ExampleResult[] =>
-  exampleValidator(root, options).validate({
+): readonly ExampleResult[] => {
+  const { scope, at, ...validatorOptions } = options
+  return exampleValidator(root, validatorOptions).validate({
     schema: typeof schema === "string" ? schema : toPointer(schema),
     value,
-    at: options.at ?? [],
-    scope: options.scope ?? null,
+    at: at ?? [],
+    scope: scope ?? null,
     member: "example",
   })
+}

@@ -11,6 +11,7 @@
 
 import {
   exampleValidator,
+  resolveParameters,
   type ExampleValidator,
   type ExampleVersion,
   type SchemaPosition,
@@ -50,6 +51,7 @@ export const SCHEMA_POSITIONS: RuleDefinition<SchemaPosition[]> = defineRule<Sch
 /** A validator of a document without examples (no version): no items, no results. */
 const none = (semantics: Semantics, version: ExampleVersion): ExampleValidator => ({
   semantics,
+  parameters: resolveParameters({ semantics, version }),
   version,
   itemsAt: () => [],
   validate: () => [],
@@ -79,12 +81,7 @@ export class RunExamples {
   validator(options: ExamplesOptions): ExampleValidator {
     const version = options.version ?? exampleVersionOf(this.#host.version)
     if (version === undefined) return none(options.semantics, "oas3_2")
-    return exampleValidator(this.#host.root, {
-      semantics: options.semantics,
-      version,
-      ...(options.closed === undefined ? {} : { closed: options.closed }),
-      schemas: () => this.#schemas(),
-    })
+    return exampleValidator(this.#host.root, { ...options, version, schemas: () => this.#schemas() })
   }
 
   #schemas(): readonly SchemaPosition[] {

@@ -3,7 +3,7 @@
 // equal what Spectral's functions get from Ajv for the resolved, prepared copy of the schema (oasExample, oasSchema):
 // OpenAPI request/response scope and `nullable` are options of the call, not rewritten copies.
 
-import { getProp, isObject, isObjectLike, type Segment } from "./base.ts"
+import { getProp, isObject, isObjectLike, itemAt, type Segment } from "./base.ts"
 import { rootIssue } from "./compile-issue.ts"
 import { replayFor, someNode } from "./replay.ts"
 import { Compiler, type CompilerOptions } from "./compiler.ts"
@@ -13,26 +13,36 @@ import { metaRegistry, schemaInvalid, type MetaRegistry, type MetaValidator } fr
 import { SNode } from "./node.ts"
 import { issueOf } from "./overflow.ts"
 import type { Programs } from "./eval-ops.ts"
-import { validateWith } from "./prepared.ts"
+import { tuneState, validateWith } from "./prepared.ts"
 import { Resources } from "./resources.ts"
-import { resolvedView, spectralCopy } from "./spectral-copy.ts"
+import { nullableAt, resolvedView, spectralCopy } from "./spectral-copy.ts"
 import { rewriteNullable, schemaResults } from "./spectral-results.ts"
 import { State } from "./state.ts"
-import type {
-  AjvError,
-  CheckOptions,
-  CheckResult,
-  CompileIssue,
-  DocumentValidatorOptions,
-  SchemaResult,
-  Scope,
-} from "./types.ts"
+import { DOCUMENT_DEFAULTS, resolveCore, type Core, type CoreParameters } from "./parameters.ts"
+import { issueResults } from "./standalone.ts"
+import type { AjvError, CheckOptions, CheckResult, CompileIssue, DialectName, SchemaResult, Scope } from "./types.ts"
 
-const SCOPES: ReadonlyMap<Scope, number> = new Map([
-  [null, SCOPE_NONE],
-  ["request", SCOPE_REQUEST],
-  ["response", SCOPE_RESPONSE],
-])
+/**
+ * Options of a document-bound validator: the dialect of the document's schemas, the core parameters (the defaults are
+ * Spectral's resolved document: siblings of `$ref` dropped, cycles cut, the meta-schema checked on every call, missing
+ * references ignored) and an overlay.
+ */
+export interface DocumentValidatorOptions extends CoreParameters {
+  /** Dialect of the document's schemas: `draft4` for OpenAPI 2.0/3.0 (default), `draft2020-12` for 3.1/3.2, `draft7` for AsyncAPI. */
+  readonly dialect?: Exclude<DialectName, "auto">
+  /**
+   * Objects of the document read as other objects: a changed view of the document without copying it (Redocly's
+   * closed schemas). Every schema object, reference target and the search for cut references read through it; meta-schema
+   * validation and the nullable message do not, so it needs `metaValidation: "off"` and no `nullableMessage`.
+   */
+  readonly overlay?: ReadonlyMap<object, object>
+}
+
+/** The number of a check's scope (an unknown scope is none). */
+const scopeOf = (scope: Scope | undefined): number => {
+  if (scope === "request") return SCOPE_REQUEST
+  return scope === "response" ? SCOPE_RESPONSE : SCOPE_NONE
+}
 
 const MUST_EXIST = '#{{print("property")}}must exist'
 
@@ -45,29 +55,63 @@ interface Side {
   readonly programs: WeakMap<SNode, Programs | null>
 }
 
+/**
+ * What a check of a node runs once its meta-schema verdict, compile issue and programs are known to pass: the side, the
+ * root, its programs and (messages side) the counting flags. Kept per node and allErrors setting, so that a repeated
+ * check skips the lookups that lead to them.
+ */
+interface Run {
+  readonly side: Side
+  readonly root: SNode
+  readonly programs: Programs | null
+  readonly counted: boolean
+  readonly verdictFirst: boolean
+}
+
 /** The compiler options of a document validator; `errorMessages` for the allErrors side (ajv-errors). */
-const compilerOptions = (options: DocumentValidatorOptions, vocab: Vocab, errorMessages: boolean): CompilerOptions => ({
+const compilerOptions = (core: Core, vocab: Vocab, errorMessages: boolean): CompilerOptions => ({
   vocab,
-  oas2: options.oas2 ?? false,
-  applyRefSiblings: options.refSiblings ?? false,
-  unicodeRegExp: options.unicodeRegExp ?? false,
-  assertFormats: !(options.ignoreFormats ?? false),
+  oas2: core.oas2,
+  applyRefSiblings: core.refSiblings === "apply",
+  unicodeRegExp: core.unicodeRegExp,
+  assertFormats: !core.ignoreFormats,
   errorMessages,
-  discriminator: options.discriminator ?? false,
+  discriminator: core.discriminator,
 })
 
-/** The validation state of a compiler: Ajv's `multipleOfPrecision`, schema paths across applied `$ref` siblings. */
-const newState = (compiler: Compiler, options: DocumentValidatorOptions): State => {
+/** The validation state of a compiler: the engine parameters, schema paths across applied `$ref` siblings. */
+const newState = (compiler: Compiler, core: Core): State => {
   const st = new State(compiler)
-  st.precision = options.multipleOfPrecision
+  tuneState(st, core)
   st.refPaths = compiler.applyRefSiblings
   return st
 }
 
 /** `errorMessage` makes validity Ajv's error count, and child messages take errors from anywhere (prepared.ts). */
-const messageFlags = (compiler: Compiler, root: SNode, st: State): void => {
-  st.counted = someNode(compiler, root, (node) => node.em !== null)
-  st.verdictFirst = !someNode(compiler, root, (node) => node.em !== null && (node.em.props ?? node.em.items) !== null)
+const messageFlags = (compiler: Compiler, root: SNode): readonly [counted: boolean, verdictFirst: boolean] => [
+  someNode(compiler, root, (node) => node.em !== null),
+  !someNode(compiler, root, (node) => node.em !== null && (node.em.props ?? node.em.items) !== null),
+]
+
+/** The scope and allErrors setting of a check, and the runs kept for them. */
+interface Checked {
+  readonly scope: number
+  readonly allErrors: boolean
+  readonly runs: WeakMap<SNode, Run>
+}
+
+/** The index of a scope and allErrors setting in `DocumentValidator.runs`. */
+const runSlot = (scope: number, allErrors: boolean): number => scope * 2 + (allErrors ? 1 : 0)
+
+/** Validates `value` on a known run: its programs current on the compiler and the state, the scope set. */
+const run = (known: Run, value: unknown, scope: number, allErrors: boolean): AjvError[] | CompileIssue | null => {
+  const { compiler, st } = known.side
+  compiler.programs = known.programs
+  st.programs = known.programs
+  st.counted = known.counted
+  st.verdictFirst = known.verdictFirst
+  st.scope = scope
+  return validateWith(st, known.root, value, allErrors)
 }
 
 /**
@@ -79,40 +123,54 @@ export class DocumentValidator {
   readonly resources: Resources
   /** @internal */
   readonly compiler: Compiler
-  private readonly options: DocumentValidatorOptions
+  private readonly core: Core
+  /** `core.nullableMessage`, read on every check: an own field, one load. */
+  private readonly nullableMessage: boolean
   private readonly registry: MetaRegistry | null
+  /** The nodes already checked against the meta-schema (`metaValidation: "first"`), else `null`. */
+  private readonly metaChecked: WeakSet<SNode> | null
   private readonly st: State
   private readonly byPointer = new Map<string, SNode>()
   private readonly deep = new WeakMap<object, boolean>()
   private readonly slow = new WeakMap<SNode, Map<string, CompileIssue | null>>()
   private readonly messages = new WeakMap<SNode, boolean>()
-  private readonly views = new WeakMap<SNode, unknown>()
   /** Nodes whose schema could not be prepared, with the issue (a schema nested too deeply). */
   private readonly failed = new WeakMap<SNode, CompileIssue>()
+  /** Some node is in `failed` (most documents have none: a check then skips the lookup). */
+  private anyFailed = false
+  private readonly views = new WeakMap<SNode, unknown>()
+  /**
+   * The runs of nodes whose checks passed the meta-schema and compile checks, per scope and allErrors setting
+   * (`runSlot`): the meta-schema check of the slow path depends on both.
+   */
+  private readonly runs: readonly WeakMap<SNode, Run>[] = Array.from({ length: 6 }, () => new WeakMap())
   /** ajv-errors' `errorMessage` exists on Spectral's allErrors instance only: a second compiler prepares it. */
   private messageSide: Side | null = null
   private readonly main: Side
 
   /**
    * A validator of the schemas of `document` (read in place, never copied or changed).
-   * @throws TypeError when `overlay` is given with `metaValidation` not `false` or with `nullableMessage`.
+   * @throws TypeError when `overlay` is given with `metaValidation` not `"off"` or with `nullableMessage`.
    */
   constructor(document: unknown, options: DocumentValidatorOptions = {}) {
-    this.options = options
+    const core = resolveCore(options, DOCUMENT_DEFAULTS)
+    this.core = core
+    this.nullableMessage = core.nullableMessage
     const name = instanceOf(options.dialect ?? "draft4")
     const overlay = options.overlay
-    if (overlay !== undefined && (options.metaValidation !== false || options.nullableMessage === true))
-      throw new TypeError("a document overlay needs metaValidation: false and no nullableMessage")
+    if (overlay !== undefined && (core.metaValidation !== "off" || core.nullableMessage))
+      throw new TypeError('a document overlay needs metaValidation: "off" and no nullableMessage')
     this.resources = new Resources(document, {
       idKey: null,
       cuts: true,
-      followCycles: options.cycles === "follow",
+      followCycles: core.cycles === "follow",
       ...(overlay === undefined ? {} : { overlay }),
     })
-    const registry = metaRegistry(name, !(options.ignoreFormats ?? false))
-    this.compiler = new Compiler(this.resources, compilerOptions(options, registry.instance.vocab, false))
-    this.registry = options.metaValidation === false ? null : registry
-    this.st = newState(this.compiler, options)
+    const registry = metaRegistry(name, !core.ignoreFormats, core.isolatedMetaSchemas)
+    this.compiler = new Compiler(this.resources, compilerOptions(core, registry.instance.vocab, false))
+    this.registry = core.metaValidation === "off" ? null : registry
+    this.metaChecked = core.metaValidation === "first" ? new WeakSet() : null
+    this.st = newState(this.compiler, core)
     this.main = { compiler: this.compiler, st: this.st, programs: new WeakMap() }
   }
 
@@ -137,6 +195,7 @@ export class DocumentValidator {
       if (issue === undefined) throw error
       const node = SNode.of(K_NORMAL, raw)
       this.failed.set(node, issue)
+      this.anyFailed = true
       return node
     }
   }
@@ -147,7 +206,16 @@ export class DocumentValidator {
    * issue Spectral reports as the message.
    */
   check(node: SNode, value: unknown, options: CheckOptions = {}): CheckResult {
-    const failed = this.failed.get(node)
+    const outcome = this.outcomeOf(node, value, options)
+    return outcome !== null && !Array.isArray(outcome) && outcome.missing ? "skip" : outcome
+  }
+
+  /**
+   * `check` with the issue of a missing or cut reference instead of `"skip"` (for `missingRefs: "report"`).
+   * @internal
+   */
+  outcomeOf(node: SNode, value: unknown, options: CheckOptions = {}): AjvError[] | CompileIssue | null {
+    const failed = this.anyFailed ? this.failed.get(node) : undefined
     if (failed !== undefined) return failed
     try {
       return this.checked(node, value, options)
@@ -158,32 +226,36 @@ export class DocumentValidator {
     }
   }
 
-  private checked(node: SNode, value: unknown, options: CheckOptions): CheckResult {
-    const scope = SCOPES.get(options.scope ?? null) ?? SCOPE_NONE
+  private checked(node: SNode, value: unknown, options: CheckOptions): AjvError[] | CompileIssue | null {
+    const scope = scopeOf(options.scope)
     const allErrors = options.allErrors ?? false
-    const meta = this.metaIssue(node, scope, allErrors)
-    if (meta !== null) return meta
-    const outcome = this.outcome(node, value, scope, allErrors)
-    // only type errors change, so the view (a copy of the resolved schema) is made for them only
-    if (Array.isArray(outcome) && this.options.nullableMessage === true && outcome.some(isTypeError))
-      rewriteNullable(this.nullableView(node), outcome)
+    const runs = itemAt(this.runs, runSlot(scope, allErrors))
+    const known = runs.get(node)
+    let outcome: AjvError[] | CompileIssue | null
+    if (known === undefined) {
+      const meta = this.metaIssue(node, scope, allErrors)
+      if (meta !== null) return meta
+      outcome = this.outcome(node, value, { scope, allErrors, runs })
+    } else outcome = run(known, value, scope, allErrors)
+    if (Array.isArray(outcome) && this.nullableMessage) this.rewriteNullable(node, outcome)
     return outcome
   }
 
   /** The compile issue or the validation of the schema, on the compiler of the allErrors setting. */
-  private outcome(node: SNode, value: unknown, scope: number, allErrors: boolean): CheckResult {
-    const messages = allErrors && this.options.ignoreErrorMessage !== true && this.hasMessages(node)
+  private outcome(node: SNode, value: unknown, at: Checked): AjvError[] | CompileIssue | null {
+    const { scope, allErrors } = at
+    const messages = allErrors && !this.core.ignoreErrorMessage && this.hasMessages(node)
     const side = messages ? this.messagesSide() : this.main
     const target = side.compiler === this.compiler ? node : side.compiler.node(node.raw)
     const root = this.rootOf(side.compiler, target)
     side.compiler.programs = this.programsOf(side, root)
     const issue = rootIssue(side.compiler, target)
-    if (issue !== null) return issue.missing ? "skip" : issue
-    const st = side.st
-    st.programs = side.compiler.programs
-    if (side !== this.main) messageFlags(side.compiler, root, st)
-    st.scope = scope
-    return validateWith(st, root, value, allErrors)
+    if (issue !== null) return issue
+    const [counted, verdictFirst] =
+      side === this.main ? [side.st.counted, side.st.verdictFirst] : messageFlags(side.compiler, root)
+    const known: Run = { side, root, programs: side.compiler.programs, counted, verdictFirst }
+    at.runs.set(node, known)
+    return run(known, value, scope, allErrors)
   }
 
   /** The schema has ajv-errors' `errorMessage` somewhere (references followed; a schema of it alone is a keyword). */
@@ -199,8 +271,8 @@ export class DocumentValidator {
 
   private messagesSide(): Side {
     if (this.messageSide === null) {
-      const compiler = new Compiler(this.resources, compilerOptions(this.options, this.compiler.vocab, true))
-      const st = newState(compiler, this.options)
+      const compiler = new Compiler(this.resources, compilerOptions(this.core, this.compiler.vocab, true))
+      const st = newState(compiler, this.core)
       this.messageSide = { compiler, st, programs: new WeakMap() }
     }
     return this.messageSide
@@ -216,18 +288,18 @@ export class DocumentValidator {
 
   private copy(node: SNode, scope: number): unknown {
     return spectralCopy(resolvedView(this.resources, node.raw), {
-      oas2: this.options.oas2 ?? false,
+      oas2: this.core.oas2,
       readOnly: scope === SCOPE_REQUEST,
       writeOnly: scope === SCOPE_RESPONSE,
     })
   }
 
-  /** What oasExample/oasSchema/schema report for `value` at `path` (resolved rules). */
+  /** What oasExample/oasSchema/schema report for `value` at `path` (a missing reference as `missingRefs` says). */
   results(node: SNode, value: unknown, path: readonly Segment[], options: CheckOptions = {}): SchemaResult[] {
     if (value === undefined) return [{ message: MUST_EXIST, path: [...path] }]
-    const outcome = this.check(node, value, options)
-    if (outcome === null || outcome === "skip") return []
-    if (!Array.isArray(outcome)) return [{ message: outcome.message, path: [...path] }]
+    const outcome = this.outcomeOf(node, value, options)
+    if (outcome === null) return []
+    if (!Array.isArray(outcome)) return issueResults(outcome, path, this.core.missingRefs === "ignore")
     return schemaResults(outcome, path, value)
   }
 
@@ -242,6 +314,21 @@ export class DocumentValidator {
     return current
   }
 
+  /**
+   * oasSchema's `rewriteNullable` on the copy of the resolved schema. With cycles cut, the type errors' schemas are read
+   * from the document as the copy has them; with cycles followed, the copy is made (only type errors change, so only
+   * for them), as the resolved view of a cycle does not end.
+   */
+  private rewriteNullable(node: SNode, errors: AjvError[]): void {
+    if (this.core.cycles === "follow") {
+      if (errors.some(isTypeError)) rewriteNullable(this.nullableView(node), errors)
+      return
+    }
+    for (const error of errors)
+      if (isTypeError(error) && nullableAt(this.resources, node.raw, error.schemaPath, this.core.oas2))
+        error.message += ",null"
+  }
+
   /** The schema seen by oasSchema's `rewriteNullable` (references resolved, OpenAPI 2.0 `x-nullable` rewritten). */
   private nullableView(node: SNode): unknown {
     if (!this.views.has(node)) this.views.set(node, this.copy(node, SCOPE_NONE))
@@ -252,13 +339,19 @@ export class DocumentValidator {
   private metaIssue(node: SNode, scope: number, allErrors: boolean): CompileIssue | null {
     const registry = this.registry
     if (registry === null) return null
+    const checked = this.metaChecked
+    if (checked !== null) {
+      if (checked.has(node)) return null
+      checked.add(node)
+    }
     const meta = registry.find(this.root(node).raw)
     if (!("valid" in meta)) return meta
     if (this.deepValid(meta, node.raw)) return null
     const key = `${scope}:${allErrors}`
     const memo = this.slow.get(node) ?? new Map<string, CompileIssue | null>()
     this.slow.set(node, memo)
-    if (memo.has(key)) return memo.get(key) ?? null
+    const memoized = memo.get(key)
+    if (memoized !== undefined) return memoized
     const errors = meta.errors(this.copy(node, scope), allErrors)
     const issue = errors.length > 0 ? schemaInvalid(errors) : null
     memo.set(key, issue)

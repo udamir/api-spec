@@ -25,12 +25,12 @@ Every `example` and `default` next to a schema in 60 OpenAPI documents of the co
 
 | Validator | Checks | Valid / invalid / issues | First pass | Warm pass | Warm checks/s |
 |---|---:|---:|---:|---:|---:|
-| jv `SchemaValidator` | 8,831 | 8,712 / 101 / 18 | 61.3 ms (57.9 ms–62.3 ms) | 1.82 ms (1.74 ms–1.87 ms) | 4,862,885 |
-| Ajv `validate` | 8,831 | 8,712 / 101 / 18 | 694 ms (663 ms–698 ms) | 3.48 ms (3.02 ms–3.73 ms) | 2,536,186 |
-| jv `DocumentValidator` | 9,078 | 8,939 / 120 / 19 | 99.5 ms (97.8 ms–104 ms) | 1.93 ms (1.88 ms–2.34 ms) | 4,713,396 |
-| Ajv `getSchema` on the document | 9,078 | 8,936 / 120 / 22 | 981 ms (958 ms–1.02 s) | 2.56 ms (2.40 ms–2.81 ms) | 3,553,033 |
+| jv `SchemaValidator` | 8,831 | 8,712 / 101 / 18 | 49.7 ms (47.5 ms–51.5 ms) | 1.90 ms (1.80 ms–2.55 ms) | 4,638,130 |
+| Ajv `validate` | 8,831 | 8,712 / 101 / 18 | 683 ms (658 ms–698 ms) | 2.98 ms (2.90 ms–3.88 ms) | 2,961,435 |
+| jv `DocumentValidator` | 9,078 | 8,939 / 120 / 19 | 98.7 ms (95.6 ms–101 ms) | 1.72 ms (1.65 ms–1.90 ms) | 5,284,051 |
+| Ajv `getSchema` on the document | 9,078 | 8,936 / 120 / 22 | 962 ms (950 ms–1.01 s) | 2.49 ms (2.40 ms–2.87 ms) | 3,641,396 |
 
-2026-12-14T17:38:27Z, Node v26.13.1, darwin-arm64, Apple M5 Pro (15 cores, 24 GiB), load average 3.92 / 4.18 / 5.16 at the start, 2.37 / 3.71 / 4.93 at the end (**high load**: the numbers are less reliable).
+2026-12-15T13:43:57Z, Node v26.13.1, darwin-arm64, Apple M5 Pro (15 cores, 24 GiB), load average 1.92 / 5.29 / 6.18 at the start, 2.65 / 4.93 / 5.99 at the end.
 
 ## Compile time
 
@@ -38,12 +38,12 @@ The schemas of the same checks compiled without validating: `prepare` and `ajv.c
 
 | Validator | Schemas | Not compiled | Compile |
 |---|---:|---:|---:|
-| jv `SchemaValidator` | 8,831 | – | 55.9 ms (52.2 ms–56.8 ms) |
-| Ajv `validate` | 8,831 | 18 | 592 ms (586 ms–597 ms) |
-| jv `DocumentValidator` | 9,078 | – | 49.0 ms (47.6 ms–51.4 ms) |
-| Ajv `getSchema` on the document | 9,078 | 22 | 870 ms (785 ms–896 ms) |
+| jv `SchemaValidator` | 8,831 | – | 46.0 ms (43.1 ms–49.0 ms) |
+| Ajv `validate` | 8,831 | 18 | 584 ms (476 ms–590 ms) |
+| jv `DocumentValidator` | 9,078 | – | 48.1 ms (47.5 ms–48.2 ms) |
+| Ajv `getSchema` on the document | 9,078 | 22 | 881 ms (865 ms–897 ms) |
 
-2026-12-14T17:39:27Z, Node v26.13.1, darwin-arm64, Apple M5 Pro (15 cores, 24 GiB), load average 2.66 / 3.75 / 4.94 at the start, 2.48 / 3.52 / 4.77 at the end.
+2026-12-15T13:45:40Z, Node v26.13.1, darwin-arm64, Apple M5 Pro (15 cores, 24 GiB), load average 1.98 / 4.45 / 5.76 at the start, 3.19 / 4.33 / 5.62 at the end.
 
 ## Import and startup
 
@@ -51,12 +51,12 @@ A fresh Node process imports one entry (the build in `dist/`): the import time i
 
 | Import | Import time | Process | Over the floor |
 |---|---:|---:|---:|
-| Node, nothing imported | 0.01 ms (0.01 ms–0.01 ms) | 53.8 ms (52.9 ms–55.9 ms) | – |
-| `@api-spec/jv` | 4.61 ms (4.44 ms–4.69 ms) | 59.0 ms (58.0 ms–61.4 ms) | 5.16 ms |
-| `@api-spec/jv/examples` | 5.76 ms (5.60 ms–5.88 ms) | 60.4 ms (58.7 ms–63.2 ms) | 6.60 ms |
-| Ajv (draft 4 and 2020-12 builds, ajv-formats) | 11.2 ms (11.0 ms–11.5 ms) | 65.5 ms (64.3 ms–69.7 ms) | 11.6 ms |
+| Node, nothing imported | 0.01 ms (0.01 ms–0.01 ms) | 53.7 ms (52.3 ms–55.4 ms) | – |
+| `@api-spec/jv` | 4.46 ms (4.38 ms–4.75 ms) | 58.2 ms (56.6 ms–61.0 ms) | 4.52 ms |
+| `@api-spec/jv/examples` | 5.57 ms (5.46 ms–6.55 ms) | 59.2 ms (57.7 ms–65.1 ms) | 5.56 ms |
+| Ajv (draft 4 and 2020-12 builds, ajv-formats) | 11.1 ms (10.9 ms–12.7 ms) | 64.1 ms (63.0 ms–68.1 ms) | 10.4 ms |
 
-2026-12-14T17:40:23Z, Node v26.13.1, darwin-arm64, Apple M5 Pro (15 cores, 24 GiB), load average 2.48 / 3.52 / 4.77 at the start, 2.36 / 3.47 / 4.75 at the end.
+2026-12-15T13:48:05Z, Node v26.13.1, darwin-arm64, Apple M5 Pro (15 cores, 24 GiB), load average 1.96 / 3.65 / 5.23 at the start, 1.89 / 3.60 / 5.21 at the end.
 
 ## Format checks
 

@@ -5,6 +5,51 @@
 ```ts
 
 // @public
+export interface AjvError {
+    emUsed?: boolean;
+    instancePath: string;
+    keyword: string;
+    message: string;
+    params: Record<string, unknown>;
+    propertyName?: string;
+    schemaPath: string;
+}
+
+// @public
+export interface CoreParameters {
+    readonly acceptBooleanRoot?: boolean;
+    readonly cycles?: "cut" | "follow";
+    readonly defaultDialect?: Exclude<DialectName, "auto">;
+    readonly discriminator?: boolean;
+    readonly duplicateIdError?: boolean;
+    readonly ignoreErrorMessage?: boolean;
+    readonly ignoreFormats?: boolean;
+    readonly isolatedMetaSchemas?: boolean;
+    readonly maxDepth?: number;
+    readonly metaValidation?: MetaValidation;
+    readonly missingRefs?: "report" | "ignore";
+    readonly multipleOfPrecision?: number | undefined;
+    readonly nullableMessage?: boolean;
+    readonly oas2?: boolean;
+    readonly ownPropertiesOnly?: boolean;
+    readonly refSiblings?: "drop" | "apply";
+    readonly unicodeRegExp?: boolean;
+}
+
+// @public
+export interface DetailContext {
+    readonly errors: readonly AjvError[];
+    readonly path: JsonPath;
+    readonly value: unknown;
+}
+
+// @public
+export type DetailFormatter = (error: AjvError, context: DetailContext) => string;
+
+// @public
+export type DialectName = "auto" | "draft4" | "draft6" | "draft7" | "draft2019-09" | "draft2020-12";
+
+// @public
 export interface ExampleItem {
     readonly allErrors?: boolean;
     readonly at: JsonPath;
@@ -18,6 +63,23 @@ export interface ExampleItem {
 
 // @public
 export type ExampleMember = "example" | "examples" | "default" | "value" | "payload" | "headers";
+
+// @public
+export type ExampleMetaValidation = MetaValidation | "firstPerSite";
+
+// @public
+export interface ExampleParameters extends Omit<CoreParameters, "metaValidation" | "defaultDialect"> {
+    readonly allErrors?: boolean;
+    readonly closed?: boolean;
+    readonly compileIssueAt?: "value" | "schema";
+    readonly dialects?: Partial<Record<ExampleVersion, Exclude<DialectName, "auto">>>;
+    readonly forbidScopedMembers?: boolean;
+    readonly items?: Partial<Record<SiteKind, ItemRules | null>>;
+    readonly metaValidation?: ExampleMetaValidation;
+    readonly readJsonSchemaDialect?: boolean;
+    readonly refValues?: "resolve" | "literal";
+    readonly wording?: Wording;
+}
 
 // @public
 export interface ExampleResult {
@@ -42,6 +104,7 @@ export const exampleSites: (root: unknown, version: ExampleVersion) => readonly 
 // @public
 export interface ExampleValidator {
     itemsAt(kind: SiteKind, value: unknown, at: JsonPath, scope: Scope): readonly ExampleItem[];
+    readonly parameters: ResolvedExampleParameters;
     readonly semantics: Semantics;
     validate(item: ExampleItem): readonly ExampleResult[];
     validateSite(kind: SiteKind, value: unknown, at: JsonPath, scope: Scope): readonly ExampleResult[];
@@ -52,10 +115,10 @@ export interface ExampleValidator {
 export const exampleValidator: (root: unknown, options: ExampleValidatorOptions) => ExampleValidator;
 
 // @public
-export interface ExampleValidatorOptions {
-    readonly closed?: boolean;
+export interface ExampleValidatorOptions extends ExampleParameters {
+    readonly parameters?: ExampleParameters;
     readonly schemas?: () => readonly SchemaPosition[];
-    readonly semantics: Semantics;
+    readonly semantics?: Semantics;
     readonly version: ExampleVersion;
 }
 
@@ -66,7 +129,55 @@ export type ExampleVersion = "oas2" | "oas3_0" | "oas3_1" | "oas3_2" | "async2" 
 export const holdsExamples: (kind: SiteKind, value: unknown) => boolean;
 
 // @public
+export type ItemMember = "example" | "examples" | "x-example" | "default";
+
+// @public
+export interface ItemRules {
+    readonly arrayAsMap?: boolean;
+    readonly duplicatesAtFirstIndex?: boolean;
+    readonly erroredAtChild?: boolean;
+    readonly exampleHidesExamples?: boolean;
+    readonly exampleRefAtTarget?: boolean;
+    readonly exampleRefs?: "inPlace" | "atTarget" | "skip";
+    readonly examplesMap?: "exampleObjects" | "values";
+    readonly jsonSchemaFormatsOnly?: boolean;
+    readonly members?: readonly ItemMember[];
+    readonly reportMissingValue?: boolean;
+    readonly requireSide?: boolean;
+    readonly side?: "site" | "request" | "response" | "none";
+    readonly skipExternal?: boolean;
+    readonly skipNullOfNullable?: boolean;
+    readonly valueFields?: readonly ("dataValue" | "value")[];
+    readonly withoutSchema?: boolean;
+}
+
+// @public
 export type JsonPath = readonly Segment[];
+
+// @public
+export type MetaValidation = "off" | "first" | "every";
+
+// @public
+export const presets: Readonly<Record<Semantics, (version: ExampleVersion) => ResolvedExampleParameters>>;
+
+// @public
+export interface ResolvedExampleParameters extends Readonly<Required<Omit<ExampleParameters, "multipleOfPrecision" | "wording" | "items" | "dialects">>> {
+    readonly dialects: Readonly<Record<ExampleVersion, Exclude<DialectName, "auto">>>;
+    readonly items: Readonly<Record<SiteKind, ResolvedItemRules | null>>;
+    readonly multipleOfPrecision: number | undefined;
+    readonly wording: ResolvedWording;
+}
+
+// @public
+export type ResolvedItemRules = Readonly<Required<ItemRules>>;
+
+// @public
+export type ResolvedWording = Readonly<Required<Omit<Wording, "templates">> & {
+    templates: Readonly<Required<Templates>>;
+}>;
+
+// @public
+export const resolveParameters: (options: ExampleValidatorOptions) => ResolvedExampleParameters;
 
 // @public
 export interface SchemaPosition {
@@ -84,7 +195,7 @@ export type Scope = "request" | "response" | null;
 export type Segment = string | number;
 
 // @public
-export type Semantics = "spectral" | "redocly" | "native";
+export type Semantics = "spectral" | "redocly" | "native" | "ajv";
 
 // @public
 export type SiteKind = "oas:MediaType" | "oas:Parameter" | "oas:Header" | "oas:Schema" | "oas:Response" | "asyncapi:Message" | "asyncapi:Schema" | "arazzo:Schema" | "gql:Argument" | "gql:InputField";
@@ -93,12 +204,31 @@ export type SiteKind = "oas:MediaType" | "oas:Parameter" | "oas:Header" | "oas:S
 export type Suggestion = string | number | boolean | null;
 
 // @public
+export interface Templates {
+    readonly errored?: string;
+    readonly invalid?: string;
+    readonly missing?: string;
+}
+
+// @public
 export const validateExample: (root: unknown, schema: string | JsonPath, value: unknown, options: ValidateExampleOptions) => readonly ExampleResult[];
 
 // @public
 export interface ValidateExampleOptions extends ExampleValidatorOptions {
     readonly at?: JsonPath;
     readonly scope?: Scope;
+}
+
+// @public
+export interface Wording {
+    readonly decodePaths?: boolean;
+    readonly detail?: "betterAjv" | "ajvAnnotated" | "ajv" | DetailFormatter;
+    readonly errors?: "grouped" | "each";
+    readonly extraAtKey?: boolean;
+    readonly normalize?: "none" | "oneSentence";
+    readonly notes?: boolean;
+    readonly suggestions?: "none" | "closest" | "allowed";
+    readonly templates?: Templates;
 }
 
 ```

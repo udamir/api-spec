@@ -36,4 +36,7 @@ export const numberAt = (raw: Raw, key: string): number | undefined => {
 }
 
 /** True when any of `keys` is defined in `raw` (Ajv's `shouldUseGroup`). */
-export const hasAny = (raw: Raw, keys: readonly string[]): boolean => keys.some((key) => raw[key] !== undefined)
+export const hasAny = (raw: Raw, keys: readonly string[]): boolean => {
+  for (const key of keys) if (raw[key] !== undefined) return true
+  return false
+}
