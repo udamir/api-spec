@@ -296,7 +296,7 @@ export class SchemaBuilder {
         fact = { propertyName: selectorless(getProp(member, 'propertyName')), values: built.values };
       } else entries.push([key, this.#member(value, [key, member], at)]);
     }
-    const merged = this.#mergeSiblings(entries, src);
+    const merged = this.#mergeSiblings(entries, src) ?? this.#mergeBase(value, entries, src);
     const node = merged ?? this.nodes.map(entries, src);
     if (fact !== undefined) this.#fact({ owner: node, ...fact });
     return node;
@@ -410,16 +410,37 @@ export class SchemaBuilder {
     return target.scc === undefined ? merged.node : undefined;
   }
 
+  /**
+   * A schema that inherits one base, `{ …own, allOf: [{ $ref }] }`: its own keywords folded into the base the way `$ref`
+   * siblings are, its own properties first (as the render bundle merges a tree file, where `properties` precede `allOf`).
+   * An own property that only holds its place (`{}`) leaves the base's property as it is. A base on a reference cycle,
+   * or a fold without a single-keyword intersection, stays unmerged.
+   */
+  #mergeBase(value: JsonObject, entries: readonly ModelEntry[], src: string): ModelNode | undefined {
+    const target = inheritedBase(value, entries);
+    const siblings = entries.filter(([key]) => key !== 'allOf');
+    if (target?.t !== 'map' || target.scc !== undefined || siblings.some(([key]) => blocksMerge(key))) return undefined;
+    return this.#intersectMap(target.entries, siblings, src, true).node;
+  }
+
   /** A schema map with sibling keywords folded in, or the keywords that have no single-keyword intersection. */
   #intersectMap(
     target: readonly ModelEntry[],
     siblings: readonly ModelEntry[],
     src: string,
+    ownFirst = false,
   ): { readonly node?: ModelNode; readonly conflicts: readonly string[] } {
     const merged = new Map(target);
     const conflicts: string[] = [];
     for (const [key, sibling] of siblings) {
-      const folded = this.#intersect({ key, own: merged.get(key), sibling, src: childPointer(src, key), merged });
+      const folded = this.#intersect({
+        key,
+        own: merged.get(key),
+        sibling,
+        src: childPointer(src, key),
+        merged,
+        ownFirst,
+      });
       if (folded === undefined) conflicts.push(key);
       else merged.set(key, folded);
     }
@@ -439,10 +460,10 @@ export class SchemaBuilder {
     return this.#bound(key, own, sibling, src) ?? this.#fold(key, own, sibling, src);
   }
 
-  #intersectItems({ merged, own, sibling, src }: Fold): ModelNode | undefined {
+  #intersectItems({ merged, own, sibling, src, ownFirst }: Fold): ModelNode | undefined {
     // The unprefixed items of both schemas apply to the same positions.
     if (merged.has('prefixItems') || merged.has('unevaluatedItems') || merged.has('contains')) return undefined;
-    if (own !== undefined) return this.#intersectSchemas(own, sibling, src);
+    if (own !== undefined) return this.#intersectSchemas(own, sibling, src, ownFirst);
     const type = merged.get('type');
     return type !== undefined && typesOf(type).includes('array') ? sibling : undefined;
   }
@@ -502,39 +523,40 @@ export class SchemaBuilder {
   /**
    * `properties`: each sibling property intersected with the target's; a property the target does not declare is added
    * only where nothing else in the target decides about undeclared names (`additionalProperties`, ...), unless it is an
-   * exclusion. Target order first, new names after.
+   * exclusion. Target order first, new names after; for an inherited base, the schema's own names first.
    */
   #intersectProperties(at: Fold): ModelNode | undefined {
-    const { own, sibling, src, merged } = at;
+    const { own, sibling, src, merged, ownFirst } = at;
     const base = own === undefined ? [] : own.t === 'omap' ? own.entries : undefined;
     if (base === undefined || sibling.t !== 'omap') return undefined;
     const open = isOpen(merged);
-    const properties = new Map(base);
+    const inherited = new Map(base);
+    const properties = new Map(ownFirst ? [] : base);
     for (const [name, node] of sibling.entries) {
-      const next = this.#intersectProperty(properties.get(name), node, { open, src: childPointer(src, name) });
+      const next = this.#intersectProperty(inherited.get(name), node, { open, src: childPointer(src, name), ownFirst });
       if (next === undefined) return undefined;
       properties.set(name, next);
     }
-    return this.nodes.map([...properties], src, true);
+    return this.nodes.map([...properties, ...base.filter(([name]) => !properties.has(name))], src, true);
   }
 
   /** A sibling property: intersected with the target's, or new (in an open target, or an exclusion). */
   #intersectProperty(
     current: ModelNode | undefined,
     node: ModelNode,
-    at: { readonly open: boolean; readonly src: string },
+    at: { readonly open: boolean; readonly src: string; readonly ownFirst: boolean },
   ): ModelNode | undefined {
-    if (current !== undefined) return this.#intersectSchemas(current, node, at.src);
+    if (current !== undefined) return this.#intersectSchemas(current, node, at.src, at.ownFirst);
     return at.open || isFalseNode(node) ? node : undefined;
   }
 
   /** Two schemas as one: `true` and `false` absorb, maps fold keyword by keyword. */
-  #intersectSchemas(target: ModelNode, sibling: ModelNode, src: string): ModelNode | undefined {
+  #intersectSchemas(target: ModelNode, sibling: ModelNode, src: string, ownFirst: boolean): ModelNode | undefined {
     const absorbed = absorb(target, sibling);
     if (absorbed !== undefined) return absorbed;
     if (target.t !== 'map' || sibling.t !== 'map' || sibling.entries.some(([key]) => blocksMerge(key)))
       return undefined;
-    return this.#intersectMap(target.entries, sibling.entries, src).node;
+    return this.#intersectMap(target.entries, sibling.entries, src, ownFirst).node;
   }
 
   /** In a closed object a `false` property that is not required is no property at all (as `#properties` builds it). */
@@ -558,6 +580,8 @@ interface Fold {
   readonly src: string;
   /** The target's keywords with the siblings folded so far */
   readonly merged: ReadonlyMap<string, ModelNode>;
+  /** The sibling's property names come first (an inherited base), not the target's */
+  readonly ownFirst: boolean;
 }
 
 /** `true` and `false` absorb: `x ∧ true = x`, `x ∧ false = false`, and equal schemas are one. */
@@ -587,10 +611,20 @@ function flagOf(node: ModelNode | undefined): Json | undefined {
   return node?.t === 'leaf' ? node.value : undefined;
 }
 
+function itemsOf(node: ModelNode | undefined): readonly ModelNode[] | undefined {
+  return node !== undefined && 'items' in node ? node.items : undefined;
+}
+
 function valuesOf(node: ModelNode | undefined): Json[] | undefined {
-  return node !== undefined && 'items' in node
-    ? node.items.map((item) => (item.t === 'leaf' ? item.value : null))
-    : undefined;
+  return itemsOf(node)?.map((item) => (item.t === 'leaf' ? item.value : null));
+}
+
+/** The node of the base a schema inherits: its only `allOf` part, when that part is only a reference. */
+function inheritedBase(value: JsonObject, entries: readonly ModelEntry[]): ModelNode | undefined {
+  const parts = getProp(value, 'allOf');
+  const only = isJsonArray(parts) && parts.length === 1 ? parts[0] : undefined;
+  if (!isJsonObject(only) || Object.keys(only).join() !== '$ref') return undefined;
+  return itemsOf(entries.find(([key]) => key === 'allOf')?.[1])?.[0];
 }
 
 /** The members of a `type` keyword: a list, or one type. */

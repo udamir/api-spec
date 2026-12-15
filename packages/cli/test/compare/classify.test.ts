@@ -47,6 +47,18 @@ const schemed = (k: JsonObject, extra: JsonObject = {}): JsonObject =>
 
 const anonymous = (k: JsonObject): JsonObject => ({ ...schemed(k), paths: { '/items': { get: { responses: {} } } } });
 
+/** Components with a common base whose `name` has the given bound. */
+const commonBase = (maxLength: number): JsonObject => ({
+  components: {
+    schemas: {
+      Common: {
+        type: 'object',
+        properties: { name: { type: 'string', maxLength }, mode: { type: 'string' } },
+      },
+    },
+  },
+});
+
 const withOrder = (schema: JsonObject): JsonObject => ({ components: { schemas: { Order: schema } } });
 
 const orderRequest = (properties?: JsonObject): JsonObject =>
@@ -843,6 +855,27 @@ describe('classifyEndpoints', () => {
       ['POST /orders', 'breaking'],
     ]);
     expect(worstChange(result.flatMap((item) => item.changes))).toBe('breaking');
+  });
+
+  it('sees no change when a payload inherits a common base with placeholders, and a base change through it', () => {
+    const flat = doc(
+      body({
+        type: 'object',
+        properties: { id: { type: 'integer' }, name: { type: 'string', maxLength: 64 }, mode: { type: 'string' } },
+      }),
+    );
+    const inherited = (maxLength: number): JsonObject =>
+      doc(
+        body({
+          properties: { id: { type: 'integer' }, name: {}, mode: {} },
+          allOf: [{ $ref: '#/components/schemas/Common' }],
+        }),
+        commonBase(maxLength),
+      );
+    expect(endpoint(flat, inherited(64))).toEqual([]);
+    expect(rows(inherited(64), inherited(32))).toEqual([
+      ['/requestBody/content/application~1json/schema/properties/name/maxLength', 'max-bound', 'breaking'],
+    ]);
   });
 
   it('cycles-01: classifies the nested recursive request nodes of a projection over a recursive base', () => {

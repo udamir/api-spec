@@ -299,6 +299,71 @@ describe('schemas', () => {
     expect(responseSchema(projection)?.hash).toBe(responseSchema(inline)?.hash);
   });
 
+  it('folds a schema that inherits one base into the base, its own properties first and placeholders inherited', () => {
+    const base = {
+      Common: {
+        type: 'object',
+        required: ['name'],
+        properties: { name: { type: 'string', maxLength: 64 }, mode: { type: 'string', enum: ['a', 'b'] } },
+      },
+    };
+    const inherited = withSchema(
+      {
+        properties: { id: { type: 'integer' }, name: {}, mode: { enum: ['a'] }, lps: { items: { minimum: 1 } } },
+        allOf: [{ $ref: '#/components/schemas/Common' }],
+      },
+      {
+        ...base,
+        Common: {
+          ...base.Common,
+          properties: { ...base.Common.properties, lps: { type: 'array', items: { type: 'integer' } } },
+        },
+      },
+    );
+    const flat = withSchema({
+      type: 'object',
+      required: ['name'],
+      properties: {
+        id: { type: 'integer' },
+        name: { type: 'string', maxLength: 64 },
+        mode: { type: 'string', enum: ['a'] },
+        lps: { type: 'array', items: { type: 'integer', minimum: 1 } },
+      },
+    });
+    // the placeholder `{}` takes the base's field, not "any value"; the order is the schema's own
+    expect(responseSchema(inherited)?.hash).toBe(responseSchema(flat)?.hash);
+    const partial = withSchema(
+      { properties: { id: { type: 'integer' } }, allOf: [{ $ref: '#/components/schemas/Common' }] },
+      base,
+    );
+    const properties = childOf(responseSchema(partial), 'properties');
+    expect(properties?.t === 'omap' ? properties.entries.map(([name]) => name) : []).toEqual(['id', 'name', 'mode']);
+    const unfolded = (schema: JsonObject, schemas: JsonObject = base): boolean =>
+      childOf(responseSchema(withSchema(schema, schemas)), 'allOf') !== undefined;
+    const part = { $ref: '#/components/schemas/Common' };
+    // two parts, a part with more than a reference, a sibling that depends on its neighbours, a base on a cycle,
+    // a base that is no object schema, and a fold without a single-keyword intersection stay as written
+    expect(unfolded({ properties: { id: {} }, allOf: [part, { minProperties: 1 }] })).toBe(true);
+    expect(unfolded({ properties: { id: {} }, allOf: [{ ...part, description: 'd' }] })).toBe(true);
+    expect(unfolded({ properties: { id: {} }, allOf: [part], additionalProperties: false })).toBe(true);
+    expect(unfolded({ properties: { id: {} }, allOf: [part, part] })).toBe(true);
+    expect(unfolded({ properties: { id: {} }, allOf: [true] })).toBe(true);
+    expect(
+      unfolded(
+        { allOf: [{ $ref: '#/components/schemas/R' }] },
+        { R: { type: 'object', properties: { r: { $ref: '#/components/schemas/R' } } } },
+      ),
+    ).toBe(true);
+    expect(unfolded({ allOf: [{ $ref: '#/components/schemas/S' }] }, { S: 'odd' })).toBe(true);
+    expect(
+      unfolded(
+        { properties: { name: { const: 1 } }, allOf: [part] },
+        { Common: { properties: { name: { const: 2 } } } },
+      ),
+    ).toBe(true);
+    expect(unfolded({ properties: { id: {} }, allOf: 'odd' })).toBe(true);
+  });
+
   it('intersects items siblings with the items of an array target, and only of an array target', () => {
     const targets = {
       List: { type: 'array' },

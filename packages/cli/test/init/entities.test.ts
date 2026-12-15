@@ -102,7 +102,10 @@ it('keeps entity rows flat, shares equivalent writes by operation and retains an
     ]),
   );
   const view = await read('schemas/PricingProfileWrite.yaml');
-  expect(getAtPointer(view, '/v1.0/$ref')).toBe('./PricingProfileCommon.yaml#/v1.0');
+  // the write view lists its own fields in order before the base it inherits
+  expect(keysAt(view, '/v1.0')).toEqual(['required', 'properties', 'allOf']);
+  expect(keysAt(view, '/v1.0/properties')).toEqual(['name', 'mode', 'lps']);
+  expect(getAtPointer(view, '/v1.0/allOf/0/$ref')).toBe('./PricingProfileCommon.yaml#/v1.0');
   expect(getAtPointer(view, '/v1.0/properties/lps/$ref')).toBe('./LpIdList.yaml#/v1.0');
   expect(getAtPointer(await read('schemas/PricingProfileEntity.yaml'), '/v1.0/allOf/0/$ref')).toBe(
     './PricingProfileCommon.yaml#/v1.0',
@@ -129,7 +132,7 @@ it('keeps entity rows flat, shares equivalent writes by operation and retains an
   ]);
 });
 
-it('makes no common base when the row leads with a field the payloads lack, keeping the row order', async () => {
+it('makes a common base when the row leads with a field the payloads lack, keeping every order', async () => {
   const { path } = await tempDir();
   const write = async (file: string, value: object) => writeFile(join(path, file), JSON.stringify(value));
   await write('entity.yaml', rowOf({ id: { type: 'integer' }, ...columns }));
@@ -153,12 +156,18 @@ it('makes no common base when the row leads with a field the payloads lack, keep
     }),
   );
   expect(result.data['gate']).toEqual({ equal: true, differences: 0 });
-  const files = await readdir(join(path, 'schemas'));
-  expect(files).toContain('PricingProfileEntity.yaml');
-  expect(files).not.toContain('PricingProfileCommon.yaml');
-  const entity = parseYaml(await readFile(join(path, 'schemas/PricingProfileEntity.yaml'), 'utf8')).value;
-  expect(getAtPointer(entity, '/v1.0/allOf')).toBeUndefined();
+  const read = async (file: string) => parseYaml(await readFile(join(path, file), 'utf8')).value;
+  const common = await read('schemas/PricingProfileCommon.yaml');
+  expect(keysAt(common, '/v1.0/properties')).toEqual(['name', 'mode']);
+  const entity = await read('schemas/PricingProfileEntity.yaml');
+  expect(getAtPointer(entity, '/v1.0/allOf/0/$ref')).toBe('./PricingProfileCommon.yaml#/v1.0');
+  // the row keeps `id` first: every field is listed in its order, an inherited one only holds its place
   expect(keysAt(entity, '/v1.0/properties')).toEqual(['id', 'name', 'mode', 'lpPool']);
+  expect(getAtPointer(entity, '/v1.0/properties/name')).toEqual({});
+  const view = await read('schemas/PricingProfileWrite.yaml');
+  expect(keysAt(view, '/v1.0/properties')).toEqual(['name', 'mode', 'lps']);
+  expect(getAtPointer(view, '/v1.0/properties/name')).toEqual({ minLength: 1 });
+  expect(getAtPointer(view, '/v1.0/allOf/0/$ref')).toBe('./PricingProfileCommon.yaml#/v1.0');
 });
 
 it('leaves a one-operation projection inline with a version-only entity reference', async () => {

@@ -5,6 +5,7 @@ import {
   canonicalJson,
   deepEqual,
   getObject,
+  getProp,
   isJsonArray,
   isJsonObject,
   objectFromEntries,
@@ -147,6 +148,33 @@ function projection(name: string, base: PlainSchema, wire: PlainSchema): JsonObj
   };
 }
 
+/**
+ * Every field of a schema in its own order, an inherited one as what it adds to the common base (`{}` when nothing):
+ * merged with the base after its own `properties`, the schema keeps its order wherever the inherited fields sit.
+ */
+function orderedFields(inherited: JsonObject, fields: JsonObject): JsonObject | undefined {
+  if (!Object.keys(inherited).every((field) => Object.hasOwn(fields, field))) return undefined;
+  const properties: [string, Json][] = [];
+  for (const [field, schema] of Object.entries(fields)) {
+    const base = getProp(inherited, field);
+    const remaining = base === undefined ? schema : fieldDifference(base, schema);
+    if (remaining === undefined) return undefined;
+    properties.push([field, remaining]);
+  }
+  return objectFromEntries(properties);
+}
+
+/** A payload on a common base: its own `properties` (every field, in order), then the base, then its other keys. */
+function baseProjection(name: string, base: PlainSchema, wire: PlainSchema): JsonObject | undefined {
+  const properties = orderedFields(base.properties, wire.properties);
+  if (properties === undefined) return undefined;
+  return {
+    properties,
+    allOf: [{ $ref: schemaRef(name) }],
+    ...objectFromEntries(Object.entries(wire).filter(([key]) => key !== 'type' && key !== 'properties')),
+  };
+}
+
 interface EntityInput {
   readonly endpoints: readonly PlannedEndpoint[];
   readonly schemas: JsonObject;
@@ -278,27 +306,58 @@ function componentSites(input: EntityInput): Site[] {
 }
 
 /**
- * The fields every site and the entity lead with, in the same order: the entity inherits them first from the common
- * base, so a base that is not a prefix of the entity's own order would reorder its effective properties.
+ * The fields of the entity every site also has, wherever they sit, in the entity's order: each keeps the keywords the
+ * entity and every site agree on, and only a field that keeps a `type` is shared.
  */
-function sharedPrefix(owned: JsonObject, sites: readonly Site[]): JsonObject {
-  const properties = sites.map((site) => Object.entries(site.schema.properties));
-  const prefix: [string, Json][] = [];
-  for (const [index, [name, field]] of Object.entries(owned).entries()) {
-    const corresponding = properties.map((fields) => fields[index]);
-    if (!isJsonObject(field) || corresponding.some((entry) => entry?.[0] !== name)) break;
+function sharedFields(owned: JsonObject, sites: readonly Site[]): JsonObject {
+  const shared: [string, Json][] = [];
+  for (const [name, field] of Object.entries(owned)) {
+    const corresponding = sites.map((site) => getProp(site.schema.properties, name));
+    if (!isJsonObject(field)) continue;
     const compatible = Object.entries(field).filter(
       ([key, value]) =>
         COMMON_KEYWORDS.has(key) &&
-        corresponding.every((entry) => isJsonObject(entry?.[1]) && intersectionIncludes(key, value, entry[1][key])),
+        corresponding.every((entry) => isJsonObject(entry) && intersectionIncludes(key, value, entry[key])),
     );
-    if (!compatible.some(([key]) => key === 'type')) break;
-    prefix.push([name, objectFromEntries(compatible)]);
+    if (compatible.some(([key]) => key === 'type')) shared.push([name, objectFromEntries(compatible)]);
   }
-  return objectFromEntries(prefix);
+  return objectFromEntries(shared);
 }
 
-/** Move a compatible subset to a common base. The row stays flat and retains its original closure. */
+/**
+ * The family of sites a common base is made for: sites are grouped by the first two fields they share with the entity
+ * (in the entity's order); the family with the most explicitly mapped operations, then the most operations, then the
+ * most shared fields wins, then the first family key in code-point order.
+ */
+function bestFamily(owned: JsonObject, sites: readonly Site[]): JsonObject | undefined {
+  const families = groupBy(sites, (site) =>
+    Object.keys(sharedFields(owned, [site]))
+      .slice(0, 2)
+      .join('/'),
+  );
+  const options = [...families]
+    .map(([key, family]) => ({
+      key,
+      family,
+      properties: sharedFields(owned, family),
+      explicit: operationCount(family.filter((site) => site.explicit)),
+    }))
+    .filter(({ properties }) => Object.keys(properties).length >= 2)
+    .sort(
+      (a, b) =>
+        b.explicit - a.explicit ||
+        operationCount(b.family) - operationCount(a.family) ||
+        Object.keys(b.properties).length - Object.keys(a.properties).length ||
+        codePointCompare(a.key, b.key),
+    );
+  return options[0]?.properties;
+}
+
+/**
+ * Move a compatible subset to a common base. The row stays flat and retains its original closure: its own `properties`
+ * list every field in its order (an inherited one as what it adds, `{}` when nothing) before the base, so merging keeps
+ * the row's order.
+ */
 function commonBase(
   schemas: Map<string, Json>,
   entity: string,
@@ -311,15 +370,12 @@ function commonBase(
   if (base['type'] !== 'object' || Object.keys(base).some((key) => !permitted.has(key))) return undefined;
   const owned = getObject(base, 'properties');
   if (owned === undefined) return undefined;
-  // Every shared prefix is a prefix of the entity's own order, so the sites that share its first two fields are the
-  // only family that can have a common base of two or more fields.
-  const family = sites.filter((site) => Object.keys(sharedPrefix(owned, [site])).length >= 2);
-  if (family.length === 0) return undefined;
-  const properties = sharedPrefix(owned, family);
+  const properties = bestFamily(owned, sites);
+  if (properties === undefined) return undefined;
   const name = unique(entity.replace(/Entity$/, '') + 'Common', names);
   const schema = { type: 'object', properties };
   const residual = Object.entries(owned).map(([field, definition]): [string, Json] => {
-    const shared = properties[field];
+    const shared = getProp(properties, field);
     if (shared === undefined) return [field, definition];
     const remains = fieldDifference(shared, definition);
     return [field, remains ?? definition];
@@ -327,8 +383,8 @@ function commonBase(
   schemas.set(name, schema);
   schemas.set(entity, {
     type: 'object',
-    allOf: [{ $ref: schemaRef(name) }],
     properties: objectFromEntries(residual),
+    allOf: [{ $ref: schemaRef(name) }],
     ...(base['additionalProperties'] === false ? { additionalProperties: false } : {}),
     ...(base['x-postgresql-table'] === undefined ? {} : { 'x-postgresql-table': base['x-postgresql-table'] }),
   });
@@ -508,15 +564,16 @@ function projectSites(input: EntityInput, state: ReuseState, entity: string, fam
   if (common === undefined) return [];
   state.bases.add(common.name);
   state.added.push(common.name);
-  return projected(common, family);
+  return projected(common, family, baseProjection);
 }
 
 function projected(
   base: { readonly name: string; readonly schema: PlainSchema; readonly stored: JsonObject },
   members: readonly Site[],
+  project = projection,
 ): Candidate[] {
   return members.flatMap((site) => {
-    const schema = projection(base.name, base.schema, site.schema);
+    const schema = project(base.name, base.schema, site.schema);
     return schema === undefined ? [] : [{ site, base: base.name, schema, stored: base.stored }];
   });
 }

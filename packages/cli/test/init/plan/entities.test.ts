@@ -4,7 +4,7 @@ import { InitStop } from '../../../src/init/findings.ts';
 import type { PlannedEndpoint } from '../../../src/init/plan/endpoints.ts';
 import { reuseEntities } from '../../../src/init/plan/entities.ts';
 import { mergeDocument } from '../../../src/compose/index.ts';
-import { getAtPointer, isJsonObject, type Json, type JsonObject } from '../../../src/util/index.ts';
+import { getAtPointer, getObject, isJsonObject, type Json, type JsonObject } from '../../../src/util/index.ts';
 
 const JSON_BODY = '/content/application~1json/schema';
 const REQUEST = '/requestBody' + JSON_BODY;
@@ -287,7 +287,7 @@ describe('field constraints that a projection may narrow', () => {
     expect(schemaAt(result, 'probe', REQUEST)).toEqual(object({ value: wire }));
   });
 
-  it('projects only payloads that lead with the entity fields in order and never reorders the entity', () => {
+  it('projects payloads that reorder the entity fields onto a common base that keeps every order', () => {
     const decisions = { probe: { [REQUEST]: { entity: 'PairEntity' } } };
     const schemas = { PairEntity: object({ a: { type: 'string' }, b: { type: 'string' } }) };
     const reordered = run({
@@ -295,12 +295,25 @@ describe('field constraints that a projection may narrow', () => {
       decisions,
       endpoints: [writer('probe', '/probe', object({ b: { type: 'string' }, a: { type: 'string' } }))],
     });
-    // a common base in either order would put its fields first in the entity or in the payload: none is made
     expect(reordered.placement).toEqual([
-      { operationId: 'probe', pointer: REQUEST, entity: 'PairEntity', reason: 'incompatible' },
+      { operationId: 'probe', pointer: REQUEST, entity: 'PairEntity', base: 'PairCommon', reason: 'common-base' },
     ]);
-    expect(reordered.schemas).toEqual(schemas);
-    expect(composedOrder(reordered.schemas, 'PairEntity')).toEqual(['a', 'b']);
+    expect(reordered.schemas['PairCommon']).toEqual(object({ a: { type: 'string' }, b: { type: 'string' } }));
+    // every field in the schema's own order, an inherited one as a placeholder, then the base
+    expect(reordered.schemas['PairEntity']).toEqual({
+      type: 'object',
+      properties: { a: {}, b: {} },
+      allOf: [{ $ref: ref('PairCommon') }],
+    });
+    const payload = schemaAt(reordered, 'probe', REQUEST);
+    expect(payload).toEqual({
+      'x-aspec-schema': 'ProbeProjection',
+      properties: { b: {}, a: {} },
+      allOf: [{ $ref: ref('PairCommon') }],
+    });
+    const composed = { ...reordered.schemas, Probe: payload ?? null };
+    expect(composedOrder(composed, 'PairEntity')).toEqual(['a', 'b']);
+    expect(composedOrder(composed, 'Probe')).toEqual(['b', 'a']);
     const extended = run({
       schemas,
       decisions,
@@ -313,23 +326,60 @@ describe('field constraints that a projection may narrow', () => {
     });
   });
 
-  it('makes a common base only of fields the entity and every payload lead with, so the entity keeps its order', () => {
+  it.each([
+    ['leads with a field the payloads lack', ['id', 'name', 'mode']],
+    ['leads with the shared fields', ['name', 'mode', 'id']],
+    ['has the shared fields in another order', ['mode', 'id', 'name']],
+  ])('makes a common base when the entity %s and keeps the entity and payload orders', (_, order) => {
     const decision = { entity: 'RowEntity' };
-    const decisions = { create: { [REQUEST]: decision }, update: { [REQUEST]: decision } };
-    const fields = { name: { type: 'string', maxLength: 64 }, mode: { type: 'string' } };
+    const decisions = { create: { [REQUEST]: decision }, update: { [REQUEST]: decision }, other: { [OK]: decision } };
+    const columns: JsonObject = {
+      id: { type: 'integer' },
+      name: { type: 'string', maxLength: 64 },
+      mode: { type: 'string' },
+    };
+    const entity = object(Object.fromEntries(order.map((field) => [field, columns[field] ?? null])), {
+      additionalProperties: false,
+    });
     const payload = object({ name: { type: 'string', minLength: 1, maxLength: 64 }, mode: { type: 'string' } });
-    const endpoints = [writer('create', '/rows', payload), writer('update', '/rows/{id}', payload)];
-    // the entity leads with a field the payloads lack: inheriting {name, mode} would move them before `id`
-    const leading = object({ id: { type: 'integer' }, ...fields }, { additionalProperties: false });
-    const unshared = run({ schemas: { RowEntity: leading }, endpoints, decisions });
-    expect(unshared.placement.map(({ reason }) => reason)).toEqual(['incompatible', 'incompatible']);
-    expect(unshared.schemas).toEqual({ RowEntity: leading });
-    // the same fields first in the entity: they become the common base and the entity order is kept
-    const trailing = object({ ...fields, id: { type: 'integer' } }, { additionalProperties: false });
-    const shared = run({ schemas: { RowEntity: trailing }, endpoints, decisions });
-    expect(shared.schemas['RowCommon']).toEqual(object(fields));
-    expect(shared.placement.map(({ reason }) => reason)).toEqual(['common-base', 'common-base']);
-    expect(composedOrder(shared.schemas, 'RowEntity')).toEqual(['name', 'mode', 'id']);
+    const shown = object({
+      mode: { type: 'string', description: 'Mode' },
+      flag: { type: 'boolean' },
+      name: { type: 'string', maxLength: 64 },
+    });
+    const result = run({
+      schemas: { RowEntity: entity },
+      endpoints: [
+        writer('create', '/rows', payload),
+        writer('update', '/rows/{id}', payload),
+        reader('other', '/rows/{id}/other', shown),
+      ],
+      decisions,
+    });
+    expect(result.schemas['RowCommon']).toEqual(
+      object(
+        Object.fromEntries(
+          order.flatMap((field) =>
+            field === 'id' ? [] : [[field, field === 'name' ? { type: 'string', maxLength: 64 } : { type: 'string' }]],
+          ),
+        ),
+      ),
+    );
+    expect(result.placement.map(({ reason }) => reason)).toEqual(['common-base', 'common-base', 'common-base']);
+    expect(result.schemas['RowWrite']).toEqual({
+      properties: { name: { minLength: 1 }, mode: {} },
+      allOf: [{ $ref: ref('RowCommon') }],
+    });
+    const other = schemaAt(result, 'other', OK);
+    expect(other).toEqual({
+      'x-aspec-schema': 'OtherProjection',
+      properties: { mode: { description: 'Mode' }, flag: { type: 'boolean' }, name: {} },
+      allOf: [{ $ref: ref('RowCommon') }],
+    });
+    const composed = { ...result.schemas, Other: other ?? null };
+    expect(composedOrder(composed, 'RowEntity')).toEqual(order);
+    expect(composedOrder(composed, 'RowWrite')).toEqual(['name', 'mode']);
+    expect(composedOrder(composed, 'Other')).toEqual(['mode', 'flag', 'name']);
   });
 });
 
@@ -472,22 +522,27 @@ describe('decisions', () => {
   });
 });
 
+/** The fields of the common base of `ItemEntity`. */
+const commonFields = (result: ReturnType<typeof run>): string[] =>
+  Object.keys(getObject(getObject(result.schemas, 'ItemCommon') ?? {}, 'properties') ?? {});
+
 describe('common bases', () => {
   const ROW = { additionalProperties: false, 'x-postgresql-table': 'row' };
 
-  it('chooses the family preferred by decisions, then operations, then shared fields', () => {
-    const fields = (...names: string[]): JsonObject =>
-      object(Object.fromEntries(names.map((name) => [name, { type: 'string', maxLength: 9 }])));
-    const entity = object(
-      Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((name) => [name, { type: 'string', maxLength: 9 }])),
-      ROW,
-    );
+  const fields = (...names: string[]): JsonObject =>
+    object(Object.fromEntries(names.map((name) => [name, { type: 'string', maxLength: 9 }])));
+  const items = object(
+    Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((name) => [name, { type: 'string', maxLength: 9 }])),
+    ROW,
+  );
+
+  it('groups payloads by the first two fields they share with the entity, in any order', () => {
     const result = run({
-      schemas: { ItemEntity: entity },
+      schemas: { ItemEntity: items },
       endpoints: [
         reader('chosen', '/items/{chosen}', fields('a', 'b')),
         reader('pairOne', '/items/{one}', fields('b', 'a')),
-        reader('pairTwo', '/items/{two}', fields('b', 'a')),
+        reader('pairTwo', '/items/{two}', fields('b', 'e', 'a')),
         reader('wideOne', '/items/{wide1}', fields('c', 'd', 'e')),
         reader('wideTwo', '/items/{wide2}', fields('c', 'd', 'e')),
         reader('single', '/items/{single}', fields('d', 'c')),
@@ -499,7 +554,6 @@ describe('common bases', () => {
     );
     expect(result.schemas['ItemEntity']).toEqual({
       type: 'object',
-      allOf: [{ $ref: ref('ItemCommon') }],
       properties: {
         a: {},
         b: {},
@@ -507,21 +561,96 @@ describe('common bases', () => {
         d: { type: 'string', maxLength: 9 },
         e: { type: 'string', maxLength: 9 },
       },
+      allOf: [{ $ref: ref('ItemCommon') }],
       additionalProperties: false,
       'x-postgresql-table': 'row',
     });
     expect([...result.bases]).toEqual(['ItemEntity', 'ItemCommon']);
     expect(result.placement.map(({ operationId, reason }) => [operationId, reason])).toEqual([
       ['chosen', 'common-base'],
-      ['pairOne', 'shared-fields'],
-      ['pairTwo', 'shared-fields'],
+      ['pairOne', 'common-base'],
+      ['pairTwo', 'common-base'],
       ['single', 'incompatible'],
       ['wideOne', 'incompatible'],
       ['wideTwo', 'incompatible'],
     ]);
+    expect(schemaAt(result, 'pairTwo', OK)).toEqual({
+      'x-aspec-schema': 'PairTwoProjection',
+      properties: { b: {}, e: { type: 'string', maxLength: 9 }, a: {} },
+      allOf: [{ $ref: ref('ItemCommon') }],
+    });
   });
 
-  it('stops the shared prefix at a field without a common type and keeps fields it cannot split', () => {
+  it.each([
+    [
+      'explicitly mapped operations first',
+      [
+        ['chosen', ['d', 'e']],
+        ['one', ['a', 'b', 'c']],
+        ['two', ['a', 'b', 'c']],
+      ],
+      ['d', 'e'],
+    ],
+    [
+      'then more operations',
+      [
+        ['one', ['d', 'e']],
+        ['wide', ['a', 'b', 'c']],
+        ['two', ['e', 'd']],
+      ],
+      ['d', 'e'],
+    ],
+    [
+      'then more shared fields',
+      [
+        ['one', ['d', 'e']],
+        ['wide', ['c', 'a', 'b']],
+      ],
+      ['a', 'b', 'c'],
+    ],
+    [
+      'then the first family in code-point order',
+      [
+        ['one', ['d', 'e']],
+        ['two', ['b', 'a']],
+      ],
+      ['a', 'b'],
+    ],
+  ] as const)('ranks the families by %s', (_, payloads, expected) => {
+    const result = run({
+      schemas: { ItemEntity: items },
+      endpoints: payloads.map(([operationId, names]) =>
+        reader(operationId, '/items/{' + operationId + '}', fields(...names)),
+      ),
+      decisions: payloads.some(([operationId]) => operationId === 'chosen')
+        ? { chosen: { [OK]: { entity: 'ItemEntity' } } }
+        : {},
+      entities: ['ItemEntity'],
+    });
+    expect(commonFields(result)).toEqual(expected);
+  });
+
+  it('leaves a payload with the base fields inline when one of them cannot narrow the base', () => {
+    const payload = fields('a', 'b');
+    const retyped = object({ a: { type: 'integer' }, b: { type: 'string', maxLength: 9 } });
+    const result = run({
+      schemas: { ItemEntity: items },
+      endpoints: [
+        reader('one', '/items/{one}', payload),
+        reader('two', '/items/{two}', payload),
+        reader('retyped', '/items/{retyped}', retyped),
+      ],
+    });
+    expect(commonFields(result)).toEqual(['a', 'b']);
+    expect(result.placement.map(({ operationId, reason }) => [operationId, reason])).toEqual([
+      ['one', 'common-base'],
+      ['retyped', 'shared-fields'],
+      ['two', 'common-base'],
+    ]);
+    expect(schemaAt(result, 'retyped', OK)).toEqual(object({ a: { type: 'integer' }, b: { $ref: ref('ItemB') } }));
+  });
+
+  it('shares the typed fields wherever they sit and keeps fields it cannot split', () => {
     const entity = object(
       {
         id: { type: 'integer' },
@@ -531,25 +660,36 @@ describe('common bases', () => {
       },
       { additionalProperties: true },
     );
-    const payload = object({ id: { type: 'integer' }, code: { type: 'string' }, note: { description: 'x' } });
+    const payload = object({
+      id: { type: 'integer' },
+      code: { type: 'string' },
+      note: { description: 'x' },
+      rest: { type: 'string' },
+    });
     const result = run({
       schemas: { NoteEntity: entity },
       endpoints: [reader('a', '/notes/{a}', payload), reader('b', '/notes/{b}', payload)],
     });
-    expect(result.schemas['NoteCommon']).toEqual(object({ id: { type: 'integer' }, code: { type: 'string' } }));
+    // a field without a type is not shared; the fields after it still are
+    expect(result.schemas['NoteCommon']).toEqual(
+      object({ id: { type: 'integer' }, code: { type: 'string' }, rest: { type: 'string' } }),
+    );
     // `additionalProperties: true` and a missing table name are not carried; a field with a reference stays whole
     expect(result.schemas['NoteEntity']).toEqual({
       type: 'object',
-      allOf: [{ $ref: ref('NoteCommon') }],
       properties: {
         id: {},
         code: { type: 'string', $ref: ref('Code') },
         note: { description: 'free text' },
-        rest: { type: 'string' },
+        rest: {},
       },
+      allOf: [{ $ref: ref('NoteCommon') }],
     });
     expect(schemaAt(result, 'a', OK)).toEqual({ $ref: ref('NoteView') });
-    expect(result.schemas['NoteView']).toEqual({ $ref: ref('NoteCommon'), properties: { note: { description: 'x' } } });
+    expect(result.schemas['NoteView']).toEqual({
+      properties: { id: {}, code: {}, note: { description: 'x' }, rest: {} },
+      allOf: [{ $ref: ref('NoteCommon') }],
+    });
     expect(result.placement.map(({ reason }) => reason)).toEqual(['common-base', 'common-base']);
   });
 
@@ -632,6 +772,27 @@ describe('shared wire fields', () => {
     ]);
   });
 
+  it('shares a string field into a projection that is only the entity reference', () => {
+    const entity = object({ id: { type: 'integer' }, name: { type: 'string', maxLength: 64 } });
+    const result = run({
+      schemas: { KindEntity: entity },
+      endpoints: [
+        reader('direct', '/kinds/{direct}', entity),
+        reader(
+          'reordered',
+          '/kinds/{reordered}',
+          object({ name: { type: 'string', maxLength: 64 }, id: { type: 'integer' } }),
+        ),
+      ],
+    });
+    expect(schemaAt(result, 'direct', OK)).toEqual({
+      'x-aspec-schema': 'DirectProjection',
+      $ref: ref('KindEntity'),
+      properties: { name: { $ref: ref('KindName') } },
+    });
+    expect(result.placement.map(({ reason }) => reason)).toEqual(['entity', 'shared-fields']);
+  });
+
   it('shares only string fields with several assertions and no other keywords', () => {
     const fields: JsonObject = {
       id: { type: 'integer', minimum: 1 },
@@ -677,18 +838,22 @@ describe('aliases', () => {
     expect(result.schemas['PoolPool']).toEqual({ type: 'array', items: { type: 'integer' } });
     expect(result.schemas['PoolEntity']).toEqual({
       type: 'object',
-      allOf: [{ $ref: ref('PoolCommon') }],
       properties: { id: {}, label: {}, pool: { $ref: ref('PoolPool') } },
+      allOf: [{ $ref: ref('PoolCommon') }],
       additionalProperties: false,
     });
     expect(schemaAt(result, 'other', REQUEST)).toEqual({
       'x-aspec-schema': 'OtherProjection',
-      $ref: ref('PoolCommon'),
-      properties: { lps: { $ref: ref('PoolPool'), minItems: 1, items: { type: 'integer', minimum: 1 } } },
+      properties: {
+        id: {},
+        label: {},
+        lps: { $ref: ref('PoolPool'), minItems: 1, items: { type: 'integer', minimum: 1 } },
+      },
+      allOf: [{ $ref: ref('PoolCommon') }],
     });
     expect(result.schemas['PoolWrite']).toEqual({
-      $ref: ref('PoolCommon'),
-      properties: { lps: { $ref: ref('PoolPool'), minItems: 1 } },
+      properties: { id: {}, label: {}, lps: { $ref: ref('PoolPool'), minItems: 1 } },
+      allOf: [{ $ref: ref('PoolCommon') }],
     });
     expect(result.added).toEqual(['PoolCommon', 'PoolPool', 'PoolWrite', 'OtherProjection']);
   });
@@ -708,8 +873,8 @@ describe('aliases', () => {
     expect(result.added).toEqual(['PoolCommon', 'CreateProjection']);
     expect(schemaAt(result, 'create', REQUEST)).toEqual({
       'x-aspec-schema': 'CreateProjection',
-      $ref: ref('PoolCommon'),
-      properties: { lps: { type: 'array', minItems: 1, items: { type: 'string' } } },
+      properties: { id: {}, label: {}, lps: { type: 'array', minItems: 1, items: { type: 'string' } } },
+      allOf: [{ $ref: ref('PoolCommon') }],
     });
   });
 
