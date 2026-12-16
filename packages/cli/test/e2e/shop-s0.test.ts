@@ -89,7 +89,7 @@ const ROUTES = [
 ];
 
 /** The lint-level problem the contract carries on purpose (SCENARIO.md "Fixture"), fixed later by T1. */
-const IMPORTED_WARNINGS = ['W OA-011 api/products/deleteProduct.yaml /summary'];
+const IMPORTED_WARNINGS = ['W OA-011 api/products/deleteProduct.yaml '];
 
 const NOTE = 'Import of test/fixtures/shop/openapi.yaml (OpenAPI 3.0.3, mode shared)';
 
@@ -275,7 +275,7 @@ describe('S0: baseline on master', () => {
       const problems = await lintAssembled(document.value);
       // the imported problem, nothing else: the outputs are valid OpenAPI 3.1 for Redocly's struct rules
       expect(problems.map((problem) => `${problem.code} ${problem.pointer}`).sort(), output).toEqual([
-        'operation-summary /paths/~1api~1v1~1products~1{sku}/delete/summary',
+        'operation-summary /paths/~1api~1v1~1products~1{sku}/delete',
       ]);
     }
   });

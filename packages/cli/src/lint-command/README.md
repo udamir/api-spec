@@ -1,40 +1,33 @@
 # `aspec lint`
 
-The `aspec lint` command group of `@api-spec/cli`: Spectral CLI 6.17.1's `lint` command over the `@api-spec/lint` library, for OpenAPI, AsyncAPI and protobuf modules. Options, exit status, the compile cache and startup times are documented in the [library README](../../../lint/src/linter/README.md#command-line).
+The `aspec lint` command group of `@api-spec/cli`, over the `@api-spec/lint` library: OpenAPI, AsyncAPI, Arazzo, GraphQL schemas and protobuf modules. The library's behaviour (configuration, rules, output formats) is documented in the [library README](../../../lint/README.md).
 
 ```bash
-aspec lint "specs/**/*.yaml" --ruleset .spectral.yaml --format stylish --format sarif --output.sarif report.sarif
-aspec lint proto/**/*.proto                       # protobuf modules with their buf.yaml (aspec:protoapi)
-aspec lint "apis/**/openapi.yaml" -r .spectral.yaml --workers auto   # unchanged documents from the result cache
-cat api.yaml | aspec lint -r spectral:oas --stdin-filepath api.yaml
-aspec lint config print [--ruleset <file>] [--json]   # each rule's winning setting and the files that set it
-aspec lint explain operation-tags [--ruleset <file>] [--json]   # a rule (canonical or vendor id): origins, presets, options, its setting here
-aspec lint migrate [--native] [--write] [documents..]  # .spectral.* / redocly.yaml / a vacuum ruleset to aspec-lint.yaml
-aspec lint api.yaml --ignore-file vacuum-ignore.yaml   # these ignore files instead of those found
+aspec lint "specs/**/*.yaml" --format stylish --format sarif --output.sarif report.sarif
+aspec lint proto/**/*.proto                                  # protobuf modules, with aspec:recommended
+aspec lint "apis/**/openapi.yaml" --workers auto             # unchanged documents come from the result cache
+cat api.yaml | aspec lint -r aspec:all --stdin-filepath api.yaml
+aspec lint config print [--ruleset <file>] [--json]          # each rule's setting and the files that set it
+aspec lint explain operation-tags [--ruleset <file>] [--json]
+aspec lint migrate [--native] [--write] [documents..]        # an aspec-lint.yaml that imports the tool configurations found
+aspec lint convert [files..] [--write] [--keep import] [--verify api.yaml]   # tool rulesets to native rules, a report per rule
+aspec lint api.yaml --ignore-file ignores.yaml               # these ignore files instead of those found
 ```
 
-`src/cli/commands/lint.ts` registers the command and imports this folder only when it runs (`index.ts`: `run(argv, io, hooks)` and `processIO`). The modules: `run.ts` the command over a `CliIO`, `args.ts` and `command.ts` the yargs-compatible parsing and Spectral's checks, `targets.ts` and `glob.ts` the document listing, `output.ts` and `redocly.ts` the reporters and the exit status, `failure.ts` Spectral's error printing, `cacheDir.ts` the cache directory of the result and compile caches, `explain.ts`, `config.ts`, `migrate.ts` and `convert.ts` the subcommands, `main.ts` the group run from source (`pnpm lint:dev`). It imports the public entries of `@api-spec/lint` and its internal entry `@api-spec/lint/internal` (no compatibility guarantee; the same version is installed with the CLI).
+## Behaviour
 
-## Differences from Spectral CLI
+- Exit status: 0 without results at or above `--fail-severity`, 1 with such results, 2 for a usage or configuration error (an unknown option is one), 3 for a missing document, ruleset or ignore file, 4 for an internal failure. Usage errors print the help of the command.
+- The ruleset: `--ruleset` (a file or a built-in name), else `aspec-lint.yaml` (or the `lint:` section of `aspec.yaml`), else the tool configuration files found (`.spectral.*`, `redocly.yaml`), each run by its tool, else `aspec:recommended`. Without `--ruleset` and without a native configuration, one line on stderr names the files that run, or says that `aspec:recommended` runs (not with `--quiet`). A protobuf module whose configuration has a lint section is also linted by its tool.
+- Documents are files or globs, sorted by the `en` collation; without documents and with a piped stdin, stdin is linted (`--stdin-filepath` names it). Remote documents are refused.
+- `--format` is repeatable; with several formats each needs its `--output.<format> <file>` (one may go to stdout). `--display-only-failures` keeps the results at or above `--fail-severity`.
+- `--workers <n|auto>` lints many documents in worker processes with the output of one; `--no-cache` and `--cache-dir` control the result and compile caches.
+- `.aspec-lint-ignore.yaml` suppresses results by document, rule and JSON Pointer; `--ignore-file` (repeatable) replaces the ignore files found, `--generate-ignore-file` writes every result to it (exit 0) and `--report-unused-suppressions` lists entries that suppressed nothing.
+- `config print`, `explain`, `migrate` and `convert` are described by `aspec lint <command> --help`.
 
-- Usage errors exit with status 2 (Spectral: 1) and print aspec lint's help (D-41).
-- Errors print `Error running aspec lint!`; SARIF names aspec lint and the html report has no date (D-25).
-- A rule function that throws is a `rule-error` result (exit 1), not an aborted run (exit 2) (D-07).
-- `--resolver` is refused (exit 2); `--ignore-references` gives what Spectral gives with a no-op resolver (D-45); remote documents are refused, remote references are read only from allowed hosts (D-06), remote ruleset code is never run (D-33); the `PROXY` variable is not read.
-- Without `--ruleset` and without a configuration file (`aspec-lint.yaml`, `.spectral.*`, `redocly.yaml`), JSON and YAML documents are linted with `aspec:recommended` and the note `No --ruleset and no configuration file (aspec-lint.yaml, .spectral.*, redocly.yaml) found: linting with aspec:recommended` goes to stderr (not with `--quiet`); Spectral fails with "No ruleset has been found" (D-42 as amended).
-- `aspec lint explain <rule-id> [--ruleset <file>] [--json]` (aspec lint's own command, roadmap C10): what the rule checks, its ids per vendor, the presets that enable it and at what severity, its native options, and how the configuration of the working directory (or `--ruleset`, else `aspec:recommended`) sets it, file by file; exit 2 for an unknown id.
-- The formats are correct by default (valid XML in `junit`, full escaping in `teamcity` and `github-actions`, aspec lint's names, no `stylish` digit rewrite, `markdown` padded by column); `--spectral-compat` (now a synonym of `--compat spectral`, D-54) writes them byte for byte as Spectral 6.17.1 does (D-11). `--compat <auto|spectral|redocly|vacuum|native>` is passed to the library as `compat`.
-- **Redocly dialect** (D-54, stage C6): with `--compat redocly` the output is `redocly lint`'s (a `redocly.yaml` under `--compat auto` lints with its rules and aspec lint's own reporters, owner decision 2026-12-04): `codeframe` without `--format`, Redocly's `stylish`, `json`, `markdown`, `github-actions` and `junit` layouts, `--max-problems` (default 100), per API the stderr lines `validating <path>...` (with the `apis` alias whose `root` the document is), `… validated in <ms>` (`<test>ms` under `NODE_ENV=test`) and the totals ("❌ Validation failed with …", "Woohoo! …"), and no "No results" line; positions are Redocly's (yaml-ast-parser's nodes, `redoclyLocator`). Spectral-only formats (`sarif`, `html`, `text`, `teamcity`, `pretty`, `code-climate`, `gitlab`) stay aspec lint's. Redocly-only names (`codeframe`, `checkstyle`, `codeclimate`, `summary`) can be used in every dialect. Exit status stays D-41's (errors fail, warnings pass; usage and I/O errors 2, where Redocly exits 1 for a missing file). `json`'s `version` is aspec lint's. Compat notes (rules a `--compat` mode could not change) are printed as one `Note:` line per mode, also for a built-in ruleset given by name and for the defaults.
-- `.proto` files and `buf.yaml` files are linted as protobuf modules; `--no-cache` and `--cache-dir` (alias `--cache-location`) control the result cache and the compile cache (D-43, D-46); `--workers <n|auto>` lints many documents in worker processes, with the output of one thread (D-48); `--engine <auto|tree|fallback>` picks the routes (default `auto`; `tree` runs every native rule's tree-rule port and the certified Spectral rules on the tree route, with identical results).
-- Configuration discovery: `aspec-lint.yaml` alone, else `.spectral.*` and `redocly.yaml`; both vendor files merge as layers (D-55), and a one-line note on stderr (not with `--quiet`) names the rules they set differently and rules without an implementation yet. `config print` (aspec lint's own command) shows the merged configuration.
-- `aspec lint migrate` (aspec lint's own command, `migrate.ts`, `migrateCompare.ts`): the linter's `migrateConfiguration` with `--from`, `-r/--ruleset` (repeatable), `--ignore-file`, `--native`, `--write`/`--force`, `--json`; the configuration on stdout (or written), the summary and the `--native` rule table on stderr; with documents, both configurations lint them and the results are compared ([migration guides](../../../lint/docs/migration/README.md)).
-- `--ignore-file <file>` (repeatable): the ignore files read instead of those found or named by `aspec-lint.yaml` (Redocly's or vacuum's format); `--generate-ignore-file` writes to the first.
-- Redocly's `.redocly.lint-ignore.yaml` (next to `redocly.yaml`, else in the working directory) suppresses results by file, rule and exact pointer, alias-aware; `--generate-ignore-file` writes every result to it as Redocly does (no report, exit 0) and `--report-unused-suppressions` lists entries that suppressed nothing (aspec lint README, "Ignore files").
-- Documents are listed and sorted with the pinned `en` collator (D-04) and ruleset discovery takes the first file in code-point order (D-36).
+## Modules
+
+`src/cli/commands/lint.ts` registers the command and imports this folder only when it runs (`index.ts`: `run(argv, io, hooks)` and `processIO`). `run.ts` runs the command over a `CliIO`; `args.ts` parses the arguments and `command.ts` turns them into a command with its checks; `options.ts` and `usage.ts` hold the options and the help texts; `targets.ts` and `glob.ts` list the documents; `output.ts` writes the formats and computes the exit status; `failure.ts` prints errors; `ignore.ts` handles the ignore-file options; `cacheDir.ts` places the caches; `explain.ts`, `config.ts`, `migrate.ts`, `convert.ts` and `convertArgs.ts` are the subcommands; `main.ts` runs the group from source (`pnpm lint:dev`). It imports the public entries of `@api-spec/lint` and its internal entry `@api-spec/lint/internal` (no compatibility guarantee; the same version is installed with the CLI).
 
 ## Verification
 
-- `*.test.ts` here: the parser, Spectral's checks, glob matching, the command in process over a recording `CliIO` (100 % coverage except `main.ts`).
-- `test/lint/harness.test.ts`: Spectral's CLI harness (69 scenarios, run with `--spectral-compat`), 54 of the 68 recordable ones identical to Spectral 6.17.1; the 14 others are listed with their causes in the test.
-- `test/lint/redocly-parity.test.ts`: Redocly CLI 2.87.0's rule unit tests and `redocly lint` e2e cases through `--compat redocly --format json`, with the known differences listed.
-- `packages/lint/test/config/migrate-parity.test.ts`: `aspec lint migrate`'s migration on every configuration of the in-repo suites: the default migration gives identical results for the 254 OpenLint rulesets (50 rejected with the same messages), the 183 Redocly e2e configurations (4 rejected alike), Redocly's 687 rule unit configurations, vacuum's presets and a vacuum ignore file; `--native` agreement is printed per suite. `packages/lint/test/config/migrate-corpus.test.ts` (FAST_LINT_FULL=1 with the corpus): the OWASP, APIs You Won't Hate, Baloise (2), IBM and Azure rulesets with every rule on and vacuum's 9 example rulesets, identical too.
+`test/lint-command/*.test.ts` run the command in process over a recording `CliIO`: every option, exit status, help text, subcommand and the discovery note (100 % coverage except `main.ts`).

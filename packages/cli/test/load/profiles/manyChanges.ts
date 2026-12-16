@@ -1,7 +1,9 @@
 /**
  * `many-changes`: one migration with 5,000 changes over 1,000 files (full scale): five non-breaking changes to every
- * object schema file and to as many endpoint files. The tree is the many-operations shape with one operation per
- * resource.
+ * object schema file and to as many endpoint files. The tree is the many-operations shape: each object schema is the
+ * body of two resources, the list operation of a changed resource and the list and create operations of another. The
+ * create operation keeps every schema a `schemas/` file: the two identical list responses become one shared view, which
+ * alone would be the schema's only user and inline it.
  */
 import type { ChangeGroup } from '../../../src/migrate/index.ts';
 import { allPaths, contract, crudEndpointFile, type ResourceSpec } from '../openapi.ts';
@@ -55,10 +57,9 @@ export function endpointChanges(spec: ResourceSpec, label: string): ChangeGroup 
 }
 
 function generateSize(size: Size): Generated {
-  const specs = resources({ resources: size.objects * 2, objects: size.objects, groups: size.groups }).map((spec) => ({
-    ...spec,
-    operations: 1,
-  }));
+  const specs = resources({ resources: size.objects * 2, objects: size.objects, groups: size.groups }).map(
+    (spec, r) => ({ ...spec, operations: r < size.objects ? 1 : 2 }),
+  );
   const schemas = modelSchemas('many-changes', { ...size, chain: 10 });
   const tags = Array.from({ length: size.groups }, (_, g) => `grp${g}`);
   const changed = specs.slice(0, size.objects);
@@ -72,7 +73,7 @@ function generateSize(size: Size): Generated {
     edits: [],
     expectedFiles: changes.map((group) => group.file),
     shape: {
-      endpoints: specs.length,
+      endpoints: specs.reduce((sum, spec) => sum + spec.operations, 0),
       schemas: size.objects + size.enums + 1,
       files: changes.length,
       changes: changes.length * 5,

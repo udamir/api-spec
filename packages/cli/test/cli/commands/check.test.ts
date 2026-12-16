@@ -258,8 +258,8 @@ describe('aspec check', () => {
     });
     const result = await runCli(['check', '--report', 'json'], await treeDir(files));
     expect(result.report?.findings.map((f) => [f.rule, f.context?.endpoint])).toEqual([
-      ['OA-012', 'getX'],
       ['OA-011', 'getX'],
+      ['OA-012', 'getX'],
       ['TR-016', undefined],
     ]);
   });

@@ -1,6 +1,6 @@
-// The documents to lint, as Spectral CLI lists them (`listFiles`): existing files as given, every other argument as a
+// The documents to lint: existing files as given, every other argument as a
 // glob; with `--fail-on-unmatched-globs` each pattern is matched alone and the patterns without a file are reported.
-// URLs are kept (and refused later). Targets sort with the pinned `en` collator (Spectral: `localeCompare`, D-04).
+// URLs are kept (and refused later). Targets sort with the pinned `en` collator.
 
 import { stat } from 'node:fs/promises';
 import { normalize, resolve } from 'node:path';

@@ -1,4 +1,4 @@
-// The command group `aspec lint` runs (formerly the `fast-lint` command): `run(argv, io)` with `argv` in the group's
+// The command group `aspec lint` runs: `run(argv, io)` with `argv` in the group's
 // own form (`lint <documents..>`, `explain <id>`, `migrate`, `config print`), the process IO, and the compile cache
 // directory the process entry enables before it loads the command.
 

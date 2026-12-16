@@ -1,8 +1,6 @@
-// The options of `fast-lint lint`: Spectral CLI's (same names, aliases, choices and defaults) plus the cache options.
+// The options of `aspec lint`: their names, aliases, choices and defaults, the cache and migration options included.
 
 import { FORMAT_NAMES } from '@api-spec/lint/reporters';
-import { REDOCLY_FORMATS } from './redocly.ts';
-import { COMPAT_MODES, ENGINES } from '@api-spec/lint/internal';
 
 export type OptionType = 'string' | 'boolean' | 'array';
 
@@ -46,17 +44,17 @@ export const IGNORE_FILE_OPTION: OptionSpec = {
   name: 'ignore-file',
   type: 'array',
   description:
-    "ignore file to read (Redocly's .redocly.lint-ignore.yaml format or vacuum's), more than one by repeating the flag; replaces the ignore files found and those aspec-lint.yaml names",
+    'ignore file to read (.aspec-lint-ignore.yaml format), more than one by repeating the flag; replaces the ignore files found and those aspec-lint.yaml names',
 };
 
-/** The ignore-file options of `lint` (Redocly's `.redocly.lint-ignore.yaml`). */
+/** The ignore-file options of `lint` (the linter's `.aspec-lint-ignore.yaml`). */
 export const IGNORE_OPTIONS: readonly OptionSpec[] = [
   IGNORE_FILE_OPTION,
   {
     name: 'generate-ignore-file',
     type: 'boolean',
     description:
-      "write every result to the ignore file (the first --ignore-file, else the one aspec-lint.yaml names, else .redocly.lint-ignore.yaml next to redocly.yaml or in the working directory) instead of reporting, as Redocly's --generate-ignore-file",
+      'write every result to the ignore file (the first --ignore-file, else the one aspec-lint.yaml names, else .aspec-lint-ignore.yaml next to the configuration file or in the working directory) instead of reporting',
     default: false,
   },
   {
@@ -81,9 +79,8 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
     name: 'format',
     alias: 'f',
     type: 'array',
-    description:
-      'formatters to use for outputting results, more than one can be provided by using multiple flags (default codeframe in the Redocly dialect: --compat redocly)',
-    choices: [...FORMAT_NAMES, ...REDOCLY_FORMATS.filter((format) => !FORMAT_NAMES.some((name) => name === format))],
+    description: 'formatters to use for outputting results, more than one can be provided by using multiple flags',
+    choices: FORMAT_NAMES,
     default: 'stylish',
   },
   {
@@ -92,32 +89,11 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
     type: 'string',
     description: `where to output results, can be a single file name, multiple "output.<format>" or missing to print to stdout`,
   },
-  {
-    name: 'compat',
-    type: 'string',
-    description:
-      "vendor profile of results: spectral writes the formats byte for byte as Spectral 6.17.1 does, quirks included; redocly writes Redocly CLI 2.87.0's formats and lines; redocly, vacuum and native select those vendors' rule ids and profiles for catalog rules",
-    choices: COMPAT_MODES,
-    default: 'auto',
-  },
-  {
-    name: 'max-problems',
-    type: 'string',
-    description: "problems the Redocly formats show per API, after errors first (Redocly's --max-problems)",
-    default: '100',
-  },
-  {
-    name: 'spectral-compat',
-    type: 'boolean',
-    description: 'same as --compat spectral',
-    default: false,
-  },
   { name: 'stdin-filepath', type: 'string', description: 'path to a file to pretend that stdin comes from' },
-  { name: 'resolver', type: 'string', description: 'path to custom json-ref-resolver instance (not supported)' },
   {
     name: 'ignore-references',
     type: 'boolean',
-    description: 'do not read or dereference $refs (what a no-op --resolver does in Spectral)',
+    description: 'do not read or dereference $refs',
     default: false,
   },
   { name: 'ruleset', alias: 'r', type: 'string', description: 'path/URL to a ruleset file' },
@@ -161,14 +137,6 @@ export const LINT_OPTIONS: readonly OptionSpec[] = [
   { name: 'cache-dir', type: 'string', description: 'directory of the result and compile caches' },
   { name: 'cache-location', type: 'string', description: 'same as --cache-dir' },
   {
-    name: 'engine',
-    type: 'string',
-    description:
-      'engine: auto (per rule), tree (native rules on the tree engine, certified Spectral rules on the tree route), fallback (as auto)',
-    choices: ENGINES,
-    default: 'auto',
-  },
-  {
     name: 'workers',
     type: 'string',
     description: 'worker processes for many documents: a number, or auto (by document size and CPUs)',
@@ -188,7 +156,7 @@ export const CONFIG_OPTIONS: readonly OptionSpec[] = [
   { name: 'json', type: 'boolean', description: 'print the configuration as JSON', default: false },
 ];
 
-export const MIGRATE_FROM = ['auto', 'spectral', 'redocly', 'vacuum', 'eslint'] as const;
+export const MIGRATE_FROM = ['auto', 'spectral', 'redocly', 'vacuum'] as const;
 
 export type MigrateFrom = (typeof MIGRATE_FROM)[number];
 
@@ -198,7 +166,7 @@ export const MIGRATE_OPTIONS: readonly OptionSpec[] = [
     name: 'from',
     type: 'string',
     description:
-      'the vendor configuration to migrate (auto: the .spectral.* file and redocly.yaml found, or --ruleset)',
+      'the configuration format to migrate (auto: the tool configuration files found, or the --ruleset files by their names and content)',
     choices: MIGRATE_FROM,
     default: 'auto',
   },
@@ -206,13 +174,15 @@ export const MIGRATE_OPTIONS: readonly OptionSpec[] = [
     name: 'ruleset',
     alias: 'r',
     type: 'array',
-    description: 'vendor configuration file (a vacuum ruleset must be given), more than one by repeating the flag',
+    description:
+      'a tool configuration file to migrate (a format that is never discovered needs it), more than one by repeating the flag',
   },
   IGNORE_FILE_OPTION,
   {
     name: 'native',
     type: 'boolean',
-    description: 'set every rule aspec lint implements natively by its aspec lint id; the vendor file keeps the rest',
+    description:
+      'convert the rules to native ones (aspec lint convert --keep import): the imported tool configuration runs the rest',
     default: false,
   },
   { name: 'write', type: 'boolean', description: 'write aspec-lint.yaml instead of printing it', default: false },
@@ -225,59 +195,32 @@ export const MIGRATE_OPTIONS: readonly OptionSpec[] = [
   },
 ];
 
-/** The dialects `convert` reads besides aspec-lint.yaml and buf.yaml (known by their names). */
-export const CONVERT_FROM = MIGRATE_FROM;
+/** What `convert --keep` does with the rules that do not convert. */
+export const CONVERT_KEEP = ['drop', 'import'] as const;
 
-export type ConvertFrom = (typeof CONVERT_FROM)[number];
-
-/** What `convert --emit` writes converted Spectral rules as. */
-export const CONVERT_EMIT = ['yaml', 'ts'] as const;
-
-export type ConvertEmit = (typeof CONVERT_EMIT)[number];
+export type ConvertKeep = (typeof CONVERT_KEEP)[number];
 
 /** The options of `convert`. */
 export const CONVERT_OPTIONS: readonly OptionSpec[] = [
   {
-    name: 'from',
+    name: 'write',
     type: 'string',
-    description: 'the dialect of a vendor configuration (auto: by its name and content)',
-    choices: CONVERT_FROM,
-    default: 'auto',
+    description: 'write the configuration to the file (default: aspec-lint.yaml) instead of printing it',
   },
+  { name: 'force', type: 'boolean', description: 'with --write, replace an existing file', default: false },
   {
-    name: 'emit',
+    name: 'keep',
     type: 'string',
     description:
-      "write converted Spectral rules as YAML declarative rules, or as TypeScript tree rules (aspec-lint.rules.ts) with Spectral's functions hosted",
-    choices: CONVERT_EMIT,
-    default: 'yaml',
+      'the rules that do not convert: dropped (reported only), or still run from the original files through an import',
+    choices: CONVERT_KEEP,
+    default: 'drop',
   },
   {
-    name: 'ruleset',
-    alias: 'r',
-    type: 'string',
-    description: 'the configuration to convert (then every positional is a document)',
-  },
-  {
-    name: 'accept',
+    name: 'verify',
     type: 'array',
-    description: 'write approximate conversions too; each must verify identical, else it stays on the fallback route',
-    choices: ['approximate'],
+    description:
+      'documents to lint with both configurations, comparing the results per converted rule, more than one by repeating the flag',
   },
-  IGNORE_FILE_OPTION,
-  {
-    name: 'mutations',
-    type: 'boolean',
-    description: 'verify on generated mutations of the documents too (--no-mutations: the documents only)',
-    default: true,
-  },
-  {
-    name: 'strict',
-    type: 'boolean',
-    description: 'fail when a converted rule reports nothing on the documents and their mutations',
-    default: false,
-  },
-  { name: 'write', type: 'boolean', description: 'write aspec-lint.yaml instead of printing it', default: false },
-  { name: 'force', type: 'boolean', description: 'with --write, replace an existing aspec-lint.yaml', default: false },
-  { name: 'json', type: 'boolean', description: 'print the conversion and its verification as JSON', default: false },
+  { name: 'json', type: 'boolean', description: 'print the configuration and the report as JSON', default: false },
 ];

@@ -1,4 +1,5 @@
-// Help texts in yargs' layout (what Spectral CLI prints), with aspec lint's name.
+// Help texts: the usage line, the description, the positionals and a table of the options with their types,
+// choices and defaults.
 
 import {
   CONFIG_OPTIONS,
@@ -15,9 +16,10 @@ const LINT_DESCRIPTION = 'lint JSON/YAML documents and protobuf modules from fil
 
 const CONFIG_DESCRIPTION = "print the configuration: each rule's setting and the files that set it";
 
-const MIGRATE_DESCRIPTION = 'migrate a Spectral, Redocly or vacuum configuration to aspec-lint.yaml';
+const MIGRATE_DESCRIPTION =
+  'write an aspec-lint.yaml that imports the tool configurations found (--native: with their rules converted)';
 
-const CONVERT_DESCRIPTION = "convert a configuration's custom rules to native tree rules and verify the results";
+const CONVERT_DESCRIPTION = 'convert lint configurations to an aspec-lint.yaml of native rules, with a report per rule';
 
 const EXPLAIN_DESCRIPTION =
   'explain a rule: what it checks, where it comes from, the presets and the configuration that set it';
@@ -32,7 +34,7 @@ const defaultText = (value: OptionSpec['default']): string => {
 const typeText = (spec: OptionSpec): string =>
   `[${spec.type === 'array' ? 'string' : spec.type}]${spec.choices === undefined ? '' : ` [choices: ${quoted(spec.choices)}]`}${defaultText(spec.default)}`;
 
-/** One option table: `  -e, --encoding  description  [string] …`, the first column padded as yargs pads it. */
+/** One option table: `  -e, --encoding  description  [string] …`, the first column padded to its widest entry. */
 const optionTable = (specs: readonly OptionSpec[]): string[] => {
   const none = specs.some((spec) => spec.alias !== undefined) ? '    ' : '';
   const left = (spec: OptionSpec): string => `  ${spec.alias === undefined ? none : `-${spec.alias}, `}--${spec.name}`;
@@ -64,7 +66,7 @@ export const lintHelp = (): string =>
     LINT_DESCRIPTION,
     '',
     'Positionals:',
-    '  documents  Location of JSON/YAML documents, .proto files or buf.yaml files. Can be either a file or a glob.  [array] [default: []]',
+    '  documents  JSON or YAML documents, GraphQL schemas, .proto files or protobuf module configuration files: files or globs  [array] [default: []]',
     '',
     'Options:',
     ...optionTable([...GLOBAL_OPTIONS, ...LINT_OPTIONS]),
@@ -89,7 +91,7 @@ export const explainHelp = (): string =>
     EXPLAIN_DESCRIPTION,
     '',
     'Positionals:',
-    "  rule-id  a canonical rule id or any vendor's id of a rule (Spectral, Redocly, vacuum, buf, …)  [string]",
+    "  rule-id  a rule's id, or the id another tool's configuration gives it  [string]",
     '',
     'Options:',
     ...optionTable([...GLOBAL_OPTIONS, ...CONFIG_OPTIONS]),
@@ -103,7 +105,7 @@ export const migrateHelp = (): string =>
     MIGRATE_DESCRIPTION,
     '',
     'Positionals:',
-    '  documents  documents to lint with both configurations, comparing the results  [array] [default: []]',
+    '  documents  with --native: documents to lint with both configurations, comparing the results  [array] [default: []]',
     '',
     'Options:',
     ...optionTable([...GLOBAL_OPTIONS, ...MIGRATE_OPTIONS]),
@@ -112,13 +114,12 @@ export const migrateHelp = (): string =>
 /** `aspec lint convert --help`. */
 export const convertHelp = (): string =>
   [
-    `${NAME} convert [configuration] [documents..]`,
+    `${NAME} convert [files..]`,
     '',
     CONVERT_DESCRIPTION,
     '',
     'Positionals:',
-    '  configuration  the Spectral, Redocly, vacuum, ESLint, aspec-lint.yaml or buf.yaml file (default: the one found)  [string]',
-    '  documents      documents to lint with both configurations, comparing the results (exit 1 on a difference)  [array] [default: []]',
+    '  files  the configuration files to convert (default: the ones found in the working directory)  [array] [default: []]',
     '',
     'Options:',
     ...optionTable([...GLOBAL_OPTIONS, ...CONVERT_OPTIONS]),

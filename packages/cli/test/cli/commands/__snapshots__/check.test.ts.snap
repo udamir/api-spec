@@ -27,9 +27,9 @@ exports[`aspec check > renders stable reports in every format > gitlab-codequali
     }
   },
   {
-    "description": "OA-001: The assembled document breaks the OpenAPI rule spec-components-invalid-map-name.",
+    "description": "OA-001: The assembled document breaks the OpenAPI rule component-name-valid.",
     "check_name": "OA-001",
-    "fingerprint": "e39617dfdb7e8d10",
+    "fingerprint": "dfb542915ad137a5",
     "severity": "major",
     "location": {
       "path": "schemas/Order Item.yaml",
@@ -94,7 +94,7 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
     "rootCauses": [
       "7ed1f75774d2ba20",
       "7ef45fda599cc987",
-      "e39617dfdb7e8d10",
+      "dfb542915ad137a5",
       "e5cbf67f5465d803"
     ]
   },
@@ -242,14 +242,14 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
       }
     },
     {
-      "id": "e39617dfdb7e8d10",
+      "id": "dfb542915ad137a5",
       "rule": "OA-001",
       "ruleVersion": 1,
       "level": "E",
       "category": "OA",
       "message": {
         "template": "engine",
-        "text": "The assembled document breaks the OpenAPI rule spec-components-invalid-map-name."
+        "text": "The assembled document breaks the OpenAPI rule component-name-valid."
       },
       "location": {
         "file": "schemas/Order Item.yaml",
@@ -262,8 +262,8 @@ exports[`aspec check > renders stable reports in every format > json 1`] = `
         }
       },
       "actual": {
-        "engineRule": "spec-components-invalid-map-name",
-        "message": "The map key in schemas \\"Order Item\\" does not match the regular expression \\"^[a-zA-Z0-9\\\\.\\\\-_]+$\\"",
+        "engineRule": "component-name-valid",
+        "message": "Component name \\"Order Item\\" does not match \\"^[a-zA-Z0-9.\\\\\\\\-_]+$\\"",
         "pointer": "/components/schemas/Order Item"
       },
       "remediation": {
@@ -530,14 +530,14 @@ exports[`aspec check > renders stable reports in every format > md 1`] = `
   - pointer \`\`
   - actual \`schemas/Order Item.yaml\`
   - expected \`schemas/Order%20Item.yaml\`
-- **E** OA\\-001 \`schemas/Order Item.yaml\` line 3: The assembled document breaks the OpenAPI rule spec\\-components\\-invalid\\-map\\-name. Fix (manual): Correct the node in the migration.
+- **E** OA\\-001 \`schemas/Order Item.yaml\` line 3: The assembled document breaks the OpenAPI rule component\\-name\\-valid. Fix (manual): Correct the node in the migration.
   - pointer \`/v1.0\`
   - actual:
 
     ~~~
     {
-      "engineRule": "spec-components-invalid-map-name",
-      "message": "The map key in schemas \\"Order Item\\" does not match the regular expression \\"^[a-zA-Z0-9\\\\.\\\\-_]+$\\"",
+      "engineRule": "component-name-valid",
+      "message": "Component name \\"Order Item\\" does not match \\"^[a-zA-Z0-9.\\\\\\\\-_]+$\\"",
       "pointer": "/components/schemas/Order Item"
     }
     ~~~
@@ -658,7 +658,7 @@ exports[`aspec check > renders stable reports in every format > sarif 1`] = `
           "ruleId": "OA-001",
           "level": "error",
           "message": {
-            "text": "The assembled document breaks the OpenAPI rule spec-components-invalid-map-name."
+            "text": "The assembled document breaks the OpenAPI rule component-name-valid."
           },
           "locations": [
             {
@@ -676,11 +676,11 @@ exports[`aspec check > renders stable reports in every format > sarif 1`] = `
             }
           ],
           "partialFingerprints": {
-            "aspec/v1": "e39617dfdb7e8d10"
+            "aspec/v1": "dfb542915ad137a5"
           },
           "properties": {
             "fixability": "manual",
-            "actual": "{\\"engineRule\\":\\"spec-components-invalid-map-name\\",\\"message\\":\\"The map key in schemas \\\\\\"Order Item\\\\\\" does not match the regular expression \\\\\\"^[a-zA-Z0-9\\\\\\\\.\\\\\\\\-_]+$\\\\\\"\\",\\"pointer\\":\\"/components/schemas/Order Item\\"}"
+            "actual": "{\\"engineRule\\":\\"component-name-valid\\",\\"message\\":\\"Component name \\\\\\"Order Item\\\\\\" does not match \\\\\\"^[a-zA-Z0-9.\\\\\\\\\\\\\\\\-_]+$\\\\\\"\\",\\"pointer\\":\\"/components/schemas/Order Item\\"}"
           }
         },
         {
@@ -751,8 +751,8 @@ N TR-003 schemas/Order Item.yaml:2:1
   expected: schemas/Order%20Item.yaml
   fix (safe): Rename the file with a root rename in the migration (aspec fix --write).
 E OA-001 schemas/Order Item.yaml:3:3 /v1.0
-  The assembled document breaks the OpenAPI rule spec-components-invalid-map-name.
-  actual: {"engineRule":"spec-components-invalid-map-name","message":"The map key in schemas \\"Order Item\\" does not match the regular expression \\"^[a-zA-Z0-9\\\\.\\\\-_]+$\\"","pointer":"/components/schemas/Order Item"}
+  The assembled document breaks the OpenAPI rule component-name-valid.
+  actual: {"engineRule":"component-name-valid","message":"Component name \\"Order Item\\" does not match \\"^[a-zA-Z0-9.\\\\\\\\-_]+$\\"","pointer":"/components/schemas/Order Item"}
   fix (manual): Correct the node in the migration.
 E SC-013 types/OrderId.yaml:5:12 /v1.0/default
   The default value is not valid against its schema.

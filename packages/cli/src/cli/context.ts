@@ -31,7 +31,7 @@ export interface CommandResult {
    */
   readonly formats?: Readonly<Partial<Record<ReportFormat, (report: Report) => string>>>;
   /**
-   * The command wrote its own output (`aspec lint`: the linter's formats, Spectral's and Redocly's): the report is
+   * The command wrote its own output (`aspec lint`: the linter's output formats): the report is
    * rendered only to the `--report` targets, never as the default text.
    */
   readonly written?: boolean;

@@ -1,10 +1,9 @@
-import { readFile } from 'node:fs/promises';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 import { commandOf } from '../../src/lint-command/command.ts';
-import { explainArguments } from '../../src/lint-command/explain.ts';
+import { explainArguments, explanationText } from '../../src/lint-command/explain.ts';
 import type { CliIO } from '../../src/lint-command/io.ts';
 import { run } from '../../src/lint-command/run.ts';
 import { explainHelp, mainHelp } from '../../src/lint-command/usage.ts';
@@ -12,13 +11,11 @@ import { explainHelp, mainHelp } from '../../src/lint-command/usage.ts';
 let base = '';
 
 beforeAll(() => {
-  base = realpathSync(mkdtempSync(join(tmpdir(), 'fast-lint-explain-cli-')));
+  base = realpathSync(mkdtempSync(join(tmpdir(), 'aspec-lint-explain-cli-')));
   const files: Record<string, string> = {
-    'both/.spectral.yaml':
-      'extends: spectral:oas\nrules:\n  info-contact: off\n  own:\n    given: $\n    then: { function: truthy }\n',
-    'both/redocly.yaml':
-      'rules:\n  info-contact: error\n  no-server-example.com:\n    severity: warn\n    hosts: [a.org]\n',
     'none/doc.yaml': 'openapi: 3.1.0\n',
+    'native/aspec-lint.yaml':
+      "extends: [aspec:recommended]\nrules:\n  operation-summary: error\n  path-segment-casing: { severity: warn, options: { casing: snake } }\n  own:\n    on: Api\n    then: { property: name, defined: true }\noverrides:\n  - files: ['*.yaml']\n    rules: { operation-summary: off }\n",
   };
   for (const [name, text] of Object.entries(files)) {
     mkdirSync(dirname(join(base, name)), { recursive: true });
@@ -35,8 +32,7 @@ const execute = async (argv: string[], cwd: string) => {
     stdinIsTTY: true,
     color: false,
     errorColor: false,
-    width: undefined,
-    env: { FAST_LINT_CACHE_DIR: join(base, '.cache') },
+    env: { ASPEC_LINT_CACHE_DIR: join(base, '.cache') },
     stdout: (text) => {
       recorded.out += text;
       return Promise.resolve();
@@ -46,7 +42,6 @@ const execute = async (argv: string[], cwd: string) => {
       return Promise.resolve();
     },
     readStdin: () => Promise.resolve(''),
-    readFile: (path, encoding) => readFile(path, encoding),
     writeFile: () => Promise.resolve(),
   };
   recorded.status = await run(argv, io);
@@ -79,46 +74,86 @@ describe('explain', () => {
   it('explains a rule under the default ruleset', async () => {
     const result = await execute(['explain', 'tag-description'], join(base, 'none'));
     expect(result.status).toBe(0);
-    expect(result.out).toContain('tag-description: Every tag has a description.');
-    expect(result.out).toContain('Native: warn, behaviour of redocly, in aspec:recommended');
-    expect(result.out).toContain('  scope: "root" or "all", default "all"');
-    expect(result.out).toContain('Vendor profiles: spectral {scope:root}; redocly {scope:all}');
-    expect(result.out).toContain(
-      'Configuration: none, the default aspec:recommended\n  warn as tag-description [native]',
-    );
-    expect(result.out).toContain('Documentation: docs/rules/tag-description.md');
+    expect(result.out.split('\n')).toEqual([
+      'tag-description: Every tag has a description',
+      'Category: docs',
+      'API types: openapi, asyncapi',
+      expect.any(String),
+      'Default severity: warn',
+      'Presets: aspec:all',
+      'Configuration: none, the default aspec:recommended',
+      '  runs as: off',
+      'Documentation: docs/rules/tag-description.md',
+      '',
+    ]);
   });
 
-  it("shows every file's setting of a merged configuration, a vendor id's rules and custom rules", async () => {
-    const cwd = join(base, 'both');
-    const merged = await execute(['explain', 'info-contact'], cwd);
-    expect(merged.out).toContain('Configuration: .spectral.yaml, redocly.yaml');
-    expect(merged.out).toMatch(/\n {4}\.spectral\.yaml: off as info-contact \[spectral\] \(explicit\)/);
-    const options = await execute(['explain', 'no-server-example.com'], cwd);
-    expect(options.out).toContain('warn as no-server-example.com [redocly] {"hosts":["a.org"]}');
-    const vendor = await execute(['explain', 'oas3-api-servers'], cwd);
-    expect(vendor.out).toContain('Written as the id of: spectral, vacuum');
-    expect(vendor.out).toContain('\n\nno-server-trailing-slash: ');
-    expect((await execute(['explain', 'operation-4xx-response'], cwd)).out).toContain('  not set: off');
-    const custom = await execute(['explain', 'own'], cwd);
-    expect(custom.out).toBe('own: a rule of the configuration, defined in .spectral.yaml\n');
+  it('shows the settings of an aspec-lint.yaml, with options, and its own rules', async () => {
+    const cwd = join(base, 'native');
+    const summary = await execute(['explain', 'operation-summary'], cwd);
+    expect(summary.out).toContain(
+      'Configuration: aspec-lint.yaml\n  runs as: error\n  aspec-lint.yaml /extends/0: extends aspec:recommended\n  aspec-lint.yaml /rules/operation-summary: error\n  aspec-lint.yaml /overrides/0/rules/operation-summary: off (some documents)\n',
+    );
+    const casing = await execute(['explain', 'path-segment-casing'], cwd);
+    expect(casing.out).toContain(
+      '  casing: string, default "kebab" (flat, camel, pascal, kebab, snake, upper-kebab, upper-snake): ',
+    );
+    expect(casing.out).toContain('  runs as: warn {"casing":"snake"}\n');
+    expect(casing.out).toContain('/rules/path-segment-casing: warn {"casing":"snake"}\n');
+    expect((await execute(['explain', 'own'], cwd)).out).toBe(
+      'own: a rule of the configuration, defined in aspec-lint.yaml\n',
+    );
+  });
+
+  it('shows a setting of options alone', () => {
+    const rule = {
+      id: 'x',
+      summary: 's',
+      category: 'design',
+      pack: 'security',
+      families: ['openapi'],
+      versions: ['oas3_1'],
+      presets: [],
+      severity: 'error',
+      options: [{ name: 'o', type: 'boolean', default: false, summary: 'o', values: null }],
+      configuration: {
+        kind: 'builtin' as const,
+        sources: ['aspec:security'],
+        severity: 'error',
+        options: {},
+        settings: [
+          { file: '/w/a.yaml', pointer: '', preset: null, severity: null, options: { o: true }, scoped: false },
+          {
+            file: 'https://example.com/r.yaml',
+            pointer: '/rules/x',
+            preset: null,
+            severity: 'warn',
+            options: null,
+            scoped: false,
+          },
+        ],
+      },
+      documentation: 'docs/rules/x.md',
+    };
+    const text = explanationText({ query: 'x', rules: [rule], custom: [] }, '/w');
+    expect(text).toContain('Category: design; pack security\n');
+    expect(text).toContain('  o: boolean, default false: o\n');
+    expect(text).toContain(
+      'Presets: none\nConfiguration: aspec:security\n  runs as: error\n  a.yaml /: options {"o":true}\n  https://example.com/r.yaml /rules/x: warn\n',
+    );
   });
 
   it('explains rules of packs, protobuf and built-in rulesets, as JSON too', async () => {
     const cwd = join(base, 'none');
-    expect((await execute(['explain', 'no-http-basic'], cwd)).out).toContain('Category: security; pack security');
-    const proto = await execute(['explain', 'FIELD_LOWER_SNAKE_CASE'], cwd);
-    expect(proto.out).toContain('Formats: Protocol Buffers');
-    expect(proto.out).toContain('Presets:\n  aspec:protoapi: error (Protocol Buffers)');
-    expect(proto.out).not.toContain('Native:');
-    expect((await execute(['explain', 'protoapi-comment-enum'], cwd)).out).toContain('Presets: none');
-    expect((await execute(['explain', 'workflow-dependsOn'], cwd)).out).toContain(
-      'Options:\n  cycles: a boolean, default true\nPresets:',
+    expect((await execute(['explain', 'security-scheme-no-http-basic'], cwd)).out).toContain(
+      'Category: security; pack security',
     );
-    const json = await execute(['explain', 'operation-tags', '--ruleset', 'spectral:oas', '--json'], cwd);
+    const proto = await execute(['explain', 'field-name-snake'], cwd);
+    expect(proto.out).toContain('API types: protoapi');
+    const json = await execute(['explain', 'operation-summary', '--ruleset', 'aspec:all', '--json'], cwd);
     expect(JSON.parse(json.out)).toMatchObject({
-      query: 'operation-tags',
-      rules: [{ configuration: { kind: 'builtin' } }],
+      query: 'operation-summary',
+      rules: [{ configuration: { kind: 'builtin', sources: ['aspec:all'], severity: 'warn' } }],
     });
   });
 

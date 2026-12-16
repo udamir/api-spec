@@ -1,9 +1,8 @@
-// From parsed arguments to what to do: help, version, a usage error, or a lint with its settings. The checks of
-// Spectral CLI's `lint` command (documents, formats and outputs) are reproduced with its messages.
+// From parsed arguments to what to do: help, version, a usage error, or a lint with its settings, after the checks of
+// the documents, formats and outputs given.
 
 import { itemAt } from '@api-spec/lint/internal';
-import { isFormatName } from '@api-spec/lint/reporters';
-import { isCompatMode, isEngine, type CompatMode, type EngineChoice } from '@api-spec/lint/internal';
+import { isFormatName, type FormatName } from '@api-spec/lint/reporters';
 import { invalidChoices, list, parseArgs, type ParsedArgs, type Value } from './args.ts';
 import {
   CONFIG_OPTIONS,
@@ -13,7 +12,6 @@ import {
   LINT_OPTIONS,
   type FailSeverity,
 } from './options.ts';
-import { isRedoclyFormat, type CliFormat } from './redocly.ts';
 import { configHelp, convertHelp, explainHelp, lintHelp, mainHelp, migrateHelp } from './usage.ts';
 import { convertArguments, type ConvertCommand } from './convertArgs.ts';
 import { explainArguments, type ExplainCommand } from './explain.ts';
@@ -25,18 +23,9 @@ export interface LintSettings {
   readonly stdin: boolean;
   readonly encoding: BufferEncoding;
   /** Each format with where it goes (`<stdout>` or a file). */
-  readonly outputs: readonly (readonly [CliFormat, string])[];
-  /** No `--format`: `stylish`, or `codeframe` in the Redocly dialect. */
-  readonly defaultFormat: boolean;
-  /** `--max-problems`: problems the Redocly formats show per API (default 100, Redocly's). */
-  readonly maxProblems: number;
-  /** `--compat` (D-54); `--spectral-compat` is `--compat spectral`. */
-  readonly compat: CompatMode;
-  /** `--compat spectral`: the formats byte-identical to Spectral 6.17.1's, quirks included (D-11). */
-  readonly spectralCompat: boolean;
+  readonly outputs: readonly (readonly [FormatName, string])[];
   readonly stdinFilepath: string | undefined;
-  readonly resolver: string | undefined;
-  /** `--ignore-references`: `$ref`s are plain data (Spectral with a no-op `--resolver`). */
+  /** `--ignore-references`: `$ref`s are plain data, never resolved. */
   readonly ignoreReferences: boolean;
   readonly ruleset: string | undefined;
   readonly failSeverity: FailSeverity;
@@ -50,8 +39,6 @@ export interface LintSettings {
   readonly cache: boolean;
   /** `--cache-dir` or `--cache-location`. */
   readonly cacheDir: string | undefined;
-  /** `--engine`: the engine of the native rules. */
-  readonly engine: EngineChoice;
   /** `--workers`: a count, or `auto`. */
   readonly workers: number | 'auto';
   /** `--generate-ignore-file`: write the results to the ignore file instead of reporting them. */
@@ -92,10 +79,10 @@ const choice = <T extends string>(
 
 const flag = (values: ReadonlyMap<string, Value>, name: string): boolean => values.get(name) === true;
 
-/** Spectral's middleware: a missing output is stdout for the first format, a string output belongs to it. */
+/** The outputs of the formats: a missing output is stdout for the first format, a string output belongs to it. */
 const outputMap = (args: ParsedArgs, formats: readonly string[]): Record<string, string> => {
   const first = itemAt(formats, 0);
-  const outputs = Object.fromEntries(Object.entries(args.outputs).filter(([format]) => isCliFormat(format)));
+  const outputs = Object.fromEntries(Object.entries(args.outputs).filter(([format]) => isFormatName(format)));
   if (Object.keys(args.outputs).length === 0) return { [first]: text(args.values, 'output') ?? STDOUT };
   if (Object.keys(outputs).length >= formats.length) return outputs;
   const missing = formats.find((format) => !Object.hasOwn(outputs, format));
@@ -103,7 +90,7 @@ const outputMap = (args: ParsedArgs, formats: readonly string[]): Record<string,
   return outputs;
 };
 
-/** Spectral's check of formats against outputs; the message of the first failure. */
+/** The check of formats against outputs; the message of the first failure. */
 const outputError = (formats: readonly string[], outputs: Record<string, string>): string | undefined => {
   const keys = Object.keys(outputs);
   if (formats.length === 1) {
@@ -116,12 +103,9 @@ const outputError = (formats: readonly string[], outputs: Record<string, string>
   return missing.length === 0 ? undefined : `Missing outputs for the following formats: ${missing.join(', ')}`;
 };
 
-/** Spectral's and Redocly's format names. */
-const isCliFormat = (name: string): name is CliFormat => isFormatName(name) || isRedoclyFormat(name);
-
-const formatsOf = (values: ReadonlyMap<string, Value>): CliFormat[] => {
+const formatsOf = (values: ReadonlyMap<string, Value>): FormatName[] => {
   const value = values.get('format');
-  return Array.isArray(value) ? value.filter(isCliFormat) : ['stylish'];
+  return Array.isArray(value) ? value.filter(isFormatName) : ['stylish'];
 };
 
 const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, string>): LintSettings => {
@@ -134,12 +118,7 @@ const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, st
     // the checks gave every format an output
     /* v8 ignore next */
     outputs: formats.map((format) => [format, outputs[format] ?? STDOUT] as const),
-    defaultFormat: !values.has('format'),
-    maxProblems: Number(text(values, 'max-problems') ?? '100'),
-    compat: compatOf(values),
-    spectralCompat: compatOf(values) === 'spectral',
     stdinFilepath: text(values, 'stdin-filepath'),
-    resolver: text(values, 'resolver'),
     ignoreReferences: flag(values, 'ignore-references'),
     ruleset: text(values, 'ruleset'),
     failSeverity: choice(values, 'fail-severity', isFailSeverity, 'error'),
@@ -151,7 +130,6 @@ const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, st
     quiet: flag(values, 'quiet'),
     cache: values.get('cache') !== false,
     cacheDir: text(values, 'cache-dir') ?? text(values, 'cache-location'),
-    engine: choice(values, 'engine', isEngine, 'auto'),
     workers: workersOf(text(values, 'workers')),
     generateIgnoreFile: flag(values, 'generate-ignore-file'),
     reportUnusedSuppressions: flag(values, 'report-unused-suppressions'),
@@ -159,27 +137,7 @@ const settingsOf = (args: ParsedArgs, stdin: boolean, outputs: Record<string, st
   };
 };
 
-/** `--compat`, or `spectral` for `--spectral-compat` (D-11 generalised by D-54). */
-const compatOf = (values: ReadonlyMap<string, Value>): CompatMode =>
-  flag(values, 'spectral-compat') ? 'spectral' : choice(values, 'compat', isCompatMode, 'auto');
-
-/** `--spectral-compat` with another `--compat`: the two disagree. */
-const compatError = (values: ReadonlyMap<string, Value>): string[] => {
-  const compat = text(values, 'compat');
-  return flag(values, 'spectral-compat') && compat !== undefined && compat !== 'spectral'
-    ? [`Arguments spectral-compat and compat=${compat} are mutually exclusive (--spectral-compat is --compat spectral)`]
-    : [];
-};
-
 const WORKERS = /^(?:auto|[1-9]\d*)$/;
-
-/** `--max-problems` must be a whole number. */
-const maxProblemsError = (values: ReadonlyMap<string, Value>): string[] => {
-  const value = text(values, 'max-problems');
-  return value === undefined || /^\d+$/.test(value)
-    ? []
-    : [`Argument: max-problems, Given: "${value}", Choices: 0, 1, 2, …`];
-};
 
 /** A checked `--workers` value: a count, else `auto`. */
 const workersOf = (value: string | undefined): number | 'auto' =>
@@ -200,12 +158,7 @@ const usage = (message: string): Command => ({ kind: 'usage', help: lintHelp(), 
 
 const lintCommand = (args: ParsedArgs, stdinIsTTY: boolean): Command => {
   if (args.unknown.length > 0) return usage(unknownMessage(args.unknown));
-  const invalid = [
-    ...invalidChoices(args, LINT_OPTIONS),
-    ...workersError(args.values),
-    ...maxProblemsError(args.values),
-    ...compatError(args.values),
-  ];
+  const invalid = [...invalidChoices(args, LINT_OPTIONS), ...workersError(args.values)];
   if (invalid.length > 0) return usage(`Invalid values:\n  ${invalid.join('\n  ')}`);
   const stdin = args.positionals.length === 1 && !stdinIsTTY;
   if (args.positionals.length === 1 && !stdin) return usage('No documents provided.');
@@ -243,7 +196,7 @@ const migrateCommand = (argv: readonly string[]): Command => {
   return 'message' in parsed ? { kind: 'usage', help: migrateHelp(), message: parsed.message } : parsed;
 };
 
-/** `convert [configuration] [documents..] [--from …] [--accept approximate] [--strict] [--write] [--json]`. */
+/** `convert [files..] [--write [path]] [--force] [--keep import|drop] [--verify <document>] [--json]`. */
 const convertCommand = (argv: readonly string[]): Command => {
   if (parseArgs(argv, GLOBAL_OPTIONS).values.get('help') === true) return { kind: 'help', text: convertHelp() };
   const parsed = convertArguments(argv);

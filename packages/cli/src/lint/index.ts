@@ -1,5 +1,5 @@
 /** The check pipeline, its stages and rules, and the fix planner. */
-export { BY_REDOCLY_ID, ENGINE_MAP, ENGINE_RULES, type EngineRule } from './engineRules.ts';
+export { BY_NATIVE_ID, ENGINE_MAP, ENGINE_RULES, type EngineRule } from './engineRules.ts';
 export { endpointContext, originLocation, rangeIn, treeFinding } from './finding.ts';
 export { exampleUses, fieldsWithoutExample, type ExampleUse, type FieldAt, type UncoveredField } from './examples.ts';
 export { wrongLayer, type NodeAt } from './layers.ts';

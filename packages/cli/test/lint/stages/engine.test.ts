@@ -5,8 +5,8 @@ import { assemble } from '../../../src/assemble/index.ts';
 import { buildGraph } from '../../../src/graph/index.ts';
 import { defaultManifest } from '../../../src/layout/index.ts';
 import { NO_CACHE } from '../../../src/lint/cache.ts';
-import { ENGINE_MAP, BY_REDOCLY_ID } from '../../../src/lint/engineRules.ts';
-import { engineErrors, engineRuleConfig, lintAssembled, pointerOf } from '../../../src/lint/engine.ts';
+import { ENGINE_MAP, BY_NATIVE_ID } from '../../../src/lint/engineRules.ts';
+import { engineErrors, engineRuleIds, lintAssembled, pointerOf } from '../../../src/lint/engine.ts';
 import { ENGINE_STAGE } from '../../../src/lint/stages/engine.ts';
 import { REFERENCES_STAGE } from '../../../src/lint/stages/references.ts';
 
@@ -19,16 +19,16 @@ describe('engine stage', () => {
     expect(await stageFindings(ENGINE_STAGE, ordersFiles('isolated'))).toEqual([]);
   });
 
-  it('maps Redocly problems to aspec rules at the tree file, pointer and line', async () => {
+  it('maps native problems to aspec rules at the tree file, pointer and line', async () => {
     const files = withFiles(shared, {
       [GET]: (shared[GET] ?? '').replace('summary: Get an order\n', '').replace('  - name: orderId', '  - name: id'),
       'types/OrderStatus.yaml': modelFile({ type: 'string', enum: ['new', 1] }),
     });
     const findings = await stageFindings(ENGINE_STAGE, files);
     expect(brief(findings)).toEqual([
-      `OA-004 engine ${GET} /parameters`,
-      `OA-004 engine ${GET} /parameters/0/name`,
-      `OA-011 engine ${GET} /summary`,
+      `OA-004 engine ${GET} `,
+      `OA-004 engine ${GET} /parameters/0`,
+      `OA-011 engine ${GET} `,
       'SC-003 engine types/OrderStatus.yaml /v1.0/enum/1',
     ]);
     const summary = findings.find((finding) => finding.rule === 'OA-011');
@@ -89,7 +89,7 @@ describe('engine stage', () => {
     };
     const paths = { '/a': { $ref: 'https://example.invalid/b.yaml' } };
     const problems = await lintAssembled({ ...document, paths });
-    expect(problems.some((problem) => BY_REDOCLY_ID.get(problem.code) === undefined)).toBe(true);
+    expect(problems.some((problem) => BY_NATIVE_ID.get(problem.code) === undefined)).toBe(true);
     const outcome = await ENGINE_STAGE.run({
       tree,
       manifest: defaultManifest(),
@@ -115,31 +115,28 @@ describe('engine stage', () => {
       info: { title: 'x', version: '1', 'x-y': { $ref: 'https://x.invalid/b' } },
     });
     expect(errors.map((error) => `${error.rule} ${error.code}`)).toEqual(
-      expect.arrayContaining(['OA-004 path-parameters-defined']),
+      expect.arrayContaining(['OA-004 parameter-path-declared', 'OA-004 parameter-path-in-template']),
     );
-    expect(errors.every((error) => error.rule !== 'OA-011' && BY_REDOCLY_ID.has(error.code))).toBe(true);
+    expect(errors.every((error) => error.rule !== 'OA-011' && BY_NATIVE_ID.has(error.code))).toBe(true);
     expect(await engineErrors(assemble(await buildTree(shared)).document)).toEqual([]);
   });
 
-  it('configures every mapped Redocly rule and reads problem pointers', () => {
-    expect(Object.keys(engineRuleConfig())).toHaveLength(ENGINE_MAP.flatMap((rule) => rule.redocly).length + 1);
-    expect(Object.values(engineRuleConfig()).every((level) => level === 'error')).toBe(true);
+  it('runs every mapped native rule and reads problem pointers', () => {
+    expect(engineRuleIds()).toHaveLength(ENGINE_MAP.flatMap((rule) => rule.native).length + 1);
     expect(pointerOf('/paths/~1a')).toBe('/paths/~1a');
     expect(pointerOf('')).toBe('/');
   });
 
-  it('knows every Redocly rule it configures', async () => {
-    const { redoclyRuleset } = await import('@api-spec/lint/internal');
-    expect((await redoclyRuleset(engineRuleConfig())).notes ?? []).toEqual([]);
+  it('knows every native rule it runs, each at error severity', async () => {
+    const { nativeRuleset } = await import('@api-spec/lint/internal');
+    const rules = Object.values((await nativeRuleset(engineRuleIds())).ruleset.rules);
+    expect(new Set(rules.map((rule) => rule.code))).toEqual(new Set(engineRuleIds()));
+    expect(rules.every((rule) => rule.severity === 0)).toBe(true);
   });
 
-  it('writes the root pointer as Redocly does', async () => {
+  it('writes the root pointer as /', async () => {
     const problems = await lintAssembled({ openapi: '3.1.0', paths: {} });
-    expect(problems).toContainEqual({
-      code: 'struct',
-      pointer: '/',
-      message: 'The field `info` must be present on this level.',
-    });
+    expect(problems).toContainEqual({ code: 'document-structure', pointer: '/', message: 'Document has no "info"' });
   });
 
   it('refuses references to other documents: unmapped, so no engine error', async () => {
@@ -153,10 +150,10 @@ describe('engine stage', () => {
     };
     const problems = await lintAssembled(document);
     expect(problems.map((problem) => `${problem.code} ${problem.pointer}`)).toEqual([
-      'no-unresolved-refs /components/schemas/A',
-      'no-unresolved-refs /components/schemas/B',
+      'ref-resolvable /components/schemas/A/$ref',
+      'ref-resolvable /components/schemas/B/$ref',
     ]);
-    expect(problems.every((problem) => !BY_REDOCLY_ID.has(problem.code))).toBe(true);
+    expect(problems.every((problem) => !BY_NATIVE_ID.has(problem.code))).toBe(true);
     expect(await engineErrors(document)).toEqual([]);
   });
 
@@ -167,6 +164,6 @@ describe('engine stage', () => {
       servers: [null],
       paths: {},
     });
-    expect(problems.map((problem) => `${problem.code} ${problem.pointer}`)).toContain('struct /servers/0');
+    expect(problems.map((problem) => `${problem.code} ${problem.pointer}`)).toContain('document-structure /servers/0');
   });
 });

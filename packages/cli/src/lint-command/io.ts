@@ -1,7 +1,7 @@
 // The process the command runs in: standard streams, files, terminal detection. The only module (besides `main.ts`)
 // that touches `process`'s streams; tests pass their own `CliIO`.
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 
 /** The process the command runs in (`processIO(process)`, or a host's or a test's own). Internal: no guarantee. */
 export interface CliIO {
@@ -13,9 +13,7 @@ export interface CliIO {
   readonly color: boolean;
   /** ANSI colours on stderr. */
   readonly errorColor: boolean;
-  /** Terminal width of stdout, when it is a terminal. */
-  readonly width: number | undefined;
-  /** Environment variables (`ASPEC_LINT_CACHE`, `ASPEC_LINT_CACHE_DIR`, and their legacy `FAST_LINT_*` names). */
+  /** Environment variables (`ASPEC_LINT_CACHE`, `ASPEC_LINT_CACHE_DIR`). */
   readonly env: Readonly<Record<string, string | undefined>>;
   /** Writes to standard output; resolves once written. */
   stdout(text: string): Promise<void>;
@@ -23,8 +21,6 @@ export interface CliIO {
   stderr(text: string): Promise<void>;
   /** Reads standard input to its end. */
   readStdin(encoding: BufferEncoding): Promise<string>;
-  /** The text of a linted file (Redocly's code frames); without it they show no source lines. */
-  readFile?(path: string, encoding: BufferEncoding): Promise<string>;
   /** Writes a file (`convert`, `migrate`, `--output`). */
   writeFile(path: string, text: string): Promise<void>;
 }
@@ -56,11 +52,9 @@ export const processIO = (proc: NodeJS.Process): CliIO => ({
   stdinIsTTY: isTerminal(proc.stdin),
   color: colors(proc.stdout, proc.env),
   errorColor: colors(proc.stderr, proc.env),
-  width: isTerminal(proc.stdout) ? proc.stdout.columns : undefined,
   env: proc.env,
   stdout: (text) => write(proc.stdout, text),
   stderr: (text) => write(proc.stderr, text),
   readStdin: (encoding) => readAll(proc.stdin, encoding),
-  readFile: (path, encoding) => readFile(path, encoding),
   writeFile: (path, text) => writeFile(path, text),
 });

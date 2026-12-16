@@ -1,4 +1,4 @@
-// Errors as Spectral CLI prints them: a usage-level `CliError` as its message alone, anything else as
+// Error printing: a usage-level `CliError` as its message alone, anything else as
 // "Error running aspec lint!" with one line per error (an AggregateError's errors, the cause of a wrapped error),
 // located at `source:line:character` when the error has a location. Exit status 2.
 
@@ -13,7 +13,7 @@ export const EXIT_MISSING = 3;
 /** Exit status of an internal failure. */
 export const EXIT_INTERNAL = 4;
 
-/** An error the command reports as its message alone (Spectral's `CLIError`); `missing` exits 3 instead of 2. */
+/** An error the command reports as its message alone; `missing` exits 3 instead of 2. */
 export class CliError extends Error {
   override readonly name = 'CliError';
   readonly exit: number;
@@ -41,7 +41,7 @@ const location = (error: unknown): string => {
   return `${source}:${String(line + 1)}:${String(character + 1)} — `;
 };
 
-/** The error a wrapper stands for: its `cause` when it has one (Spectral's `'cause' in error`). */
+/** The error a wrapper stands for: its `cause` when it has one. */
 const actual = (error: unknown): unknown => (error instanceof Error && 'cause' in error ? error.cause : error);
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));

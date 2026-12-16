@@ -11,29 +11,29 @@
   - pointer `/requestBody/content/application~1json/schema/$id`
   - endpoint `archiveOrder`
   - actual `https://shop.example.com/schemas/archive-request`
-- **W** OA\-012 `api/orders/archive/archiveOrder.yaml` line 30: The assembled document breaks the OpenAPI rule operation\-2xx\-response. Fix (manual): Correct the node in the migration.
+- **W** OA\-012 `api/orders/archive/archiveOrder.yaml` line 30: The assembled document breaks the OpenAPI rule operation\-response\-success. Fix (manual): Correct the node in the migration.
   - pointer `/responses`
   - endpoint `archiveOrder`
   - actual:
 
     ~~~
     {
-      "engineRule": "operation-2xx-response",
-      "message": "Operation must have at least one `2XX` response.",
+      "engineRule": "operation-response-success",
+      "message": "Operation \"POST /api/v1/orders/{orderId}/archive\" defines no 2xx or 3xx response",
       "pointer": "/paths/~1api~1v1~1orders~1{orderId}~1archive/post/responses"
     }
     ~~~
 
 - **W** OA\-011 `api/products/deleteProduct.yaml` line 2: The assembled document breaks the OpenAPI rule operation\-summary. Fix (manual): Correct the node in the migration.
-  - pointer `/summary`
+  - pointer ``
   - endpoint `deleteProduct`
   - actual:
 
     ~~~
     {
       "engineRule": "operation-summary",
-      "message": "Operation object should contain `summary` field.",
-      "pointer": "/paths/~1api~1v1~1products~1{sku}/delete/summary"
+      "message": "Operation \"DELETE /api/v1/products/{sku}\" has no \"summary\"",
+      "pointer": "/paths/~1api~1v1~1products~1{sku}/delete"
     }
     ~~~
 

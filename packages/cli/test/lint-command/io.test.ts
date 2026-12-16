@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -36,18 +35,12 @@ describe('processIO', () => {
   it('writes to the streams and reads stdin', async () => {
     const proc = fakeProcess({ tty: false });
     const io = processIO(proc);
-    expect([io.cwd, io.stdinIsTTY, io.color, io.errorColor, io.width]).toEqual([
-      '/work',
-      false,
-      false,
-      false,
-      undefined,
-    ]);
+    expect([io.cwd, io.stdinIsTTY, io.color, io.errorColor]).toEqual(['/work', false, false, false]);
     await io.stdout('out');
     await io.stderr('err');
     expect(proc.stdout.written).toEqual(['out']);
     expect(await io.readStdin('utf8')).toBe('ab');
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'fast-lint-io-')));
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'aspec-lint-io-')));
     await io.writeFile(join(dir, 'f.txt'), 'text');
     expect(readFileSync(join(dir, 'f.txt'), 'utf8')).toBe('text');
     rmSync(dir, { recursive: true, force: true });
@@ -55,7 +48,6 @@ describe('processIO', () => {
 
   it('colours terminals unless NO_COLOR or a dumb terminal', () => {
     expect(processIO(fakeProcess({ tty: true })).color).toBe(true);
-    expect(processIO(fakeProcess({ tty: true })).width).toBe(120);
     expect(processIO(fakeProcess({ tty: true })).stdinIsTTY).toBe(true);
     expect(processIO(fakeProcess({ tty: true, env: { NO_COLOR: '1' } })).color).toBe(false);
     expect(processIO(fakeProcess({ tty: true, env: { TERM: 'dumb' } })).errorColor).toBe(false);
@@ -71,17 +63,17 @@ describe('processIO', () => {
 describe('resultCacheBase', () => {
   it('is the cache directory unless the cache is off', () => {
     expect(resultCacheBase({ cache: true, cacheDir: 'c' }, {}, '/w')).toBe('/w/c');
-    expect(resultCacheBase({ cache: true, cacheDir: undefined }, { FAST_LINT_CACHE_DIR: '/e' }, '/w')).toBe('/e');
+    expect(resultCacheBase({ cache: true, cacheDir: undefined }, { ASPEC_LINT_CACHE_DIR: '/e' }, '/w')).toBe('/e');
     expect(resultCacheBase({ cache: false, cacheDir: 'c' }, {}, '/w')).toBeUndefined();
-    expect(resultCacheBase({ cache: true, cacheDir: 'c' }, { FAST_LINT_CACHE: '0' }, '/w')).toBeUndefined();
+    expect(resultCacheBase({ cache: true, cacheDir: 'c' }, { ASPEC_LINT_CACHE: '0' }, '/w')).toBeUndefined();
   });
 });
 
 describe('compileCacheDirectory', () => {
-  it('is off with --no-cache or FAST_LINT_CACHE=0', () => {
+  it('is off with --no-cache or ASPEC_LINT_CACHE=0', () => {
     expect(compileCacheDirectory(['--no-cache'], {}, '/w', '1.0.0')).toBeUndefined();
     expect(compileCacheDirectory(['--cache=false'], {}, '/w', '1.0.0')).toBeUndefined();
-    expect(compileCacheDirectory([], { FAST_LINT_CACHE: '0' }, '/w', '1.0.0')).toBeUndefined();
+    expect(compileCacheDirectory([], { ASPEC_LINT_CACHE: '0' }, '/w', '1.0.0')).toBeUndefined();
   });
 
   it("lives in the option's, the environment's, node_modules' or the temporary directory, per version", () => {
@@ -90,7 +82,7 @@ describe('compileCacheDirectory', () => {
     expect(compileCacheDirectory(['--cacheDir', '/d'], {}, '/w', '1.0.0')).toBe('/d/1.0.0/compile');
     expect(compileCacheDirectory(['--cache-location', '/l'], {}, '/w', '1.0.0')).toBe('/l/1.0.0/compile');
     expect(compileCacheDirectory(['--cacheLocation=l'], {}, '/w', '1.0.0')).toBe('/w/l/1.0.0/compile');
-    expect(compileCacheDirectory(['--cache-dir'], { FAST_LINT_CACHE_DIR: '/e' }, '/w', '2.0.0')).toBe(
+    expect(compileCacheDirectory(['--cache-dir'], { ASPEC_LINT_CACHE_DIR: '/e' }, '/w', '2.0.0')).toBe(
       '/e/2.0.0/compile',
     );
     const here = join(import.meta.dirname, '../..');
@@ -98,11 +90,7 @@ describe('compileCacheDirectory', () => {
       join(here, 'node_modules/.cache/aspec/lint/1.0.0/compile'),
     );
     expect(compileCacheDirectory([], {}, '/no-such-dir', '1.0.0')).toBe(join(tmpdir(), 'aspec/lint/1.0.0/compile'));
-    expect(
-      compileCacheDirectory(['--cache-dir'], { ASPEC_LINT_CACHE_DIR: '/n', FAST_LINT_CACHE_DIR: '/e' }, '/w', '2.0.0'),
-    ).toBe('/n/2.0.0/compile');
     expect(compileCacheDirectory([], { ASPEC_LINT_CACHE: '0' }, '/w', '1.0.0')).toBeUndefined();
-    expect(compileCacheDirectory([], { FAST_LINT_CACHE: '0' }, '/w', '1.0.0')).toBeUndefined();
   });
 
   it('lives in .aspec/cache/lint in an aspec tree', () => {
@@ -120,7 +108,6 @@ const recorder = (errorColor = false): CliIO & { err: string[] } => {
     stdinIsTTY: true,
     color: false,
     errorColor,
-    width: undefined,
     env: {},
     stdout: () => Promise.resolve(),
     stderr: (text) => {
@@ -128,7 +115,6 @@ const recorder = (errorColor = false): CliIO & { err: string[] } => {
       return Promise.resolve();
     },
     readStdin: () => Promise.resolve(''),
-    readFile: (path, encoding) => readFile(path, encoding),
     writeFile: () => Promise.resolve(),
   };
 };

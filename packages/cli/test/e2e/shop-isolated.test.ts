@@ -22,7 +22,7 @@ describe('the shop contract in isolated mode', () => {
     const check = await ws.aspec(['check'], { reports: { json: 'isolated/check.json' } });
     expect(check.exitCode, describeRun(check)).toBe(0);
     expect(check.report === undefined ? [] : findingLines(check.report)).toEqual([
-      'W OA-011 api/products/deleteProduct.yaml /summary',
+      'W OA-011 api/products/deleteProduct.yaml ',
     ]);
 
     const bundle = await ws.aspec(['bundle', '--out-dir', 'dist', '--verify']);

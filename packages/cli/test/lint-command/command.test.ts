@@ -32,10 +32,7 @@ describe('commandOf', () => {
       stdin: false,
       encoding: 'utf8',
       outputs: [['stylish', '<stdout>']],
-      compat: 'auto',
-      spectralCompat: false,
       stdinFilepath: undefined,
-      resolver: undefined,
       ignoreReferences: false,
       ruleset: undefined,
       failSeverity: 'error',
@@ -47,10 +44,7 @@ describe('commandOf', () => {
       quiet: false,
       cache: true,
       cacheDir: undefined,
-      engine: 'auto',
       workers: 'auto',
-      defaultFormat: true,
-      maxProblems: 100,
       generateIgnoreFile: false,
       reportUnusedSuppressions: false,
     });
@@ -58,19 +52,16 @@ describe('commandOf', () => {
 
   it('every option of lint', () => {
     const argv = ['lint', 'a.yaml', 'b.yaml', '-e', 'latin1', '-f', 'json', '-o', 'out.json', '--stdin-filepath', 's'];
-    argv.push('--resolver', 'r.js', '-r', 'rules.yaml', '-F', 'warn', '-D', '--ignore-unknown-format');
+    argv.push('-r', 'rules.yaml', '-F', 'warn', '-D', '--ignore-unknown-format');
     argv.push('--fail-on-unmatched-globs', '--show-documentation-url', '-v', '-q', '--ignore-references');
-    argv.push('--no-cache', '--cache-dir', 'c', '--workers', '3', '--spectral-compat', '--engine', 'tree');
-    argv.push('--generate-ignore-file', '--report-unused-suppressions', '--max-problems', '7');
+    argv.push('--no-cache', '--cache-dir', 'c', '--workers', '3');
+    argv.push('--generate-ignore-file', '--report-unused-suppressions');
     expect(settings(argv)).toEqual({
       documents: ['a.yaml', 'b.yaml'],
       stdin: false,
       encoding: 'latin1',
       outputs: [['json', 'out.json']],
-      compat: 'spectral',
-      spectralCompat: true,
       stdinFilepath: 's',
-      resolver: 'r.js',
       ignoreReferences: true,
       ruleset: 'rules.yaml',
       failSeverity: 'warn',
@@ -82,10 +73,7 @@ describe('commandOf', () => {
       quiet: true,
       cache: false,
       cacheDir: 'c',
-      engine: 'tree',
       workers: 3,
-      defaultFormat: false,
-      maxProblems: 7,
       generateIgnoreFile: true,
       reportUnusedSuppressions: true,
     });
@@ -103,18 +91,6 @@ describe('commandOf', () => {
     );
     expect(usage(['lint', 'a', '--workers', 'x', '-f', 'xml'])).toMatch(
       /format, Given: "xml".*\n.*workers, Given: "x"/s,
-    );
-  });
-
-  it('--compat, and --spectral-compat as --compat spectral (D-54)', () => {
-    expect(settings(['lint', 'a', '--compat', 'redocly'])).toMatchObject({ compat: 'redocly', spectralCompat: false });
-    expect(settings(['lint', 'a', '--compat=spectral'])).toMatchObject({ compat: 'spectral', spectralCompat: true });
-    expect(settings(['lint', 'a', '--spectral-compat', '--compat', 'spectral']).compat).toBe('spectral');
-    expect(usage(['lint', 'a', '--compat', 'eslint'])).toMatch(
-      /^Invalid values:\n {2}Argument: compat, Given: "eslint"/,
-    );
-    expect(usage(['lint', 'a', '--spectral-compat', '--compat', 'vacuum'])).toBe(
-      'Invalid values:\n  Arguments spectral-compat and compat=vacuum are mutually exclusive (--spectral-compat is --compat spectral)',
     );
   });
 
@@ -138,17 +114,17 @@ describe('commandOf', () => {
       ['json', 'a.json'],
     ]);
     expect(settings(['lint', 'a', '--output.nope', 'x']).outputs).toEqual([['stylish', '<stdout>']]);
-    expect(usage(['lint', 'a', '--output.json', 'a.json', '--output.html', 'b.html'])).toBe(
+    expect(usage(['lint', 'a', '--output.json', 'a.json', '--output.text', 'b.text'])).toBe(
       'Output must be either string or unspecified when a single format is specified',
     );
     expect(usage(['lint', 'a', '-f', 'json', '-f', 'json', '--output.json', 'a.json'])).toBe(
       'The number of outputs must match the number of formats',
     );
-    expect(usage(['lint', 'a', '-f', 'json', '-f', 'html'])).toBe(
+    expect(usage(['lint', 'a', '-f', 'json', '-f', 'text'])).toBe(
       'The number of outputs must match the number of formats',
     );
-    expect(usage(['lint', 'a', '-f', 'html', '-f', 'json', '--output.json', 'a', '--output.junit', 'b'])).toBe(
-      'Missing outputs for the following formats: html',
+    expect(usage(['lint', 'a', '-f', 'text', '-f', 'json', '--output.json', 'a', '--output.junit', 'b'])).toBe(
+      'Missing outputs for the following formats: text',
     );
   });
 });

@@ -6,7 +6,7 @@
  * `xml`, `example`), ajv-errors' `errorMessage` and formats are not validated; violations are typed (`pointer`,
  * `keyword`, and for `required` and `dependentRequired` the missing `property`), never the validator's English messages.
  */
-import { DocumentValidator as JsonDocumentValidator, presets, type AjvError } from '@api-spec/jv';
+import { DocumentValidator as JsonDocumentValidator, presets, type ValidationError } from '@api-spec/jv';
 import {
   escapeSegment,
   formatPointer,
@@ -33,7 +33,7 @@ export interface DocumentValidator {
   validate(pointer: string, value: Json): readonly ValueViolation[] | undefined;
 }
 
-function violationOf(error: AjvError): ValueViolation {
+function violationOf(error: ValidationError): ValueViolation {
   const missing: unknown = error.params['missingProperty'];
   return {
     pointer: error.instancePath,

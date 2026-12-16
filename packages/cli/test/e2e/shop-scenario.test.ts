@@ -235,7 +235,7 @@ describe('S1: five tasks branch from the same master commit', () => {
       'RV-015 types/OrderSnapshot.yaml /v1.0/$ref line 4',
     ]);
     const engine = findings(check, 'OA-012')[0]?.actual;
-    expect(isJsonObject(engine) ? engine['engineRule'] : undefined).toBe('operation-2xx-response');
+    expect(isJsonObject(engine) ? engine['engineRule'] : undefined).toBe('operation-response-success');
     const md = await readFile(s.ws.reportPath('s1/SHOP-105/check-violations.md'), 'utf8');
     for (const rule of ['RV\\-015', 'SC\\-010', 'OA\\-012']) expect(md).toContain(rule);
     await expectGolden('s1/SHOP-105/check-violations.md', s.ws.normalizer.apply(md));

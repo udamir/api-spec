@@ -30,7 +30,7 @@ describe('aspec lint (built)', () => {
     const one = await runBuilt(['lint', 'a.yaml', '-f', 'json', '-q', '--workers', '1', '--no-cache'], cwd);
     const two = await runBuilt(['lint', 'a.yaml', 'b.yaml', '-f', 'json', '-q', '--workers', '2', '--no-cache'], cwd);
     expect([one.exitCode, two.exitCode, one.stderr]).toEqual([0, 0, '']);
-    expect(one.stdout).toContain('"code": "operation-description"');
+    expect(one.stdout).toContain('"code": "operation-id-present"');
     expect(two.stdout).toContain(join(cwd, 'b.yaml'));
     const failing = await runBuilt(['lint', 'a.yaml', '-q', '-F', 'warn'], cwd);
     expect(failing.exitCode).toBe(1);
@@ -42,7 +42,7 @@ describe('aspec lint (built)', () => {
     const result = await runBuilt(['lint', 'a.yaml', '--report', 'json', '--no-cache'], cwd);
     expect(result.exitCode).toBe(0);
     expect(result.report?.command).toBe('lint');
-    expect(result.report?.findings.some((finding) => finding.rule === 'lint/operation-description')).toBe(true);
+    expect(result.report?.findings.some((finding) => finding.rule === 'lint/operation-id-present')).toBe(true);
   });
 
   it('reads the lint: section of aspec.yaml and runs the subcommands', async () => {
@@ -54,7 +54,7 @@ describe('aspec lint (built)', () => {
     const linted = await runBuilt(['lint', 'a.yaml', '-f', 'json', '-q', '--no-cache'], cwd);
     expect(linted.exitCode).toBe(1);
     expect(linted.stdout).toContain('"code": "info-description"');
-    expect(linted.stdout).not.toContain('"code": "operation-description"');
+    expect(linted.stdout).not.toContain('"code": "operation-id-present"');
     const printed = await runBuilt(['lint', 'config', 'print'], cwd);
     expect(printed.stdout).toContain('aspec.yaml');
     const explained = await runBuilt(['lint', 'explain', 'info-description'], cwd);

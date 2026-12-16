@@ -84,8 +84,7 @@ export default defineConfig({
     pool: 'forks',
     testTimeout: 120_000,
     projects: [
-      // unit tests mirror `src/`; `test/lint` also holds the `aspec lint` command against Spectral's CLI harness and
-      // Redocly CLI's cases
+      // unit tests mirror `src/`
       {
         extends: true,
         test: {

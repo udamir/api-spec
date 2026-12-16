@@ -2,7 +2,8 @@
  * `many-issues`: 3,000 endpoints (full scale) that carry about 21,000 lint and RV findings, seven per endpoint: no
  * security requirement (OA-007), no summary (OA-011), no 4xx response (OA-012), an `Authorization` header parameter
  * (IS-011), three required properties that are not defined (SC-004), and, planted after init in every tenth endpoint
- * file, a model reference without its version fragment (RV-001).
+ * file, a model reference without its version fragment (RV-001). The undefined properties are named after the endpoint,
+ * so no two response bodies are alike: identical ones would become one shared view that holds the model inline.
  */
 import type { Json } from '../../../src/util/index.ts';
 import { contract, objectSchema, ref } from '../openapi.ts';
@@ -26,7 +27,7 @@ const AUTHORIZATION: Json = {
   schema: { type: 'string' },
 };
 
-/** An operation with every planted problem; its body references `Thing<k>`. */
+/** An operation with every planted problem; its body, unique to the operation, references `Thing<k>`. */
 function badOperation(j: number, thing: string): Json {
   return {
     operationId: `getIssue${j}`,
@@ -38,7 +39,7 @@ function badOperation(j: number, thing: string): Json {
           'application/json': {
             schema: {
               type: 'object',
-              required: ['id', 'ghostA', 'ghostB', 'ghostC'],
+              required: ['id', `ghostA${j}`, `ghostB${j}`, `ghostC${j}`],
               properties: { id: { type: 'string' }, thing: ref(thing) },
             },
           },

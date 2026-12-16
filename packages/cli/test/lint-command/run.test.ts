@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -30,19 +29,32 @@ const RULES = `rules:
       function: falsy
 `;
 
+/** The same rules as a native configuration. */
+const NATIVE = `rules:
+  title-required:
+    description: Info must have a title
+    on: oas:Info
+    severity: error
+    then: { field: title, truthy: true }
+  version-hint:
+    on: oas:Info
+    severity: hint
+    then: { field: version, falsy: true }
+`;
+
 const PROTO = 'syntax = "proto3";\npackage shop.v1;\nmessage Item { string itemName = 1; }\n';
 
 beforeAll(() => {
-  base = realpathSync(mkdtempSync(join(tmpdir(), 'fast-lint-run-')));
+  base = realpathSync(mkdtempSync(join(tmpdir(), 'aspec-lint-run-')));
   const files: Record<string, string> = {
     'rules.yaml': RULES,
+    'native/aspec-lint.yaml': NATIVE,
     'invalid.yaml': 'rules:\n  x:\n    given: 1\n',
     'throws.js':
       "module.exports = { rules: { boom: { given: '$', then: { function: () => { throw new Error('x') } } } } }",
     'good.yaml': 'openapi: 3.0.3\ninfo:\n  title: t\n',
     'bad.yaml': "openapi: 3.0.3\ninfo:\n  version: '1'\n",
     'hint.yaml': "openapi: 3.0.3\ninfo:\n  title: t\n  version: '1'\n",
-    'resolver.js': 'module.exports = {}',
     'ref.yaml': 'openapi: 3.0.3\ninfo:\n  title: t\ncomponents:\n  schemas:\n    A:\n      $ref: ./missing.yaml\n',
     'proto/shop/v1/shop.proto': PROTO,
     'proto/shop/v1/other.proto': 'syntax = "proto3";\npackage shop.v1;\n',
@@ -79,8 +91,7 @@ const execute = async (argv: string[], options: ExecuteOptions = {}) => {
     stdinIsTTY: options.stdin === undefined,
     color: options.color ?? false,
     errorColor: false,
-    width: undefined,
-    env: options.env ?? { FAST_LINT_CACHE_DIR: join(base, '.cache') },
+    env: options.env ?? { ASPEC_LINT_CACHE_DIR: join(base, '.cache') },
     stdout: (text) => {
       recorded.out += text;
       return Promise.resolve();
@@ -90,7 +101,6 @@ const execute = async (argv: string[], options: ExecuteOptions = {}) => {
       return Promise.resolve();
     },
     readStdin: () => Promise.resolve(options.stdin ?? ''),
-    readFile: (path, encoding) => readFile(path, encoding),
     writeFile: (path, text) => {
       recorded.files[path] = text;
       return Promise.resolve();
@@ -144,7 +154,7 @@ describe('run: lint', () => {
     );
     expect(await execute(['lint', 'good.yaml', '-r', 'rules.yaml', '-q'])).toMatchObject({ status: 0, out: '' });
     const filtered = await execute(['lint', 'hint.yaml', '-r', 'rules.yaml', '-D', '-f', 'json']);
-    expect(filtered).toMatchObject({ status: 0, out: "[]No results with a severity of 'error' found!\n" });
+    expect(filtered).toMatchObject({ status: 0, out: "[]\nNo results with a severity of 'error' found!\n" });
   });
 
   it('writes every format to its output, with documentation URLs on request', async () => {
@@ -156,15 +166,17 @@ describe('run: lint', () => {
       ['version-hint', undefined, undefined],
     ]);
     const sarif = JSON.parse(result.files[join(base, 'out.sarif')] ?? '') as {
-      runs: { tool: { driver: { version: string } } }[];
+      runs: { tool: { driver: { name: string; version?: string } } }[];
     };
-    expect(sarif.runs[0]?.tool.driver.version).toBe(VERSION);
+    expect(sarif.runs.map((entry) => [entry.tool.driver.name, entry.tool.driver.version])).toEqual([
+      ['spectral', undefined],
+    ]);
     expect((await execute(['lint', 'bad.yaml', '-r', 'rules.yaml', '--color'])).status).toBe(2);
     expect((await execute(['lint', 'bad.yaml', '-r', 'rules.yaml'], { color: true })).out).toContain('\u001b[');
   });
 
   it('prints what it does with --verbose', async () => {
-    const result = await execute(['lint', 'bad.yaml', '-r', 'rules.yaml', '-v']);
+    const result = await execute(['lint', 'bad.yaml', '-r', 'native/aspec-lint.yaml', '-v']);
     expect(result.out).toMatch(/^Found 2 rules \(2 enabled\)\nLinting .*bad\.yaml\n/);
   });
 
@@ -179,38 +191,32 @@ describe('run: lint', () => {
   });
 
   it('discovers the ruleset of the working directory, else lints with the built-in ruleset and says so', async () => {
-    expect((await execute(['lint', 'doc.yaml'], { cwd: join(base, 'discover') })).status).toBe(1);
+    const discovered = await execute(['lint', 'doc.yaml'], { cwd: join(base, 'discover') });
+    expect(discovered).toMatchObject({
+      status: 1,
+      err: 'No aspec-lint.yaml found: running .spectral.yaml through their tools\n',
+    });
+    expect((await execute(['lint', 'doc.yaml', '-q'], { cwd: join(base, 'discover') })).err).toBe('');
     const none = await execute(['lint', 'good.yaml', '-f', 'json']);
-    expect(none.err).toBe(
-      'No --ruleset and no configuration file (aspec-lint.yaml, .spectral.*, redocly.yaml) found: linting with aspec:recommended\n',
-    );
+    expect(none.err).toBe('No --ruleset and no configuration file found: linting with aspec:recommended\n');
     expect(none.out).toContain('"code": "');
     const quiet = await execute(['lint', '-q', '-f', 'json'], { stdin: 'openapi: 3.0.3\ninfo: {}\n' });
     expect(quiet.err).toBe('');
-    expect(quiet.out).toContain('"code": "info-contact"');
+    expect(quiet.out).toContain('"code": "document-structure"');
     expect((await execute(['lint', 'proto/**/*.proto', '-f', 'json'])).err).toBe('');
   });
 
-  it('runs the native rules on the tree engine with --engine tree, with the same results', async () => {
-    const model = await execute(['lint', 'bad.yaml', '-f', 'json']);
-    const tree = await execute(['lint', 'bad.yaml', '-f', 'json', '--engine', 'tree']);
-    expect(tree.out).toBe(model.out);
-    expect(tree.status).toBe(model.status);
-  });
-
-  it('writes the formats as Spectral does with --spectral-compat', async () => {
+  it('writes junit with the linter name', async () => {
     const junit = await execute(['lint', 'bad.yaml', '-r', 'rules.yaml', '-f', 'junit']);
-    expect(junit.out).toContain('package="aspec"');
-    const compat = await execute(['lint', 'bad.yaml', '-r', 'rules.yaml', '-f', 'junit', '--spectral-compat']);
-    expect(compat.out).toContain('package="org.spectral"');
+    expect(junit.out).toContain('<testsuites name="aspec lint"');
   });
 
   it('lints protobuf modules with their buf configuration, once per module', async () => {
     const result = await execute(['lint', 'proto/**/*.proto', 'good.yaml', '-r', 'rules.yaml', '-v']);
     expect(result.out.match(/Linting /g)).toHaveLength(2);
     const builtin = await execute(['lint', 'proto/**/*.proto', '-f', 'text']);
-    expect(builtin.status).toBe(1);
-    expect(builtin.out).toContain('protoapi-field-lower-snake-case');
+    expect(builtin.status).toBe(0);
+    expect(builtin.out).toContain('field-name-snake');
     expect(await execute(['lint', 'good.yaml', '-r', 'spectral:oas', '-q', '-f', 'json'])).toMatchObject({
       status: 1,
       err: '',
@@ -229,7 +235,7 @@ describe('run: lint', () => {
     expect(remote).toMatchObject({ status: 2, err: 'Remote documents are not read: https://example.com/a.yaml' });
   });
 
-  it('reports ruleset and resolver problems with exit status 2, missing files with 3', async () => {
+  it('reports ruleset problems and unknown options with exit status 2, missing files with 3', async () => {
     const missing = await execute(['lint', 'good.yaml', '-r', 'missing.yaml']);
     expect(missing).toMatchObject({ status: 3, err: `Could not read ruleset at ${join(base, 'missing.yaml')}.` });
     const absolute = await execute(['lint', 'good.yaml', '-r', join(base, 'missing.yaml')]);
@@ -239,28 +245,25 @@ describe('run: lint', () => {
     expect(invalid.err).toMatch(
       /^Error running aspec lint!\nUse --verbose flag to print the error stack\.\nError #1: /,
     );
-    expect(invalid.err).toContain(`${join(base, 'invalid.yaml')}:3:12 — `);
+    expect(invalid.err).toContain(`${join(base, 'invalid.yaml')} — #/rules/x/given: `);
     const resolver = await execute(['lint', 'good.yaml', '--resolver', 'resolver.js']);
-    expect(resolver).toMatchObject({
-      status: 2,
-      err: '--resolver is not supported: aspec lint resolves references with its own bundler',
-    });
-    const absent = await execute(['lint', 'good.yaml', '--resolver', join(base, 'none.js')]);
-    expect(absent).toMatchObject({ status: 3, err: `Cannot find module '${join(base, 'none.js')}'` });
+    expect(resolver.status).toBe(2);
+    expect(resolver.err).toContain('Unknown argument: resolver');
   });
 
   it('leaves $refs unread with --ignore-references', async () => {
-    const followed = await execute(['lint', 'ref.yaml', '-r', 'rules.yaml', '-f', 'json']);
-    expect(JSON.parse(followed.out)).toMatchObject([{ code: 'invalid-ref' }]);
-    const ignored = await execute(['lint', 'ref.yaml', '-r', 'rules.yaml', '-f', 'json', '--ignore-references']);
+    const native = 'native/aspec-lint.yaml';
+    const followed = await execute(['lint', 'ref.yaml', '-r', native, '-f', 'json']);
+    expect(JSON.parse(followed.out)).toMatchObject([{ code: 'unresolved-reference' }]);
+    const ignored = await execute(['lint', 'ref.yaml', '-r', native, '-f', 'json', '--ignore-references']);
     expect(ignored.status).toBe(0);
     expect(ignored.out.startsWith('[]')).toBe(true);
   });
 
-  it('reports a throwing rule as a rule-error result (D-07)', async () => {
+  it('reports a tool that throws on a document as a tool-error result', async () => {
     const result = await execute(['lint', 'good.yaml', '-r', 'throws.js', '-f', 'text']);
     expect(result.status).toBe(1);
-    expect(result.out).toContain('error rule-error "Rule "boom": Function "function" threw an exception: x"');
+    expect(result.out).toContain('good.yaml:1:1 error spectral/tool-error spectral failed: ');
   });
 
   it('writes an output file', async () => {
@@ -283,7 +286,7 @@ describe('run: result cache and workers', () => {
 
   it('gives byte-identical output from the cache in every format', async () => {
     const cache = join(base, 'format-cache');
-    const env = { FAST_LINT_CACHE_DIR: cache };
+    const env = { ASPEC_LINT_CACHE_DIR: cache };
     for (const format of FORMAT_NAMES) {
       const argv = ['lint', ...LINTED, '-r', 'rules.yaml', '-f', format];
       const fresh = await execute([...argv, '--no-cache'], { env });
@@ -307,10 +310,10 @@ describe('run: result cache and workers', () => {
     const digest = createHash('sha256').update(body).digest('hex');
     writeFileSync(join(directory, entry), `${JSON.stringify({ ...header, body: digest })}\n${body}`);
     expect((await execute([...argv, '--cache-dir', 'located'])).out).toBe(
-      "[]No results with a severity of 'error' found!\n",
+      "[]\nNo results with a severity of 'error' found!\n",
     );
     expect((await execute([...argv, '--cache-dir', 'located', '--no-cache'])).out).toContain('title-required');
-    expect((await execute(argv, { env: { FAST_LINT_CACHE: '0', FAST_LINT_CACHE_DIR: 'located' } })).status).toBe(1);
+    expect((await execute(argv, { env: { ASPEC_LINT_CACHE: '0', ASPEC_LINT_CACHE_DIR: 'located' } })).status).toBe(1);
     expect(entries(join(base, 'located'))).toHaveLength(1);
   });
 

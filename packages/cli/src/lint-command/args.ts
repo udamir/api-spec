@@ -1,4 +1,4 @@
-// Command-line parsing as Spectral CLI's yargs configuration does it: long options with `=` or a separate value,
+// Command-line parsing: long options with `=` or a separate value,
 // `--no-<flag>`, camel-case names (`--ignoreUnknownFormat`), dotted outputs (`--output.json file`), short aliases and
 // clusters of them (`-Dq`), strict options (unknown ones are errors) and choices.
 
@@ -124,7 +124,7 @@ export const parseArgs = (tokens: readonly string[], specs: readonly OptionSpec[
   return state;
 };
 
-/** The choices an option's value is not one of, as yargs reports them. */
+/** The values given that are not among an option's choices, one message each. */
 export const invalidChoices = (args: ParsedArgs, specs: readonly OptionSpec[]): string[] =>
   specs.flatMap((spec) => {
     const value = args.values.get(spec.name);

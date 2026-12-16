@@ -18,18 +18,14 @@ const OFF = new Set(['--no-cache', '--cache=false', '--noCache']);
 
 type Env = Readonly<Record<string, string | undefined>>;
 
-/**
- * An environment variable of the linter: `ASPEC_LINT_<name>`, else the legacy `FAST_LINT_<name>` (the linter's name
- * before it moved into aspec), read when the new one is unset.
- */
-export const lintEnv = (env: Env, name: string): string | undefined =>
-  env[`ASPEC_LINT_${name}`] ?? env[`FAST_LINT_${name}`];
+/** An environment variable of the linter: `ASPEC_LINT_<name>`. */
+export const lintEnv = (env: Env, name: string): string | undefined => env[`ASPEC_LINT_${name}`];
 
 /**
- * The cache directory: `dir` (`--cache-dir` or `--cache-location`), else `ASPEC_LINT_CACHE_DIR` (`FAST_LINT_CACHE_DIR`),
- * else aspec's cache directory with a `lint` subfolder: `.aspec/cache/lint` in an aspec tree (a working directory with
- * `aspec.yaml`), `node_modules/.cache/aspec/lint` when the working directory has `node_modules`, else `aspec/lint` in
- * the temporary directory. The compile cache is its `<version>/compile`, the result cache its `<version>/results`.
+ * The cache directory: `dir` (`--cache-dir` or `--cache-location`), else `ASPEC_LINT_CACHE_DIR`, else aspec's cache
+ * directory with a `lint` subfolder: `.aspec/cache/lint` in an aspec tree (a working directory with `aspec.yaml`),
+ * `node_modules/.cache/aspec/lint` when the working directory has `node_modules`, else `aspec/lint` in the temporary
+ * directory. The compile cache is its `<version>/compile`, the result cache its `<version>/results`.
  */
 export const cacheBase = (dir: string | undefined, env: Env, cwd: string): string =>
   resolve(cwd, dir ?? lintEnv(env, 'CACHE_DIR') ?? defaultCache(cwd));

@@ -1,4 +1,4 @@
-// Glob patterns as Spectral CLI matches them (fast-glob with `dot: true`, `absolute: true`, files only): `*`, `?`,
+// Glob patterns matched as fast-glob matches them with `dot: true`, `absolute: true` and files only: `*`, `?`,
 // `**` segments, `[...]` classes, `{a,b}` alternatives; a pattern is walked from its static leading directories.
 
 import type { Dirent, Stats } from 'node:fs';

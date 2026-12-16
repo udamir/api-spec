@@ -1,16 +1,8 @@
-// `fast-lint config print`: the configuration files with their precedence, each catalog rule's winning setting with the
-// files that set it and how the merge chose (design 14 §14.5 step 7, D-55), custom rules, and notes; text or `--json`.
+// `aspec lint config print`: the configuration file and the files it read, each catalog rule it runs with its severity,
+// options and the entries that set it, the rules it defines and the tool configurations it runs; text or `--json`.
 
 import { relative } from 'node:path';
 import type { ConfigReport, ReportRule, ReportSetting } from '@api-spec/lint/internal';
-
-const DECISIONS: Readonly<Record<ReportRule['decision'], string>> = {
-  single: '',
-  same: 'same setting in every file',
-  explicit: 'an explicit setting wins over presets',
-  precedence: 'the file with the higher precedence wins',
-  native: 'set differently by several files: the native rule runs once, at the stricter severity',
-};
 
 /** Files shown relative to the working directory. */
 type Shown = (file: string) => string;
@@ -18,39 +10,28 @@ type Shown = (file: string) => string;
 const shownFrom =
   (cwd: string): Shown =>
   (file) =>
-    file
-      .split(' + ')
-      .map((part) => (/^https?:/i.test(part) ? part : relative(cwd, part) || part))
-      .join(' + ');
+    /^https?:/i.test(file) ? file : relative(cwd, file) || file;
 
-const settingText = (setting: ReportSetting): string => {
-  const options = Object.keys(setting.options).length === 0 ? '' : ` ${JSON.stringify(setting.options)}`;
-  return `${setting.enabled ? setting.severity : 'off'} as ${setting.id} [${setting.profile}]${options}`;
-};
+const optionsText = (options: Readonly<Record<string, unknown>> | null): string =>
+  options === null || Object.keys(options).length === 0 ? '' : ` ${JSON.stringify(options)}`;
 
-const ruleLines = (rule: ReportRule, shown: Shown): string[] => {
-  const facet = rule.facet === null ? '' : ` (${rule.facet})`;
-  const from = `${shown(rule.winner.layer)} (${rule.winner.strength})`;
-  const head = `${rule.rule}${facet} ${rule.versions.join(', ')}: ${settingText(rule.winner)} from ${from}`;
-  if (rule.decision === 'single') return [head];
-  const others = rule.settings.map((item) => `    ${shown(item.layer)}: ${settingText(item)} (${item.strength})`);
-  return [head, `  ${DECISIONS[rule.decision]}:`, ...others];
-};
+const settingLine = (setting: ReportSetting, shown: Shown): string =>
+  `  ${shown(setting.file)}#${setting.pointer}: ${setting.severity}${optionsText(setting.options)}${setting.scoped ? ' (scoped)' : ''}`;
 
-const layersLine = (report: ConfigReport, shown: Shown): string => {
-  const files = report.layers.map((layer) => `${shown(layer.file)} (${layer.dialect})`).join(', ');
-  return report.ordered
-    ? `Configuration (highest precedence first): ${files}`
-    : `Configuration (vendor files without an order): ${files}`;
-};
+const ruleLines = (rule: ReportRule, shown: Shown): string[] => [
+  `${rule.rule}: ${rule.severity}${optionsText(rule.options)}`,
+  ...rule.settings.map((setting) => settingLine(setting, shown)),
+];
 
 /** The report as text, files relative to `cwd`. */
 export const configText = (report: ConfigReport, cwd: string): string => {
   const shown = shownFrom(cwd);
-  const lines = [layersLine(report, shown), '', ...report.rules.flatMap((rule) => ruleLines(rule, shown))];
+  const file = report.file === null ? 'none' : shown(report.file);
+  const lines = [`Configuration: ${file} (files read: ${report.files.map(shown).join(', ')})`, ''];
+  lines.push(...report.rules.flatMap((rule) => ruleLines(rule, shown)));
   if (report.custom.length > 0)
-    lines.push('', `Custom rules: ${report.custom.map((rule) => `${rule.name} (${shown(rule.layer)})`).join(', ')}`);
-  for (const note of report.notes) lines.push(`Note: ${note}`);
+    lines.push('', `Custom rules: ${report.custom.map((rule) => `${rule.name} (${shown(rule.file)})`).join(', ')}`);
+  if (report.tools.length > 0) lines.push('', `Tool configurations: ${report.tools.map(shown).join(', ')}`);
   return `${lines.join('\n')}\n`;
 };
 

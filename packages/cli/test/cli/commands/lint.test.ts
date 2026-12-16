@@ -28,6 +28,7 @@ describe('aspec lint arguments', () => {
     expect(linterArgv(['explain', 'r'])).toEqual(['explain', 'r']);
     expect(linterArgv(['config', 'print'])).toEqual(['config', 'print']);
     expect(linterArgv(['migrate'])).toEqual(['migrate']);
+    expect(linterArgv(['convert', 'a.yaml'])).toEqual(['convert', 'a.yaml']);
     expect(linterArgv(['a.yaml', '-q'])).toEqual(['lint', 'a.yaml', '-q']);
     expect(linterArgv([])).toEqual(['lint']);
   });

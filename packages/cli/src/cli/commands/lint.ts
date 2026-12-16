@@ -1,9 +1,9 @@
 /**
- * `aspec lint` (formerly the `fast-lint` command): lints OpenAPI, AsyncAPI, Arazzo and protobuf
- * documents with Spectral, Redocly, vacuum and buf configurations, `aspec-lint.yaml` (or the `lint:` section of
- * `aspec.yaml`) or the built-in presets. The group: `aspec lint [documents..]` (Spectral CLI 6.17.1's flags, globs,
- * stdin, `--format`/`--output`, `--compat`, `--workers`, caches, ignore files), `aspec lint explain <rule-id>`,
- * `aspec lint migrate`, `aspec lint config print`; `aspec lint --help` prints the linter's own help.
+ * `aspec lint`: lints OpenAPI, AsyncAPI, Arazzo, GraphQL and protobuf documents with `aspec-lint.yaml` (or the `lint:`
+ * section of `aspec.yaml`), the tool configurations it imports or that are found, or the built-in presets. The group:
+ * `aspec lint [documents..]` (globs, stdin, `--format`/`--output`, `--workers`, caches, ignore files),
+ * `aspec lint explain <rule-id>`, `aspec lint config print`, `aspec lint migrate`, `aspec lint convert`;
+ * `aspec lint --help` prints the linter's own help.
  *
  * The arguments after `lint` go to the linter's parser as written (aspec's `--report` and `--cwd` taken out), so its
  * flags, messages and exit statuses are the linter's: 0 clean, 1 results at or above `--fail-severity`, 2 usage or
@@ -19,7 +19,7 @@ import { lintReport, type LintResultShape } from '../lintReport.ts';
 import { parseReportTargets } from '../reportTargets.ts';
 
 /** The linter's subcommands; anything else after `lint` is a lint of documents. */
-const SUBCOMMANDS: ReadonlySet<string> = new Set(['explain', 'migrate', 'config']);
+const SUBCOMMANDS: ReadonlySet<string> = new Set(['explain', 'migrate', 'config', 'convert']);
 
 /** aspec's global options that take a value. */
 const GLOBALS: ReadonlySet<string> = new Set(['--report', '--cwd']);
@@ -90,9 +90,7 @@ export async function runLint(env: CommandEnv, load: () => Promise<LintModule> =
 export function register(program: Command, ctx: CliContext): void {
   program
     .command('lint')
-    .description(
-      'lint OpenAPI, AsyncAPI, Arazzo and protobuf documents (Spectral, Redocly, vacuum, buf); aspec lint --help for more',
-    )
+    .description('lint OpenAPI, AsyncAPI, Arazzo, GraphQL and protobuf documents; aspec lint --help for more')
     .argument('[arguments...]', 'documents and the linter options (aspec lint --help)')
     .helpOption(false)
     .allowUnknownOption()

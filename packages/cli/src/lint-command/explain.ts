@@ -1,16 +1,9 @@
-// `fast-lint explain <rule-id> [--ruleset <file>] [--json]` (design 14 §14.7, roadmap C10): a rule's metadata, the
-// vendors it comes from, the presets that enable it, its native options, and how the configuration of the working
-// directory (or `--ruleset`, else the default `aspec:recommended`) sets it, file by file.
+// `aspec lint explain <rule-id> [--ruleset <file>] [--json]`: a native rule's metadata, its options, the presets that
+// run it, and how the configuration of the working directory (or `--ruleset`, else the default `aspec:recommended`)
+// sets it: its severity and options, and every entry of the configuration files that sets it.
 
 import { relative } from 'node:path';
-import {
-  explain,
-  type Explanation,
-  type ReportRule,
-  type ReportSetting,
-  type RuleExplanation,
-  versionsText,
-} from '@api-spec/lint/internal';
+import { explain, type Explanation, type RuleExplanation, type RuleSetting } from '@api-spec/lint/internal';
 import { parseArgs } from './args.ts';
 import { fail } from './failure.ts';
 import type { CliIO } from './io.ts';
@@ -41,82 +34,47 @@ export const explainArguments = (argv: readonly string[]): ExplainCommand | { re
 
 const json = (value: unknown): string => JSON.stringify(value);
 
-const settingText = (setting: ReportSetting): string => {
-  const options = Object.keys(setting.options).length === 0 ? '' : ` ${json(setting.options)}`;
-  return `${setting.enabled ? setting.severity : 'off'} as ${setting.id} [${setting.profile}]${options}`;
-};
-
-const settingLines = (item: ReportRule, shown: (file: string) => string): string[] => {
-  const facet = item.facet === null ? '' : `, facet ${item.facet}`;
-  const head = `  ${settingText(item.winner)} (${versionsText(item.versions)}${facet}) from ${shown(item.winner.layer)} (${item.winner.strength})`;
-  if (item.decision === 'single') return [head];
-  return [
-    head,
-    ...item.settings.map((setting) => `    ${shown(setting.layer)}: ${settingText(setting)} (${setting.strength})`),
-  ];
+const settingLine = (setting: RuleSetting, shown: (file: string) => string): string => {
+  const where = `  ${shown(setting.file)} ${setting.pointer || '/'}: `;
+  const scoped = setting.scoped ? ' (some documents)' : '';
+  if (setting.preset !== null) return `${where}extends ${setting.preset}${scoped}`;
+  const options = setting.options === null ? '' : ` ${json(setting.options)}`;
+  return `${where}${setting.severity ?? 'options'}${options}${scoped}`;
 };
 
 const configurationLines = (rule: RuleExplanation, shown: (file: string) => string): string[] => {
-  const { kind, sources, settings } = rule.configuration;
+  const { kind, sources, severity, options, settings } = rule.configuration;
   const head =
     kind === 'default'
       ? `Configuration: none, the default ${sources.join(', ')}`
-      : `Configuration: ${sources.map(shown).join(', ')}`;
-  return [
-    head,
-    ...(settings.length === 0 ? ['  not set: off'] : settings.flatMap((item) => settingLines(item, shown))),
-  ];
+      : `Configuration: ${sources.map(kind === 'files' ? shown : String).join(', ')}`;
+  const effective = Object.keys(options).length === 0 ? severity : `${severity} ${json(options)}`;
+  return [head, `  runs as: ${effective}`, ...settings.map((setting) => settingLine(setting, shown))];
 };
 
-const metadataLines = (rule: RuleExplanation): string[] => {
-  const native = rule.native;
-  return [
-    `${rule.id}: ${rule.summary}`,
-    `Category: ${rule.category}; ${rule.status === 'pack' ? `pack ${String(rule.pack)}` : rule.status}`,
-    `Formats: ${versionsText(rule.versions)}`,
-    ...(native === null
-      ? []
-      : [
-          `Native: ${native.severity}, behaviour of ${native.behaviour}${native.recommended ? ', in aspec:recommended' : ''}`,
-        ]),
-    ...(rule.writtenAs.length === 0 ? [] : [`Written as the id of: ${rule.writtenAs.join(', ')}`]),
-  ];
-};
-
-const originLines = (rule: RuleExplanation): string[] => [
-  'Known as:',
-  ...rule.origins.map((origin) => {
-    const facets = origin.facets === null ? '' : `, facets ${origin.facets.join(', ')}`;
-    return `  ${origin.vendor} ${origin.id} (${versionsText(origin.versions)}; ${origin.match}${origin.composite ? ', composite' : ''}${facets})`;
-  }),
+const metadataLines = (rule: RuleExplanation): string[] => [
+  `${rule.id}: ${rule.summary}`,
+  `Category: ${rule.category}${rule.pack === null ? '' : `; pack ${rule.pack}`}`,
+  `API types: ${rule.families.join(', ')}`,
+  `Versions: ${rule.versions.join(', ')}`,
+  `Default severity: ${rule.severity}`,
 ];
 
-const optionLines = (rule: RuleExplanation): string[] => {
-  if (rule.nativeOptions.length === 0 && rule.options === null) return [];
-  return [
-    'Options:',
-    ...rule.nativeOptions.map((option) => `  ${option.name}: ${option.expected}, default ${json(option.default)}`),
-    ...(rule.options === null ? [] : [`  (${rule.options})`]),
-  ];
-};
-
-const presetLines = (rule: RuleExplanation): string[] =>
-  rule.presets.length === 0
-    ? ['Presets: none']
+const optionLines = (rule: RuleExplanation): string[] =>
+  rule.options.length === 0
+    ? []
     : [
-        'Presets:',
-        ...rule.presets.map(
-          (use) =>
-            `  ${use.preset}: ${use.severities.map((item) => `${item.severity} (${versionsText(item.versions)})`).join(', ')}`,
-        ),
+        'Options:',
+        ...rule.options.map((option) => {
+          const values = option.values === null ? '' : ` (${option.values.join(', ')})`;
+          return `  ${option.name}: ${option.type}, default ${json(option.default)}${values}: ${option.summary}`;
+        }),
       ];
 
 const ruleText = (rule: RuleExplanation, shown: (file: string) => string): string[] => [
   ...metadataLines(rule),
-  ...originLines(rule),
   ...optionLines(rule),
-  ...presetLines(rule),
-  ...(rule.pins === null ? [] : [`Vendor profiles: ${rule.pins}`]),
+  `Presets: ${rule.presets.length === 0 ? 'none' : rule.presets.join(', ')}`,
   ...configurationLines(rule, shown),
   `Documentation: ${rule.documentation}`,
 ];

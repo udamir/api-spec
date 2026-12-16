@@ -8,7 +8,7 @@ import { listTargets } from '../../src/lint-command/targets.ts';
 let base = '';
 
 beforeAll(() => {
-  base = realpathSync(mkdtempSync(join(tmpdir(), 'fast-lint-glob-')));
+  base = realpathSync(mkdtempSync(join(tmpdir(), 'aspec-lint-glob-')));
   for (const name of [
     'a.json',
     'b.yaml',

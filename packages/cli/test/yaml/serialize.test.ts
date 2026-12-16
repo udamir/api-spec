@@ -98,6 +98,20 @@ describe('serializeYaml', () => {
       { numRuns: 500 },
     );
   });
+
+  it('double-quotes keys and values with non-printable code points so they read back identically', () => {
+    // fast-check counterexample (seed -1710859249): U+FFFE was written plain and the strict reader rejected it.
+    expect(serializeYaml({ '￾': '' })).toBe('"\\ufffe": \'\'\n');
+    const lone = [String.fromCharCode(0xd800), String.fromCharCode(0xdfff)];
+    for (const s of ['￾', '￿', '\u0085', 'a￾b', ...lone]) {
+      const value = { [s]: '', k: s, l: [s, `${s}\nb`] };
+      const text = serializeYaml(value);
+      const parsed = parseYaml(text);
+      expect([text, parsed.findings]).toEqual([text, []]);
+      expect(parsed.value).toEqual(value);
+      expect(serializeYaml(parsed.value)).toBe(text);
+    }
+  });
 });
 
 describe('the YAML library', () => {

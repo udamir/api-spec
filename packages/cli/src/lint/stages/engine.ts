@@ -1,6 +1,6 @@
 /**
- * The lint engine stage: `@api-spec/lint` lints the assembled document with Redocly's rules (`../engine.ts`); every
- * problem of a mapped Redocly rule becomes a finding of its aspec rule (OA-*, and the engine-backed SC and EX rules) at
+ * The lint engine stage: `@api-spec/lint` lints the assembled document with its native rules (`../engine.ts`); every
+ * problem of a mapped native rule becomes a finding of its aspec rule (OA-*, and the engine-backed SC and EX rules) at
  * the tree file, pointer and line the origin index gives. Problems of rules aspec does not map (such as a refused
  * reference) are dropped. A problem of a whole Path Item (path shape, OA-005), which the assembler generates from the
  * endpoint markers, is located at the `x-aspec-endpoint` of the path's first endpoint file, the others related.
@@ -18,7 +18,7 @@ import {
   isString,
   type Json,
 } from '../../util/index.ts';
-import { BY_REDOCLY_ID, ENGINE_MAP } from '../engineRules.ts';
+import { BY_NATIVE_ID, ENGINE_MAP } from '../engineRules.ts';
 import { originLocation, treeFinding } from '../finding.ts';
 import { cached } from '../cache.ts';
 import { lintAssembled, type EngineProblem } from '../engine.ts';
@@ -50,7 +50,7 @@ function problemLocation(
 }
 
 function problemFinding(tree: Tree, assembled: Assembled, problem: EngineProblem): Finding[] {
-  const rule = BY_REDOCLY_ID.get(problem.code);
+  const rule = BY_NATIVE_ID.get(problem.code);
   if (rule === undefined) return [];
   return [
     treeFinding(tree, rule.id, {
