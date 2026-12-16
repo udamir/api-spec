@@ -1,0 +1,26 @@
+:root {
+  --demo-tok-key: #0550ae;
+  --demo-tok-string: #0a3069;
+  --demo-tok-literal: #953800;
+  --demo-tok-comment: #6e7781;
+  --demo-tok-punct: #57606a;
+  --demo-tok-keyword: #8250df;
+  --demo-active-line: rgba(142, 150, 170, 0.08);
+  --demo-selection: rgba(100, 108, 255, 0.22);
+}
+
+.dark {
+  --demo-tok-key: #79c0ff;
+  --demo-tok-string: #a5d6ff;
+  --demo-tok-literal: #ffa657;
+  --demo-tok-comment: #8b949e;
+  --demo-tok-punct: #8b949e;
+  --demo-tok-keyword: #d2a8ff;
+  --demo-active-line: rgba(142, 150, 170, 0.1);
+  --demo-selection: rgba(100, 108, 255, 0.32);
+}
+
+/* Property tables of the rule pages have an empty header row. */
+.vp-doc table thead:not(:has(th:not(:empty))) {
+  display: none;
+}

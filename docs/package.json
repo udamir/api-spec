@@ -1,0 +1,35 @@
+{
+  "name": "@api-spec/docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The api-spec documentation portal",
+  "scripts": {
+    "sync": "node --conditions=source scripts/sync.ts",
+    "dev": "pnpm sync && vitepress dev",
+    "build": "pnpm sync && vitepress build",
+    "preview": "vitepress preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "verify": "pnpm typecheck && pnpm build"
+  },
+  "dependencies": {
+    "@api-spec/lint": "workspace:*",
+    "@api-spec/yaml": "workspace:*",
+    "@codemirror/lang-json": "6.0.2",
+    "@codemirror/lang-yaml": "6.1.4",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/lint": "6.9.8",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
+    "@lezer/highlight": "1.2.5",
+    "codemirror": "6.0.2"
+  },
+  "devDependencies": {
+    "@api-spec/cli": "workspace:*",
+    "@types/node": "26.6.12",
+    "github-slugger": "2.0.0",
+    "typescript": "7.0.2",
+    "vitepress": "2.0.0-alpha.21",
+    "vue": "3.5.47"
+  }
+}

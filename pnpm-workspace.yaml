@@ -1,14 +1,14 @@
 packages:
   - packages/*
   - packages/*/bench
+  - docs
 allowBuilds:
   '@bufbuild/buf': true
-  '@quobix/vacuum': true
   esbuild: true
   '@scarf/scarf': false
-# The linter's test oracles (Spectral 6.17.1) resolve as in fast-lint's own lockfile: the Spectral packages take
+# The linter's test oracles (Spectral 6.17.1) resolve as in the linter's lockfile before the monorepo: the Spectral packages take
 # `@stoplight/spectral-core` from the workspace package that installs them (1.24.1 for packages/lint and packages/jv),
-# and the shared transitive versions are fast-lint's.
+# and the shared transitive versions are the linter's.
 packageExtensions:
   '@stoplight/spectral-formats@1.9.0':
     peerDependencies:
@@ -30,6 +30,3 @@ overrides:
   'jsonpath-plus>jsep': 1.6.0
   'jsonpath-plus>@jsep-plugin/regex': 1.1.0
   'jsonpath-plus>@jsep-plugin/assignment': 1.4.0
-minimumReleaseAgeExclude:
-  - '@quobix/vacuum@0.43.1'
-  - '@redocly/cli@2.92.0'
