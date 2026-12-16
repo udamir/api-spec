@@ -2,10 +2,19 @@
 // `!!suffix`, `!handle!suffix`) and `%YAML`, `%TAG` and reserved directives. Each token records the spans of its
 // parts; the parser resolves tags against the document's `%TAG` handles.
 
-import { isAnchorChar, isBlank, isBreak, isFlowIndicator, isSpace, isTagChar, isUriChar, isWordChar } from "./chars.ts"
-import { comment } from "./space.ts"
+import {
+  isAnchorChar,
+  isBlank,
+  isBreak,
+  isFlowIndicator,
+  isSpace,
+  isTagChar,
+  isUriChar,
+  isWordChar,
+} from "../input/characters.ts"
+import { comment } from "./whitespace.ts"
 import type { ScanState } from "./state.ts"
-import { RESERVED_DIRECTIVE, TAG, TAG_DIRECTIVE, VERSION_DIRECTIVE } from "./tokens.ts"
+import { RESERVED_DIRECTIVE, TAG, TAG_DIRECTIVE, VERSION_DIRECTIVE } from "./queue.ts"
 
 /** A property must be followed by white space, or in flow context by a flow indicator. */
 const separated = (s: ScanState, pos: number, what: string): void => {

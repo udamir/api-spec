@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from "vite-plus/test"
 import { stringify, yamlKey, yamlScalar, type ScalarOptions } from "../../src/emit/index.ts"
+import { parse } from "../../src/parse/index.ts"
 import { mismatch } from "./readers.ts"
 
 const HIGH = String.fromCharCode(0xd800)
@@ -142,6 +143,8 @@ describe("one-line strings", () => {
       ["a\u2028b", '"a\\u2028b"'],
       ["a\u2029b", '"a\\u2029b"'],
       ["\ufeffa", '"\\ufeffa"'],
+      ["\ufffe", '"\\ufffe"'],
+      ["a\uffffb", '"a\\uffffb"'],
       [`a${HIGH}`, '"a\\ud800"'],
       [`${LOW}a`, '"\\udc00a"'],
       [`${HIGH}${HIGH}`, '"\\ud800\\ud800"'],
@@ -224,6 +227,7 @@ describe("multi-line strings", () => {
       writes("a \nb", { multiline }, '"a \\nb"')
       writes("a\tb\t\nc", { multiline }, '"a\\tb\\t\\nc"')
       writes("a\u2028\nb", { multiline }, '"a\\u2028\\nb"')
+      writes("a\ufffe\nb", { multiline }, '"a\\ufffe\\nb"')
       if (multiline === "single") continue
       writes("\n", { multiline }, '"\\n"')
       writes("\n\n", { multiline }, '"\\n\\n"')
@@ -260,5 +264,16 @@ describe("keys", () => {
         const text = stringify(value, options)
         expect([text, mismatch(text, value)]).toEqual([text, undefined])
       }
+  })
+
+  it("escapes non-printable characters in keys and values so this package's strict reader reads them back", () => {
+    for (const s of ["\ufffe", "\uffff", "a\ufffeb", "\u0085", "\u007f", "\ufeff", HIGH, LOW, `${HIGH}a`])
+      for (const options of [{}, { quote: "single" }, { key: "plain", string: "plain" }] as const) {
+        const value = { [s]: s, k: [s, `${s}\nb`] }
+        const text = stringify(value, options)
+        expect([text, parse(text)]).toEqual([text, value])
+      }
+    expect(yamlKey("\ufffe", { quote: "single" })).toBe('"\\ufffe"')
+    expect(stringify({ "\ufffe": "" }, { quote: "single" })).toBe("\"\\ufffe\": ''\n")
   })
 })

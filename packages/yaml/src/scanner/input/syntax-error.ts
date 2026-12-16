@@ -1,3 +1,4 @@
+// Folder `scanner/input/`: the input text: bytes to text, character classes, spans and the syntax error.
 // Positions and the syntax error of the YAML 1.2 scanner. Offsets are UTF-16 code units (end exclusive); lines and
 // columns are 1-based and computed on demand from a line index, so the scanner itself tracks only offsets.
 

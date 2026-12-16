@@ -3,21 +3,21 @@
 // straight from the text, and the scanner's state is left as the regular path leaves it.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- the class table is read for codes below its size */
-import { isBlank, isSpace } from "./chars.ts"
+import { isBlank, isSpace } from "../input/characters.ts"
 import {
   BLOCK_MAPPING_KEY,
   BLOCK_MAPPING_TAKEN_VALUE,
   BLOCK_STYLE,
   MAPPING_START_EVENT,
   SCALAR_EVENT,
-} from "./event-state.ts"
-import type { EventState } from "./event-state.ts"
-import { plainLine, scanPlain } from "./plain.ts"
-import { scanQuoted } from "./quoted.ts"
-import { take } from "./scanner.ts"
-import { scanToNextToken } from "./space.ts"
-import { MAX_KEY, type ScanState } from "./state.ts"
-import { PLAIN } from "./tokens.ts"
+} from "./state.ts"
+import type { EventState } from "./state.ts"
+import { plainLine, scanPlain } from "../scalars/plain.ts"
+import { scanQuoted } from "../scalars/quoted.ts"
+import { take } from "../tokens/stream.ts"
+import { scanToNextToken } from "../tokens/whitespace.ts"
+import { MAX_KEY, type ScanState } from "../tokens/state.ts"
+import { PLAIN } from "../tokens/queue.ts"
 
 /** The first characters of a node the fast paths take: letters, digits, `_`, `$`, `/` (no indicator, no marker). */
 const START = new Uint8Array(0x80)

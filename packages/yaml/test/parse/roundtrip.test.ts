@@ -1,7 +1,7 @@
 // Round trip through the writer and `parse`: generated JSON values written by `stringify` under every scalar style
 // read back unchanged with `parse` under the core schema and YAML 1.1 (with merge keys on, as 1.1 has them), and
 // every scalar through `yamlScalar` and every key through `yamlKey` likewise. 100,000 values per option set with
-// FAST_LINT_FULL=1, else 5,000.
+// ASPEC_LINT_FULL=1, else 5,000.
 
 import { describe, expect, it } from "vite-plus/test"
 import { stringify, yamlKey, yamlScalar, type StringifyOptions } from "../../src/emit/index.ts"
@@ -9,7 +9,7 @@ import { parse, type ParseOptions } from "../../src/parse/index.ts"
 import { same } from "../emit/readers.ts"
 import { random, randomScalar, randomString, randomValue } from "../emit/values.ts"
 
-const COUNT = process.env["FAST_LINT_FULL"] === "1" ? 100_000 : 5_000
+const COUNT = process.env["ASPEC_LINT_FULL"] === "1" ? 100_000 : 5_000
 
 /** Option sets that use every style of every kind of string at least once (the writer's round-trip sets). */
 const OPTION_SETS: readonly StringifyOptions[] = [

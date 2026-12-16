@@ -3,9 +3,9 @@
 // the depth and never the call stack.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- the stacks are read below their tops */
-import { charLength, invalidCharacter } from "./chars.ts"
-import { LineIndex, YamlSyntaxError } from "./error.ts"
-import { TokenQueue } from "./tokens.ts"
+import { charLength, invalidCharacter } from "../input/characters.ts"
+import { LineIndex, YamlSyntaxError } from "../input/syntax-error.ts"
+import { TokenQueue } from "./queue.ts"
 
 /** An implicit ("simple") key may span at most this many characters (YAML 1.2, 7.4). */
 export const MAX_KEY = 1024

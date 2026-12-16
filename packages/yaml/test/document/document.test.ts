@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vite-plus/test"
 import { parseDocument, type DocumentOptions, type YamlDocument } from "../../src/document/index.ts"
-import type { Span } from "../../src/scanner/error.ts"
+import type { Span } from "../../src/scanner/input/syntax-error.ts"
 
 const codes = (document: YamlDocument): string[] => [
   ...document.errors.map((issue) => `E:${issue.code}`),
@@ -197,7 +197,7 @@ describe("parseDocument: the JSON model", () => {
     expect(templates("a: 1\nb: 2\na: 3\na: 4\n")).toEqual(["duplicate-key", "duplicate-key"])
   })
 
-  it("reads values as yaml 2 reads the core schema; aliases are null", () => {
+  it("reads values by the YAML 1.2 core schema; aliases are null", () => {
     const document = strict(
       "200: ok\n~: n\na: !!int abc\nb: !!float 1\nc: !!bool yes\nd: !!null x\ne: !!null ~\nf: !!int 0x1F\ng: !!float 1.5\n" +
         "h: !!bool true\ni: !!binary x\nj: &x 1\nk: *x\nl: !!omap [{m: 1}]\n",

@@ -3,8 +3,8 @@
 // once, at the end.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- table rows and offset pairs are read within their length */
-import type { LineIndex, Span } from "../scanner/error.ts"
-import type { NodeTable } from "./table.ts"
+import type { LineIndex, Span } from "../scanner/input/syntax-error.ts"
+import type { NodeTable } from "./node-table.ts"
 
 /** A problem of a document: a stable code, a message, where it is, and for a repeated key the earlier definitions. */
 export interface YamlIssue {
@@ -47,8 +47,7 @@ export const MESSAGES: Readonly<Record<string, string>> = {
   "invalid-merge": "a merge key's value must be a mapping or a sequence of mappings",
   "unknown-tag": "a tag the schema does not know: the node's content is read as it is",
   "invalid-tagged-value": "a tag of a scalar on a collection, or of the other kind of collection",
-  "flow-indentation":
-    "a flow collection's end is not indented past its block (an error in YAML 1.2, read as js-yaml and libyaml read it)",
+  "flow-indentation": "a flow collection's end is not indented past its block (an error in YAML 1.2, read leniently)",
   "yaml-1.1-line-break":
     "a YAML 1.1 document holds a character that YAML 1.1 reads as a line break, YAML 1.2 as content",
 }

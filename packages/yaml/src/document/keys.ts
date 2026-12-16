@@ -6,12 +6,12 @@
 import { DUPLICATE_ERROR, DUPLICATE_LAST } from "../parse/members.ts"
 import type { KeyEquality } from "../parse/equal.ts"
 import { keyOf, plainKey, type Scalar } from "../parse/schema.ts"
-import { LITERAL, PLAIN } from "../scanner/tokens.ts"
-import { isEmpty, type ComposerBase } from "./base.ts"
-import { blockScalarEnd, flowEmptyKey, skipBlanks, skipToContent } from "./ends.ts"
+import { LITERAL, PLAIN } from "../scanner/tokens/queue.ts"
+import { isEmpty, type ComposerBase } from "./composer-base.ts"
+import { blockScalarEnd, flowEmptyKey, skipBlanks, skipToContent } from "./node-ends.ts"
 import type { Frame } from "./frame.ts"
 import { MESSAGES } from "./issues.ts"
-import { strictValue } from "./strict.ts"
+import { strictValue } from "./json-model.ts"
 import { looseValue } from "./values.ts"
 
 /** Where the event's node starts: after its properties (and the blanks, line breaks and comments after them). */
@@ -21,7 +21,7 @@ export const contentStart = (c: ComposerBase): number => {
   return props === -1 ? p.start : skipToContent(c.text, props)
 }
 
-/** A first key with properties starts its mapping there (yaml's range of a mapping starts at its first key). */
+/** A first key with properties starts its mapping there (the range of a mapping starts at its first key). */
 const firstKey = (c: ComposerBase, f: Frame, start: number): void => {
   if (f.entries === 0 && (f.pair || c.p.start === f.start)) f.start = start
 }
@@ -32,7 +32,7 @@ const emptyKey = (c: ComposerBase, f: Frame): number => {
   return f.block ? skipBlanks(c.text, p.start) : flowEmptyKey(c.text, p.start)
 }
 
-/** Sets the span of the scalar key in `p` on the frame: from its content, an empty key where yaml puts it. */
+/** Sets the span of the scalar key in `p` on the frame: from its content, an empty key where it starts. */
 const keySpan = (c: ComposerBase, f: Frame): void => {
   const p = c.p
   const props = Math.max(p.anchorEnd, p.tagEnd)

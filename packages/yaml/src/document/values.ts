@@ -3,10 +3,10 @@
 
 import type { Scalar } from "../parse/schema.ts"
 import { isKnownTag, scalarValue } from "../parse/tags.ts"
-import { YamlSyntaxError } from "../scanner/error.ts"
-import { PLAIN } from "../scanner/tokens.ts"
-import type { ComposerBase } from "./base.ts"
-import { inexactInteger, strictValue } from "./strict.ts"
+import { YamlSyntaxError } from "../scanner/input/syntax-error.ts"
+import { PLAIN } from "../scanner/tokens/queue.ts"
+import type { ComposerBase } from "./composer-base.ts"
+import { inexactInteger, strictValue } from "./json-model.ts"
 
 /**
  * A scalar's value as `parse` reads it; a tag the schema does not know is an `unknown-tag` warning (on `start`,

@@ -1,10 +1,11 @@
+// Folder `scanner/tokens/`: the token scanner: token queue, state, simple keys, white space, properties, dispatch.
 // The token stream: tokens are fetched on demand, and while a possible simple key is pending at the head of the
 // queue more tokens are fetched (a `:` may still turn it into a key).
 
-import { fetchMoreTokens } from "./fetch.ts"
-import { nextKey } from "./keys.ts"
+import { fetchMoreTokens } from "./dispatch.ts"
+import { nextKey } from "./simple-keys.ts"
 import { ScanState } from "./state.ts"
-import { STREAM_START } from "./tokens.ts"
+import { STREAM_START } from "./queue.ts"
 
 /** A scanner over `text`: its queue holds STREAM-START. `comments` records comment spans. */
 export const createScanner = (text: string, comments = false): ScanState => {

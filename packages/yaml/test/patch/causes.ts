@@ -1,4 +1,4 @@
-// The listed causes of the differences between `patch` and aspec's CLI's `editYaml` (`bench/patch-differential.ts`): the
+// The listed causes of the differences between `patch` and aspec's CLI's `editYaml` (`bench/checks/patch-differential.ts`): the
 // writer's own choices (S1, D-185), what yaml keeps that the JSON data model has not (tags, `...`), comment layouts
 // yaml attaches elsewhere, and texts yaml 2 reads otherwise (listed for `parseDocument` in `bench/README.md`).
 

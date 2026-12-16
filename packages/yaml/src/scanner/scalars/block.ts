@@ -2,10 +2,10 @@
 // the content indentation (given or detected from the first non-empty line), line folding and chomping. The value
 // is built from one slice per line.
 
-import { isBreak, isDocumentMarker, isSpace, skipBreak } from "./chars.ts"
-import { comment } from "./space.ts"
-import type { ScanState } from "./state.ts"
-import { FOLDED, LITERAL, SCALAR } from "./tokens.ts"
+import { isBreak, isDocumentMarker, isSpace, skipBreak } from "../input/characters.ts"
+import { comment } from "../tokens/whitespace.ts"
+import type { ScanState } from "../tokens/state.ts"
+import { FOLDED, LITERAL, SCALAR } from "../tokens/queue.ts"
 
 const CLIP = 0
 const STRIP = 1

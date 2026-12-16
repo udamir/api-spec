@@ -1,13 +1,14 @@
-// Possible simple keys and block indentation (libyaml's design). A plain, quoted, alias or flow node may turn out to
-// be an implicit key when a `:` follows it on the same line within 1,024 characters; its position is saved per flow
-// level and the KEY (and BLOCK-MAPPING-START) tokens are inserted before it when the `:` arrives.
+// Possible simple keys and block indentation (YAML 1.2: implicit keys in 7.4, block collections in 8.2). A plain,
+// quoted, alias or flow node may turn out to be an implicit key when a `:` follows it on the same line within 1,024
+// characters; its position is saved per flow level and the KEY (and BLOCK-MAPPING-START) tokens are inserted before it
+// when the `:` arrives.
 //
 // Live keys are ordered by flow level (a key at a deeper level was saved later, at a larger offset), so the keys
 // that go stale first are the lowest ones: `keyFloor` marks the lowest level that may still hold a live key and the
 // staleness check walks up from it, amortised O(1) per token even at a million flow levels.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- the per-level key arrays are sized past the flow level */
-import { BLOCK_END, BLOCK_MAPPING_START, KEY, VALUE } from "./tokens.ts"
+import { BLOCK_END, BLOCK_MAPPING_START, KEY, VALUE } from "./queue.ts"
 import { MAX_KEY } from "./state.ts"
 import type { ScanState } from "./state.ts"
 

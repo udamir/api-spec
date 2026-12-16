@@ -5,12 +5,12 @@
 // indentation indicator (`indicator`) when the first line with text starts with a space.
 
 import { at } from "./at.ts"
-import { badStart, PLAIN, scan } from "./chars.ts"
+import { badStart, PLAIN, scan } from "./classify.ts"
 
-/** Characters a multi-row scalar must not carry: controls but tab and line feed, DEL, C1, NBSP, U+2028/9, BOM. */
+/** Characters a multi-row scalar must not carry: controls but tab and line feed, DEL, C1, NBSP, U+2028/9, BOM, U+FFFE/F. */
 const UNSAFE =
   // oxlint-disable-next-line no-control-regex -- the control characters are what it finds
-  /[\u0000-\u0008\u000b-\u001f\u007f-\u00a0\u2028\u2029\ufeff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/
+  /[\u0000-\u0008\u000b-\u001f\u007f-\u00a0\u2028\u2029\ufeff\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/
 /** A line ending in a space or a tab: block scalars cannot keep it for every reader (the CLI's rule). */
 const TRAILING = /[ \t](?:\n|$)/
 
@@ -35,7 +35,7 @@ const block = (s: string): Block | undefined => {
   if (UNSAFE.test(s) || TRAILING.test(s)) return undefined
   let end = s.length
   while (end > 0 && s.charCodeAt(end - 1) === 0x0a) end--
-  // a string of line breaks only: js-yaml cannot read a block scalar without text at the root
+  // a string of line breaks only: some readers cannot read a block scalar without text at the root
   if (end === 0) return undefined
   const breaks = s.length - end
   const lines = s.slice(0, end).split("\n")

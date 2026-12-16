@@ -13,9 +13,9 @@ import {
   SEQUENCE_END_EVENT,
   SEQUENCE_START_EVENT,
   STREAM_END_EVENT,
-} from "../../src/scanner/event-state.ts"
-import { YamlSyntaxError } from "../../src/scanner/error.ts"
-import { createParser, nextEvent } from "../../src/scanner/parser.ts"
+} from "../../src/scanner/events/state.ts"
+import { YamlSyntaxError } from "../../src/scanner/input/syntax-error.ts"
+import { createParser, nextEvent } from "../../src/scanner/events/parser.ts"
 import { YAML_TEST_SUITE } from "../corpora.ts"
 import { generated, mutated, random } from "../fuzz-inputs.ts"
 

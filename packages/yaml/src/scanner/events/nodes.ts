@@ -14,9 +14,9 @@ import {
   MAPPING_START_EVENT,
   SCALAR_EVENT,
   SEQUENCE_START_EVENT,
-} from "./event-state.ts"
-import type { EventState } from "./event-state.ts"
-import { peek, take } from "./scanner.ts"
+} from "./state.ts"
+import type { EventState } from "./state.ts"
+import { peek, take } from "../tokens/stream.ts"
 import {
   ALIAS,
   ANCHOR,
@@ -27,7 +27,7 @@ import {
   FLOW_SEQUENCE_START,
   SCALAR,
   TAG,
-} from "./tokens.ts"
+} from "../tokens/queue.ts"
 
 const DEFAULT_HANDLES: Readonly<Record<string, string>> = { "!": "!", "!!": "tag:yaml.org,2002:" }
 

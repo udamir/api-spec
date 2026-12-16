@@ -60,11 +60,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "vp check",
     "test": "vp test run",
-    "test:parity": "FAST_LINT_FULL=1 vp test run",
+    "test:parity": "ASPEC_LINT_FULL=1 vp test run",
     "coverage": "vp test run --coverage",
     "build": "vp pack",
     "check:size": "node scripts/size.ts",
-    "verify": "pnpm typecheck && vp check && pnpm coverage && pnpm build && pnpm check:size && pnpm --filter @api-spec/yaml-bench verify"
+    "check:vendors": "node scripts/vendor-names.ts",
+    "verify": "pnpm typecheck && pnpm check:vendors && vp check && pnpm coverage && pnpm build && pnpm check:size && pnpm --filter @api-spec/yaml-bench verify"
   },
   "devDependencies": {
     "@stoplight/yaml": "4.3.0",

@@ -1,7 +1,7 @@
 // Deep and long inputs for the event parser: the package's shapes (`test/deep.ts`) plus deep block mappings, long
 // scalars, long anchor and alias chains (timed by `bench/deep.ts`).
 
-import { createParser, nextEvent } from "../../src/scanner/parser.ts"
+import { createParser, nextEvent } from "../../src/scanner/events/parser.ts"
 import { SHAPES } from "../deep.ts"
 
 export const EVENT_SHAPES: Record<string, (n: number) => string> = {

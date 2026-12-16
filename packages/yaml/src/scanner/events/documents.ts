@@ -11,10 +11,10 @@ import {
   STREAM_DONE,
   STREAM_END_EVENT,
   STREAM_START_EVENT,
-} from "./event-state.ts"
-import type { EventState } from "./event-state.ts"
+} from "./state.ts"
+import type { EventState } from "./state.ts"
 import { parseNode } from "./nodes.ts"
-import { peek, take } from "./scanner.ts"
+import { peek, take } from "../tokens/stream.ts"
 import {
   DOCUMENT_END as DOCUMENT_END_TOKEN,
   DOCUMENT_START as DOCUMENT_START_TOKEN,
@@ -22,7 +22,7 @@ import {
   STREAM_END,
   TAG_DIRECTIVE,
   VERSION_DIRECTIVE,
-} from "./tokens.ts"
+} from "../tokens/queue.ts"
 
 const isDirective = (kind: number): boolean =>
   kind === VERSION_DIRECTIVE || kind === TAG_DIRECTIVE || kind === RESERVED_DIRECTIVE

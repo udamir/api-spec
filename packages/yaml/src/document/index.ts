@@ -1,19 +1,20 @@
-// `parseDocument`: a YAML document read with its problems and positions; it never throws on its input. The data is
-// what `parse` reads; the errors and warnings carry stable codes and spans; `locate` gives the span of any node by
-// its path. With `jsonModel: true` it is aspec's CLI's strict read: yaml 2's typing of the core schema, conflict
-// markers first, and a warning for everything the JSON data model cannot hold.
+// Folder `document/`: `parseDocument`: the composer of data, node table, spans, issues and comments.
+// `parseDocument`: a YAML document read with its problems and positions; it never throws on its input. The data is what
+// `parse` reads; the errors and warnings carry stable codes and spans; `locate` gives the span of any node by its path.
+// With `jsonModel: true` it is aspec's CLI's strict read: the YAML 1.2 core schema's typing, conflict markers first,
+// and a warning for everything the JSON data model cannot hold.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- table rows are read below `size`, path segments by index */
 import { DUPLICATE_ERROR } from "../parse/members.ts"
 import { duplicatesOption, schemaOption, type ParseOptions, type YamlInput } from "../parse/index.ts"
-import { textOf } from "../scanner/decode.ts"
-import { LineIndex, YamlSyntaxError, type Span } from "../scanner/error.ts"
-import { comments as commentSpans, createParser } from "../scanner/parser.ts"
+import { textOf } from "../scanner/input/decode.ts"
+import { LineIndex, YamlSyntaxError, type Span } from "../scanner/input/syntax-error.ts"
+import { comments as commentSpans, createParser } from "../scanner/events/parser.ts"
 import { commentTargets, placeComments, type Path, type Placed, type Rows, type YamlComment } from "./comments.ts"
-import { MAX_DEPTH, type ComposeSettings } from "./base.ts"
+import { MAX_DEPTH, type ComposeSettings } from "./composer-base.ts"
 import { DocumentComposer } from "./composer.ts"
 import { finish, MESSAGES, type YamlIssue } from "./issues.ts"
-import { NodeTable } from "./table.ts"
+import { NodeTable } from "./node-table.ts"
 import { bare } from "./values.ts"
 
 export type { Path, YamlComment, YamlIssue }
@@ -21,7 +22,7 @@ export type { Path, YamlComment, YamlIssue }
 /** How `parseDocument` reads YAML: `parse`'s options, and the JSON model. */
 export interface DocumentOptions extends ParseOptions {
   /**
-   * Read the document as JSON data, as aspec's CLI does: plain scalars and core tags typed as yaml 2 types them,
+   * Read the document as JSON data, as aspec's CLI does: plain scalars and core tags typed by the YAML 1.2 core schema,
    * an alias is null, and what JSON cannot hold is a warning: `alias`, `anchor`, `tag` (outside the core schema),
    * `non-string-key` (the key is its text), `complex-key` (the member is dropped), `non-finite-number` (null),
    * `inexact-integer`, `too-deep` (nesting deeper than 256 levels: null). Lines that are merge-conflict markers are

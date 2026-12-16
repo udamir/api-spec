@@ -5,7 +5,7 @@
 import { at } from "./at.ts"
 import { commentBlock, headerComment, isBlock, lineComment, ordered, type Note } from "./notes.ts"
 import type { Path, Styles } from "./options.ts"
-import { padAt } from "./pad.ts"
+import { padAt } from "./indentation.ts"
 import { keyText, numberText, stringText } from "./scalar.ts"
 
 /** Keys longer than this are written as explicit keys (`? key`): implicit keys are limited to 1,024 characters. */
@@ -232,7 +232,7 @@ export class Emitter {
     return frame.inline ? head : `${head}\n${padAt(frame.col)}`
   }
 
-  /** The text before an entry with a comment `before` on the rows above it (yaml puts it after an item's `- `). */
+  /** The text before an entry with a comment `before` on the rows above it (for an item it goes after the `- `). */
   noted(frame: Frame, before: string | undefined): string {
     if (before === undefined) return this.lead(frame)
     const pad = padAt(frame.col)
@@ -371,7 +371,7 @@ export class Emitter {
 const commentedBlock = (text: string, after: string | undefined): string =>
   after !== undefined && isBlock(text) ? headerComment(text, after) : text
 
-/** An item's comments above it (a comment between `-` and its value goes there too, as yaml writes it). */
+/** An item's comments above it (a comment between `-` and its value goes there too). */
 const joinedBefore = (note: Note): string | undefined => {
   const { before, lead } = note
   return lead === undefined || before === undefined ? (before ?? lead) : `${before}\n${lead}`

@@ -1,13 +1,13 @@
 // The data differential of `parse` against yaml 2.9.1 (YAML 1.2 core, its default) on the corpora's YAML files: the
 // data is equal, or the difference is one of the listed ones with its cause. The reference corpus always; the vendors'
-// test corpus (the YAML test suite included) with FAST_LINT_FULL=1.
+// test corpus (the YAML test suite included) with ASPEC_LINT_FULL=1.
 
 import { existsSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import { CORPUS, listFiles, TEST_CORPUS } from "../corpora.ts"
 import { compare, READERS } from "./differential.ts"
 
-const FULL = process.env["FAST_LINT_FULL"] === "1"
+const FULL = process.env["ASPEC_LINT_FULL"] === "1"
 
 /** The listed differences: a test of the file and the difference, and the cause. */
 const KNOWN: readonly { readonly test: (file: string, difference: string) => boolean; readonly cause: string }[] = [

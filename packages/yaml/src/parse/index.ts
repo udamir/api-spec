@@ -1,8 +1,9 @@
+// Folder `parse/`: `parse`: events to plain JS data, with scalar typing by schema, tags, keys and merge keys.
 // `parse`: YAML text to plain JS data (YAML 1.2), without a tree and without a depth limit. Throws a
 // `YamlSyntaxError` (a stable code, the span, a message ending with the line and column) at the first error.
 
-import { textOf } from "../scanner/decode.ts"
-import { createParser } from "../scanner/parser.ts"
+import { textOf } from "../scanner/input/decode.ts"
+import { createParser } from "../scanner/events/parser.ts"
 import { compose } from "./compose.ts"
 import { DUPLICATE_ERROR, DUPLICATE_FIRST, DUPLICATE_LAST } from "./members.ts"
 import { CORE, FAILSAFE, JSON_SCHEMA, YAML_11 } from "./schema.ts"

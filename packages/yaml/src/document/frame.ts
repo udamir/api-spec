@@ -1,8 +1,8 @@
 // An open collection of `parseDocument`'s composer: its table row and data, its member in the making (a mapping's key
-// waits for its value), and what its last entry was, which says where a block collection ends (`ends.ts`). Frames
+// waits for its value), and what its last entry was, which says where a block collection ends (`node-ends.ts`). Frames
 // are pooled per nesting level, so a document allocates one per level, not one per collection.
 
-/** The last entry was a scalar, an alias or a flow collection: it ends at its line end and the comments yaml attaches. */
+/** The last entry was a scalar, an alias or a flow collection: it ends at its line end and its attached comments. */
 export const TAIL_LINE = 0
 /** The last entry was a key without a value: it ends at its line end. */
 export const TAIL_KEY = 1
@@ -29,7 +29,7 @@ export class Frame {
   nulls = false
   role = 0
   start = 0
-  /** A block collection's indentation (yaml's: the column of its first entry). */
+  /** A block collection's indentation (the column of its first entry). */
   indent = 0
   depth = 0
   /** A pending issue whose span is the collection's (a complex key), or -1. */

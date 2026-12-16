@@ -2,9 +2,9 @@
 // parser states to return to (a growable byte array: nesting costs no call stack) and the document's directives.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- queue fields are read at the head index `peek` returns */
-import { peek, take } from "./scanner.ts"
-import type { ScanState } from "./state.ts"
-import { PLAIN } from "./tokens.ts"
+import { peek, take } from "../tokens/stream.ts"
+import type { ScanState } from "../tokens/state.ts"
+import { PLAIN } from "../tokens/queue.ts"
 
 export const STREAM_START_EVENT = 1
 export const STREAM_END_EVENT = 2

@@ -1,7 +1,7 @@
 // White space, comments and line breaks between tokens. In block context a line break re-allows simple keys and a
 // block collection; a tab may separate tokens but never indent a block structure (YAML 1.2, 6.1).
 
-import { isBreak, isSpace, skipBreak } from "./chars.ts"
+import { isBreak, isSpace, skipBreak } from "../input/characters.ts"
 import type { ScanState } from "./state.ts"
 
 /** Skips to the next token, recording comments. */

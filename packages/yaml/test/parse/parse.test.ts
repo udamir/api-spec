@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vite-plus/test"
 import { parse, type ParseOptions } from "../../src/parse/index.ts"
-import { YamlSyntaxError } from "../../src/scanner/error.ts"
+import { YamlSyntaxError } from "../../src/scanner/input/syntax-error.ts"
 
 const value = (text: string, options?: ParseOptions): unknown => (parse(`k: ${text}`, options) as { k: unknown }).k
 

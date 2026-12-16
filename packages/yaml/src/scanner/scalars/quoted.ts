@@ -1,10 +1,18 @@
 // Single- and double-quoted scalars (YAML 1.2, 7.3.1-7.3.2). A scalar without escapes and line breaks is a span of
 // the source; otherwise its value is built from slices.
 
-import { invalidCharacter, isBlank, isBreak, isDocumentMarker, isFlowIndicator, isSpace, skipBreak } from "./chars.ts"
-import { earlyKey, keyValue } from "./keys.ts"
-import type { ScanState } from "./state.ts"
-import { DOUBLE_QUOTED, SCALAR, SINGLE_QUOTED } from "./tokens.ts"
+import {
+  invalidCharacter,
+  isBlank,
+  isBreak,
+  isDocumentMarker,
+  isFlowIndicator,
+  isSpace,
+  skipBreak,
+} from "../input/characters.ts"
+import { earlyKey, keyValue } from "../tokens/simple-keys.ts"
+import type { ScanState } from "../tokens/state.ts"
+import { DOUBLE_QUOTED, SCALAR, SINGLE_QUOTED } from "../tokens/queue.ts"
 
 /** The single-character escapes of double-quoted scalars (`\x`, `\u`, `\U` and escaped line breaks aside). */
 const ESCAPES: Readonly<Record<string, string>> = {

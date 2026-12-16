@@ -1,6 +1,6 @@
 // `parseDocument`'s JSON model against aspec's CLI's strict parse (`cli.ts`): identical findings, values, ranges by
 // pointer and comments on the CLI's own test inputs and fixtures and on the reference corpus. The YAML test suite and
-// fuzzed inputs are run by `bench/document-differential.ts`, which lists each difference with its cause
+// fuzzed inputs are run by `bench/checks/document-differential.ts`, which lists each difference with its cause
 // (`bench/README.md`).
 
 import { existsSync } from "node:fs"

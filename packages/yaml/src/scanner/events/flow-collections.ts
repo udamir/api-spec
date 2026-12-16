@@ -13,11 +13,11 @@ import {
   MAPPING_END_EVENT,
   MAPPING_START_EVENT,
   SEQUENCE_END_EVENT,
-} from "./event-state.ts"
-import type { EventState } from "./event-state.ts"
+} from "./state.ts"
+import type { EventState } from "./state.ts"
 import { parseNode } from "./nodes.ts"
-import { take } from "./scanner.ts"
-import { FLOW_ENTRY, FLOW_MAPPING_END, FLOW_SEQUENCE_END, KEY, VALUE } from "./tokens.ts"
+import { take } from "../tokens/stream.ts"
+import { FLOW_ENTRY, FLOW_MAPPING_END, FLOW_SEQUENCE_END, KEY, VALUE } from "../tokens/queue.ts"
 
 /** The `,` before an entry that is not the first; the head token after it. */
 const separator = (p: EventState, first: boolean, close: string): number => {

@@ -1,7 +1,7 @@
 // What the writer adds to a value: comments at nodes and the order of keys. A note belongs to a node by its path (a
-// tree of notes beside the value), so the writer finds a node's note while it walks, without building paths.
-// Comments are written as yaml 2 writes the comments of its document model, so that a text read with its comments
-// and written again keeps them in their places.
+// tree of notes beside the value), so the writer finds a node's note while it walks, without building paths. Comments
+// are written at the nodes they belong to, so that a text read with its comments and written again keeps them in their
+// places.
 
 import { at } from "./at.ts"
 import type { Path, YamlComment } from "./options.ts"
@@ -81,7 +81,7 @@ export const notesOf = (comments: readonly YamlComment[]): Note | undefined => {
   return root
 }
 
-/** A comment's lines with `#` (a line of one space is `#` alone, an empty line stays empty: yaml's `commentString`). */
+/** A comment's lines with `#` (a line of one space is `#` alone, an empty line stays empty). */
 const commentLines = (text: string): string[] => {
   const lines = text.split("\n")
   for (let i = 0; i < lines.length; i++) {
@@ -107,7 +107,7 @@ export const commentBlock = (text: string, pad: string): string => {
 export const lineComment = (row: string, text: string, pad: string): string =>
   text.includes("\n") ? `${row}\n${commentBlock(text, pad)}` : `${row} ${commentBlock(text, "")}`
 
-/** A block scalar's text with a comment on its header row (line breaks of the comment become spaces, as yaml's). */
+/** A block scalar's text with a comment on its header row (line breaks of the comment become spaces). */
 export const headerComment = (scalar: string, text: string): string => {
   const end = scalar.indexOf("\n")
   return `${scalar.slice(0, end)} ${commentBlock(text.replace(/ ?[\r\n]+/g, " "), "")}${scalar.slice(end)}`

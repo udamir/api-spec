@@ -1,14 +1,14 @@
-// The comments of `parseDocument` (`comments: true`), each placed at the node it belongs to as yaml 2 attaches it
-// (and aspec's CLI reads it): `before` a member or item (the lines above it; a collection's leading comment goes to
-// its first entry), on the `key` line of a member whose scalar value is on a later line, `after` a node (on its line,
-// the lines below it indented deeper than its collection, or the lines that end a nested collection when one of them
-// is indented as deep as it). The document's own comments are at the root: `before` its content (followed by an
-// empty line, or above `---`) and `after` it. Consecutive comments of one place are one entry.
+// The comments of `parseDocument` (`comments: true`), each placed at the node it belongs to (as aspec's CLI reads it):
+// `before` a member or item (the lines above it; a collection's leading comment goes to its first entry), on the `key`
+// line of a member whose scalar value is on a later line, `after` a node (on its line, the lines below it indented
+// deeper than its collection, or the lines that end a nested collection when one of them is indented as deep as it).
+// The document's own comments are at the root: `before` its content (followed by an empty line, or above `---`) and
+// `after` it. Consecutive comments of one place are one entry.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- table rows are read below `size` */
-import { attachedEnd, columnOf, isEnd, keepsComments, lineEnd, skipBlanks } from "./ends.ts"
+import { attachedEnd, columnOf, isEnd, keepsComments, lineEnd, skipBlanks } from "./node-ends.ts"
 import type { Path, YamlComment } from "../emit/options.ts"
-import { BLOCK, BLOCK_SCALAR, EMPTY, NO_VALUE, SEQUENCE, type NodeTable } from "./table.ts"
+import { BLOCK, BLOCK_SCALAR, EMPTY, NO_VALUE, SEQUENCE, type NodeTable } from "./node-table.ts"
 
 export type { Path, YamlComment }
 
@@ -85,7 +85,7 @@ const trailing = (rows: Rows, at: number, line: number, prev: number): Target =>
 /** A comment between a key and its scalar value on a later line (a collection's goes to its first entry). */
 const beforeValue = (row: number): Target => ({ row, placement: KEY })
 
-/** Whether the comment at `at` is one of the lines yaml attaches to the scalar `row` (indented past its parent). */
+/** Whether the comment at `at` is one of the lines attached to the scalar `row` (indented past its parent). */
 const attached = (rows: Rows, row: number, parent: number, at: number): boolean => {
   const table = rows.table
   if (has(rows.table, row, BLOCK | BLOCK_SCALAR | NO_VALUE) || !has(table, parent, BLOCK)) return false
@@ -228,7 +228,7 @@ export const placeComments = (rows: Rows, spans: readonly number[]): YamlComment
 /** The comments at their rows and placements, consecutive ones of a place joined. */
 export const commentTargets = (rows: Rows, spans: readonly number[]): Placed[] => {
   const { text, until } = rows
-  // yaml keeps one empty line between the comments above the document's content
+  // one empty line at most is kept between the comments above the document's content
   const content = rows.root === -1 ? text.length : entryStart(rows.table, rows.root)
   const out: Placed[] = []
   let last: Target | undefined
@@ -253,7 +253,7 @@ export const commentTargets = (rows: Rows, spans: readonly number[]): Placed[] =
   return out
 }
 
-/** The empty lines between two comments of one place (one at most above the document's content, as yaml keeps). */
+/** The empty lines between two comments of one place (one at most above the document's content). */
 const gapOf = (text: string, from: number, to: number, first: boolean): string => {
   const empty = breaks(text, from, to) - 1
   return "\n".repeat(first ? Math.min(empty, 1) : empty)
@@ -262,8 +262,8 @@ const gapOf = (text: string, from: number, to: number, first: boolean): string =
 const same = (a: Target, b: Target): boolean => a.row === b.row && a.placement === b.placement
 
 /**
- * The empty lines (blank to their end) between the end of a comment at `from` and `to`; with `followed`, none unless
- * a line with content comes after them (yaml keeps the empty lines after a collection's comment, not at the end).
+ * The empty lines (blank to their end) between the end of a comment at `from` and `to`; with `followed`, none unless a
+ * line with content comes after them (the empty lines after a collection's comment are kept, those at the end are not).
  */
 const emptyLines = (text: string, from: number, to: number, followed = false): number => {
   let count = 0
@@ -289,7 +289,7 @@ const breaks = (text: string, from: number, to: number): number => {
   return count
 }
 
-/** A comment at its place; one above a node keeps a line break for each empty line between it and the node (as yaml's). */
+/** A comment at its place; one above a node keeps a line break for each empty line between it and the node. */
 const comment = (rows: Rows, target: Target, text: string, end: number): Placed => {
   const { row, placement } = target
   const before = row !== -1 && placement === BEFORE

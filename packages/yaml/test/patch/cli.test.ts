@@ -1,6 +1,6 @@
 // `patch` against aspec's CLI's `editYaml` (`cli.ts`): the cases of the CLI's `edit.test.ts` give the texts it
 // expects, and its fixtures and the reference corpus give identical outcomes with and without random edits and key
-// orders, but for the writer's listed differences on the corpus (`bench/patch-differential.ts` runs the corpora, the
+// orders, but for the writer's listed differences on the corpus (`bench/checks/patch-differential.ts` runs the corpora, the
 // YAML test suite and fuzzed texts and lists each difference with its cause: `bench/README.md`).
 
 import { existsSync } from "node:fs"

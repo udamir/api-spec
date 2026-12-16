@@ -1,11 +1,12 @@
+// Folder `scanner/scalars/`: the scalar scanners: plain, single- and double-quoted, literal and folded block.
 // Plain scalars (YAML 1.2, 7.3.3). A one-line scalar is a span of the source and allocates nothing; a multi-line
 // one is folded into a string from slices of its lines.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- the class table is read for codes below its size */
-import { isBreak, isDocumentMarker, isPlainSafe, isSpace, skipBreak } from "./chars.ts"
-import { earlyKey, keyValue } from "./keys.ts"
-import type { ScanState } from "./state.ts"
-import { PLAIN, SCALAR } from "./tokens.ts"
+import { isBreak, isDocumentMarker, isPlainSafe, isSpace, skipBreak } from "../input/characters.ts"
+import { earlyKey, keyValue } from "../tokens/simple-keys.ts"
+import type { ScanState } from "../tokens/state.ts"
+import { PLAIN, SCALAR } from "../tokens/queue.ts"
 
 const WHITE = 1
 const BREAK = 2

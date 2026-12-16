@@ -1,5 +1,5 @@
 // No depth limit and no super-linear cost in `parseDocument`: every shape of the event parser's deep inputs is read
-// at 100,000 levels or entries (1,000,000 with FAST_LINT_FULL=1) with and without the JSON model and comments, the
+// at 100,000 levels or entries (1,000,000 with ASPEC_LINT_FULL=1) with and without the JSON model and comments, the
 // deepest node is located, and eight times the size takes at most 32 times as long (`expectLinear`; quadratic would
 // be 64 times).
 
@@ -8,7 +8,7 @@ import { parseDocument, type DocumentOptions } from "../../src/document/index.ts
 import { EVENT_SHAPES } from "../scanner/deep.ts"
 import { expectLinear } from "../timing.ts"
 
-const LEVELS = process.env["FAST_LINT_FULL"] === "1" ? 1_000_000 : 100_000
+const LEVELS = process.env["ASPEC_LINT_FULL"] === "1" ? 1_000_000 : 100_000
 
 const OPTIONS: readonly DocumentOptions[] = [
   { merge: true, comments: true },

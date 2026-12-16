@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vite-plus/test"
 import * as emit from "../../src/emit/index.ts"
 import * as root from "../../src/index.ts"
-import { YamlSyntaxError } from "../../src/scanner/error.ts"
+import { YamlSyntaxError } from "../../src/scanner/input/syntax-error.ts"
 
 describe("entries", () => {
   it("the root and /emit export the same writer; the root also parse, parseDocument, patch and YamlSyntaxError", () => {

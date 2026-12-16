@@ -15,9 +15,9 @@ import {
   SEQUENCE_END_EVENT,
   SEQUENCE_START_EVENT,
   type EventState,
-} from "../scanner/event-state.ts"
-import { nextEvent } from "../scanner/parser.ts"
-import { PLAIN } from "../scanner/tokens.ts"
+} from "../scanner/events/state.ts"
+import { nextEvent } from "../scanner/events/parser.ts"
+import { PLAIN } from "../scanner/tokens/queue.ts"
 import { KeyEquality } from "./equal.ts"
 import { DUPLICATE_ERROR, DUPLICATE_LAST, merge, mergeSources, store, type Mapping } from "./members.ts"
 import { keyOf, plainKey, RESOLVE, resolveCore, schemaOf, YAML_11, type Resolve, type Scalar } from "./schema.ts"

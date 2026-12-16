@@ -2,7 +2,7 @@
 // unchanged by yaml 2.9.1 (YAML 1.2 core and YAML 1.1) and js-yaml 5.6.0, and by `@stoplight/yaml` 4.3.0 (Spectral's
 // reader, over yaml-ast-parser) where its grammar applies; every scalar through `yamlScalar` and every key through
 // `yamlKey` likewise, each byte-identical to what `stringify` writes. 100,000 values per option set with
-// FAST_LINT_FULL=1, else 5,000.
+// ASPEC_LINT_FULL=1, else 5,000.
 
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
@@ -18,7 +18,7 @@ const { parseWithPointers } = require("@stoplight/yaml") as {
 const spectralParse = (text: string): { data: unknown; diagnostics: readonly unknown[] } =>
   parseWithPointers(text, { mergeKeys: true, ignoreDuplicateKeys: false, json: true })
 
-const COUNT = process.env["FAST_LINT_FULL"] === "1" ? 100_000 : 5_000
+const COUNT = process.env["ASPEC_LINT_FULL"] === "1" ? 100_000 : 5_000
 
 /** Option sets that use every style of every kind of string at least once. */
 export const OPTION_SETS: readonly StringifyOptions[] = [

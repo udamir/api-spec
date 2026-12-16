@@ -1,3 +1,4 @@
+// Folder `scanner/events/`: the event parser: documents, nodes, block and flow collections, fast paths, its state.
 // The YAML 1.2 event parser (internal): `createParser(text)` gives an `EventState` whose `next` call produces one
 // event at a time into its fields (kind, span, anchor, tag, style, value) and throws a `YamlSyntaxError` at the
 // first error. States are dispatched from a byte stack, so no input nests the call stack.
@@ -10,7 +11,7 @@ import {
   blockSequenceEntry,
   blockSequenceFirstEntry,
   indentlessSequenceEntry,
-} from "./block-states.ts"
+} from "./block-collections.ts"
 import { documentContent, documentEnd, documentStart, streamStart } from "./documents.ts"
 import {
   BLOCK_MAPPING_FIRST_KEY,
@@ -34,7 +35,7 @@ import {
   FLOW_SEQUENCE_PAIR_VALUE,
   INDENTLESS_SEQUENCE_ENTRY,
   STREAM_START,
-} from "./event-state.ts"
+} from "./state.ts"
 import {
   flowMappingEmptyValue,
   flowMappingFirstKey,
@@ -45,8 +46,8 @@ import {
   flowSequencePairEnd,
   flowSequencePairKey,
   flowSequencePairValue,
-} from "./flow-states.ts"
-import { createScanner } from "./scanner.ts"
+} from "./flow-collections.ts"
+import { createScanner } from "../tokens/stream.ts"
 
 export interface ParserOptions {
   /** Record comment spans (`comments()`). */

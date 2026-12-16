@@ -1,10 +1,10 @@
-// The notes `patch` keeps from the text: each comment at the node yaml 2 keeps it on (so it moves with that node),
-// the source spelling of null, boolean and number scalars where yaml 2 writes it back, and the source order of a
+// The notes `patch` keeps from the text: each comment at the node it belongs to (so it moves with that node), the
+// source spelling of null, boolean and number scalars that are written back as spelled, and the source order of a
 // mapping whose keys JavaScript would reorder (integer-like keys). One pass over the node table, no recursion.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- table rows are read below `size`; a row's value is its parent's entry */
 import { AFTER, KEY, type Placed, type Rows } from "../document/comments.ts"
-import { BLOCK, NO_VALUE, SEQUENCE, type NodeTable } from "../document/table.ts"
+import { BLOCK, NO_VALUE, SEQUENCE, type NodeTable } from "../document/node-table.ts"
 import { Note, type Field } from "../emit/notes.ts"
 import { spellingOf } from "./spelling.ts"
 
@@ -90,7 +90,7 @@ class Notes {
   }
 }
 
-/** The words yaml writes back as they are spelled, besides `~` and an empty value. */
+/** The words written back as they are spelled, besides `~` and an empty value. */
 const WORDS = ["Null", "NULL", "True", "TRUE", "False", "FALSE"]
 
 /** Whether one of WORDS is at `start` and ends at `end`. */
@@ -114,7 +114,7 @@ const isFraction = (text: string, start: number, end: number): boolean => {
   return dot
 }
 
-/** Whether a scalar's source is a spelling yaml may write back (the value decides): checked without slicing it. */
+/** Whether a scalar's source is a spelling that may be written back (the value decides): checked without slicing it. */
 const mayBeSpelled = (text: string, start: number, end: number): boolean => {
   if (end - start <= 1) return start === end || text.charCodeAt(start) === 0x7e
   const first = text.charCodeAt(start)
@@ -164,7 +164,7 @@ const rootField = (row: number, placement: number): Field => {
 }
 
 /**
- * Where yaml keeps a comment: on a member's value when it is between the key and the value (`key` placement: only
+ * Where a comment is kept: on a member's value when it is between the key and the value (`key` placement: only
  * a member's value starts after its entry) or above the first entry of a block collection that is a member's value
  * (it stays at the top of that collection), else where `parseDocument` places it.
  */

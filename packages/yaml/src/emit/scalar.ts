@@ -1,6 +1,6 @@
 // One function decides how a scalar is written, so `stringify`, `yamlScalar` and `yamlKey` never disagree.
 
-import { classify, ESCAPE, MULTILINE, PLAIN } from "./chars.ts"
+import { classify, ESCAPE, MULTILINE, PLAIN } from "./classify.ts"
 import { flowRows, folded, literal } from "./multiline.ts"
 import {
   DOUBLE_STYLE,
@@ -17,8 +17,8 @@ import { doubleQuoted, singleQuoted } from "./quote.ts"
 
 /**
  * A one-row string of the kind `kind` that cannot be plain, in the `quote` style: single-quoted (`single`) except
- * where it needs escapes, or where it holds `'` and no `"` (double quotes need no escape then either; yaml 2 writes
- * it so, which keeps aspec's tree files byte-identical); else double-quoted.
+ * where it needs escapes, or where it holds `'` and no `"` (double quotes need no escape then either, and
+ * aspec's tree files stay byte-identical); else double-quoted.
  */
 const fallbackQuoted = (s: string, kind: number, single: boolean): string =>
   single && kind !== ESCAPE && (!s.includes("'") || s.includes('"')) ? singleQuoted(s) : doubleQuoted(s)
@@ -75,7 +75,10 @@ export const stringText = (s: string, styles: Styles, pad: string, indicator: st
 /** A key: one row in the `key` style; a key with a line break is double-quoted. */
 export const keyText = (key: string, styles: Styles): string => oneRow(key, styles.key, styles)
 
-/** A number as every reader reads it back: `-0` as `-0.0` (js-yaml reads `-0` as 0), `.inf`, `-.inf`, `.nan`. */
+/**
+ * A number as every reader reads it back: `-0` as `-0.0` (a YAML 1.1 reader reads the integer `-0` as 0), `.inf`,
+ * `-.inf`, `.nan`.
+ */
 export const numberText = (n: number): string => {
   if (Number.isFinite(n)) return n === 0 && 1 / n < 0 ? "-0.0" : String(n)
   if (Number.isNaN(n)) return ".nan"

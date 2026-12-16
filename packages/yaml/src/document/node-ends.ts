@@ -1,9 +1,9 @@
-// Where nodes end, by the conventions of yaml 2's ranges (the spans aspec's CLI reports): a collection ends where its
-// last entry's line ends, and that line end takes in what yaml attaches to the entry: the blanks, a comment and the
-// line break after it, then the comment lines indented deeper than the collection that follow (blank lines between
-// them too). Comment lines after a nested block collection stay with it when one of them is indented as deep as the
-// collection, else they belong to the collection around it. Block scalars end after their last line of text, or
-// after their trailing empty lines when those are part of the value (`+`) or there is no text.
+// Where nodes end, by the conventions of the ranges aspec's CLI reports: a collection ends where its last entry's line
+// ends, and that line end takes in what is attached to the entry: the blanks, a comment and the line break after it,
+// then the comment lines indented deeper than the collection that follow (blank lines between them too). Comment lines
+// after a nested block collection stay with it when one of them is indented as deep as the collection, else they belong
+// to the collection around it. Block scalars end after their last line of text, or after their trailing empty lines
+// when those are part of the value (`+`) or there is no text.
 
 const SPACE = 0x20
 const TAB = 0x09
@@ -47,12 +47,12 @@ export const lineEnd = (text: string, at: number): number => {
   return afterBreak(text, text.charCodeAt(i) === HASH ? lineBreak(text, i) : i)
 }
 
-/** yaml's indentation of the line starting at `at`: its leading spaces when it starts with one, else 0. */
+/** The indentation of the line starting at `at`: its leading spaces when it starts with one, else 0. */
 const indentOf = (text: string, at: number, first: number): number => (text.charCodeAt(at) === SPACE ? first - at : 0)
 
 /**
  * The end of the comment lines, indented more than `indent`, that follow the line start `at` (blank lines between
- * them included): yaml attaches them to the entry that ends at `at`.
+ * them included): they are attached to the entry that ends at `at`.
  */
 export const attachedEnd = (text: string, at: number, indent: number): number => {
   let end = at
@@ -86,8 +86,8 @@ export const columnOf = (text: string, at: number): number => {
 }
 
 /**
- * The end of a block scalar whose header is at `header` and whose text ends at `end` (the event's span), as yaml's
- * lexer takes it: after its last line, and after the lines of spaces that follow it, except, without `+` chomping,
+ * The end of a block scalar whose header is at `header` and whose text ends at `end` (the event's span), as a
+ * node range takes it: after its last line, and after the lines of spaces that follow it, except, without `+` chomping,
  * those at the end indented no deeper than its text (for a scalar without text, than the line after it); the first
  * line after the header always stays.
  */
@@ -145,7 +145,7 @@ const keeps = (text: string, start: number): boolean => {
 }
 
 /**
- * Where yaml puts an empty key in a flow collection: after the `,`, `[` or `{` before `at` (white space between), or
+ * Where an empty key in a flow collection starts: after the `,`, `[` or `{` before `at` (white space between), or
  * after the blanks at `at` (an explicit key `?`).
  */
 export const flowEmptyKey = (text: string, at: number): number => {
@@ -161,7 +161,7 @@ export const flowEmptyKey = (text: string, at: number): number => {
 
 /**
  * The offset of a document end marker `...` that follows `from` (a line start) with only blank and comment lines
- * before it, or -1: yaml reads an empty document there.
+ * before it, or -1: an empty document is read there.
  */
 export const loneDocumentEnd = (text: string, from: number): number => {
   let i = from === 0 && text.charCodeAt(0) === 0xfeff ? 1 : from

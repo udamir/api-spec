@@ -6,7 +6,7 @@
 
 import { fileURLToPath } from "node:url"
 import { parseDocument, type YamlDocument } from "../../src/document/index.ts"
-import type { Span } from "../../src/scanner/error.ts"
+import type { Span } from "../../src/scanner/input/syntax-error.ts"
 
 export interface Range {
   readonly startLine: number

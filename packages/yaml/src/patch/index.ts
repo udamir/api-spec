@@ -1,3 +1,4 @@
+// Folder `patch/`: `patch`: edits of the data read with its notes (comments, spellings, key order), written again.
 // `patch`: comment-preserving edits of a YAML text. The text is read strictly (as JSON data with its comments), the
 // edits change the data, and the document is written again by `stringify` with the comments at the nodes they belong
 // to, so a text already in the writer's form keeps every byte the edits do not touch. All edits apply, or none.

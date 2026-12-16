@@ -1,5 +1,5 @@
-// `stringify`'s `comments` and `keys`: each comment written at its place as yaml 2 writes the comments of its
-// document model (and `parseDocument` reads them back there), and the key order of `keys`.
+// `stringify`'s `comments` and `keys`: each comment written at the node it belongs to (and `parseDocument` reads them
+// back there), and the key order of `keys`.
 
 import { describe, expect, it } from "vite-plus/test"
 import { parseDocument } from "../../src/document/index.ts"

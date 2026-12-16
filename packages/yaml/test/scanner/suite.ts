@@ -3,7 +3,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
-import { YamlSyntaxError } from "../../src/scanner/error.ts"
+import { YamlSyntaxError } from "../../src/scanner/input/syntax-error.ts"
 import { YAML_TEST_SUITE } from "../corpora.ts"
 import { eventLines } from "./event-text.ts"
 

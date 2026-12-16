@@ -1,29 +1,30 @@
-// The fast paths of the event parser (`src/scanner/fast.ts`) against the regular path: the same events (kind, span,
-// style, value, properties) or the same error (code and span) on the YAML test suite, the corpora, generated and
-// mutated inputs and edge cases. The regular parser is a second copy of the modules with the fast paths off.
+// The fast paths of the event parser (`src/scanner/events/fast-paths.ts`) against the regular path: the same events
+// (kind, span, style, value, properties) or the same error (code and span) on the YAML test suite, the corpora,
+// generated and mutated inputs and edge cases. The regular parser is a second copy of the modules with the fast paths
+// off.
 
 import { existsSync, readFileSync } from "node:fs"
 import { beforeAll, describe, expect, it, vi } from "vite-plus/test"
-import type { YamlSyntaxError } from "../../src/scanner/error.ts"
-import type { EventState } from "../../src/scanner/event-state.ts"
-import * as fast from "../../src/scanner/parser.ts"
-import { CORPUS, listFiles, TEST_CORPUS, YAML_TEST_SUITE } from "../corpora.ts"
-import { generated, mutated, random } from "../fuzz-inputs.ts"
-import { seedTexts } from "./fuzz.ts"
+import type { YamlSyntaxError } from "../../../src/scanner/input/syntax-error.ts"
+import type { EventState } from "../../../src/scanner/events/state.ts"
+import * as fast from "../../../src/scanner/events/parser.ts"
+import { CORPUS, listFiles, TEST_CORPUS, YAML_TEST_SUITE } from "../../corpora.ts"
+import { generated, mutated, random } from "../../fuzz-inputs.ts"
+import { seedTexts } from "../fuzz.ts"
 
 type Parser = typeof fast
 
 const off = (): boolean => false
 
-const FULL = process.env["FAST_LINT_FULL"] === "1"
+const FULL = process.env["ASPEC_LINT_FULL"] === "1"
 
 let regular: Parser
 
 beforeAll(async () => {
   vi.resetModules()
-  vi.doMock("../../src/scanner/fast.ts", () => ({ fastKey: off, fastMapping: off, fastValue: off }))
-  regular = await import("../../src/scanner/parser.ts")
-  vi.doUnmock("../../src/scanner/fast.ts")
+  vi.doMock("../../../src/scanner/events/fast-paths.ts", () => ({ fastKey: off, fastMapping: off, fastValue: off }))
+  regular = await import("../../../src/scanner/events/parser.ts")
+  vi.doUnmock("../../../src/scanner/events/fast-paths.ts")
 })
 
 const line = (p: EventState): string =>

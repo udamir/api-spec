@@ -138,7 +138,7 @@ There is no depth limit: the writer keeps its state on an explicit stack, so 1,0
 
 ### Correctness
 
-Checked by the tests: every style and fallback with exact texts, at the top level, as a member value, a sequence item and nested; and a round-trip fuzz with 0 mismatches: generated JSON values (strings biased to YAML 1.1 words, number- and date-like strings, indicators, blanks, line breaks, U+2028, U+2029, U+0085, U+FEFF, C0 and C1 controls, lone surrogates, `<<`, `__proto__`, `""`) written under ten option sets that use every style, read back by yaml 2.9.1 (YAML 1.2 and 1.1) and js-yaml 5.6.0, 100,000 values per option set in the full run (`FAST_LINT_FULL=1`), and by `@stoplight/yaml` 4.3.0 (Spectral's reader) where yaml-ast-parser's grammar applies; every scalar and key through `yamlScalar` and `yamlKey`, each equal to what `stringify` writes.
+Checked by the tests: every style and fallback with exact texts, at the top level, as a member value, a sequence item and nested; and a round-trip fuzz with 0 mismatches: generated JSON values (strings biased to YAML 1.1 words, number- and date-like strings, indicators, blanks, line breaks, U+2028, U+2029, U+0085, U+FEFF, C0 and C1 controls, lone surrogates, `<<`, `__proto__`, `""`) written under ten option sets that use every style, read back by yaml 2.9.1 (YAML 1.2 and 1.1) and js-yaml 5.6.0, 100,000 values per option set in the full run (`ASPEC_LINT_FULL=1`), and by `@stoplight/yaml` 4.3.0 (Spectral's reader) where yaml-ast-parser's grammar applies; every scalar and key through `yamlScalar` and `yamlKey`, each equal to what `stringify` writes.
 
 ## Benchmark
 
@@ -154,7 +154,7 @@ Against js-yaml and yaml on the reference corpus of API descriptions, the YAML t
 | Write Stripe as a YAML document | 10.7 ms, 18.6 MB | 64.1 ms, 177 MB | 126 ms, 385 MB |
 | Write one scalar (49,179 strings) | 90 ns | 4,128 ns | 1,039 ns |
 
-Timings: medians of fresh processes, interleaved, on Node 26.13.1, measured 2026-12-14, `@api-spec/yaml` from its build; the test suite and depth from `conformance.ts` (2026-12-14). Method and every result: [bench/README.md](bench/README.md).
+Timings: medians of fresh processes, interleaved, on Node 26.13.1, measured 2026-12-14, `@api-spec/yaml` from its build; the test suite and depth from `checks/conformance.ts` (2026-12-14). Method and every result: [bench/README.md](bench/README.md).
 <!-- bench:summary:end -->
 
 ## Licence

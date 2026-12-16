@@ -1,9 +1,9 @@
 // What a string needs to be written as a YAML scalar on one row: plain, quoted, or double-quoted with escapes. One
 // pass over its UTF-16 code units with a table for ASCII, no regular expression and no allocation unless the string
-// starts like a number or a reserved word, where the readers' own patterns decide (`./typed.ts`).
+// starts like a number or a reserved word, where the readers' own patterns decide (`./typed-plain.ts`).
 
 import { at } from "./at.ts"
-import { typed } from "./typed.ts"
+import { typed } from "./typed-plain.ts"
 
 /** The string can be written plain on one row and every YAML 1.1 and 1.2 reader reads it back as the same string. */
 export const PLAIN = 0
@@ -64,11 +64,17 @@ const ascii = (s: string, i: number, c: number): number => {
 }
 
 /**
- * The reason at a code unit above ASCII: U+0080…U+00A0 (C1 controls, NBSP), the line and paragraph separators, the
- * BOM and lone surrogates are escaped (the CLI's rule); a surrogate pair is PAIR.
+ * Whether the code unit `c` above ASCII and outside the surrogates is escaped: U+0080…U+00A0 (C1 controls, NBSP), the
+ * line and paragraph separators, the BOM and the noncharacters U+FFFE and U+FFFF (not printable in YAML 1.2).
+ */
+const escapedWide = (c: number): boolean => c <= 0xa0 || c === 0x2028 || c === 0x2029 || c === 0xfeff || c >= 0xfffe
+
+/**
+ * The reason at a code unit above ASCII: the characters of `escapedWide` and lone surrogates are escaped (the CLI's
+ * rule); a surrogate pair is PAIR.
  */
 const wide = (s: string, i: number, c: number): number => {
-  if (c < 0xd800 || c > 0xdfff) return c <= 0xa0 || c === 0x2028 || c === 0x2029 || c === 0xfeff ? ESCAPE : PLAIN
+  if (c < 0xd800 || c > 0xdfff) return escapedWide(c) ? ESCAPE : PLAIN
   const low = s.charCodeAt(i + 1)
   return c <= 0xdbff && low >= 0xdc00 && low <= 0xdfff ? PAIR : ESCAPE
 }
@@ -110,7 +116,7 @@ const SIMPLE = /^[^\0-\x20\x7f-\uffff,[\]{}#&*!|>'"%@`:?-][^\0-\x1f\x7f-\uffff:#
 
 /**
  * What a one-row scalar of `s` needs: PLAIN, QUOTE, ESCAPE, or MULTILINE for a string with a line break. Plain means
- * that YAML 1.2 core and YAML 1.1 readers (yaml, js-yaml, PyYAML's rules) all read it back as this string.
+ * that YAML 1.2 core and YAML 1.1 readers all read it back as this string.
  */
 export const classify = (s: string): number => {
   if (s.length === 0) return QUOTE

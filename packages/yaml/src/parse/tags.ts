@@ -4,8 +4,8 @@
 // schema does not know cannot be constructed: the node's content is kept as it is (a scalar's text, unresolved), which
 // `parseDocument` reports as `unknown-tag`.
 
-import type { EventState } from "../scanner/event-state.ts"
-import { PLAIN } from "../scanner/tokens.ts"
+import type { EventState } from "../scanner/events/state.ts"
+import { PLAIN } from "../scanner/tokens/queue.ts"
 import { FAILSAFE, type Resolve, type Scalar } from "./schema.ts"
 
 export const YAML_TAG = "tag:yaml.org,2002:"

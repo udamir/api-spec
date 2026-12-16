@@ -2,13 +2,13 @@
 // (indicators, document markers, directives) are fetched here; scalars and properties by their own modules.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- the per-level key arrays are sized past the flow level */
-import { scanBlockScalar } from "./block.ts"
-import { isBreak, isDocumentMarker, isPlainSafe, isSpace, skipBreak } from "./chars.ts"
-import { addIndent, removeKey, saveKey, staleKeys, unwindIndent } from "./keys.ts"
-import { scanPlain } from "./plain.ts"
-import { scanAnchor, scanDirective, scanTag } from "./props.ts"
-import { scanQuoted } from "./quoted.ts"
-import { scanToNextToken } from "./space.ts"
+import { scanBlockScalar } from "../scalars/block.ts"
+import { isBreak, isDocumentMarker, isPlainSafe, isSpace, skipBreak } from "../input/characters.ts"
+import { addIndent, removeKey, saveKey, staleKeys, unwindIndent } from "./simple-keys.ts"
+import { scanPlain } from "../scalars/plain.ts"
+import { scanAnchor, scanDirective, scanTag } from "./properties.ts"
+import { scanQuoted } from "../scalars/quoted.ts"
+import { scanToNextToken } from "./whitespace.ts"
 import type { ScanState } from "./state.ts"
 import {
   ALIAS,
@@ -26,7 +26,7 @@ import {
   KEY,
   STREAM_END,
   VALUE,
-} from "./tokens.ts"
+} from "./queue.ts"
 
 /** Scans the next token (and the tokens it implies: block starts and ends, keys) into the queue. */
 export const fetchMoreTokens = (s: ScanState): void => {
@@ -47,10 +47,9 @@ export const fetchMoreTokens = (s: ScanState): void => {
 }
 
 /**
- * Nothing but a comment follows `...` on its line; a flow collection's lines are indented past its block. A line
- * that starts with a flow collection's closing `]` or `}` may stand at any indentation (an error in YAML 1.2, which
- * js-yaml and libyaml accept, and yaml 2 at the block's indentation: JSON-like examples are often written so); its
- * offset is recorded in `looseFlowEnds`.
+ * Nothing but a comment follows `...` on its line; a flow collection's lines are indented past its block. A line that
+ * starts with a flow collection's closing `]` or `}` may stand at any indentation (an error in YAML 1.2, read leniently
+ * because JSON-like examples are often written so); its offset is recorded in `looseFlowEnds`.
  */
 const checkLine = (s: ScanState): void => {
   if (s.documentEndLine === s.lineStart) s.fail("unexpected-content", "only a comment may follow '...'", s.pos)

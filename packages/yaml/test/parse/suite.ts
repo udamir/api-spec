@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { isDeepStrictEqual } from "node:util"
 import { parse } from "../../src/parse/index.ts"
-import { YamlSyntaxError } from "../../src/scanner/error.ts"
+import { YamlSyntaxError } from "../../src/scanner/input/syntax-error.ts"
 import { YAML_TEST_SUITE } from "../corpora.ts"
 import { eventCases, type EventCase } from "../scanner/suite.ts"
 

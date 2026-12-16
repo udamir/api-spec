@@ -7,12 +7,12 @@ import {
   INDENTLESS_SEQUENCE_ENTRY,
   MAPPING_END_EVENT,
   SEQUENCE_END_EVENT,
-} from "./event-state.ts"
-import type { EventState } from "./event-state.ts"
-import { fastKey, fastMapping, fastValue } from "./fast.ts"
+} from "./state.ts"
+import type { EventState } from "./state.ts"
+import { fastKey, fastMapping, fastValue } from "./fast-paths.ts"
 import { parseNode } from "./nodes.ts"
-import { take } from "./scanner.ts"
-import { BLOCK_END, BLOCK_ENTRY, KEY, VALUE } from "./tokens.ts"
+import { take } from "../tokens/stream.ts"
+import { BLOCK_END, BLOCK_ENTRY, KEY, VALUE } from "../tokens/queue.ts"
 
 /** Whether a token of `kind` ends a block entry's node (the node is then empty). */
 const endsEntry = (kind: number): boolean => kind === BLOCK_ENTRY || kind === BLOCK_END

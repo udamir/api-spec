@@ -13,7 +13,7 @@ import { isDeepStrictEqual } from "node:util"
 import { describe, expect, it } from "vite-plus/test"
 import { parseDocument, stringify } from "../../src/index.ts"
 import { parse } from "../../src/parse/index.ts"
-import { YamlSyntaxError } from "../../src/scanner/error.ts"
+import { YamlSyntaxError } from "../../src/scanner/input/syntax-error.ts"
 import { YAML_TEST_SUITE } from "../corpora.ts"
 import { dataCases, eventData, jsonStream, runDataCase, type DataCase } from "./suite.ts"
 

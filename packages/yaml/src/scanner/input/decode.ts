@@ -4,7 +4,7 @@
 // here). The byte order mark stays at the start of the text, where the parser skips it. Bytes that are not valid in
 // their encoding are an `invalid-encoding` error.
 
-import { LineIndex, YamlSyntaxError } from "./error.ts"
+import { LineIndex, YamlSyntaxError } from "./syntax-error.ts"
 
 /** Any byte in a pattern. */
 const ANY = -1

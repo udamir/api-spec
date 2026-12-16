@@ -12,9 +12,9 @@ import {
   SEQUENCE_START_EVENT,
   STREAM_END_EVENT,
   STREAM_START_EVENT,
-} from "../../src/scanner/event-state.ts"
-import type { EventState } from "../../src/scanner/event-state.ts"
-import { createParser, nextEvent } from "../../src/scanner/parser.ts"
+} from "../../src/scanner/events/state.ts"
+import type { EventState } from "../../src/scanner/events/state.ts"
+import { createParser, nextEvent } from "../../src/scanner/events/parser.ts"
 
 const STYLE_MARK = ["", ":", "'", '"', "|", ">"]
 

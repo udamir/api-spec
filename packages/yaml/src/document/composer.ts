@@ -1,7 +1,7 @@
-// `parseDocument`'s composer: events straight to the data and the node table, with the spans aspec's CLI reports
-// (yaml 2's ranges: a node starts after its properties, a block collection ends at its last entry's line end) and the
-// JSON model's warnings in the CLI's order. Collections are frames on an explicit stack, so depth costs no call
-// stack. The first error ends the document; a second document is an error spanning its root.
+// `parseDocument`'s composer: events straight to the data and the node table, with the spans aspec's CLI reports (a
+// node starts after its properties, a block collection ends at its last entry's line end) and the JSON model's warnings
+// in the CLI's order. Collections are frames on an explicit stack, so depth costs no call stack. The first error ends
+// the document; a second document is an error spanning its root.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- an end event has an open frame; a tagged event has a tag */
 import {
@@ -14,22 +14,30 @@ import {
   SCALAR_EVENT,
   SEQUENCE_END_EVENT,
   SEQUENCE_START_EVENT,
-} from "../scanner/event-state.ts"
-import { YamlSyntaxError } from "../scanner/error.ts"
-import { nextEvent } from "../scanner/parser.ts"
-import { LITERAL } from "../scanner/tokens.ts"
+} from "../scanner/events/state.ts"
+import { YamlSyntaxError } from "../scanner/input/syntax-error.ts"
+import { nextEvent } from "../scanner/events/parser.ts"
+import { LITERAL } from "../scanner/tokens/queue.ts"
 import { RESOLVE, schemaOf, YAML_11, type Resolve } from "../parse/schema.ts"
-import { ComposerBase, isEmpty } from "./base.ts"
-import { attachedEnd, blockScalarEnd, hasComment, keepsComments, lineEnd, loneDocumentEnd, skipBlanks } from "./ends.ts"
+import { ComposerBase, isEmpty } from "./composer-base.ts"
+import {
+  attachedEnd,
+  blockScalarEnd,
+  hasComment,
+  keepsComments,
+  lineEnd,
+  loneDocumentEnd,
+  skipBlanks,
+} from "./node-ends.ts"
 import { ROLE_KEY, ROLE_MERGE, TAIL_AT, TAIL_EMPTY, TAIL_KEY, TAIL_LINE, type Frame } from "./frame.ts"
 import { Composer } from "../parse/compose.ts"
 import { isKnownTag, MAP_TAG, SEQ_TAG } from "../parse/tags.ts"
 import { aliasKey, complexKey, contentStart, keyScalar, mapCollectionKey } from "./keys.ts"
-import { ALIAS, BLOCK, BLOCK_SCALAR, EMPTY, NO_VALUE, SEQUENCE } from "./table.ts"
+import { ALIAS, BLOCK, BLOCK_SCALAR, EMPTY, NO_VALUE, SEQUENCE } from "./node-table.ts"
 import { bare, looseValue, strictScalar } from "./values.ts"
 
 const COLON = 0x3a
-/** Sequences yaml reads as lists of pairs, which aspec's CLI reads as nulls. */
+/** Sequences tagged as ordered maps or pairs (YAML 1.1 types), which the JSON model reads as nulls. */
 const PAIRS: ReadonlySet<string> = new Set(["tag:yaml.org,2002:omap", "tag:yaml.org,2002:pairs"])
 const OPEN_BRACE = 0x7b
 const OPEN_BRACKET = 0x5b
@@ -42,8 +50,8 @@ const tail = (f: Frame | undefined, kind: number, end: number): void => {
 }
 
 /**
- * How a closed block collection ends for its parent: as an empty value when its own last entry was one (yaml gives
- * what follows an empty value to that value, at any depth), else where it says.
+ * How a closed block collection ends for its parent: as an empty value when its own last entry was one (what
+ * follows an empty value belongs to that value, at any depth), else where it says.
  */
 const tailOf = (f: Frame): number => (f.tail === TAIL_EMPTY ? TAIL_EMPTY : TAIL_AT)
 
@@ -198,8 +206,8 @@ export class DocumentComposer extends ComposerBase {
   }
 
   /**
-   * A document end marker `...` with only blank and comment lines before it from `from`: yaml reads an empty
-   * document there. Adds that document's root (the first, or the second) and gives its offset; else -1.
+   * A document end marker `...` with only blank and comment lines before it from `from`: an empty document
+   * is read there. Adds that document's root (the first, or the second) and gives its offset; else -1.
    */
   loneEnd(from: number): number {
     const at = loneDocumentEnd(this.text, from)
@@ -423,8 +431,8 @@ export class DocumentComposer extends ComposerBase {
   }
 
   /**
-   * Whether a block collection keeps the lines after its last entry (to `next`, the next token): yaml keeps them in
-   * a collection that is a key, else only when a comment among them is indented as deep as the collection.
+   * Whether a block collection keeps the lines after its last entry (to `next`, the next token): they are
+   * kept in a collection that is a key, else only when a comment among them is indented as deep as the collection.
    */
   keeps(f: Frame, end: number, next: number): boolean {
     return f.role === ROLE_KEY ? end < next : keepsComments(this.text, end, next, f.indent)

@@ -1,6 +1,5 @@
 // Scalar typing of the data parse: the recommended schemas of YAML 1.2 (chapter 10: failsafe, JSON, core) and the
-// YAML 1.1 types (yaml 2's `version: '1.1'` rules: booleans `y`/`yes`/`on`…, octal `0…`, binary, `_` in numbers,
-// sexagesimal; timestamps stay strings).
+// YAML 1.1 types (booleans `y`/`yes`/`on`…, octal `0…`, binary, `_` in numbers, sexagesimal; timestamps stay strings).
 // A plain scalar is typed from its first character: most start with a letter that begins no typed word and are the
 // string itself without another test.
 

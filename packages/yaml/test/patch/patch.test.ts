@@ -18,7 +18,7 @@ const text = (result: PatchResult): string => {
   return result.text
 }
 
-const LEVELS = process.env["FAST_LINT_FULL"] === "1" ? 1_000_000 : 100_000
+const LEVELS = process.env["ASPEC_LINT_FULL"] === "1" ? 1_000_000 : 100_000
 
 const sorted = (value: object): readonly string[] => Object.keys(value).toSorted()
 const nested = (levels: number): string => `${"- ".repeat(levels)}x\n`

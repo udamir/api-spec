@@ -1,17 +1,17 @@
-// `parse` on generated and mutated inputs (30,000 here; 300,000 with FAST_LINT_FULL=1) under every option set: it
+// `parse` on generated and mutated inputs (30,000 here; 300,000 with ASPEC_LINT_FULL=1) under every option set: it
 // returns data or throws a `YamlSyntaxError` with a valid span, never anything else; `Object.prototype` stays clean;
 // one document read alone equals the same document read with `all: true`.
 
 import { existsSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import { parse, type ParseOptions } from "../../src/parse/index.ts"
-import { YamlSyntaxError } from "../../src/scanner/error.ts"
+import { YamlSyntaxError } from "../../src/scanner/input/syntax-error.ts"
 import { YAML_TEST_SUITE } from "../corpora.ts"
 import { generated, mutated, random } from "../fuzz-inputs.ts"
 import { seedTexts } from "../scanner/fuzz.ts"
 import { firstDifference } from "./differential.ts"
 
-const ITERATIONS = process.env["FAST_LINT_FULL"] === "1" ? 300_000 : 30_000
+const ITERATIONS = process.env["ASPEC_LINT_FULL"] === "1" ? 300_000 : 30_000
 
 const OPTIONS: readonly ParseOptions[] = [
   {},

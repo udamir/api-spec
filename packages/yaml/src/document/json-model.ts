@@ -1,10 +1,10 @@
-// The JSON model (`jsonModel: true`, the strict mode of aspec's CLI): scalars are read as yaml 2 reads the YAML 1.2
-// core schema, so a tagged scalar whose text does not fit its core tag is the string (`!!int abc`, `!!float 1`), a
-// tag outside the schema reads as a string, and the binary, timestamp and merge tags, whose values are not JSON, read
-// as null. What the JSON data model cannot hold is a warning, with the codes below.
+// The JSON model (`jsonModel: true`, the strict mode of aspec's CLI): scalars are typed by the YAML 1.2 core schema, so
+// a tagged scalar whose text does not fit its core tag is the string (`!!int abc`, `!!float 1`), a tag outside the
+// schema reads as a string, and the binary, timestamp and merge tags, whose values are not JSON, read as null. What the
+// JSON data model cannot hold is a warning, with the codes below.
 
-import type { EventState } from "../scanner/event-state.ts"
-import { PLAIN } from "../scanner/tokens.ts"
+import type { EventState } from "../scanner/events/state.ts"
+import { PLAIN } from "../scanner/tokens/queue.ts"
 import { resolveCore, type Resolve } from "../parse/schema.ts"
 
 const CORE = "tag:yaml.org,2002:"
@@ -20,7 +20,7 @@ const FLOAT =
 const BOOL = /^(?:[Tt]rue|TRUE|[Ff]alse|FALSE)$/
 const NULL = /^(?:~|[Nn]ull|NULL)?$/
 
-/** Tags whose values are objects outside JSON (yaml's known tags): null in the JSON model. */
+/** Tags whose values are objects outside JSON (YAML 1.1's `!!binary`, `!!timestamp`, `!!merge`): null in JSON. */
 const OBJECT_TAGS: ReadonlySet<string> = new Set(["binary", "timestamp", "merge"].map((name) => `${CORE}${name}`))
 
 const typed = (tag: string, text: string): unknown => {
@@ -38,7 +38,7 @@ const typed = (tag: string, text: string): unknown => {
   }
 }
 
-/** The value of the scalar event in `p` in the JSON model (yaml 2 reads the integer `-0` as negative zero). */
+/** The value of the scalar event in `p` in the JSON model (the integer `-0` is negative zero). */
 export const strictValue = (p: EventState, resolve: Resolve): unknown => {
   const tag = p.tag
   if (tag !== undefined) return typed(tag, p.value())
@@ -47,7 +47,7 @@ export const strictValue = (p: EventState, resolve: Resolve): unknown => {
   return negativeZero(text, resolve(text))
 }
 
-/** yaml 2 reads a zero written with `-` as negative zero, the integer `-0` too. */
+/** A zero written with `-` is negative zero, the integer `-0` too. */
 const negativeZero = (text: string, value: unknown): unknown =>
   value === 0 && text.charCodeAt(0) === 0x2d ? -0 : value
 

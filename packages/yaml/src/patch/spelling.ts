@@ -1,8 +1,8 @@
-// The spelling of an untouched null, boolean or number scalar that yaml 2 writes back as it reads it (aspec's CLI
-// edits through yaml's document model): `~`, `Null`, an empty value, `True`, and the trailing zeros of a decimal
+// The spelling of an untouched null, boolean or number scalar that is written back as it was read (the spellings
+// aspec's CLI keeps when it edits a document): `~`, `Null`, an empty value, `True`, and the trailing zeros of a decimal
 // fraction (`1.0`, `0.50`). Elsewhere the writer's own text is the canonical one.
 
-/** A number with at least `digits` fraction digits, as yaml 2 writes a float read with trailing zeros. */
+/** A number with at least `digits` fraction digits, as a float read with trailing zeros is written back. */
 const padded = (value: number, digits: number): string | undefined => {
   const text = JSON.stringify(value)
   if (!/^[0-9]+(?:\.[0-9]+)?$/.test(text)) return undefined

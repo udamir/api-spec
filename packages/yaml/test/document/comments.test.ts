@@ -1,5 +1,5 @@
-// `parseDocument(text, { comments: true })`: every comment at the node it belongs to, as yaml 2 attaches it and
-// aspec's CLI reads it (`yamlComments`, the merge driver's `before`, `key`, `after` slots).
+// `parseDocument(text, { comments: true })`: every comment at the node it belongs to, as aspec's CLI reads it
+// (`yamlComments`, the merge driver's `before`, `key`, `after` slots).
 
 import { describe, expect, it } from "vite-plus/test"
 import { parseDocument } from "../../src/document/index.ts"
@@ -72,7 +72,7 @@ describe("comments", () => {
     expect(notes("# a\r# b\rk: 1\r")).toEqual(['before /k " a\\n b"'])
   })
 
-  it("keep yaml's line breaks for empty lines between a comment and its node", () => {
+  it("keep the line breaks for empty lines between a comment and its node", () => {
     expect(notes("a: 1\n\n# b\n\nb: 2\n")).toEqual(['before /b " b\\n"'])
   })
 
@@ -91,7 +91,7 @@ describe("comments before the content", () => {
   })
 })
 
-describe("comments where yaml keeps them", () => {
+describe("comments where they are kept", () => {
   it("before an item whose content starts below its `-`, or below properties on the comment's line", () => {
     expect(notes("l:\n  -\n    # c\n    id: 1\n")).toEqual(['before /l/0 " c"'])
     expect(notes("- # c\n  x\n")).toEqual(['before /0 " c"'])

@@ -1,5 +1,5 @@
 // No depth limit and no super-linear cost in `parse`: every shape of the event parser's deep inputs (nesting, long
-// scalars, anchor and alias chains) is read at 100,000 levels or entries (1,000,000 with FAST_LINT_FULL=1), and
+// scalars, anchor and alias chains) is read at 100,000 levels or entries (1,000,000 with ASPEC_LINT_FULL=1), and
 // eight times the size takes at most 32 times as long (`expectLinear`; quadratic would be 64 times).
 
 import { describe, expect, it } from "vite-plus/test"
@@ -7,7 +7,7 @@ import { parse } from "../../src/parse/index.ts"
 import { EVENT_SHAPES } from "../scanner/deep.ts"
 import { expectLinear } from "../timing.ts"
 
-const LEVELS = process.env["FAST_LINT_FULL"] === "1" ? 1_000_000 : 100_000
+const LEVELS = process.env["ASPEC_LINT_FULL"] === "1" ? 1_000_000 : 100_000
 
 const SHAPES: Record<string, (n: number) => string> = {
   ...EVENT_SHAPES,

@@ -2,15 +2,15 @@
 // data keeps), its place in the data, the JSON model's property warnings, anchors, and the issues found so far.
 
 /* oxlint-disable typescript/no-unsafe-type-assertion -- a frame's data is an array or a mapping by `map` */
-import type { EventState } from "../scanner/event-state.ts"
-import { PLAIN } from "../scanner/tokens.ts"
+import type { EventState } from "../scanner/events/state.ts"
+import { PLAIN } from "../scanner/tokens/queue.ts"
 import { KeyEquality } from "../parse/equal.ts"
 import { merge, mergeSources, store, type Mapping } from "../parse/members.ts"
 import { resolveCore, type Resolve } from "../parse/schema.ts"
 import { Frame } from "./frame.ts"
 import { MESSAGES, type PendingIssue } from "./issues.ts"
-import { CORE_TAGS } from "./strict.ts"
-import { NodeTable } from "./table.ts"
+import { CORE_TAGS } from "./json-model.ts"
+import { NodeTable } from "./node-table.ts"
 
 /** Whether the scalar event in `p` is an empty node (nothing, or only properties). */
 export const isEmpty = (p: EventState): boolean =>
