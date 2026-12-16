@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.json",
-  "include": ["*.ts", "spectral-yaml"],
-  "exclude": ["**/node_modules", "results", "config"]
+  "include": ["*.ts", "checks", "lib"],
+  "exclude": ["**/node_modules", "results", "lib/config"]
 }

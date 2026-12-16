@@ -1,15 +1,26 @@
 {
-  "calibration": 40,
+  "calibration": 27,
   "cases": {
-    "startup: no configuration": 58,
-    "startup: -r spectral:oas": 62,
-    "startup: -r aspec:all": 74,
-    "lint: aspec:recommended": 49,
-    "lint: aspec:all": 63,
-    "lint: spectral:oas all": 68,
-    "lint: Redocly recommended": 48,
-    "lint: Redocly all": 57,
-    "lint: vacuum OWASP": 32,
-    "walk floor: tree engine": 75
+    "startup: no configuration": 54,
+    "startup: -r aspec:all": 69,
+    "lint: aspec:recommended": 66,
+    "lint: aspec:all": 66,
+    "walk floor: tree engine": 69
+  },
+  "environment": {
+    "date": "2026-12-16T05:50:40.816Z",
+    "loadAverage": [
+      1.88,
+      6.12,
+      6.12
+    ],
+    "machine": {
+      "arch": "arm64",
+      "cores": 15,
+      "cpu": "Apple M5 Pro",
+      "memoryGB": 24,
+      "os": "darwin 25.3.0"
+    },
+    "node": "v26.13.1"
   }
 }

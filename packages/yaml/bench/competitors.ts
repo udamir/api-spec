@@ -14,7 +14,7 @@ import { rounded, share, writeResult } from "./lib/results.ts"
 const CAPABILITIES = ["data", "full"] as const
 /** A cell (one process: warm-up and timed iterations) that takes longer is recorded as a timeout. */
 const TIMEOUT_MS = 180_000
-const worker = fileURLToPath(new URL("./competitors-worker.ts", import.meta.url))
+const worker = fileURLToPath(new URL("./lib/competitors-worker.ts", import.meta.url))
 const args = process.argv.slice(2)
 const dist = args.includes("--dist")
 const positional = args.filter((arg) => arg !== "--dist")

@@ -4,39 +4,40 @@
 // median of RUNS:
 //
 // - startup: `aspec lint` (the built `aspec` command line) on an 11-line OpenAPI document with no configuration (the
-//   default `aspec:recommended`), with `-r spectral:oas` and with `-r aspec:all` (the compile cache warm). The
-//   budgets are fast-lint's own command (recorded before the move into aspec, D-132). With BASELINE_CLI (a built
-//   fast-lint or `aspec` command line) the same cases also run with it, interleaved in the same rounds, and each
-//   `aspec lint` case may exceed the baseline's median by at most STARTUP_ALLOWANCE (5 ms, chapter 16 §16.2.4);
-// - lint: per-document time of each preset on a fixed sample of the corpus (warm, in one process per preset):
-//   `aspec:recommended`, `aspec:all`, `spectral:oas` all, Redocly `recommended` and `all`, vacuum OWASP;
+//   default `aspec:recommended`) and with `-r aspec:all` (the compile cache warm). The
+//   budgets were recorded before the move into aspec (D-132). With BASELINE_CLI (a built `aspec` command line) the
+//   same cases also run with it, interleaved in the same rounds, and each `aspec lint` case may
+//   exceed the baseline's median by at most STARTUP_ALLOWANCE (5 ms, chapter 16 §16.2.4);
+// - lint: per-document time of each native preset on a fixed sample of the corpus (warm, in one process per preset):
+//   `aspec:recommended`, `aspec:all`;
 // - walk floor (chapter 16 §16.5.7): one corpus round of the tree engine's walk with no rule work (`bench/walk-floor.ts`,
 //   from source, median of 10 warm rounds in one process).
 //
-// Budgets are in `budget.json` (with the environment they were recorded in), recorded on the reference machine with a calibration workload (JSON parsing and
-// a fixed allocation-heavy loop, the kind of work linting does); on another machine every budget is scaled by the
-// ratio of its calibration time to the recorded one. A case fails when it exceeds its scaled budget by more than
-// TOLERANCE (default 25%). Also machine-independent: the no-configuration startup may exceed `-r spectral:oas`'s by
-// at most 10%.
+// Budgets are in `budget.json` (with the environment they were recorded in), recorded on the reference machine with a
+// calibration workload (JSON parsing and a fixed allocation-heavy loop, the kind of work linting does) that runs as one
+// more case of the interleaved rounds, so it sees the same load as the cases; every budget is scaled by the ratio of
+// its median calibration time to the recorded one (on another machine, or on this one under load). A case fails when it exceeds its scaled budget by more than
+// TOLERANCE (default 25%). Also machine-independent: the no-configuration startup may exceed `-r aspec:all`'s by at
+// most 10%.
 //
 //   node budget.ts [--update] [--runs 7]
 //
-// FAST_LINT_CORPUS: the corpus directory (the lint cases are skipped, with a note, when it is missing).
+// ASPEC_LINT_CORPUS: the corpus directory (the lint cases are skipped, with a note, when it is missing).
 
 import { spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
-import { environment } from "./results.ts"
+import { environment } from "./lib/results.ts"
 
 const ROOT = join(import.meta.dirname, "..")
 const CLI = process.env["ASPEC_CLI"] ?? join(ROOT, "../cli/dist/aspec.mjs")
 const ENTRY = join(ROOT, "dist/index.mjs")
 const BUDGETS = join(import.meta.dirname, "budget.json")
-const CONFIG = join(import.meta.dirname, "config")
-const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(ROOT, "../../../speclint-poc/corpus/cache")
-const TOLERANCE = Number(process.env["FAST_LINT_BUDGET_TOLERANCE"] ?? 0.25)
+const CONFIG = join(import.meta.dirname, "lib/config")
+const CORPUS = process.env["ASPEC_LINT_CORPUS"] ?? join(ROOT, "../../../speclint-poc/corpus/cache")
+const TOLERANCE = Number(process.env["ASPEC_LINT_BUDGET_TOLERANCE"] ?? 0.25)
 /** How much slower `aspec lint` may start than the baseline command line (BASELINE_CLI), in ms. */
 const STARTUP_ALLOWANCE = 5
 const BASELINE_CLI = process.env["BASELINE_CLI"]
@@ -51,14 +52,7 @@ const SAMPLE = [
   "aas-v3.0.0-social_media_backend_asyncapi.yaml",
 ]
 
-const PRESETS: Readonly<Record<string, string>> = {
-  "aspec:recommended": "aspec:recommended",
-  "aspec:all": "aspec:all",
-  "spectral:oas all": join(CONFIG, "spectral-all.yaml"),
-  "Redocly recommended": join(CONFIG, "redocly.yaml"),
-  "Redocly all": join(CONFIG, "redocly-all/redocly.yaml"),
-  "vacuum OWASP": join(CONFIG, "vacuum-owasp.yaml"),
-}
+const PRESETS = ["aspec:recommended", "aspec:all"]
 
 const { values } = parseArgs({ options: { update: { type: "boolean" }, runs: { type: "string", default: "7" } } })
 const RUNS = Number(values.runs)
@@ -84,16 +78,13 @@ const startupCases = (): Record<string, () => number> => {
   writeFileSync(doc, readFileSync(join(CONFIG, "trivial.yaml")))
   const lint = (cli: string, extra: readonly string[]) => () =>
     timed([cli, "lint", "-q", "-f", "json", ...extra, doc], dir)
-  const cases = (cli: string, prefix: string, all: string): Record<string, () => number> => ({
+  const cases = (cli: string, prefix: string): Record<string, () => number> => ({
     [`${prefix}startup: no configuration`]: lint(cli, []),
-    [`${prefix}startup: -r spectral:oas`]: lint(cli, ["-r", "spectral:oas"]),
-    [`${prefix}startup: -r aspec:all`]: lint(cli, ["-r", all]),
+    [`${prefix}startup: -r aspec:all`]: lint(cli, ["-r", "aspec:all"]),
   })
-  // a pre-A0 baseline (fast-lint) knows the preset by its old name only
-  const legacy = BASELINE_CLI?.endsWith("main.mjs") === true ? "fast-lint:all" : "aspec:all"
   return {
-    ...cases(CLI, "", "aspec:all"),
-    ...(BASELINE_CLI === undefined ? {} : cases(BASELINE_CLI, "baseline ", legacy)),
+    ...cases(CLI, ""),
+    ...(BASELINE_CLI === undefined ? {} : cases(BASELINE_CLI, "baseline ")),
   }
 }
 
@@ -119,10 +110,10 @@ const lintCases = (): Record<string, () => number> => {
     return {}
   }
   return Object.fromEntries(
-    Object.entries(PRESETS).map(([name, ruleset]) => [
+    PRESETS.map((name) => [
       `lint: ${name}`,
       () => {
-        const run = spawnSync(process.execPath, ["--input-type=module", "-e", LINT_SCRIPT, ENTRY, ruleset, ...files], {
+        const run = spawnSync(process.execPath, ["--input-type=module", "-e", LINT_SCRIPT, ENTRY, name, ...files], {
           encoding: "utf8",
         })
         if (run.status !== 0) throw new Error(`${name}: ${run.stderr}`)
@@ -145,7 +136,7 @@ const walkCases = (): Record<string, () => number> => {
         env: {
           ...process.env,
           BENCH_RESULTS: mkdtempSync(join(tmpdir(), "aspec-lint-walk-")),
-          FAST_LINT_CORPUS: CORPUS,
+          ASPEC_LINT_CORPUS: CORPUS,
         },
       })
       if (run.status !== 0) throw new Error(`walk floor: ${run.stderr}`)
@@ -154,21 +145,41 @@ const walkCases = (): Record<string, () => number> => {
   }
 }
 
-/** The calibration workload: parsing the sample and building objects, in ms (median of five). */
-const calibrate = (): number => {
-  const texts = SAMPLE.filter((name) => name.endsWith(".json"))
+/**
+ * The calibration workload (JSON parsing of the sample and building objects, the kind of work linting does), in ms: a
+ * fresh process that prints the median of its five warm rounds. It runs as one more case of the interleaved rounds, so
+ * it meets the same machine load as the cases it scales, and the scale is the median over all rounds.
+ */
+const CALIBRATION_SCRIPT = `
+const { readFileSync } = await import("node:fs")
+const texts = process.argv.slice(1).map((file) => readFileSync(file, "utf8"))
+const samples = []
+for (let round = 0; round < 6; round++) {
+  const start = performance.now()
+  for (let i = 0; i < 5; i++) for (const text of texts) JSON.stringify(JSON.parse(text))
+  const objects = []
+  for (let i = 0; i < 400_000; i++) objects.push({ i, s: \`k\${i % 1000}\`, a: [i] })
+  if (round > 0) samples.push(performance.now() - start)
+}
+samples.sort((a, b) => a - b)
+console.log(samples[samples.length >> 1])
+`
+
+const CALIBRATION = "calibration"
+
+const calibrationCase = (): Record<string, () => number> => {
+  const files = SAMPLE.filter((name) => name.endsWith(".json"))
     .map((name) => join(CORPUS, name))
     .filter((file) => existsSync(file))
-    .map((file) => readFileSync(file, "utf8"))
-  const samples: number[] = []
-  for (let round = 0; round < 6; round++) {
-    const start = performance.now()
-    for (let i = 0; i < 5; i++) for (const text of texts) JSON.stringify(JSON.parse(text))
-    const objects: unknown[] = []
-    for (let i = 0; i < 400_000; i++) objects.push({ i, s: `k${i % 1000}`, a: [i] })
-    if (round > 0) samples.push(performance.now() - start)
+  return {
+    [CALIBRATION]: () => {
+      const run = spawnSync(process.execPath, ["--input-type=module", "-e", CALIBRATION_SCRIPT, ...files], {
+        encoding: "utf8",
+      })
+      if (run.status !== 0) throw new Error(`calibration: ${run.stderr}`)
+      return Number(run.stdout.trim())
+    },
   }
-  return median(samples)
 }
 
 interface Budgets {
@@ -186,8 +197,12 @@ const measure = (cases: Record<string, () => number>): Record<string, number> =>
 }
 
 const main = (): number => {
-  const calibration = calibrate()
-  const measured = measure({ ...startupCases(), ...lintCases(), ...walkCases() })
+  const { [CALIBRATION]: calibration = Number.NaN, ...measured } = measure({
+    ...calibrationCase(),
+    ...startupCases(),
+    ...lintCases(),
+    ...walkCases(),
+  })
   if (values.update === true) {
     const rounded = Object.fromEntries(Object.entries(measured).map(([name, ms]) => [name, Math.round(ms)]))
     const recorded = { calibration: Math.round(calibration), cases: rounded, environment: environment() }
@@ -220,10 +235,10 @@ const main = (): number => {
     )
   }
   const noConfig = measured["startup: no configuration"] ?? 0
-  const spectral = measured["startup: -r spectral:oas"] ?? Number.NaN
-  const relative = noConfig <= spectral * 1.1
+  const all = measured["startup: -r aspec:all"] ?? Number.NaN
+  const relative = noConfig <= all * 1.1
   if (!relative) failures++
-  console.log(`${relative ? "ok  " : "FAIL"} no-configuration startup within 10% of -r spectral:oas`)
+  console.log(`${relative ? "ok  " : "FAIL"} no-configuration startup within 10% of -r aspec:all`)
   return failures
 }
 

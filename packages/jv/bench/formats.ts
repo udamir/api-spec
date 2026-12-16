@@ -5,7 +5,8 @@
 //
 //   node formats.ts [--baseline <git revision>]   (default HEAD; BENCH_ROUNDS: rounds, default 11)
 //
-// The baseline's `packages/jv/src` is extracted with `git archive` into `bench/temp/` (ignored by git).
+// The baseline's `packages/jv/src` is extracted with `git archive` into the repository's `temp/jv-bench/`
+// (ignored by git).
 
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync } from "node:fs"
@@ -25,11 +26,11 @@ const git = (...args: string[]): string => execFileSync("git", args, { cwd: BENC
 /** The source directory of jv at `revision`, extracted once. */
 const baselineSource = (revision: string): { commit: string; src: string } => {
   const commit = git("rev-parse", "--short=12", revision)
-  const root = join(BENCH, "temp", `baseline-${commit}`)
+  const top = git("rev-parse", "--show-toplevel")
+  const root = join(top, "temp", "jv-bench", `baseline-${commit}`)
   const src = join(root, "packages/jv/src")
   if (!existsSync(src)) {
     mkdirSync(root, { recursive: true })
-    const top = git("rev-parse", "--show-toplevel")
     execFileSync("sh", ["-c", `git -C "${top}" archive ${commit} packages/jv/src | tar -x -C "${root}"`])
   }
   return { commit, src }

@@ -5,7 +5,7 @@
 //
 //   node --conditions=source bench/walk-floor.ts <tree|json-crawl> [rounds=10]
 //
-// Prints `<engine> <median ms> <min ms> <documents> <rounds>`. FAST_LINT_CORPUS: the corpus directory.
+// Prints `<engine> <median ms> <min ms> <documents> <rounds>`. ASPEC_LINT_CORPUS: the corpus directory.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
@@ -15,9 +15,9 @@ import { runTree, Sink } from "../src/engine/tree/index.ts"
 import { builtinTree, type EngineTree } from "../src/kinds/index.ts"
 import { detectFormats, treeKey } from "../src/model/index.ts"
 import { bundle } from "../src/resolve/index.ts"
-import { slug, writeResults } from "./results.ts"
+import { slug, writeResults } from "./lib/results.ts"
 
-const CORPUS = process.env["FAST_LINT_CORPUS"] ?? resolve(import.meta.dirname, "../../../../speclint-poc/corpus/cache")
+const CORPUS = process.env["ASPEC_LINT_CORPUS"] ?? resolve(import.meta.dirname, "../../../../speclint-poc/corpus/cache")
 const [engine = "tree", roundsArg = "10"] = process.argv.slice(2)
 const ROUNDS = Number(roundsArg)
 
@@ -30,7 +30,7 @@ const load = async (file: string): Promise<Unit> => {
   const document = parseDocument(readFileSync(file, "utf8"), file)
   const bundled = await bundle(document, {
     readFile: () => Promise.reject(new Error("no file is read")),
-    parse: (text, uri) => parseDocument(text, uri, { referenced: true }),
+    parse: (text, uri) => parseDocument(text, uri),
   })
   const data = bundled.document.data
   return { data, tree: builtinTree(treeKey(detectFormats(data))) }

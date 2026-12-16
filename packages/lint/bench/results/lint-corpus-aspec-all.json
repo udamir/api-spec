@@ -1,0 +1,32 @@
+{
+ "args": [
+  "aspec:all",
+  "3",
+  "../../../temp/lint-native/perf/final-dist/index.mjs"
+ ],
+ "benchmark": "lint-corpus-aspec-all",
+ "documents": 79,
+ "environment": {
+  "date": "2026-12-16T09:40:49.231Z",
+  "loadAverage": [
+   22.57,
+   17.23,
+   11.42
+  ],
+  "machine": {
+   "arch": "arm64",
+   "cores": 15,
+   "cpu": "Apple M5 Pro",
+   "memoryGB": 24,
+   "os": "darwin 25.3.0"
+  },
+  "node": "v26.13.1"
+ },
+ "preset": "aspec:all",
+ "results": 23986,
+ "roundsMs": [
+  2039.3,
+  2221.8,
+  2273.8
+ ]
+}

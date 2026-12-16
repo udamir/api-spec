@@ -9,7 +9,7 @@ import { loadavg } from "node:os"
 import { fileURLToPath } from "node:url"
 import { rounded, share, writeResult } from "./lib/results.ts"
 
-const worker = fileURLToPath(new URL("./emit-worker.ts", import.meta.url))
+const worker = fileURLToPath(new URL("./lib/emit-worker.ts", import.meta.url))
 const args = process.argv.slice(2)
 const source = args.includes("--source")
 const positional = args.filter((arg) => arg !== "--source")

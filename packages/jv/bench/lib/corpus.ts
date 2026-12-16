@@ -2,14 +2,12 @@
 // (a schema object: one with `type`, `properties`, `items` or `allOf` and no `$ref`), the checks an example linter
 // makes. Each document keeps its schema dialect: draft 4 for OpenAPI 2.0/3.0, 2020-12 for 3.1 and later.
 //
-// FAST_LINT_CORPUS: the corpus directory (default `../speclint-poc/corpus/cache` next to the repository).
+// ASPEC_LINT_CORPUS: the corpus directory (`CORPUS` of `test/corpora.ts`).
 
 import { existsSync, readdirSync, readFileSync } from "node:fs"
-import { join, resolve } from "node:path"
+import { join } from "node:path"
 import { parse } from "yaml"
-
-export const CORPUS =
-  process.env["FAST_LINT_CORPUS"] ?? resolve(import.meta.dirname, "../../../../../speclint-poc/corpus/cache")
+import { CORPUS } from "../../test/corpora.ts"
 
 export type Dialect = "draft4" | "draft2020-12"
 

@@ -6,335 +6,153 @@
  "benchmark": "stripe-split",
  "cases": [
   {
-   "date": "2026-12-14T22:12:50.960Z",
-   "id": "fast-lint",
+   "date": "2026-12-16T09:56:41.604Z",
+   "id": "aspec lint aspec:recommended",
    "input": "Stripe split (747 files)",
    "processes": 1,
-   "ruleset": "same",
+   "ruleset": "aspec:recommended",
    "samples": [
     {
-     "cpu": 720,
+     "cpu": 580.0000000000001,
      "exits": [
       0
      ],
      "failures": [],
-     "results": 830,
-     "rss": 237731840,
-     "wall": 362.135625
+     "results": 894,
+     "rss": 206045184,
+     "wall": 276.631792
     },
     {
-     "cpu": 710,
+     "cpu": 580.0000000000001,
      "exits": [
       0
      ],
      "failures": [],
-     "results": 830,
-     "rss": 236748800,
-     "wall": 360.962958
+     "results": 894,
+     "rss": 207077376,
+     "wall": 277.8465
     },
     {
-     "cpu": 720,
+     "cpu": 600.0000000000001,
      "exits": [
       0
      ],
      "failures": [],
-     "results": 830,
-     "rss": 236879872,
-     "wall": 363.63975
+     "results": 894,
+     "rss": 202260480,
+     "wall": 281.051958
     },
     {
-     "cpu": 720,
+     "cpu": 590.0000000000001,
      "exits": [
       0
      ],
      "failures": [],
-     "results": 830,
-     "rss": 237977600,
-     "wall": 368.72825
+     "results": 894,
+     "rss": 203505664,
+     "wall": 279.474209
     },
     {
-     "cpu": 710,
+     "cpu": 580.0000000000001,
      "exits": [
       0
      ],
      "failures": [],
-     "results": 830,
-     "rss": 237879296,
-     "wall": 360.837791
+     "results": 894,
+     "rss": 206389248,
+     "wall": 282.106834
     }
    ],
-   "tool": "fast-lint",
+   "tool": "aspec lint",
    "warmup": {
-    "cpu": 740,
+    "cpu": 590.0000000000001,
     "exits": [
      0
     ],
     "failures": [],
-    "results": 830,
-    "rss": 237043712,
-    "wall": 379.228708
+    "results": 894,
+    "rss": 203194368,
+    "wall": 278.787667
    }
   },
   {
-   "id": "spectral",
+   "date": "2026-12-16T09:56:41.604Z",
+   "id": "aspec lint aspec:all",
    "input": "Stripe split (747 files)",
    "processes": 1,
-   "ruleset": "same",
+   "ruleset": "aspec:all",
    "samples": [
     {
-     "cpu": 1689510,
+     "cpu": 590.0000000000001,
      "exits": [
-      -1
+      0
      ],
-     "failures": [
-      "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/node_modules/.bin/spectral lint -r … exit -1 SIGTERM: time: command terminated abnormally\n     1872.40 real      1675.06 user        14.45 sys\n           640794624  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n              156605  page reclaims\n                 102  page faults\n                   0  swaps\n                 "
+     "failures": [],
+     "results": 1917,
+     "rss": 212221952,
+     "wall": 282.984584
+    },
+    {
+     "cpu": 590.0000000000001,
+     "exits": [
+      0
      ],
-     "results": null,
-     "rss": 640794624,
-     "wall": 1872398.071458
+     "failures": [],
+     "results": 1917,
+     "rss": 211648512,
+     "wall": 282.146666
+    },
+    {
+     "cpu": 590.0000000000001,
+     "exits": [
+      0
+     ],
+     "failures": [],
+     "results": 1917,
+     "rss": 211976192,
+     "wall": 277.959042
+    },
+    {
+     "cpu": 580.0000000000001,
+     "exits": [
+      0
+     ],
+     "failures": [],
+     "results": 1917,
+     "rss": 211730432,
+     "wall": 280.963667
+    },
+    {
+     "cpu": 580.0000000000001,
+     "exits": [
+      0
+     ],
+     "failures": [],
+     "results": 1917,
+     "rss": 211992576,
+     "wall": 280.0215
     }
    ],
-   "tool": "Spectral"
-  },
-  {
-   "id": "speclint-poc",
-   "input": "Stripe split (747 files)",
-   "processes": 1,
-   "ruleset": "same",
-   "samples": [
-    {
-     "cpu": 70160,
-     "exits": [
-      -1
-     ],
-     "failures": [
-      "node --max-old-space-size=8192 /Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/poc/p8-one.ts … exit -1 SIGABRT: \n<--- Last few GCs --->\n\n[93527:0xb7f40c000]    35652 ms: Mark-Compact 7971.8 (8254.7) -> 7971.8 (8254.7) MB, pooled: 0.0 MB, 581.40 / 0.00 ms (average mu = 0.284, current mu = 0.000) allocation failure; scavenge might not succeed\n[93527:0xb7f40c000]    36194 ms: Mark-Compact 7971.8 (8254.7) -> 7971.8 (8254.7) MB, pooled: 0.0 MB, 541.67 / 0.00 ms (average mu = 0.223, current mu = 0.000) allocation"
-     ],
-     "results": null,
-     "rss": 8943255552,
-     "wall": 36241.308958
-    }
-   ],
-   "tool": "speclint-poc"
-  },
-  {
-   "date": "2026-12-14T22:12:50.960Z",
-   "id": "vacuum same rules",
-   "input": "Stripe split (747 files)",
-   "processes": 1,
-   "ruleset": "same",
-   "samples": [
-    {
-     "cpu": 1410,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 1322,
-     "rss": 542654464,
-     "wall": 434.313125
-    },
-    {
-     "cpu": 1360,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 1321,
-     "rss": 511016960,
-     "wall": 430.756875
-    },
-    {
-     "cpu": 1420,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 1322,
-     "rss": 542867456,
-     "wall": 442.827541
-    },
-    {
-     "cpu": 1330,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 1323,
-     "rss": 502546432,
-     "wall": 415.328291
-    },
-    {
-     "cpu": 1350,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 1322,
-     "rss": 502448128,
-     "wall": 440.554875
-    }
-   ],
-   "tool": "vacuum",
+   "tool": "aspec lint",
    "warmup": {
-    "cpu": 1310,
+    "cpu": 590.0000000000001,
     "exits": [
-     1
+     0
     ],
     "failures": [],
-    "results": 1322,
-    "rss": 545062912,
-    "wall": 447.148
-   }
-  },
-  {
-   "date": "2026-12-14T22:12:50.960Z",
-   "id": "vacuum recommended",
-   "input": "Stripe split (747 files)",
-   "processes": 1,
-   "ruleset": "recommended",
-   "samples": [
-    {
-     "cpu": 2980.0000000000005,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 10538,
-     "rss": 804880384,
-     "wall": 889.093459
-    },
-    {
-     "cpu": 3050,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 10535,
-     "rss": 788709376,
-     "wall": 911.912333
-    },
-    {
-     "cpu": 3059.9999999999995,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 10535,
-     "rss": 785809408,
-     "wall": 895.250292
-    },
-    {
-     "cpu": 3000,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 10536,
-     "rss": 810041344,
-     "wall": 887.511583
-    },
-    {
-     "cpu": 2990,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 10536,
-     "rss": 777158656,
-     "wall": 890.563333
-    }
-   ],
-   "tool": "vacuum",
-   "warmup": {
-    "cpu": 3099.9999999999995,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 10536,
-    "rss": 778878976,
-    "wall": 907.105041
-   }
-  },
-  {
-   "date": "2026-12-14T22:12:50.960Z",
-   "id": "redocly recommended",
-   "input": "Stripe split (747 files)",
-   "processes": 1,
-   "ruleset": "recommended",
-   "samples": [
-    {
-     "cpu": 560,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 1534,
-     "rss": 253083648,
-     "wall": 317.513084
-    },
-    {
-     "cpu": 550,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 1534,
-     "rss": 257097728,
-     "wall": 318.826084
-    },
-    {
-     "cpu": 560,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 1534,
-     "rss": 251576320,
-     "wall": 326.618584
-    },
-    {
-     "cpu": 570.0000000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 1534,
-     "rss": 255131648,
-     "wall": 320.731375
-    },
-    {
-     "cpu": 550,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 1534,
-     "rss": 251527168,
-     "wall": 323.295541
-    }
-   ],
-   "tool": "Redocly",
-   "warmup": {
-    "cpu": 570.0000000000001,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 1534,
-    "rss": 253575168,
-    "wall": 320.730875
+    "results": 1917,
+    "rss": 212025344,
+    "wall": 280.97875
    }
   }
  ],
- "date": "2026-12-14T22:12:50.960Z",
+ "date": "2026-12-16T09:56:41.604Z",
  "environment": {
-  "date": "2026-12-14T22:12:50.961Z",
+  "date": "2026-12-16T09:56:41.604Z",
   "loadAverage": [
-   3.05,
-   2.51,
-   3.42
+   4.5,
+   7.6,
+   10.15
   ],
   "machine": {
    "arch": "arm64",
@@ -346,9 +164,9 @@
   "node": "v26.13.1"
  },
  "loadAverageAtStart": [
-  1.71,
-  2.25,
-  3.34
+  4.5,
+  7.6,
+  10.15
  ],
  "runs": 5,
  "scenario": "stripe-split"

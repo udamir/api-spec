@@ -2,14 +2,14 @@
 // validating, through the standalone-schema API (`prepare` / `ajv.compile`) and the document API (`nodeAt` /
 // `ajv.getSchema`), one fresh process per sample. Writes results/compile.json.
 //
-//   node compile.ts               (BENCH_ROUNDS: rounds, default 7; FAST_LINT_CORPUS: the corpus)
+//   node compile.ts               (BENCH_ROUNDS: rounds, default 7; ASPEC_LINT_CORPUS: the corpus)
 
 import { cellsOf, corpusSummary } from "./lib/cells.ts"
 import { environment, roundsOf, runCells, startLoad, versions, writeResult } from "./lib/runner.ts"
 
 const corpus = corpusSummary()
 if (corpus === undefined) {
-  process.stderr.write("no corpus (FAST_LINT_CORPUS): skipped\n")
+  process.stderr.write("no corpus (ASPEC_LINT_CORPUS): skipped\n")
 } else {
   const date = new Date()
   const loadStart = startLoad()

@@ -6,6 +6,8 @@ jv against Ajv on the examples of real OpenAPI documents. Every subject validate
 
 Each cell runs in a fresh process; the cells are interleaved and their order is reversed every round.
 
+The benchmark scripts are at the top of this project; the runner, the workers, the subjects, the corpus loading and the format samples are in `lib/`. `formats.ts` extracts its baseline revision into the repository's `temp/jv-bench/`.
+
 ```bash
 pnpm --filter @api-spec/jv build
 cd packages/jv/bench
@@ -17,7 +19,7 @@ pnpm bench:formats      # results/formats.json (--baseline <git revision>, defau
 pnpm report             # this file and the summary in ../README.md
 ```
 
-`FAST_LINT_CORPUS` is the corpus directory (default `../speclint-poc/corpus/cache` next to the repository); without it the corpus benchmarks skip. `BENCH_ROUNDS` sets the number of rounds.
+`ASPEC_LINT_CORPUS` is the corpus directory (default `../speclint-poc/corpus/cache` next to the repository); without it the corpus benchmarks skip. `BENCH_ROUNDS` sets the number of rounds.
 
 ## Validation throughput
 

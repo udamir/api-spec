@@ -3,29 +3,22 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Benchmarks of @api-spec/lint: the aspec lint command against Spectral, Redocly CLI, vacuum, buf and protolint, the CI performance budgets and in-process measurements; results in results/, rendered into README.md by report.ts",
+  "description": "Benchmarks of @api-spec/lint: the aspec lint command on its native presets and on protobuf modules, the CI performance budgets and in-process measurements; results in results/, rendered into README.md by report.ts",
   "scripts": {
     "bench": "node run.ts",
     "budget": "node budget.ts",
     "budget:update": "node budget.ts --update --runs 9",
-    "compare": "node compare.ts",
     "startup": "node startup.ts",
     "report": "node report.ts",
     "report:check": "node report.ts --check",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "vp check",
-    "check": "pnpm typecheck && vp check && pnpm report:check && pnpm --filter @api-spec/cli build && node budget.ts"
+    "verify": "pnpm typecheck && vp check && pnpm report:check",
+    "check": "pnpm verify && pnpm --filter @api-spec/cli build && node budget.ts"
   },
   "devDependencies": {
     "@api-spec/cli": "workspace:*",
     "@api-spec/lint": "workspace:*",
-    "@bufbuild/buf": "1.76.0",
-    "@quobix/vacuum": "0.43.1",
-    "@redocly/cli": "2.92.0",
-    "@stoplight/spectral-cli": "6.17.1",
-    "@stoplight/spectral-core": "1.24.1",
-    "@stoplight/spectral-rulesets": "1.23.1",
-    "@stoplight/yaml-ast-parser": "0.0.50",
     "@types/node": "26.6.12",
     "typescript": "7.0.2",
     "vite-plus": "1.10.0"

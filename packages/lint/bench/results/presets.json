@@ -6,1501 +6,331 @@
  "benchmark": "presets",
  "cases": [
   {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-gov_bc_ca_open511.yaml fast-lint aspec:recommended",
+   "date": "2026-12-16T09:56:28.815Z",
+   "id": "oas-gov_bc_ca_open511.yaml aspec lint aspec:recommended",
    "input": "oas-gov_bc_ca_open511.yaml",
    "processes": 1,
    "ruleset": "aspec:recommended",
    "samples": [
     {
-     "cpu": 130,
+     "cpu": 110,
      "exits": [
       0
      ],
      "failures": [],
-     "results": 14,
-     "rss": 98271232,
-     "wall": 102.702166
+     "results": 6,
+     "rss": 80576512,
+     "wall": 91.427792
     },
     {
-     "cpu": 130,
+     "cpu": 110,
      "exits": [
       0
      ],
      "failures": [],
-     "results": 14,
-     "rss": 98271232,
-     "wall": 100.259917
+     "results": 6,
+     "rss": 80871424,
+     "wall": 90.4265
     },
     {
-     "cpu": 130,
+     "cpu": 110,
      "exits": [
       0
      ],
      "failures": [],
-     "results": 14,
-     "rss": 97697792,
-     "wall": 99.991667
+     "results": 6,
+     "rss": 80248832,
+     "wall": 91.204459
     },
     {
-     "cpu": 130,
+     "cpu": 110,
      "exits": [
       0
      ],
      "failures": [],
-     "results": 14,
-     "rss": 97402880,
-     "wall": 100.637708
+     "results": 6,
+     "rss": 80936960,
+     "wall": 91.937583
     },
     {
-     "cpu": 130,
+     "cpu": 110,
      "exits": [
       0
      ],
      "failures": [],
-     "results": 14,
-     "rss": 96468992,
-     "wall": 101.297708
+     "results": 6,
+     "rss": 80658432,
+     "wall": 92.169166
     }
    ],
-   "tool": "fast-lint",
+   "tool": "aspec lint",
    "warmup": {
-    "cpu": 130,
+    "cpu": 110,
+    "exits": [
+     0
+    ],
+    "failures": [],
+    "results": 6,
+    "rss": 80822272,
+    "wall": 102.198
+   }
+  },
+  {
+   "date": "2026-12-16T09:56:28.815Z",
+   "id": "oas-gov_bc_ca_open511.yaml aspec lint aspec:all",
+   "input": "oas-gov_bc_ca_open511.yaml",
+   "processes": 1,
+   "ruleset": "aspec:all",
+   "samples": [
+    {
+     "cpu": 110,
+     "exits": [
+      0
+     ],
+     "failures": [],
+     "results": 14,
+     "rss": 81739776,
+     "wall": 92.5825
+    },
+    {
+     "cpu": 110,
+     "exits": [
+      0
+     ],
+     "failures": [],
+     "results": 14,
+     "rss": 81330176,
+     "wall": 92.789292
+    },
+    {
+     "cpu": 110,
+     "exits": [
+      0
+     ],
+     "failures": [],
+     "results": 14,
+     "rss": 80740352,
+     "wall": 90.873709
+    },
+    {
+     "cpu": 110,
+     "exits": [
+      0
+     ],
+     "failures": [],
+     "results": 14,
+     "rss": 80920576,
+     "wall": 91.892916
+    },
+    {
+     "cpu": 110,
+     "exits": [
+      0
+     ],
+     "failures": [],
+     "results": 14,
+     "rss": 81051648,
+     "wall": 91.367958
+    }
+   ],
+   "tool": "aspec lint",
+   "warmup": {
+    "cpu": 110,
     "exits": [
      0
     ],
     "failures": [],
     "results": 14,
-    "rss": 97484800,
-    "wall": 112.267917
+    "rss": 81526784,
+    "wall": 92.078167
    }
   },
   {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-gov_bc_ca_open511.yaml fast-lint aspec:all",
-   "input": "oas-gov_bc_ca_open511.yaml",
-   "processes": 1,
-   "ruleset": "aspec:all",
-   "samples": [
-    {
-     "cpu": 130,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 97681408,
-     "wall": 102.352875
-    },
-    {
-     "cpu": 130,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 97878016,
-     "wall": 102.502458
-    },
-    {
-     "cpu": 130,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 96698368,
-     "wall": 101.469875
-    },
-    {
-     "cpu": 130,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 97353728,
-     "wall": 103.72375
-    },
-    {
-     "cpu": 130,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 97681408,
-     "wall": 102.48325
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 130,
-    "exits": [
-     0
-    ],
-    "failures": [],
-    "results": 20,
-    "rss": 97632256,
-    "wall": 103.788333
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-gov_bc_ca_open511.yaml fast-lint spectral:oas all",
-   "input": "oas-gov_bc_ca_open511.yaml",
-   "processes": 1,
-   "ruleset": "spectral:oas all",
-   "samples": [
-    {
-     "cpu": 110,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 10,
-     "rss": 88129536,
-     "wall": 90.861125
-    },
-    {
-     "cpu": 110,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 10,
-     "rss": 87179264,
-     "wall": 89.930541
-    },
-    {
-     "cpu": 110,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 10,
-     "rss": 87441408,
-     "wall": 90.703625
-    },
-    {
-     "cpu": 110,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 10,
-     "rss": 87638016,
-     "wall": 90.689917
-    },
-    {
-     "cpu": 110,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 10,
-     "rss": 87162880,
-     "wall": 91.843709
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 110,
-    "exits": [
-     0
-    ],
-    "failures": [],
-    "results": 10,
-    "rss": 87359488,
-    "wall": 93.958375
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-gov_bc_ca_open511.yaml fast-lint Redocly recommended",
-   "input": "oas-gov_bc_ca_open511.yaml",
-   "processes": 1,
-   "ruleset": "Redocly recommended",
-   "samples": [
-    {
-     "cpu": 110,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15,
-     "rss": 95125504,
-     "wall": 92.49875
-    },
-    {
-     "cpu": 120.00000000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15,
-     "rss": 95174656,
-     "wall": 93.421667
-    },
-    {
-     "cpu": 120.00000000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15,
-     "rss": 95207424,
-     "wall": 92.5605
-    },
-    {
-     "cpu": 110,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15,
-     "rss": 94961664,
-     "wall": 91.853083
-    },
-    {
-     "cpu": 120.00000000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15,
-     "rss": 95354880,
-     "wall": 93.701667
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 120.00000000000001,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 15,
-    "rss": 95633408,
-    "wall": 103.544666
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-gov_bc_ca_open511.yaml fast-lint Redocly all",
-   "input": "oas-gov_bc_ca_open511.yaml",
-   "processes": 1,
-   "ruleset": "Redocly all",
-   "samples": [
-    {
-     "cpu": 120.00000000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 96157696,
-     "wall": 93.181667
-    },
-    {
-     "cpu": 120.00000000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 95830016,
-     "wall": 94.934209
-    },
-    {
-     "cpu": 120.00000000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 95944704,
-     "wall": 94.10775
-    },
-    {
-     "cpu": 120.00000000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 96288768,
-     "wall": 94.745167
-    },
-    {
-     "cpu": 120.00000000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 95911936,
-     "wall": 96.061834
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 110,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 20,
-    "rss": 90701824,
-    "wall": 93.607583
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-gov_bc_ca_open511.yaml fast-lint vacuum OWASP",
-   "input": "oas-gov_bc_ca_open511.yaml",
-   "processes": 1,
-   "ruleset": "vacuum OWASP",
-   "samples": [
-    {
-     "cpu": 90,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 39,
-     "rss": 87408640,
-     "wall": 86.440208
-    },
-    {
-     "cpu": 90,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 39,
-     "rss": 87375872,
-     "wall": 84.497791
-    },
-    {
-     "cpu": 90,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 39,
-     "rss": 87932928,
-     "wall": 83.803166
-    },
-    {
-     "cpu": 90,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 39,
-     "rss": 87441408,
-     "wall": 85.447375
-    },
-    {
-     "cpu": 90,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 39,
-     "rss": 87556096,
-     "wall": 83.4655
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 90,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 39,
-    "rss": 87916544,
-    "wall": 86.946667
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-gov_bc_ca_open511.yaml spectral",
-   "input": "oas-gov_bc_ca_open511.yaml",
-   "processes": 1,
-   "ruleset": "spectral:oas all",
-   "samples": [
-    {
-     "cpu": 320,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 10,
-     "rss": 136478720,
-     "wall": 272.885375
-    },
-    {
-     "cpu": 320,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 10,
-     "rss": 136298496,
-     "wall": 271.413959
-    },
-    {
-     "cpu": 320,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 10,
-     "rss": 136658944,
-     "wall": 270.396292
-    },
-    {
-     "cpu": 330,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 10,
-     "rss": 136593408,
-     "wall": 277.584333
-    },
-    {
-     "cpu": 320,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 10,
-     "rss": 136232960,
-     "wall": 271.665833
-    }
-   ],
-   "tool": "Spectral",
-   "warmup": {
-    "cpu": 350.00000000000006,
-    "exits": [
-     0
-    ],
-    "failures": [],
-    "results": 10,
-    "rss": 136347648,
-    "wall": 390.357
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-gov_bc_ca_open511.yaml redocly recommended",
-   "input": "oas-gov_bc_ca_open511.yaml",
-   "processes": 1,
-   "ruleset": "Redocly recommended",
-   "samples": [
-    {
-     "cpu": 110,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15,
-     "rss": 83378176,
-     "wall": 97.383709
-    },
-    {
-     "cpu": 110,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15,
-     "rss": 82690048,
-     "wall": 97.643125
-    },
-    {
-     "cpu": 110,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15,
-     "rss": 84099072,
-     "wall": 98.980167
-    },
-    {
-     "cpu": 110,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15,
-     "rss": 82919424,
-     "wall": 98.412291
-    },
-    {
-     "cpu": 110,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15,
-     "rss": 83656704,
-     "wall": 98.30575
-    }
-   ],
-   "tool": "Redocly",
-   "warmup": {
-    "cpu": 110,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 15,
-    "rss": 83066880,
-    "wall": 103.371167
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-gov_bc_ca_open511.yaml redocly all",
-   "input": "oas-gov_bc_ca_open511.yaml",
-   "processes": 1,
-   "ruleset": "Redocly all",
-   "samples": [
-    {
-     "cpu": 110,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 86130688,
-     "wall": 100.261834
-    },
-    {
-     "cpu": 110,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 86147072,
-     "wall": 101.926291
-    },
-    {
-     "cpu": 110,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 85639168,
-     "wall": 101.017917
-    },
-    {
-     "cpu": 110,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 85721088,
-     "wall": 100.701125
-    },
-    {
-     "cpu": 110,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 20,
-     "rss": 86556672,
-     "wall": 100.322167
-    }
-   ],
-   "tool": "Redocly",
-   "warmup": {
-    "cpu": 110,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 20,
-    "rss": 86409216,
-    "wall": 101.2295
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-github_com_api_github_com.json fast-lint aspec:recommended",
+   "date": "2026-12-16T09:56:28.815Z",
+   "id": "oas-github_com_api_github_com.json aspec lint aspec:recommended",
    "input": "oas-github_com_api_github_com.json",
    "processes": 1,
    "ruleset": "aspec:recommended",
    "samples": [
     {
-     "cpu": 650,
+     "cpu": 660,
      "exits": [
-      0
+      1
      ],
      "failures": [],
-     "results": 718,
-     "rss": 260128768,
-     "wall": 371.9455
+     "results": 140,
+     "rss": 254689280,
+     "wall": 380.789625
+    },
+    {
+     "cpu": 690.0000000000001,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 140,
+     "rss": 260898816,
+     "wall": 398.525292
     },
     {
      "cpu": 650,
      "exits": [
-      0
+      1
      ],
      "failures": [],
-     "results": 718,
-     "rss": 260816896,
-     "wall": 373.960209
+     "results": 140,
+     "rss": 260669440,
+     "wall": 375.610375
+    },
+    {
+     "cpu": 680,
+     "exits": [
+      1
+     ],
+     "failures": [],
+     "results": 140,
+     "rss": 260292608,
+     "wall": 394.746
     },
     {
      "cpu": 650,
      "exits": [
-      0
+      1
      ],
      "failures": [],
-     "results": 718,
-     "rss": 260030464,
-     "wall": 375.492125
-    },
-    {
-     "cpu": 650,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 718,
-     "rss": 259883008,
-     "wall": 376.137375
-    },
-    {
-     "cpu": 650,
-     "exits": [
-      0
-     ],
-     "failures": [],
-     "results": 718,
-     "rss": 261423104,
-     "wall": 377.665458
+     "results": 140,
+     "rss": 259948544,
+     "wall": 378.651959
     }
    ],
-   "tool": "fast-lint",
+   "tool": "aspec lint",
    "warmup": {
-    "cpu": 650,
+    "cpu": 660,
     "exits": [
-     0
+     1
     ],
     "failures": [],
-    "results": 718,
-    "rss": 261013504,
-    "wall": 376.164834
+    "results": 140,
+    "rss": 260882432,
+    "wall": 381.989125
    }
   },
   {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-github_com_api_github_com.json fast-lint aspec:all",
+   "date": "2026-12-16T09:56:28.815Z",
+   "id": "oas-github_com_api_github_com.json aspec lint aspec:all",
    "input": "oas-github_com_api_github_com.json",
    "processes": 1,
    "ruleset": "aspec:all",
    "samples": [
     {
-     "cpu": 1030,
+     "cpu": 670,
      "exits": [
-      0
+      1
      ],
      "failures": [],
-     "results": 51037,
-     "rss": 590053376,
-     "wall": 603.630416
+     "results": 1518,
+     "rss": 265895936,
+     "wall": 387.48875
     },
     {
-     "cpu": 1050,
+     "cpu": 660,
      "exits": [
-      0
+      1
      ],
      "failures": [],
-     "results": 51037,
-     "rss": 584269824,
-     "wall": 602.724209
+     "results": 1518,
+     "rss": 265764864,
+     "wall": 387.260375
     },
     {
-     "cpu": 1050,
+     "cpu": 660,
      "exits": [
-      0
+      1
      ],
      "failures": [],
-     "results": 51037,
-     "rss": 590807040,
-     "wall": 598.631917
+     "results": 1518,
+     "rss": 267321344,
+     "wall": 392.169583
     },
     {
-     "cpu": 1070,
+     "cpu": 680,
      "exits": [
-      0
+      1
      ],
      "failures": [],
-     "results": 51037,
-     "rss": 590561280,
-     "wall": 612.96375
+     "results": 1518,
+     "rss": 267288576,
+     "wall": 394.777625
     },
     {
-     "cpu": 1050,
+     "cpu": 670,
      "exits": [
-      0
+      1
      ],
      "failures": [],
-     "results": 51037,
-     "rss": 587382784,
-     "wall": 603.802
+     "results": 1518,
+     "rss": 267583488,
+     "wall": 390.243875
     }
    ],
-   "tool": "fast-lint",
+   "tool": "aspec lint",
    "warmup": {
-    "cpu": 1050,
-    "exits": [
-     0
-    ],
-    "failures": [],
-    "results": 51037,
-    "rss": 589135872,
-    "wall": 605.111333
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-github_com_api_github_com.json fast-lint spectral:oas all",
-   "input": "oas-github_com_api_github_com.json",
-   "processes": 1,
-   "ruleset": "spectral:oas all",
-   "samples": [
-    {
-     "cpu": 760,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 687,
-     "rss": 254148608,
-     "wall": 427.323
-    },
-    {
-     "cpu": 770,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 687,
-     "rss": 254754816,
-     "wall": 430.020583
-    },
-    {
-     "cpu": 770,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 687,
-     "rss": 253820928,
-     "wall": 429.580417
-    },
-    {
-     "cpu": 760,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 687,
-     "rss": 258015232,
-     "wall": 431.55
-    },
-    {
-     "cpu": 760,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 687,
-     "rss": 253935616,
-     "wall": 431.669792
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 760,
+    "cpu": 680,
     "exits": [
      1
     ],
     "failures": [],
-    "results": 687,
-    "rss": 254050304,
-    "wall": 426.491875
+    "results": 1518,
+    "rss": 266174464,
+    "wall": 395.903875
    }
   },
   {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-github_com_api_github_com.json fast-lint Redocly recommended",
-   "input": "oas-github_com_api_github_com.json",
-   "processes": 1,
-   "ruleset": "Redocly recommended",
-   "samples": [
-    {
-     "cpu": 1040,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 2271,
-     "rss": 400769024,
-     "wall": 560.579167
-    },
-    {
-     "cpu": 1030,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 2271,
-     "rss": 400769024,
-     "wall": 563.198666
-    },
-    {
-     "cpu": 1050,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 2271,
-     "rss": 401113088,
-     "wall": 579.083209
-    },
-    {
-     "cpu": 1050,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 2271,
-     "rss": 400998400,
-     "wall": 562.395958
-    },
-    {
-     "cpu": 1040,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 2271,
-     "rss": 400801792,
-     "wall": 568.234958
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 1040,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 2271,
-    "rss": 399261696,
-    "wall": 559.529542
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-github_com_api_github_com.json fast-lint Redocly all",
-   "input": "oas-github_com_api_github_com.json",
-   "processes": 1,
-   "ruleset": "Redocly all",
-   "samples": [
-    {
-     "cpu": 1560,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 49754,
-     "rss": 598933504,
-     "wall": 835.321208
-    },
-    {
-     "cpu": 1560,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 49754,
-     "rss": 598704128,
-     "wall": 838.459209
-    },
-    {
-     "cpu": 1570,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 49754,
-     "rss": 598491136,
-     "wall": 843.568708
-    },
-    {
-     "cpu": 1560,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 49754,
-     "rss": 600129536,
-     "wall": 839.900292
-    },
-    {
-     "cpu": 1570,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 49754,
-     "rss": 598835200,
-     "wall": 837.575708
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 1570,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 49754,
-    "rss": 598491136,
-    "wall": 838.003583
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-github_com_api_github_com.json fast-lint vacuum OWASP",
-   "input": "oas-github_com_api_github_com.json",
-   "processes": 1,
-   "ruleset": "vacuum OWASP",
-   "samples": [
-    {
-     "cpu": 510,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 27114,
-     "rss": 357089280,
-     "wall": 314.683042
-    },
-    {
-     "cpu": 520,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 27114,
-     "rss": 355549184,
-     "wall": 318.035041
-    },
-    {
-     "cpu": 510,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 27114,
-     "rss": 355467264,
-     "wall": 314.603459
-    },
-    {
-     "cpu": 520,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 27114,
-     "rss": 355811328,
-     "wall": 319.031167
-    },
-    {
-     "cpu": 530,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 27114,
-     "rss": 357154816,
-     "wall": 321.508542
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 520,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 27114,
-    "rss": 356581376,
-    "wall": 318.81375
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-github_com_api_github_com.json spectral",
-   "input": "oas-github_com_api_github_com.json",
-   "processes": 1,
-   "ruleset": "spectral:oas all",
-   "samples": [
-    {
-     "cpu": 13630,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 687,
-     "rss": 2077933568,
-     "wall": 11109.65925
-    },
-    {
-     "cpu": 13830,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 687,
-     "rss": 2123825152,
-     "wall": 11273.209625
-    },
-    {
-     "cpu": 13690,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 687,
-     "rss": 2078670848,
-     "wall": 11160.704667
-    },
-    {
-     "cpu": 13719.999999999998,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 687,
-     "rss": 2089353216,
-     "wall": 11167.887917
-    },
-    {
-     "cpu": 13760,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 687,
-     "rss": 2122498048,
-     "wall": 11219.649625
-    }
-   ],
-   "tool": "Spectral",
-   "warmup": {
-    "cpu": 13480,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 687,
-    "rss": 2094219264,
-    "wall": 10908.619459
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-github_com_api_github_com.json redocly recommended",
-   "input": "oas-github_com_api_github_com.json",
-   "processes": 1,
-   "ruleset": "Redocly recommended",
-   "samples": [
-    {
-     "cpu": 1420.0000000000002,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 2335,
-     "rss": 546963456,
-     "wall": 938.805667
-    },
-    {
-     "cpu": 1410.0000000000002,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 2335,
-     "rss": 546897920,
-     "wall": 948.174208
-    },
-    {
-     "cpu": 1400.0000000000002,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 2335,
-     "rss": 546734080,
-     "wall": 934.946
-    },
-    {
-     "cpu": 1420.0000000000002,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 2335,
-     "rss": 547209216,
-     "wall": 953.538708
-    },
-    {
-     "cpu": 1440.0000000000002,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 2335,
-     "rss": 549175296,
-     "wall": 940.82375
-    }
-   ],
-   "tool": "Redocly",
-   "warmup": {
-    "cpu": 1410.0000000000002,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 2335,
-    "rss": 546324480,
-    "wall": 918.92825
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "oas-github_com_api_github_com.json redocly all",
-   "input": "oas-github_com_api_github_com.json",
-   "processes": 1,
-   "ruleset": "Redocly all",
-   "samples": [
-    {
-     "cpu": 1870,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 49854,
-     "rss": 786776064,
-     "wall": 1329.964292
-    },
-    {
-     "cpu": 1910.0000000000002,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 49854,
-     "rss": 786907136,
-     "wall": 1352.000458
-    },
-    {
-     "cpu": 1910.0000000000002,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 49854,
-     "rss": 770277376,
-     "wall": 1334.760459
-    },
-    {
-     "cpu": 1900.0000000000002,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 49854,
-     "rss": 787972096,
-     "wall": 1349.664042
-    },
-    {
-     "cpu": 1900.0000000000002,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 49854,
-     "rss": 786595840,
-     "wall": 1341.702959
-    }
-   ],
-   "tool": "Redocly",
-   "warmup": {
-    "cpu": 1880.0000000000002,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 49854,
-    "rss": 785383424,
-    "wall": 1328.191209
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) fast-lint aspec:recommended w1",
+   "date": "2026-12-16T09:56:28.815Z",
+   "id": "corpus (81) aspec lint aspec:recommended w1",
    "input": "corpus (81)",
    "processes": 1,
    "ruleset": "aspec:recommended",
    "samples": [
     {
-     "cpu": 2990,
+     "cpu": 2940,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 21783,
-     "rss": 914817024,
-     "wall": 1734.14025
+     "results": 12150,
+     "rss": 396705792,
+     "wall": 1681.163958
     },
     {
-     "cpu": 2989.9999999999995,
+     "cpu": 2930,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 21783,
-     "rss": 917536768,
-     "wall": 1748.71525
+     "results": 12150,
+     "rss": 403111936,
+     "wall": 1670.453584
     },
     {
-     "cpu": 2969.9999999999995,
+     "cpu": 2699.9999999999995,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 21783,
-     "rss": 917962752,
-     "wall": 1733.03675
+     "results": 12150,
+     "rss": 434683904,
+     "wall": 1599.334
     },
     {
-     "cpu": 2990,
+     "cpu": 2760.0000000000005,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 21783,
-     "rss": 915521536,
-     "wall": 1751.883125
-    },
-    {
-     "cpu": 2989.9999999999995,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 21783,
-     "rss": 916209664,
-     "wall": 1739.363958
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 3000,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 21783,
-    "rss": 587612160,
-    "wall": 1737.845791
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) fast-lint aspec:all w1",
-   "input": "corpus (81)",
-   "processes": 1,
-   "ruleset": "aspec:all",
-   "samples": [
-    {
-     "cpu": 4190,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 137292,
-     "rss": 1527349248,
-     "wall": 2397.257667
-    },
-    {
-     "cpu": 4550,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 137292,
-     "rss": 1634058240,
-     "wall": 2559.016375
-    },
-    {
-     "cpu": 4200,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 137292,
-     "rss": 1527889920,
-     "wall": 2400.518959
-    },
-    {
-     "cpu": 4200,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 137292,
-     "rss": 1527529472,
-     "wall": 2408.878875
-    },
-    {
-     "cpu": 4189.999999999999,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 137292,
-     "rss": 1522696192,
-     "wall": 2411.270458
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 4150,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 137292,
-    "rss": 1527758848,
-    "wall": 2381.95575
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) fast-lint spectral:oas all w1",
-   "input": "corpus (81)",
-   "processes": 1,
-   "ruleset": "spectral:oas all",
-   "samples": [
-    {
-     "cpu": 3400,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 13553,
-     "rss": 673185792,
-     "wall": 2099.1485
-    },
-    {
-     "cpu": 3420,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 13553,
-     "rss": 672661504,
-     "wall": 2114.79975
-    },
-    {
-     "cpu": 3430,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 13553,
-     "rss": 673103872,
-     "wall": 2116.025333
-    },
-    {
-     "cpu": 3430,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 13553,
-     "rss": 671940608,
-     "wall": 2114.429834
-    },
-    {
-     "cpu": 3420,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 13553,
-     "rss": 671137792,
-     "wall": 2110.115583
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 3580,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 13553,
-    "rss": 535920640,
-    "wall": 2168.13375
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) fast-lint Redocly recommended w1",
-   "input": "corpus (81)",
-   "processes": 1,
-   "ruleset": "Redocly recommended",
-   "samples": [
-    {
-     "cpu": 3310,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15670,
-     "rss": 526696448,
-     "wall": 1850.429083
-    },
-    {
-     "cpu": 3330,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15670,
-     "rss": 521945088,
-     "wall": 1871.805667
+     "results": 12150,
+     "rss": 548962304,
+     "wall": 1610.959792
     },
     {
      "cpu": 3060,
@@ -1508,821 +338,241 @@
       1
      ],
      "failures": [],
-     "results": 15670,
-     "rss": 559611904,
-     "wall": 1771.361458
-    },
-    {
-     "cpu": 3330,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15670,
-     "rss": 527122432,
-     "wall": 1868.810541
-    },
-    {
-     "cpu": 3090,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15670,
-     "rss": 567640064,
-     "wall": 1799.033208
+     "results": 12150,
+     "rss": 389660672,
+     "wall": 1733.516875
     }
    ],
-   "tool": "fast-lint",
+   "tool": "aspec lint",
    "warmup": {
-    "cpu": 3050,
+    "cpu": 2970,
     "exits": [
      1
     ],
     "failures": [],
-    "results": 15670,
-    "rss": 564559872,
-    "wall": 1775.761833
+    "results": 12150,
+    "rss": 552435712,
+    "wall": 1758.884375
    }
   },
   {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) fast-lint Redocly all w1",
-   "input": "corpus (81)",
-   "processes": 1,
-   "ruleset": "Redocly all",
-   "samples": [
-    {
-     "cpu": 4930,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 135976,
-     "rss": 1328005120,
-     "wall": 2700.915958
-    },
-    {
-     "cpu": 4460,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 135976,
-     "rss": 1579384832,
-     "wall": 2569.676334
-    },
-    {
-     "cpu": 4439.999999999999,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 135976,
-     "rss": 1581629440,
-     "wall": 2563.835584
-    },
-    {
-     "cpu": 4960,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 135976,
-     "rss": 1330970624,
-     "wall": 2725.964
-    },
-    {
-     "cpu": 4460,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 135976,
-     "rss": 1577861120,
-     "wall": 2573.344916
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 4410,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 135976,
-    "rss": 1584840704,
-    "wall": 2539.485167
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) fast-lint vacuum OWASP w1",
-   "input": "corpus (81)",
-   "processes": 1,
-   "ruleset": "vacuum OWASP",
-   "samples": [
-    {
-     "cpu": 2310,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 114379,
-     "rss": 873463808,
-     "wall": 1299.736125
-    },
-    {
-     "cpu": 2320,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 114379,
-     "rss": 876052480,
-     "wall": 1302.247916
-    },
-    {
-     "cpu": 2320,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 114379,
-     "rss": 873250816,
-     "wall": 1291.017625
-    },
-    {
-     "cpu": 2350,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 114379,
-     "rss": 874463232,
-     "wall": 1306.40075
-    },
-    {
-     "cpu": 2310,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 114379,
-     "rss": 873742336,
-     "wall": 1291.103084
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 2310,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 114379,
-    "rss": 874201088,
-    "wall": 1286.220333
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) fast-lint aspec:recommended auto",
-   "input": "corpus (81)",
-   "processes": 1,
-   "ruleset": "aspec:recommended",
-   "samples": [
-    {
-     "cpu": 8000,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 21783,
-     "rss": 280592384,
-     "wall": 727.9315
-    },
-    {
-     "cpu": 7930,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 21783,
-     "rss": 298745856,
-     "wall": 729.939792
-    },
-    {
-     "cpu": 7979.999999999999,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 21783,
-     "rss": 288931840,
-     "wall": 724.674375
-    },
-    {
-     "cpu": 7880,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 21783,
-     "rss": 290160640,
-     "wall": 728.570708
-    },
-    {
-     "cpu": 7870,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 21783,
-     "rss": 294764544,
-     "wall": 723.143791
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 8010,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 21783,
-    "rss": 296763392,
-    "wall": 735.842958
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) fast-lint aspec:all auto",
+   "date": "2026-12-16T09:56:28.815Z",
+   "id": "corpus (81) aspec lint aspec:all w1",
    "input": "corpus (81)",
    "processes": 1,
    "ruleset": "aspec:all",
    "samples": [
     {
-     "cpu": 10190,
+     "cpu": 2850,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 137292,
-     "rss": 1041203200,
-     "wall": 1196.449791
+     "results": 25718,
+     "rss": 564985856,
+     "wall": 1659.939917
     },
     {
-     "cpu": 10270,
+     "cpu": 2840,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 137292,
-     "rss": 1033076736,
-     "wall": 1193.67175
+     "results": 25718,
+     "rss": 580190208,
+     "wall": 1669.502875
     },
     {
-     "cpu": 10060,
+     "cpu": 3040,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 137292,
-     "rss": 1035436032,
-     "wall": 1220.88925
+     "results": 25718,
+     "rss": 466239488,
+     "wall": 1754.958125
     },
     {
-     "cpu": 10200,
+     "cpu": 3230,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 137292,
-     "rss": 1039515648,
-     "wall": 1200.6015
+     "results": 25718,
+     "rss": 568573952,
+     "wall": 1931.119833
     },
     {
-     "cpu": 10270,
+     "cpu": 2900,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 137292,
-     "rss": 1044774912,
-     "wall": 1212.849
+     "results": 25718,
+     "rss": 566771712,
+     "wall": 1682.281667
     }
    ],
-   "tool": "fast-lint",
+   "tool": "aspec lint",
    "warmup": {
-    "cpu": 10209.999999999998,
+    "cpu": 2850,
     "exits": [
      1
     ],
     "failures": [],
-    "results": 137292,
-    "rss": 1037205504,
-    "wall": 1224.172208
+    "results": 25718,
+    "rss": 565362688,
+    "wall": 1656.949709
    }
   },
   {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) fast-lint spectral:oas all auto",
+   "date": "2026-12-16T09:56:28.815Z",
+   "id": "corpus (81) aspec lint aspec:recommended auto",
    "input": "corpus (81)",
    "processes": 1,
-   "ruleset": "spectral:oas all",
+   "ruleset": "aspec:recommended",
    "samples": [
     {
-     "cpu": 8480,
+     "cpu": 6940,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 13553,
-     "rss": 307740672,
-     "wall": 764.165583
+     "results": 12150,
+     "rss": 268320768,
+     "wall": 654.899458
     },
     {
-     "cpu": 8330,
+     "cpu": 7000,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 13553,
-     "rss": 300924928,
-     "wall": 743.837625
+     "results": 12150,
+     "rss": 267878400,
+     "wall": 654.573709
     },
     {
-     "cpu": 8540,
+     "cpu": 6970,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 13553,
-     "rss": 292257792,
-     "wall": 763.967708
+     "results": 12150,
+     "rss": 251822080,
+     "wall": 662.499458
     },
     {
-     "cpu": 8450,
+     "cpu": 7029.999999999999,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 13553,
-     "rss": 296861696,
-     "wall": 753.904917
+     "results": 12150,
+     "rss": 255508480,
+     "wall": 683.51725
     },
     {
-     "cpu": 8460,
+     "cpu": 7020,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 13553,
-     "rss": 303284224,
-     "wall": 760.757667
+     "results": 12150,
+     "rss": 268664832,
+     "wall": 666.181334
     }
    ],
-   "tool": "fast-lint",
+   "tool": "aspec lint",
    "warmup": {
-    "cpu": 8500,
+    "cpu": 6960,
     "exits": [
      1
     ],
     "failures": [],
-    "results": 13553,
-    "rss": 290930688,
-    "wall": 766.678125
+    "results": 12150,
+    "rss": 257114112,
+    "wall": 651.893916
    }
   },
   {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) fast-lint Redocly recommended auto",
+   "date": "2026-12-16T09:56:28.815Z",
+   "id": "corpus (81) aspec lint aspec:all auto",
    "input": "corpus (81)",
    "processes": 1,
-   "ruleset": "Redocly recommended",
+   "ruleset": "aspec:all",
    "samples": [
     {
-     "cpu": 7280,
+     "cpu": 7270,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 15670,
-     "rss": 394887168,
-     "wall": 854.600875
+     "results": 25718,
+     "rss": 273907712,
+     "wall": 701.898709
     },
     {
-     "cpu": 7440,
+     "cpu": 7220,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 15670,
-     "rss": 393822208,
-     "wall": 840.177417
+     "results": 25718,
+     "rss": 267141120,
+     "wall": 692.823375
     },
     {
-     "cpu": 7360,
+     "cpu": 7320,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 15670,
-     "rss": 381943808,
-     "wall": 853.7405
+     "results": 25718,
+     "rss": 257671168,
+     "wall": 693.786625
     },
     {
-     "cpu": 7420,
+     "cpu": 7430,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 15670,
-     "rss": 387383296,
-     "wall": 860.852334
+     "results": 25718,
+     "rss": 273956864,
+     "wall": 719.814416
     },
     {
-     "cpu": 7390,
+     "cpu": 7740,
      "exits": [
       1
      ],
      "failures": [],
-     "results": 15670,
-     "rss": 393592832,
-     "wall": 860.778417
+     "results": 25718,
+     "rss": 269975552,
+     "wall": 781.863208
     }
    ],
-   "tool": "fast-lint",
+   "tool": "aspec lint",
    "warmup": {
-    "cpu": 7480,
+    "cpu": 7220.000000000001,
     "exits": [
      1
     ],
     "failures": [],
-    "results": 15670,
-    "rss": 388022272,
-    "wall": 853.577625
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) fast-lint Redocly all auto",
-   "input": "corpus (81)",
-   "processes": 1,
-   "ruleset": "Redocly all",
-   "samples": [
-    {
-     "cpu": 10030,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 135976,
-     "rss": 958152704,
-     "wall": 1404.678208
-    },
-    {
-     "cpu": 9970,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 135976,
-     "rss": 961675264,
-     "wall": 1385.562541
-    },
-    {
-     "cpu": 9879.999999999998,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 135976,
-     "rss": 971964416,
-     "wall": 1419.944916
-    },
-    {
-     "cpu": 9990,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 135976,
-     "rss": 974225408,
-     "wall": 1428.517417
-    },
-    {
-     "cpu": 9809.999999999998,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 135976,
-     "rss": 968343552,
-     "wall": 1421.154917
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 9840,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 135976,
-    "rss": 963624960,
-    "wall": 1423.729417
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) fast-lint vacuum OWASP auto",
-   "input": "corpus (81)",
-   "processes": 1,
-   "ruleset": "vacuum OWASP",
-   "samples": [
-    {
-     "cpu": 5600.000000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 114379,
-     "rss": 701726720,
-     "wall": 752.497375
-    },
-    {
-     "cpu": 5720,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 114379,
-     "rss": 677937152,
-     "wall": 733.581916
-    },
-    {
-     "cpu": 5680,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 114379,
-     "rss": 680656896,
-     "wall": 732.637417
-    },
-    {
-     "cpu": 5680,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 114379,
-     "rss": 684670976,
-     "wall": 741.515083
-    },
-    {
-     "cpu": 5660,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 114379,
-     "rss": 682278912,
-     "wall": 730.790292
-    }
-   ],
-   "tool": "fast-lint",
-   "warmup": {
-    "cpu": 5689.999999999999,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 114379,
-    "rss": 700923904,
-    "wall": 735.336333
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) spectral",
-   "input": "corpus (81)",
-   "processes": 1,
-   "ruleset": "spectral:oas all",
-   "samples": [
-    {
-     "cpu": 39940,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 13565,
-     "rss": 3285417984,
-     "wall": 33288.342584
-    },
-    {
-     "cpu": 41330,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 13565,
-     "rss": 3412590592,
-     "wall": 33688.613333
-    },
-    {
-     "cpu": 39980.00000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 13565,
-     "rss": 3282124800,
-     "wall": 33390.469458
-    },
-    {
-     "cpu": 41000,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 13565,
-     "rss": 3493920768,
-     "wall": 33371.920917
-    },
-    {
-     "cpu": 41450,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 13565,
-     "rss": 3512369152,
-     "wall": 33944.758
-    }
-   ],
-   "tool": "Spectral",
-   "warmup": {
-    "cpu": 41089.99999999999,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 13565,
-    "rss": 3412787200,
-    "wall": 33682.454
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) redocly recommended",
-   "input": "corpus (81)",
-   "processes": 1,
-   "ruleset": "Redocly recommended",
-   "samples": [
-    {
-     "cpu": 5340,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15755,
-     "rss": 849166336,
-     "wall": 3974.734708
-    },
-    {
-     "cpu": 5430.000000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15755,
-     "rss": 848838656,
-     "wall": 4382.485792
-    },
-    {
-     "cpu": 5360,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15755,
-     "rss": 848347136,
-     "wall": 4012.583208
-    },
-    {
-     "cpu": 5350.000000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15755,
-     "rss": 848560128,
-     "wall": 4005.605833
-    },
-    {
-     "cpu": 5380,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 15755,
-     "rss": 848003072,
-     "wall": 4015.140042
-    }
-   ],
-   "tool": "Redocly",
-   "warmup": {
-    "cpu": 5460,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 15755,
-    "rss": 855834624,
-    "wall": 4008.582709
-   }
-  },
-  {
-   "date": "2026-12-14T22:28:07.481Z",
-   "id": "corpus (81) redocly all",
-   "input": "corpus (81)",
-   "processes": 1,
-   "ruleset": "Redocly all",
-   "samples": [
-    {
-     "cpu": 6740,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 136101,
-     "rss": 1085374464,
-     "wall": 5069.434542
-    },
-    {
-     "cpu": 6750,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 136101,
-     "rss": 1084227584,
-     "wall": 5184.6165
-    },
-    {
-     "cpu": 6800.000000000001,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 136101,
-     "rss": 1085538304,
-     "wall": 5202.884291
-    },
-    {
-     "cpu": 6840,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 136101,
-     "rss": 1535164416,
-     "wall": 5095.409417
-    },
-    {
-     "cpu": 6770,
-     "exits": [
-      1
-     ],
-     "failures": [],
-     "results": 136101,
-     "rss": 1501429760,
-     "wall": 5096.747916
-    }
-   ],
-   "tool": "Redocly",
-   "warmup": {
-    "cpu": 6720,
-    "exits": [
-     1
-    ],
-    "failures": [],
-    "results": 136101,
-    "rss": 1503035392,
-    "wall": 5068.391125
+    "results": 25718,
+    "rss": 271171584,
+    "wall": 702.87225
    }
   }
  ],
- "date": "2026-12-14T22:28:07.481Z",
+ "date": "2026-12-16T09:56:28.815Z",
  "environment": {
-  "date": "2026-12-14T22:28:07.482Z",
+  "date": "2026-12-16T09:56:28.816Z",
   "loadAverage": [
-   3.56,
-   3.09,
-   3.16
+   5.13,
+   7.82,
+   10.26
   ],
   "machine": {
    "arch": "arm64",
@@ -2334,9 +584,9 @@
   "node": "v26.13.1"
  },
  "loadAverageAtStart": [
-  1.81,
-  2.71,
-  3.19
+  5.05,
+  8.2,
+  10.5
  ],
  "runs": 5,
  "scenario": "presets"

@@ -1,2 +1,0 @@
-# vacuum OWASP (roadmap stage P bench): every rule of vacuum:owasp, in vacuum's own ruleset format
-extends: [[vacuum:owasp, all]]

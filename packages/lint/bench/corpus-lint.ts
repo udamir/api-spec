@@ -1,16 +1,15 @@
-// Warm per-document lint time from `dist` (run `pnpm build` first): one linter (`spectral:oas` or
-// `spectral:asyncapi` by format, every rule of the built-in rulesets as configured), every single-file document of
-// the corpus linted once to warm up, then ROUNDS more times; prints the total per round (median) and the median and
+// Warm per-document lint time from `dist` (run `pnpm build` first): one linter with the default ruleset
+// (`aspec:recommended`), every single-file document of the corpus linted once to warm up, then ROUNDS more times; prints the total per round (median) and the median and
 // 90th percentile per document of the warm rounds.
 //
-// Usage: node bench/corpus-lint.ts [corpus directory] [rounds] [fast-lint dist entry]
+// Usage: node bench/corpus-lint.ts [corpus directory] [rounds] [aspec lint dist entry]
 
 import { readdirSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
-import { writeResults } from "./results.ts"
+import { writeResults } from "./lib/results.ts"
 
-const CORPUS = process.argv[2] ?? process.env["FAST_LINT_CORPUS"] ?? "../speclint-poc/corpus/cache"
+const CORPUS = process.argv[2] ?? process.env["ASPEC_LINT_CORPUS"] ?? "../speclint-poc/corpus/cache"
 const ROUNDS = Number(process.argv[3] ?? 5)
 const ENTRY = resolve(process.argv[4] ?? join(import.meta.dirname, "../dist/index.mjs"))
 

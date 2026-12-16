@@ -8,6 +8,7 @@
 // median batch in nanoseconds per call. `passed` counts the values the checker accepts (a sanity check: every valid
 // sample and no invalid one).
 
+import { existsSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
@@ -27,7 +28,7 @@ const require = createRequire(import.meta.url)
 const [tool = "jv", format = "date", baseline = ""] = process.argv.slice(2)
 
 const jvChecker = async (src: string): Promise<Check> => {
-  const module = (await import(pathToFileURL(join(src, "formats.ts")).href)) as Formats
+  const module = (await import(pathToFileURL(join(src, existsSync(join(src, "formats/formats.ts")) ? "formats/formats.ts" : "formats.ts")).href)) as Formats
   const checker = module.STRING_FORMATS.get(format)
   if (checker === undefined) throw new Error(`no format ${format}`)
   return checker.check

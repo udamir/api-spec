@@ -10,10 +10,10 @@ export default defineConfig({
   fmt: {
     semi: false,
     printWidth: 120,
-    ignorePatterns: ["**/node_modules/**", "**/*.{md,json,yaml,yml,proto}", "results/**", "config/**"],
+    ignorePatterns: ["**/node_modules/**", "**/*.{md,json,yaml,yml,proto}", "results/**", "lib/config/**"],
   },
   lint: {
-    ignorePatterns: ["**/node_modules/**", "results/**", "config/**"],
+    ignorePatterns: ["**/node_modules/**", "results/**", "lib/config/**"],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     options: { typeAware: true, typeCheck: true },
     categories: { correctness: "error", suspicious: "error" },

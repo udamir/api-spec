@@ -2,7 +2,7 @@
 // through the standalone-schema API and the document API (lib/validators.ts). Per process: the first pass (compile and
 // validate, cold) and WARM_PASSES later passes (everything compiled). Writes results/throughput.json.
 //
-//   node throughput.ts            (BENCH_ROUNDS: rounds, default 7; FAST_LINT_CORPUS: the corpus)
+//   node throughput.ts            (BENCH_ROUNDS: rounds, default 7; ASPEC_LINT_CORPUS: the corpus)
 
 import { cellsOf, corpusSummary } from "./lib/cells.ts"
 import { environment, roundsOf, runCells, startLoad, versions, writeResult } from "./lib/runner.ts"
@@ -10,7 +10,7 @@ import { environment, roundsOf, runCells, startLoad, versions, writeResult } fro
 const WARM_PASSES = 5
 const corpus = corpusSummary()
 if (corpus === undefined) {
-  process.stderr.write("no corpus (FAST_LINT_CORPUS): skipped\n")
+  process.stderr.write("no corpus (ASPEC_LINT_CORPUS): skipped\n")
 } else {
   const date = new Date()
   const loadStart = startLoad()
