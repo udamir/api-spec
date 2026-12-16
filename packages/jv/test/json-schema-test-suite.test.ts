@@ -31,7 +31,7 @@ const fixtures = files.flatMap((file) => JSON.parse(readFileSync(join(DIR, file)
 
 /**
  * Ajv overflows the stack while compiling these schemas (its base-URI resolution of `$id`s inside `$defs`), so
- * Spectral reports "Maximum call stack size exceeded"; fast-lint resolves them and gives the suite's verdict.
+ * Spectral reports "Maximum call stack size exceeded"; jv resolves them and gives the suite's verdict.
  */
 const AJV_COMPILE_OVERFLOWS = new Set([
   "json-schema-test-suite/id.json#3",

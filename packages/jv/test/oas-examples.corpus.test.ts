@@ -1,19 +1,17 @@
 // Differential test on real OpenAPI documents: for every example check Spectral's `oasExample` function makes on
 // the resolved document, the document-bound validator over the raw document must return the same results
-// (messages and paths). Skips when the corpus is missing; FAST_LINT_FULL=1 runs every document.
+// (messages and paths). Skips when the corpus is missing; ASPEC_LINT_FULL=1 runs every document.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import { escapePointerToken, getProp, isObject, type Segment } from "../src/base.ts"
-import { oasExampleResults } from "../src/internal.ts"
-import { DocumentValidator, SchemaValidator, type SchemaResult, type Scope } from "../src/index.ts"
+import { escapePointerToken, getProp, isObject, type Segment } from "../src/core/base.ts"
+import { DocumentValidator, type SchemaResult, type Scope } from "../src/index.ts"
+import { CORPUS } from "./corpora.ts"
 
 const require = createRequire(import.meta.url)
-const CORPUS =
-  process.env["FAST_LINT_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache"
-const FULL = process.env["FAST_LINT_FULL"] === "1"
+const FULL = process.env["ASPEC_LINT_FULL"] === "1"
 const SAMPLE = [
   "oas-amadeus_com_amadeus_flight_most_traveled_destinations.json",
   "oas-slack_com.yaml",
@@ -190,7 +188,6 @@ describe.skipIf(documents().length === 0)("OpenAPI example checks on the corpus"
         oas2: version === 2,
         nullableMessage: !v31,
       })
-      const inventory = new SchemaValidator()
       const context = { document: { formats: fmts, data: resolved }, documentInventory: {}, rule: { resolved: true } }
       for (const site of sites(resolved, version)) {
         const schemaPath = site.type === "media" ? [...site.path, "schema"] : site.path
@@ -203,26 +200,12 @@ describe.skipIf(documents().length === 0)("OpenAPI example checks on the corpus"
         const list = items(site.target, site.path, site.type, version)
         const actual =
           node === undefined ? [] : list.flatMap((item) => validator.results(node, item.value, item.path, { scope }))
-        // the example engine's oasExample kernel, as the linter calls it
-        const kernel = oasExampleResults({
-          target: site.target,
-          options,
-          path: site.path,
-          plan: { dialect: v31 ? "draft2020-12" : "draft4", nullable: !v31, oas2: version === 2 },
-          raw,
-          resolved,
-          oas2: version === 2,
-          resolvedRule: true,
-          host: { validator: inventory, resolved: true, invalidOptions: (fn) => new TypeError(fn) },
-        })
-        if (normalize(expected) !== normalize(kernel))
-          diffs.push(`${file} ${site.path.join("/")} (kernel)\n  spectral=${normalize(expected).slice(0, 400)}`)
         calls++
         values += list.length
         if (actual.length > 0) invalid++
         if (normalize(expected) !== normalize(actual))
           diffs.push(
-            `${file} ${site.path.join("/")}\n  spectral=${normalize(expected).slice(0, 400)}\n  fast-lint=${normalize(actual).slice(0, 400)}`,
+            `${file} ${site.path.join("/")}\n  spectral=${normalize(expected).slice(0, 400)}\n  jv=${normalize(actual).slice(0, 400)}`,
           )
       }
     }

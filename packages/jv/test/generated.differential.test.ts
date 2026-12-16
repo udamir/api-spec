@@ -5,7 +5,7 @@
 import { createRequire } from "node:module"
 import * as fc from "fast-check"
 import { describe, expect, it } from "vite-plus/test"
-import { DocumentValidator, SchemaValidator, type AjvError, type DialectName } from "../src/index.ts"
+import { DocumentValidator, SchemaValidator, type ValidationError, type DialectName } from "../src/index.ts"
 import { standardDraft04 } from "./oracle.ts"
 
 // Objects as JSON parsers make them: plain prototypes only (fast-check 4 yields null-prototype objects otherwise).
@@ -25,7 +25,7 @@ const ajvErrors = require("ajv-errors")
 const spectralSchema = require("@stoplight/spectral-functions").schema
 
 const DIALECTS: readonly DialectName[] = ["draft4", "draft7", "draft2019-09", "draft2020-12"]
-const RUNS = Number(process.env["FAST_LINT_RUNS"] ?? (process.env["FAST_LINT_FULL"] === "1" ? 20000 : 1500))
+const RUNS = Number(process.env["ASPEC_LINT_RUNS"] ?? (process.env["ASPEC_LINT_FULL"] === "1" ? 20000 : 1500))
 
 /** Spectral's Ajv instance for a dialect (spectral-functions src/schema/ajv.ts). */
 const ajvFor = (dialect: DialectName, allErrors: boolean, validateFormats = true) => {
@@ -382,7 +382,7 @@ const valueArb = fc.oneof(
   fc.array(fc.constantFrom("a", "ab", 1, 2, 1.5, true, null, { a: 1 }, [1]), { maxLength: 5 }),
 )
 
-const norm = (errors: readonly AjvError[] | null | undefined): string =>
+const norm = (errors: readonly ValidationError[] | null | undefined): string =>
   JSON.stringify(
     (errors ?? []).map((e) => ({
       i: e.instancePath,
@@ -394,13 +394,13 @@ const norm = (errors: readonly AjvError[] | null | undefined): string =>
     })),
   )
 
-type Ajv = { compile(schema: unknown): ((data: unknown) => boolean) & { errors?: AjvError[] | null } }
+type Ajv = { compile(schema: unknown): ((data: unknown) => boolean) & { errors?: ValidationError[] | null } }
 
 /**
  * Ajv's code generation produces code it cannot run in rare cases: an ajv-errors template under an object key that
  * is not a JavaScript identifier (a SyntaxError when Ajv compiles), a data variable that Ajv's optimizer inlined
  * because only a template's code reads it, or an evaluated-properties variable read where Ajv never declared it
- * (a ReferenceError at run time, `data0`/`props0 is not defined`). fast-lint gives a result instead (D-50).
+ * (a ReferenceError at run time, `data0`/`props0 is not defined`). jv gives a result instead (D-50).
  */
 const AJV_INVALID_CODE = "throws (Ajv generated invalid code)"
 
@@ -510,7 +510,7 @@ describe("generated schemas against Ajv and Spectral's schema function", { timeo
             const expected = ajvOutcome(ajv, schema, value)
             expect(mineOutcome(validator, schema, value, { dialect, allErrors })).toBe(expected)
             // After a compile error other than the meta-schema check, Ajv's later compiles of the same object reuse
-            // half-built functions of recursive schemas; Spectral would retry the same way, fast-lint repeats the error.
+            // half-built functions of recursive schemas; Spectral would retry the same way, jv repeats the error.
             if (expected.startsWith("throws") && !expected.startsWith("throws schema is invalid")) break
           }
         },

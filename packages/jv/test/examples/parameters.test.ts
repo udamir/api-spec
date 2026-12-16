@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vite-plus/test"
 import { presets } from "../../src/examples/presets.ts"
 import { keyOfParameters, parametersKey, resolveParameters } from "../../src/examples/resolve.ts"
-import { exampleSites, schemaPositions } from "../../src/examples/table-more.ts"
+import { exampleSites, schemaPositions } from "../../src/examples/sites/sites.ts"
 import type {
   ExampleResult,
   ExampleValidatorOptions,
@@ -292,7 +292,7 @@ describe("overrides", () => {
     )
     const p = resolveParameters({ version: "oas3_0", wording: { templates: { invalid: "x" } } })
     expect(p.wording.templates.errored).toBe(presets.native("oas3_0").wording.templates.errored)
-    expect(p.wording.detail).toBe("betterAjv")
+    expect(p.wording.detail).toBe("phrased")
   })
 
   it("accept a detail formatter, called with the error and its context", () => {

@@ -2,15 +2,28 @@
 // version (Spectral 6.17.1's `oasExample` and AsyncAPI functions, Redocly CLI 2.87.0's example rules, aspec lint's
 // native rules, a plain Ajv 8.20.0). Every value is a parameter (types.ts); nothing else in the engine names a vendor.
 
-import type { DialectName } from "../types.ts"
+import type { DialectName } from "../core/types.ts"
 import type {
   ExampleVersion,
   ResolvedExampleParameters,
   ResolvedItemRules,
   ResolvedWording,
-  Semantics,
   SiteKind,
 } from "./types.ts"
+
+/**
+ * The preset whose values the validation starts from (`presets`):
+ * - `spectral`: spectral-rulesets' `oasExample` / `asyncApi2MessageExamplesValidation` / parser-js message examples
+ *   (Spectral's items, Ajv options and better-ajv-errors wording, OpenAPI 2.0 `x-nullable` and 3.0 `nullable`);
+ * - `redocly`: Redocly CLI's Ajv fork (a 2020-12 view of the bundle, `cycles: "follow"`, `discriminator: true`,
+ *   `multipleOfPrecision: 6`, `u`-flag patterns, `$ref` siblings applied in every version, no ajv-errors
+ *   `errorMessage`, closed objects outside composition branches, its wording, `suggest`, "Example validation errored"
+ *   compile reports);
+ * - `native`: Spectral's verdicts with aspec lint's wording, `$ref` siblings applied from OpenAPI 3.1 (and JSON
+ *   Schema 2019-09) on;
+ * - `ajv`: a plain Ajv 8.20.0 with ajv-formats (Ajv's verdicts and messages, one result per error) on the native items.
+ */
+export type Semantics = "spectral" | "redocly" | "native" | "ajv"
 
 type Dialect = Exclude<DialectName, "auto">
 type Items = Readonly<Record<SiteKind, ResolvedItemRules | null>>
@@ -155,7 +168,7 @@ const wording = (values: ResolvedWording): ResolvedWording =>
 
 const SPECTRAL_WORDING = wording({
   errors: "grouped",
-  detail: "betterAjv",
+  detail: "phrased",
   notes: true,
   suggestions: "closest",
   extraAtKey: false,
@@ -174,7 +187,7 @@ const NATIVE_WORDING = wording({
 
 const REDOCLY_WORDING = wording({
   errors: "each",
-  detail: "ajvAnnotated",
+  detail: "annotated",
   notes: false,
   suggestions: "allowed",
   extraAtKey: true,
@@ -189,7 +202,7 @@ const REDOCLY_WORDING = wording({
 
 const AJV_WORDING = wording({
   errors: "each",
-  detail: "ajv",
+  detail: "raw",
   notes: false,
   suggestions: "none",
   extraAtKey: false,

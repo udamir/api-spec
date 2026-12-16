@@ -324,7 +324,7 @@ exports[`presets > are frozen per version and match their snapshots: ajv > arazz
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": false,
-    "detail": "ajv",
+    "detail": "raw",
     "errors": "each",
     "extraAtKey": false,
     "normalize": "none",
@@ -593,7 +593,7 @@ exports[`presets > are frozen per version and match their snapshots: ajv > async
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": false,
-    "detail": "ajv",
+    "detail": "raw",
     "errors": "each",
     "extraAtKey": false,
     "normalize": "none",
@@ -862,7 +862,7 @@ exports[`presets > are frozen per version and match their snapshots: ajv > async
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": false,
-    "detail": "ajv",
+    "detail": "raw",
     "errors": "each",
     "extraAtKey": false,
     "normalize": "none",
@@ -1134,7 +1134,7 @@ exports[`presets > are frozen per version and match their snapshots: ajv > graph
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": false,
-    "detail": "ajv",
+    "detail": "raw",
     "errors": "each",
     "extraAtKey": false,
     "normalize": "none",
@@ -1379,7 +1379,7 @@ exports[`presets > are frozen per version and match their snapshots: ajv > oas2 
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": false,
-    "detail": "ajv",
+    "detail": "raw",
     "errors": "each",
     "extraAtKey": false,
     "normalize": "none",
@@ -1648,7 +1648,7 @@ exports[`presets > are frozen per version and match their snapshots: ajv > oas3_
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": false,
-    "detail": "ajv",
+    "detail": "raw",
     "errors": "each",
     "extraAtKey": false,
     "normalize": "none",
@@ -1920,7 +1920,7 @@ exports[`presets > are frozen per version and match their snapshots: ajv > oas3_
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": false,
-    "detail": "ajv",
+    "detail": "raw",
     "errors": "each",
     "extraAtKey": false,
     "normalize": "none",
@@ -2192,7 +2192,7 @@ exports[`presets > are frozen per version and match their snapshots: ajv > oas3_
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": false,
-    "detail": "ajv",
+    "detail": "raw",
     "errors": "each",
     "extraAtKey": false,
     "normalize": "none",
@@ -2461,7 +2461,7 @@ exports[`presets > are frozen per version and match their snapshots: native > ar
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "oneSentence",
@@ -2730,7 +2730,7 @@ exports[`presets > are frozen per version and match their snapshots: native > as
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "oneSentence",
@@ -2999,7 +2999,7 @@ exports[`presets > are frozen per version and match their snapshots: native > as
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "oneSentence",
@@ -3271,7 +3271,7 @@ exports[`presets > are frozen per version and match their snapshots: native > gr
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "oneSentence",
@@ -3516,7 +3516,7 @@ exports[`presets > are frozen per version and match their snapshots: native > oa
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "oneSentence",
@@ -3785,7 +3785,7 @@ exports[`presets > are frozen per version and match their snapshots: native > oa
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "oneSentence",
@@ -4057,7 +4057,7 @@ exports[`presets > are frozen per version and match their snapshots: native > oa
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "oneSentence",
@@ -4329,7 +4329,7 @@ exports[`presets > are frozen per version and match their snapshots: native > oa
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "oneSentence",
@@ -4598,7 +4598,7 @@ exports[`presets > are frozen per version and match their snapshots: redocly > a
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": true,
-    "detail": "ajvAnnotated",
+    "detail": "annotated",
     "errors": "each",
     "extraAtKey": true,
     "normalize": "none",
@@ -4867,7 +4867,7 @@ exports[`presets > are frozen per version and match their snapshots: redocly > a
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": true,
-    "detail": "ajvAnnotated",
+    "detail": "annotated",
     "errors": "each",
     "extraAtKey": true,
     "normalize": "none",
@@ -5136,7 +5136,7 @@ exports[`presets > are frozen per version and match their snapshots: redocly > a
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": true,
-    "detail": "ajvAnnotated",
+    "detail": "annotated",
     "errors": "each",
     "extraAtKey": true,
     "normalize": "none",
@@ -5406,7 +5406,7 @@ exports[`presets > are frozen per version and match their snapshots: redocly > g
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": true,
-    "detail": "ajvAnnotated",
+    "detail": "annotated",
     "errors": "each",
     "extraAtKey": true,
     "normalize": "none",
@@ -5674,7 +5674,7 @@ exports[`presets > are frozen per version and match their snapshots: redocly > o
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": true,
-    "detail": "ajvAnnotated",
+    "detail": "annotated",
     "errors": "each",
     "extraAtKey": true,
     "normalize": "none",
@@ -5943,7 +5943,7 @@ exports[`presets > are frozen per version and match their snapshots: redocly > o
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": true,
-    "detail": "ajvAnnotated",
+    "detail": "annotated",
     "errors": "each",
     "extraAtKey": true,
     "normalize": "none",
@@ -6213,7 +6213,7 @@ exports[`presets > are frozen per version and match their snapshots: redocly > o
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": true,
-    "detail": "ajvAnnotated",
+    "detail": "annotated",
     "errors": "each",
     "extraAtKey": true,
     "normalize": "none",
@@ -6483,7 +6483,7 @@ exports[`presets > are frozen per version and match their snapshots: redocly > o
   "unicodeRegExp": true,
   "wording": {
     "decodePaths": true,
-    "detail": "ajvAnnotated",
+    "detail": "annotated",
     "errors": "each",
     "extraAtKey": true,
     "normalize": "none",
@@ -6771,7 +6771,7 @@ exports[`presets > are frozen per version and match their snapshots: spectral > 
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "none",
@@ -7059,7 +7059,7 @@ exports[`presets > are frozen per version and match their snapshots: spectral > 
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "none",
@@ -7347,7 +7347,7 @@ exports[`presets > are frozen per version and match their snapshots: spectral > 
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "none",
@@ -7637,7 +7637,7 @@ exports[`presets > are frozen per version and match their snapshots: spectral > 
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "none",
@@ -7926,7 +7926,7 @@ exports[`presets > are frozen per version and match their snapshots: spectral > 
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "none",
@@ -8214,7 +8214,7 @@ exports[`presets > are frozen per version and match their snapshots: spectral > 
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "none",
@@ -8504,7 +8504,7 @@ exports[`presets > are frozen per version and match their snapshots: spectral > 
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "none",
@@ -8794,7 +8794,7 @@ exports[`presets > are frozen per version and match their snapshots: spectral > 
   "unicodeRegExp": false,
   "wording": {
     "decodePaths": false,
-    "detail": "betterAjv",
+    "detail": "phrased",
     "errors": "grouped",
     "extraAtKey": false,
     "normalize": "none",

@@ -1,14 +1,18 @@
-// Type tests of `@api-spec/jv`, `@api-spec/jv/examples` and the unsupported `@api-spec/jv/internal`.
+// Type tests of `@api-spec/jv` and `@api-spec/jv/examples`.
 
 import { expectTypeOf } from "expect-type"
 import {
   DocumentValidator,
   SchemaValidator,
-  betterAjvErrors,
+  describeErrors,
   equal,
+  plainResults,
   presets as corePresets,
-  type AjvError,
-  type BetterError,
+  rawSchema,
+  rewriteNullable,
+  schemaResults,
+  type ValidationError,
+  type ErrorDescription,
   type CheckOptions,
   type CheckResult,
   type CompileIssue,
@@ -37,13 +41,16 @@ import {
   type SchemaPosition,
   type Scope as ExampleScope,
   type Semantics,
+  problemFormatter,
+  type ExampleProblem,
 } from "@api-spec/jv/examples"
-import { oasExampleResults, schemaResults, standaloneHost, type SpectralHost } from "@api-spec/jv/internal"
-// @ts-expect-error the Spectral-kernel helpers are not part of `@api-spec/jv`
+// @ts-expect-error compile issues as results are not public
 import { issueResults } from "@api-spec/jv"
-// @ts-expect-error nor of `@api-spec/jv/examples`
-import { oasSchemaResults } from "@api-spec/jv/examples"
-// @ts-expect-error dialect detection is not public (it is in `@api-spec/jv/internal`)
+// @ts-expect-error the result helpers are in `@api-spec/jv`, not in `@api-spec/jv/examples`
+import { schemaResults as examplesSchemaResults } from "@api-spec/jv/examples"
+// @ts-expect-error there is no internal entry
+import { oasExampleResults } from "@api-spec/jv/internal"
+// @ts-expect-error dialect detection is not public
 import { detectDialect } from "@api-spec/jv"
 
 // `@api-spec/jv`: standalone schemas
@@ -51,8 +58,8 @@ const validator = new SchemaValidator()
 expectTypeOf(validator.check({ type: "string" }, 1)).toEqualTypeOf<CheckResult>()
 expectTypeOf(validator.results(1, [], { schema: { type: "string" } })).toEqualTypeOf<SchemaResult[]>()
 expectTypeOf(validator.prepare({ type: "string" })).toEqualTypeOf<PreparedSchema>()
-expectTypeOf<CheckResult>().toEqualTypeOf<AjvError[] | CompileIssue | "skip" | null>()
-expectTypeOf(betterAjvErrors([], ["body"], {})).toEqualTypeOf<BetterError[]>()
+expectTypeOf<CheckResult>().toEqualTypeOf<ValidationError[] | CompileIssue | "skip" | null>()
+expectTypeOf(describeErrors([], ["body"], {})).toEqualTypeOf<ErrorDescription[]>()
 expectTypeOf(equal).toEqualTypeOf<(a: unknown, b: unknown) => boolean>()
 expectTypeOf<Segment>().toEqualTypeOf<string | number>()
 expectTypeOf<SchemaResult["path"]>().toEqualTypeOf<Segment[]>()
@@ -103,10 +110,12 @@ new SchemaValidator({ metaValidation: true })
 // @ts-expect-error refSiblings is an enum
 new DocumentValidator({}, { refSiblings: true })
 
-// `@api-spec/jv/internal` (no compatibility guarantee): reachable, typed
+// Lint results of validation errors, the schema object behind a node, one error as an example problem
 expectTypeOf(schemaResults([], [], 1)).toEqualTypeOf<SchemaResult[]>()
-expectTypeOf(standaloneHost()).toEqualTypeOf<SpectralHost>()
-expectTypeOf(oasExampleResults).returns.toEqualTypeOf<SchemaResult[] | undefined>()
+expectTypeOf(plainResults([], ["body"], 1)).toEqualTypeOf<SchemaResult[]>()
+expectTypeOf(rewriteNullable({}, [])).toEqualTypeOf<void>()
+expectTypeOf(rawSchema).returns.toEqualTypeOf<unknown>()
+expectTypeOf(problemFormatter(presets.redocly("oas3_1").wording)({} as ValidationError)).toEqualTypeOf<ExampleProblem>()
 
 // @ts-expect-error an unknown semantics
 exampleValidator({}, { semantics: "vacuum", version: "oas3_1" })

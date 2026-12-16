@@ -4,10 +4,10 @@
 // validated once, its outcome kept relative to the value and placed at each item. Every choice the parameters make
 // (finders, checker, wording, memo key) is made when the validator is created.
 
-import { fromPointer, isObjectLike, isPlainObject, type JsonPath } from "../base.ts"
-import type { SNode } from "../node.ts"
-import type { Scope } from "../types.ts"
-import type { DocumentValidator } from "../document.ts"
+import { fromPointer, isObjectLike, isPlainObject, type JsonPath } from "../core/base.ts"
+import type { SNode } from "../compile/node.ts"
+import type { Scope } from "../core/types.ts"
+import type { DocumentValidator } from "../document/validator.ts"
 import {
   checkerOf,
   shareable,
@@ -16,12 +16,12 @@ import {
   type CheckerSetup,
   type Outcome,
   type Target,
-} from "./checkers.ts"
-import { findersOf } from "./items.ts"
-import type { Finder } from "./finders.ts"
+} from "./check/checker.ts"
+import { findersOf } from "./items/items.ts"
+import type { Finder } from "./items/finders.ts"
 import { isRef, toPointer, valueAt } from "./json.ts"
 import { keyOfParameters, resolveParameters } from "./resolve.ts"
-import { schemaPositions } from "./table-more.ts"
+import { schemaPositions } from "./sites/sites.ts"
 import type {
   ExampleItem,
   ExampleResult,
@@ -72,7 +72,7 @@ type KeyOf = (memo: Memo, item: ExampleItem, node: SNode) => string
 const baseKey = (memo: Memo, item: ExampleItem, node: SNode): string =>
   `${memo.idOf(node)}:${item.scope}:${String(item.allErrors ?? false)}`
 
-/** The wording reads the last segment of the item's path (better-ajv-errors names it; `{subject}`). */
+/** The wording reads the last segment of the item's path (the phrased detail names it; `{subject}`). */
 const lastKey: KeyOf = (memo, item, node) =>
   `${baseKey(memo, item, node)}:${item.at.length === 0 ? "" : String(item.at.at(-1))}`
 
@@ -92,7 +92,7 @@ const keyFor = (parameters: ResolvedExampleParameters, place: Placing, root: unk
   const subject = usesPlaceholder(place.invalid, "subject") || usesPlaceholder(place.errored, "subject")
   let key: KeyOf = baseKey
   if (typeof detail === "function") key = pathKey
-  else if (detail === "betterAjv" || subject) key = lastKey
+  else if (detail === "phrased" || subject) key = lastKey
   return parameters.forbidScopedMembers ? schemaKey(root, key) : key
 }
 
@@ -120,7 +120,7 @@ const schemasOf = (
   }
 }
 
-/** A site validated as one call of Spectral's `oasExample` (`metaValidation: "firstPerSite"`). */
+/** A site's items validated as one unit, the schema compiled once (`metaValidation: "firstPerSite"`). */
 type SiteMode = (validator: Validator, items: readonly ExampleItem[]) => ExampleResult[]
 
 /** An outcome reported as a result of the value (the site mode: no errored kind). */
@@ -131,7 +131,7 @@ const isIssue = (outcome: Outcome): boolean => outcome.errored
 /**
  * The site's items on the node of the first, in its scope: the first defined value checked with the meta-schema; when
  * its schema does not compile there, the later values on the validator without the check (unless OpenAPI 2.0 rewrites,
- * where Spectral compiles a fresh copy per value).
+ * where every value gets a fresh copy, checked).
  */
 const firstPerSite: SiteMode = (validator, items) => {
   const head = items[0]
@@ -183,7 +183,7 @@ class Validator implements ExampleValidator {
     return this.built
   }
 
-  /** The schema of a site on the validator without the meta-schema check (Ajv's later compiles of the same copy). */
+  /** The schema of a site on the validator without the meta-schema check (later compiles of the same copy). */
   laterTarget(pointer: string, first: Target): Target {
     this.later ??= validatorOf(this.setup, "off")
     const node = this.later.nodeAt(pointer)

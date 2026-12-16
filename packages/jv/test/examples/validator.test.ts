@@ -2,7 +2,7 @@
 // per source location, and the formats without a vendor rule (Arazzo inputs, GraphAPI defaults).
 
 import { describe, expect, it } from "vite-plus/test"
-import { exampleSites } from "../../src/examples/table-more.ts"
+import { exampleSites } from "../../src/examples/sites/sites.ts"
 import type { ExampleResult, ExampleValidatorOptions, ExampleVersion, Semantics } from "../../src/examples/types.ts"
 import { exampleValidator, validateExample } from "../../src/examples/validator.ts"
 

@@ -1,18 +1,17 @@
 // Differential test on real AsyncAPI documents: the AsyncAPI document schema check (asyncApiDocumentSchema's
 // `schema` call with allErrors and its prepareResults) and the message example checks
-// (asyncApi2MessageExamplesValidation's `schema` calls) must give Spectral's results. Skips without the corpus.
+// (asyncApi2MessageExamplesValidation's `schema` calls) must give Spectral's results. Skips without the corpus. The
+// kernel of the whole function is checked in @api-spec/lint (test/rules/spectral/asyncapi).
 
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
-import { isObject, type Segment } from "../src/base.ts"
-import { messageExampleResults } from "../src/internal.ts"
-import { SchemaValidator, type AjvError, type SchemaResult } from "../src/index.ts"
+import { isObject, type Segment } from "../src/core/base.ts"
+import { SchemaValidator, type ValidationError, type SchemaResult } from "../src/index.ts"
+import { CORPUS } from "./corpora.ts"
 
 const require = createRequire(import.meta.url)
-const CORPUS =
-  process.env["FAST_LINT_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache"
 
 const { Resolver } = require("@stoplight/json-ref-resolver")
 const { parse: parseYaml } = require("@stoplight/yaml")
@@ -22,9 +21,6 @@ const {
   prepareResults,
 } = require("@stoplight/spectral-rulesets/dist/asyncapi/functions/asyncApiDocumentSchema")
 const { schema: spectralSchema } = require("@stoplight/spectral-functions")
-const messageExamples =
-  require("@stoplight/spectral-rulesets/dist/asyncapi/functions/asyncApi2MessageExamplesValidation").default
-const { mergeTraits } = require("@stoplight/spectral-rulesets/dist/asyncapi/functions/utils/mergeTraits")
 
 const documents = (): string[] => (existsSync(CORPUS) ? readdirSync(CORPUS).filter((f) => f.startsWith("aas-")) : [])
 
@@ -55,7 +51,6 @@ const messages = (doc: unknown): { path: Segment[]; message: Record<string, unkn
 describe.skipIf(documents().length === 0)("AsyncAPI checks on the corpus", () => {
   it("returns Spectral's results for the document schema and message examples", async () => {
     let checks = 0
-    let kernelChecks = 0
     const diffs: string[] = []
     for (const file of documents()) {
       const text = readFileSync(join(CORPUS, file), "utf8")
@@ -77,22 +72,15 @@ describe.skipIf(documents().length === 0)("AsyncAPI checks on the corpus", () =>
           schema,
           allErrors: true,
           missingRefs: "ignore",
-          ...(isResolved ? { prepareResults: (e: AjvError[]) => prepareResults(e) } : {}),
+          ...(isResolved ? { prepareResults: (e: ValidationError[]) => prepareResults(e) } : {}),
         })
         checks++
         if (normalize(expected) !== normalize(actual))
           diffs.push(
-            `${file} document (resolved=${isResolved})\n  spectral=${normalize(expected).slice(0, 300)}\n  fast-lint=${normalize(actual).slice(0, 300)}`,
+            `${file} document (resolved=${isResolved})\n  spectral=${normalize(expected).slice(0, 300)}\n  jv=${normalize(actual).slice(0, 300)}`,
           )
       }
       for (const { path, message } of messages(resolved)) {
-        // the example engine's kernel of asyncApi2MessageExamplesValidation (traits merged first, as the linter does)
-        const oracle = messageExamples(message, null, { ...context, path }) as SchemaResult[] | undefined
-        const host = { validator: mine, resolved: true, invalidOptions: (fn: string) => new TypeError(fn) }
-        const kernel = messageExampleResults(mergeTraits(message), path, host)
-        kernelChecks++
-        if (normalize(oracle) !== normalize(kernel))
-          diffs.push(`${file} ${path.join("/")} (kernel)\n  spectral=${normalize(oracle).slice(0, 300)}`)
         for (const [index, example] of (message["examples"] as unknown[]).entries()) {
           for (const field of ["payload", "headers"]) {
             const value = isObject(example) ? example[field] : undefined
@@ -108,13 +96,13 @@ describe.skipIf(documents().length === 0)("AsyncAPI checks on the corpus", () =>
             checks++
             if (normalize(expected) !== normalize(actual))
               diffs.push(
-                `${file} ${at.join("/")}\n  spectral=${normalize(expected).slice(0, 300)}\n  fast-lint=${normalize(actual).slice(0, 300)}`,
+                `${file} ${at.join("/")}\n  spectral=${normalize(expected).slice(0, 300)}\n  jv=${normalize(actual).slice(0, 300)}`,
               )
           }
         }
       }
     }
-    console.log(`AsyncAPI differential: ${checks} checks (${kernelChecks} kernel), ${diffs.length} differences`)
+    console.log(`AsyncAPI differential: ${checks} checks, ${diffs.length} differences`)
     expect(diffs).toEqual([])
   })
 })

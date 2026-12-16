@@ -3,11 +3,11 @@
 
 import { describe, expect, it } from "vite-plus/test"
 import { expectParity } from "./oracle.ts"
-import { DocumentValidator } from "../src/document.ts"
-import { OP_ITEMS, OP_MERGE_SLOT, OP_MERGE_STATIC, Op, SlotRef } from "../src/eval-ops.ts"
-import { runOps } from "../src/eval-run.ts"
-import { SchemaValidator } from "../src/standalone.ts"
-import { State } from "../src/state.ts"
+import { DocumentValidator } from "../src/document/validator.ts"
+import { OP_ITEMS, OP_MERGE_SLOT, OP_MERGE_STATIC, Op, SlotRef } from "../src/evaluation/ops.ts"
+import { runOps } from "../src/evaluation/run.ts"
+import { SchemaValidator } from "../src/standalone/validator.ts"
+import { State } from "../src/runtime/state.ts"
 
 const MODERN = ["draft2019-09", "draft2020-12"] as const
 const arrays = [[], [1], [1, "a"], ["a", "b", 3]]

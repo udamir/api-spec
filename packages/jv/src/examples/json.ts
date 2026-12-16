@@ -1,9 +1,9 @@
 // JSON values for the example engine: member reads, JSON Pointers (RFC 6901) and their URI fragment form (RFC 6901
 // section 6, with the percent-decoding of RFC 3986), local `$ref` chains, and the short value texts of messages.
-// `pointerToPath` reproduces the fragment decoding of @stoplight/json 3.21.7; written from the RFCs and black-box tests
-// against that package (test/examples/json.differential.test.ts).
+// `pointerToPath` decodes a fragment token by token: percent-decoded, then unescaped; a token that is not valid UTF-8
+// once decoded keeps the escapes that do not decode alone.
 
-import { escapePointerToken, isObjectLike, isPlainObject, type JsonObject, type JsonPath } from "../base.ts"
+import { escapePointerToken, isObjectLike, isPlainObject, type JsonObject, type JsonPath } from "../core/base.ts"
 
 /** The member `key` of an object or array, inherited members included (a plain property read). */
 export const read = (value: object, key: string | number): unknown => Reflect.get(value, key)

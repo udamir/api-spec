@@ -1,6 +1,6 @@
 # JSON-Schema-Test-Suite
 
-The fixtures in this folder are converted by `scripts/convert/validator-json-schema-test-suite.ts` from the JSON-Schema-Test-Suite (https://github.com/json-schema-org/JSON-Schema-Test-Suite, commit e2a68a15cd490750fd6b95e604e4054d7d978d1f), `validation/tests` and `validation/tests/optional`. Each fixture keeps its source file. Where Spectral's Ajv 8 instances disagree with the suite, the case records Ajv's outcome under `spectral` and fast-lint follows it.
+The fixtures in this folder are converted by `scripts/convert/validator-json-schema-test-suite.ts` from the JSON-Schema-Test-Suite (https://github.com/json-schema-org/JSON-Schema-Test-Suite, commit e2a68a15cd490750fd6b95e604e4054d7d978d1f), `validation/tests` and `validation/tests/optional`. Each fixture keeps its source file. Where Spectral's Ajv 8 instances disagree with the suite, the case records Ajv's outcome under `spectral` and aspec lint follows it.
 
 Licence: MIT.
 

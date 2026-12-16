@@ -5,34 +5,13 @@
 ```ts
 
 // @public
-export interface AjvError {
-    emUsed?: boolean;
-    instancePath: string;
-    keyword: string;
-    message: string;
-    params: Record<string, unknown>;
-    propertyName?: string;
-    schemaPath: string;
-}
-
-// @public
-export const betterAjvErrors: (errors: readonly AjvError[], propertyPath: readonly Segment[], targetValue: unknown) => BetterError[];
-
-// @public
-export interface BetterError {
-    readonly error: string;
-    readonly path: string;
-    readonly suggestion?: string;
-}
-
-// @public
 export interface CheckOptions {
     readonly allErrors?: boolean;
     readonly scope?: Scope;
 }
 
 // @public
-export type CheckResult = AjvError[] | CompileIssue | "skip" | null;
+export type CheckResult = ValidationError[] | CompileIssue | "skip" | null;
 
 // @public
 export interface CompileIssue {
@@ -68,6 +47,9 @@ export interface CorePresets {
 }
 
 // @public
+export const describeErrors: (errors: readonly ValidationError[], propertyPath: readonly Segment[], targetValue: unknown) => ErrorDescription[];
+
+// @public
 export type DialectName = "auto" | "draft4" | "draft6" | "draft7" | "draft2019-09" | "draft2020-12";
 
 // @public
@@ -88,7 +70,17 @@ export interface DocumentValidatorOptions extends CoreParameters {
 export const equal: (a: unknown, b: unknown) => boolean;
 
 // @public
+export interface ErrorDescription {
+    readonly error: string;
+    readonly path: string;
+    readonly suggestion?: string;
+}
+
+// @public
 export type MetaValidation = "off" | "first" | "every";
+
+// @public
+export const plainResults: (errors: readonly ValidationError[], path: readonly Segment[], value: unknown) => SchemaResult[];
 
 // @public
 export class PreparedSchema {
@@ -98,10 +90,16 @@ export class PreparedSchema {
 export const presets: CorePresets;
 
 // @public
+export const rawSchema: (node: SchemaNode) => unknown;
+
+// @public
+export const rewriteNullable: (schema: unknown, errors: readonly ValidationError[]) => void;
+
+// @public
 export interface SchemaFunctionOptions extends CheckOptions {
     readonly dialect?: DialectName;
     readonly missingRefs?: "report" | "ignore";
-    readonly prepareResults?: (errors: AjvError[]) => void;
+    readonly prepareResults?: (errors: ValidationError[]) => void;
 }
 
 // @public
@@ -113,6 +111,9 @@ export interface SchemaResult {
     message: string;
     path: Segment[];
 }
+
+// @public
+export const schemaResults: (errors: readonly ValidationError[], path: readonly Segment[], value: unknown) => SchemaResult[];
 
 // @public
 export class SchemaValidator {
@@ -139,6 +140,17 @@ export type Segment = string | number;
 export interface StandaloneCheck {
     readonly allErrors?: boolean;
     readonly dialect?: DialectName;
+}
+
+// @public
+export interface ValidationError {
+    emUsed?: boolean;
+    instancePath: string;
+    keyword: string;
+    message: string;
+    params: Record<string, unknown>;
+    propertyName?: string;
+    schemaPath: string;
 }
 
 ```

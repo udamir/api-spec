@@ -2,14 +2,12 @@
 // with `dataValue`, sites without schemas or a request/response side, primitive roots and members.
 
 import { describe, expect, it } from "vite-plus/test"
-import { typeSchema } from "../../src/examples/graphapi.ts"
-import { holdsExamples } from "../../src/examples/items.ts"
+import { typeSchema } from "../../src/examples/check/graphapi-schemas.ts"
+import { holdsExamples } from "../../src/examples/items/items.ts"
 import { pointerToPath, quote, resolveRef, targetPath, templateText } from "../../src/examples/json.ts"
-import { redoclyProblem } from "../../src/examples/redocly-errors.ts"
-import { messageExampleResults } from "../../src/examples/spectral-asyncapi.ts"
-import { scopeKey } from "../../src/examples/spectral-items.ts"
-import { standaloneHost } from "../../src/examples/spectral-schema.ts"
-import { exampleSites } from "../../src/examples/table-more.ts"
+import { presets } from "../../src/examples/presets.ts"
+import { problemFormatter } from "../../src/examples/wording.ts"
+import { exampleSites } from "../../src/examples/sites/sites.ts"
 import { exampleValidator } from "../../src/examples/validator.ts"
 
 describe("pointers and references", () => {
@@ -43,16 +41,7 @@ describe("pointers and references", () => {
       params: { allowedValues: [null, { a: 1 }] },
       message: "m",
     }
-    expect(redoclyProblem(error).suggest).toEqual([null, '{"a":1}'])
-  })
-
-  it("names the request and response prefixes of oasExample's memo key", () => {
-    expect([
-      scopeKey(["components", "requestBodies"]),
-      scopeKey(["responses", "r"]),
-      scopeKey(["components", "responses", "r"]),
-      scopeKey(["x"]),
-    ]).toEqual(["q", "r", "s", ""])
+    expect(problemFormatter(presets.redocly("oas3_1").wording)(error).suggest).toEqual([null, '{"a":1}'])
   })
 })
 
@@ -131,7 +120,6 @@ describe("sites and items", () => {
     expect(exampleSites(1, "oas3_0")).toEqual([])
     expect(exampleSites({ arazzo: "1.0.0", workflows: {} }, "arazzo1")).toEqual([])
     expect(typeSchema(1)).toEqual({})
-    expect(messageExampleResults({ examples: ["x"] }, ["m"], standaloneHost())).toEqual([])
     const array = exampleValidator([], { semantics: "spectral", version: "oas3_1" })
     expect(array.validateSite("oas:Schema", { example: 1 }, [], null)).toEqual([])
   })

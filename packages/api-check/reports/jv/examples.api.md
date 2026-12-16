@@ -5,17 +5,6 @@
 ```ts
 
 // @public
-export interface AjvError {
-    emUsed?: boolean;
-    instancePath: string;
-    keyword: string;
-    message: string;
-    params: Record<string, unknown>;
-    propertyName?: string;
-    schemaPath: string;
-}
-
-// @public
 export interface CoreParameters {
     readonly acceptBooleanRoot?: boolean;
     readonly cycles?: "cut" | "follow";
@@ -38,13 +27,13 @@ export interface CoreParameters {
 
 // @public
 export interface DetailContext {
-    readonly errors: readonly AjvError[];
+    readonly errors: readonly ValidationError[];
     readonly path: JsonPath;
     readonly value: unknown;
 }
 
 // @public
-export type DetailFormatter = (error: AjvError, context: DetailContext) => string;
+export type DetailFormatter = (error: ValidationError, context: DetailContext) => string;
 
 // @public
 export type DialectName = "auto" | "draft4" | "draft6" | "draft7" | "draft2019-09" | "draft2020-12";
@@ -79,6 +68,15 @@ export interface ExampleParameters extends Omit<CoreParameters, "metaValidation"
     readonly readJsonSchemaDialect?: boolean;
     readonly refValues?: "resolve" | "literal";
     readonly wording?: Wording;
+}
+
+// @public
+export interface ExampleProblem {
+    readonly message: string;
+    readonly missing?: boolean;
+    readonly onKey: boolean;
+    readonly path: JsonPath;
+    readonly suggest?: readonly Suggestion[];
 }
 
 // @public
@@ -161,6 +159,9 @@ export type MetaValidation = "off" | "first" | "every";
 export const presets: Readonly<Record<Semantics, (version: ExampleVersion) => ResolvedExampleParameters>>;
 
 // @public
+export const problemFormatter: (wording: ResolvedWording) => ((error: ValidationError) => ExampleProblem);
+
+// @public
 export interface ResolvedExampleParameters extends Readonly<Required<Omit<ExampleParameters, "multipleOfPrecision" | "wording" | "items" | "dialects">>> {
     readonly dialects: Readonly<Record<ExampleVersion, Exclude<DialectName, "auto">>>;
     readonly items: Readonly<Record<SiteKind, ResolvedItemRules | null>>;
@@ -220,9 +221,20 @@ export interface ValidateExampleOptions extends ExampleValidatorOptions {
 }
 
 // @public
+export interface ValidationError {
+    emUsed?: boolean;
+    instancePath: string;
+    keyword: string;
+    message: string;
+    params: Record<string, unknown>;
+    propertyName?: string;
+    schemaPath: string;
+}
+
+// @public
 export interface Wording {
     readonly decodePaths?: boolean;
-    readonly detail?: "betterAjv" | "ajvAnnotated" | "ajv" | DetailFormatter;
+    readonly detail?: "phrased" | "annotated" | "raw" | DetailFormatter;
     readonly errors?: "grouped" | "each";
     readonly extraAtKey?: boolean;
     readonly normalize?: "none" | "oneSentence";

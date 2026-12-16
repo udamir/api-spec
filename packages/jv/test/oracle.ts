@@ -2,7 +2,7 @@
 
 import { createRequire } from "node:module"
 import { expect } from "vite-plus/test"
-import { SchemaValidator, type AjvError, type DialectName } from "../src/index.ts"
+import { SchemaValidator, type ValidationError, type DialectName } from "../src/index.ts"
 
 const require = createRequire(import.meta.url)
 const AjvBase = require("ajv").default
@@ -49,7 +49,7 @@ export const standardDraft04 = (target: object): void => {
 export type Dialect = Exclude<DialectName, "auto" | "draft6">
 
 interface AjvInstance {
-  compile(schema: unknown): ((data: unknown) => boolean) & { errors?: AjvError[] | null }
+  compile(schema: unknown): ((data: unknown) => boolean) & { errors?: ValidationError[] | null }
   addSchema(schema: unknown, key?: string): unknown
 }
 
@@ -86,7 +86,7 @@ export const spectralAjv = (
   return ajv
 }
 
-const norm = (errors: readonly AjvError[] | null | undefined): string =>
+const norm = (errors: readonly ValidationError[] | null | undefined): string =>
   JSON.stringify(
     (errors ?? []).map((e) => ({
       i: e.instancePath,

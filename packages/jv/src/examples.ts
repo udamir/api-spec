@@ -1,9 +1,9 @@
 /**
  * `@api-spec/jv/examples`: the example-validation engine. Example values of OpenAPI, AsyncAPI, Arazzo and GraphAPI
  * documents validated against their schemas, on one shared validator per document, memoized per source location.
- * Every behaviour in which Spectral, Redocly, Ajv and aspec lint's native rules differ is a parameter
- * (`ExampleParameters`); a vendor is a preset of them (`presets`), resolved per document version, and options override
- * any of them. No runtime dependency, no Node built-in. Frozen public API (semver).
+ * Every behaviour in which example validation engines differ is a parameter (`ExampleParameters`); a preset is a
+ * named set of them (`presets`), resolved per document version, and options override any of them. No runtime
+ * dependency, no Node built-in. Frozen public API (semver).
  *
  * @packageDocumentation
  */
@@ -35,10 +35,11 @@ export type {
   Templates,
   Wording,
 } from "./examples/types.ts"
-export type { AjvError, DialectName } from "./types.ts"
+export type { ValidationError, DialectName } from "./core/types.ts"
 export type { CoreParameters, MetaValidation } from "./parameters.ts"
 export { presets } from "./examples/presets.ts"
 export { resolveParameters } from "./examples/resolve.ts"
 export { exampleValidator, validateExample, type ValidateExampleOptions } from "./examples/validator.ts"
-export { exampleSites, schemaPositions } from "./examples/table-more.ts"
-export { holdsExamples } from "./examples/items.ts"
+export { exampleSites, schemaPositions } from "./examples/sites/sites.ts"
+export { holdsExamples } from "./examples/items/items.ts"
+export { problemFormatter, type ExampleProblem } from "./examples/wording.ts"

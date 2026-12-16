@@ -1,12 +1,12 @@
-// The wording of example results (`Wording`): Ajv's errors become problems below the item's value (selected and
-// ordered as better-ajv-errors groups them or one per error, worded by a built-in detail or a function, with
-// suggestions, Spectral's notes, members reported at their key, paths decoded or not), then results at the item, in
-// the message templates. Compiled once per validator: the choices are made here, not per result.
+// The wording of example results (`Wording`): validation errors become problems below the item's value (grouped
+// in a tree by instance path or one per error, worded by a built-in detail or a function, with suggestions,
+// notes on array items and unmatched combinators, members reported at their key, paths decoded or not), then results
+// at the item, in the message templates. Compiled once per validator: the choices are made here, not per result.
 
-import { fromPointer, itemAt, type JsonPath } from "../base.ts"
-import { allowedValues, closest, groupErrors, valueAt, wordGroup, type ErrorGroup } from "../better-errors.ts"
-import { describeArrayItem, describeCombinator, unmatchedCombinators } from "../spectral-results.ts"
-import type { AjvError } from "../types.ts"
+import { fromPointer, itemAt, type JsonPath } from "../core/base.ts"
+import { allowedValues, closest, groupErrors, valueAt, wordGroup, type ErrorGroup } from "../results/grouped-errors.ts"
+import { describeArrayItem, describeCombinator, unmatchedCombinators } from "../results/notes.ts"
+import type { ValidationError } from "../core/types.ts"
 import { quote, templateText } from "./json.ts"
 import type { DetailFormatter, ExampleItem, ExampleResult, ResolvedWording, Suggestion } from "./types.ts"
 
@@ -38,20 +38,20 @@ export const MISSING: Outcome = { problems: [{ path: [], message: "", onKey: fal
 /** A detail as the wording computes it: the group, where its item is and its value. */
 type Detail = (group: ErrorGroup, item: JsonPath, value: unknown) => string
 
-const isExtra = (error: AjvError): boolean =>
+const isExtra = (error: ValidationError): boolean =>
   error.keyword === "additionalProperties" || error.keyword === "unevaluatedProperties"
 
-const extraName = (error: AjvError): string =>
+const extraName = (error: ValidationError): string =>
   String(error.params["additionalProperty"] ?? error.params["unevaluatedProperty"])
 
 /** The allowed values of an `enum` error. */
-const enumValues = (error: AjvError): readonly unknown[] | undefined => {
+const enumValues = (error: ValidationError): readonly unknown[] | undefined => {
   const allowed: unknown = error.params["allowedValues"]
   return error.keyword === "enum" && Array.isArray(allowed) ? allowed : undefined
 }
 
-/** Ajv's message with Redocly's additions: an enum's values, `type`, the property's name, the unexpected member. */
-export const annotated = (error: AjvError): string => {
+/** The error's message annotated: an enum's values, `type`, the property's name, the unexpected member. */
+export const annotated = (error: ValidationError): string => {
   const values = enumValues(error)
   let message = error.message
   if (values !== undefined) message += ` ${values.map((value) => `"${templateText(value)}"`).join(", ")}`
@@ -62,7 +62,7 @@ export const annotated = (error: AjvError): string => {
   return isExtra(error) ? `${message} \`${extraName(error)}\`` : message
 }
 
-const first = (group: ErrorGroup): AjvError => itemAt(group.errors, 0)
+const first = (group: ErrorGroup): ValidationError => itemAt(group.errors, 0)
 
 const decode = (segment: string): string => segment.replaceAll("~1", "/").replaceAll("~0", "~")
 
@@ -87,8 +87,8 @@ const formatter =
 const detailOf = (wording: ResolvedWording): Detail => {
   const detail = wording.detail
   if (typeof detail === "function") return formatter(detail, wording.decodePaths)
-  if (detail === "betterAjv") return (group, item, value) => wordGroup(group, item, value).error
-  if (detail === "ajvAnnotated") return (group) => annotated(first(group))
+  if (detail === "phrased") return (group, item, value) => wordGroup(group, item, value).error
+  if (detail === "annotated") return (group) => annotated(first(group))
   return (group) => first(group).message
 }
 
@@ -110,7 +110,7 @@ const withClosest = (text: string, group: ErrorGroup, value: unknown): string =>
   return best === undefined ? text : `${text}. Did you mean "${best}"?`
 }
 
-/** How problems are made from Ajv's errors (`Wording` without its templates). */
+/** How problems are made from validation errors (`Wording` without its templates). */
 export interface ProblemWording {
   readonly errors: ResolvedWording["errors"]
   readonly notes: boolean
@@ -122,7 +122,7 @@ export interface ProblemWording {
 
 export const problemWording = (wording: ResolvedWording): ProblemWording => ({ ...wording, detail: detailOf(wording) })
 
-const groupsOf = (wording: ProblemWording, errors: readonly AjvError[]): ErrorGroup[] =>
+const groupsOf = (wording: ProblemWording, errors: readonly ValidationError[]): ErrorGroup[] =>
   wording.errors === "grouped"
     ? groupErrors(errors)
     : errors.map((error) => ({ errors: [error], enumOnly: error.keyword === "enum" }))
@@ -154,15 +154,32 @@ const problemOf = (words: Words, group: ErrorGroup): ExampleProblem => {
   return allowed === undefined ? place : { ...place, suggest: allowed.map(suggestion) }
 }
 
-/** The problems of Ajv's errors of `value`, an item at `item`. */
+/** The problems of the validation errors of `value`, an item at `item`. */
 export const problemsOf = (
   wording: ProblemWording,
-  errors: readonly AjvError[],
+  errors: readonly ValidationError[],
   item: JsonPath,
   value: unknown,
 ): ExampleProblem[] => {
   const words: Words = { wording, item, value, unmatched: wording.notes ? unmatchedCombinators(errors) : null }
   return groupsOf(wording, errors).map((group) => problemOf(words, group))
+}
+
+/** The one problem of a single error, with no item path or value (a wording that reads neither). */
+const errorProblem = (wording: ProblemWording, error: ValidationError): ExampleProblem =>
+  itemAt(problemsOf(wording, [error], [], undefined), 0)
+
+/**
+ * A function that words one validation error as an example problem, as an example check with `wording` words each
+ * error of its own: the error's detail (`wording.detail`), the closest allowed value or the allowed values of an
+ * `enum` error (`wording.suggestions`), the notes when `wording.notes` is on, and the place below the value (at the
+ * key of an unexpected member with `wording.extraAtKey`). The error is worded alone, with no item path or value.
+ *
+ * @param wording - The resolved wording, for example `presets.<name>(version).wording`.
+ */
+export const problemFormatter = (wording: ResolvedWording): ((error: ValidationError) => ExampleProblem) => {
+  const resolved = problemWording(wording)
+  return (error) => errorProblem(resolved, error)
 }
 
 /** Quoted strings of a detail (kept as written: values from the document). */

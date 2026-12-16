@@ -1,24 +1,11 @@
 // Public types of `@api-spec/jv/examples`, the example-validation engine. Types only: no runtime code lives here.
 
-import type { JsonPath, Segment } from "../base.ts"
+import type { JsonPath, Segment } from "../core/base.ts"
 import type { CoreParameters, MetaValidation } from "../parameters.ts"
-import type { AjvError, DialectName, Scope } from "../types.ts"
+import type { ValidationError, DialectName, Scope } from "../core/types.ts"
+import type { Semantics } from "./presets.ts"
 
-export type { JsonPath, Scope, Segment }
-
-/**
- * The preset whose values the validation starts from (`presets`):
- * - `spectral`: spectral-rulesets' `oasExample` / `asyncApi2MessageExamplesValidation` / parser-js message examples
- *   (Spectral's items, Ajv options and better-ajv-errors wording, OpenAPI 2.0 `x-nullable` and 3.0 `nullable`);
- * - `redocly`: Redocly CLI's Ajv fork (a 2020-12 view of the bundle, `cycles: "follow"`, `discriminator: true`,
- *   `multipleOfPrecision: 6`, `u`-flag patterns, `$ref` siblings applied in every version, no ajv-errors
- *   `errorMessage`, closed objects outside composition branches, its wording, `suggest`, "Example validation errored"
- *   compile reports);
- * - `native`: Spectral's verdicts with aspec lint's wording, `$ref` siblings applied from OpenAPI 3.1 (and JSON
- *   Schema 2019-09) on;
- * - `ajv`: a plain Ajv 8.20.0 with ajv-formats (Ajv's verdicts and messages, one result per error) on the native items.
- */
-export type Semantics = "spectral" | "redocly" | "native" | "ajv"
+export type { JsonPath, Scope, Segment, Semantics }
 
 /** The document's specification and version (`oas2`, `oas3_0` … `oas3_2`, `async2`, `async3`, `arazzo1`, `graphapi1`). */
 export type ExampleVersion = "oas2" | "oas3_0" | "oas3_1" | "oas3_2" | "async2" | "async3" | "arazzo1" | "graphapi1"
@@ -45,11 +32,11 @@ export interface SchemaPosition {
 }
 
 /**
- * When a schema is checked against its meta-schema: the core values (`MetaValidation`), or `firstPerSite`, Spectral's
- * `oasExample` on OpenAPI documents: a site's values are one call, which compiles the schema once, so only the
- * site's first value is checked (in OpenAPI 2.0, where Spectral compiles a fresh copy per value, every value is); a
- * single `validate` is a call of its own (checked). A compile issue is then a result of the value (`templates.invalid`,
- * kind `invalid`), as Spectral reports it. With `closed`, `firstPerSite` is `every`.
+ * When a schema is checked against its meta-schema: the core values (`MetaValidation`), or `firstPerSite` on OpenAPI
+ * documents: a site's values are validated as one unit that compiles the schema once, so only the site's first value
+ * is checked against the meta-schema (OpenAPI 2.0: every value); a single `validate` is a unit of its own (checked).
+ * A compile issue is then a result of the value (`templates.invalid`, kind `invalid`). With `closed`, `firstPerSite`
+ * is `every`.
  */
 export type ExampleMetaValidation = MetaValidation | "firstPerSite"
 
@@ -60,11 +47,11 @@ export interface DetailContext {
   /** The written path of the result (the item's path, then the error's instance path). */
   readonly path: JsonPath
   /** The errors of the result: one, or (`errors: "grouped"`) every `enum` error of a level. */
-  readonly errors: readonly AjvError[]
+  readonly errors: readonly ValidationError[]
 }
 
 /** A wording of one error of a result (the first of its group). */
-export type DetailFormatter = (error: AjvError, context: DetailContext) => string
+export type DetailFormatter = (error: ValidationError, context: DetailContext) => string
 
 /** The message templates; `{name}` placeholders, other text literal. */
 export interface Templates {
@@ -79,31 +66,32 @@ export interface Templates {
 /** How results are worded and placed. */
 export interface Wording {
   /**
-   * Which errors become results: `grouped` as better-ajv-errors groups them (a tree by instance path, redundant
-   * `anyOf` levels and enum-only levels with siblings dropped, all `enum` errors of a level in one result), or `each`
-   * Ajv error in Ajv's order (Redocly, Ajv).
+   * Which errors become results: `grouped` (a tree by instance path, redundant `anyOf` levels and enum-only levels
+   * with siblings dropped, all `enum` errors of a level in one result), or `each` error, one result per error in
+   * validation order.
    */
   readonly errors?: "grouped" | "each"
   /**
-   * The text of one error: `betterAjv` (better-ajv-errors' text: Spectral, native), `ajvAnnotated` (Ajv's message with
-   * Redocly's additions: `type ` before type errors, `` `name` property `` before a member's error, an enum's values,
-   * the unexpected member's name), `ajv` (Ajv's message), or a function. A function makes the outcome memo key on the
-   * whole path of the value and the validator cache key on the function's identity.
+   * The text of one error: `phrased` (the message after the offending member's name or the value's type; an enum
+   * group lists every allowed value), `annotated` (the error's message with additions: `type ` before type errors,
+   * `` `name` property `` before a member's error, an enum's values, the unexpected member's name), `raw` (the error's
+   * message), or a function. A function makes the outcome memo key on the whole path of the value and the validator
+   * cache key on the function's identity.
    */
-  readonly detail?: "betterAjv" | "ajvAnnotated" | "ajv" | DetailFormatter
+  readonly detail?: "phrased" | "annotated" | "raw" | DetailFormatter
   /**
-   * Spectral's `schema` function notes: an array item's `"N" property` named `Item at index N`, and a note after an
-   * unmatched `oneOf`/`anyOf`.
+   * Notes in the text: an array item's `"N" property` named `Item at index N`, and a note after an unmatched
+   * `oneOf`/`anyOf`.
    */
   readonly notes?: boolean
   /**
    * Suggestions of an `enum` error: `closest` joins the closest allowed string to the text (`. Did you mean "x"?`),
-   * `allowed` lists every allowed value in the result's `suggest` (Redocly), `none`.
+   * `allowed` lists every allowed value in the result's `suggest`, `none`.
    */
   readonly suggestions?: "none" | "closest" | "allowed"
-  /** An unexpected member (`additionalProperties`, `unevaluatedProperties`) is reported at its key (Redocly's `reportOnKey`). */
+  /** An unexpected member (`additionalProperties`, `unevaluatedProperties`) is reported at its key. */
   readonly extraAtKey?: boolean
-  /** Result paths decode `~1` and `~0` in the error's instance path (Redocly); default: the pointer split on `/` as written. */
+  /** Result paths decode `~1` and `~0` in the error's instance path; default: the pointer split on `/` as written. */
   readonly decodePaths?: boolean
   /**
    * `oneSentence`: the detail on one line and in one sentence (whitespace collapsed, `. X` joined as `; x`, trailing
@@ -125,40 +113,40 @@ export type ItemMember = "example" | "examples" | "x-example" | "default"
 export interface ItemRules {
   /** The members read, in order (media types: `example`, `examples`; schemas: `example`, `examples`, `default`). */
   readonly members?: readonly ItemMember[]
-  /** A media type's, parameter's or header's `example` hides its `examples` (Spectral, Redocly's media types). */
+  /** A media type's, parameter's or header's `example` hides its `examples`. */
   readonly exampleHidesExamples?: boolean
   /** The `examples` map holds Example Objects (`exampleObjects`, OpenAPI 3) or the values themselves (`values`, OpenAPI 2.0 by MIME type). */
   readonly examplesMap?: "exampleObjects" | "values"
-  /** An `examples` array is read as a map of its indexes (Spectral's `Object.keys` of any object). */
+  /** An `examples` array is read as a map of its indexes (`"0"`, `"1"`, …). */
   readonly arrayAsMap?: boolean
   /** The members of an Example Object that hold its value, the first defined wins (default `dataValue`, then `value`). */
   readonly valueFields?: readonly ("dataValue" | "value")[]
   /** An Example Object with `externalValue` is not validated. */
   readonly skipExternal?: boolean
-  /** An Example Object without a value is an item without a value: reported with `templates.missing` (Spectral). */
+  /** An Example Object without a value is an item without a value: reported with `templates.missing`. */
   readonly reportMissingValue?: boolean
   /**
    * A `$ref` member of an `examples` map: `atTarget` followed and validated at the target's path (shared by every site
-   * that reaches it; default), `inPlace` resolved and validated at the site (Spectral), `skip` not followed: read as
-   * written, so only a value next to the `$ref` is validated, and none is a missing value (Redocly's parameters).
+   * that reaches it; default), `inPlace` resolved and validated at the site, `skip` not followed: read as
+   * written, so only a value next to the `$ref` is validated, and none is a missing value.
    */
   readonly exampleRefs?: "inPlace" | "atTarget" | "skip"
-  /** A media type's `example` that is a `$ref` is followed to the target's path (Redocly); default: validated at the site. */
+  /** A media type's `example` that is a `$ref` is followed to the target's path; default: validated at the site. */
   readonly exampleRefAtTarget?: boolean
-  /** Sites without a request or response side have no items (Redocly's media types). */
+  /** Sites without a request or response side have no items. */
   readonly requireSide?: boolean
-  /** Sites without a `schema` member have items too (Spectral; they validate to nothing). */
+  /** Sites without a `schema` member have items too (they validate to nothing). */
   readonly withoutSchema?: boolean
-  /** The API side of the items: the site's, always `request` (Redocly's parameters), always `response`, or `none`. */
+  /** The API side of the items: the site's, always `request`, always `response`, or `none`. */
   readonly side?: "site" | "request" | "response" | "none"
-  /** An `examples` array item is reported at the index of its first equal entry (Redocly's `indexOf`; a parity quirk). */
+  /** An `examples` array item is reported at the index of its first equal entry. */
   readonly duplicatesAtFirstIndex?: boolean
   /**
-   * A schema that does not compile is reported at the site's `schema` child with `compileIssueAt: "schema"` (Redocly's
-   * schema rule, `parentLocation.child('schema')`; a parity quirk); default: at the schema itself.
+   * A schema that does not compile is reported at the site's `schema` child with `compileIssueAt: "schema"`;
+   * default: at the schema itself.
    */
   readonly erroredAtChild?: boolean
-  /** A schema's `example: null` is skipped when the schema is typed and `nullable: true` (Redocly; a parity quirk). */
+  /** A schema's `example: null` is skipped when the schema is typed and `nullable: true`. */
   readonly skipNullOfNullable?: boolean
   /** An AsyncAPI message's `payload` is validated only when its `schemaFormat` is a JSON Schema format (native). */
   readonly jsonSchemaFormatsOnly?: boolean
@@ -174,21 +162,21 @@ export interface ExampleParameters extends Omit<CoreParameters, "metaValidation"
   readonly metaValidation?: ExampleMetaValidation
   /** The dialect of each version's schemas (merged one by one over the preset's). `closed` validates in 2020-12. */
   readonly dialects?: Partial<Record<ExampleVersion, Exclude<DialectName, "auto">>>
-  /** OpenAPI 3.1 and 3.2: the dialect `jsonSchemaDialect` names, when it names a JSON Schema draft (Spectral). */
+  /** OpenAPI 3.1 and 3.2: the dialect `jsonSchemaDialect` names, when it names a JSON Schema draft. */
   readonly readJsonSchemaDialect?: boolean
   /**
    * Objects that declare `properties` or `patternProperties` are closed (`unevaluatedProperties: false`), except
-   * `allOf` branches and anything below `anyOf`, `oneOf` or `not`: Redocly's `defaultUnevaluatedProperties`. Validates
+   * `allOf` branches and anything below `anyOf`, `oneOf` or `not`. Validates
    * in JSON Schema 2020-12 (OpenAPI 2.0/3.0 draft-4 bounds rewritten).
    */
   readonly closed?: boolean
-  /** Every error of every value (Redocly); default: the first, except AsyncAPI message examples (always every error). */
+  /** Every error of every value; default: the first, except AsyncAPI message examples (always every error). */
   readonly allErrors?: boolean
-  /** A `$ref` example value: `resolve`d and validated as its target (Spectral, native), or validated `literal`ly (Redocly). */
+  /** A `$ref` example value: `resolve`d and validated as its target, or validated `literal`ly as written. */
   readonly refValues?: "resolve" | "literal"
-  /** Where a schema that does not compile is reported: at the `value`, or at the `schema` (Redocly). */
+  /** Where a schema that does not compile is reported: at the `value`, or at the `schema`. */
   readonly compileIssueAt?: "value" | "schema"
-  /** A `readOnly` member in a request example or a `writeOnly` member in a response example is a problem (Redocly). */
+  /** A `readOnly` member in a request example or a `writeOnly` member in a response example is a problem. */
   readonly forbidScopedMembers?: boolean
   /** How results are worded and placed (merged one level over the preset's, `templates` too). */
   readonly wording?: Wording
@@ -208,7 +196,7 @@ export type ResolvedWording = Readonly<
 export interface ResolvedExampleParameters extends Readonly<
   Required<Omit<ExampleParameters, "multipleOfPrecision" | "wording" | "items" | "dialects">>
 > {
-  /** Ajv's `multipleOfPrecision`, `undefined` for none. */
+  /** `multipleOf` holds when the quotient is within `1e-<digits>` of an integer; `undefined`: exact. */
   readonly multipleOfPrecision: number | undefined
   /** The dialect of every version's schemas. */
   readonly dialects: Readonly<Record<ExampleVersion, Exclude<DialectName, "auto">>>
@@ -227,7 +215,7 @@ export interface ExampleValidatorOptions extends ExampleParameters {
   /** Parameters merged over the preset before the options' own (a host-defined preset: `{ ...presets.native(v), … }`). */
   readonly parameters?: ExampleParameters
   /**
-   * The schema positions of the document, for the views that close objects (Redocly, native `closed`); default: the
+   * The schema positions of the document, for the views that close objects (`closed`); default: the
    * built-in table of schema positions per format (`schemaPositions`). A linter passes the schema nodes its walk saw.
    */
   readonly schemas?: () => readonly SchemaPosition[]
@@ -248,7 +236,7 @@ export interface ExampleItem {
   readonly scope: Scope
   /** The member of the site the value comes from. */
   readonly member: ExampleMember
-  /** Validate with every error (Spectral's AsyncAPI functions), else the parameters' `allErrors`. */
+  /** Validate with every error (AsyncAPI message examples), else the parameters' `allErrors`. */
   readonly allErrors?: boolean
   /** Where a schema that does not compile is reported with `compileIssueAt: "schema"` (default: the schema pointer). */
   readonly erroredAt?: JsonPath
@@ -259,7 +247,7 @@ export interface ExampleItem {
   readonly shared?: boolean
 }
 
-/** Redocly's `suggest`: the allowed values of an `enum` error. */
+/** A suggestion: one allowed value of an `enum` error. */
 export type Suggestion = string | number | boolean | null
 
 /** One problem, at a written path of the bundle; the caller maps it to its origin. */
@@ -268,9 +256,9 @@ export interface ExampleResult {
   readonly path: JsonPath
   /** The message, in the parameters' wording. */
   readonly message: string
-  /** Report at the key (Redocly's reportOnKey for unexpected members). */
+  /** Report at the key, not the value (unexpected members with `extraAtKey`). */
   readonly onKey: boolean
-  /** Redocly's `suggest`: the allowed values of an `enum` error. */
+  /** The allowed values of an `enum` error, as suggestions. */
   readonly suggest?: readonly Suggestion[]
   /** `invalid`: the value fails the schema; `errored`: the schema does not compile. */
   readonly kind: "invalid" | "errored"

@@ -7,14 +7,13 @@ import { join } from "node:path"
 import * as fc from "fast-check"
 import { describe, expect, it } from "vite-plus/test"
 import { pointerToPath } from "../../src/examples/json.ts"
+import { CORPUS } from "../corpora.ts"
 
 const require = createRequire(import.meta.url)
 const stoplight = require("@stoplight/json") as { pointerToPath: (pointer: string) => unknown }
 const { parse: parseYaml } = require("@stoplight/yaml")
 
-const RUNS = Number(process.env["FAST_LINT_RUNS"] ?? (process.env["FAST_LINT_FULL"] === "1" ? 50000 : 5000))
-const CORPUS =
-  process.env["FAST_LINT_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache"
+const RUNS = Number(process.env["ASPEC_LINT_RUNS"] ?? (process.env["ASPEC_LINT_FULL"] === "1" ? 50000 : 5000))
 
 /** Pieces of pointer texts: separators, tilde escapes, valid and broken percent-escapes, other characters. */
 const PIECES = [
