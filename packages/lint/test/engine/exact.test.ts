@@ -1,4 +1,4 @@
-// Exact-pointer suppressions (design 13 F8): an entry suppresses results of its rules at exactly its source and path.
+// Exact suppressions (ignore-file entries): an entry suppresses results of its rules at exactly its source and path.
 
 import type { ExactSuppression, NativeRule } from "../../src/core/index.ts"
 import { oas3 } from "../../src/model/index.ts"
@@ -21,7 +21,6 @@ const summary: NativeRule = nativeRule("summary", ["oas:Operation"], {
   code: "operation-summary",
   canonical: "operation-summary-defined",
   aliases: ["OPERATION_SUMMARY"],
-  locations: { missingMember: "member" },
   check: (_node, context) => {
     context.report({ message: "no summary", path: ["summary"] })
     context.report({ message: "below", path: ["responses", "x"] })
@@ -53,7 +52,7 @@ const run = async (suppressions: readonly ExactSuppression[] | undefined, counte
 const ALL = [
   "rule-error 0 info",
   "operation-summary 1 paths//pets/get/summary",
-  "invalid-ref 0 components/schemas/Gone/$ref",
+  "unresolved-reference 0 components/schemas/Gone/$ref",
   "operation-summary 1 paths//pets/get/responses/x",
 ]
 
@@ -86,7 +85,7 @@ describe("exact suppressions", () => {
     expect(counters.suppressed).toBe(0)
   })
 
-  it("suppress in every source with `anySource` (vacuum's ignore files), with or without exact entries", async () => {
+  it("suppress in every source with `anySource`, with or without exact entries", async () => {
     const summaryPath = [...OPERATION, "summary"]
     const anywhere: ExactSuppression = { anySource: true, path: summaryPath, rules: ["summary"] }
     const filtered = ALL.filter((line) => !line.endsWith("/summary"))
@@ -99,7 +98,7 @@ describe("exact suppressions", () => {
       { source: SOURCE, path: [...OPERATION, "summary"], rules: [] },
       { source: SOURCE, path: [...OPERATION, "summary"], rules: ["x"] },
       { source: SOURCE, path: ["info"], rules: [] },
-      { source: SOURCE, path: ["components", "schemas", "Gone", "$ref"], rules: ["invalid-ref"] },
+      { source: SOURCE, path: ["components", "schemas", "Gone", "$ref"], rules: ["unresolved-reference"] },
     ]
     expect(await run(entries)).toEqual(["rule-error 0 info", "operation-summary 1 paths//pets/get/responses/x"])
     expect(await run([{ source: SOURCE, path: ["info"], rules: ["rule-error"] }])).toEqual(
@@ -112,7 +111,7 @@ describe("exact suppressions", () => {
     const summaryEntry = { source: SOURCE, path: [...OPERATION, "summary"], rules: ["summary"] }
     const byCode = { source: SOURCE, path: [...OPERATION, "summary"], rules: ["operation-summary"] }
     const unused = { source: SOURCE, path: OPERATION, rules: ["summary"] }
-    const ref = { source: SOURCE, path: ["components", "schemas", "Gone", "$ref"], rules: ["invalid-ref"] }
+    const ref = { source: SOURCE, path: ["components", "schemas", "Gone", "$ref"], rules: ["unresolved-reference"] }
     await run([unused, summaryEntry, byCode, ref], counters)
     expect(counters.usedSuppressions).toEqual([ref, summaryEntry, byCode])
     expect(counters.suppressed).toBe(2)

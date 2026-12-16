@@ -1,0 +1,199 @@
+{
+  "types": {
+    "AuthorizationCode": [
+      "oas:OAuthFlow"
+    ],
+    "Callback": [
+      "oas:Callback"
+    ],
+    "Channel": [
+      "asyncapi:Channel"
+    ],
+    "ClientCredentials": [
+      "oas:OAuthFlow"
+    ],
+    "Components": [
+      "oas:Components",
+      "asyncapi:Components",
+      "arazzo:Components"
+    ],
+    "Contact": [
+      "oas:Contact",
+      "asyncapi:Contact"
+    ],
+    "CorrelationId": [
+      "asyncapi:CorrelationId"
+    ],
+    "Criterion": [
+      "arazzo:Criterion"
+    ],
+    "Discriminator": [
+      "oas:Discriminator"
+    ],
+    "Encoding": [
+      "oas:Encoding"
+    ],
+    "Example": [
+      "oas:Example"
+    ],
+    "ExternalDocs": [
+      "oas:ExternalDocs",
+      "asyncapi:ExternalDocs"
+    ],
+    "FailureAction": [
+      "arazzo:FailureAction"
+    ],
+    "Header": [
+      "oas:Header"
+    ],
+    "ImplicitFlow": [
+      "oas:OAuthFlow"
+    ],
+    "Info": [
+      "oas:Info",
+      "asyncapi:Info",
+      "arazzo:Info"
+    ],
+    "License": [
+      "oas:License",
+      "asyncapi:License"
+    ],
+    "Link": [
+      "oas:Link"
+    ],
+    "MediaType": [
+      "oas:MediaType"
+    ],
+    "Message": [
+      "asyncapi:Message"
+    ],
+    "MessageExample": [
+      "asyncapi:MessageExample"
+    ],
+    "MessageTrait": [
+      "asyncapi:MessageTrait"
+    ],
+    "NamedSchemas": [
+      "oas:Components"
+    ],
+    "OAuth2Flows": [
+      "oas:OAuthFlows"
+    ],
+    "OAuthFlow": [
+      "oas:OAuthFlow",
+      "asyncapi:OAuthFlow"
+    ],
+    "OAuthFlows": [
+      "oas:OAuthFlows",
+      "asyncapi:OAuthFlows"
+    ],
+    "Operation": [
+      "oas:Operation",
+      "asyncapi:Operation"
+    ],
+    "OperationTrait": [
+      "asyncapi:OperationTrait"
+    ],
+    "Parameter": [
+      "oas:Parameter",
+      "asyncapi:Parameter",
+      "arazzo:Parameter"
+    ],
+    "PasswordFlow": [
+      "oas:OAuthFlow"
+    ],
+    "PathItem": [
+      "oas:PathItem"
+    ],
+    "Paths": [
+      "oas:Paths"
+    ],
+    "Replacement": [
+      "arazzo:Replacement"
+    ],
+    "Reply": [
+      "asyncapi:Reply"
+    ],
+    "ReplyAddress": [
+      "asyncapi:ReplyAddress"
+    ],
+    "RequestBody": [
+      "oas:RequestBody",
+      "arazzo:RequestBody"
+    ],
+    "Response": [
+      "oas:Response"
+    ],
+    "Responses": [
+      "oas:Responses"
+    ],
+    "Root": [
+      "oas:Document",
+      "asyncapi:Document",
+      "arazzo:Document"
+    ],
+    "Schema": [
+      "oas:Schema",
+      "asyncapi:Schema"
+    ],
+    "SecurityRequirement": [
+      "oas:SecurityRequirement"
+    ],
+    "SecurityScheme": [
+      "oas:SecurityScheme",
+      "asyncapi:SecurityScheme"
+    ],
+    "SecuritySchemeFlows": [
+      "oas:OAuthFlows"
+    ],
+    "Server": [
+      "oas:Server",
+      "asyncapi:Server"
+    ],
+    "ServerVariable": [
+      "oas:ServerVariable",
+      "asyncapi:ServerVariable"
+    ],
+    "SourceDescription": [
+      "arazzo:SourceDescription"
+    ],
+    "Step": [
+      "arazzo:Step"
+    ],
+    "Steps": [
+      "arazzo:Step"
+    ],
+    "SuccessAction": [
+      "arazzo:SuccessAction"
+    ],
+    "Tag": [
+      "oas:Tag",
+      "asyncapi:Tag"
+    ],
+    "Workflow": [
+      "arazzo:Workflow"
+    ],
+    "Workflows": [
+      "arazzo:Workflow"
+    ],
+    "XML": [
+      "oas:XML"
+    ]
+  },
+  "unmapped": [
+    "SchemaProperties",
+    "MediaTypesMap",
+    "ParameterItems",
+    "ResponsesMap",
+    "ExamplesMap",
+    "HeadersMap",
+    "SecuritySchemesMap",
+    "ServerVariablesMap",
+    "TagList",
+    "ServerList",
+    "SecurityRequirementList",
+    "ParameterList",
+    "PathMap",
+    "Any"
+  ]
+}

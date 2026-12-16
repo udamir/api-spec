@@ -10,7 +10,7 @@ import type { LintResult } from "../../src/core/index.ts"
 import { lint } from "../../src/engine/index.ts"
 import { bundle } from "../../src/resolve/index.ts"
 import { afterAll, describe, expect, it } from "vite-plus/test"
-import { loadRuleset, migrateWithRules } from "../../src/config/index.ts"
+import { loadRuleset } from "../../src/config/index.ts"
 
 const dir = mkdtempSync(join(tmpdir(), "superset-"))
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
@@ -37,14 +37,11 @@ const lintOn = async (
   const source = join(dir, "api.yaml")
   const bundled = await bundle(parseDocument(document, source), {
     readFile: () => Promise.reject(new Error("no files")),
-    parse: (text, uri) => parseDocument(text, uri, { referenced: true }),
+    parse: (text, uri) => parseDocument(text, uri),
   })
   const results: LintResult[] = await lint(bundled, ruleset.forSource(source, []), { engine })
   return results.map((r) => `${r.code} ${r.path.join("/")} ${r.message}`)
 }
-
-/** The results on the default engine. */
-const lintWith = (config: string, document: string): Promise<string[]> => lintOn(config, document)
 
 /** The results on every engine, which must agree. */
 const lintAll = async (config: string, document: string): Promise<string[]> => {
@@ -114,10 +111,10 @@ describe("path targets", () => {
 `
     expect(await lintAll(config, API)).toEqual([
       "trailing paths//pets/ ends with a slash",
-      'methods paths//pets//get/operationId "x" must match the pattern "^y"',
-      "methods paths//pets//get/x-a/b 1 must be equal to 2",
-      'methods paths//pets//post/responses/400/description "bad" must match the pattern "^good"',
-      'methods paths//pets//post/responses/401/description "bad" must match the pattern "^good"',
+      'methods paths//pets//get/operationId Value "x" of "operationId" does not match "^y"',
+      'methods paths//pets//get/x-a/b "x-a/b" is 1, not 2',
+      'methods paths//pets//post/responses/400/description Value "bad" of "description" does not match "^good"',
+      'methods paths//pets//post/responses/401/description Value "bad" of "description" does not match "^good"',
     ])
   })
 
@@ -143,9 +140,9 @@ paths:
     get: { operationId: x, responses: {} }
 `
     expect(await lintAll(config, api)).toEqual([
-      "escaped paths//pets/{id}/x-a* 1 must be equal to 2",
-      "escaped paths//pets/{id}/x-a~b 1 must be equal to 3",
-      'escaped paths//pets/{id}/get/operationId "x" must match the pattern "^y"',
+      'escaped paths//pets/{id}/x-a* "x-a*" is 1, not 2',
+      'escaped paths//pets/{id}/x-a~b "x-a~b" is 1, not 3',
+      'escaped paths//pets/{id}/get/operationId Value "x" of "operationId" does not match "^y"',
     ])
   })
 
@@ -163,7 +160,7 @@ paths:
               then: { field: description, notPattern: "bad" }
 `
     expect(await lintAll(config, API)).toEqual([
-      'nested paths//pets//post/responses/400/description "bad" must not match the pattern "bad"',
+      'nested paths//pets//post/responses/400/description Value "bad" of "description" matches "bad"',
     ])
   })
 
@@ -177,7 +174,7 @@ paths:
           then: { field: description, truthy: true }
 `
     expect(await lintAll(config, API)).toEqual([
-      'deep components/schemas/Pet/properties/id "id.description" property must be truthy',
+      'deep components/schemas/Pet/properties/id/description "id" has no "description"',
     ])
   })
 
@@ -206,8 +203,8 @@ paths:
           then: { field: contact, defined: true }
 `
     expect(await lintAll(config, API)).toEqual([
-      'both info "info.contact" property must be defined',
-      'both tags/0 "[0].description" property must be defined',
+      'both info/contact "info" has no "contact"',
+      'both tags/0/description "0" has no "description"',
     ])
   })
 })
@@ -222,11 +219,11 @@ describe("place assertions", () => {
     paths:
       openapi:
         /paths/*/*/tags/*:
-          then: { definedAt: /tags/*/name, message: "tag {{value}} is unknown" }
+          then: { definedAt: /tags/*/name, message: "tag {value} is unknown" }
 `
     expect(await lintAll(config, API)).toEqual([
-      'kind-tags paths//pets//get/tags/1 "b" is not defined at /tags/*/name',
-      "path-tags paths//pets//get/tags/1 tag b is unknown",
+      'kind-tags paths//pets//get/tags/1 Value "b" is not defined in "/tags/*/name"',
+      'path-tags paths//pets//get/tags/1 tag "b" is unknown',
     ])
   })
 
@@ -243,10 +240,10 @@ describe("place assertions", () => {
     then: { field: callbacks, count: { path: "*", min: 1 } }
 `
     expect(await lintAll(config, API)).toEqual([
-      'absent paths//pets//get "get.callbacks" property must have at least 1 place matching "*"',
-      'some-4xx paths//pets//get "get" property must have at least 1 place matching "responses/4*"',
-      'absent paths//pets//post "post.callbacks" property must have at least 1 place matching "*"',
-      'few-4xx paths//pets//post/responses "responses" property must have at most 1 place matching "{4*,5*}"',
+      'absent paths//pets//get/callbacks "callbacks" has 0 places matching "*", fewer than 1',
+      'some-4xx paths//pets//get "get" has 0 places matching "responses/4*", fewer than 1',
+      'absent paths//pets//post/callbacks "callbacks" has 0 places matching "*", fewer than 1',
+      'few-4xx paths//pets//post/responses "responses" has 2 places matching "{4*,5*}", more than 1',
     ])
   })
 
@@ -257,7 +254,7 @@ describe("place assertions", () => {
     then: { field: operationId, unique: oas:PathItem }
 `
     expect(await lintAll(config, API)).toEqual([
-      'op-ids paths//pets//post/operationId "x" must be unique in the oas:PathItem (also at #/paths/~1pets~1/get/operationId)',
+      'op-ids paths//pets//post/operationId Value "x" of "operationId" is not unique in the enclosing "oas:PathItem"',
     ])
   })
 })
@@ -281,109 +278,26 @@ describe("definition errors", () => {
   })
 })
 
-describe("dialects", () => {
-  it("reads Spectral's fields and absent values with dialect: spectral", async () => {
-    const config = `rules:
-  spectral-fields:
-    dialect: spectral
-    paths:
-      openapi:
-        /info:
-          then: [{ field: $.title, truthy: true }, { field: "@key", pattern: "^[a-z]" }, { field: x-missing, schema: { type: string } }]
-        /paths/*:
-          then: { field: description, truthy: true }
-`
-    // a path item written as a string is the subject itself (truthy); a missing member is reported at its parent
-    expect(await lintAll(config, API.replace("  /pets/:\n", "  /pets/: oops\n  /other:\n"))).toEqual([
-      'spectral-fields info "info.x-missing" property must exist',
-      'spectral-fields paths//other "/other.description" property must be truthy',
-    ])
-  })
-
-  it("compiles dialect: redocly rules with Redocly's dialect, and rejects invalid ones", async () => {
-    const config = `rules:
-  rule/tag-description:
-    dialect: redocly
-    versions: [oas3_1]
-    subject: { type: Tag, property: description }
-    assertions: { defined: true }
-    where: [{ subject: { type: Root }, assertions: { defined: true } }]
-  rule/off:
-    dialect: redocly
-    subject: { type: Tag }
-    severity: off
-    assertions: { defined: true }
-`
-    const results = await lintWith(config, API)
-    expect(results.some((line) => line.startsWith("rule/tag-description tags/0"))).toBe(true)
-    expect(results.some((line) => line.startsWith("rule/off"))).toBe(false)
+describe("removed members and other tools' names", () => {
+  it("names the converter for a rule that writes a dialect", async () => {
     expect(
-      (await errorsOf("rules:\n  rule/x:\n    dialect: redocly\n    subject: {}\n    assertions: {}\n")).join("\n"),
-    ).toMatch(/type/)
+      await errorsOf("rules:\n  r:\n    dialect: spectral\n    given: $.info\n    then: { function: truthy }\n"),
+    ).toContain(`r/dialect: "dialect" is not a member of a rule: convert other tools' rules with "aspec lint convert"`)
   })
 
-  it("rejects another dialect and Spectral-dialect checks of canonical properties", async () => {
-    expect(
-      (
-        await errorsOf(
-          "rules:\n  r:\n    dialect: spectral\n    on: Api\n    then: { property: name, defined: true }\n",
-        )
-      ).join("\n"),
-    ).toMatch(/"property" is not part of the Spectral dialect/)
-  })
-})
-
-describe("formats of a native layer beside imports", () => {
-  const spectral =
-    "rules:\n  imported:\n    given: $.info\n    then: { field: title, function: truthy }\n    formats: [oas3]\n"
-  const plain = "a: 1\n"
-
-  /** The `unrecognized-format` message of a document of no format. */
-  const unrecognized = async (config: string): Promise<string | undefined> => {
-    const base = join(dir, String(count++))
-    mkdirSync(base)
-    writeFileSync(join(base, ".spectral.yaml"), spectral)
-    writeFileSync(join(base, "aspec-lint.yaml"), config)
-    const ruleset = await loadRuleset(join(base, "aspec-lint.yaml"))
-    const source = join(base, "plain.yaml")
-    const bundled = await bundle(parseDocument(plain, source), {
-      readFile: () => Promise.reject(new Error("no files")),
-      parse: (text, uri) => parseDocument(text, uri, { referenced: true }),
-    })
-    return (await lint(bundled, ruleset.forSource(source, []))).find((r) => r.code === "unrecognized-format")?.message
-  }
-
-  it("registers only its rules' formats when every rule is declarative with formats", async () => {
-    const withFormats = await unrecognized(
-      "import: [.spectral.yaml]\nrules:\n  mine:\n    formats: [oas3]\n    on: Api\n    then: { property: name, defined: true }\n",
-    )
-    expect(withFormats).toBe("The provided document does not match any of the registered formats [OpenAPI 3.x]")
-    const without = await unrecognized(
-      "import: [.spectral.yaml]\nrules:\n  mine:\n    on: Api\n    then: { property: name, defined: true }\n",
-    )
-    expect(without).toMatch(/AsyncAPI/)
-    const extended = await unrecognized("import: [.spectral.yaml]\nextends: [spectral:oas]\n")
-    expect(extended).toMatch(/OpenAPI/)
-    const setting = await unrecognized(
-      "import: [.spectral.yaml]\nrules:\n  info-contact: { severity: error, options: {} }\n",
-    )
-    expect(setting).toMatch(/OpenAPI/)
-  })
-})
-
-describe("migration with rules", () => {
-  it("has no IR rules, catalog or per-document settings for an ESLint configuration", async () => {
-    const base = join(dir, String(count++))
-    mkdirSync(base)
-    writeFileSync(
-      join(base, ".eslintrc.json"),
-      JSON.stringify({ rules: { "@graphql-eslint/require-description": "error" } }),
-    )
-    const migrated = await migrateWithRules({ cwd: base, files: [".eslintrc.json"] })
-    expect([migrated.rules.size, migrated.catalog.length, migrated.scoped(".eslintrc.json", "x")]).toEqual([
-      0,
-      0,
-      false,
+  it("names the formats it knows for another tool's format name", async () => {
+    expect(await errorsOf("rules:\n  r:\n    on: Api\n    formats: [aas2_6]\n    then: { defined: true }\n")).toEqual([
+      expect.stringMatching(/^r\/formats\/0: unknown format "aas2_6": formats are openapi, .* "aspec lint convert"\)$/),
     ])
+    expect(await errorsOf("formats: [oas3]\nrules: {}\n")).toEqual([expect.stringMatching(/unknown format "oas3"/)])
+  })
+
+  it("rejects the removed check members key, optional and the casing option separator", async () => {
+    const errors = await errorsOf(
+      "rules:\n  r:\n    on: Api\n    then: [{ key: true, defined: true }, { optional: true, defined: true }, { field: a, casing: { type: camel, separator: { char: '/' } } }]\n",
+    )
+    expect(errors.join("\n")).toMatch(/unknown member "key"/)
+    expect(errors.join("\n")).toMatch(/unknown member "optional"/)
+    expect(errors.join("\n")).toMatch(/unknown member "separator"/)
   })
 })

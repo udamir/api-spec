@@ -3,14 +3,14 @@
 // A check selects its subject (`property`, `field`, the node itself; `keys: true` for the list of an object's keys),
 // applies its assertions in vocabulary order, and may hold `not` (a nested check that must fail) and canonical property
 // shorthands (`deprecated: true`, `name: { pattern: … }`), each a nested check on the same node. `formats` limits a
-// check to families or formats; `message` replaces the messages of the check's failures. On an absent subject only the
-// presence assertions run: value and member assertions are skipped, as Spectral and Redocly skip absent values (D-69).
+// check to families or versions; `message` replaces the messages of the check's failures. On an absent subject only
+// the presence assertions (and `count`) run: every other assertion passes there, so presence is required only by a
+// presence assertion such as `defined: true`.
 
 import { isPlainObject, type Format, type FormatFamily } from "../../core/index.ts"
-import { selectField } from "../../query/index.ts"
 import { fieldPath, fieldSubject, nodeSubject, propertySubject } from "./subject.ts"
 import { KEYWORDS } from "./keywords.ts"
-import { fail, PROPERTY } from "./messages.ts"
+import { capitalized, fail, nodeName } from "./messages.ts"
 import {
   AssertionDefinitionError,
   type Assertion,
@@ -27,18 +27,13 @@ import {
   PLACE_ASSERTIONS,
   PRESENCE_ASSERTIONS,
   SUBJECT_KEYS,
+  unknownFormat,
   type AssertionKeyword,
 } from "./vocabulary.ts"
 
 export interface CheckOptions {
   /** `unique` is allowed (top-level `then` items only: it keeps state across nodes). */
   readonly unique?: boolean
-  /**
-   * Spectral's dialect (`dialect: spectral` rules, what `aspec lint convert` writes): `field` selects Spectral's lint
-   * targets (`@key`: each key, `$…`: a JSONPath, else a lodash path; on a value that is not an object, the value itself)
-   * and `schema` reports an absent subject (`must exist`), as Spectral's core functions do.
-   */
-  readonly spectral?: boolean
   /** Path of the check in its definition, for errors. */
   readonly path?: readonly (string | number)[]
   /** Ids for stateful assertions; one counter per rule. */
@@ -49,7 +44,6 @@ interface Context {
   readonly unique: boolean
   readonly path: readonly (string | number)[]
   readonly nextId: () => number
-  readonly spectral: boolean
 }
 
 type Definition = Readonly<Record<string, unknown>>
@@ -83,7 +77,6 @@ const baseSelector = (property: string | undefined, field: string | undefined, k
 }
 
 const subjectSelector = (definition: Definition, context: Context): SelectSubject => {
-  if ("key" in definition) throw error(`"key" is part of the Spectral dialect only`, [...context.path, "key"])
   const property = stringMember(definition, "property", context)
   const field = stringMember(definition, "field", context)
   const keys = definition["keys"] === true
@@ -100,7 +93,7 @@ interface Assertions {
   readonly others: readonly Assertion[]
 }
 
-/** One keyword's assertion, and whether it decides about an absent subject (Spectral's `schema` does). */
+/** One keyword's assertion, and whether it decides about an absent subject. */
 const keywordAssertion = (definition: Definition, keyword: AssertionKeyword, context: Context) => {
   if (STATEFUL.has(keyword) && !context.unique)
     throw error(`"${keyword}" is only allowed in a top-level "then" item`, [...context.path, keyword])
@@ -110,11 +103,7 @@ const keywordAssertion = (definition: Definition, keyword: AssertionKeyword, con
     nextId: context.nextId,
     message: typeof definition["message"] === "string" ? definition["message"] : undefined,
   })
-  const spectralSchema = context.spectral && keyword === "schema"
-  return {
-    assertion: spectralSchema ? mustExist(assertion) : assertion,
-    decides: PRESENCE.has(keyword) || spectralSchema,
-  }
+  return { assertion, decides: PRESENCE.has(keyword) }
 }
 
 const compileAssertions = (definition: Definition, context: Context): Assertions => {
@@ -127,7 +116,7 @@ const compileAssertions = (definition: Definition, context: Context): Assertions
   return { presence, others }
 }
 
-/** The failures of the assertions on one subject; on an absent subject only presence assertions run (D-69). */
+/** The failures of the assertions on one subject; on an absent subject only presence assertions run. */
 const assertOn = (subject: Subject, assertions: Assertions, env: CheckEnv): Failure[] => {
   const failures = assertions.presence.flatMap((assertion) => assertion(subject, env))
   if (subject.value === undefined) return failures
@@ -145,7 +134,7 @@ const formatFilter = (definition: Definition, context: Context): ((env: CheckEnv
     const family = typeof name === "string" ? FAMILIES[name] : undefined
     const format = typeof name === "string" ? FORMATS[name] : undefined
     if (family === undefined && format === undefined)
-      throw error(`unknown format or family ${JSON.stringify(name)}`, [...context.path, "formats", index])
+      throw error(unknownFormat(name), [...context.path, "formats", index])
     if (family !== undefined) families.add(family)
     if (format !== undefined) formats.add(format)
   })
@@ -165,7 +154,7 @@ const notPart = (definition: Definition, context: Context): Check | undefined =>
   return (env) => {
     const failures = inner(env)
     if (failures === null) return null
-    return failures.length > 0 ? [] : [fail(`${PROPERTY}must not satisfy ${text}`, [])]
+    return failures.length > 0 ? [] : [fail(`${capitalized(nodeName(env))} passes the negated check ${text}`, [])]
   }
 }
 
@@ -177,44 +166,8 @@ const shorthandParts = (definition: Definition, context: Context): Check[] =>
     return compileWith(nested, { ...context, unique: false, path: [...context.path, property] })
   })
 
-/** Spectral's `schema` on an absent subject: `must exist`. */
-const mustExist =
-  (assertion: Assertion): Assertion =>
-  (subject, env) =>
-    subject.value === undefined ? [fail(`${PROPERTY}must exist`, subject.path)] : assertion(subject, env)
-
-/** The node's key as the subject (`key: true`): what Spectral's functions get from a `given` ending in `~`. */
-const keySubject = (env: CheckEnv): Subject[] => [
-  { value: env.node.key, path: [], atValue: true, raw: env.node.key, keys: false },
-]
-
-/** Spectral's lint targets of a check (`field` as Spectral reads it, or the node's key), each a subject. */
-const spectralSelector = (definition: Definition, context: Context): ((env: CheckEnv) => Subject[]) => {
-  const field = stringMember(definition, "field", context)
-  const unsupported = ["property", "keys"].find((key) => key in definition)
-  if (unsupported !== undefined)
-    throw error(`"${unsupported}" is not part of the Spectral dialect`, [...context.path, unsupported])
-  if (definition["key"] === true) {
-    if (field !== undefined) throw error(`"key" and "field" exclude each other`, context.path)
-    return keySubject
-  }
-  return (env) =>
-    selectField(env.node.value, field).map((target) => ({
-      value: target.value,
-      path: target.path,
-      atValue: true,
-      raw: target.value,
-      keys: false,
-    }))
-}
-
 const subjectPart = (definition: Definition, context: Context): Check | undefined => {
   const assertions = compileAssertions(definition, context)
-  if (context.spectral) {
-    const targets = spectralSelector(definition, context)
-    if (assertions.presence.length === 0 && assertions.others.length === 0) return undefined
-    return (env) => targets(env).flatMap((subject) => assertOn(subject, assertions, env))
-  }
   const select = subjectSelector(definition, context)
   if (assertions.presence.length === 0 && assertions.others.length === 0) return undefined
   return (env) => {
@@ -247,7 +200,6 @@ export const compileCheck = (definition: unknown, options: CheckOptions = {}): C
     unique: options.unique ?? false,
     path: options.path ?? [],
     nextId: options.nextId ?? (() => id++),
-    spectral: options.spectral === true,
   })
 }
 

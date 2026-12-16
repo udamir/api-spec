@@ -4,7 +4,7 @@
 // example value reached from several sites (a component example behind many `$ref`s) is validated once per schema
 // node and scope, and its results are placed at each site.
 //
-// The views that close objects (Redocly's semantics, native `closed`) read every schema position of the document. The
+// The views that close objects (native `closed`) read every schema position of the document. The
 // tree engine gives them the schema nodes of its walk, the same (path, value) list in the same order as the model's
 // `nodes("oas:Schema")` and `nodes("asyncapi:Schema")` (`check-walk`): a walk of the document with one collector rule,
 // run on the first request only, so a validator built during the main walk still sees every position.
@@ -72,13 +72,25 @@ export interface ExamplesHost {
 export class RunExamples {
   readonly #host: ExamplesHost
   #positions: readonly SchemaPosition[] | undefined = undefined
+  #lastOptions: ExamplesOptions | undefined = undefined
+  #last: ExampleValidator | undefined = undefined
 
   constructor(host: ExamplesHost) {
     this.#host = host
   }
 
-  /** The document's validator for the options; a document of no example version gets one that finds nothing. */
+  /**
+   * The document's validator for the options; a document of no example version gets one that finds nothing. The last
+   * options object and its validator are kept: rules ask with the same object at every site.
+   */
   validator(options: ExamplesOptions): ExampleValidator {
+    if (options === this.#lastOptions && this.#last !== undefined) return this.#last
+    this.#last = this.#validator(options)
+    this.#lastOptions = options
+    return this.#last
+  }
+
+  #validator(options: ExamplesOptions): ExampleValidator {
     const version = options.version ?? exampleVersionOf(this.#host.version)
     if (version === undefined) return none(options.semantics, "oas3_2")
     return exampleValidator(this.#host.root, { ...options, version, schemas: () => this.#schemas() })

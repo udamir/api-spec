@@ -1,28 +1,10 @@
 // The words of declarative rules (design 04 §4.2): canonical and format kinds, canonical properties, format and family
-// names, the assertion keywords and their classes. The loader's JSON Schema of `fast-lint.yaml` and the compiler share
+// names, the assertion keywords and their classes. The loader's JSON Schema of `aspec-lint.yaml` and the compiler share
 // these lists, so a word is defined once.
 
 import type { Format, FormatFamily } from "../../core/index.ts"
-import {
-  aas2,
-  aas2_0,
-  aas2_1,
-  aas2_2,
-  aas2_3,
-  aas2_4,
-  aas2_5,
-  aas2_6,
-  aas3,
-  aas3_0,
-  aas3_1,
-  oas2,
-  oas3,
-  oas3_0,
-  oas3_1,
-  graphapi,
-  oas3_2,
-  protoapi,
-} from "../../model/index.ts"
+import { aas2, aas3, arazzo1, graphapi, oas2, oas3, oas3_0, oas3_1, oas3_2, protoapi } from "../../model/index.ts"
+import { CASINGS as NAMING_CASINGS } from "../../native/shared/naming/index.ts"
 
 /** Canonical kinds of `src/model` (04 §4.1). */
 export const CANONICAL_KINDS = [
@@ -196,48 +178,51 @@ export const CANONICAL_PROPERTIES = [
 
 export type CanonicalProperty = (typeof CANONICAL_PROPERTIES)[number]
 
-/** Family names a rule or a `then` item can be limited to. */
+/** Family names a rule or a check can be limited to. */
 export const FAMILIES: Readonly<Record<string, FormatFamily>> = {
   openapi: "openapi",
   asyncapi: "asyncapi",
+  arazzo: "arazzo",
   protoapi: "protoapi",
   graphapi: "graphapi",
 }
 
-/** Spectral's format names (`@stoplight/spectral-formats`), `protoapi` and `graphapi`. */
+/**
+ * Version names a rule or a check can be limited to: the catalog's versions (the `version` of the kind trees), each
+ * with the detected format it stands for.
+ */
 export const FORMATS: Readonly<Record<string, Format>> = {
   oas2,
-  oas3,
   oas3_0,
   oas3_1,
   oas3_2,
-  aas2,
-  aas2_0,
-  aas2_1,
-  aas2_2,
-  aas2_3,
-  aas2_4,
-  aas2_5,
-  aas2_6,
-  aas3,
-  aas3_0,
-  aas3_1,
+  async2: aas2,
+  async3: aas3,
+  arazzo1,
   protoapi,
   graphapi,
 }
 
-/** The formats a family name stands for in a rule's `formats` (the major formats match every version). */
+/** The formats a family name stands for in a rule's `formats` (every version of the family). */
 export const FAMILY_FORMATS: Readonly<Record<string, readonly Format[]>> = {
   openapi: [oas2, oas3],
   asyncapi: [aas2, aas3],
+  arazzo: [arazzo1],
   protoapi: [protoapi],
   graphapi: [graphapi],
 }
 
-/** Casings of Spectral's `casing` function. */
-export const CASINGS = ["flat", "camel", "pascal", "kebab", "cobol", "snake", "macro"] as const
+/** Every name `formats` accepts: the API types, then the versions, each once. */
+export const FORMAT_NAMES: readonly string[] = [...new Set([...Object.keys(FAMILIES), ...Object.keys(FORMATS)])]
 
-/** String formats of the `format` assertion (ajv-formats "full", as `@api-spec/jv` checks them). */
+/** The error of a name `formats` does not know (other tools' format names are converted by `aspec lint convert`). */
+export const unknownFormat = (name: unknown): string =>
+  `unknown format ${JSON.stringify(name)}: formats are ${FORMAT_NAMES.join(", ")} (other tools' format names are converted by "aspec lint convert")`
+
+/** Case styles of the `casing` assertion (those of `src/native/shared/naming`). */
+export const CASINGS = NAMING_CASINGS
+
+/** Formats of the `format` assertion, as `@api-spec/jv` checks JSON Schema's `format` keyword. */
 export const STRING_FORMATS = [
   "date",
   "time",
@@ -272,15 +257,15 @@ export const UNIQUE_SCOPES = ["Api", "Service", "Type"] as const
 export const REFERENCE_STATES = ["used", "unused", "resolvable"] as const
 
 /**
- * Assertions that decide about an absent subject themselves (`defined`, `truthy`, …). The others are skipped on an
- * absent subject (D-69): presence is required only through a presence assertion such as `defined: true`.
+ * Assertions that decide about an absent subject themselves (`defined`, `truthy`, …). Every other assertion passes on
+ * an absent subject: presence is required only through a presence assertion such as `defined: true`.
  */
 export const PRESENCE_ASSERTIONS = ["defined", "undefined", "truthy", "falsy", "nonEmpty"] as const
 
 /** Assertions on the places a path pattern matches; `count` decides about an absent subject (no places). */
 export const PLACE_ASSERTIONS = ["count"] as const
 
-/** Assertions on the members of an object subject (Spectral's `or`/`xor`, Redocly's key assertions). */
+/** Assertions on the members of an object subject. */
 export const MEMBER_ASSERTIONS = ["or", "xor", "requireAll", "mutuallyExclusive", "mutuallyRequired"] as const
 
 /** Assertions on the subject's value. */
@@ -319,4 +304,4 @@ export const ASSERTIONS: readonly AssertionKeyword[] = [
 ]
 
 /** Keys of a check that select or qualify its subject rather than assert. */
-export const SUBJECT_KEYS = ["property", "field", "keys", "key", "formats", "optional", "message", "not"] as const
+export const SUBJECT_KEYS = ["property", "field", "keys", "formats", "message", "not"] as const

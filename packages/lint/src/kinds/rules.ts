@@ -6,7 +6,7 @@
 import type { TreeNameSource, TreeRequiredSource, TreeTypeSource } from "./internal-types.ts"
 
 /** The API families of the built-in kind trees (the literals of `src/core`'s `FormatFamily`). */
-export type FormatFamily = "openapi" | "asyncapi" | "protoapi" | "json-schema" | "arazzo" | "unknown"
+export type FormatFamily = "openapi" | "asyncapi" | "protoapi" | "arazzo" | "unknown"
 
 export type { TreeNameSource, TreeRequiredSource, TreeTypeSource } from "./internal-types.ts"
 
@@ -179,7 +179,6 @@ export const KIND_PREFIX: Readonly<Record<FormatFamily, string>> = {
   openapi: "oas",
   asyncapi: "asyncapi",
   protoapi: "proto",
-  "json-schema": "schema",
   arazzo: "arazzo",
   unknown: "unknown",
 }

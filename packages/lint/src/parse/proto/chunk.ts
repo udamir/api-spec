@@ -26,7 +26,6 @@ export interface ChunkInput {
   /** Directories imports are read from, in order. */
   readonly searched: readonly string[]
   readonly imports: ImportsMode
-  readonly allowBuf: boolean
 }
 
 export interface ChunkOutput {
@@ -118,17 +117,13 @@ const orderOf = (protoapi: Protoapi, input: ChunkInput, texts: Texts, document: 
   return loadOrder(input.entry, importsOf)
 }
 
-const directivesOf = (
-  sources: Record<string, string>,
-  result: BuildResult,
-  allowBuf: boolean,
-): SuppressionDirective[] => {
+const directivesOf = (sources: Record<string, string>, result: BuildResult): SuppressionDirective[] => {
   const comments = new Map<string, Map<string, CommentRules>>()
   for (const [importPath, text] of Object.entries(sources)) {
     const found = directiveComments(text)
     if (found.size > 0) comments.set(importPath, found)
   }
-  return collectDirectives({ comments, sourceMap: result.sourceMap, allowBuf, document: result.document })
+  return collectDirectives({ comments, sourceMap: result.sourceMap, document: result.document })
 }
 
 /** Builds one chunk. `io` reads the files (the file system in a worker). */
@@ -142,7 +137,7 @@ export const buildChunk = async (input: ChunkInput, io: ProtoIO = nodeProtoIO): 
     tabWidth: 1,
     bundle: texts.overrides,
   })
-  const directives = directivesOf(texts.sources, result, input.allowBuf)
+  const directives = directivesOf(texts.sources, result)
   stripDirectiveLines(result.document)
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a ProtoAPI document is a JSON object
   const document = result.document as unknown as JsonObject

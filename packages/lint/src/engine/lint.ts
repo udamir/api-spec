@@ -1,62 +1,58 @@
-// One lint of one bundle (design 02 §2.7, §2.9): formats, rule plan, the resolved tree only when a rule needs it,
-// Spectral's runner groups, the native rules on the tree engine, then the results pipeline.
+// One lint of one bundle: formats, rule plan, the resolved tree only when a rule needs it, the rules on the tree
+// engine, then the results pipeline (places, severities, messages, suppressions, de-duplication, order).
 
 import {
   AspecLintError,
   getProp,
   type AbortSignalLike,
   isObject,
-  type DocumentView,
-  type JsonPath,
   type LintResult,
   type NativeRule,
   type ParsedDocument,
+  type ResolvedValues,
+  type RunDocument,
   type Ruleset,
 } from "../core/index.ts"
 import { detectableAsWritten, detectFormats } from "../model/index.ts"
-import type { RunOptions } from "../query/index.ts"
-import { createInventory, documentView, type Bundle, type Inventory } from "../resolve/index.ts"
-import { Memo, runGroup, type CompatEnv } from "./compat.ts"
+import type { Bundle } from "../resolve/index.ts"
 import { bundleDiagnostics, unrecognizedFormat } from "./diagnostics.ts"
 import { exactFilter, type ExactFilter } from "./exact.ts"
 import { documentTree, providedFor } from "./kind-tree.ts"
 import { sourceIndex } from "./places.ts"
-import { runSpectralTree, spectralRoutes } from "./spectral-route.ts"
 import type { FollowOptions } from "./tree/follow-walk.ts"
-import type { RefSite } from "./tree/followed.ts"
-import { COLLECTED_REFERENCES, planFor, type CompatGroup, type Formats, type RulePlan } from "./plan.ts"
+import { COLLECTED_REFERENCES, planFor, type Formats, type RulePlan } from "./plan.ts"
 import { prepareResults } from "./prepare.ts"
 import { toResult, type ReportEnv } from "./report.ts"
+import { resolvedValues } from "./resolved-values.ts"
 import type * as TreeRouteModule from "./tree-route.ts"
 import { appendAll, overflowed, tooDeep, untilOverflow } from "./too-deep.ts"
-import { sharedNodes, targetNodes } from "./shared.ts"
 import { Sink } from "./sink.ts"
 import { byNeeds, routesOf } from "./routes.ts"
 import { resultFilter } from "./suppress.ts"
 import type { LintOptions, LintStats } from "./types.ts"
-import { compatInventory } from "./view.ts"
 
 /** The state of one run. */
 interface Run {
   readonly bundle: Bundle
   readonly entry: ParsedDocument
-  readonly inventory: Inventory
   readonly ruleset: Ruleset
   readonly options: LintOptions
   readonly formats: Formats
   readonly plan: RulePlan
+  /** The document's references are followed (its family is not one whose references are only collected). */
   readonly dereferenced: boolean
   readonly sink: Sink
   readonly stats: LintStats
-  readonly document: DocumentView
-  readonly resolvedTree: () => unknown
+  readonly document: RunDocument
+  /** The resolved tree of the bundle and its path map, built on first call. */
+  readonly resolved: () => ResolvedValues
   /** The data the formats were detected on (the entry as written, or the resolved tree): the document's own format. */
   readonly detectedOn: unknown
 }
 
 const newStats = (): LintStats => ({ visited: 0, replayed: 0, calls: 0, memoHits: 0, resolved: false })
 
-/** Spectral detects formats on the resolved tree; `null` when none matches (unless unknown formats are ignored). */
+/** The formats of the ruleset the data matches; `null` when none does (unless unknown formats are ignored). */
 const detect = (data: unknown, run: { ruleset: Ruleset; entry: ParsedDocument; options: LintOptions }): Formats => {
   const found = detectFormats(data, run.ruleset.formats, run.entry.source)
   return found.size === 0 && run.options.ignoreUnknownFormat !== true ? null : found
@@ -66,30 +62,36 @@ const detect = (data: unknown, run: { ruleset: Ruleset; entry: ParsedDocument; o
 const rootIsRef = (data: unknown): boolean => isObject(data) && typeof getProp(data, "$ref") === "string"
 
 /**
- * Formats of a dereferenced document are Spectral's, detected on the resolved tree, which the entry as written gives
- * unless a ruleset's own format or a `$ref` object where the formats read decides (`detectableAsWritten`).
+ * Formats are detected on the resolved tree when a rule reads it, or the root is a `$ref`, and the entry as written
+ * does not tell them (`detectableAsWritten`).
  */
 const onResolvedTree = (data: unknown, plan: RulePlan, ruleset: Ruleset): boolean =>
   (plan.needsResolved || rootIsRef(data)) && !detectableAsWritten(data, ruleset.formats)
 
 const start = (bundle: Bundle, ruleset: Ruleset, options: LintOptions): Run => {
   const entry = bundle.entry
-  const inventory = createInventory(bundle)
   const base = { ruleset, entry, options }
+  const stats = options.stats ?? newStats()
+  let built: ResolvedValues | undefined
+  const resolved = (): ResolvedValues => {
+    if (built === undefined) {
+      built = resolvedValues(bundle.document.data, entry.data, () => bundle.referenceSites())
+      stats.resolved = true
+    }
+    return built
+  }
   let detectedOn = entry.data
   let formats = detect(detectedOn, base)
   let plan = planFor(ruleset, formats)
   const dereferenced = !COLLECTED_REFERENCES.has(plan.family)
-  if (dereferenced && onResolvedTree(entry.data, plan, ruleset)) {
-    detectedOn = inventory.resolved
+  if (dereferenced && bundle.hasReferences && onResolvedTree(entry.data, plan, ruleset)) {
+    detectedOn = resolved().tree
     formats = detect(detectedOn, base)
     plan = planFor(ruleset, formats)
   }
-  const resolvedTree = (): unknown => (dereferenced ? inventory.resolved : entry.data)
-  const document = documentView(entry, { formats })
-  const stats = options.stats ?? newStats()
+  const document: RunDocument = { source: entry.source, data: entry.data, formats }
   const sink = new Sink()
-  return { ...base, bundle, inventory, formats, plan, dereferenced, sink, stats, document, resolvedTree, detectedOn }
+  return { ...base, bundle, formats, plan, dereferenced, sink, stats, document, resolved, detectedOn }
 }
 
 /** Between stages: stop an aborted run, and give the host's event loop a turn. */
@@ -99,63 +101,7 @@ const checkpoint = async (signal: AbortSignalLike | undefined): Promise<void> =>
   if (signal.aborted) throw new AspecLintError("aborted", "The lint was aborted", { cause: signal.reason })
 }
 
-const FROZEN = (): boolean => true
-
-/**
- * Spectral walks the entry after json-ref-resolver's dereference froze most of it; nimma's zones stop there. Only the
- * automaton needs it (the fallback route's rules of the group): the tree route has no zones.
- */
-const unresolvedOptions = (run: Run, fallback: CompatGroup): RunOptions => {
-  const group = run.plan.unresolved
-  if (!run.dereferenced || fallback.expressions.length === 0 || !group.plan.zoned) return {}
-  const { frozen } = run.inventory.entryDereference
-  return { frozen: (node) => frozen.has(node) }
-}
-
-const runCompat = (run: Run): void => {
-  const { plan, entry } = run
-  for (const invalid of plan.invalid)
-    run.sink.fail(invalid.rule, "unresolved", [], `Invalid given "${invalid.expression}": ${invalid.reason}`)
-  const routes = spectralRoutes(plan, run.options.engine ?? "auto")
-  const inventory = compatInventory(run)
-  const env: CompatEnv = {
-    document: run.document,
-    inventory,
-    sink: run.sink,
-    memo: new Memo(),
-    stats: run.stats,
-    ...(run.dereferenced ? { placeKey: (path: JsonPath) => run.inventory.placeKey(path) } : {}),
-  }
-  if (routes.fallbackResolved.expressions.length > 0) {
-    const data = run.resolvedTree()
-    const replay = run.options.replay !== false && data !== entry.data
-    const sites = replay ? run.inventory.referenceSites() : undefined
-    // a bundle of one file: its targets from the reference graph's sites, without a walk of the tree
-    const shared = !replay ? undefined : sites === undefined ? sharedNodes(data) : targetNodes(data, sites)
-    // json-ref-resolver's dereference returns a frozen tree, so nimma walks it without traversal zones
-    const base = { circular: true, frozen: FROZEN }
-    const options = shared === undefined ? base : { ...base, shared: (node: object) => shared.has(node) }
-    runGroup(routes.fallbackResolved, { data, tree: "resolved", options }, env)
-  }
-  runGroup(
-    routes.fallbackUnresolved,
-    { data: entry.data, tree: "unresolved", options: unresolvedOptions(run, routes.fallbackUnresolved) },
-    env,
-  )
-  runSpectralTree({
-    routes,
-    env,
-    data: run.bundle.document.data,
-    entry: entry.data,
-    resolvedTree: run.resolvedTree,
-    dereferenced: run.dereferenced,
-    references: run.inventory.dereferences,
-    replay: run.options.replay !== false,
-    sites: sitesOf(run),
-  })
-}
-
-/** What the native rules still load before they run (their document schemas, stage T3); none once loaded. */
+/** What the native rules still load before they run (their document schemas); none once loaded. */
 const loadsOf = (rules: readonly NativeRule[]): Promise<void>[] => {
   const loads: Promise<void>[] = []
   for (const rule of rules) {
@@ -177,24 +123,19 @@ const treeRoute = async (run: Run): Promise<TreeRoute | undefined> =>
  * with such rules follows them, and reads the sites then.
  */
 const followIn = (run: Run, tree: "model-raw" | "model-resolved"): { follow?: FollowOptions } => {
-  if (tree !== "model-raw" || !run.dereferenced || !run.inventory.dereferences) return {}
+  if (tree !== "model-raw" || !run.dereferenced || !run.bundle.hasReferences) return {}
   const replay = run.options.replay !== false
   if (run.bundle.bundled) return { follow: { replay, entry: run.entry.data } }
   // the reference graph knows the sites of every bundle of one file
   /* v8 ignore next */
-  return { follow: { replay, sites: () => run.inventory.referenceSites() ?? [] } }
-}
-
-/** The `$ref` sites the reference graph found while bundling (a bundle of one file), for the followed walks. */
-const sitesOf = (run: Run): (() => Iterable<RefSite>) | undefined => {
-  const sites = run.inventory.referenceSites()
-  return sites === undefined ? undefined : () => sites
+  return { follow: { replay, sites: () => run.bundle.referenceSites() ?? [] } }
 }
 
 const runNatives = (run: Run, route: TreeRoute): void => {
   const { native } = run.plan
   const raw = run.bundle.document.data
-  const resolved = native.some((rule) => rule.needs === "resolved") ? run.resolvedTree() : raw
+  const needsResolved = run.dereferenced && run.bundle.hasReferences && native.some((rule) => rule.needs === "resolved")
+  const resolved = needsResolved ? run.resolved().tree : raw
   const { sourceDocuments } = run.options
   const env = {
     document: run.document,
@@ -204,7 +145,7 @@ const runNatives = (run: Run, route: TreeRoute): void => {
     modelOptions: run.options.model ?? {},
     ...(sourceDocuments === undefined ? {} : { sourceDocuments }),
     // values by need read the reference graph's sites instead of scanning the bundle (a bundle of one file)
-    sites: () => run.inventory.referenceSites(),
+    sites: () => run.bundle.referenceSites(),
   }
   const walk = (data: unknown, tree: "model-raw" | "model-resolved", rules: typeof native): void => {
     const routes = routesOf(rules, run.options.engine ?? "auto")
@@ -230,51 +171,40 @@ const nativeStage = async (run: Run): Promise<boolean> => {
 
 const ruleResults = (run: Run, exact: ExactFilter): LintResult[] => {
   const env: ReportEnv = {
-    ...run,
-    overrides: run.ruleset.locationOverrides,
-    locations: run.options.locations,
+    bundle: run.bundle,
+    bundlePath: (path) => run.resolved().bundlePath(path),
     bySource: sourceIndex(run.bundle),
+    overrides: run.ruleset.locationOverrides,
   }
   const filter = resultFilter(run.entry)
   const out: LintResult[] = []
   for (const raw of run.sink.results) {
     const mapped = toResult(raw, env)
-    if (mapped === undefined || !filter.keep(raw.rule, mapped.result, mapped.document === run.entry)) continue
+    if (mapped === undefined || !filter.keep(raw.rule, mapped.result, mapped.inEntry)) continue
     if (!exact.suppresses(raw.rule, mapped.result)) out.push(mapped.result)
   }
   return out
 }
 
-/**
- * Spectral's `invalid-ref` diagnostics, unless turned off, the ruleset's diagnostics are Redocly's or an active rule
- * reports unresolved references per site.
- */
-const referenceDiagnostics = (run: Run): boolean =>
-  run.options.referenceDiagnostics !== "none" &&
-  run.ruleset.diagnostics !== "redocly" &&
-  !run.plan.native.some((rule) => rule.reportsUnresolvedReferences)
+/** The `unresolved-reference` results, unless an active rule reports unresolved references per site. */
+const referenceResults = (run: Run): boolean => !run.plan.native.some((rule) => rule.reportsUnresolvedReferences)
 
-/** The bundle's diagnostics (without `invalid-ref` when a rule reports references per site), exact suppressions applied. */
+/** The bundle's diagnostics, exact suppressions applied. */
 const diagnostics = (run: Run, exact: ExactFilter): LintResult[] =>
-  bundleDiagnostics(run.bundle, run.ruleset.parserOptions, {
-    references: referenceDiagnostics(run),
-    everywhere: run.ruleset.diagnostics === "redocly",
-  }).filter((diagnostic) => !exact.suppresses(undefined, diagnostic))
+  bundleDiagnostics(run.bundle, run.ruleset.parserOptions, { references: referenceResults(run) }).filter(
+    (diagnostic) => !exact.suppresses(undefined, diagnostic),
+  )
 
-/** The rule stages: Spectral's groups, then the native rules and their pending promises; checkpoints between them. */
+/** The rule stage: the rules; checkpoints around it. */
 const ruleStages = async (run: Run, results: LintResult[]): Promise<void> => {
   const { signal } = run.options
   await checkpoint(signal)
-  if (overflowed(() => runCompat(run))) results.push(tooDeep(run.entry, "spectral"))
-  await checkpoint(signal)
   if (await nativeStage(run)) results.push(tooDeep(run.entry, "native"))
-  if (run.sink.promises.length > 0) await Promise.all(run.sink.promises)
   await checkpoint(signal)
 }
 
 /** The rule results mapped and appended, the run's statistics recorded, then everything de-duplicated and sorted. */
 const finish = (run: Run, exact: ExactFilter, results: LintResult[]): LintResult[] => {
-  run.stats.resolved = run.inventory.isResolved
   if (overflowed(() => appendAll(results, ruleResults(run, exact)))) results.push(tooDeep(run.entry, "results"))
   if (run.options.suppressions !== undefined) {
     run.stats.suppressed = exact.count
@@ -284,15 +214,15 @@ const finish = (run: Run, exact: ExactFilter, results: LintResult[]): LintResult
 }
 
 /**
- * No format of the ruleset matches the document (Spectral's `unrecognized-format`), unless a registered provider's
- * tree covers it and a rule of the run is written for the provider's family.
+ * No format of the ruleset matches the document, unless a registered provider's tree covers it and a rule of the run
+ * is written for the provider's family.
  */
 const unrecognized = (run: Run): boolean =>
   run.formats === null && run.ruleset.formats.length > 0 && !providedFor(run.detectedOn, run.plan.native)
 
 /**
- * Lints one bundled document with a compiled ruleset and returns Spectral's results: diagnostics, rule results mapped
- * to the files and nodes where they are written, suppressions applied, de-duplicated and sorted.
+ * Lints one bundled document with a compiled ruleset: diagnostics, and rule results at the files and paths where they
+ * are written, suppressions applied, de-duplicated and sorted.
  */
 export const lint = async (bundle: Bundle, ruleset: Ruleset, options: LintOptions = {}): Promise<LintResult[]> => {
   const run = untilOverflow(() => start(bundle, ruleset, options))

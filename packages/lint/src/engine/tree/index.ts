@@ -1,6 +1,5 @@
-// `src/engine/tree`: the tree engine (design chapter 16 §16.5): compiler, walk kernel, node view, rule contexts
-// and the v1 adapter. Its own entry, so a run without native rules (Spectral rulesets on the automaton) does not load
-// it; the engine loads it for native rules (`tree-route.ts`), the gates, benches and rule tests import it.
+// `src/engine/tree`: the tree engine: compiler, walk kernel, node view, rule contexts and the v1 adapter. Its own
+// entry, so a run without native rules does not load it; the engine loads it for native rules (`tree-route.ts`), the gates, benches and rule tests import it.
 
 export { Compiler, STATE_LIMIT } from "./compile.ts"
 export { Frame } from "./frame.ts"

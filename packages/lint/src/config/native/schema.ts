@@ -1,4 +1,4 @@
-// The JSON Schema of `fast-lint.yaml` and of the rule files it extends (draft 2020-12), built from the vocabulary of
+// The JSON Schema of `aspec-lint.yaml` and of the rule files it extends (draft 2020-12), built from the vocabulary of
 // `src/rules/assert`, so a word is defined once. `rules` members are new declarative rules (they have `on`)
 // or settings of rules the file extends (a severity, or `{ severity }`).
 
@@ -6,9 +6,8 @@ import {
   CANONICAL_KINDS,
   CANONICAL_PROPERTIES,
   CASINGS,
-  FAMILIES,
   FORMAT_KINDS,
-  FORMATS,
+  FORMAT_NAMES,
   MEMBER_ASSERTIONS,
   PATH_FAMILIES,
   PRESENCE_ASSERTIONS,
@@ -35,7 +34,7 @@ const extension = { "^x-": {} }
 const formats: Schema = {
   type: "array",
   minItems: 1,
-  items: { enum: [...Object.keys(FAMILIES), ...Object.keys(FORMATS)] },
+  items: { enum: FORMAT_NAMES },
 }
 
 const kind: Schema = { enum: [...CANONICAL_KINDS, ...FORMAT_KINDS] }
@@ -49,16 +48,7 @@ const casing = conditional(
     type: "object",
     required: ["type"],
     additionalProperties: false,
-    properties: {
-      type: { enum: CASINGS },
-      disallowDigits: { type: "boolean" },
-      separator: {
-        type: "object",
-        required: ["char"],
-        additionalProperties: false,
-        properties: { char: { type: "string", minLength: 1, maxLength: 1 }, allowLeading: { type: "boolean" } },
-      },
-    },
+    properties: { type: { enum: CASINGS }, digits: { type: "boolean" } },
   },
   { enum: CASINGS },
 )
@@ -80,7 +70,7 @@ const lengthRange = conditional(
     type: "object",
     minProperties: 1,
     additionalProperties: false,
-    properties: { min: { type: "number" }, max: { type: "number" } },
+    properties: { min: count, max: count },
   },
   count,
 )
@@ -124,9 +114,7 @@ const check: Schema = {
     property: { enum: CANONICAL_PROPERTIES },
     field: { type: "string", minLength: 1 },
     keys: { type: "boolean" },
-    key: { const: true },
     formats,
-    optional: { type: "boolean" },
     message: string,
     not: CHECK_REF,
     ...assertions(),
@@ -161,10 +149,7 @@ const paths: Schema = {
   ),
 }
 
-/**
- * The members a rule must have: `paths` (positions bring their checks), else kinds (`on` or `kinds`) and `then`.
- * `dialect: spectral` checks read `field` as Spectral does (any JSONPath).
- */
+/** The members a rule must have: `paths` (positions bring their checks), else kinds (`on` or `kinds`) and `then`. */
 const targets = conditional(
   { required: ["paths"] },
   {},
@@ -183,7 +168,6 @@ const rule: Schema = {
     kinds,
     paths,
     follow: { enum: ["written", "resolved"] },
-    dialect: { const: "spectral" },
     formats,
     when: checks,
     // oxlint-disable-next-line unicorn/no-thenable -- the rule member `then`
@@ -197,8 +181,8 @@ const rule: Schema = {
 }
 
 /**
- * A setting: a severity, `{ severity, options }` (`options`: a catalog rule's native options, chapter 15), or ESLint's
- * `[severity, options]` (graphql-eslint's rules, design 16 §16.6.7).
+ * A setting: a severity, `{ severity, options }` (`options`: a catalog rule's native options), or `[severity, options]`
+ * (the form of some tools' rule settings).
  */
 const setting = conditional(
   OBJECT,
@@ -216,8 +200,8 @@ const setting = conditional(
 )
 
 /**
- * A rule definition names targets (`on`, `kinds` or `paths`), a dialect, or the module that defines it; anything else is
- * a setting.
+ * A rule definition names targets (`on`, `kinds` or `paths`) or the module that defines it; anything else is a
+ * setting. A `dialect` member (no longer part of a rule) also marks a definition, so its error names the member.
  */
 const definition: Schema = {
   type: "object",
@@ -243,43 +227,11 @@ const moduleRule: Schema = {
   properties: { module: { type: "string", minLength: 1 }, severity, options: { type: "object" } },
 }
 
-/** A Redocly configurable rule (`dialect: redocly`): Redocly's members, checked by the Redocly dialect's compiler. */
-const redoclyRuleSchema: Schema = {
-  type: "object",
-  required: ["dialect", "subject", "assertions"],
-  additionalProperties: false,
-  patternProperties: extension,
-  properties: {
-    dialect: { const: "redocly" },
-    versions: {
-      type: "array",
-      minItems: 1,
-      items: { enum: ["oas2", "oas3_0", "oas3_1", "oas3_2", "async2", "async3", "arazzo1"] },
-    },
-    subject: { type: "object" },
-    assertions: { type: "object" },
-    where: { type: "array" },
-    message: string,
-    severity: { enum: ["error", "warn", "off"] },
-    suggest: { type: "array" },
-    reference: string,
-    description: string,
-  },
-}
-
 const rules: Schema = {
   type: "object",
   additionalProperties: conditional(
     definition,
-    conditional(
-      { required: ["module"] },
-      { $ref: "#/$defs/moduleRule" },
-      conditional(
-        { required: ["dialect"], properties: { dialect: { const: "redocly" } } },
-        { $ref: "#/$defs/redoclyRule" },
-        { $ref: "#/$defs/rule" },
-      ),
-    ),
+    conditional({ required: ["module"] }, { $ref: "#/$defs/moduleRule" }, { $ref: "#/$defs/rule" }),
     setting,
   ),
 }
@@ -309,7 +261,7 @@ const override: Schema = {
   properties: { apis: nonEmptyStrings, files: nonEmptyStrings, rules: settings },
 }
 
-const DEFS = { check, rule, position, redoclyRule: redoclyRuleSchema, moduleRule }
+const DEFS = { check, rule, position, moduleRule }
 
 const common = {
   extends: conditional(ARRAY, { type: "array", items: extendsEntry }, string),
@@ -318,14 +270,21 @@ const common = {
   description: string,
 }
 
-/** `import:` entries: a vendor file, its kind known from its name, or `{ file, dialect }`. */
+/**
+ * `import:` entries: a vendor file, its kind known from its name, or `{ file, dialect, rules? }`; `rules` turns rules of
+ * the imported file off (their results are not reported).
+ */
 const importEntry = conditional(
   OBJECT,
   {
     type: "object",
     required: ["file", "dialect"],
     additionalProperties: false,
-    properties: { file: { type: "string", minLength: 1 }, dialect: { enum: ["spectral", "redocly", "vacuum"] } },
+    properties: {
+      file: { type: "string", minLength: 1 },
+      dialect: { enum: ["spectral", "redocly", "vacuum", "buf"] },
+      rules: { type: "object", additionalProperties: { const: "off" } },
+    },
   },
   { type: "string", minLength: 1 },
 )
@@ -333,11 +292,11 @@ const importEntry = conditional(
 const parserOptions: Schema = {
   type: "object",
   additionalProperties: false,
-  properties: { duplicateKeys: severity, incompatibleValues: severity },
+  properties: { duplicateKeys: severity },
 }
 
 /**
- * The schema of `fast-lint.yaml`: `extends`, `rules`, `formats`, `import`, `ignoreFiles`, `parserOptions`, `apis`,
+ * The schema of `aspec-lint.yaml`: `extends`, `rules`, `formats`, `import`, `ignoreFiles`, `parserOptions`, `apis`,
  * `overrides`.
  */
 export const CONFIG_SCHEMA: Schema = {
@@ -356,7 +315,7 @@ export const CONFIG_SCHEMA: Schema = {
   $defs: DEFS,
 }
 
-/** The schema of a rule file `fast-lint.yaml` extends: `extends`, `rules` and `formats`. */
+/** The schema of a rule file `aspec-lint.yaml` extends: `extends`, `rules` and `formats`. */
 export const RULES_FILE_SCHEMA: Schema = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   type: "object",

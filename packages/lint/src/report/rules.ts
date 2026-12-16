@@ -1,24 +1,45 @@
-// Rule metadata lookups: Spectral's `getRuleDocumentationUrl`.
+// The rule metadata of the options, looked up by tool and rule name, and the documentation link of a result.
 
+import type { LintResult } from "../core/index.ts"
 import type { FormatOptions, RuleMeta } from "./types.ts"
 
-const indexes = new WeakMap<readonly RuleMeta[], ReadonlyMap<string, RuleMeta>>()
+/** The rules of the options by tool and name; the first entry of a name wins. */
+export class RuleIndex {
+  private readonly byKey = new Map<string, RuleMeta>()
 
-const ruleIndex = (rules: readonly RuleMeta[]): ReadonlyMap<string, RuleMeta> => {
-  let index = indexes.get(rules)
-  if (index === undefined) {
-    const map = new Map<string, RuleMeta>()
-    for (const rule of rules) if (!map.has(rule.name)) map.set(rule.name, rule)
-    indexes.set(rules, map)
-    index = map
+  constructor(rules: readonly RuleMeta[] | undefined) {
+    for (const rule of rules ?? []) {
+      const key = RuleIndex.key(rule.tool, rule.name)
+      if (!this.byKey.has(key)) this.byKey.set(key, rule)
+    }
   }
-  return index
+
+  private static key(tool: string | undefined, name: string): string {
+    return `${tool ?? ""}\u0000${name}`
+  }
+
+  /** The metadata of a rule of a tool (undefined: the native engine). */
+  get(tool: string | undefined, name: string): RuleMeta | undefined {
+    return this.byKey.get(RuleIndex.key(tool, name))
+  }
+
+  /** The metadata of the rule that reported a result. */
+  of(result: LintResult): RuleMeta | undefined {
+    return this.get(result.tool, result.code)
+  }
+
+  /** The rule's documentation link: its own URL, else `<rule set URL>#<name>`. */
+  static ruleLink(rule: RuleMeta | undefined): string | undefined {
+    if (rule === undefined) return undefined
+    if (rule.documentationUrl !== undefined) return rule.documentationUrl
+    return rule.rulesetDocumentationUrl === undefined ? undefined : `${rule.rulesetDocumentationUrl}#${rule.name}`
+  }
+
+  /** The documentation link of a result: the result's own URL, else its rule's link. */
+  link(result: LintResult): string | undefined {
+    return result.documentationUrl ?? RuleIndex.ruleLink(this.of(result))
+  }
 }
 
-/** The rule's documentation URL, else `<ruleset documentation URL>#<code>`; undefined without rules or a URL. */
-export const documentationLink = (code: string, options: FormatOptions): string | undefined => {
-  if (options.rules === undefined) return undefined
-  const rule = ruleIndex(options.rules).get(code)
-  if (rule?.documentationUrl) return rule.documentationUrl
-  return rule?.rulesetDocumentationUrl ? `${rule.rulesetDocumentationUrl}#${code}` : undefined
-}
+/** The rule index of the options. */
+export const ruleIndex = (options: FormatOptions): RuleIndex => new RuleIndex(options.rules)

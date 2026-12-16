@@ -1,7 +1,5 @@
-// Gate `check-walk` (design chapter 16 §16.3.4, §16.8.2): a snapshot of the tree walk's node digest per corpus
-// document, so any change to a kind tree or the walk is a reviewed diff. Until stage T7 the gate compared the walk with
-// the model crawl, node by node; the model crawl left the engine in T7, and the walk the last comparison passed on
-// (c56a94f: 0 differences) is the snapshot's origin. Per document the snapshot holds the number of (kind, labels,
+// Gate `check-walk`: a snapshot of the tree walk's node digest per corpus document, so any change to a kind tree or the
+// walk is a reviewed diff. Per document the snapshot holds the number of (kind, labels,
 // path, scope) nodes the walk meets, the SHA-256 of their sequence and the count per kind, so a reviewer sees which
 // kinds moved. Documents: OpenAPI and AsyncAPI (speclint-poc's corpus, the multi-file bundles included), Arazzo (the
 // third-party test corpus), ProtoAPI (the PoC's protoapi documents) and GraphAPI (the GraphQL corpus of TG).
@@ -11,7 +9,7 @@
 // `--kernel json-crawl` drives the same compiled program and walker with the published json-crawl 1.3.0's `syncCrawl`
 // (the conformance test of TR-04, `scripts/json-crawl-kernel.ts`): its digests must be the snapshot's. `--update`
 // rewrites the snapshot (`scripts/walk-digests.json`) from the walk; review its diff. Corpus directories:
-// FAST_LINT_CORPUS, FAST_LINT_TEST_CORPUS, FAST_LINT_PROTOAPI (a missing one is skipped with a note).
+// ASPEC_LINT_CORPUS, ASPEC_LINT_TEST_CORPUS, ASPEC_LINT_PROTOAPI (a missing one is skipped with a note).
 
 import { createHash } from "node:crypto"
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
@@ -24,14 +22,13 @@ import { builtinTree } from "../src/kinds/index.ts"
 import { detectFormats, treeKey } from "../src/model/index.ts"
 import { bundle } from "../src/resolve/index.ts"
 import { jsonCrawlWalk, rootFollowsSkipped } from "./json-crawl-kernel.ts"
+import { TEST_CORPUS } from "../test/support/siblings.ts"
 
 const ROOT = resolve(import.meta.dirname, "..")
 const GH = resolve(ROOT, "../../..")
 const SNAPSHOT = join(ROOT, "scripts", "walk-digests.json")
-const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")
-const TEST_CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? join(GH, "fast-linter-test-corpus")
-const PROTOAPI = process.env["FAST_LINT_PROTOAPI"] ?? join(GH, "rules-design-poc/corpus")
-const GRAPHQL_SUMMARY = join(ROOT, "test/graphql-parity/fixtures/corpus/summary.json")
+const CORPUS = process.env["ASPEC_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")
+const PROTOAPI = process.env["ASPEC_LINT_PROTOAPI"] ?? join(GH, "rules-design-poc/corpus")
 
 const args = process.argv.slice(2)
 const kernelIndex = args.indexOf("--kernel")
@@ -74,14 +71,19 @@ const walkFiles = (dir: string, pattern: RegExp): string[] =>
 
 const isArazzo = (file: string): boolean => /^arazzo:/m.test(readFileSync(file, "utf8"))
 
-/** The GraphQL corpus's schema files (the pins of `graphql-parity`). */
-const graphqlFiles = (): string[] => {
-  const summary: unknown = JSON.parse(readFileSync(GRAPHQL_SUMMARY, "utf8"))
-  const files = typeof summary === "object" && summary !== null && "files" in summary ? summary.files : []
-  return (Array.isArray(files) ? files : []).flatMap((entry: { name?: unknown; path?: unknown }) =>
-    typeof entry.name === "string" && typeof entry.path === "string" ? [join(TEST_CORPUS, entry.name, entry.path)] : [],
-  )
-}
+/** The GraphQL schemas of the test corpus the walk covers (corpus folder and the schema file in it). */
+const GRAPHQL_SCHEMAS: readonly (readonly [string, string])[] = [
+  ["graphql-github", "schema.graphql"],
+  ["graphql-shopify-hydrogen", "packages/hydrogen/src/graphql/generated/storefront.schema.graphql"],
+  ["graphql-linear", "packages/sdk/src/schema.graphql"],
+  ["graphql-artsy-metaphysics", "_schemaV2.graphql"],
+  ["graphql-swapi", "schema.graphql"],
+  ["graphql-saleor", "saleor/graphql/schema.graphql"],
+  ["graphql-relay", "packages/relay-test-utils-internal/testschema.graphql"],
+]
+
+/** The GraphQL schema files of the test corpus. */
+const graphqlFiles = (): string[] => GRAPHQL_SCHEMAS.map(([name, path]) => join(TEST_CORPUS, name, path))
 
 const unitsOf = (corpus: string, root: string, files: readonly string[]): Unit[] =>
   files.map((file) => ({ key: `${corpus}/${relative(root, file)}`, file }))
@@ -117,7 +119,7 @@ const load = async (file: string): Promise<unknown> => {
   const document = parseDocument(text, file)
   const bundled = await bundle(document, {
     readFile: (uri) => (/^https?:/i.test(uri) ? Promise.reject(new Error("remote")) : readFile(uri, "utf8")),
-    parse: (source, uri) => parseDocument(source, uri, { referenced: true }),
+    parse: (source, uri) => parseDocument(source, uri),
   })
   return bundled.document.data
 }

@@ -1,12 +1,13 @@
-// Unresolved references per site (design 13 F7): the native context lists every failing `$ref` site, a rule reports
-// them at their files, and the run can leave out Spectral's de-duplicated `invalid-ref` diagnostics.
+// Reference errors: one `unresolved-reference` result per `$ref` that does not resolve, at its `$ref` member in the
+// file it is written in, with the reason (unreadable, missing, denied, circular, invalid pointer); a rule that reports
+// unresolved references per site replaces them.
 
 import type { NativeRule } from "../../src/core/index.ts"
 import { oas3 } from "../../src/model/index.ts"
+import { bundle } from "../../src/resolve/index.ts"
 import { describe, expect, it } from "vite-plus/test"
 import { brief, memoryBundle, memoryDocument, nativeRule, ruleset } from "./memory.ts"
 import { lint } from "../../src/engine/lint.ts"
-import type { LintOptions } from "../../src/engine/types.ts"
 
 const SOURCE = "/api/openapi.json"
 const PET = "/api/pet.json"
@@ -16,7 +17,13 @@ const data = () => ({
   info: { title: "t", version: "1" },
   paths: {},
   components: {
-    schemas: { Pet: { $ref: "pet.json" }, Gone: { $ref: "gone.json" }, Local: { $ref: "#/components/schemas/No" } },
+    schemas: {
+      Pet: { $ref: "pet.json" },
+      Gone: { $ref: "gone.json" },
+      Local: { $ref: "#/components/schemas/No" },
+      Loop: { $ref: "#/components/schemas/Loop" },
+      Bad: { $ref: "#components" },
+    },
   },
 })
 
@@ -26,54 +33,69 @@ const unresolved = (extra: Partial<NativeRule> = {}): NativeRule =>
   nativeRule("no-unresolved-refs", ["oas:Info"], {
     check: (_node, context) => {
       for (const site of context.unresolvedReferences?.() ?? [])
-        context.report({ message: `Can't resolve $ref: ${site.message}`, location: site })
+        context.report({ message: `per site: ${site.message}`, location: site })
     },
     ...extra,
   })
 
-const run = async (options: LintOptions, source: string | null = SOURCE) =>
-  lint(await memoryBundle(memoryDocument(source, data()), FILES), ruleset([unresolved()], { formats: [oas3] }), options)
-
 const ENOENT = "ENOENT: no such file or directory, open '/api/gone.json'"
 
-describe("unresolved references per site", () => {
-  it("are reported by a rule at every site, besides Spectral's diagnostics by default", async () => {
-    expect(brief(await run({}))).toEqual([
-      `no-unresolved-refs 1 components/schemas/Gone Can't resolve $ref: ${ENOENT} @${SOURCE}`,
-      `no-unresolved-refs 1 components/schemas/Local Can't resolve $ref: '#/components/schemas/No' does not exist @${SOURCE}`,
-      `invalid-ref 0 components/schemas/Gone/$ref ${ENOENT} @${SOURCE}`,
-      `invalid-ref 0 components/schemas/Local/$ref '#/components/schemas/No' does not exist @${SOURCE}`,
-      `no-unresolved-refs 1 properties/gone Can't resolve $ref: ${ENOENT} @${PET}`,
+describe("reference errors", () => {
+  it("say why each reference does not resolve, at its `$ref` in the file it is written in", async () => {
+    const results = await lint(
+      await memoryBundle(memoryDocument(SOURCE, data()), FILES),
+      ruleset([], { formats: [oas3] }),
+    )
+    expect(brief(results)).toEqual([
+      `unresolved-reference 0 components/schemas/Loop/$ref Reference "#/components/schemas/Loop" is circular: it leads back to itself through references only @${SOURCE}`,
+      `unresolved-reference 0 components/schemas/Local/$ref Reference "#/components/schemas/No" cannot be resolved: "${SOURCE}" has nothing at "/components/schemas/No" @${SOURCE}`,
+      `unresolved-reference 0 components/schemas/Bad/$ref Reference "#components" cannot be resolved: its fragment is not a JSON Pointer @${SOURCE}`,
+      `unresolved-reference 0 components/schemas/Gone/$ref Reference "gone.json" cannot be resolved: ${ENOENT} @${SOURCE}`,
+      `unresolved-reference 0 properties/gone/$ref Reference "gone.json" cannot be resolved: ${ENOENT} @${PET}`,
     ])
   })
 
-  it("replace Spectral's diagnostics when the run leaves them out", async () => {
-    expect(brief(await run({ referenceDiagnostics: "none" })).map((line) => line.split(" ")[0])).toEqual([
-      "no-unresolved-refs",
-      "no-unresolved-refs",
-      "no-unresolved-refs",
+  it("name the policy that refuses a file outside the root or a remote URL", async () => {
+    const entry = memoryDocument(SOURCE, { a: { $ref: "../outside.json" }, b: { $ref: "https://example.com/x.json" } })
+    const bundled = await bundle(entry, {
+      readFile: () => Promise.reject(new Error("not read")),
+      parse: (text, uri) => memoryDocument(uri, JSON.parse(text)),
+      root: "/api",
+    })
+    const results = await lint(bundled, ruleset([]))
+    expect(results.map((result) => [result.code, result.path.join("/")])).toEqual([
+      ["unresolved-reference", "a/$ref"],
+      ["unresolved-reference", "b/$ref"],
     ])
+    for (const result of results) expect(result.message).toMatch(/^Reference "[^"]+" cannot be resolved: /)
+    expect(results.map((result) => result.message)).not.toContain(expect.stringContaining("not read"))
   })
 
-  it("replace Spectral's diagnostics when an active rule reports them per site", async () => {
+  it("are left to a rule that reports them per site", async () => {
     const perSite = ruleset([unresolved({ reportsUnresolvedReferences: true })], { formats: [oas3] })
     const results = await lint(await memoryBundle(memoryDocument(SOURCE, data()), FILES), perSite)
-    expect(results.map((result) => result.code)).toEqual([
-      "no-unresolved-refs",
-      "no-unresolved-refs",
-      "no-unresolved-refs",
+    expect(results.map((result) => [result.code, result.path.join("/"), result.source])).toEqual([
+      ["no-unresolved-refs", "components/schemas/Loop", SOURCE],
+      ["no-unresolved-refs", "components/schemas/Local", SOURCE],
+      ["no-unresolved-refs", "components/schemas/Bad", SOURCE],
+      ["no-unresolved-refs", "components/schemas/Gone", SOURCE],
+      ["no-unresolved-refs", "properties/gone", PET],
     ])
-    // a rule that is off does not report them, so Spectral's diagnostics stay
+    // the order is the results' order: by range, then by message (the messages of the per-site reports)
+    // a rule that is off reports nothing, so the reference errors stay
     const off = ruleset([unresolved({ reportsUnresolvedReferences: true, severity: -1 })], { formats: [oas3] })
     const kept = await lint(await memoryBundle(memoryDocument(SOURCE, data()), FILES), off)
-    expect(kept.map((result) => result.code)).toEqual(["invalid-ref", "invalid-ref"])
+    expect(kept.map((result) => result.code)).toEqual(Array(5).fill("unresolved-reference"))
   })
 
   it("are written in a source-less entry (which reads no file)", async () => {
-    const results = await run({ referenceDiagnostics: "none" }, null)
+    const perSite = ruleset([unresolved({ reportsUnresolvedReferences: true })], { formats: [oas3] })
+    const results = await lint(await memoryBundle(memoryDocument(null, data())), perSite)
     expect(results.map((result) => [result.path.join("/"), result.source])).toEqual([
-      ["components/schemas/Gone", undefined],
+      ["components/schemas/Loop", undefined],
       ["components/schemas/Local", undefined],
+      ["components/schemas/Bad", undefined],
+      ["components/schemas/Gone", undefined],
       ["components/schemas/Pet", undefined],
     ])
   })

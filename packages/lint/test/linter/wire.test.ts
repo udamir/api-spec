@@ -15,7 +15,17 @@ const result = {
 describe("toResults", () => {
   it("accepts results as lint returns them", () => {
     const { source: _source, ...sourceless } = result
-    const results = [result, sourceless, { ...result, documentationUrl: "https://x" }]
+    const place = { source: "/b.yaml", path: ["info"], range, onKey: true, message: "here" }
+    const extras = {
+      ...result,
+      onKey: false,
+      canonical: "c",
+      tool: "t",
+      from: { path: [], range },
+      related: [place],
+      suggest: ["x", 1, true, null],
+    }
+    const results = [result, sourceless, { ...result, documentationUrl: "https://x" }, extras]
     expect(toResults(results)).toBe(results)
     expect(toResults([])).toEqual([])
   })
@@ -35,6 +45,20 @@ describe("toResults", () => {
       { ...result, path: [1.5] },
       { ...result, range: { start: { line: 0, character: 0 } } },
       { ...result, range: { start: { line: 0, character: 0 }, end: { line: "1", character: 0 } } },
+      { ...result, onKey: 1 },
+      { ...result, canonical: 1 },
+      { ...result, tool: 1 },
+      { ...result, from: [] },
+      { ...result, from: { path: [], range, extra: 1 } },
+      { ...result, from: { path: [], range, source: 1 } },
+      { ...result, from: { path: [], range, message: 1 } },
+      { ...result, from: { path: [], range, onKey: "yes" } },
+      { ...result, from: { path: "a", range } },
+      { ...result, from: { path: [], range: null } },
+      { ...result, related: {} },
+      { ...result, related: [null] },
+      { ...result, suggest: "x" },
+      { ...result, suggest: [{}] },
       [result],
       null,
     ]
@@ -108,23 +132,16 @@ describe("toOptions", () => {
       cache: "/c",
       ignoreFiles: ["/i.yaml"],
       applyIgnoreFiles: false,
-      compat: "native",
-      engine: "tree",
-      loader: { allowRemote: true, ignoreRuleProperties: ["x"] },
     }
     expect(toOptions(options)).toEqual(options)
-    expect(toOptions({ loader: { allowRemote: ["h"] }, references: "follow" })).toEqual({
-      loader: { allowRemote: ["h"] },
-      references: "follow",
-    })
+    expect(toOptions({ loader: { allowRemote: ["h"] }, references: "follow" })).toEqual({ references: "follow" })
   })
 
   it("drops members of other types", () => {
     expect(toOptions(null)).toEqual({})
-    expect(
-      toOptions({ ruleset: 1, encoding: "klingon", references: "maybe", allowRemote: "h", loader: [], compat: "x" }),
-    ).toEqual({})
-    expect(toOptions({ loader: { allowRemote: 1, ignoreRuleProperties: "x" } })).toEqual({ loader: {} })
+    expect(toOptions({ ruleset: 1, encoding: "klingon", references: "maybe", allowRemote: "h", loader: [] })).toEqual(
+      {},
+    )
     expect(toOptions({ discover: "no", ignoreFiles: [1], applyIgnoreFiles: "no" })).toEqual({})
   })
 })

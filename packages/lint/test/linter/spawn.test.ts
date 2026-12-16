@@ -19,10 +19,10 @@ describe("worker processes", () => {
     expect(workerEntry("file:///p/dist/index.mjs")).toEqual({ url: new URL("file:///p/dist/worker.mjs"), execArgv: [] })
   })
 
-  const base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-pool-")))
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-pool-")))
   writeFileSync(
-    join(base, "rules.yaml"),
-    "rules:\n  title:\n    given: $.info\n    then:\n      field: title\n      function: truthy\n",
+    join(base, "aspec-lint.yaml"),
+    "rules:\n  title:\n    on: oas:Info\n    then: { field: title, truthy: true }\n",
   )
   writeFileSync(join(base, "a.yaml"), "openapi: 3.0.3\ninfo:\n  version: '1'\n")
   afterAll(() => rmSync(base, { recursive: true, force: true }))
@@ -73,7 +73,7 @@ describe("worker processes", () => {
   })
 
   it("lints in a child process started with its setup, which exits after END", async () => {
-    const worker = spawnWorker({ options: { cwd: base, ruleset: "rules.yaml" }, keys: undefined })
+    const worker = spawnWorker({ options: { cwd: base, ruleset: "aspec-lint.yaml" }, keys: undefined })
     const reply = new Promise((resolve) => worker.on("message", resolve))
     const exit = new Promise((resolve) => worker.on("exit", () => resolve("exit")))
     worker.send({ index: 0, input: "a.yaml" })

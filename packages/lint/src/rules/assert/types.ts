@@ -8,7 +8,7 @@ export interface Subject {
   readonly value: unknown
   /** Where the value is (or would be) written, relative to the node's path. */
   readonly path: JsonPath
-  /** The document holds `value` at `path`, so messages can print it with `#{{print("value")}}`. */
+  /** The document holds `value` at `path` (false for a value read elsewhere, such as the node's key). */
   readonly atValue: boolean
   /** The value as written (for `ref`): the raw member or node value, before canonical properties normalize it. */
   readonly raw: unknown
@@ -16,7 +16,7 @@ export interface Subject {
   readonly keys: boolean
 }
 
-/** One failed assertion: a message (Spectral template syntax) and a path relative to the node. */
+/** One failed assertion: its message and a path relative to the node. */
 export interface Failure {
   readonly message: string
   readonly path: JsonPath
@@ -30,8 +30,8 @@ export interface DefinedAt {
   readonly valuesIn: (root: unknown) => readonly unknown[]
   /** The check's `message`, replacing the assertion's. */
   readonly message: string | undefined
-  /** Each value seen, with its absolute path and whether the document holds it there. */
-  readonly items: { readonly value: unknown; readonly path: JsonPath; readonly atValue: boolean }[]
+  /** Each value seen, with its absolute path. */
+  readonly items: { readonly value: unknown; readonly path: JsonPath }[]
 }
 
 /** Per document state of one rule: the model root, the reference index, the values `unique` has seen. */

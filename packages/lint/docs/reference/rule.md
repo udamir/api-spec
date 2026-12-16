@@ -1,8 +1,8 @@
 # `@api-spec/lint/rule`: the tree-rule API
 
-Write lint rules in TypeScript or JavaScript: `defineRule`, the rule definition, the node view a visitor gets, the rule context, and the report contract (how a report becomes a result). **Frozen** from 1.0: removing or changing anything on this page needs a major version ([stability](stability.md)). The entry exports one value and 26 types: `defineRule`; `RuleDefinition`, `RuleContext`, `NodeView`, `ParentView`, `RefView`, `Report`, `ReportPlace`, `RuleLocations`, `FileLocation`, `ExamplesOptions`, `Visitor`, `NodeFilter`, `PathTree`, `PathNode`, `Messages`, `Options`, `Follow`, `Family`, `Scope`, `Profile`, `Severity`, `JsonPath`, `Segment`, `Range`, `Position`, `Suggestion`.
+Write lint rules in TypeScript or JavaScript: `defineRule`, the rule definition, the node view a visitor gets, the rule context, and the report contract (how a report becomes a result). **Frozen** from 1.0: removing or changing anything on this page needs a major version ([stability](stability.md)). The entry exports one value and 25 types: `defineRule`; `RuleDefinition`, `RuleContext`, `NodeView`, `ParentView`, `RefView`, `Report`, `ReportPlace`, `RuleLocations`, `FileLocation`, `ExamplesOptions`, `Visitor`, `NodeFilter`, `PathTree`, `PathNode`, `Messages`, `Options`, `Follow`, `Family`, `Scope`, `Severity`, `JsonPath`, `Segment`, `Range`, `Position`, `Suggestion`.
 
-The result types a report becomes (`LintResult`, `Result`, `RelatedLocation`, the numeric `SeverityNumber`) belong to the library entries ([library](library.md)), not to this one. The kind trees rules run on are described in [kinds](kinds.md); the built-in kinds, canonical labels and canonical properties in the [model README](../../model/README.md) ("Canonical kinds", "Canonical properties").
+The result types a report becomes (`LintResult`, `Result`, `RelatedLocation`, the numeric `SeverityNumber`) belong to the library entries ([library](library.md)), not to this one. The kind trees rules run on are described in [kinds](kinds.md); the built-in kinds, canonical labels and canonical properties in the [model README](../../src/model/README.md) ("Canonical kinds", "Canonical properties").
 
 Extension points are marked with one of the markers of [stability](stability.md#extension-points).
 
@@ -118,7 +118,7 @@ export const stepIds = defineRule({
 export default [summaryLength, uniqueOperationIds, serverUrls, stepIds]
 ```
 
-`aspec lint` imports each module once through its module hook: TypeScript runs without a build step, and `@api-spec/lint/rule` and `@api-spec/lint/compat` resolve to the running linter, so the module needs no installed `@api-spec/lint` (install it as a dev dependency for the types). The configuration's `severity` replaces the definition's (`off` disables the rule) and its `options` are merged over `options.defaults` ([Rules from modules](aspec-lint-yaml.md#rules-from-modules)). A library caller passes the configuration file as `ruleset` ([library](library.md)).
+`aspec lint` imports each module once with `import()`: a TypeScript module runs through Node's type stripping, without a build step, and `@api-spec/lint/rule` resolves from the module's directory like any import (install `@api-spec/lint` where the module can import it). The configuration's `severity` replaces the definition's (`off` disables the rule) and its `options` are merged over `options.defaults` ([Rules from modules](aspec-lint-yaml.md#rules-from-modules)). A library caller passes the configuration file as `ruleset` ([library](library.md)).
 
 ## `defineRule`
 
@@ -149,13 +149,13 @@ A definition need not go through `defineRule` (a value typed `RuleDefinition` is
 | `once` | `boolean` | `true` | Kind targets: check each object once over every kind and scope it is visited with. `false`: once per (value, kind, scope) visit. |
 | `when` | `NodeFilter<S, O>` | none | Filter of the kind targets: the rule's visitors run where it returns true. |
 | `visit` | `Visitor<S, O>` | none | The visitor of the kind targets given as a list. |
-| `leave` | `Visitor<S, O>` | none | Kind targets: runs after the node's children were walked (post-order: Redocly's `leave` visitors), with the node as `visit` saw it; skipped where `once` or `when` skipped the visit. |
+| `leave` | `Visitor<S, O>` | none | Kind targets: runs after the node's children were walked (post-order), with the node as `visit` saw it; skipped where `once` or `when` skipped the visit. |
 | `ref` | `Visitor<S, O>` | none | Runs at `$ref` sites of the rule's kinds (`node.ref()` describes the reference). |
 | `create` | `(options: O) => S` | none | Collector: the state, created before the walk (per document, or per owner with `scope`). |
 | `finalize` | `(ctx: RuleContext<S, O>) => void` | none | Collector: runs after the walk; reports here are placed at the root unless they name a place. |
 | `scope` | `string` | none (one state per document) | Scoped collector: a kind or label (`arazzo:Workflow`, `Operation`) that owns a state ([collectors](#collectors-scope-and-finalize)). |
-| `messages` | `Messages` | none | Message templates per profile, filled by `ctx.message(id, args)` ([messages](#messages)). |
-| `locations` | `RuleLocations` | Spectral's conventions | Location opt-ins: `keys`, `related`, `missingMember` ([location opt-ins](#location-opt-ins-locations)). |
+| `messages` | `Messages` | none | Message templates by id, filled by `ctx.message(id, args)` ([messages](#messages)). |
+| `locations` | `RuleLocations` | none | Location opt-ins: `keys`, `related` ([location opt-ins](#location-opt-ins-locations)). |
 
 A rule sees nodes only through its targets (`kinds`, `paths`, `ref` with `kinds`); a collector is a rule with targets that feed its state, `create` and `finalize`. The engine never changes a definition.
 
@@ -168,7 +168,7 @@ A rule sees nodes only through its targets (`kinds`, `paths`, `ref` with `kinds`
 | `paths: { openapi: { "/paths": { "/*": { visit } } } }` | every node the path tree matches, in the family's documents | by `follow`: `"written"` sees the `$ref` object as written, `"resolved"` continues into the target |
 | `ref: visit` with `kinds` | the `$ref` sites of those kinds | the site itself |
 
-Kind targets run on the document's kind tree: a node has a format kind (`oas:Schema`, prefixed by the family's prefix) and canonical labels (`Api`, `Operation`, `Input`, `Output`, `Type`, `Field`, `Enum`, `EnumValue`, `Server`, `SecurityScheme`, `Example`, `Service`, …), some of them decided by the value or the scope (an `Input` message is a received one). Vendor labels are namespaced (`redocly:…`). **Extension point** (open string set: new kinds and labels are minor). A rule that names a kind or label no tree has never runs; that is not an error.
+Kind targets run on the document's kind tree: a node has a format kind (`oas:Schema`, prefixed by the family's prefix) and canonical labels (`Api`, `Operation`, `Input`, `Output`, `Type`, `Field`, `Enum`, `EnumValue`, `Server`, `SecurityScheme`, `Example`, `Service`, …), some of them decided by the value or the scope (an `Input` message is a received one). **Extension point** (open string set: new kinds and labels are minor). A rule that names a kind or label no tree has never runs; that is not an error.
 
 ### Path trees
 
@@ -219,9 +219,9 @@ A path is a `JsonPath` (`readonly (string | number)[]`) from the root of the wal
 |---|---|---|
 | kind targets | where the value is written (a followed target: its own written place, not the site) | the same |
 | path targets, `follow: "written"` (default) | the written path; `$ref` objects are seen as written and their targets are not entered | the same |
-| path targets, `follow: "resolved"` | the **resolved path**: the `$ref` site's path and the members below it (what Spectral's functions see as `context.path`, `resolved: true`) | where the value is written |
+| path targets, `follow: "resolved"` | the **resolved path**: the `$ref` site's path and the members below it | where the value is written |
 
-Under `follow: "resolved"`, at a local `$ref` the path continues into the target (its siblings ignored, the `$ref` object itself not visited); a `$ref` on a cycle is kept as written, as Spectral's dereference keeps it, and members the bundle hoisted from other files are not part of the resolved tree.
+Under `follow: "resolved"`, at a local `$ref` the path continues into the target (its siblings ignored, the `$ref` object itself not visited); a `$ref` on a cycle is kept as written, and members the bundle hoisted from other files are not part of the resolved tree.
 
 ## The rule context
 
@@ -231,13 +231,12 @@ Under `follow: "resolved"`, at a local `$ref` the path continues into the target
 |---|---|
 | `options: O` | the configured options (the configuration's merged over `options.defaults`) |
 | `state: S` | the collector state `create` made (undefined without `create`); with `scope`, the state of the nearest owner at or above the visited node |
-| `profile: Profile` | the message profile the rule runs under: `native`, unless a built-in catalog rule runs under a vendor's profile (the configuration that set it, `LintOptions.compat`) |
 | `report(report)` | reports a problem ([reports](#reports-and-how-they-become-results)) |
-| `message(id, args?)` | the template `id` of the rule's `messages` in the run's profile (the native one when the profile has none), with `{name}` placeholders filled from `args` |
+| `message(id, args?)` | the template `id` of the rule's `messages` with `{name}` placeholders filled from `args` (a placeholder without a value stays as written); the id itself when the rule has no such message |
 | `sourceDocument(url)` | the parsed document an Arazzo source description's `url` names, when the host loaded it; undefined otherwise |
 | `examples(options)` | the document's example validator of `@api-spec/jv/examples` for these options: one per (document, options), shared by every rule of the run and memoized per source location (a value reached from several sites is validated once). Always provided |
 
-`ExamplesOptions` is an options object (**Extension point**, options object: new optional fields are minor): `semantics` (`native`, `redocly` or `spectral`: whose results and wording), `closed` (objects without `additionalProperties` are closed; default: Redocly's semantics closed, the others open), `version` (the specification version; default: the document's). The validator's API is `@api-spec/jv/examples`' ([jv README](../../../jv/README.md#example-validation-api-specjvexamples)):
+`ExamplesOptions` is an options object (**Extension point**, options object: new optional fields are minor): `semantics` (the preset of `@api-spec/jv/examples` the parameters start from), `version` (the specification version; default: the document's), `parameters` (parameters merged over the preset), and any parameter of the example engine (`ExampleParameters` of `@api-spec/jv/examples`: `closed`, `allErrors`, `wording`, …). The validator's API is `@api-spec/jv/examples`' ([jv README](../../../jv/README.md#example-validation-api-specjvexamples)):
 
 ```ts
 import { defineRule } from "@api-spec/lint/rule"
@@ -266,12 +265,12 @@ Not part of the 1.0 API: `ctx.validate` (JSON Schema validation of a value), `ct
 
 ## Order guarantees
 
-These are part of the contract (design decision TR-12):
+These are part of the contract:
 
 1. Visitors run in walk order (depth-first through the document); at one node, rules run in rule order (the order of the ruleset's rules).
 2. `leave` runs after the node's children were walked.
 3. `finalize` runs after the walk, in rule order (per scoped state, in creation order).
-4. The order of results is decided only by the final sort (Spectral's order), never by the order of `report` calls. Do not rely on report order.
+4. The order of results is decided only by the final sort (source, range, code, message, path, severity), never by the order of `report` calls. Do not rely on report order.
 
 ## Reports and how they become results
 
@@ -287,10 +286,10 @@ ctx.report({ message, path?, at?, location?, onKey?, from?, related?, suggest?, 
 | `path` | a path **below** the visited node's written place (`node.writtenPath`); in `finalize`, below the root | `path` (and `pointer`, `source`, `range`) |
 | `at` | an absolute path of the walked document as written (the space of `node.writtenPath`), instead of the visited node; `path` is then below `at` | the same |
 | `location` | a place in one of the bundle's files (`{ source, path }`, `path` in that file), instead of a path of the bundle | `source`, `path`, `range` in that file |
-| `onKey` | the key of the place instead of its value (Redocly's `reportOnKey`) | `range` of the key and `onKey: true`, **only with `locations.keys`** |
-| `from` | the `$ref` site the node was reached through (Redocly's `from`): a `ReportPlace`, or `"site"` for the visit's own site | `from` (a `RelatedLocation`), **only with `locations.related`** |
+| `onKey` | the key of the place instead of its value | `range` of the key and `onKey: true`, **only with `locations.keys`** |
+| `from` | the `$ref` site the node was reached through: a `ReportPlace`, or `"site"` for the visit's own site | `from` (a `RelatedLocation`), **only with `locations.related`** |
 | `related` | further places of the problem (each a `ReportPlace` with its own optional `message`) | `related`, **only with `locations.related`** |
-| `suggest` | values the problem's value may have been meant as (Redocly's "Did you mean") | `suggest` |
+| `suggest` | values the problem's value may have been meant as | `suggest` |
 | `severity` | this result's severity instead of the rule's | `severity` (`error` 0, `warn` 1, `info` 2, `hint` 3) |
 | `documentationUrl` | this result's documentation | `documentationUrl` (else the rule's) |
 | `range` | a range in the document's text instead of the range the path is written at (for adapters whose facts know token positions) | `range`; the path stays the report's |
@@ -302,28 +301,25 @@ Under `follow: "resolved"` a report's `path` is still below the node's **written
 How a report becomes a result (the result pipeline every rule format shares):
 
 1. **Code and severity**: `code` is the rule's id; `severity` is the report's, else the configuration's, else the rule's, as `0`–`3`. Results of catalog rules also carry `canonical` when the configuration used another id.
-2. **Place**: the path (from `path`/`at`, or `location`) is mapped through the bundle's source map to the file the node is written in: `source` is that file, `path` the path in it, `pointer` its RFC 6901 pointer (the `Result` of the library entries). A path to a member that does not exist keeps its closest existing ancestor (`locations.missingMember` decides whether the result's path keeps the member).
+2. **Place**: the path (from `path`/`at`, or `location`) is mapped through the bundle's source map to the file the node is written in: `source` is that file, `path` the path in it, `pointer` its RFC 6901 pointer (the `Result` of the library entries). A path to a member that does not exist keeps the member, in the file its object is written in; the range is the closest existing node's.
 3. **Range**: the range the node is written at (0-based lines and characters), the key's with `onKey` and `locations.keys`, or the report's `range`.
 4. **Related locations**: `from` and `related` are mapped the same way when `locations.related` is set; otherwise they are dropped.
-5. **Then** the shared steps: the configuration's overrides (severity per file or pointer), suppressions (comment directives, `x-lint-ignore`, ignore files), de-duplication of identical results, and the sort.
+5. **Then** the shared steps: suppressions (`aspec:ignore` comment directives, ignore files), de-duplication of identical results, and the sort. The settings of `apis` and `overrides` act earlier: they decide the rule's severity, options and whether it runs for the document.
 
 ## Location opt-ins (`locations`)
 
-`RuleLocations` decides how a rule's results are located. Every member defaults to Spectral's conventions, so a rule without `locations` reports as a Spectral rule does. **Extension point** (options object: new optional fields are minor).
+`RuleLocations` decides which places a rule's results keep beyond their own. **Extension point** (options object: new optional fields are minor).
 
 | Member | Default | Meaning |
 |---|---|---|
-| `missingMember` | `"closest"` | the path of a result at a member that does not exist: `"closest"` truncates it at the deepest existing node (Spectral); `"member"` keeps the member (Redocly, the native rules) while the range stays at the closest node |
 | `keys` | `false` | `true`: reports with `onKey` get the key's range and `onKey: true` |
 | `related` | `false` | `true`: results keep the `from` and `related` locations rules report |
 
-`onKey`, `from` and `related` are opt-in on purpose: making them unconditional would change the results of rules that pass them without opting in (a Spectral-profile rule keeps the value's range, as Spectral reports it), and it keeps the cost of key ranges and related locations where a rule asks for them.
+`onKey`, `from` and `related` are opt-in so that the cost of key ranges and related locations is paid only where a rule asks for them.
 
 ## Messages
 
-`messages` maps a message id to templates per profile: `{ native: string, redocly?: string, spectral?: string }`, with `{name}` placeholders. `ctx.message(id, args)` picks the run's profile's template, else the native one, and fills the placeholders from `args`. Native messages follow [the message style](../rule-messages.md): a fact in the present tense, quoted values, no vendor names. A rule without `messages` passes its message text to `report` directly.
-
-`Profile` is `"native" | "redocly" | "spectral" | (string & {})`. **Extension point** (open string set): a new vendor profile is minor; `ctx.message` gives the native wording for a profile the rule's `messages` do not name, so a rule never needs an exhaustive switch over it.
+`messages` maps a message id to a template with `{name}` placeholders (a letter or `_`, then letters, digits and `_`). `ctx.message(id, args)` fills the placeholders from `args` in one pass; an object or array value is written as JSON. Messages follow [the message style](../rule-messages.md): a fact in the present tense, quoted values, no vendor names. A rule without `messages` passes its message text to `report` directly.
 
 ## Failures
 
@@ -337,9 +333,8 @@ A visitor, filter, `create` or `finalize` that throws does not fail the lint: th
 | `Follow` | `"written" \| "resolved"` |
 | `Family` | `"openapi" \| "asyncapi" \| "arazzo" \| "graphapi" \| "protoapi" \| (string & {})`. **Extension point** (open string set: new families are minor; exhaustive switches are not promised). The same declaration as `@api-spec/lint/kinds`' |
 | `Scope` | `"request" \| "response" \| null` (the same values as `@api-spec/jv`'s `Scope`) |
-| `Profile` | `"native" \| "redocly" \| "spectral"` |
 | `Options` | `Readonly<Record<string, unknown>>` |
-| `Messages` | `Readonly<Record<string, { readonly native: string; readonly redocly?: string; readonly spectral?: string }>>` |
+| `Messages` | `Readonly<Record<string, string>>` |
 | `Visitor<S, O>` | `(node: NodeView, ctx: RuleContext<S, O>) => void`, declared with method syntax so its parameters are bivariant (a rule with its own state and options types is still a `RuleDefinition`) |
 | `NodeFilter<S, O>` | `(node: NodeView, ctx: RuleContext<S, O>) => boolean`, bivariant as `Visitor` |
 | `PathNode<S, O>` | `{ visit?, kinds?, when? }` |

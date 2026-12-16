@@ -7,6 +7,7 @@ import { compileCheck, failuresOf } from "../../../src/rules/assert/compile.ts"
 import { declarativeRule } from "../../../src/rules/assert/rule.ts"
 import { fieldPath, propertyPath } from "../../../src/rules/assert/subject.ts"
 import { AssertionDefinitionError } from "../../../src/rules/assert/types.ts"
+import { unknownFormat } from "../../../src/rules/assert/vocabulary.ts"
 
 /** The `$ref`s as written of two fields of the petstore (a stand-in for the engine's `writtenRef`). */
 const written = (at: ModelNode | readonly (string | number)[]) => {
@@ -15,9 +16,6 @@ const written = (at: ModelNode | readonly (string | number)[]) => {
   if (path === "components/schemas/Pet/properties/owner") return { source: null, path: [], ref: "./owner.yaml" }
   return undefined
 }
-
-const P = '#{{print("property")}}'
-const V = '#{{print("value")}}'
 
 const petstore = oas(
   {
@@ -59,26 +57,26 @@ const petstore = oas(
 describe("subjects and where they are written", () => {
   it("reports canonical properties at their member, key-named ones at the node", () => {
     expect(run({ on: "Api", then: { property: "name", pattern: "^x" } }, petstore)).toEqual([
-      `/info/title ${V} must match the pattern "^x"`,
+      '/info/title Value "Pets" of "title" does not match "^x"',
     ])
     expect(run({ on: "Api", then: { property: "version", enum: ["2"] } }, petstore)).toEqual([
-      `/info/version ${V} must be equal to one of the allowed values: "2"`,
+      '/info/version Value "1.0.0" of "version" is not "2"',
     ])
     expect(run({ on: "Api", then: { property: "description", defined: true } }, petstore)).toEqual([
-      `/info/description ${P}must be defined`,
+      '/info/description "info" has no "description"',
     ])
     expect(run({ on: "Type", then: { property: "name", pattern: "^O" } }, petstore)).toEqual([
-      `/components/schemas/Pet "Pet" must match the pattern "^O"`,
+      '/components/schemas/Pet Key "Pet" does not match "^O"',
     ])
     expect(run({ on: "oas:Parameter", then: { property: "name", pattern: "^x" } }, petstore)).toEqual([
-      `/paths//pets/get/parameters/0/name ${V} must match the pattern "^x"`,
+      '/paths//pets/get/parameters/0/name Value "limit" of "name" does not match "^x"',
     ])
     expect(run({ on: "EnumValue", then: { property: "name", pattern: "^x" } }, petstore)).toEqual([
-      `/components/schemas/Pet/properties/id/enum/0 ${V} must match the pattern "^x"`,
+      '/components/schemas/Pet/properties/id/enum/0 Value "a" of "0" does not match "^x"',
     ])
     expect(
       run({ on: "oas:Operation", when: { method: "get" }, then: { property: "description", defined: true } }, petstore),
-    ).toEqual([`/paths//pets/get/description ${P}must be defined`])
+    ).toEqual(['/paths//pets/get/description "get" has no "description"'])
   })
 
   it("finds the written member of every canonical property", () => {
@@ -129,13 +127,13 @@ describe("subjects and where they are written", () => {
     expect(fieldPath("/a~1b/c~0d")).toEqual(["a/b", "c~d"])
     expect(fieldPath("@key")).toBe("@key")
     expect(run({ on: "Api", then: { field: "info.version", pattern: "^2" } }, petstore)).toEqual([
-      `/info/version ${V} must match the pattern "^2"`,
+      '/info/version Value "1.0.0" of "version" does not match "^2"',
     ])
     expect(run({ on: "Api", then: { field: "/info/title", pattern: "^x" } }, petstore)).toEqual([
-      `/info/title ${V} must match the pattern "^x"`,
+      '/info/title Value "Pets" of "title" does not match "^x"',
     ])
     expect(run({ on: "Type", then: { field: "@key", pattern: "^O" } }, petstore)).toEqual([
-      `/components/schemas/Pet "Pet" must match the pattern "^O"`,
+      '/components/schemas/Pet Key "Pet" does not match "^O"',
     ])
   })
 
@@ -153,16 +151,16 @@ describe("check structure", () => {
   it("applies canonical property shorthands, `not`, `formats` and `message`", () => {
     expect(
       run({ on: "oas:Operation", when: { deprecated: true }, then: { field: "x-sunset", defined: true } }, petstore),
-    ).toEqual([`/paths//pets/post/x-sunset ${P}must be defined`])
+    ).toEqual(['/paths//pets/post/x-sunset "post" has no "x-sunset"'])
     expect(run({ on: "oas:Operation", when: { method: { enum: ["post"] } }, then: { falsy: true } }, petstore)).toEqual(
-      [`/paths//pets/post ${P}must be falsy`],
+      ['/paths//pets/post "post" is an object, not a falsy value'],
     )
     expect(run({ on: "oas:Operation", then: { not: { deprecated: true } } }, petstore)).toEqual([
-      `/paths//pets/post ${P}must not satisfy {"deprecated":true}`,
+      '/paths//pets/post "post" passes the negated check {"deprecated":true}',
     ])
     expect(run({ on: "Field", then: { formats: ["asyncapi"], property: "name", pattern: "^x" } }, petstore)).toEqual([])
     expect(run({ on: "Field", then: { formats: ["oas3_1"], property: "name", pattern: "^i" } }, petstore)).toEqual([
-      `/components/schemas/Pet/properties/owner "owner" must match the pattern "^i"`,
+      '/components/schemas/Pet/properties/owner Key "owner" does not match "^i"',
     ])
     expect(run({ on: "Api", then: { property: "name", pattern: "^x", message: "Bad title" } }, petstore)).toEqual([
       "/info/title Bad title",
@@ -176,11 +174,11 @@ describe("check structure", () => {
 
   it("checks references", () => {
     expect(run({ on: "Type", then: { references: "used" } }, petstore)).toEqual([
-      "/components/schemas/Orphan {{path}} is not referenced",
+      '/components/schemas/Orphan "Orphan" is not referenced',
     ])
     expect(run({ on: "Type", then: { references: "unused" } }, petstore)).toEqual([
-      "/components/schemas/Pet {{path}} must not be referenced",
-      "/components/schemas/Owner {{path}} must not be referenced",
+      '/components/schemas/Pet "Pet" is referenced',
+      '/components/schemas/Owner "Owner" is referenced',
     ])
     const broken = oas(
       {},
@@ -199,40 +197,40 @@ describe("check structure", () => {
       },
     )
     expect(run({ on: "Field", then: { references: "resolvable" } }, broken)).toEqual([
-      '/components/schemas/A/properties/b Reference "#/components/schemas/Nope" cannot be resolved',
-      '/components/schemas/A/properties/c Reference "other.yaml#/X" cannot be resolved',
-      '/components/schemas/A/properties/d Reference "#%E0" cannot be resolved',
+      '/components/schemas/A/properties/b Reference "#/components/schemas/Nope" does not resolve',
+      '/components/schemas/A/properties/c Reference "other.yaml#/X" does not resolve',
+      '/components/schemas/A/properties/d Reference "#%E0" does not resolve',
     ])
     expect(run({ on: "Field", then: { ref: true } }, petstore)).toEqual([
-      `/components/schemas/Pet/properties/id ${P}must be a reference`,
-      `/components/schemas/Owner/properties/id ${P}must be a reference`,
+      '/components/schemas/Pet/properties/id "id" is not a reference',
+      '/components/schemas/Owner/properties/id "id" is not a reference',
     ])
     expect(run({ on: "Field", then: { ref: false } }, petstore)).toEqual([
-      `/components/schemas/Pet/properties/owner ${P}must not be a reference`,
+      '/components/schemas/Pet/properties/owner "owner" is a reference to "#/components/schemas/Owner"',
     ])
     expect(run({ on: "Field", then: { ref: "Owner$" } }, petstore)).toEqual([
-      `/components/schemas/Pet/properties/id ${P}must be a reference matching "Owner$"`,
-      `/components/schemas/Owner/properties/id ${P}must be a reference matching "Owner$"`,
+      '/components/schemas/Pet/properties/id "id" is not a reference matching "Owner$"',
+      '/components/schemas/Owner/properties/id "id" is not a reference matching "Owner$"',
     ])
   })
 
   it("reads `ref` from the `$ref` as written where the engine knows it", () => {
     expect(run({ on: "Field", then: { ref: "^[.]/" } }, petstore, written)).toEqual([
-      `/components/schemas/Owner/properties/id ${P}must be a reference matching "^[.]/"`,
+      '/components/schemas/Owner/properties/id "id" is not a reference matching "^[.]/"',
     ])
     expect(run({ on: "Field", then: { field: "@key", ref: false } }, petstore, written)).toEqual([])
   })
 
   it("reports repeated values of `unique` once per later occurrence in its scope", () => {
     expect(run({ on: "Operation", then: { property: "name", unique: "Api" } }, petstore)).toEqual([
-      `/paths//pets/post/operationId ${V} must be unique in the API (also at #/paths/~1pets/get/operationId)`,
+      '/paths//pets/post/operationId Value "listPets" of "operationId" is not unique in the API',
     ])
     expect(run({ on: "Field", then: { property: "name", unique: "Type" } }, petstore)).toEqual([])
     expect(run({ on: "Operation", then: { property: "name", unique: "Service" } }, petstore)).toEqual([])
     expect(run({ on: "Field", then: { property: "required", unique: "Api" } }, petstore)).toEqual([
-      `/components/schemas/Owner/properties/id false must be unique in the API (also at #/components/schemas/Pet/properties/owner)`,
+      '/components/schemas/Owner/properties/id Value false of "id" is not unique in the API',
     ])
-    expect(run({ on: "Type", then: { field: "properties", unique: "Api", optional: true } }, petstore)).toEqual([])
+    expect(run({ on: "Type", then: { field: "properties", unique: "Api" } }, petstore)).toEqual([])
     expect(run({ on: "proto:Field", then: { property: "type", unique: "Type" } }, proto())).toEqual([])
     expect(run({ on: "proto:Method", then: { field: "request", unique: "Service" } }, proto())).toEqual([])
     expect(
@@ -246,7 +244,7 @@ describe("check structure", () => {
         },
         proto(),
       ),
-    ).toEqual(["/services/shop.v1.Shop/methods/get_pet must be pascal case"])
+    ).toEqual(['/services/shop.v1.Shop/methods/get_pet Key "get_pet" is not PascalCase'])
   })
 })
 
@@ -284,40 +282,55 @@ describe("definition errors", () => {
     [{ property: "name" }, ["a check needs at least one assertion", []]],
     [{ unique: "Api" }, ['"unique" is only allowed in a top-level "then" item', ["unique"]]],
     [{ formats: [], defined: true }, ['"formats" must be a non-empty list', ["formats"]]],
-    [{ formats: ["oas9"], defined: true }, ['unknown format or family "oas9"', ["formats", 0]]],
-    [{ formats: [1], defined: true }, ["unknown format or family 1", ["formats", 0]]],
+    [{ formats: ["oas9"], defined: true }, [unknownFormat("oas9"), ["formats", 0]]],
+    [{ formats: [1], defined: true }, [unknownFormat(1), ["formats", 0]]],
     [{ formats: "openapi", defined: true }, ['"formats" must be a non-empty list', ["formats"]]],
     [{ message: 1, defined: true }, ['"message" must be a string', ["message"]]],
     [{ defined: "yes" }, ['"defined" must be a boolean', ["defined"]]],
     [{ or: ["a"] }, ['"or" must be a list of at least two member names', ["or"]]],
     [{ pattern: 1 }, ['"pattern" must be a regular expression (string)', ["pattern"]]],
-    [{ pattern: "(" }, ['"pattern" must be a valid regular expression', ["pattern"]]],
-    [{ pattern: "/a/z" }, ['"pattern" must be a valid regular expression', ["pattern"]]],
+    [
+      { pattern: "(" },
+      [
+        '"pattern" must be a valid regular expression (Invalid regular expression: /(/u: Unterminated group)',
+        ["pattern"],
+      ],
+    ],
+    [{ pattern: "\\q" }, [expect.stringContaining('"pattern" must be a valid regular expression'), ["pattern"]]],
+    [{ schema: { type: "nope" } }, [expect.stringContaining('"schema" must be a valid JSON Schema ('), ["schema"]]],
+    [
+      { pattern: "/a/z" },
+      [`"pattern" must be a valid regular expression (Invalid flags supplied to RegExp constructor 'z')`, ["pattern"]],
+    ],
     [
       { casing: "upper" },
       [
-        '"casing" must be one of flat, camel, pascal, kebab, cobol, snake, macro or { type, disallowDigits, separator }',
+        '"casing" must be one of flat, camel, pascal, kebab, snake, upper-kebab, upper-snake or { type, digits }',
         ["casing"],
       ],
     ],
     [
-      { casing: { type: "camel", disallowDigits: 1 } },
+      { casing: { type: "camel", digits: 1 } },
       [
-        '"casing" must be one of flat, camel, pascal, kebab, cobol, snake, macro or { type, disallowDigits, separator }',
+        '"casing" must be one of flat, camel, pascal, kebab, snake, upper-kebab, upper-snake or { type, digits }',
         ["casing"],
       ],
     ],
     [
-      { casing: { type: "camel", separator: {} } },
+      { casing: { type: "camel", digits: true, separator: "/" } },
       [
-        '"casing" must be one of flat, camel, pascal, kebab, cobol, snake, macro or { type, disallowDigits, separator }',
+        '"casing" must be one of flat, camel, pascal, kebab, snake, upper-kebab, upper-snake or { type, digits }',
         ["casing"],
       ],
     ],
     [{ enum: "a" }, ['"enum" must be a list of values', ["enum"]]],
     [{ minLength: -1 }, ['"minLength" must be a non-negative integer', ["minLength"]]],
-    [{ length: { min: "1" } }, ['"length" must be a non-negative integer or { min, max }', ["length"]]],
-    [{ length: {} }, ['"length" must be a non-negative integer or { min, max }', ["length"]]],
+    [{ length: { min: "1" } }, ['"length" must be a non-negative integer or { min, max } with min <= max', ["length"]]],
+    [
+      { length: { min: 2, max: 1 } },
+      ['"length" must be a non-negative integer or { min, max } with min <= max', ["length"]],
+    ],
+    [{ length: {} }, ['"length" must be a non-negative integer or { min, max } with min <= max', ["length"]]],
     [
       { format: "colour" },
       [
@@ -347,7 +360,7 @@ describe("definition errors", () => {
     expect(ruleError({ on: [] })).toEqual(['"on" must name at least one kind', ["on"]])
     expect(ruleError({ on: "Thing" })).toEqual(['unknown kind "Thing"', ["on"]])
     expect(ruleError({ on: ["Api", "oas:Thing"] })).toEqual(['unknown kind "oas:Thing"', ["on", 1]])
-    expect(ruleError({ formats: ["openapi", "oas9"] })).toEqual(['unknown format or family "oas9"', ["formats", 1]])
+    expect(ruleError({ formats: ["openapi", "oas9"] })).toEqual([unknownFormat("oas9"), ["formats", 1]])
     expect(ruleError({ then: [] })).toEqual(['"then" must hold at least one check', ["then"]])
     expect(ruleError({ then: undefined })).toEqual(['"then" must hold at least one check', ["then"]])
     expect(ruleError({ when: [{ defined: true }, { nope: 1 }] })).toEqual([
@@ -389,10 +402,10 @@ describe("declarativeRule", () => {
       families: null,
     })
     expect(rule.formats?.map((format) => format.displayName)).toEqual([
-      "OpenAPI 2.0 (Swagger)",
+      "OpenAPI 2.0",
       "OpenAPI 3.x",
-      "OpenAPI 3.1.x",
-      "ProtoAPI 0.x",
+      "OpenAPI 3.1",
+      "ProtoAPI",
     ])
     const plain = declarativeRule({ name: "p", on: "Api", then: { defined: true } })
     expect(plain).toMatchObject({
@@ -400,7 +413,7 @@ describe("declarativeRule", () => {
       needs: "raw",
       formats: null,
       description: null,
-      message: null,
+      message: "{error}",
       documentationUrl: null,
     })
     expect("enabled" in plain || "aliases" in plain || "categories" in plain).toBe(false)

@@ -1,5 +1,5 @@
-// What native rules see beyond Spectral's context (design 13 F4–F7) and the places a report names: the path of a
-// report, the extras of a report (a file location, the key, `from`, related places).
+// What native rules see of references (the `$ref` as written, the reference a node was reached through) and the places
+// a report names: the path of a report, the extras of a report (a file location, the key, `from`, related places).
 
 import {
   getString,
@@ -56,7 +56,7 @@ export const extrasOf = (report: NativeReport, current: ModelNode | undefined): 
 
 /**
  * The reference node a node was reached through: its parent holds a `$ref` and the node is not written below it (the
- * crawl visits a target with its own path, under the referencing site). Redocly's `rawLocation` of a resolved node.
+ * crawl visits a target with its own path, under the referencing site).
  */
 export const referencedFrom = (node: ModelNode): ModelNode | undefined => {
   const parent = node.parent()

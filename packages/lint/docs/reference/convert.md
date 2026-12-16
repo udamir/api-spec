@@ -1,84 +1,83 @@
 # `@api-spec/lint/convert`: the converter as a library
 
-`aspec lint convert` from JavaScript: turn the custom rules of a Spectral, Redocly, vacuum or ESLint (graphql-eslint) configuration into native rules of `aspec-lint.yaml` (declarative rules, or tree rules of a TypeScript module), and verify that the converted configuration gives the same results. **Product surface** under semver from 1.0 ([stability](stability.md)). What converts to what, the fidelity levels and the report are described in the guide [`aspec lint convert`](../migration/convert.md); this page is the API.
+`aspec lint convert` from JavaScript: turn the lint configurations of other tools (Spectral rulesets, `redocly.yaml`, ESLint configurations with graphql-eslint, `buf.yaml`) into one `aspec-lint.yaml` over the native rule catalog and native declarative rules, with a report entry per rule, and compare the converted configuration with the original on documents. **Product surface** under semver from 1.0 ([stability](stability.md)). What converts to what and how to read the report is described in the guide [`aspec lint convert`](../migration/convert.md); this page is the API.
 
-Exports `convert`, `verify`; types `ConvertOptions`, `VerifyOptions`, `ConvertResult`, `ConvertRun`, `ConvertDialect`, `RuleConversion`, `Fidelity`, `Route`, `MutationTarget`, `Verification`, `VerificationCorpus`, `RuleVerification`, `Difference`, `Side`, and the library types their signatures use: `Result`, `LintResult`, `RelatedLocation`, `Range`, `Position`, `JsonPath`, `Segment`, `SeverityNumber`, `Suggestion`, `RulesetInput`, `LoadedRuleset` (27 symbols; the same declarations as [the library's](library.md)).
+Exports `convert`, `verify`, `checkMapping`; types `ConvertOptions`, `ConvertIO`, `KeepMode`, `ConvertResult`, `ConvertedInput`, `NativeConfig`, `NativeSetting`, `NativeRule`, `NativeOverride`, `NativeApi`, `ExtendsEntry`, `ImportEntry`, `ConversionEntry`, `ConversionTotals`, `Outcome`, `Reason`, `Tool`, `VerifyOptions`, `Verification`, `RuleVerification`, `VerifiedResult` (24 symbols).
 
 ```ts
 import { convert, verify } from "@api-spec/lint/convert"
 
-// convert .spectral.yaml, emit TypeScript tree rules, verify on the repository's documents
-const run = await convert({ file: ".spectral.yaml", emit: "ts", documents: ["specs/api.yaml"] })
-for (const rule of run.rules) console.log(rule.rule, rule.route, rule.fidelity, rule.output)
-if (run.verification !== undefined && run.verification.differences.length > 0) process.exitCode = 1
-// run.text is aspec-lint.yaml, run.module?.text the TypeScript module: the caller writes them
+// convert .spectral.yaml; the rules that do not convert keep running through Spectral
+const result = await convert({ files: [".spectral.yaml"], keep: "import" })
+for (const entry of result.entries) console.log(entry.id, entry.outcome, entry.target?.join(", ") ?? entry.reason)
+if (result.totals.unconvertible > 0) process.exitCode = 1
+// result.text is the aspec-lint.yaml: the caller writes it
 
-// compare any two configurations on documents and their mutations
-const verification = await verify({ ruleset: ".spectral.yaml" }, { ruleset: "aspec-lint.yaml" }, { documents: ["specs/api.yaml"] })
-console.log(verification.original, verification.converted, verification.differences.length)
+// lint documents with the original configuration (through its tool) and with the converted one
+const verification = await verify(result, { documents: ["specs/api.yaml"] })
+for (const rule of verification.rules) console.log(rule.id, rule.both, rule.onlyVendor.length, rule.onlyNative.length)
 ```
 
 ## `convert(options?)`
 
 ```ts
-const convert: (options?: ConvertOptions & Partial<VerifyOptions>) => Promise<ConvertRun>
+const convert: (options?: ConvertOptions) => Promise<ConvertResult>
 ```
 
-Converts the configuration and verifies the conversion: on `documents` when given, else on the documents the configuration names in `apis` (Redocly's `root`, aspec lint's `entry`), else on the built-in sample corpus (`verification.corpus` says which). An ESLint configuration is converted without verification. Nothing is written: `ConvertResult.text` (and `module.text`) are the files `aspec lint convert --write` would write.
+Reads the configuration files (`files`, else the ones found in `cwd`) and converts them into one `aspec-lint.yaml`, in the order given (a later file's explicit setting wins). Nothing is written and no tool runs: `ConvertResult.text` is the file `aspec lint convert --write` writes. A file that cannot be read rejects with `ruleset-not-found`, one that cannot be parsed with `ruleset-invalid`; no file found rejects with `ruleset-not-found`.
 
 `ConvertOptions` (**Extension point**, options object: new optional fields are minor):
 
 | Option | Default | Meaning |
 |---|---|---|
-| `file` | the vendor configuration found in `cwd` | the configuration file to convert, relative to `cwd` |
-| `files` | none | several vendor files merged (as `migrate` takes them), instead of `file` |
-| `from` | `"auto"` | the dialect of `file`: `auto` (by its name and content), `spectral`, `redocly`, `vacuum`, `eslint` |
-| `native` | `false` | set the catalog rules a native implementation covers by their canonical ids (`migrate --native`) instead of keeping them with the import |
-| `emit` | `"yaml"` | converted Spectral rules as declarative rules of `aspec-lint.yaml` (`yaml`), or as tree rules of a TypeScript module, `aspec-lint.rules.ts` (`ts`), that `aspec-lint.yaml` names; a rule TypeScript cannot express is still written as YAML when it can be |
-| `acceptApproximate` | `false` | also write approximate conversions (each must verify identical, else it stays on the fallback route) |
-| `cwd` | `process.cwd()` | where the configuration is found and `aspec-lint.yaml` goes |
+| `files` | the configuration files found in `cwd` | the files to convert, relative to `cwd`. The format comes from the name (`.spectral.*`, `redocly.yaml`, `eslint.config.*`, `.eslintrc*`, `buf.yaml`), else from the members; any other file is read as a Spectral ruleset. A JavaScript or TypeScript Spectral ruleset is loaded through Spectral's bundler (its packages must be installed) and its data converted; its custom functions stay opaque and their rules are `custom-function` |
+| `cwd` | `process.cwd()` | the directory of relative paths and of discovery |
+| `keep` | `"drop"` | `KeepMode`: what happens to the rules that do not convert. `drop`: they are reported only. `import`: they still run through their tool: a Spectral ruleset is extended with its rules off and those rules on (`extends` of vacuum's built-in sets are dropped and reported `out-of-scope`), a `redocly.yaml` or `buf.yaml` is imported with the rules that converted turned off (`rules: { <code>: off }`), so no result is reported twice (their entries become `imported`); ESLint configurations cannot be kept this way |
+| `from` | the tool each file's name (or its members) tells | `Tool`: the tool whose configurations the files are (`spectral`, `redocly`, `graphql-eslint`, `buf`): the files given are read as its configurations, discovery finds only its files |
+| `ignoreFiles` | none | ignore files written into the configuration's `ignoreFiles`, relative to `cwd` |
+| `io` | Node's file system | `ConvertIO` (`readFile`, `resolvePackage`, `listDirectory`): file access of the conversion |
 
-plus the `VerifyOptions` below (all optional here).
-
-`ConvertRun` is a `ConvertResult` with `verification?: Verification`.
+Discovery uses the file names `aspec lint` discovers: in `cwd`, one Spectral ruleset (`.spectral.yaml`, `.yml`, `.json`, `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.cts`, the leading dot optional), `redocly.yaml`, one ESLint configuration (`eslint.config.*`, else `.eslintrc*`) and `buf.yaml`, in that order (of several names of one kind, the first in code-point order), and converts every one found.
 
 `ConvertResult`:
 
 | Member | Meaning |
 |---|---|
-| `file`, `text` | `aspec-lint.yaml` in `cwd`, and its text |
-| `module` | `{ file, text }`: the TypeScript module of the converted rules (`emit: "ts"`), absent without one |
-| `sources` | the vendor files it imports (what the fallback and catalog rules keep), each `{ file, dialect }` |
-| `rules` | `RuleConversion[]`: per rule its name (`rule`, the result code), `source` (`file` or `file rule/x`), `route`, `fidelity`, `reason`, `output` (where the converted rule is, or what keeps the original: `import: .spectral.yaml`) and `verified` |
-| `definitions` | the definitions written, by rule name (declarative rules, and `{ module }` for the module's rules) |
-| `targets` | `MutationTarget[]`: where the converted path rules check (`code`, `patterns`, `fields`); the verifier's mutations go there |
-| `notes` | notes for the user |
+| `cwd` | the directory the files are relative to |
+| `inputs` | `ConvertedInput[]`: each converted file (`file`, relative to `cwd`) and its `tool` |
+| `config` | `NativeConfig`: the `aspec-lint.yaml` as data (`extends`, `import`, `rules`, `overrides`, `apis`, `ignoreFiles`) |
+| `text` | the `aspec-lint.yaml` as YAML, with a header comment naming the converted files; deterministic |
+| `entries` | `ConversionEntry[]`: one per rule, preset and `extends` entry read, in reading order |
+| `totals` | `ConversionTotals`: the number of entries per outcome, and in all (`rules`) |
 
-`Route`: `tree` (a native rule), `catalog` (a built-in catalog rule by its canonical id), `fallback` (kept with the vendor import). `Fidelity`: `exact`, `exact with options`, `approximate`, `not convertible`. `ConvertDialect`: `spectral`, `redocly`, `vacuum`, `eslint`, `native` (`aspec-lint.yaml`), `buf`. These three are closed sets in 1.0 ([closed sets](stability.md#closed-sets)).
+`ConversionEntry`: `file` (relative to `cwd`), `tool`, `id` (the tool's rule id, preset or `extends` entry), `outcome`, `target` (the native rule ids, preset or declarative rule it became), `reason` (why it did not convert exactly), `note` (what differs, in one sentence).
 
-## `verify(original, converted, options)`
+`Outcome`: `catalog` (a setting of a native catalog rule or preset), `declarative` (a native declarative rule), `approximate` (a catalog rule or declarative rule with the same intent and a different reach or message; the note says how), `imported` (runs through its tool, `keep: "import"`), `unconvertible`. `Reason`: `custom-function`, `unknown-rule`, `no-native-equivalent`, `unsupported-path`, `unsupported-option`, `unsupported-message`, `remote-extends`, `out-of-scope`. `Tool`: `spectral`, `redocly`, `graphql-eslint`, `buf`. These are closed sets in 1.0 ([closed sets](stability.md#closed-sets)).
+
+## `verify(result, options)`
 
 ```ts
-const verify: (
-  original: Side,
-  converted: Side,
-  options: VerifyOptions & { readonly targets?: readonly MutationTarget[]; readonly codes?: readonly string[] },
-) => Promise<Verification>
+const verify: (result: ConvertResult, options: VerifyOptions) => Promise<Verification>
 ```
 
-Lints the documents (and generated mutations of them) with both configurations and compares the results. A `Side` is `{ ruleset: RulesetInput, ignoreFiles? }` ([library](library.md#rulesets-are-opaque)). `targets` direct the mutations (a conversion's `targets`); `codes` name the result codes to tally even when no document has a result for them.
+Lints the documents with the original configuration files (each through its tool) and with the converted `aspec-lint.yaml` (native rules), and compares the results per converted rule by file and JSON pointer. It runs the tools, so their packages must be installed: a missing one rejects with `vendor-missing`. ESLint configurations are not verified (they are listed in `skipped`).
 
-`VerifyOptions` (**Extension point**, options object: new optional fields are minor):
+`VerifyOptions` (**Extension point**, options object: new optional fields are minor): `documents` (required, relative to `cwd`), `cwd` (default: the conversion's), `io` (`{ readFile }`).
 
-| Option | Default | Meaning |
-|---|---|---|
-| `documents` | required for `verify` | the documents to lint (files, relative to `cwd`) |
-| `cwd` | `process.cwd()` | the working directory |
-| `mutations` | `true` | generate mutations of the documents that make the converted rules fire |
-| `ignoreFiles` | none | ignore files the original configuration runs with (vacuum's `--ignore-file`) |
+`Verification`: `documents` (how many were linted), `rules` (`RuleVerification[]`: per converted rule its `tool`, `id`, `target`, `both` (places both configurations reported), `onlyVendor` and `onlyNative` (the results only one side reported, each a `VerifiedResult`: `code`, `file`, `pointer`, `message`)), `unmatched` (native results of rules no converted rule became: preset deltas and defaults), `duplicated` (results a kept tool reported for a rule that converted: reported twice, empty for a conversion with `keep: "import"`), `skipped` (converted files whose tool the verification cannot run from the file alone).
 
-`Verification`: `documents`, `mutations`, `original` and `converted` (result counts), `differences` (`Difference[]`: `side` `original` or `converted`, the `result` only that side has, the `mutation` it was found on), `rules` (a `Map` from result code to `RuleVerification`: `documents`, `mutations` generated for the rule, `results` of the original configuration, `fired` (mutations on which the original configuration gave more results of the rule than on the document), `differences`), `corpus` (`documents`, `apis` or `samples`, when the documents were not given).
+## `toolOfDialect(dialect)`
 
-## The TypeScript output
+```ts
+const toolOfDialect: (dialect: string) => Tool | undefined
+```
 
-With `emit: "ts"` the module imports `defineRule` and `PathTree` from [`@api-spec/lint/rule`](rule.md) and the converter helpers `hosted` and `spectralKernel` from [`@api-spec/lint/compat`](compat.md#the-converter-helpers); both are frozen, so a converted module written by 1.x keeps compiling and running on every later 1.x.
+The tool that reads a configuration dialect: a tool's name gives that tool, `vacuum` gives `spectral` (a vacuum ruleset is read as a Spectral ruleset), any other name `undefined`. Use it to turn a dialect name into `ConvertOptions.from`.
+
+## `checkMapping(options?)`
+
+```ts
+const checkMapping: (options?: ConvertOptions) => Promise<string[]>
+```
+
+The problems of the converter's mapping tables, as sorted lines: entries of the wrong shape, and native rule ids or options they name that the native catalog does not have. Empty when the tables are consistent with the installed catalog.

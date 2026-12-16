@@ -168,14 +168,3 @@ describe("references followed in a walk", () => {
     expect(followingRun([plain, followed]).walker.followWalk).not.toBeNull()
   })
 })
-
-describe("a tree run", () => {
-  it("keeps the host data of converted Spectral rules", () => {
-    const host = { converted: true }
-    const run = new TreeRun(
-      { rules: [plain], tree: undefined, root: {}, sink: new Sink(), sinkTree: "resolved", spectral: host },
-      programFor([plain], treeWith({})),
-    )
-    expect(run.spectral).toBe(host)
-  })
-})

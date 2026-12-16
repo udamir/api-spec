@@ -35,11 +35,7 @@ export type Follow = "written" | "resolved";
 export type JsonPath = readonly Segment[];
 
 // @public
-export type Messages = Readonly<Record<string, {
-    readonly native: string;
-    readonly redocly?: string;
-    readonly spectral?: string;
-}>>;
+export type Messages = Readonly<Record<string, string>>;
 
 // @public
 export type NodeFilter<S = unknown, O extends Options = Options> = {
@@ -97,9 +93,6 @@ export interface Position {
 }
 
 // @public
-export type Profile = "native" | "redocly" | "spectral" | (string & {});
-
-// @public
 export interface Range {
     readonly end: Position;
     readonly start: Position;
@@ -139,7 +132,6 @@ export interface RuleContext<S = unknown, O extends Options = Options> {
     examples(options: ExamplesOptions): ExampleValidator;
     message(id: string, args?: Readonly<Record<string, unknown>>): string;
     readonly options: O;
-    readonly profile: Profile;
     report(report: Report): void;
     sourceDocument(url: string): unknown;
     state: S;
@@ -174,7 +166,6 @@ export interface RuleDefinition<S = unknown, O extends Options = Options> {
 // @public
 export interface RuleLocations {
     readonly keys?: boolean;
-    readonly missingMember?: "closest" | "member";
     readonly related?: boolean;
 }
 

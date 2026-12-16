@@ -32,7 +32,7 @@ const counter = defineRule({
   finalize(ctx) {
     if (ctx.state.count > ctx.options.max) ctx.report({ message: ctx.message("many", { count: ctx.state.count }) })
   },
-  messages: { many: { native: "{count} operations" } },
+  messages: { many: "{count} operations" },
 })
 expectTypeOf(counter).toEqualTypeOf<RuleDefinition<{ count: number }, { max: number }>>()
 
@@ -94,7 +94,7 @@ defineRule({
   id: "examples",
   severity: "warn",
   kinds: ["Schema"],
-  locations: { keys: true, related: true, missingMember: "member" } satisfies RuleLocations,
+  locations: { keys: true, related: true } satisfies RuleLocations,
   visit(node, ctx) {
     const options: ExamplesOptions = { semantics: "native", closed: true, refSiblings: "apply", allErrors: true }
     const validator = ctx.examples(options)

@@ -1,0 +1,15 @@
+openapi: 3.0.3
+info:
+  title: Pets
+  version: "1"
+  x-owner: team
+paths:
+  /pets:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "https://example.com/schema.json"

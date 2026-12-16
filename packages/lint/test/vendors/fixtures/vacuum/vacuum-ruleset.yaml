@@ -1,0 +1,14 @@
+extends: [[spectral:oas, off]]
+documentationUrl: https://example.com/rules
+rules:
+  info-description-required:
+    id: info-description-required
+    description: Info needs a description
+    category:
+      id: information
+    howToFix: Add a description
+    severity: error
+    given: $.info
+    then:
+      field: description
+      function: truthy

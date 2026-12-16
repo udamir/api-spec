@@ -7,13 +7,12 @@ import { AspecLintError, type Ruleset } from "../core/index.ts"
 import { lintDocument as lintData, type DocumentOptions } from "../engine/index.ts"
 import { builtinRuleset, defaultRuleset, isBuiltinName } from "./builtin.ts"
 import { operationEntries, operationMap, referencedPointers } from "./entries.ts"
-import { redoclySkips } from "./redocly-skip-gate.ts"
 import { groupByPointer, withPointers } from "./results.ts"
 import { countResults, resultsUnder, summarize } from "./summary.ts"
 import type { EmbedOptions, EmbedReport, HostDocument, OperationOptions, OperationReport, Result } from "./types.ts"
 
 const embedRuleset = async (input: HostDocument, given: EmbedOptions["ruleset"]): Promise<Ruleset> => {
-  if (given === undefined) return defaultRuleset(input.data)
+  if (given === undefined) return defaultRuleset()
   if (typeof given !== "string") return given.forSource(input.source ?? null)
   if (isBuiltinName(given)) return builtinRuleset(given)
   throw new AspecLintError(
@@ -27,23 +26,14 @@ const documentOptions = (options: EmbedOptions): DocumentOptions => ({
   ...(options.signal === undefined ? {} : { signal: options.signal }),
 })
 
-/**
- * Lints the host's document with the given ruleset (default: the built-in ruleset of its format); under a Redocly
- * configuration without the results of visitors Redocly's walk does not run (D-108).
- */
-const lintHost = async (input: HostDocument, options: EmbedOptions): Promise<Result[]> => {
-  const ruleset = await embedRuleset(input, options.ruleset)
-  const results = await lintData(input, ruleset, documentOptions(options))
-  const source = input.source
-  if (ruleset.diagnostics !== "redocly" || source === undefined || source === null) return withPointers(results)
-  const documents = new Map([[source, input.data]])
-  return withPointers(await redoclySkips(results, source, (name) => documents.get(name)))
-}
+/** Lints the host's document with the given ruleset (default: the built-in ruleset of its format). */
+const lintHost = async (input: HostDocument, options: EmbedOptions): Promise<Result[]> =>
+  withPointers(await lintData(input, await embedRuleset(input, options.ruleset), documentOptions(options)))
 
 /**
  * Lints a document the host has parsed (and bundled): every result with its pointer, the results by pointer, and a
  * summary per entry (default: per operation), per severity and per rule. References to other documents are not read
- * (they are reported as `invalid-ref`); ranges come from the host's `locate` (0:0 without it).
+ * (they are reported as `unresolved-reference`); ranges come from the host's `locate` (0:0 without it).
  */
 export const lintDocument = async (input: HostDocument, options: EmbedOptions = {}): Promise<EmbedReport> => {
   const results = await lintHost(input, options)

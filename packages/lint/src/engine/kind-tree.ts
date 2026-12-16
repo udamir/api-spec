@@ -31,7 +31,7 @@ const writtenFor = (rule: NativeRule, tree: EngineTree): boolean => {
 /**
  * True when a registered provider's tree covers a document no format of the ruleset recognizes and some rule of the
  * run is written for the provider's family: the document is then recognized (no `unrecognized-format`). A ruleset with
- * no such rule (built-in presets, Spectral rulesets) keeps the diagnostic, as Spectral reports it.
+ * no such rule (the built-in presets, for one) keeps the diagnostic.
  */
 export const providedFor = (data: unknown, rules: readonly NativeRule[]): boolean => {
   const tree = builtinTree(documentTreeKey(data)) === undefined ? registeredTree(data) : undefined

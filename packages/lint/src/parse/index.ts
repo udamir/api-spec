@@ -1,14 +1,13 @@
-// Public API: text → ParsedDocument for JSON and YAML (Spectral-identical), GraphQL SDL (as GraphAPI), `.proto` modules
-// and buf images.
+// Public API: text → ParsedDocument for JSON and YAML, GraphQL SDL (as GraphAPI), `.proto` modules and descriptor images.
 
 export type * from "./types.ts"
-export { parseDocument, spectralParserFor, type ParseDocumentOptions } from "./document.ts"
+export { DocumentTooDeepError, MAX_DEPTH } from "./depth.ts"
+export { isJsonSource, parseDocument } from "./document.ts"
 export { isGraphqlSource, looksLikeSdl, parseGraphql, type GraphqlDocument } from "./graphql/document.ts"
 export { parseJson } from "./json.ts"
-export { DocumentTooDeepError, MAX_DEPTH, parseYaml } from "./yaml.ts"
-export { redoclyLocator, type LineCol, type RedoclyLocate } from "./redocly-locate.ts"
-export { readBufWorkYaml, readBufYaml, readLintConfig } from "./proto/buf-config.ts"
-export type { BufConfigVersion, BufLintConfig, BufModuleConfig } from "./proto/buf-config.ts"
+export { parseYaml } from "./yaml.ts"
+export { readBufWorkYaml, readBufYaml } from "./proto/buf-config.ts"
+export type { BufConfigVersion, BufModuleConfig } from "./proto/buf-config.ts"
 export type { ProtoDocument } from "./proto/document.ts"
 export { loadBufImage, type BufImageInput } from "./proto/image.ts"
 export { memoryProtoIO, nodeProtoIO, type DirEntry, type ProtoIO } from "./proto/io.ts"

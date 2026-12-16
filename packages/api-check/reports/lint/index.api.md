@@ -20,16 +20,13 @@ export class AspecLintError extends Error {
 }
 
 // @public
-export type CompatMode = "auto" | "spectral" | "redocly" | "vacuum" | "native";
-
-// @public
 export const createLinter: (options?: LintOptions) => Linter;
 
 // @public
 export const DEFAULT_RULESET = "aspec:recommended";
 
 // @public
-export type ErrorCode = "ruleset-invalid" | "ruleset-not-found" | "document-unreadable" | "unsupported-input" | "function-error" | "aborted" | "internal";
+export type ErrorCode = "ruleset-invalid" | "ruleset-not-found" | "document-unreadable" | "unsupported-input" | "function-error" | "aborted" | "vendor-missing" | "internal";
 
 // @public
 export const explain: (id: string, options?: LintOptions) => Promise<Explanation>;
@@ -64,6 +61,7 @@ export interface LintedResults {
 
 // @public
 export interface Linter {
+    configFiles(): Promise<readonly string[]>;
     generateIgnoreFile(linted: readonly LintedResults[]): Promise<GeneratedIgnoreFile>;
     lint(input: LintInput): Promise<Result[]>;
     lintFiles(inputs: readonly LintInput[]): AsyncGenerator<Result[], void, undefined>;
@@ -87,7 +85,6 @@ export interface LintOptions {
     readonly allowRemote?: readonly string[];
     readonly applyIgnoreFiles?: boolean;
     readonly cache?: string;
-    readonly compat?: CompatMode;
     readonly cwd?: string;
     readonly defaults?: boolean;
     readonly discover?: boolean;
@@ -116,24 +113,20 @@ export interface LintResult {
     readonly severity: SeverityNumber;
     readonly source?: string;
     readonly suggest?: readonly Suggestion[];
+    readonly tool?: string;
 }
 
-// @public
+// @public (undocumented)
 export interface LoadedRuleset {
     readonly files: readonly string[];
-    readonly notes?: readonly string[];
     readonly source: string | null;
 }
 
 // @public
-export interface LoadOptions {
-    readonly allowRemote?: boolean | readonly string[];
-    readonly compat?: CompatMode;
-    readonly ignoreRuleProperties?: readonly string[];
-}
+export interface LoadOptions {}
 
 // @public
-export const loadRuleset: (file: string, options?: LoadOptions, compat?: CompatMode) => Promise<LoadedRuleset>;
+export const loadRuleset: (file: string, options?: LoadOptions) => Promise<LoadedRuleset>;
 
 // @public
 export interface Location {
@@ -168,22 +161,27 @@ export interface Result extends LintResult {
 }
 
 // @public
-export interface RuleConfigurationSource {
+export interface RuleConfiguration {
     readonly kind: "default" | "builtin" | "files";
+    readonly options: Readonly<Record<string, unknown>>;
+    readonly settings: readonly RuleSetting[];
+    readonly severity: string;
     readonly sources: readonly string[];
 }
 
 // @public
 export interface RuleExplanation {
     readonly category: string;
-    readonly configuration: RuleConfigurationSource;
+    readonly configuration: RuleConfiguration;
     readonly documentation: string;
+    readonly families: readonly string[];
     readonly id: string;
-    readonly nativeOptions: readonly RuleOption[];
-    readonly options: string | null;
+    readonly options: readonly RuleOption[];
+    readonly pack: string | null;
+    readonly presets: readonly string[];
+    readonly severity: string;
     readonly summary: string;
     readonly versions: readonly string[];
-    readonly writtenAs: readonly string[];
 }
 
 // @public
@@ -198,12 +196,24 @@ export interface RuleInfo {
 // @public
 export interface RuleOption {
     readonly default: unknown;
-    readonly expected: string;
     readonly name: string;
+    readonly summary: string;
+    readonly type: string;
+    readonly values: readonly string[] | null;
 }
 
 // @public
 export type RulesetInput = string | LoadedRuleset;
+
+// @public
+export interface RuleSetting {
+    readonly file: string;
+    readonly options: Readonly<Record<string, unknown>> | null;
+    readonly pointer: string;
+    readonly preset: string | null;
+    readonly scoped: boolean;
+    readonly severity: string | null;
+}
 
 // @public
 export type Segment = string | number;

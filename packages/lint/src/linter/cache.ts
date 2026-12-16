@@ -6,8 +6,6 @@ import { createHash } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { loadRuleset as load, type LoadedRuleset, type LoadOptions } from "../config/index.ts"
-import type { CompatMode } from "../rules/index.ts"
-import { builtinsFor } from "./builtin.ts"
 import { recordModules } from "./modules.ts"
 import { VERSION } from "./version.ts"
 
@@ -38,50 +36,29 @@ const contents = async (file: string): Promise<string> => {
   }
 }
 
-/** The key of a ruleset: package version, the options that change the result, every file's path and contents. */
-export const rulesetKey = async (files: readonly string[], options: LoadOptions): Promise<string> => {
+/** The key of a ruleset: package version, every file's path and contents. */
+export const rulesetKey = async (files: readonly string[]): Promise<string> => {
   const hash = createHash("sha256").update(`aspec-lint ${VERSION}\0`)
-  hash.update(
-    JSON.stringify([options.allowRemote ?? false, options.ignoreRuleProperties ?? [], options.compat ?? "auto"]),
-  )
   for (const file of files) hash.update(`\0${file}\0${await contents(file)}`)
   return hash.digest("hex")
 }
 
-/** Only rulesets built from local files with serializable options can be keyed. */
-const cacheable = (options: LoadOptions): boolean => options.io === undefined && options.builtins === undefined
-
-const isRemote = (file: string): boolean => /^https?:/i.test(file)
-
-/** The loader's options under a compat mode: the built-in rulesets it extends are the mode's (unless given). */
-export const withCompat = async (options: LoadOptions, compat: CompatMode): Promise<LoadOptions> => {
-  if (compat === "auto") return options
-  const withMode = { ...options, compat }
-  return compat === "spectral" || options.builtins !== undefined
-    ? withMode
-    : { ...withMode, builtins: await builtinsFor(compat) }
-}
+/** Only rulesets built from local files with the default IO can be keyed. */
+const cacheable = (options: LoadOptions): boolean => options.io === undefined
 
 /**
  * `src/config`'s `loadRuleset` with an in-process cache: a ruleset loaded before is returned again while every
- * file it was built from has the same contents. Remote rulesets and custom IO are not cached. Under `compat` (D-66) the
- * built-in rulesets the ruleset extends are the mode's.
+ * file it was built from has the same contents. Custom IO is not cached.
  */
-export const loadRuleset = async (
-  file: string,
-  options: LoadOptions = {},
-  compat: CompatMode = "auto",
-): Promise<LoadedRuleset> => {
-  const path = isRemote(file) ? file : resolve(file)
-  if (!cacheable(options)) return load(path, await withCompat(options, compat))
-  const entry = `${compat}\u0000${path}`
-  const hit = entries.get(entry)
-  if (hit !== undefined && (await rulesetKey(hit.loaded.files, options)) === hit.key) return hit.loaded
-  const loaded = await loadRecorded(path, await withCompat(options, compat))
-  if (!loaded.files.some(isRemote)) entries.set(entry, { key: await rulesetKey(loaded.files, options), loaded })
+export const loadRuleset = async (file: string, options: LoadOptions = {}): Promise<LoadedRuleset> => {
+  const path = resolve(file)
+  if (!cacheable(options)) return load(path, options)
+  const hit = entries.get(path)
+  if (hit !== undefined && (await rulesetKey(hit.loaded.files)) === hit.key) return hit.loaded
+  const loaded = await loadRecorded(path, options)
+  entries.set(path, { key: await rulesetKey(loaded.files), loaded })
   return loaded
 }
-
 /** Forgets every cached ruleset. */
 export const clearRulesetCache = (): void => {
   entries.clear()

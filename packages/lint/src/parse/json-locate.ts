@@ -1,153 +1,105 @@
-// Lookups on a scanned JSON tree under the rules of Spectral's two parsers:
-// - `yaml` (`@stoplight/yaml`, which Spectral's CLI uses for every root document): the last duplicate wins, a container
-//   value starts one character after its key, a non-empty container ends where its last child ends;
-// - `json` (`@stoplight/json` `getLocationForJsonPath`): the first duplicate wins, ranges are the tokens, and path
-//   segments that read as integers are looked up as such (`""` reads as `0`).
+// Paths to nodes of a scanned JSON tree (json-scan.ts) and back. A member is found by its key (the last of repeated
+// keys, whose value is the one read), an item by its index; a path segment reads as an index in an array when it is
+// a non-negative integer or its decimal text, and as a key (its text) in an object.
 
 import { itemAt } from "../core/index.ts"
 import type { JsonPath, Segment } from "../core/index.ts"
-import type { JsonTree } from "./json-scan.ts"
 import { NODE } from "./json-scan.ts"
+import type { JsonTree } from "./json-scan.ts"
 
-export type Flavor = "yaml" | "json"
+/** Containers with more children than this get a lookup table on first use. */
+const SCAN_LIMIT = 16
 
-/** A lookup rule: a flavor, or `data` (what `getPath` on the data finds: the last duplicate, any segment type). */
-export type Lookup = Flavor | "data"
+const INDEX = /^(?:0|[1-9]\d*)$/
 
-interface MemberIndex {
-  readonly first: Map<string, number>
-  readonly last: Map<string, number>
+/** The index a segment names in an array, or -1. */
+export const indexOf = (segment: Segment): number => {
+  if (typeof segment === "number") return Number.isInteger(segment) && segment >= 0 ? segment : -1
+  return INDEX.test(segment) ? Number(segment) : -1
 }
 
-interface Trail {
-  readonly segments: Segment[]
-  readonly nodes: number[]
-}
+/** The key a segment names in an object. */
+export const keyOf = (segment: Segment): string => (typeof segment === "number" ? String(segment) : segment)
 
+/** Lookups over a scanned tree. */
 export class JsonTreeIndex {
-  readonly tree: JsonTree
-  readonly #members = new Map<number, MemberIndex>()
+  readonly #tree: JsonTree
+  readonly #members = new Map<number, Map<string, number>>()
   readonly #items = new Map<number, number[]>()
-  /** Per lookup, the segments of the last path found and the node after each (the root first). */
-  readonly #trails: Partial<Record<Lookup, Trail>> = {}
 
   constructor(tree: JsonTree) {
-    this.tree = tree
+    this.#tree = tree
   }
 
+  /** The children of a container, in text order. */
   children(id: number): number[] {
-    let items = this.#items.get(id)
-    if (items === undefined) {
-      items = []
-      const tree = this.tree
-      for (let child = id + 1; child < tree.next(id); child = tree.next(child)) items.push(child)
-      this.#items.set(id, items)
-    }
-    return items
+    const tree = this.#tree
+    const out: number[] = []
+    const end = tree.next(id)
+    for (let child = id + 1; child < end; child = tree.next(child)) out.push(child)
+    return out
   }
 
-  /** The member of an object with `key`: the last one, or with `first` the first one; -1 when there is none. */
-  member(id: number, key: string, first: boolean): number {
-    let index = this.#members.get(id)
-    if (index === undefined) {
-      index = { first: new Map(), last: new Map() }
-      for (const child of this.children(id)) {
-        const name = itemAt(this.tree.key, child)
-        if (!index.first.has(name)) index.first.set(name, child)
-        index.last.set(name, child)
+  /** The child of `id` that `segment` names, or -1. */
+  child(id: number, segment: Segment): number {
+    const tree = this.#tree
+    const kind = tree.kind(id)
+    if (kind === NODE.ARRAY) {
+      const index = indexOf(segment)
+      return index === -1 ? -1 : this.#item(id, index)
+    }
+    if (kind !== NODE.OBJECT) return -1
+    const key = keyOf(segment)
+    const table = this.#members.get(id)
+    if (table !== undefined) return table.get(key) ?? -1
+    let found = -1
+    let count = 0
+    const end = tree.next(id)
+    for (let child = id + 1; child < end; child = tree.next(child)) {
+      if (tree.key[child] === key) found = child
+      count++
+    }
+    if (count > SCAN_LIMIT)
+      this.#members.set(id, new Map(this.children(id).map((child) => [itemAt(tree.key, child), child])))
+    return found
+  }
+
+  #item(id: number, index: number): number {
+    const items = this.#items.get(id)
+    if (items !== undefined) return items[index] ?? -1
+    const tree = this.#tree
+    const end = tree.next(id)
+    let at = 0
+    for (let child = id + 1; child < end; child = tree.next(child), at++) {
+      if (at === index) return child
+      if (at === SCAN_LIMIT) {
+        const all = this.children(id)
+        this.#items.set(id, all)
+        return all[index] ?? -1
       }
-      this.#members.set(id, index)
     }
-    return (first ? index.first : index.last).get(key) ?? -1
+    return -1
   }
 
-  item(id: number, index: number): number {
-    const items = this.children(id)
-    return index < items.length ? itemAt(items, index) : -1
-  }
-
-  /** Keys of an object in the order of Spectral's ordered objects: a repeated key moves to the end. */
-  keys(id: number): string[] {
-    const order: string[] = []
-    for (const child of this.children(id)) {
-      const key = itemAt(this.tree.key, child)
-      const at = order.indexOf(key)
-      if (at !== -1) order.splice(at, 1)
-      order.push(key)
+  /** The node at `path`; with `closest`, the deepest existing node on it; else -1 when it does not exist. */
+  find(path: JsonPath, closest: boolean): number {
+    let id = 0
+    for (const segment of path) {
+      const child = this.child(id, segment)
+      if (child === -1) return closest ? id : -1
+      id = child
     }
-    return order
+    return id
   }
 
-  /** The path of a node, from the root. */
+  /** The path of a node. */
   pathOf(id: number): JsonPath {
-    const tree = this.tree
+    const tree = this.#tree
     const path: Segment[] = []
-    for (let node = id, up = tree.parent(id); up !== -1; node = up, up = tree.parent(up)) {
-      path.unshift(tree.kind(up) === NODE.OBJECT ? itemAt(tree.key, node) : this.children(up).indexOf(node))
+    for (let node = id, parent = tree.parent(node); parent !== -1; node = parent, parent = tree.parent(node)) {
+      if (tree.kind(parent) === NODE.OBJECT) path.push(itemAt(tree.key, node))
+      else path.push(this.children(parent).indexOf(node))
     }
-    return path
-  }
-
-  /** The child at `segment` with the lookup rules of `flavor`; -1 when there is none. */
-  child(id: number, segment: Segment, lookup: Lookup): number {
-    const kind = this.tree.kind(id)
-    if (lookup === "json") return this.#jsoncChild(id, kind, segment)
-    if (kind === NODE.OBJECT) {
-      if (lookup === "data") return this.member(id, String(segment), false)
-      return typeof segment === "string" ? this.member(id, segment, false) : -1
-    }
-    if (kind !== NODE.ARRAY) return -1
-    const index = Number(segment)
-    return Number.isInteger(index) && index >= 0 ? this.item(id, index) : -1
-  }
-
-  #jsoncChild(id: number, kind: number, segment: Segment): number {
-    const number = Number(segment)
-    const step: Segment = Number.isInteger(number) ? number : segment
-    if (typeof step === "string" || kind !== NODE.ARRAY) {
-      return kind === NODE.OBJECT ? this.member(id, String(step), true) : -1
-    }
-    return step >= 0 ? this.item(id, step) : -1
-  }
-
-  /**
-   * The node at `path`, or with `closest` its deepest existing ancestor; -1 when there is none. The walk continues
-   * from the nodes of the segments the last path of the lookup shares: results are located in walk order, and a
-   * result's key range right after its range.
-   */
-  find(path: JsonPath, closest: boolean, lookup: Lookup): number {
-    const trail = (this.#trails[lookup] ??= { segments: [], nodes: [0] })
-    const { segments, nodes } = trail
-    let common = 0
-    while (common < path.length && common < segments.length && segments[common] === path[common]) common++
-    segments.length = common
-    nodes.length = common + 1
-    let node = itemAt(nodes, common)
-    for (let i = common; i < path.length; i++) {
-      const segment = itemAt(path, i)
-      const next = this.child(node, segment, lookup)
-      if (next === -1) return closest ? node : -1
-      node = next
-      segments.push(segment)
-      nodes.push(node)
-    }
-    return node
-  }
-
-  /** Where a node ends for `@stoplight/yaml`: at its last descendant when it is a non-empty container. */
-  yamlEnd(id: number): number {
-    let node = id
-    for (let children = this.children(node); children.length > 0; children = this.children(node)) {
-      node = itemAt(children, children.length - 1)
-    }
-    return this.tree.end(node)
-  }
-
-  /** Where a node starts for `@stoplight/yaml`; `firstLineEnd` is its `lineMap[0]`. */
-  yamlStart(id: number, firstLineEnd: number): number {
-    const start = this.tree.start(id)
-    const keyEnd = this.tree.keyEnd(id)
-    if (keyEnd !== -1 && this.tree.kind(id) !== NODE.SCALAR) return keyEnd + 1
-    return id === 0 && start === firstLineEnd ? 0 : start
+    return path.toReversed()
   }
 }

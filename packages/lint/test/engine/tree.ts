@@ -2,7 +2,6 @@
 // lists every visit of a walk as the model lists its nodes.
 
 import { readFileSync } from "node:fs"
-import { parse } from "@stoplight/yaml"
 import {
   defineRule,
   toPointer,
@@ -16,10 +15,11 @@ import { buildModel, detectFormats, treeKey, type ModelOptions } from "../../src
 import { Sink } from "../../src/engine/sink.ts"
 import { runTree, type TreeRunInput } from "../../src/engine/tree/run.ts"
 import { treeRule } from "../../src/engine/tree/rules.ts"
+import { parseYaml } from "../../src/parse/index.ts"
 
 /** A fixture document of the model's tests (`model/test/fixtures/docs`). */
 export const modelFixture = (name: string): unknown =>
-  parse(readFileSync(new URL(`../model/fixtures/docs/${name}`, import.meta.url), "utf8"))
+  parseYaml(readFileSync(new URL(`../model/fixtures/docs/${name}`, import.meta.url), "utf8"), name).data
 
 /** The model's ProtoAPI fixture. */
 export const protoFixture = (): unknown =>

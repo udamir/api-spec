@@ -1,9 +1,8 @@
-// Gate `check-followed` (design chapter 16 §16.5.4, stage T4): the followed walk (`follow: "resolved"` path rules on
-// the bundle) meets the nodes of Spectral's resolved tree (the resolver's materialized dereference) at the same paths,
-// in the same order, with the same values: primitives equal, objects with the same members (the bundle's object of a
-// followed target, the resolved tree's copy); and each node is where its `writtenPath` says on the bundle. Run on the
-// corpus (OpenAPI and AsyncAPI, the multi-file bundles included) and on generated documents with `$ref` cycles,
-// chains and lattices.
+// Gate `check-followed`: the followed walk (`follow: "resolved"` path rules on the bundle) meets the nodes of the
+// bundle dereferenced by api-ref-bundler (`dereference.ts`) at the same paths, in the same order, with the same values:
+// primitives equal, objects with the same members (the bundle's object of a followed target, the dereference's copy);
+// and each node is where its `writtenPath` says on the bundle. Run on the corpus (OpenAPI and AsyncAPI, the multi-file
+// bundles included) and on generated documents with `$ref` cycles, chains and lattices.
 //
 //   node --conditions=source scripts/check-followed.ts [filter] [--generated N]
 
@@ -13,17 +12,18 @@ import { join, resolve } from "node:path"
 import { parseDocument } from "../src/parse/index.ts"
 import { defineRule, isObjectLike, toPointer, type JsonPath, type NodeView, type PathTree } from "../src/core/index.ts"
 import { runTree, Sink, treeRule } from "../src/engine/tree/index.ts"
-import { bundle, createInventory, type Bundle } from "../src/resolve/index.ts"
+import { bundle, type Bundle } from "../src/resolve/index.ts"
+import { dereferenced } from "./dereference.ts"
 import { generatedDocuments } from "../test/support/followed-documents.ts"
 
 const GH = resolve(import.meta.dirname, "../../../..")
-const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")
+const CORPUS = process.env["ASPEC_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")
 const args = process.argv.slice(2)
 const generatedIndex = args.indexOf("--generated")
 const GENERATED = generatedIndex < 0 ? 300 : Number(args[generatedIndex + 1])
 const filterArg = args.find((arg, i) => !arg.startsWith("--") && i !== generatedIndex + 1)
 const FILTER = filterArg === undefined ? undefined : new RegExp(filterArg)
-/** Expanded resolved trees above this many nodes are compared up to it. */
+/** Expanded trees above this many nodes are compared up to it. */
 const LIMIT = 3_000_000
 
 const files = (): string[] => {
@@ -45,7 +45,7 @@ const files = (): string[] => {
 const load = async (file: string): Promise<Bundle> =>
   bundle(parseDocument(readFileSync(file, "utf8"), file), {
     readFile: (uri) => (/^https?:/i.test(uri) ? Promise.reject(new Error("remote")) : readFile(uri, "utf8")),
-    parse: (text, uri) => parseDocument(text, uri, { referenced: true }),
+    parse: (text, uri) => parseDocument(text, uri),
   })
 
 const describe = (value: unknown): string => {
@@ -55,7 +55,7 @@ const describe = (value: unknown): string => {
 
 const line = (path: JsonPath, value: unknown): string => `${toPointer(path)} ${describe(value)}`
 
-/** The resolved tree in pre-order, every path (a shared object once per path). */
+/** The dereferenced tree in pre-order, every path (a shared object once per path). */
 function* expectedOf(resolved: unknown): Generator<string> {
   const stack: { readonly value: unknown; readonly path: JsonPath }[] = [{ value: resolved, path: [] }]
   for (let item = stack.pop(); item !== undefined; item = stack.pop()) {
@@ -85,7 +85,7 @@ interface Probe {
 }
 
 /**
- * The members of a node the resolved tree has: in a bundle with hoisted members, an object of the entry's own
+ * The members of a node the dereferenced tree has: in a bundle with hoisted members, an object of the entry's own
  * structure (not below a followed `$ref`) has only the members the entry writes.
  */
 const visible = (node: NodeView, data: unknown, entry: unknown): unknown => {
@@ -149,8 +149,7 @@ const followedOf = (
 }
 
 const check = (name: string, bundled: Bundle): { ok: boolean; nodes: number } => {
-  const inventory = createInventory(bundled)
-  const probe = followedOf(bundled.document.data, bundled.entry.data, inventory.resolved, inventory.referenceSites())
+  const probe = followedOf(bundled.document.data, bundled.entry.data, dereferenced(bundled), bundled.referenceSites())
   if (probe.difference === undefined && probe.misplaced.length === 0) return { ok: true, nodes: probe.count }
   console.log(`${name}: ${probe.count} nodes`)
   if (probe.difference !== undefined) console.log(`  first difference ${probe.difference}`)
@@ -171,7 +170,7 @@ const main = async (): Promise<number> => {
   for (const [name, data] of generatedDocuments(GENERATED)) {
     const bundled = await bundle(parseDocument(JSON.stringify(data), `/generated/${name}.json`), {
       readFile: () => Promise.reject(new Error("no files")),
-      parse: (text, uri) => parseDocument(text, uri, { referenced: true }),
+      parse: (text, uri) => parseDocument(text, uri),
     })
     const result = check(name, bundled)
     documents++

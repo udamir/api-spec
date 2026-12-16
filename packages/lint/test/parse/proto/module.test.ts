@@ -20,7 +20,7 @@ const PET = [
   "message pet {", // 10
   "  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE", // 11
   "  string Name = 1;", // 12
-  "  // fast-lint:ignore protoapi-field-description", // 13
+  "  // aspec:ignore protoapi-field-description", // 13
   "  money.v1.Money price = 2;", // 14
   "  message Inner {}", // 15
   "}", // 16
@@ -58,7 +58,6 @@ describe("loadProtoModule", () => {
     expect(doc.isOwnSource(undefined)).toBe(false)
     expect(doc.diagnostics).toEqual([])
     expect(doc.index.hasRefs).toBe(true)
-    expect(doc.lint).toEqual({ version: "v2", allowCommentIgnores: true })
     expect(Object.keys((doc.data as { components: { messages: object } }).components.messages)).toContain(
       "money.v1.Money",
     )
@@ -97,19 +96,11 @@ describe("loadProtoModule", () => {
     expect(doc.locate([...message, "items", "$ref"], true)?.range.start).toEqual({ line: 10, character: 0 })
   })
 
-  it("turns leading ignore comments into directives and removes them from descriptions", async () => {
+  it("turns `aspec:ignore` comments into directives and leaves buf's comment ignores as comments", async () => {
     const io = workspace(V2)
     const [api] = await findProtoModules("/w/api", io)
     const doc = await loadProtoModule(api!, { io })
     expect(doc.directives).toEqual([
-      { path: ["files", "shop/v1/pet.proto", "package"], rules: ["PACKAGE_VERSION_SUFFIX"], cascade: true },
-      { path: ["components", "messages", "shop.v1.pet"], rules: ["MESSAGE_PASCAL_CASE"], cascade: true },
-      { path: ["components", "messages", "shop.v1.pet.Inner"], rules: ["MESSAGE_PASCAL_CASE"], cascade: true },
-      {
-        path: ["components", "messages", "shop.v1.pet", "properties", "Name"],
-        rules: ["FIELD_LOWER_SNAKE_CASE"],
-        cascade: true,
-      },
       {
         path: ["components", "messages", "shop.v1.pet", "properties", "price"],
         rules: ["protoapi-field-description"],
@@ -123,8 +114,8 @@ describe("loadProtoModule", () => {
         }
       }
     ).components.messages["shop.v1.pet"]
-    expect(pet?.description).toBe("A pet.")
-    expect(pet?.properties["Name"]?.description).toBeUndefined()
+    expect(pet?.properties["price"]?.description).toBeUndefined()
+    expect(pet?.properties["Name"]?.description).toBe("buf:lint:ignore FIELD_LOWER_SNAKE_CASE")
   })
 
   it("loads every module of an input", async () => {
@@ -136,7 +127,7 @@ describe("loadProtoModule", () => {
     ])
   })
 
-  it("keeps only fast-lint directives when buf comment ignores are not allowed", async () => {
+  it("gives the same directives whatever the module allows of buf's comment ignores", async () => {
     const io = workspace(
       "version: v2\nmodules:\n  - path: api\n    lint:\n      disallow_comment_ignores: true\n  - path: common\n",
     )
@@ -166,7 +157,7 @@ describe("loadProtoModule", () => {
   })
 
   it("reads the file system by default", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "fast-lint-module-"))
+    const dir = mkdtempSync(join(tmpdir(), "aspec-lint-module-"))
     try {
       mkdirSync(join(dir, "a", "v1"), { recursive: true })
       writeFileSync(join(dir, "a", "v1", "a.proto"), 'syntax = "proto3";\npackage a.v1;\nmessage A {}\n')

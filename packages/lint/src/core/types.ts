@@ -8,7 +8,7 @@ export type Segment = string | number
 /** A path into a JSON document, from the root. */
 export type JsonPath = readonly Segment[]
 
-/** Severity as Spectral numbers it: 0 error, 1 warn, 2 info, 3 hint. */
+/** A severity as a number: 0 error, 1 warn, 2 info, 3 hint. */
 export type SeverityNumber = 0 | 1 | 2 | 3
 
 /** A severity, or -1 for a rule that is switched off. */
@@ -70,16 +70,15 @@ export interface Location {
 export type Suggestion = string | number | boolean | null
 
 /**
- * One lint result. The members up to `range` are Spectral's `IRuleResult`, so Spectral's formatters and consumers
- * read these results unchanged; the optional members after it carry `@api-spec/lint` metadata. New optional members are
- * minor (extension point, design §16.4.8).
+ * One lint result: what (`code`, `message`, `severity`), where (`source`, `path`, `range`), and optional details. New
+ * optional members are minor.
  */
 export interface LintResult {
   /** The rule's id as the configuration names it (`parser` for parser diagnostics). */
   readonly code: string
   /** The message for people, placeholders filled in. */
   readonly message: string
-  /** The path of the problem's node in the document `source` names (Spectral's convention). */
+  /** The path of the problem's node in the document `source` names (a missing member kept; segments as strings). */
   readonly path: JsonPath
   /** 0 error, 1 warn, 2 info, 3 hint. */
   readonly severity: SeverityNumber
@@ -89,22 +88,27 @@ export interface LintResult {
   readonly range: Range
   /** The rule's documentation page, when the rule or the ruleset names one. */
   readonly documentationUrl?: string
-  /** `range` is the range of the key of the member at `path` (Redocly's `reportOnKey`; design 13 F2). */
+  /** `range` is the range of the key of the member at `path`. */
   readonly onKey?: boolean
-  /** The `$ref` site the problem's node was reached through (Redocly's `from`; design 13 F6). */
+  /** The `$ref` site the problem's node was reached through. */
   readonly from?: RelatedLocation
-  /** Further locations of the problem (Redocly's several locations, SARIF `relatedLocations`; design 13 F6). */
+  /** Further locations of the problem. */
   readonly related?: readonly RelatedLocation[]
-  /** Values the problem's value may have been meant as (Redocly's `suggest`, its "Did you mean" lines). */
+  /** Values the problem's value may have been meant as. */
   readonly suggest?: readonly Suggestion[]
   /**
-   * The canonical id of the catalog rule that reported it, when it differs from `code` (design 14 §14.2: `code` is the
-   * id the configuration used; baselines and suppressions match by the canonical id).
+   * The canonical id of the catalog rule that reported it, when it differs from `code` (`code` is the id the
+   * configuration used; baselines and suppressions match by the canonical id).
    */
   readonly canonical?: string
+  /**
+   * The external tool that reported the result; absent for the native engine. Results of different tools never merge,
+   * and suppressions match a tool's results by tool and code.
+   */
+  readonly tool?: string
 }
 
-/** A location a result refers to besides its own: a path in a source with its range (design 13 F6). */
+/** A location a result refers to besides its own: a path in a source with its range. */
 export interface RelatedLocation {
   /** The file or URL the location is in; absent for a source-less document. */
   readonly source?: string
@@ -114,29 +118,28 @@ export interface RelatedLocation {
   readonly range: Range
   /** `range` is the range of the key of the member at `path`. */
   readonly onKey?: boolean
-  /** What the location adds to the problem (Redocly's message of a further location). */
+  /** What the location adds to the problem. */
   readonly message?: string
 }
 
 /**
- * A document format: a predicate on the document data with a display name. This is Spectral's `Format` shape, so
- * formats exported by `src/compat` can be passed wherever Spectral expects one.
+ * A document format: a predicate on the document data (an API type, or one version of it, detected from the version
+ * member at the document's root) with the display name messages use.
  */
 export type Format = ((document: unknown, source?: string | null) => boolean) & { readonly displayName: string }
 
 /** The API style a format belongs to. */
-export type FormatFamily = "openapi" | "asyncapi" | "protoapi" | "graphapi" | "json-schema" | "arazzo" | "unknown"
+export type FormatFamily = "openapi" | "asyncapi" | "protoapi" | "graphapi" | "arazzo" | "unknown"
 
-/** What parsing found besides the data, so later stages do not walk the document again (design P5). */
+/** What parsing found besides the data, so later stages do not walk the document again. */
 export interface DocumentIndex {
   /** False when the document has no `$ref` member at all, so resolution can be skipped. */
   readonly hasRefs: boolean
 }
 
 /**
- * An inline suppression written in a source (a `// buf:lint:ignore RULE` comment, vacuum's `x-lint-ignore` member):
- * results of `rules` (every rule when empty) at `path`, and below it when `cascade`, are suppressed. Rule names may
- * be aliases (buf rule IDs).
+ * An inline suppression written in a source (an `aspec:ignore rule-id` comment): results of `rules` (every rule when
+ * empty) at `path`, and below it when `cascade`, are suppressed. Rule names may be a rule's aliases.
  */
 export interface SuppressionDirective {
   /** Where the directive applies. */
@@ -151,34 +154,28 @@ export interface SuppressionDirective {
 export interface ParsedDocument {
   readonly source: string | null
   readonly data: unknown
-  /** Parser and build diagnostics; parser ones use code `parser` and Spectral's wording. */
+  /** Parser and build diagnostics; parser ones use code `parser`. */
   readonly diagnostics: readonly LintResult[]
   readonly index: DocumentIndex
   /** Location of the node at `path`; with `closest`, of its deepest existing ancestor. */
   locate(path: JsonPath, closest: boolean): Location | undefined
   /**
    * Location of the key of the object member at `path`; with `closest`, of the key of its deepest existing ancestor.
-   * Undefined for the root and array items (they have no key) and when the parser does not know it (design 13 F2).
+   * Undefined for the root and array items (they have no key) and when the parser does not know it.
    */
   locateKey?(path: JsonPath, closest: boolean): Location | undefined
-  /** Object keys at `path` in source order, when the parser knows it (Spectral's `alphabetical` needs it). */
+  /** Object keys at `path` in source order, when the document knows it (the JSON and YAML parsers do not set it). */
   keyOrder?(path: JsonPath): readonly string[] | undefined
   /** Suppressions written in comments, which the data does not carry. */
   readonly directives?: readonly SuppressionDirective[]
   /**
-   * The Spectral parser whose data, diagnostics and ranges a text document reproduces. Spectral's `Yaml` parser drops
-   * the `closest` argument of `getRangeForJsonPath`, so Spectral-identical ranges come from
-   * `locate(path, parser !== "yaml")`. Absent for documents that are not JSON or YAML text (ProtoAPI).
-   */
-  readonly parser?: "json" | "yaml"
-  /**
-   * For a document built from several files of which only some are linted (a protobuf module and its imports, D-08):
+   * For a document built from several files of which only some are linted (a protobuf module and its imports):
    * true for a result source in one of the document's own files. Absent: every source is the document's own.
    */
   isOwnSource?(source: string | null | undefined): boolean
   /**
-   * What the document's adapter recorded beyond the data, by API family (a GraphQL schema's syntax tree, design
-   * §16.6.7), built on first use; absent for documents without such facts.
+   * What the document's adapter recorded beyond the data, by API family (a GraphQL schema's syntax tree), built
+   * on first use; absent for documents without such facts.
    */
   readonly adapterFacts?: Partial<AdapterFacts>
 }

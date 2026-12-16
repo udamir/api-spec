@@ -6,7 +6,6 @@
 import { stat } from "node:fs/promises"
 import { Worker } from "node:worker_threads"
 import { getProp, isObject, itemAt } from "../../core/index.ts"
-import type { BufLintConfig } from "./buf-config.ts"
 import type { ChunkInput, ChunkOutput } from "./chunk.ts"
 import { protoDocument } from "./document.ts"
 import type { ProtoDocument } from "./document.ts"
@@ -92,7 +91,6 @@ export interface ParallelInput {
   readonly sizes: readonly number[]
   readonly searched: readonly string[]
   readonly imports: ChunkInput["imports"]
-  readonly allowBuf: boolean
   readonly workers: number
   /** Own bytes per chunk at least (default `MIN_CHUNK_BYTES`). */
   readonly chunkBytes?: number
@@ -110,9 +108,9 @@ export const buildInChunks = async (input: ParallelInput): Promise<MergedModule 
     count,
   )
   const run = input.run ?? workerRunner
-  const { own, searched, imports, allowBuf } = input
+  const { own, searched, imports } = input
   try {
-    const outputs = await Promise.all(chunks.map((entry) => run({ entry, own, searched, imports, allowBuf })))
+    const outputs = await Promise.all(chunks.map((entry) => run({ entry, own, searched, imports })))
     return mergeChunks(chunks, outputs)
   } catch {
     return undefined
@@ -130,7 +128,6 @@ export interface ChunkedModule {
   /** The own files in build order: import path and file. */
   readonly own: readonly (readonly [string, string])[]
   readonly searched: readonly string[]
-  readonly lint: BufLintConfig | undefined
 }
 
 /** Whether a module may be built in chunks: workers, several files, and a way to read and build them. */
@@ -157,7 +154,6 @@ export const loadInChunks = async (
     ),
     searched: module.searched,
     imports: options.imports ?? "user",
-    allowBuf: module.lint?.allowCommentIgnores ?? true,
     workers,
     ...(chunkBytes === undefined ? {} : { chunkBytes }),
     ...(runChunk === undefined ? {} : { run: runChunk }),
@@ -168,7 +164,6 @@ export const loadInChunks = async (
     sourceMap: merged.sourceMaps,
     files: new Map([...merged.read, ...module.own]),
     own: new Set(module.own.map(([importPath]) => importPath)),
-    lint: module.lint,
     directives: merged.directives,
   })
 }

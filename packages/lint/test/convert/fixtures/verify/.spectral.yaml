@@ -1,0 +1,6 @@
+rules:
+  has-contact:
+    given: $.info
+    then:
+      field: contact
+      function: truthy

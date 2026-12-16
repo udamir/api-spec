@@ -9,7 +9,7 @@ import { END } from "../../src/linter/pool.ts"
 import { resultsDirectory } from "../../src/linter/result-cache.ts"
 import { processPort, serve, type ServeProcess } from "../../src/linter/serve.ts"
 
-const base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-serve-")))
+const base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-serve-")))
 writeFileSync(
   join(base, "rules.yaml"),
   "rules:\n  title:\n    given: $.info\n    then:\n      field: title\n      function: truthy\n",

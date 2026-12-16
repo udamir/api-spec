@@ -1,9 +1,7 @@
-// Gate `check-resolved-values` (design chapter 16 §16.5.4 item 7, stage T3): values by need (`resolved-values.ts` of
-// `src/engine`, the resolved tree materialized from the bundle) equal the resolver's materialized dereference
-// (`createInventory(bundle).resolved`), and every place of the tree (up to a bound per document, with a missing member
-// below some) maps to the same origin through the bundle path the engine gives (`bundlePath`, then the bundle's
-// mapping) as through Spectral's resolved-path mapping (`inventory.origin(path, true)`). Run on the corpus (OpenAPI and
-// AsyncAPI, the multi-file bundles included) and the Arazzo documents of the test corpus.
+// Gate `check-resolved-values`: the resolved tree the engine builds (`resolved-values.ts` of `src/engine`) equals the
+// bundle dereferenced by api-ref-bundler (`dereference.ts`), and every place of the tree (up to a bound per document)
+// maps to a bundle path (`bundlePath`) that holds the same value: a primitive equal, an object with the same members.
+// Run on the corpus (OpenAPI and AsyncAPI, the multi-file bundles included) and the Arazzo documents of the test corpus.
 //
 //   node --conditions=source scripts/check-resolved-values.ts [filter]
 
@@ -12,13 +10,14 @@ import { readFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
 import { isDeepStrictEqual } from "node:util"
 import { parseDocument } from "../src/parse/index.ts"
-import type { JsonPath } from "../src/core/index.ts"
+import { getPath, isObjectLike, type JsonPath } from "../src/core/index.ts"
 import { resolvedValues } from "../src/engine/index.ts"
-import { bundle, createInventory, type Bundle, type InventoryOrigin } from "../src/resolve/index.ts"
+import { bundle, type Bundle } from "../src/resolve/index.ts"
+import { dereferenced } from "./dereference.ts"
+import { TEST_CORPUS } from "../test/support/siblings.ts"
 
 const GH = resolve(import.meta.dirname, "../../../..")
-const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")
-const TEST_CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? join(GH, "fast-linter-test-corpus")
+const CORPUS = process.env["ASPEC_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")
 const FILTER = process.argv[2] === undefined ? undefined : new RegExp(process.argv[2])
 /** Places compared per document. */
 const PLACES = 20_000
@@ -50,25 +49,37 @@ const files = (): string[] => {
 const load = async (file: string): Promise<Bundle> =>
   bundle(parseDocument(readFileSync(file, "utf8"), file), {
     readFile: (uri) => (/^https?:/i.test(uri) ? Promise.reject(new Error("remote")) : readFile(uri, "utf8")),
-    parse: (text, uri) => parseDocument(text, uri, { referenced: true }),
+    parse: (text, uri) => parseDocument(text, uri),
   })
 
-/** Places of a tree in pre-order (an object once per place), with a missing member below every seventh. */
+/** Places of a tree in pre-order (an object once per place). */
 const placesOf = (tree: unknown): JsonPath[] => {
   const places: JsonPath[] = []
   const stack: [unknown, JsonPath][] = [[tree, []]]
   for (let item = stack.pop(); item !== undefined && places.length < PLACES; item = stack.pop()) {
     const [node, path] = item
     places.push(path)
-    if (places.length % 7 === 0) places.push([...path, "missing"])
     if (typeof node === "object" && node !== null)
       for (const key of Object.keys(node).toReversed()) stack.push([Reflect.get(node, key), [...path, key]])
   }
   return places
 }
 
-const originKey = (origin: InventoryOrigin | null): string =>
-  origin === null ? "null" : JSON.stringify([origin.document.source, origin.path, origin.missing])
+/** A value's shape: a primitive as JSON, an object by its members. */
+const shape = (value: unknown): string =>
+  isObjectLike(value)
+    ? Array.isArray(value)
+      ? `[${value.length}]`
+      : `{${Object.keys(value).join(",")}}`
+    : (JSON.stringify(value) ?? "undefined")
+
+/** The members of an object of the bundle the tree has: the entry's own objects lose the members the bundle hoisted. */
+const visible = (value: unknown, tree: unknown): string => {
+  if (!isObjectLike(value) || Array.isArray(value) || !isObjectLike(tree) || Array.isArray(tree)) return shape(value)
+  return `{${Object.keys(value)
+    .filter((key) => Object.hasOwn(tree, key))
+    .join(",")}}`
+}
 
 let documents = 0
 let hosted = 0
@@ -76,21 +87,23 @@ let places = 0
 const failures: string[] = []
 for (const file of files()) {
   const bundled = await load(file)
-  const inventory = createInventory(bundled)
   // as the engine runs it: with the reference graph's sites of a bundle of one file, else a scan of the bundle
-  const values = resolvedValues(bundled.document.data, bundled.entry.data, () => inventory.referenceSites())
+  const values = resolvedValues(bundled.document.data, bundled.entry.data, () => bundled.referenceSites())
+  const expected = dereferenced(bundled)
   documents++
-  if (inventory.referenceSites() !== undefined) hosted++
-  if (!isDeepStrictEqual(values.tree, inventory.resolved)) failures.push(`${file}: the resolved trees differ`)
-  for (const path of placesOf(inventory.resolved)) {
+  if (bundled.referenceSites() !== undefined) hosted++
+  if (!isDeepStrictEqual(values.tree, expected))
+    failures.push(`${file}: the resolved tree differs from the dereference`)
+  for (const path of placesOf(values.tree)) {
     places++
-    const expected = originKey(inventory.origin(path, true))
-    const actual = originKey(inventory.origin(values.bundlePath(path), false))
-    if (expected !== actual) failures.push(`${file} ${path.join("/")}: ${actual} instead of ${expected}`)
+    const value = getPath(values.tree, path)
+    const written = getPath(bundled.document.data, values.bundlePath(path))
+    if (shape(value) !== visible(written, value))
+      failures.push(`${file} ${path.join("/")}: ${shape(written)} at the bundle path instead of ${shape(value)}`)
   }
 }
 for (const failure of failures.slice(0, 40)) console.log(failure)
 console.log(
-  `check-resolved-values: ${documents} documents (${hosted} with the reference graph's sites), ${places} places, ${failures.length} differences (trees and origins)`,
+  `check-resolved-values: ${documents} documents (${hosted} with the reference graph's sites), ${places} places, ${failures.length} differences (trees and bundle paths)`,
 )
 if (failures.length > 0 || documents === 0) process.exitCode = 1

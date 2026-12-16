@@ -1,20 +1,15 @@
 {
   "name": "@api-spec/lint",
   "version": "0.1.0",
-  "description": "aspec lint: a fast linter for OpenAPI, AsyncAPI, Arazzo, GraphQL schemas and protobuf that runs Spectral rulesets, redocly.yaml, vacuum rulesets, buf.yaml and graphql-eslint schema rules with the vendors' results",
+  "description": "A fast linter for OpenAPI, AsyncAPI, Arazzo, GraphQL schemas and protobuf with its own rule catalog. Also runs Spectral, Redocly CLI, graphql-eslint and buf configurations through those tools, and converts their rulesets to native rules",
   "keywords": [
     "api",
     "arazzo",
     "asyncapi",
-    "buf",
     "graphql",
-    "graphql-eslint",
     "linter",
     "openapi",
-    "protobuf",
-    "redocly",
-    "spectral",
-    "vacuum"
+    "protobuf"
   ],
   "homepage": "https://github.com/udamir/api-spec/tree/HEAD/packages/lint#readme",
   "bugs": {
@@ -33,9 +28,7 @@
     "dist/*.d.mts",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE",
-    "LICENSE-APACHE-2.0",
-    "NOTICE"
+    "LICENSE"
   ],
   "exports": {
     ".": {
@@ -63,20 +56,10 @@
       "types": "./dist/convert.d.mts",
       "default": "./dist/convert.mjs"
     },
-    "./compat": {
-      "source": "./src/compat.ts",
-      "types": "./dist/compat.d.mts",
-      "default": "./dist/compat.mjs"
-    },
     "./reporters": {
       "source": "./src/reporters.ts",
       "types": "./dist/reporters.d.mts",
       "default": "./dist/reporters.mjs"
-    },
-    "./reporters/redocly": {
-      "source": "./src/reporters-redocly.ts",
-      "types": "./dist/reporters-redocly.d.mts",
-      "default": "./dist/reporters-redocly.mjs"
     },
     "./internal": {
       "source": "./src/internal.ts",
@@ -108,17 +91,9 @@
         "types": "./dist/convert.d.mts",
         "default": "./dist/convert.mjs"
       },
-      "./compat": {
-        "types": "./dist/compat.d.mts",
-        "default": "./dist/compat.mjs"
-      },
       "./reporters": {
         "types": "./dist/reporters.d.mts",
         "default": "./dist/reporters.mjs"
-      },
-      "./reporters/redocly": {
-        "types": "./dist/reporters-redocly.d.mts",
-        "default": "./dist/reporters-redocly.mjs"
       },
       "./internal": {
         "types": "./dist/internal.d.mts",
@@ -132,71 +107,99 @@
     "check": "vp check",
     "check:arch": "node scripts/check-architecture.ts",
     "check:walk": "node --conditions=source scripts/check-walk.ts && node --conditions=source scripts/check-walk.ts --kernel json-crawl && node --conditions=source scripts/check-followed.ts && node --conditions=source scripts/check-resolved-values.ts && node --conditions=source scripts/check-formats.ts",
-    "check:catalog": "node --conditions=source scripts/catalog/check.ts",
-    "catalog:generate": "node --conditions=source scripts/catalog/generate.ts",
-    "docs:rules": "node --conditions=source scripts/catalog/docs.ts",
+    "check:docs": "node --conditions=source scripts/native/docs.ts --check",
+    "docs:rules": "node --conditions=source scripts/native/docs.ts",
     "test": "vp test run",
-    "test:parity": "FAST_LINT_FULL=1 vp test run && pnpm test:graphql",
-    "test:graphql": "vp test run --root test/graphql-parity",
-    "graphql:inventory": "node scripts/convert/graphql-eslint-inventory.ts",
-    "graphql:convert-tests": "node scripts/convert/graphql-eslint-rule-tests.ts",
-    "graphql:oracle-corpus": "node scripts/convert/graphql-eslint-corpus.ts",
+    "test:parity": "ASPEC_LINT_FULL=1 vp test run",
     "coverage": "vp test run --coverage",
     "build": "vp pack",
-    "verify": "pnpm typecheck && vp check && pnpm check:arch && pnpm check:catalog && pnpm check:walk && pnpm coverage && pnpm test:graphql && pnpm build && pnpm bench:check",
+    "verify": "pnpm typecheck && vp check && pnpm check:arch && pnpm check:docs && pnpm check:walk && pnpm coverage && pnpm build && pnpm bench:check",
     "bench:check": "pnpm --filter @api-spec/lint-bench check",
     "prepublishOnly": "pnpm verify"
   },
   "dependencies": {
     "@api-spec/jv": "workspace:*",
+    "@api-spec/yaml": "workspace:*",
     "@asyncapi/specs": "6.11.1",
-    "@stoplight/types": "14.1.1",
+    "@jsep-plugin/regex": "1.1.0",
     "api-ref-bundler": "1.2.0",
     "gqlapi": "0.6.0",
     "graphql": "16.15.0",
+    "htmlparser2": "12.0.0",
+    "jsep": "1.6.0",
     "json-crawl": "1.3.0",
     "jsonc-parser": "2.2.1",
-    "leven": "4.1.0",
-    "pluralize": "8.0.0",
+    "jsonpath-plus": "10.4.0",
+    "jsonpath-rfc9535": "1.3.0",
+    "markdown-it": "15.1.0",
+    "mdast-util-gfm-strikethrough": "2.0.0",
+    "mdast-util-gfm-table": "2.0.0",
+    "mdast-util-to-markdown": "2.1.2",
+    "node-sarif-builder": "5.0.0",
     "protoapi": "0.1.0",
-    "string-width": "4.2.3"
+    "string-width": "9.0.0"
   },
   "optionalDependencies": {
     "@bufbuild/protobuf": "2.17.0"
   },
+  "peerDependencies": {
+    "@bufbuild/buf": "^1.76.0",
+    "@graphql-eslint/eslint-plugin": "^4.4.2",
+    "@redocly/openapi-core": "^2.92.0",
+    "@stoplight/spectral-core": "^1.24.1",
+    "@stoplight/spectral-parsers": "^1.0.5",
+    "@stoplight/spectral-ref-resolver": "^1.0.5",
+    "@stoplight/spectral-ruleset-bundler": "^1.8.0",
+    "@stoplight/spectral-rulesets": "^1.23.1",
+    "eslint": ">=9.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@bufbuild/buf": {
+      "optional": true
+    },
+    "@graphql-eslint/eslint-plugin": {
+      "optional": true
+    },
+    "@redocly/openapi-core": {
+      "optional": true
+    },
+    "@stoplight/spectral-core": {
+      "optional": true
+    },
+    "@stoplight/spectral-parsers": {
+      "optional": true
+    },
+    "@stoplight/spectral-ref-resolver": {
+      "optional": true
+    },
+    "@stoplight/spectral-ruleset-bundler": {
+      "optional": true
+    },
+    "@stoplight/spectral-rulesets": {
+      "optional": true
+    },
+    "eslint": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@asyncapi/specs": "6.11.1",
+    "@bufbuild/buf": "1.76.0",
     "@graphql-eslint/eslint-plugin": "4.4.2",
-    "@stoplight/better-ajv-errors": "1.0.3",
-    "@stoplight/json": "3.21.7",
-    "@stoplight/json-ref-resolver": "3.1.6",
-    "@stoplight/spectral-cli": "6.17.1",
+    "@redocly/openapi-core": "2.92.0",
     "@stoplight/spectral-core": "1.24.1",
-    "@stoplight/spectral-formats": "1.9.0",
-    "@stoplight/spectral-formatters": "1.6.0",
     "@stoplight/spectral-functions": "1.11.1",
     "@stoplight/spectral-parsers": "1.0.5",
     "@stoplight/spectral-ref-resolver": "1.0.5",
     "@stoplight/spectral-ruleset-bundler": "1.8.0",
     "@stoplight/spectral-rulesets": "1.23.1",
-    "@stoplight/spectral-runtime": "1.1.6",
-    "@stoplight/yaml": "4.3.0",
-    "@stoplight/yaml-ast-parser": "0.0.50",
+    "@types/markdown-it": "14.1.2",
     "@types/node": "26.6.12",
-    "@types/pluralize": "0.0.33",
     "@vitest/coverage-v8": "5.1.2",
-    "ajv": "8.20.0",
-    "ajv-draft-04": "1.0.0",
-    "ajv-errors": "3.0.0",
-    "ajv-formats": "2.1.1",
     "eslint": "10.17.0",
     "fast-check": "4.11.0",
-    "inflected": "2.1.0",
-    "jsonschema": "1.5.0",
-    "nimma": "0.2.3",
     "playwright": "1.66.0",
     "typescript": "7.0.2",
-    "validator": "13.15.35",
     "vite-plus": "1.10.0",
     "vitest": "5.1.2"
   },

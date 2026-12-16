@@ -1,8 +1,0 @@
-get:
-  $ref: ../ops/get.yaml
-put:
-  $ref: ./put.yaml
-post:
-  responses:
-    '200':
-      description: ok

@@ -10,7 +10,7 @@ import "money/v1/money.proto";
 message pet {
   // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
   string Name = 1;
-  // fast-lint:ignore protoapi-field-description
+  // aspec:ignore protoapi-field-description
   money.v1.Money price = 2;
 }
 

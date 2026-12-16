@@ -227,29 +227,19 @@ describe("reports", () => {
 })
 
 describe("the rule context", () => {
-  it("fills messages of the run's profile, with the native one as fallback", () => {
+  it("fills the rule's message templates; an unknown message is its id", () => {
     const messages: string[] = []
     const rule = defineRule({
       id: "t",
       severity: "warn",
       kinds: ["Api"],
-      messages: { hello: { native: "Hello {name} {missing}", redocly: "Hi {name}" }, plain: { native: "Plain" } },
+      messages: { hello: "Hello {name} {missing}", plain: "Plain" },
       visit(_node, ctx) {
-        messages.push(ctx.message("hello", { name: "Pets" }), ctx.message("plain"), ctx.message("unknown"), ctx.profile)
+        messages.push(ctx.message("hello", { name: "Pets" }), ctx.message("plain"), ctx.message("unknown"))
       },
     })
     runRules([rule], doc)
-    runRules([rule], doc, { profile: "redocly" })
-    expect(messages).toEqual([
-      "Hello Pets {missing}",
-      "Plain",
-      "unknown",
-      "native",
-      "Hi Pets",
-      "Plain",
-      "unknown",
-      "redocly",
-    ])
+    expect(messages).toEqual(["Hello Pets {missing}", "Plain", "unknown"])
   })
 
   it("gives the options' defaults, the collector state and the Arazzo source documents", () => {

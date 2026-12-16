@@ -3,7 +3,7 @@
 // it is written); a later visit of the same pair replays them under its own resolved path instead of walking the
 // subtree again. The first visit may be the target's written place, when its state there is one a followed site can
 // have (`State.followShared`): the written place and every followed site then make the same calls, and whichever comes
-// first records them. The calls themselves run again on replay (a function sees every place, as in Spectral).
+// first records them. The calls themselves run again on replay (a function sees every place).
 // Recordings nest: a target followed inside another is stored once, in its own recording, and linked from the outer
 // one. This is the dereference's memo (one output object per target) expressed as states.
 

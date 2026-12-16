@@ -1,42 +1,40 @@
 // Output differential (chapter 16 §16.8.2): a baseline build of the command line against the build of a stage, on the
-// whole corpus with the six presets and `aspec:protoapi`, JSON and SARIF, `--workers 1` and `auto`. Each cell is one
-// fresh process per build linting every unit; stdout, stderr and the exit status must be byte-identical. With
-// `--name-map` the baseline is fast-lint before its move into aspec (stage A0): its preset names are the `fast-lint:*`
-// ones, and its output goes through the fixed substitution of the name map before the comparison.
+// whole corpus with the six presets and `aspec:recommended` on protobuf modules, JSON and SARIF, `--workers 1` and
+// `auto`. Each cell is one fresh process per build linting every unit; stdout, stderr and the exit status must be
+// byte-identical.
 //
-// Usage: node scripts/output-differential.ts <baseline cli> <stage cli> [--name-map] [--keep <dir>]
-//   a cli is the built entry of `fast-lint` (`packages/cli/dist/main.mjs`) or of `aspec` (`dist/aspec.mjs`): both are
-//   run as `node <cli> lint …`.
-// FAST_LINT_CORPUS: the corpus (default ../speclint-poc/corpus/cache next to the monorepo); FAST_LINT_PROTO: the
+// Usage: node scripts/output-differential.ts <baseline cli> <stage cli> [--keep <dir>]
+//   a cli is the built entry of `aspec` (`packages/cli/dist/aspec.mjs`), run as `node <cli> lint …`.
+// ASPEC_LINT_CORPUS: the corpus (default ../speclint-poc/corpus/cache next to the monorepo); ASPEC_LINT_PROTO: the
 // protobuf units (default the speclint-poc fixtures, the bench's trivial module and googleapis without compute).
 
 import { spawn } from "node:child_process"
 import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
+import { GOOGLEAPIS_CORPUS } from "../test/support/siblings.ts"
 
 const ROOT = resolve(import.meta.dirname, "..")
 const GH = resolve(ROOT, "../../..")
-const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")
+const CORPUS = process.env["ASPEC_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")
 const PROTO = (
-  process.env["FAST_LINT_PROTO"] ??
+  process.env["ASPEC_LINT_PROTO"] ??
   [
     join(GH, "speclint-poc/fixtures/proto/orders/orders.proto"),
     join(GH, "speclint-poc/fixtures/proto/shop/shop.proto"),
-    join(ROOT, "bench/config/trivial-proto/buf.yaml"),
-    join(GH, "fast-lint-bench/corpus/googleapis-nocompute/buf.yaml"),
+    join(ROOT, "bench/lib/config/trivial-proto/buf.yaml"),
+    join(GOOGLEAPIS_CORPUS, "googleapis-nocompute/buf.yaml"),
   ].join(",")
 ).split(",")
 
 const [baselineArg, stageArg, ...flags] = process.argv.slice(2)
 if (baselineArg === undefined || stageArg === undefined) {
-  console.error("usage: node scripts/output-differential.ts <baseline cli> <stage cli> [--name-map] [--keep <dir>]")
+  console.error("usage: node scripts/output-differential.ts <baseline cli> <stage cli> [--keep <dir>]")
   process.exit(2)
 }
 // the commands run in a work directory of their own
 const baseline = resolve(baselineArg)
 const stage = resolve(stageArg)
-const NAME_MAP = flags.includes("--name-map")
 const keepIndex = flags.indexOf("--keep")
 const KEEP = keepIndex < 0 ? undefined : flags[keepIndex + 1]
 const WORK = mkdtempSync(join(tmpdir(), "aspec-lint-differential-"))
@@ -48,11 +46,10 @@ const configFile = (name: string, text: string): string => {
   return path
 }
 
-/** A preset: its ruleset for the stage, and for a pre-A0 baseline. */
+/** A preset: its ruleset and the units it lints. */
 interface Preset {
   readonly name: string
   readonly ruleset: string
-  readonly legacy?: string
   readonly units: readonly string[]
 }
 
@@ -68,7 +65,7 @@ const documents = (): string[] => [
 
 const DOCUMENTS = documents()
 const PRESETS: readonly Preset[] = [
-  { name: "spectral", ruleset: join(ROOT, "bench/config/spectral-all.yaml"), units: DOCUMENTS },
+  { name: "spectral", ruleset: join(ROOT, "bench/lib/config/spectral-all.yaml"), units: DOCUMENTS },
   {
     name: "redocly-recommended",
     ruleset: configFile("redocly-recommended/redocly.yaml", "extends: [recommended]\n"),
@@ -80,21 +77,10 @@ const PRESETS: readonly Preset[] = [
     ruleset: configFile("vacuum-owasp.yaml", "extends: [[vacuum:owasp, all]]\n"),
     units: DOCUMENTS,
   },
-  { name: "recommended", ruleset: "aspec:recommended", legacy: "fast-lint:recommended", units: DOCUMENTS },
-  { name: "all", ruleset: "aspec:all", legacy: "fast-lint:all", units: DOCUMENTS },
-  { name: "protoapi", ruleset: "aspec:protoapi", legacy: "fast-lint:protoapi", units: PROTO },
+  { name: "recommended", ruleset: "aspec:recommended", units: DOCUMENTS },
+  { name: "all", ruleset: "aspec:all", units: DOCUMENTS },
+  { name: "protobuf", ruleset: "aspec:recommended", units: PROTO },
 ]
-
-/** The fixed substitution of A0's name map, applied to the baseline's output. */
-const SUBSTITUTIONS: readonly (readonly [RegExp, string])[] = [
-  [/fast-lint:(recommended|all|protoapi|security|ignore)/g, "aspec:$1"],
-  [/"name": "fast-lint"/g, '"name": "aspec"'],
-  [/\bfast-lint\.yaml\b/g, "aspec-lint.yaml"],
-  [/Error running fast-lint!/g, "Error running aspec lint!"],
-]
-
-const mapNames = (text: string): string =>
-  SUBSTITUTIONS.reduce((out, [pattern, replacement]) => out.replace(pattern, replacement), text)
 
 interface Run {
   readonly stdout: string
@@ -128,14 +114,8 @@ let different = 0
 for (const preset of PRESETS)
   for (const format of ["json", "sarif"])
     for (const workers of ["1", "auto"]) {
-      const before = await execute(
-        baseline,
-        cellArgs(preset, NAME_MAP ? (preset.legacy ?? preset.ruleset) : preset.ruleset, format, workers),
-      )
+      const expected = await execute(baseline, cellArgs(preset, preset.ruleset, format, workers))
       const after = await execute(stage, cellArgs(preset, preset.ruleset, format, workers))
-      const expected = NAME_MAP
-        ? { ...before, stdout: mapNames(before.stdout), stderr: mapNames(before.stderr) }
-        : before
       const same = {
         stdout: expected.stdout === after.stdout,
         stderr: expected.stderr === after.stderr,

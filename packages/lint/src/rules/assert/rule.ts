@@ -10,9 +10,9 @@ import { compileCheck, failuresOf, passes } from "./compile.ts"
 import { definedFailures } from "./structure.ts"
 import { kindList, pathTargets, treeDefinition, type CheckCompiler } from "./tree-rule.ts"
 import { AssertionDefinitionError, type Check, type RunState } from "./types.ts"
-import { FAMILY_FORMATS, FORMATS } from "./vocabulary.ts"
+import { FAMILY_FORMATS, FORMATS, unknownFormat } from "./vocabulary.ts"
 
-/** A declarative rule as `fast-lint.yaml` writes it, with the severity already resolved. */
+/** A declarative rule as `aspec-lint.yaml` writes it, with the severity already resolved. */
 export interface DeclarativeRuleDefinition {
   readonly name: string
   /** Canonical kinds (`Operation`) or format kinds (`oas:Operation`, `proto:Method`). */
@@ -21,18 +21,16 @@ export interface DeclarativeRuleDefinition {
   readonly kinds?: unknown
   /** Path targets per API type: nested json-crawl keys or compact patterns, positions with `when`/`then`/`kinds`. */
   readonly paths?: unknown
-  /** `written` (default) or `resolved`: path targets see references as written or followed (Spectral's resolved). */
+  /** `written` (default) or `resolved`: path targets see references as written or followed into their targets. */
   readonly follow?: unknown
-  /** `spectral`: the checks read `field` and treat absent subjects as Spectral's core functions do (`CheckOptions`). */
-  readonly dialect?: unknown
-  /** Families (`openapi`, `asyncapi`, `protoapi`) or Spectral format names (`oas3_1`, `aas2_6`). */
+  /** API types (`openapi`, `asyncapi`, `arazzo`, `protoapi`, `graphapi`) or versions (`oas3_1`, `async2`, …). */
   readonly formats?: readonly string[] | undefined
   /** Checks the node must pass for the rule to apply (one or a list). */
   readonly when?: unknown
   /** Checks whose failures are reported (one or a list; each item reports its own); path positions may hold their own. */
   readonly then?: unknown
   readonly description?: string | undefined
-  /** Spectral message template (`{{error}}`, `{{property}}`, `{{value}}`, `{{path}}`, `{{description}}`). */
+  /** The message template (`{error}`, `{property}`, `{value}`, `{path}`, `{description}`); `{error}` by default. */
   readonly message?: string | undefined
   readonly severity?: SeverityOrOff | undefined
   /** Crawl the resolved tree instead of the bundle as written. */
@@ -67,17 +65,15 @@ const formatsOf = (names: readonly string[] | undefined): readonly Format[] | nu
   const formats = new Set<Format>()
   names.forEach((name, index) => {
     const listed = FAMILY_FORMATS[name] ?? (FORMATS[name] === undefined ? undefined : [FORMATS[name]])
-    if (listed === undefined)
-      throw new AssertionDefinitionError(`unknown format or family ${JSON.stringify(name)}`, ["formats", index])
+    if (listed === undefined) throw new AssertionDefinitionError(unknownFormat(name), ["formats", index])
     for (const format of listed) formats.add(format)
   })
   return [...formats]
 }
 
-/** What compiling the checks of one rule shares: the ids of stateful assertions, the dialect. */
+/** What compiling the checks of one rule shares: the ids of stateful assertions. */
 interface Compiling {
   readonly nextId: () => number
-  readonly spectral: boolean
 }
 
 const checksOf = (
@@ -93,19 +89,12 @@ const checksOf = (
       unique: key === "then",
       path: Array.isArray(value) ? [...path, index] : path,
       nextId: compiling.nextId,
-      spectral: compiling.spectral,
     }),
   )
 }
 
-const spectralOf = (definition: DeclarativeRuleDefinition): boolean => {
-  const { dialect } = definition
-  if (dialect !== undefined && dialect !== "spectral")
-    throw new AssertionDefinitionError(`"dialect" must be "spectral" (or "redocly", compiled by the loader)`, [
-      "dialect",
-    ])
-  return dialect === "spectral"
-}
+/** The error of a definition that still names another tool's dialect: such rules are converted, not interpreted. */
+export const DIALECT_ERROR = `"dialect" is not a member of a rule: convert other tools' rules with "aspec lint convert"`
 
 const newState = (): RunState => ({ root: undefined, referenced: undefined, unique: new Map(), defined: new Map() })
 
@@ -117,7 +106,7 @@ const baseOf = (definition: DeclarativeRuleDefinition) => ({
   type: "native" as const,
   name: definition.name,
   description: definition.description ?? null,
-  message: definition.message ?? null,
+  message: definition.message ?? "{error}",
   severity: definition.severity ?? 1,
   ...(definition.enabled === undefined ? {} : { enabled: definition.enabled }),
   recommended: true,
@@ -164,8 +153,9 @@ const finalizeDefined = (state: RunState, context: Parameters<NonNullable<Native
 
 /** Compiles a declarative rule; throws `AssertionDefinitionError` with the path of the offending value. */
 export const declarativeRule = (definition: DeclarativeRuleDefinition): NativeRule<RunState> => {
+  if (Object.hasOwn(definition, "dialect")) throw new AssertionDefinitionError(DIALECT_ERROR, ["dialect"])
   let id = 0
-  const compiling: Compiling = { nextId: () => id++, spectral: spectralOf(definition) }
+  const compiling: Compiling = { nextId: () => id++ }
   const kinds = kindsOf(definition)
   const follow = followOf(definition)
   if (definition.paths !== undefined || (definition.follow !== undefined && follow === "resolved"))
@@ -179,6 +169,7 @@ export const declarativeRule = (definition: DeclarativeRuleDefinition): NativeRu
     on: kinds,
     needs: definition.resolved === true ? "resolved" : "raw",
     check(node, context, state) {
+      state.root ??= context.root ?? context.document.data
       const writtenRef = context.writtenRef === undefined ? undefined : (path: JsonPath) => context.writtenRef?.(path)
       const env = { node, state, formats: context.document.formats, writtenRef }
       if (!passes(when, env)) return

@@ -1,0 +1,17 @@
+extends: [recommended]
+rules:
+  operation-summary: error
+  info-license: warn
+  rule/operation-id-camel:
+    subject: { type: Operation, property: operationId }
+    assertions: { casing: camelCase }
+    message: "{{property}} must be camelCase"
+  my-plugin/rule: error
+oas3_1:
+  rules:
+    operation-4xx-response: warn
+apis:
+  main:
+    root: openapi.yaml
+    rules:
+      operation-summary: off

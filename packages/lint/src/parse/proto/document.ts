@@ -13,7 +13,6 @@ import type {
   SuppressionDirective,
 } from "../../core/index.ts"
 import type { BuildIssue, BuildIssueCode, Location as ProtoLocation, SourceMap } from "protoapi"
-import type { BufLintConfig } from "./buf-config.ts"
 import { pointerPath } from "./directives.ts"
 import { HASH_SEED, hashOn, lookupPacked, unpackSourceMaps } from "./packed-map.ts"
 import type { PackedSourceMap } from "./packed-map.ts"
@@ -29,14 +28,12 @@ export interface ProtoDocument extends ParsedDocument {
   readonly ownFiles: readonly string[]
   /** True for a result source in one of the module's own files. */
   isOwnSource(source: string | null | undefined): boolean
-  /** The lint section of the module's `buf.yaml`. */
-  readonly lint: BufLintConfig | undefined
   readonly directives: readonly SuppressionDirective[]
 }
 
 /**
- * Severity of each build issue: an error for what protoc or buf reject, a warning for annotation problems and for what
- * this build cannot check (Spectral reports parser warnings as severity 1 and errors as 0).
+ * Severity of each build issue: an error for what a protobuf compiler rejects, a warning for annotation problems and for
+ * what this build cannot check.
  */
 const SEVERITY: Readonly<Record<BuildIssueCode, SeverityNumber>> = {
   syntax: 0,
@@ -84,7 +81,6 @@ export interface ProtoDocumentInput {
   readonly files: ReadonlyMap<string, string>
   /** Import paths of the own files. */
   readonly own: ReadonlySet<string>
-  readonly lint: BufLintConfig | undefined
   readonly directives: readonly SuppressionDirective[]
 }
 
@@ -148,7 +144,7 @@ export const protoDocument = (input: ProtoDocumentInput): ProtoDocument => {
   const sourceOf = (file: string): string => files.get(file) ?? file
   const ownFiles = [...input.own].map(sourceOf).sort(codePointCompare)
   const ownSet = new Set(ownFiles)
-  // a file root is where buf puts annotations without a location: line 1, column 1 (the map's entry starts at `syntax`)
+  // a file root is where annotations without a location go: line 1, column 1 (the map's entry starts at `syntax`)
   const entry = (path: JsonPath): ProtoLocation | undefined => {
     const found = lookup(path)
     return found !== undefined && path.length === 2 && path[0] === "files" ? { ...found, ...FILE_START } : found
@@ -191,7 +187,6 @@ export const protoDocument = (input: ProtoDocumentInput): ProtoDocument => {
     files,
     ownFiles,
     isOwnSource: (source) => source !== null && source !== undefined && ownSet.has(source),
-    lint: input.lint,
     directives: input.directives,
     locate(path: JsonPath, closest: boolean): Location | undefined {
       const found = closest ? (entry(path) ?? closestEntry(path)) : entry(path)

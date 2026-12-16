@@ -1,0 +1,11 @@
+extends:
+  - [vacuum:oas, recommended]
+  - [spectral:oas, recommended]
+rules:
+  info-description-required:
+    description: Info needs a description
+    severity: error
+    given: $.info
+    then:
+      field: description
+      function: truthy

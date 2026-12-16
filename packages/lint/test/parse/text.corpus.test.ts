@@ -1,117 +1,55 @@
-// Differential test of the JSON and YAML adapters against Spectral 6.17.1's parsers over the corpus documents
-// (FAST_LINT_CORPUS): data with key order, parser diagnostics, and the range of every node path (sampled unless
-// FAST_LINT_FULL=1), with `closest` false and true. Prints the parse times against Spectral's.
+// The JSON and YAML parsers on the corpus of API descriptions (ASPEC_LINT_CORPUS): every document reads without a
+// crash, to the data `JSON.parse` or `@api-spec/yaml` `parse` reads, and every path of its data is located (a member
+// a merge key brings in, at its mapping). By default the first 20,000 paths of each document; every path with
+// ASPEC_LINT_FULL=1. Skipped when the corpus is not there.
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
-import { join, relative } from "node:path"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+import { parse } from "@api-spec/yaml"
 import { describe, expect, it } from "vite-plus/test"
-import { parseDocument, spectralParserFor } from "../../src/parse/document.ts"
-import { parseYaml } from "../../src/parse/yaml.ts"
-import type { TextDocument } from "../../src/parse/types.ts"
-import { compareWithSpectral, spectralDocument } from "./oracle.ts"
-import type { ParserName, SpectralDocument } from "./oracle.ts"
+import { isObjectLike } from "../../src/core/index.ts"
+import type { JsonPath, Segment } from "../../src/core/index.ts"
+import { parseDocument } from "../../src/parse/index.ts"
+import type { TextDocument } from "../../src/parse/index.ts"
 
-const CORPUS =
-  process.env["FAST_LINT_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache"
-const FULL = process.env["FAST_LINT_FULL"] === "1"
-const PATHS_PER_DOCUMENT = FULL ? Infinity : 1500
+const CORPUS = process.env["ASPEC_LINT_CORPUS"] ?? join(import.meta.dirname, "../../../../../speclint-poc/corpus/cache")
+const LIMIT = process.env["ASPEC_LINT_FULL"] === "1" ? Infinity : 20_000
 
-const listFiles = (dir: string): string[] =>
-  readdirSync(dir)
-    .sort()
-    .flatMap((name) => {
-      const path = join(dir, name)
-      if (statSync(path).isDirectory()) return listFiles(path)
-      return /\.(json|ya?ml)$/.test(name) ? [path] : []
-    })
+const files = existsSync(CORPUS)
+  ? readdirSync(CORPUS)
+      .filter((name) => /\.(?:json|ya?ml)$/.test(name))
+      .sort()
+  : []
 
-const time = (run: () => void): number => {
-  const start = performance.now()
-  run()
-  return performance.now() - start
+/** The paths of a value, parents first, each shared value walked once, up to `limit`. */
+const pathsOf = (data: unknown, limit: number): JsonPath[] => {
+  const out: JsonPath[] = []
+  const seen = new Set<object>()
+  const queue: [unknown, Segment[]][] = [[data, []]]
+  for (let at = 0; at < queue.length && out.length < limit; at++) {
+    const [value, path] = queue[at] as [unknown, Segment[]]
+    out.push(path)
+    if (!isObjectLike(value) || seen.has(value)) continue
+    seen.add(value)
+    const keys: Segment[] = Array.isArray(value) ? value.map((_, i) => i) : Object.keys(value)
+    for (const key of keys) queue.push([(value as Record<Segment, unknown>)[key], [...path, key]])
+  }
+  return out
 }
 
-interface Totals {
-  documents: number
-  paths: number
-  spectralMs: number
-  oursMs: number
-  oursLocateMs: number
-  mismatches: string[]
-}
+/** A path the document cannot locate: none, unless its member comes from a merge key of its mapping. */
+const unlocated = (doc: TextDocument, path: JsonPath): boolean =>
+  doc.locate(path, false) === undefined && doc.locate([...path.slice(0, -1), "<<"], false) === undefined
 
-const runCase = (
-  totals: Totals,
-  [text, source, parser]: [string, string, ParserName],
-  parse: () => TextDocument,
-): void => {
-  let theirs: SpectralDocument | undefined
-  let ours: TextDocument | undefined
-  totals.spectralMs += time(() => {
-    theirs = spectralDocument(text, parser, source)
-  })
-  totals.oursMs += time(() => {
-    ours = parse()
-  })
-  totals.oursLocateMs += time(() => ours?.locate([], false))
-  if (theirs === undefined || ours === undefined) throw new Error("not parsed")
-  const result = compareWithSpectral(ours, theirs, parser, PATHS_PER_DOCUMENT)
-  totals.documents++
-  totals.paths += result.paths
-  const name = `${parser} ${relative(CORPUS, source)}`
-  if (!result.data) totals.mismatches.push(`${name}: data`)
-  if (!result.keyOrder) totals.mismatches.push(`${name}: key order`)
-  if (!result.diagnostics) totals.mismatches.push(`${name}: diagnostics`)
-  for (const mismatch of result.rangeMismatches.slice(0, 3)) totals.mismatches.push(`${name}: ${mismatch}`)
-}
-
-const report = (label: string, totals: Totals): void => {
-  const speedup = totals.spectralMs / totals.oursMs
-  // oxlint-disable-next-line no-console -- the corpus run reports its numbers
-  console.log(
-    `${label}: ${totals.documents} documents, ${totals.paths} paths, Spectral ${totals.spectralMs.toFixed(0)} ms, ` +
-      `ours ${totals.oursMs.toFixed(0)} ms (+${totals.oursLocateMs.toFixed(0)} ms first locate), ${speedup.toFixed(1)}x`,
-  )
-}
-
-const empty = (): Totals => ({ documents: 0, paths: 0, spectralMs: 0, oursMs: 0, oursLocateMs: 0, mismatches: [] })
-
-describe.skipIf(!existsSync(CORPUS))("text adapters against Spectral over the corpus", () => {
-  const files = existsSync(CORPUS) ? listFiles(CORPUS) : []
-  const roots = files.filter((file) => !relative(CORPUS, file).startsWith("multi"))
-  const referenced = files.filter((file) => relative(CORPUS, file).startsWith("multi"))
-
-  it("parses every linted document as Spectral's CLI does (the Yaml parser)", () => {
-    const totals = empty()
-    for (const file of roots) {
-      const text = readFileSync(file, "utf8")
-      runCase(totals, [text, file, "yaml"], () => parseYaml(text, file))
-    }
-    report("root documents (Yaml parser)", totals)
-    expect(totals.mismatches).toEqual([])
-    expect(totals.documents).toBe(roots.length)
-  })
-
-  it("parses every .json document as Spectral's Json parser does", () => {
-    const totals = empty()
-    for (const file of roots.filter((name) => name.endsWith(".json"))) {
-      const text = readFileSync(file, "utf8")
-      runCase(totals, [text, file, "json"], () => parseDocument(text, file, { referenced: true }))
-    }
-    report("root .json documents (Json parser)", totals)
-    expect(totals.mismatches).toEqual([])
-  })
-
-  it("parses every split file as Spectral parses a referenced document", () => {
-    const totals = empty()
-    for (const file of referenced) {
-      const text = readFileSync(file, "utf8")
-      runCase(totals, [text, file, spectralParserFor(file, true)], () =>
-        parseDocument(text, file, { referenced: true }),
-      )
-    }
-    report("multi/ files (referenced)", totals)
-    expect(totals.mismatches).toEqual([])
-    expect(totals.documents).toBe(referenced.length)
+describe.skipIf(files.length === 0)("JSON and YAML parsers on the corpus", () => {
+  it.each(files)("%s", (name) => {
+    const file = join(CORPUS, name)
+    const text = readFileSync(file, "utf8")
+    const doc = parseDocument(text, file)
+    const expected = name.endsWith(".json") ? JSON.parse(text) : parse(text, { merge: true, duplicateKeys: "last" })
+    expect(doc.data).toEqual(expected)
+    expect(doc.diagnostics.filter((result) => result.severity === 0)).toEqual([])
+    const missing = pathsOf(doc.data, LIMIT).filter((path) => unlocated(doc, path))
+    expect(missing.slice(0, 5)).toEqual([])
   })
 })

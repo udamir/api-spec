@@ -4,24 +4,22 @@
 
 import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
-import type { LintResult, ParsedDocument, ReadFile, Ruleset } from "../core/index.ts"
+import type { ParsedDocument, ReadFile, Ruleset } from "../core/index.ts"
 import { parseDocument } from "../parse/index.ts"
-import { parseText } from "./inline-ignore.ts"
 import { lint as lintBundle, type LintOptions as EngineOptions, type LintStats } from "../engine/index.ts"
 import type { LoadedRuleset } from "../config/index.ts"
-import { bundle, type Bundle, type BundleOptions } from "../resolve/index.ts"
+import { bundle, type BundleOptions } from "../resolve/index.ts"
 import { ruleInfos } from "./builtin.ts"
 import { lintMany } from "./files.ts"
-import { checkCompat } from "./compat.ts"
-import { checkEngine } from "./engine-choice.ts"
 import { environmentKey, optionsKey, rulesetFingerprint, sha256 } from "./fingerprint.ts"
 import { loadIgnores, newStats, writeIgnoreFile, type Ignores } from "./ignore.ts"
 import { cachedPath, inputPath, readInput, unitOf, type Unit } from "./input.ts"
 import { ResultStore, resultsDirectory, type CacheKeys, type Probe, type Run } from "./result-cache.ts"
-import { redoclySkips } from "./redocly-skip-gate.ts"
 import { withPointers } from "./results.ts"
 import { unlessTooDeep } from "./too-deep.ts"
-import { discoverChoice, loadChoice, rulesetFor, type Choice, type Selection } from "./select.ts"
+import { discoverChoice, loadChoice, rulesetFor, toolsOf, type Choice, type Selection } from "./select.ts"
+import { ownProtoFiles, throwIfAborted, toolInput, unsuppressed } from "./tool-runs.ts"
+import type { PreparedTools, ToolConfig, ToolResult } from "../vendors/index.ts"
 import type {
   GeneratedIgnoreFile,
   LintedResults,
@@ -63,7 +61,7 @@ const bundleOptions = (options: LintOptions, trace?: Trace): BundleOptions => ({
     (uri) => (/^https?:/i.test(uri) ? fetchText(uri) : readFile(uri, options.encoding ?? "utf8")),
     trace,
   ),
-  parse: (text, uri) => parseDocument(text, uri, { referenced: true }),
+  parse: (text, uri) => parseDocument(text, uri),
   ...(options.root === undefined ? {} : { root: options.root }),
   ...(options.allowRemote === undefined ? {} : { allowRemote: options.allowRemote }),
   ...(options.references === undefined ? {} : { references: options.references }),
@@ -81,6 +79,12 @@ export const closedBundle: BundleOptions = {
   },
 }
 
+/** The external tools module, loaded only when a configuration names a tool. */
+const toolsModule = () => import("../vendors/index.ts")
+
+/** True for a ruleset with at least one rule. */
+const hasRules = (ruleset: Ruleset): boolean => Object.keys(ruleset.rules).length > 0
+
 const engineOptions = (
   options: LintOptions,
   ignores: Ignores,
@@ -91,7 +95,6 @@ const engineOptions = (
   ...(options.signal === undefined ? {} : { signal: options.signal }),
   ...(ignores.suppressions.length === 0 ? {} : { suppressions: ignores.suppressions, stats }),
   ...(sourceDocuments === undefined ? {} : { sourceDocuments }),
-  ...(options.engine === undefined ? {} : { engine: options.engine }),
 })
 
 /** The documents an Arazzo entry's source descriptions name, when the ruleset runs a rule that reads them. */
@@ -136,6 +139,8 @@ export class FileLinter implements Linter {
   #store: Promise<ResultStore | undefined> | undefined
   readonly #rules = new Map<string, RuleInfo>()
   readonly #infos = new WeakMap<Ruleset, RuleInfo[]>()
+  #tools: PreparedTools | undefined
+  readonly #moduleTools = new Map<string, Promise<PreparedTools>>()
 
   /** `keys`: the cache keys of the main thread (a worker uses them instead of computing its own). */
   constructor(options: LintOptions, keys?: CacheKeys) {
@@ -147,6 +152,14 @@ export class FileLinter implements Linter {
     const { given, discovered } = await this.#choices()
     const choice = given ?? discovered
     return choice?.kind === "loaded" ? choice.loaded : undefined
+  }
+
+  async configFiles(): Promise<readonly string[]> {
+    const { given, discovered } = await this.#choices()
+    const choice = given ?? discovered
+    const own = choice?.kind === "loaded" ? choice.loaded.files : []
+    const read = toolsOf(choice).flatMap((tool) => (tool.file === undefined ? [] : [tool.file]))
+    return [...new Set([...own, ...read])]
   }
 
   rules(): readonly RuleInfo[] {
@@ -208,12 +221,7 @@ export class FileLinter implements Linter {
   }
 
   async selection(): Promise<RunSelection> {
-    const { compat } = this.options
-    return {
-      ...(await this.#choices()),
-      defaults: this.options.defaults !== false,
-      ...(compat === undefined ? {} : { compat }),
-    }
+    return { ...(await this.#choices()), defaults: this.options.defaults !== false }
   }
 
   /** Adds the rules a run used to `rules()` (those of a cached run or a worker's included). */
@@ -232,9 +240,18 @@ export class FileLinter implements Linter {
     const discovered = given === undefined && options.discover !== false ? await discoverChoice(options) : undefined
     const base = given ?? discovered
     if (base?.kind === "loaded") this.remember(this.#infosOf(base.loaded.ruleset))
+    await this.#prepareTools(base)
     const ignores = await loadIgnores(options, base)
     this.#ignores = ignores
     return { given, discovered, ignores }
+  }
+
+  /** Prepares the tools the configuration runs, with every scoped setting they take. */
+  async #prepareTools(base: Choice | undefined): Promise<void> {
+    const tools = toolsOf(base)
+    if (tools.length === 0) return
+    const scoped = base?.kind === "loaded" ? base.loaded.scopedToolSettings : undefined
+    this.#tools = await (await toolsModule()).prepareTools(tools, {}, scoped)
   }
 
   async #openStore(): Promise<ResultStore | undefined> {
@@ -248,7 +265,8 @@ export class FileLinter implements Linter {
 
   async #cacheKeys(): Promise<CacheKeys | undefined> {
     const { given, discovered, ignores } = await this.#choices()
-    const ruleset = await rulesetFingerprint(this.options, given ?? discovered)
+    const tools = await this.tools()
+    const ruleset = await rulesetFingerprint(this.options, given ?? discovered, await tools?.key())
     return ruleset === undefined
       ? undefined
       : { environment: environmentKey(), ruleset, options: `${optionsKey(this.options)}${ignores.key}` }
@@ -271,14 +289,112 @@ export class FileLinter implements Linter {
     const trace: Trace = new Map()
     const rules: RuleInfo[] = []
     const tally: Tally = { used: new Set(), suppressed: 0 }
-    const unit = unitOf(parseText(probe.text, probe.file))
+    const unit = unitOf(parseDocument(probe.text, probe.file), probe.text)
     const results = await this.#lintUnit(unit, selection, { used: rules, tally, trace })
     const run = withSuppression({ results, rules }, tally, selection.ignores)
     await store.write(probe, trace, run)
     return run
   }
 
+  /** The external tools of the configuration, loaded with it once per linter (each worker loads its own). */
+  async tools(): Promise<PreparedTools | undefined> {
+    await this.#choices()
+    return this.#tools
+  }
+
+  /** The configuration's tools for a unit: with the settings of the APIs and overrides its document belongs to. */
+  async #ownTools(unit: Unit, choice: Choice | undefined): Promise<PreparedTools[]> {
+    const tools = await this.tools()
+    if (tools === undefined) return []
+    const scoped = choice?.kind === "loaded" ? choice.loaded.toolSettingsFor?.(unit.document.source) : undefined
+    return [scoped === undefined ? tools : await tools.withSettings(scoped.key, scoped.settings)]
+  }
+
+  /** The tools of a protobuf module: the module configuration file with a lint section, run by its tool. */
+  async #protoTools(proto: NonNullable<Unit["proto"]>): Promise<PreparedTools | undefined> {
+    const vendors = await toolsModule()
+    const file = await vendors.moduleConfigOf(ownProtoFiles(proto))
+    if (file === undefined) return undefined
+    let found = this.#moduleTools.get(file)
+    if (found === undefined) {
+      const config: ToolConfig = { tool: vendors.toolOfFile(file), origin: file, file }
+      this.#moduleTools.set(file, (found = vendors.prepareTools([config])))
+    }
+    return found
+  }
+
+  /**
+   * The tools that lint a unit, in order: the configuration's, then for a protobuf module the tool of its own module
+   * configuration, unless the configuration runs that file itself (the module configuration given or imported).
+   */
+  async #toolsFor(unit: Unit, choice: Choice | undefined): Promise<PreparedTools[]> {
+    const own = await this.#ownTools(unit, choice)
+    if (unit.proto === undefined) return own
+    const module = await this.#protoTools(unit.proto)
+    if (module === undefined) return own
+    const files = new Set(own.flatMap((item) => item.tools.map((tool) => tool.config.file)))
+    return module.tools.some((tool) => files.has(tool.config.file)) ? own : [...own, module]
+  }
+
   async #lintUnit(
+    unit: Unit,
+    selection: RunSelection,
+    context: { used: RuleInfo[]; tally: Tally; trace?: Trace },
+  ): Promise<Result[]> {
+    const choice = selection.given ?? selection.discovered
+    const tools = await this.#toolsFor(unit, choice)
+    const native = this.#nativeRuleset(unit, choice, tools)
+    // The tools run while the native rules do (a tool in its own process works in parallel); their results follow the
+    // native ones, tool by tool in configuration order.
+    const running = this.#runTools(unit, tools)
+    const results: Result[] =
+      native === null ? await this.#traceOnly(unit, context.trace) : await this.#lintNative(unit, selection, context)
+    for (const found of await running)
+      results.push(...withPointers(unsuppressed(found, unit, selection.ignores, context.tally)))
+    return results
+  }
+
+  /** Starts the tools on a unit: the results of each tool, in order. */
+  #runTools(unit: Unit, tools: readonly PreparedTools[]): Promise<ToolResult[][]> {
+    if (tools.length === 0) return Promise.resolve([])
+    throwIfAborted(this.options.signal)
+    const input = toolInput(unit, this.options.cwd ?? process.cwd(), this.options.ignoreUnknownFormat === true)
+    const running = Promise.all(
+      tools.map((prepared) =>
+        input === undefined
+          ? Promise.all(
+              prepared.tools.map((tool) =>
+                toolErrorOf(tool.tool, unit.document.source, "the document was given parsed; external tools read text"),
+              ),
+            )
+          : prepared.lint(input),
+      ),
+    )
+    // a tool's failure is thrown by the caller's await; until then it must not count as unhandled (the runners report
+    // their own failures as results, so this only guards against a broken runner)
+    /* v8 ignore next */
+    running.catch(() => undefined)
+    return running
+  }
+
+  /** The ruleset the native engine lints a unit with: undefined for the usual choice (`rulesetFor`), null for none. */
+  #nativeRuleset(unit: Unit, choice: Choice | undefined, tools: readonly PreparedTools[]): undefined | null {
+    if (unit.proto !== undefined) return protoNative(choice, tools)
+    if (choice?.kind === "tools") return null
+    if (choice?.kind === "loaded" && toolsOf(choice).length > 0 && !hasRules(choice.loaded.ruleset)) return null
+    return undefined
+  }
+
+  /** Reads what a unit references for the cache trace when no native rule lints it. */
+  async #traceOnly(unit: Unit, trace: Trace | undefined): Promise<Result[]> {
+    if (trace !== undefined && unit.proto === undefined && !("graphql" in unit.document)) {
+      const bundled = await bundle(unit.document, bundleOptions(this.options, trace))
+      for (const id of bundled.missing) trace.set(id, trace.get(id))
+    }
+    return []
+  }
+
+  async #lintNative(
     unit: Unit,
     selection: RunSelection,
     { used, tally, trace }: { used: RuleInfo[]; tally: Tally; trace?: Trace },
@@ -298,28 +414,31 @@ export class FileLinter implements Linter {
     const sources = await sourcesFor(document, ruleset, reading)
     const linted = await lintBundle(bundled, ruleset, engineOptions(this.options, selection.ignores, stats, sources))
     selection.ignores.collect(stats, tally)
-    const results = ruleset.diagnostics === "redocly" ? await withoutRedoclySkips(linted, bundled) : linted
-    return withPointers(results)
+    return withPointers(linted)
   }
 }
 
-/** Under a Redocly configuration, the results of visitors Redocly's walk does not run (D-108). */
-const withoutRedoclySkips = async (results: readonly LintResult[], bundled: Bundle): Promise<readonly LintResult[]> => {
-  const entry = bundled.entry.source
-  if (entry === null) return results
-  return redoclySkips(results, entry, (source) => bundled.sources.get(source)?.data)
+/**
+ * The native ruleset of a protobuf module (see `#nativeRuleset`): without configuration the default rules run beside
+ * the module's own lint configuration; a configuration whose tool lints the module and that has no native rules runs none.
+ */
+const protoNative = (choice: Choice | undefined, tools: readonly PreparedTools[]): undefined | null => {
+  if (choice === undefined || !tools.some((item) => item.tools.some((tool) => tool.accepts("proto")))) return undefined
+  return choice.kind === "loaded" && hasRules(choice.loaded.ruleset) ? undefined : null
 }
+
+/** One error result per tool for a unit the tools cannot read. */
+const toolErrorOf = async (tool: ToolConfig["tool"], source: string | null, message: string) =>
+  (await toolsModule()).toolErrorResult(tool, source, new Error(message))
 
 /** A linter that keeps its ruleset (the given one, or the discovered one) between runs. */
 export const createLinter = (options: LintOptions = {}): Linter => {
-  checkCompat(options.compat)
-  checkEngine(options.engine)
   return new FileLinter(options)
 }
 
 /**
- * Lints a file (JSON or YAML document, `.proto` file, `buf.yaml`, directory of protobuf modules), text or a parsed
- * document: results in Spectral's shape plus `pointer`, in document order.
+ * Lints a file (JSON or YAML document, GraphQL schema, `.proto` file, protobuf module configuration file, directory of
+ * protobuf modules), text or a parsed document: results with their `pointer`, in document order.
  */
 export const lint = (input: LintInput, options: LintOptions = {}): Promise<Result[]> =>
   createLinter(options).lint(input)

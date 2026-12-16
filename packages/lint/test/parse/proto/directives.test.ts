@@ -14,27 +14,15 @@ import {
 const at = (file: string, line: number, column: number) => ({ file, start: { line, column } })
 
 describe("comment directives", () => {
-  it("reads a rule the way buf matches it: the prefix, one space, then the ID", () => {
-    expect(ruleOfLine(" buf:lint:ignore SERVICE_SUFFIX")).toEqual({ buf: true, rule: "SERVICE_SUFFIX" })
-    expect(ruleOfLine("buf:lint:ignore SERVICE_PASCAL_CASE, SERVICE_SUFFIX")).toEqual({
-      buf: true,
-      rule: "SERVICE_PASCAL_CASE",
-    })
-    expect(ruleOfLine("buf:lint:ignore SERVICE_PASCAL_CASEsome other comment")).toEqual({
-      buf: true,
-      rule: "SERVICE_PASCAL_CASE",
-    })
-    expect(ruleOfLine("buf:lint:ignoreSERVICE_PASCAL_CASE")).toBeUndefined()
-    expect(ruleOfLine("buf:lint:ignore lower")).toBeUndefined()
-    expect(ruleOfLine("fast-lint:ignore protoapi-field-names reason")).toEqual({
-      buf: false,
-      rule: "protoapi-field-names",
-    })
-    expect(ruleOfLine("fast-lint:ignore a,b")).toEqual({ buf: false, rule: "a" })
-    expect(ruleOfLine("aspec:ignore protoapi-field-names")).toEqual({ buf: false, rule: "protoapi-field-names" })
-    expect(commentRules(" aspec:ignore a\n fast-lint:ignore b\n")).toEqual({ buf: [], own: ["a", "b"] })
+  it("reads `aspec:ignore`, one space, then the rule id up to a blank or a comma", () => {
+    expect(ruleOfLine("aspec:ignore protoapi-field-names reason")).toBe("protoapi-field-names")
+    expect(ruleOfLine("  aspec:ignore a,b")).toBe("a")
+    expect(ruleOfLine("aspec:ignore protoapi-field-names")).toBe("protoapi-field-names")
+    expect(ruleOfLine("aspec:ignoreX")).toBeUndefined()
+    expect(ruleOfLine("aspec:ignore ")).toBeUndefined()
     expect(ruleOfLine("just a comment")).toBeUndefined()
-    expect(commentRules(" A pet.\n buf:lint:ignore A\n fast-lint:ignore b\n")).toEqual({ buf: ["A"], own: ["b"] })
+    expect(ruleOfLine("buf:lint:ignore SERVICE_SUFFIX")).toBeUndefined()
+    expect(commentRules(" A pet.\n aspec:ignore a\n buf:lint:ignore B\n aspec:ignore b\n")).toEqual(["a", "b"])
   })
 
   it("finds the leading comment of a line: comment lines directly above, no blank line between", () => {
@@ -55,9 +43,9 @@ describe("comment directives", () => {
       ["4:0", " lead 1\nlead 2"],
       ["9:2", " b"],
     ])
-    expect([...directiveComments("// buf:lint:ignore X\nmessage A {}\n// x\nmessage B {}\n")]).toEqual([
-      ["1:0", { buf: ["X"], own: [] }],
-    ])
+    expect([
+      ...directiveComments("// aspec:ignore x\nmessage A {}\n// buf:lint:ignore Y\nmessage B {}\n// z\nmessage C {}\n"),
+    ]).toEqual([["1:0", ["x"]]])
   })
 
   it("maps positions to the shortest element pointers, never a whole file", () => {
@@ -80,7 +68,7 @@ describe("comment directives", () => {
     expect(pointerPath("#")).toEqual([])
   })
 
-  it("cascades a message's ignores to the declarations nested in it", () => {
+  it("covers what is under an element, and the declarations nested in a message", () => {
     const document = {
       components: {
         messages: { "a.M": {}, "a.M.N": {}, "a.MX": {} },
@@ -89,21 +77,21 @@ describe("comment directives", () => {
       },
     }
     expect(
-      cascade(["components", "messages", "a.M"], ["R"], document).map((directive) => directive.path.join("/")),
+      cascade(["components", "messages", "a.M"], ["r"], document).map((directive) => directive.path.join("/")),
     ).toEqual([
       "components/messages/a.M",
       "components/messages/a.M.N",
       "components/enums/a.M.E",
       "components/extensions/a.M.ext",
     ])
-    expect(cascade(["components", "messages", "a.M"], ["R"], {})).toHaveLength(1)
-    expect(cascade(["services", "a.S"], ["R"], document)).toEqual([
-      { path: ["services", "a.S"], rules: ["R"], cascade: true },
+    expect(cascade(["components", "messages", "a.M"], ["r"], {})).toHaveLength(1)
+    expect(cascade(["services", "a.S"], ["r"], document)).toEqual([
+      { path: ["services", "a.S"], rules: ["r"], cascade: true },
     ])
-    expect(cascade(["components", "enums", "a.E"], ["R"], document)).toHaveLength(1)
+    expect(cascade(["components", "enums", "a.E"], ["r"], document)).toHaveLength(1)
   })
 
-  it("collects directives per path, buf ones only when allowed", () => {
+  it("collects one directive per path with the rules of every comment that covers it", () => {
     const sourceMap = {
       "#/components/messages/a.M": { file: "a.proto", start: { line: 1, column: 0 } },
       "#/components/messages/a.M.N": { file: "a.proto", start: { line: 3, column: 2 } },
@@ -112,41 +100,37 @@ describe("comment directives", () => {
       [
         "a.proto",
         new Map([
-          ["1:0", { buf: ["A", "B"], own: ["c"] }],
-          ["3:2", { buf: ["A", "D"], own: [] }],
-          ["9:0", { buf: [], own: ["e"] }],
+          ["1:0", ["a", "b"]],
+          ["3:2", ["a", "d"]],
+          ["9:0", ["e"]],
         ]),
       ],
     ])
     const document = { components: { messages: { "a.M": {}, "a.M.N": {} } } }
-    expect(collectDirectives({ comments, sourceMap, allowBuf: true, document })).toEqual([
-      { path: ["components", "messages", "a.M"], rules: ["A", "B", "c"], cascade: true },
-      { path: ["components", "messages", "a.M.N"], rules: ["A", "B", "c", "D"], cascade: true },
+    expect(collectDirectives({ comments, sourceMap, document })).toEqual([
+      { path: ["components", "messages", "a.M"], rules: ["a", "b"], cascade: true },
+      { path: ["components", "messages", "a.M.N"], rules: ["a", "b", "d"], cascade: true },
     ])
-    expect(collectDirectives({ comments, sourceMap, allowBuf: false, document })).toEqual([
-      { path: ["components", "messages", "a.M"], rules: ["c"], cascade: true },
-      { path: ["components", "messages", "a.M.N"], rules: ["c"], cascade: true },
-    ])
-    expect(collectDirectives({ comments: new Map(), sourceMap, allowBuf: true, document })).toEqual([])
+    expect(collectDirectives({ comments: new Map(), sourceMap, document })).toEqual([])
   })
 
-  it("removes directive lines from descriptions", () => {
+  it("removes `aspec:ignore` lines from descriptions and keeps every other line", () => {
     const document = {
       services: {
-        "a.S": { description: "buf:lint:ignore X", methods: { M: { description: "Gets.\nfast-lint:ignore y" } } },
+        "a.S": { description: "aspec:ignore x", methods: { M: { description: "Gets.\naspec:ignore y" } } },
       },
       components: {
         messages: {
           "a.M": {
-            description: "First.\n\nbuf:lint:ignore A\n\nSecond.",
-            properties: { f: { description: "buf:lint:ignore B\nField." }, g: { description: "Plain." }, h: 1 },
-            oneofs: { o: { description: "\nbuf:lint:ignore C\n" } },
+            description: "First.\n\naspec:ignore a\n\nSecond.",
+            properties: { f: { description: "aspec:ignore b\nField." }, g: { description: "Plain." }, h: 1 },
+            oneofs: { o: { description: "\naspec:ignore c\n" } },
           },
         },
-        enums: { "a.E": { description: "fast-lint:ignore", values: { V: { description: "V.\nbuf:lint:ignore D" } } } },
+        enums: { "a.E": { description: "aspec:ignore", values: { V: { description: "V.\nbuf:lint:ignore D" } } } },
         extensions: {
-          "a.x": { description: "buf:lint:ignore E\n\nExt." },
-          "a.y": { description: "Y.\n\nbuf:lint:ignore F" },
+          "a.x": { description: "aspec:ignore e\n\nExt." },
+          "a.y": { description: "Y.\n\naspec:ignore f" },
         },
       },
     }
@@ -161,7 +145,7 @@ describe("comment directives", () => {
             oneofs: { o: {} },
           },
         },
-        enums: { "a.E": { values: { V: { description: "V." } } } },
+        enums: { "a.E": { values: { V: { description: "V.\nbuf:lint:ignore D" } } } },
         extensions: { "a.x": { description: "Ext." }, "a.y": { description: "Y." } },
       },
     })

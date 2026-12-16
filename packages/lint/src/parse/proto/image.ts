@@ -17,8 +17,6 @@ export interface BufImageInput {
   /** Directory the image's file names are relative to: locations then name real files. */
   readonly root?: string
   readonly imports?: ImportsMode
-  /** Whether `buf:lint:ignore` comments apply (default true). */
-  readonly allowCommentIgnores?: boolean
 }
 
 /** What this adapter reads of each file of an image. */
@@ -39,7 +37,7 @@ const commentsOf = (sourceCodeInfo: unknown): Map<string, CommentRules> => {
     const span = getProp(location, "span")
     if (typeof comment !== "string" || !Array.isArray(span)) continue
     const rules = commentRules(comment)
-    if (rules.buf.length + rules.own.length > 0) out.set(`${String(span[0])}:${String(span[1])}`, rules)
+    if (rules.length > 0) out.set(`${String(span[0])}:${String(span[1])}`, rules)
   }
   return out
 }
@@ -76,7 +74,7 @@ const skipValue = (bytes: Uint8Array, at: number, wireType: number): number => {
   return wireType === 1 ? at + 8 : wireType === 5 ? at + 4 : -1
 }
 
-/** `is_import` (field 1) of buf's `ImageFileExtension`, stored as the unknown field 8042 (with its length prefix). */
+/** `is_import` (field 1) of the image format's `ImageFileExtension`, stored as the unknown field 8042 (with its length prefix). */
 export const isImportExtension = (
   unknown: readonly { readonly no: number; readonly data: Uint8Array }[] | undefined,
 ): boolean => {
@@ -133,7 +131,7 @@ const build = async (input: BufImageInput): Promise<{ result: BuildResult; files
   }
 }
 
-/** Builds the ProtoAPI document of a buf image; its own files are those buf did not mark as imports. */
+/** Builds the ProtoAPI document of an image; its own files are those not marked as imports. */
 export const loadBufImage = async (input: BufImageInput): Promise<ProtoDocument> => {
   const { result, files: imageFiles } = await build(input)
   const own = imageFiles
@@ -146,8 +144,7 @@ export const loadBufImage = async (input: BufImageInput): Promise<ProtoDocument>
   const comments = new Map(
     imageFiles.filter((file) => !file.isImport && file.comments.size > 0).map((file) => [file.name, file.comments]),
   )
-  const allowBuf = input.allowCommentIgnores ?? true
-  const directives = collectDirectives({ comments, sourceMap: result.sourceMap, allowBuf, document: result.document })
+  const directives = collectDirectives({ comments, sourceMap: result.sourceMap, document: result.document })
   stripDirectiveLines(result.document)
-  return protoDocument({ result, sourceMap: result.sourceMap, files, own: new Set(own), lint: undefined, directives })
+  return protoDocument({ result, sourceMap: result.sourceMap, files, own: new Set(own), directives })
 }

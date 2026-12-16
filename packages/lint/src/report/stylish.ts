@@ -1,106 +1,62 @@
-// Spectral's `stylish` (the CLI default) and `pretty` formats.
+// `stylish`: the default text layout. Results grouped by source (a header line per source), one row per result with
+// aligned columns (position, severity, the tool when any result has one, rule, message), a blank line between sources
+// and a summary line. Continuation lines of a multi-line message start at the message column. Column widths count
+// display cells, so wide and combining characters align.
 
-import { printDotPath, type LintResult } from "../core/index.ts"
-
-import { paint, type StyleName } from "./ansi.ts"
-import { groupBySource, highestSeverity, SEVERITY_COLORS, SEVERITY_NAMES, summary } from "./group.ts"
-import { EMPTY_ROW, NO_PADDING, renderRows, type Padding, type Row } from "./layout.ts"
-import { textTable } from "./table.ts"
+import { styleText } from "node:util"
+import { displayWidth } from "./lazy.ts"
+import type { LintResult } from "../core/index.ts"
+import { groupBySource, highestSeverity, messageLines, SEVERITY_NAMES, summary } from "./group.ts"
+import { displayPath, NO_SOURCE, position } from "./location.ts"
 import type { FormatOptions } from "./types.ts"
 
-const formatRange = (result: LintResult): string =>
-  ` ${result.range.start.line + 1}:${result.range.start.character + 1}`
+type Style = Parameters<typeof styleText>[0]
 
-const stylishRow = (result: LintResult, color: boolean): string[] => [
-  formatRange(result),
-  paint(SEVERITY_NAMES[result.severity], [SEVERITY_COLORS[result.severity]], color),
-  result.code,
-  result.message,
-  printDotPath(result.path),
-  result.documentationUrl ?? "",
-]
+const SEVERITY_STYLES = ["red", "yellow", "blue", "gray"] as const satisfies readonly Style[]
 
-/**
- * Spectral rewrites the first `<digits><space><digits>` of each table line as a dimmed `<digits>:<digits>` (ESLint's
- * stylish code for its `line column` cells, which Spectral's `line:column` cells never match: it changes digits in
- * messages and paths). Only with `spectralCompat`.
- */
-const dimNumbers = (line: string, color: boolean): string =>
-  line.replace(/(\d+)\s+(\d+)/u, (_match, first: string, second: string) => paint(`${first}:${second}`, ["dim"], color))
+const INDENT = "  "
+const GAP = "  "
 
-/** `stylish` (Spectral's): a table per source, then a summary; empty when no result has a source. */
+/** A cell before the message: its plain text and the style it is painted with. */
+interface Cell {
+  readonly text: string
+  readonly style: Style
+}
+
 export const stylish = (results: readonly LintResult[], options: FormatOptions): string => {
-  const color = options.color === true
-  const groups = groupBySource(results)
-  const text = summary(groups)
-  if (text === null) return ""
-  let output = "\n"
-  for (const group of groups) {
-    output += `${paint(group.source, ["underline"], color)}\n`
-    const table = textTable(
-      group.results.map((result) => stylishRow(result, color)),
-      ["c", "r", "l", "l", "l", "l"],
-    )
-    const lines = options.spectralCompat === true ? table.split("\n").map((line) => dimNumbers(line, color)) : [table]
-    output += `${lines.join("\n")}\n\n`
-  }
-  const summaryColor = SEVERITY_COLORS[highestSeverity(results)]
-  return output + paint(`\u2716 ${text}\n`, [summaryColor, "bold"], color)
-}
-
-/** Spectral's fixed column widths of `pretty`; the message and code columns share what the terminal has left. */
-const prettyWidths = (width: number | undefined): readonly [number, number, number, number] => {
-  const variable = (width ?? Number.NaN) - 88
-  return [10, 13, Math.floor(variable / 3), Math.ceil((variable / 3) * 2)]
-}
-
-const LEFT2: Padding = [0, 0, 0, 2]
-const TOP1: Padding = [1, 0, 0, 0]
-
-const prettyRow = (result: LintResult, widths: readonly number[], color: boolean): Row => {
-  const tint: StyleName = SEVERITY_COLORS[result.severity]
-  const [range, severity, code, message] = widths
-  return [
-    { text: paint(formatRange(result), [tint], color), padding: NO_PADDING, width: range },
-    {
-      text: paint(SEVERITY_NAMES[result.severity].toUpperCase(), [tint, "inverse"], color),
-      padding: LEFT2,
-      width: severity,
-    },
-    { text: paint(result.code, [tint, "bold"], color), padding: LEFT2, width: code },
-    { text: paint(result.message, ["gray"], color), padding: LEFT2, width: message },
-    { text: paint(printDotPath(result.path), ["cyan"], color), padding: LEFT2 },
-    {
-      text: paint(result.documentationUrl ?? "", ["gray"], color),
-      padding: LEFT2,
-      width: result.documentationUrl === undefined || result.documentationUrl === "" ? 0.1 : undefined,
-    },
+  if (results.length === 0) return ""
+  const paint = (text: string, style: Style): string =>
+    options.color === true && text !== "" ? styleText(style, text, { validateStream: false }) : text
+  const withTool = results.some((result) => result.tool !== undefined)
+  const cellsOf = (result: LintResult): Cell[] => [
+    { text: position(result), style: "dim" },
+    { text: SEVERITY_NAMES[result.severity], style: SEVERITY_STYLES[result.severity] },
+    ...(withTool ? [{ text: result.tool ?? "", style: "dim" as const }] : []),
+    { text: result.code, style: "dim" },
   ]
-}
-
-/**
- * Spectral's `pretty`: cliui columns at `options.width` (Spectral reads `process.stdout.columns`; without it the layout
- * is the one Spectral prints when stdout is not a terminal), the count of distinct rule codes and the summary.
- */
-export const pretty = (results: readonly LintResult[], options: FormatOptions): string => {
-  const color = options.color === true
-  const widths = prettyWidths(options.width)
-  const groups = groupBySource(results)
-  const codes = new Set<string>()
-  const rows: Row[] = []
-  for (const group of groups) {
-    rows.push([{ text: `File:   ${group.source}`, padding: TOP1 }])
-    for (const result of group.results) {
-      codes.add(result.code)
-      rows.push(prettyRow(result, widths, color), EMPTY_ROW)
-    }
+  const widths: number[] = []
+  for (const result of results) {
+    cellsOf(result).forEach((cell, column) => {
+      widths[column] = Math.max(widths[column] ?? 0, displayWidth(cell.text))
+    })
   }
-  rows.push(EMPTY_ROW)
-  const text = summary(groups)
-  const tint = SEVERITY_COLORS[highestSeverity(results)]
-  return (
-    `\n${renderRows(rows, options.width || 80)}` +
-    paint(`${codes.size} Unique Issue(s)\n`, [tint, "bold"], color) +
-    paint(`\u2716${text === null ? "" : ` ${text}`}\n`, [tint, "bold"], color)
-  )
+  const messageColumn = widths.reduce((sum, width) => sum + width + GAP.length, INDENT.length)
+  const rowLines = (result: LintResult): string[] => {
+    const cells = cellsOf(result).map(
+      (cell, column) => paint(cell.text, cell.style) + " ".repeat(Number(widths[column]) - displayWidth(cell.text)),
+    )
+    const [first, ...rest] = messageLines(result.message)
+    return [
+      `${INDENT}${cells.join(GAP)}${GAP}${first}`.trimEnd(),
+      ...rest.map((line) => `${" ".repeat(messageColumn)}${line}`.trimEnd()),
+    ]
+  }
+  const lines: string[] = []
+  for (const group of groupBySource(results)) {
+    if (lines.length > 0) lines.push("")
+    lines.push(paint(group.source === undefined ? NO_SOURCE : displayPath(group.source, options.cwd), "underline"))
+    for (const result of group.results) lines.push(...rowLines(result))
+  }
+  lines.push("", paint(`✖ ${summary(results)}`, ["bold", SEVERITY_STYLES[highestSeverity(results)]]))
+  return `${lines.join("\n")}\n`
 }

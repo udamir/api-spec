@@ -67,7 +67,7 @@ const run = async (...definitions: (RuleDefinition | { readonly document: object
   const ruleset: Ruleset = {
     rules: Object.fromEntries(rules.map((definition) => [definition.id, asNative(definition)])),
     formats: [oas3],
-    parserOptions: { duplicateKeys: 0, incompatibleValues: 1 },
+    parserOptions: { duplicateKeys: 0 },
     locationOverrides: [],
   }
   return lint(
@@ -267,7 +267,7 @@ describe("the report contract", () => {
       plain.map((result) => [result.message, result.severity, result.range.start, result.onKey, result.from]),
     ).toEqual([
       ["key", 0, { line: 9, character: 23 }, undefined, undefined],
-      ["site", 1, { line: 49, character: 14 }, undefined, undefined],
+      ["site", 1, { line: 49, character: 15 }, undefined, undefined],
     ])
     const located = await report(keyAndSite({ keys: true, related: true }))
     expect(
@@ -280,11 +280,11 @@ describe("the report contract", () => {
       ]),
     ).toEqual([
       ["key", { line: 9, character: 8 }, true, undefined, undefined],
-      ["site", { line: 49, character: 14 }, undefined, ["paths", "/pets", "get", "parameters", "0"], 1],
+      ["site", { line: 49, character: 15 }, undefined, ["paths", "/pets", "get", "parameters", "0"], 1],
     ])
   })
 
-  it("fills message templates of the run's profile and keeps the rule's options and state", async () => {
+  it("fills message templates and keeps the rule's options and state", async () => {
     const results = await report(
       defineRule({
         id: "collector",
@@ -295,7 +295,7 @@ describe("the report contract", () => {
         visit: (_node, ctx) => void (ctx.state.count += 1),
         finalize: (ctx) =>
           ctx.report({ message: ctx.message("count", { n: ctx.state.count, label: ctx.options.label }) }),
-        messages: { count: { native: "{n} {label}", spectral: "spectral wording" } },
+        messages: { count: "{n} {label}" },
       }),
     )
     expect(results.map((result) => [result.message, result.path, result.severity])).toEqual([["2 operations", [], 2]])
@@ -411,11 +411,15 @@ describe("the kind-tree provider contract", () => {
     const declarative = "rules:\n  ids: { on: Operation, formats: [openapi], then: { property: name, truthy: true } }\n"
     try {
       registerKinds(overlay)
-      expect(await lintOverlay(declarative)).toEqual([expect.stringMatching(/^unrecognized-format 1 {2}The provided/)])
+      expect(await lintOverlay(declarative)).toEqual([
+        expect.stringMatching(/^unrecognized-format 1 {2}The document's format is none the rules apply to/),
+      ])
     } finally {
       clearKinds()
     }
-    expect(await lintOverlay(MODULE_RULES)).toEqual([expect.stringMatching(/^unrecognized-format 1 {2}The provided/)])
+    expect(await lintOverlay(MODULE_RULES)).toEqual([
+      expect.stringMatching(/^unrecognized-format 1 {2}The document's format is none the rules apply to/),
+    ])
   })
 })
 

@@ -15,7 +15,7 @@ import {
   workerRunner,
 } from "../../../src/parse/proto/parallel.ts"
 
-const base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-chunks-")))
+const base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-chunks-")))
 for (const [file, text] of Object.entries(MODULE)) {
   const path = join(base, file)
   mkdirSync(dirname(path), { recursive: true })
@@ -60,7 +60,7 @@ describe("worker threads", () => {
 
   it("reject when a chunk fails, and the module is built in one piece", async () => {
     const input = { entry: ["x.proto"], own: [["x.proto", join(base, "nothing.proto")] as const], searched: [] }
-    await expect(workerRunner({ ...input, imports: "user", allowBuf: true })).rejects.toThrow(/ENOENT/)
+    await expect(workerRunner({ ...input, imports: "user" })).rejects.toThrow(/ENOENT/)
     const io = memoryProtoIO(MODULE)
     const [module] = await findProtoModules("/m", io)
     if (module === undefined) throw new Error("no module")

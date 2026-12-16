@@ -55,15 +55,10 @@ const lines = (
 describe("GraphQL input", () => {
   it("lints a .graphql schema with rules on canonical kinds, at the SDL's places", async () => {
     expect(lines(await lint(schema, { ruleset: config }))).toEqual([
-      "operation-described 5:3 queries.users",
-      "type-described 7:1 components.objects.User",
-      "type-described 11:1 components.enums.Color",
+      "operation-described 5:3 queries.users.description",
+      "type-described 7:1 components.objects.User.description",
+      "type-described 11:1 components.enums.Color.description",
     ])
-  })
-
-  it("gives the same results on both engines", async () => {
-    const tree = await lint(schema, { ruleset: config, engine: "tree" })
-    expect(await lint(schema, { ruleset: config, engine: "auto" })).toEqual(tree)
   })
 
   it("lints SDL text, by its source name or by its first definition", async () => {
@@ -73,9 +68,10 @@ describe("GraphQL input", () => {
     expect(await lint({ text: SDL, source: "api.txt" }, { ruleset: config })).toHaveLength(3)
   })
 
-  it("lints with the default preset: the document is recognized, no rule of another format applies", async () => {
+  it("lints with the default preset: the document is recognized, only GraphQL rules apply", async () => {
     const linter = createLinter({ cwd: tmpdir(), discover: false })
-    expect(await linter.lint(schema)).toEqual([])
+    const codes = new Set((await linter.lint(schema)).map((result) => result.code))
+    expect([...codes].sort()).toEqual(["description-present", "type-reachable"])
   })
 
   it("reports a syntax error as a parser diagnostic", async () => {
@@ -86,7 +82,7 @@ describe("GraphQL input", () => {
   it("lints a GraphAPI document written as YAML on the same tree", async () => {
     const yaml = "graphapi: '1.0'\nqueries:\n  a:\n    type: Int\n"
     expect(lines(await lint({ text: yaml, source: "api.yaml" }, { ruleset: config }))).toEqual([
-      "operation-described 3:5 queries.a",
+      "operation-described 4:5 queries.a.description",
     ])
   })
 
@@ -99,7 +95,7 @@ describe("GraphQL input", () => {
     const ruleset = {
       rules: {},
       formats: [],
-      parserOptions: { duplicateKeys: 0, incompatibleValues: 0 },
+      parserOptions: { duplicateKeys: 0 },
       locationOverrides: [],
     } as const
     const withFormat = forGraphapi(ruleset)

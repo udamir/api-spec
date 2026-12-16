@@ -1,0 +1,532 @@
+{
+  "presets": [
+    {
+      "id": "MINIMAL",
+      "native": "all",
+      "families": [
+        "protoapi"
+      ]
+    },
+    {
+      "id": "BASIC",
+      "native": "all",
+      "families": [
+        "protoapi"
+      ]
+    },
+    {
+      "id": "STANDARD",
+      "native": "all",
+      "families": [
+        "protoapi"
+      ]
+    },
+    {
+      "id": "DEFAULT",
+      "native": "all",
+      "families": [
+        "protoapi"
+      ]
+    },
+    {
+      "id": "COMMENTS",
+      "native": "all",
+      "families": [
+        "protoapi"
+      ]
+    },
+    {
+      "id": "UNARY_RPC",
+      "native": "all",
+      "families": [
+        "protoapi"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "COMMENT_ENUM",
+      "native": [
+        "comment-present"
+      ],
+      "fidelity": "similar",
+      "note": "Which definitions need a comment is the native option kinds",
+      "presets": [
+        "COMMENTS"
+      ]
+    },
+    {
+      "id": "COMMENT_ENUM_VALUE",
+      "native": [
+        "comment-present"
+      ],
+      "fidelity": "similar",
+      "note": "Which definitions need a comment is the native option kinds",
+      "presets": [
+        "COMMENTS"
+      ]
+    },
+    {
+      "id": "COMMENT_FIELD",
+      "native": [
+        "comment-present"
+      ],
+      "fidelity": "similar",
+      "note": "Which definitions need a comment is the native option kinds",
+      "presets": [
+        "COMMENTS"
+      ]
+    },
+    {
+      "id": "COMMENT_MESSAGE",
+      "native": [
+        "comment-present"
+      ],
+      "fidelity": "similar",
+      "note": "Which definitions need a comment is the native option kinds",
+      "presets": [
+        "COMMENTS"
+      ]
+    },
+    {
+      "id": "COMMENT_ONEOF",
+      "native": [
+        "comment-present"
+      ],
+      "fidelity": "similar",
+      "note": "Which definitions need a comment is the native option kinds",
+      "presets": [
+        "COMMENTS"
+      ]
+    },
+    {
+      "id": "COMMENT_RPC",
+      "native": [
+        "comment-present"
+      ],
+      "fidelity": "similar",
+      "note": "Which definitions need a comment is the native option kinds",
+      "presets": [
+        "COMMENTS"
+      ]
+    },
+    {
+      "id": "COMMENT_SERVICE",
+      "native": [
+        "comment-present"
+      ],
+      "fidelity": "similar",
+      "note": "Which definitions need a comment is the native option kinds",
+      "presets": [
+        "COMMENTS"
+      ]
+    },
+    {
+      "id": "DIRECTORY_SAME_PACKAGE",
+      "native": [
+        "package-matches-directory"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "MINIMAL",
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "ENUM_FIRST_VALUE_ZERO",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "ENUM_NO_ALLOW_ALIAS",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "ENUM_PASCAL_CASE",
+      "native": [
+        "enum-name-pascal"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "ENUM_VALUE_PREFIX",
+      "native": [
+        "enum-value-prefixed"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "ENUM_VALUE_UPPER_SNAKE_CASE",
+      "native": [
+        "enum-value-upper-snake"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "ENUM_ZERO_VALUE_SUFFIX",
+      "native": [
+        "enum-zero-value-unspecified"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "FIELD_LOWER_SNAKE_CASE",
+      "native": [
+        "field-name-snake"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "FIELD_NOT_REQUIRED",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "BASIC",
+        "STANDARD"
+      ]
+    },
+    {
+      "id": "FILE_LOWER_SNAKE_CASE",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "IMPORT_NO_PUBLIC",
+      "native": [
+        "import-not-public"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "IMPORT_NO_WEAK",
+      "native": [],
+      "fidelity": "none"
+    },
+    {
+      "id": "IMPORT_USED",
+      "native": [
+        "import-used"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "MESSAGE_PASCAL_CASE",
+      "native": [
+        "message-name-pascal"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "ONEOF_LOWER_SNAKE_CASE",
+      "native": [
+        "oneof-name-snake"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "PACKAGE_DEFINED",
+      "native": [
+        "package-declared"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "MINIMAL",
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "PACKAGE_DIRECTORY_MATCH",
+      "native": [
+        "package-matches-directory"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "MINIMAL",
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "PACKAGE_LOWER_SNAKE_CASE",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "PACKAGE_NO_IMPORT_CYCLE",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "MINIMAL",
+        "BASIC",
+        "STANDARD"
+      ]
+    },
+    {
+      "id": "PACKAGE_SAME_CSHARP_NAMESPACE",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "PACKAGE_SAME_GO_PACKAGE",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "PACKAGE_SAME_JAVA_MULTIPLE_FILES",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "PACKAGE_SAME_JAVA_PACKAGE",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "PACKAGE_SAME_PHP_NAMESPACE",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "PACKAGE_SAME_RUBY_PACKAGE",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "PACKAGE_SAME_SWIFT_PREFIX",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "PACKAGE_SAME_DIRECTORY",
+      "native": [
+        "package-matches-directory"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "MINIMAL",
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "PACKAGE_VERSION_SUFFIX",
+      "native": [
+        "package-versioned"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "PROTOVALIDATE",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "STANDARD"
+      ]
+    },
+    {
+      "id": "RPC_NO_CLIENT_STREAMING",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "UNARY_RPC"
+      ]
+    },
+    {
+      "id": "RPC_NO_SERVER_STREAMING",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "UNARY_RPC"
+      ]
+    },
+    {
+      "id": "RPC_PASCAL_CASE",
+      "native": [
+        "rpc-name-pascal"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "RPC_REQUEST_STANDARD_NAME",
+      "native": [
+        "rpc-messages-named-after-rpc"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "RPC_RESPONSE_STANDARD_NAME",
+      "native": [
+        "rpc-messages-named-after-rpc"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "RPC_REQUEST_RESPONSE_UNIQUE",
+      "native": [
+        "rpc-messages-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "SERVICE_PASCAL_CASE",
+      "native": [
+        "service-name-pascal"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "SERVICE_SUFFIX",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "STANDARD",
+        "DEFAULT"
+      ]
+    },
+    {
+      "id": "STABLE_PACKAGE_NO_IMPORT_UNSTABLE",
+      "native": [],
+      "fidelity": "none"
+    },
+    {
+      "id": "SYNTAX_SPECIFIED",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "BASIC",
+        "STANDARD",
+        "DEFAULT"
+      ]
+    }
+  ]
+}

@@ -15,15 +15,12 @@ import type {
 import { describe, expect, it } from "vite-plus/test"
 import { run } from "../assert-support.ts"
 import { compileCheck } from "../../../src/rules/assert/compile.ts"
-import { redoclyRule, redoclySource } from "../../../src/rules/assert/redocly/rule.ts"
 import { matchPattern, mergeTrees, parsePattern, patternTree } from "../../../src/rules/assert/patterns.ts"
 import { declarativeRule } from "../../../src/rules/assert/rule.ts"
 import { definedFailures, isCountOptions } from "../../../src/rules/assert/structure.ts"
 import { AssertionDefinitionError, type RunState } from "../../../src/rules/assert/types.ts"
 import { modelNode } from "../../../src/rules/assert/view.ts"
 
-const P = '#{{print("property")}}'
-const V = '#{{print("value")}}'
 const a: Visitor = () => undefined
 const b: Visitor = () => undefined
 const c: Visitor = () => undefined
@@ -69,6 +66,8 @@ describe("compact patterns", () => {
     const data = { a: { x: 1, b: { x: 2, c: [{ x: 3 }] } }, x: 0 }
     expect(matchPattern(data, parsePattern("/**/x")).map((m) => m.value)).toEqual([0, 1, 2, 3])
     expect(matchPattern(data, parsePattern("/**/**/x")).map((m) => m.value)).toEqual([0, 1, 2, 3])
+    expect(matchPattern(data, parsePattern("/**/x"), 2).map((m) => m.value)).toEqual([0, 1])
+    expect(matchPattern(data, parsePattern("/**"), 1).map((m) => m.path)).toEqual([[]])
     expect(matchPattern(data, parsePattern("/a/b/c/0/x"))).toEqual([{ path: ["a", "b", "c", 0, "x"], value: 3 }])
     expect(matchPattern(data, parsePattern("/{a,y*}/*")).map((m) => m.path)).toEqual([
       ["a", "x"],
@@ -117,7 +116,7 @@ describe("place assertions on model nodes", () => {
           "x-t": "b",
         },
       ),
-    ).toEqual([' #{{print("property")}}must have at least 2 places matching "tags/*"'])
+    ).toEqual([' The document has 1 place matching "tags/*", fewer than 2'])
     const rule = declarativeRule({
       name: "r",
       on: "Api",
@@ -132,14 +131,14 @@ describe("place assertions on model nodes", () => {
     const node = modelNode(view({ ...data, "x-t": "b" }, []))
     rule.check?.(node, context as unknown as NativeRuleContext, state)
     rule.finalize?.(state, context as unknown as NativeRuleContext)
-    expect(reports).toEqual([{ message: '#{{print("value")}} is not defined at /tags/*/name', path: ["x-t"] }])
+    expect(reports).toEqual([{ message: 'Value "b" is not defined in "/tags/*/name"', path: ["x-t"] }])
   })
 
-  it("selects the node's key with key: true in the Spectral dialect only", () => {
-    expect(() => compileCheck({ key: true, truthy: true })).toThrow('"key" is part of the Spectral dialect only')
-    expect(() => compileCheck({ key: true, field: "a", truthy: true }, { spectral: true })).toThrow(
-      '"key" and "field" exclude each other',
-    )
+  it("rejects a rule that names a dialect and the key member of checks", () => {
+    expect(() =>
+      declarativeRule({ name: "r", dialect: "spectral", on: "Api", then: { defined: true } } as never),
+    ).toThrow(/convert other tools' rules with "aspec lint convert"/)
+    expect(() => compileCheck({ key: true, truthy: true })).toThrow('unknown assertion "key"')
   })
 
   it("rejects invalid values", () => {
@@ -285,11 +284,11 @@ describe("the tree form on node views", () => {
       ],
     )
     expect(reports).toEqual([
-      `schema ${P}must not be a reference`,
-      `summary ${P}must be defined`,
-      `operationId ${V} must be unique in the oas:Paths (also at #/paths/x/operationId)`,
-      `summary ${P}must be defined`,
-      `paths,y,tag ${V} is not defined at /tags/*/name`,
+      'schema "schema" is a reference to "#/a"',
+      'summary "x" has no "summary"',
+      'operationId Value "a" of "operationId" is not unique in the enclosing "oas:Paths"',
+      'summary "y" has no "summary"',
+      'paths,y,tag Value "b" is not defined in "/tags/*/name"',
     ])
   })
 
@@ -306,7 +305,7 @@ describe("the tree form on node views", () => {
       [["openapi", view({ x: {} }, [], { kind: "oas:Document", family: "custom", labels: ["Api"] })]],
       false,
     )
-    expect(reports).toEqual([`x ${P}must be a reference`])
+    expect(reports).toEqual(['x "x" is not a reference'])
     const named = runTree({ kinds: "Api", then: { property: "name", defined: true }, follow: "resolved" }, [
       [
         "openapi",
@@ -318,33 +317,6 @@ describe("the tree form on node views", () => {
       ],
     ])
     expect(named).toEqual([])
-  })
-})
-
-describe("the Spectral dialect", () => {
-  it("selects Spectral's targets, rejects canonical properties and other dialects", () => {
-    const state: RunState = { root: undefined, referenced: undefined, unique: new Map() }
-    const node = modelNode(view({ a: { x: 1 } }, []))
-    const nested = compileCheck({ field: "a", not: { field: "x", defined: true } }, { spectral: true })
-    // the check has no assertion of its own: its `not` decides (`x` is not a member of the node itself)
-    expect(nested({ node, state, formats: null })).toEqual([])
-    const schema = compileCheck({ field: "a", schema: { type: "object" } }, { spectral: true })
-    expect(schema({ node, state, formats: null })).toEqual([])
-    const rule = redoclyRule({
-      id: "rule/x",
-      definition: { subject: { type: "Info" }, assertions: { defined: true } },
-      versions: ["oas3_1"],
-    }).rule
-    expect(rule === undefined ? undefined : redoclySource(rule)).toMatchObject({
-      id: "rule/x",
-      custom: false,
-    })
-    // a rule that is only its tree-rule port has no v1 kinds, so no Redocly source
-    if (rule !== undefined) expect(redoclySource({ ...rule, on: undefined } as never)).toBeUndefined()
-    expect(() => compileCheck({ keys: true, defined: true }, { spectral: true })).toThrow(/"keys" is not part/)
-    expect(() => declarativeRule({ name: "r", dialect: "other", on: "Api", then: { defined: true } })).toThrow(
-      /"dialect"/,
-    )
   })
 })
 
@@ -393,6 +365,6 @@ describe("units of the tree form", () => {
       },
       [["openapi", view({}, ["info"])]],
     )
-    expect(reports).toEqual([`z ${P}must be defined`])
+    expect(reports).toEqual(['z "info" has no "z"'])
   })
 })

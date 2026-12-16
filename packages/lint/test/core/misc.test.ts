@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 import { itemAt } from "../../src/core/array.ts"
-import { AspecLintError, errorMessage, isFunctionOptionsError } from "../../src/core/errors.ts"
+import { AspecLintError, errorMessage } from "../../src/core/errors.ts"
 import { defineRule } from "../../src/core/rule.ts"
-import { codePointCompare, compareRanges, numericCollator, sign, textCollator } from "../../src/core/order.ts"
+import { codePointCompare, compareRanges, sign, textCollator } from "../../src/core/order.ts"
 import { EMPTY_RANGE, LineMap, lineStarts, range } from "../../src/core/range.ts"
 import { isSeverityValue, SEVERITY, severityName, toSeverity } from "../../src/core/severity.ts"
 import { expectLinear } from "../support/timing.ts"
@@ -15,14 +15,6 @@ describe("errors", () => {
     expect(errorMessage(error)).toBe("boom")
     expect(errorMessage(42)).toBe("42")
   })
-
-  it("recognises function option errors by shape", () => {
-    const error = Object.assign(new Error("bad"), { code: "invalid-function-options", path: ["functionOptions"] })
-    expect(isFunctionOptionsError(error)).toBe(true)
-    expect(isFunctionOptionsError(Object.assign(new Error("bad"), { code: "invalid-function-options" }))).toBe(false)
-    expect(isFunctionOptionsError(Object.assign(new Error("bad"), { code: "other", path: [] }))).toBe(false)
-    expect(isFunctionOptionsError({ code: "invalid-function-options", path: [] })).toBe(false)
-  })
 })
 
 describe("ordering", () => {
@@ -31,7 +23,6 @@ describe("ordering", () => {
     expect(codePointCompare("a", "B")).toBe(1)
     expect(codePointCompare("a", "a")).toBe(0)
     expect(sign(textCollator.compare("a", "B"))).toBe(-1)
-    expect(sign(numericCollator.compare("rule-10", "rule-9"))).toBe(1)
     expect(sign(0)).toBe(0)
     expect(compareRanges(range(0, 1, 0, 2), range(0, 1, 0, 3))).toBeLessThan(0)
     expect(compareRanges(range(1, 0, 1, 0), range(0, 5, 0, 6))).toBeGreaterThan(0)

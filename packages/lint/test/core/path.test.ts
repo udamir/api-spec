@@ -1,4 +1,3 @@
-import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
 import {
   escapePathKey,
@@ -6,80 +5,134 @@ import {
   fromPointer,
   getPath,
   isPathPrefix,
-  pathToPointer,
-  printDotPath,
   toFragmentPointer,
   toPointer,
   unescapePathKey,
   unescapePointerToken,
 } from "../../src/core/path.ts"
 
-const require = createRequire(import.meta.url)
-const stoplightJson = require("@stoplight/json") as { pathToPointer(path: readonly (string | number)[]): string }
+// RFC 6901 section 5: the example document and what each pointer evaluates to.
+const DOCUMENT = {
+  foo: ["bar", "baz"],
+  "": 0,
+  "a/b": 1,
+  "c%d": 2,
+  "e^f": 3,
+  "g|h": 4,
+  "i\\j": 5,
+  'k"l': 6,
+  " ": 7,
+  "m~n": 8,
+}
 
-describe("pointers", () => {
-  it("escapes and unescapes tokens", () => {
-    expect(escapePointerToken("a/b~c")).toBe("a~1b~0c")
+const STRING_POINTERS: [string, unknown][] = [
+  ["", DOCUMENT],
+  ["/foo", ["bar", "baz"]],
+  ["/foo/0", "bar"],
+  ["/", 0],
+  ["/a~1b", 1],
+  ["/c%d", 2],
+  ["/e^f", 3],
+  ["/g|h", 4],
+  ["/i\\j", 5],
+  ['/k"l', 6],
+  ["/ ", 7],
+  ["/m~0n", 8],
+]
+
+// RFC 6901 section 6: the same pointers as URI fragments.
+const FRAGMENT_POINTERS: [string, unknown][] = [
+  ["#", DOCUMENT],
+  ["#/foo", ["bar", "baz"]],
+  ["#/foo/0", "bar"],
+  ["#/", 0],
+  ["#/a~1b", 1],
+  ["#/c%25d", 2],
+  ["#/e%5Ef", 3],
+  ["#/g%7Ch", 4],
+  ["#/i%5Cj", 5],
+  ["#/k%22l", 6],
+  ["#/%20", 7],
+  ["#/m~0n", 8],
+]
+
+describe("JSON Pointer (RFC 6901)", () => {
+  it.each(STRING_POINTERS)("evaluates the string pointer %j", (pointer, value) => {
+    expect(getPath(DOCUMENT, fromPointer(pointer))).toEqual(value)
+  })
+
+  it.each(FRAGMENT_POINTERS)("evaluates the fragment %j", (pointer, value) => {
+    expect(getPath(DOCUMENT, fromPointer(pointer))).toEqual(value)
+  })
+
+  it.each(STRING_POINTERS.slice(1))("writes the path of %j back as the same pointer", (pointer) => {
+    expect(toPointer(fromPointer(pointer))).toBe(pointer)
+  })
+
+  it.each(FRAGMENT_POINTERS)("encodes the path of %j as the RFC 3986 fragment", (fragment) => {
+    expect(toFragmentPointer(fromPointer(fragment))).toBe(fragment)
+  })
+
+  it("escapes `~` before `/` and unescapes `~1` before `~0`", () => {
+    expect(escapePointerToken("a~/b")).toBe("a~0~1b")
     expect(escapePointerToken("plain")).toBe("plain")
-    expect(unescapePointerToken("a~1b~0c")).toBe("a/b~c")
+    expect(unescapePointerToken("~01")).toBe("~1")
+    expect(unescapePointerToken("a~1b~0")).toBe("a/b~")
     expect(unescapePointerToken("plain")).toBe("plain")
   })
 
-  it("escapes and unescapes path-tree key names (a literal star is ~2)", () => {
-    expect(escapePathKey("a/b~c*")).toBe("a~1b~0c~2")
-    expect(escapePathKey("plain")).toBe("plain")
-    expect(unescapePathKey("a~1b~0c~2")).toBe("a/b~c*")
+  it("prints numbers and the root", () => {
+    expect(toPointer([])).toBe("")
+    expect(toPointer(["paths", "/pets", 0])).toBe("/paths/~1pets/0")
+    expect(toFragmentPointer(["components", "schemas", "a b"])).toBe("#/components/schemas/a%20b")
+    expect(toFragmentPointer(["\u{1F600}", "é"])).toBe("#/%F0%9F%98%80/%C3%A9")
+    expect(toFragmentPointer(["\uD800", "x\uDC00"])).toBe("#/%EF%BF%BD/x%EF%BF%BD")
+  })
+
+  it("reads a pointer without its leading slash, and keeps text that is not percent-encoded UTF-8", () => {
+    expect(fromPointer("#foo")).toEqual(["foo"])
+    expect(fromPointer("#/100%")).toEqual(["100%"])
+    expect(fromPointer("/a%20b")).toEqual(["a%20b"])
+  })
+})
+
+describe("URI fragments (RFC 3986)", () => {
+  it("keeps the fragment characters and percent-encodes the others as UTF-8", () => {
+    expect(toFragmentPointer(["paths", "/pets/{id}", "get"])).toBe("#/paths/~1pets~1%7Bid%7D/get")
+    expect(toFragmentPointer(["a:b@c?d$e&f'g(h)i*j+k,l;m=n!o-p.q_r~s"])).toBe(
+      "#/a:b@c?d$e&f'g(h)i*j+k,l;m=n!o-p.q_r~0s",
+    )
+    expect(toFragmentPointer(["#", "[x]", "é", "😀"])).toBe("#/%23/%5Bx%5D/%C3%A9/%F0%9F%98%80")
+    expect(toFragmentPointer([])).toBe("#")
+  })
+
+  it("writes a lone surrogate as the replacement character", () => {
+    expect(toFragmentPointer(["\ud800"])).toBe("#/%EF%BF%BD")
+  })
+})
+
+describe("path patterns", () => {
+  it("escapes `*` as `~2` besides the pointer escapes", () => {
+    expect(escapePathKey("x-*/~")).toBe("x-~2~1~0")
+    expect(unescapePathKey("x-~2~1~0")).toBe("x-*/~")
     expect(unescapePathKey("~02")).toBe("~2")
     expect(unescapePathKey("plain")).toBe("plain")
   })
+})
 
-  it("converts paths and pointers", () => {
-    expect(toPointer([])).toBe("")
-    expect(toPointer(["paths", "/pets", 0])).toBe("/paths/~1pets/0")
-    expect(fromPointer("")).toEqual([])
-    expect(fromPointer("#")).toEqual([])
-    expect(fromPointer("/paths/~1pets/0")).toEqual(["paths", "/pets", "0"])
-    expect(fromPointer("#/paths/~1pets%7Bid%7D")).toEqual(["paths", "/pets{id}"])
-    expect(fromPointer("#/bad%E0%A4%A")).toEqual(["bad%E0%A4%A"])
-    expect(fromPointer("#paths")).toEqual(["paths"])
+describe("getPath and isPathPrefix", () => {
+  it("reads own members and array elements only", () => {
+    expect(getPath({ a: [{ b: 1 }] }, ["a", 0, "b"])).toBe(1)
+    expect(getPath({ a: [{ b: 1 }] }, ["a", "0", "b"])).toBe(1)
+    expect(getPath({ a: 1 }, ["a", "b"])).toBeUndefined()
+    expect(getPath({}, ["toString"])).toBeUndefined()
+    expect(getPath(null, ["a"])).toBeUndefined()
   })
 
-  it("prints Spectral fragment pointers", () => {
-    expect(toFragmentPointer([])).toBe("#")
-    expect(toFragmentPointer(["paths", "/a b#c", 1])).toBe("#/paths/~1a%20b%23c/1")
-  })
-
-  it("prints URI fragment pointers as @stoplight/json does", () => {
-    const paths: (string | number)[][] = [
-      [],
-      ["paths", "/pets/{id}", "get"],
-      ["a~1b", "c~0d", "~01", "a/b~c"],
-      [0, "1", "x y", "é", "😀", "–", "#frag", "a?b=c&d", "%", "{}", "[0]", "$ref", "a:b", "'q'", '"dq"'],
-      ["ABCXYZ", "abcxyz", "0123456789", "_.!~*'()-", "\ud800"],
-    ]
-    for (const path of paths) expect(pathToPointer(path)).toBe(stoplightJson.pathToPointer(path))
-    expect(pathToPointer(["$", "a:b", "{x}"])).toBe("#/%24/a%3Ab/%7Bx%7D")
-  })
-
-  it("reads values by path", () => {
-    const doc = { a: [{ b: 1 }] }
-    expect(getPath(doc, ["a", 0, "b"])).toBe(1)
-    expect(getPath(doc, ["a", "1"])).toBeUndefined()
-    expect(getPath(doc, ["a", 0, "b", "c"])).toBeUndefined()
-    expect(getPath(doc, [])).toBe(doc)
-  })
-
-  it("compares prefixes", () => {
+  it("compares segments as strings", () => {
     expect(isPathPrefix(["a", 0], ["a", "0", "b"])).toBe(true)
-    expect(isPathPrefix(["a", 1], ["a", "0"])).toBe(false)
-    expect(isPathPrefix(["a", "b", "c"], ["a"])).toBe(false)
-  })
-
-  it("prints dot paths like Spectral", () => {
-    expect(printDotPath(["paths", "/pets", "get", "responses", "200", 0, "", "a b"])).toBe(
-      "paths./pets.get.responses[200][0]['']['a b']",
-    )
-    expect(printDotPath(["a~1b"])).toBe("a/b")
-    expect(printDotPath([])).toBe("")
+    expect(isPathPrefix([], ["a"])).toBe(true)
+    expect(isPathPrefix(["a", "b"], ["a"])).toBe(false)
+    expect(isPathPrefix(["a", "c"], ["a", "b"])).toBe(false)
   })
 })

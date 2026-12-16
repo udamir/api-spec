@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 import { memoryDocument, memoryFiles, parserDiagnostic } from "./memory.ts"
 import { bundle } from "../../src/resolve/bundle.ts"
-import { createInventory } from "../../src/resolve/inventory.ts"
 import type { Bundle } from "../../src/resolve/types.ts"
 
 const ROOT = "/repo/api"
@@ -66,7 +65,8 @@ describe("bundle: a document without references to other files", () => {
     expect(unit.missing).toEqual([])
     expect(unit.referenceErrors).toEqual([])
     expect(unit.origin(["openapi"])).toEqual({ source: ENTRY, path: ["openapi"] })
-    expect(unit.isEntryOrigin(["openapi"])).toBe(true)
+    expect(unit.hasReferences).toBe(false)
+    expect(unit.referenceSites()).toEqual([])
     expect(options.reads).toEqual([])
   })
 
@@ -75,6 +75,17 @@ describe("bundle: a document without references to other files", () => {
     const unit = await bundle(entry, memoryFiles({}))
     expect(unit.document).toBe(entry)
     expect(unit.bundled).toBe(false)
+  })
+
+  it("lists the entry's own reference sites when it is its own bundle", async () => {
+    const entry = memoryDocument(ENTRY, { a: { $ref: "#/b" }, b: { $ref: "other.json#/missing" } })
+    const unit = await bundle(entry, memoryFiles({ [`${ROOT}/other.json`]: '{"x": {"$ref": "#/y"}, "y": {}}' }))
+    expect(unit.bundled).toBe(false)
+    // the sites of the documents read for failed references are not walked
+    expect(unit.referenceSites()).toEqual([
+      { location: ["a"], ref: "#/b" },
+      { location: ["b"], ref: "other.json#/missing" },
+    ])
   })
 
   it("adds reference diagnostics without copying the data", async () => {
@@ -91,8 +102,8 @@ describe("bundle: a document without references to other files", () => {
     expect(unit.document.directives).toBe(entry.directives)
     expect(unit.document.diagnostics.map((d) => d.message)).toEqual([
       "Duplicate key: a",
-      `ENOENT: no such file or directory, open '${ROOT}/other.json'`,
-      "'#/missing' does not exist",
+      `Reference "#/missing" cannot be resolved: "${ENTRY}" has nothing at "/missing"`,
+      `Reference "other.json" cannot be resolved: ENOENT: no such file or directory, open '${ROOT}/other.json'`,
     ])
     expect(unit.document.locate(["a"], false)).toEqual(entry.locate(["a"], false))
     expect(unit.document.keyOrder?.(["a"])).toEqual(["$ref"])
@@ -125,11 +136,13 @@ const blocked = async (ref: string, options: Parameters<typeof memoryFiles>[1] =
   return { unit, reads: files.reads, messages: unit.referenceErrors.map((error) => error.message) }
 }
 
-describe("bundle: confinement (review R-14)", () => {
+describe("bundle: confinement", () => {
   it("does not read files outside the root", async () => {
     const { unit, reads, messages } = await blocked("../../etc/passwd")
     expect(reads).toEqual([])
-    expect(messages).toEqual([`File reference '/etc/passwd' is outside the root '${ROOT}'`])
+    expect(messages).toEqual([
+      `Reference "../../etc/passwd" cannot be resolved: File reference '/etc/passwd' is outside the root '${ROOT}'`,
+    ])
     expect(unit.missing).toEqual([])
     expect(unit.document.data).toEqual({ a: { $ref: "../../etc/passwd" } })
   })
@@ -144,7 +157,7 @@ describe("bundle: confinement (review R-14)", () => {
     const { reads, messages } = await blocked("http://169.254.169.254/latest/meta-data")
     expect(reads).toEqual([])
     expect(messages).toEqual([
-      "Remote reference 'http://169.254.169.254/latest/meta-data' is not allowed: its host is not in the allowed remote hosts",
+      `Reference "http://169.254.169.254/latest/meta-data" cannot be resolved: Remote reference 'http://169.254.169.254/latest/meta-data' is not allowed: its host is not in the allowed remote hosts`,
     ])
   })
 
@@ -166,7 +179,7 @@ describe("bundle: confinement (review R-14)", () => {
     const unit = await bundle(memoryDocument(null, { a: { $ref: "pet.json" } }), files)
     expect(files.reads).toEqual([])
     expect(unit.referenceErrors[0]?.message).toBe(
-      "File reference '/pet.json' is not allowed: the document has no root directory",
+      `Reference "pet.json" cannot be resolved: File reference '/pet.json' is not allowed: the document has no root directory`,
     )
     expect(unit.referenceErrors[0]?.source).toBeUndefined()
   })
@@ -177,7 +190,7 @@ describe("bundle: confinement (review R-14)", () => {
       memoryFiles({ [`${ROOT}/x.md`]: "!text" }),
     )
     expect(unit.referenceErrors.map((error) => error.message)).toEqual([
-      `'${ROOT}/x.md' does not contain a JSON or YAML object`,
+      `Reference "x.md" cannot be resolved: '${ROOT}/x.md' does not contain a JSON or YAML object`,
     ])
     expect(unit.sources.has(`${ROOT}/x.md`)).toBe(true)
   })
@@ -211,16 +224,28 @@ describe("bundle: an API split into files", () => {
     const unit = await splitBundle()
     const site = ["paths", "/pets/{id}", "get", "responses"]
     expect(unit.referenceErrors.map((error) => [error.message, error.path.slice(4, 5), error.source])).toEqual([
-      [`ENOENT: no such file or directory, open '${ROOT}/missing.json'`, ["404"], ENTRY],
-      [`'#/nothing' does not exist @ '${ROOT}/pet.json'`, ["410"], ENTRY],
-      [`File reference '/etc/passwd' is outside the root '${ROOT}'`, ["500"], ENTRY],
       [
-        "Remote reference 'https://evil.example/x' is not allowed: its host is not in the allowed remote hosts",
+        `Reference "/etc/passwd" cannot be resolved: File reference '/etc/passwd' is outside the root '${ROOT}'`,
+        ["500"],
+        ENTRY,
+      ],
+      [
+        `Reference "https://evil.example/x" cannot be resolved: Remote reference 'https://evil.example/x' is not allowed: its host is not in the allowed remote hosts`,
         ["502"],
         ENTRY,
       ],
+      [
+        `Reference "missing.json" cannot be resolved: ENOENT: no such file or directory, open '${ROOT}/missing.json'`,
+        ["404"],
+        ENTRY,
+      ],
+      [
+        `Reference "pet.json#/nothing" cannot be resolved: "${ROOT}/pet.json" has nothing at "/nothing"`,
+        ["410"],
+        ENTRY,
+      ],
     ])
-    expect(unit.referenceErrors[0]?.path).toEqual([...site, "404", "content", "application/json", "schema", "$ref"])
+    expect(unit.referenceErrors[2]?.path).toEqual([...site, "404", "content", "application/json", "schema", "$ref"])
     expect(unit.document.diagnostics).toEqual(unit.referenceErrors)
   })
 
@@ -246,17 +271,6 @@ describe("bundle: an API split into files", () => {
       path: ["parameters", "PetId", "name"],
     })
     expect(unit.origin(["components", "parameters"])).toEqual({ source: ENTRY, path: ["components", "parameters"] })
-  })
-
-  it("tells which nodes are written in the entry (Spectral's scope for unresolved rules)", async () => {
-    const unit = await splitBundle()
-    expect(unit.isEntryOrigin(["paths", "/pets/{id}", "get"])).toBe(true)
-    expect(unit.isEntryOrigin(["paths", "/pets"])).toBe(true)
-    expect(unit.isEntryOrigin(["paths", "/pets", "get"])).toBe(false)
-    expect(unit.isEntryOrigin(["components", "schemas", "Pet"])).toBe(true)
-    expect(unit.isEntryOrigin(["components", "schemas", "Pet", "type"])).toBe(false)
-    expect(unit.isEntryOrigin(["components", "parameters"])).toBe(false)
-    expect(unit.isEntryOrigin(["components", "parameters", "PetId"])).toBe(false)
   })
 
   it("locates through the origin file", async () => {
@@ -297,7 +311,7 @@ describe("bundle: an API split into files", () => {
     ])
   })
 
-  it("reads the file of an external reference with an invalid pointer first, as json-ref-resolver does", async () => {
+  it("reports an invalid fragment without reading the file", async () => {
     const data = {
       a: { $ref: "gone.json#bad" },
       b: { $ref: "pet.json#bad" },
@@ -306,10 +320,11 @@ describe("bundle: an API split into files", () => {
     }
     const unit = await bundle(memoryDocument(ENTRY, data), memoryFiles(FILES))
     expect(unit.referenceErrors.map((error) => [error.message, error.path[0]])).toEqual([
-      [`ENOENT: no such file or directory, open '${ROOT}/gone.json'`, "a"],
-      ["'#bad' JSON pointer is invalid", "b"],
+      ['Reference "common.json#bad" cannot be resolved: its fragment is not a JSON Pointer', "c"],
+      ['Reference "gone.json#bad" cannot be resolved: its fragment is not a JSON Pointer', "a"],
+      ['Reference "pet.json#bad" cannot be resolved: its fragment is not a JSON Pointer', "b"],
     ])
-    expect(unit.missing).toEqual([`${ROOT}/gone.json`])
+    expect(unit.missing).toEqual([])
   })
 
   it("reads no reference when references are ignored", async () => {
@@ -318,26 +333,21 @@ describe("bundle: an API split into files", () => {
     expect(files.reads).toEqual([])
     expect(unit.referenceErrors).toEqual([])
     expect(unit.document.data).toEqual(entryData())
-    expect(createInventory(unit).resolved).toEqual(entryData())
+    expect(unit.hasReferences).toBe(false)
   })
 
-  it("reports a `$ref` api-ref-bundler finds circular on the way as missing when the member does not exist", async () => {
+  it("reports references that lead back to themselves through references only as circular", async () => {
     const root = await bundle(memoryDocument(null, { $ref: "#/", a: 1 }), memoryFiles({}))
     expect(root.referenceErrors.map((error) => [error.message, error.path])).toEqual([
-      ["'#/' does not exist", ["$ref"]],
+      ['Reference "#/" is circular: it leads back to itself through references only', ["$ref"]],
     ])
     const loop = await bundle(
       memoryDocument(null, { a: { $ref: "#/b" }, b: { $ref: "#/a" }, c: { $ref: "#" } }),
       memoryFiles({}),
     )
-    expect(loop.referenceErrors).toEqual([])
+    expect(loop.referenceErrors.map((error) => error.path.join("/"))).toEqual(["b/$ref", "a/$ref"])
     const files = memoryFiles({ [`${ROOT}/loop.json`]: { $ref: "openapi.json#/a" } })
     const external = await bundle(memoryDocument(ENTRY, { a: { $ref: "loop.json" } }), files)
-    expect(external.referenceErrors).toEqual([])
-  })
-
-  it("refuses an inventory over a bundle it did not create", () => {
-    const unit = { document: memoryDocument(ENTRY, {}) } as Bundle
-    expect(() => createInventory(unit)).toThrow("The bundle was not created by bundle()")
+    expect(external.referenceErrors.map((error) => [error.source, error.path.join("/")])).toEqual([[ENTRY, "a/$ref"]])
   })
 })

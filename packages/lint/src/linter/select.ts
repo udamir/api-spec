@@ -1,61 +1,63 @@
 // Which ruleset lints a unit: the given one (a file, a built-in name, a compiled ruleset), else the discovered
-// configuration (`fast-lint.yaml`, else `.spectral.*` and `redocly.yaml`, merged as layers when both exist, D-55), else
-// the built-in ruleset of the document's format. A protobuf module's base is its own `buf.yaml`; a native configuration
-// (given or discovered) is applied on top of it, Spectral and Redocly configurations lint JSON and YAML documents only.
-
-import { basename, isAbsolute, resolve } from "node:path"
-import { AspecLintError, presetName, type Ruleset } from "../core/index.ts"
-import {
-  findConfigFiles,
-  loadBufRulesets,
-  loadVendorFiles,
-  type BufModuleRuleset,
-  type LoadedRuleset,
-} from "../config/index.ts"
+// configuration (`aspec-lint.yaml`, else the tool configuration files found, each run by its own tool with results side
+// by side), else the default `aspec:recommended`. Tool configurations and tool presets are not compiled here: the
+// choice names them and the external tools read them (a protobuf module's own lint configuration is run by its tool
+// beside the native rules, `lint.ts`).
+import { access } from "node:fs/promises"
+import { isAbsolute, resolve } from "node:path"
+import { AspecLintError, errorMessage, type Ruleset } from "../core/index.ts"
+import { findConfigFiles, isNativeConfigFile, type LoadedRuleset } from "../config/index.ts"
 import { graphapi } from "../model/index.ts"
-import type { CompatMode } from "../rules/index.ts"
-import {
-  asLoaded,
-  builtinRuleset,
-  defaultRuleset,
-  isBuiltinName,
-  ownImportPaths,
-  protoapiFor,
-  rulesetsModule,
-} from "./builtin.ts"
-import { loadRuleset, withCompat } from "./cache.ts"
+import { asLoaded, builtinRuleset, defaultRuleset, isBuiltinName } from "./builtin.ts"
+import { loadRuleset } from "./cache.ts"
 import type { Unit } from "./input.ts"
 import type { LintOptions, RulesetInput } from "./types.ts"
+import type { ToolConfig } from "../vendors/index.ts"
 
-/** A ruleset choice: a loaded ruleset, `aspec:protoapi` (each module's own config), or the modules of a `buf.yaml`. */
+/** A ruleset choice: a loaded ruleset, or configurations external tools read themselves (no native rules). */
 export type Choice =
   | { readonly kind: "loaded"; readonly loaded: LoadedRuleset }
-  | { readonly kind: "protoapi" }
-  | { readonly kind: "buf"; readonly modules: readonly BufModuleRuleset[] }
+  | { readonly kind: "tools"; readonly tools: readonly ToolConfig[] }
 
-const PROTOAPI: Choice = { kind: "protoapi" }
+/** The external tools a choice runs: its own, or those of a loaded native configuration. */
+export const toolsOf = (choice: Choice | undefined): readonly ToolConfig[] =>
+  choice?.kind === "tools" ? choice.tools : choice?.kind === "loaded" ? (choice.loaded.tools ?? []) : []
+
+/** A preset of an external tool given by name, as a choice; undefined for the linter's own presets. */
+const toolPreset = async (name: string): Promise<Choice | undefined> => {
+  const tool = (await import("../vendors/index.ts")).toolOfPreset(name)
+  return tool === undefined
+    ? undefined
+    : { kind: "tools", tools: [{ tool, origin: name, extends: [{ kind: "preset", name, mode: "recommended" }] }] }
+}
+
+/** A configuration file that an external tool reads, as a choice (a remote or missing file is refused here). */
+const toolFile = async (file: string): Promise<Choice> => {
+  if (isRemote(file))
+    throw new AspecLintError("ruleset-not-found", `${file}: remote configurations are not read; pass a local file`)
+  await access(file).catch((error: unknown) => {
+    throw new AspecLintError("ruleset-not-found", errorMessage(error), { cause: error })
+  })
+  const { toolOfFile } = await import("../vendors/index.ts")
+  return { kind: "tools", tools: [{ tool: toolOfFile(file), origin: file, file }] }
+}
 
 const isRemote = (file: string): boolean => /^https?:/i.test(file)
 
-/** A built-in preset's ruleset for GraphAPI documents (`aspec:*` with the GraphQL rules), by the loaded preset. */
-const graphapiVariants = new WeakMap<LoadedRuleset, () => Promise<Ruleset>>()
+const loadBuiltin = async (name: string): Promise<Choice> => ({
+  kind: "loaded",
+  loaded: asLoaded(await builtinRuleset(name)),
+})
 
-const loadBuiltin = async (name: string, options: LintOptions): Promise<Choice> => {
-  const loaded = asLoaded(await builtinRuleset(name, options.compat))
-  graphapiVariants.set(loaded, () => builtinRuleset(name, options.compat, "graphapi"))
-  return { kind: "loaded", loaded }
+const loadNamed = async (name: string, options: LintOptions): Promise<Choice> => {
+  if (isBuiltinName(name)) return (await toolPreset(name)) ?? loadBuiltin(name)
+  return loadFile(isRemote(name) || isAbsolute(name) ? name : resolve(options.cwd ?? process.cwd(), name), options)
 }
 
-const loadNamed = async (written: string, options: LintOptions): Promise<Choice> => {
-  const name = presetName(written)
-  if (name === "aspec:protoapi") return { kind: "protoapi" }
-  if (isBuiltinName(name)) return loadBuiltin(name, options)
-  const file = isRemote(name) || isAbsolute(name) ? name : resolve(options.cwd ?? process.cwd(), name)
-  if (basename(file) === "buf.yaml") {
-    const io = options.loader?.io
-    return { kind: "buf", modules: await loadBufRulesets(file, io === undefined ? {} : { io }) }
-  }
-  return { kind: "loaded", loaded: await loadRuleset(file, options.loader, options.compat) }
+/** A configuration file: a native configuration loaded, any other run by its tool. */
+const loadFile = async (file: string, options: LintOptions): Promise<Choice> => {
+  if (isRemote(file) || !isNativeConfigFile(file)) return toolFile(file)
+  return { kind: "loaded", loaded: await loadRuleset(file, options.loader) }
 }
 
 /** Loads the given ruleset. */
@@ -64,22 +66,16 @@ export const loadChoice = (input: RulesetInput, options: LintOptions): Promise<C
   return Promise.resolve({ kind: "loaded", loaded: input })
 }
 
-/** The configuration files of `cwd`, loaded (vendor files found together merged); undefined when there is none. */
+/**
+ * The configuration files of `cwd`: the native configuration, else every tool configuration found (each run by its
+ * tool, results side by side); undefined when there is none.
+ */
 export const discoverChoice = async (options: LintOptions): Promise<Choice | undefined> => {
   const { native, vendors } = await findConfigFiles(options.cwd ?? process.cwd())
-  const [first] = vendors
-  const single = native ?? (vendors.length === 1 ? first : undefined)
-  if (single !== undefined) return loadNamed(single, options)
-  if (first === undefined) return undefined
-  const loader = await withCompat(options.loader ?? {}, options.compat ?? "auto")
-  return { kind: "loaded", loaded: await loadVendorFiles(vendors, loader) }
-}
-
-const bufRuleset = async (modules: readonly BufModuleRuleset[], unit: Unit): Promise<Ruleset> => {
-  const files = unit.proto === undefined ? undefined : ownImportPaths(unit.proto)
-  const [first] = modules
-  if (first !== undefined) return first.rulesetFor(files)
-  return (await rulesetsModule()).protoapiRulesetFor(undefined, files === undefined ? {} : { files })
+  if (native !== undefined) return loadNamed(native, options)
+  if (vendors.length === 0) return undefined
+  const { toolOfFile } = await import("../vendors/index.ts")
+  return { kind: "tools", tools: vendors.map((file) => ({ tool: toolOfFile(file), origin: file, file })) }
 }
 
 export interface Selection {
@@ -88,22 +84,12 @@ export interface Selection {
   /** The discovered ruleset (JSON and YAML units without a given ruleset). */
   readonly discovered: Choice | undefined
   readonly defaults: boolean
-  /** The compat mode of the built-in rulesets (D-66). */
-  readonly compat?: CompatMode
 }
 
-const fromChoice = async (choice: Choice, unit: Unit, referenced: readonly string[]): Promise<Ruleset> => {
-  if (choice.kind === "loaded") return choice.loaded.forSource(unit.document.source, referenced)
-  if (choice.kind === "buf") return bufRuleset(choice.modules, unit)
-  return unit.proto === undefined ? builtinRuleset("aspec:protoapi") : protoapiFor(unit.proto)
-}
-
-/** A protobuf module's ruleset: its `buf.yaml` with a native configuration on top, else the given ruleset as before. */
-const protoRuleset = async (selection: Selection, unit: Unit, proto: NonNullable<Unit["proto"]>): Promise<Ruleset> => {
+/** A protobuf module's ruleset: the configuration's (given or discovered), else the default. */
+const protoRuleset = (selection: Selection, unit: Unit): Promise<Ruleset> | Ruleset => {
   const choice = selection.given ?? selection.discovered
-  const forProto = choice?.kind === "loaded" ? choice.loaded.forProto?.bind(choice.loaded) : undefined
-  if (forProto !== undefined) return forProto(await protoapiFor(proto), unit.document.source)
-  return fromChoice(selection.given ?? PROTOAPI, unit, [])
+  return choice?.kind === "loaded" ? choice.loaded.forSource(unit.document.source) : defaultRuleset()
 }
 
 const withGraphapi = new WeakMap<Ruleset, Ruleset>()
@@ -122,21 +108,14 @@ export const forGraphapi = (ruleset: Ruleset): Ruleset => {
 
 const choose = async (selection: Selection, unit: Unit, referenced: readonly string[]): Promise<Ruleset> => {
   const choice = selection.given ?? selection.discovered
-  if (choice !== undefined) return fromChoice(choice, unit, referenced)
-  if (selection.defaults) return defaultRuleset(unit.document.data, selection.compat)
+  if (choice?.kind === "loaded") return choice.loaded.forSource(unit.document.source, referenced)
+  if (selection.defaults) return defaultRuleset()
   throw new AspecLintError("ruleset-not-found", "No ruleset has been found")
-}
-
-/** The ruleset of a GraphAPI document: a built-in preset's GraphAPI variant, else the choice's ruleset. */
-const graphapiRuleset = async (selection: Selection, unit: Unit, referenced: readonly string[]): Promise<Ruleset> => {
-  const choice = selection.given ?? selection.discovered
-  const variant = choice?.kind === "loaded" ? graphapiVariants.get(choice.loaded) : undefined
-  return forGraphapi(variant === undefined ? await choose(selection, unit, referenced) : await variant())
 }
 
 /** The ruleset of one unit; `referenced` are the other documents its bundle read (location overrides need them). */
 export const rulesetFor = async (selection: Selection, unit: Unit, referenced: readonly string[]): Promise<Ruleset> => {
-  if (unit.proto !== undefined) return protoRuleset(selection, unit, unit.proto)
-  if (graphapi(unit.document.data, unit.document.source)) return graphapiRuleset(selection, unit, referenced)
+  if (unit.proto !== undefined) return protoRuleset(selection, unit)
+  if (graphapi(unit.document.data, unit.document.source)) return forGraphapi(await choose(selection, unit, referenced))
   return choose(selection, unit, referenced)
 }

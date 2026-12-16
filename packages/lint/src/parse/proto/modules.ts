@@ -1,10 +1,10 @@
 // Finding `.proto` modules (design 02 §2.3): by `buf.yaml` / `buf.work.yaml` when one applies to the input, otherwise
-// one module whose import roots come from the `package` of each file (buf's PACKAGE_DIRECTORY_MATCH, as in H5).
+// one module whose import roots come from the `package` of each file (a package `a.b` lives in the directory `a/b`).
 
 import { dirname, join, resolve, sep } from "node:path"
 import { codePointCompare, itemAt } from "../../core/index.ts"
-import { readBufWorkYaml, readBufYaml, readLintConfig } from "./buf-config.ts"
-import type { BufLintConfig, BufModuleConfig } from "./buf-config.ts"
+import { readBufWorkYaml, readBufYaml } from "./buf-config.ts"
+import type { BufModuleConfig } from "./buf-config.ts"
 import { ancestors, isDirectory, isInside, listProtoFiles, nodeProtoIO, tryReadFile } from "./io.ts"
 import type { ProtoIO } from "./io.ts"
 
@@ -20,8 +20,6 @@ export interface ProtoModule {
   readonly importPaths: readonly string[]
   /** The configuration file the module comes from. */
   readonly config?: string
-  /** The lint section of the module's configuration. */
-  readonly lint?: BufLintConfig
 }
 
 interface Workspace {
@@ -49,11 +47,7 @@ const workModules = async (io: ProtoIO, dir: string): Promise<Workspace | undefi
   for (const path of readBufWorkYaml(text, config)) {
     const directory = join(dir, path)
     const own = await configModules(io, directory)
-    modules.push(
-      ...(own?.modules ?? [
-        { path: ".", roots: ["."], excludes: [], lint: readLintConfig(undefined, "v1"), directory },
-      ]),
-    )
+    modules.push(...(own?.modules ?? [{ path: ".", roots: ["."], excludes: [], directory }]))
   }
   return { config, modules }
 }
@@ -91,7 +85,7 @@ const toModule = async (
   const others = workspace.modules
     .filter((other) => other !== module)
     .flatMap((other) => other.roots.map((root) => join(other.directory, root)))
-  return { directory: module.directory, roots, files, importPaths: others, config: workspace.config, lint: module.lint }
+  return { directory: module.directory, roots, files, importPaths: others, config: workspace.config }
 }
 
 const listOrEmpty = async (io: ProtoIO, dir: string): Promise<string[]> =>

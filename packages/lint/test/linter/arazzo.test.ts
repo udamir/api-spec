@@ -37,7 +37,7 @@ workflows:
       pet: $steps.nope.outputs.id
 `
 
-const base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-arazzo-")))
+const base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-arazzo-")))
 afterAll(() => rmSync(base, { recursive: true, force: true }))
 
 const view = (result: { code: string | number; message: string; path: readonly unknown[]; severity: number }) => ({

@@ -109,7 +109,7 @@ Registers a provider for the rest of the process (after the checks of `defineKin
 
 | Taken by | Families | Prefixes |
 |---|---|---|
-| the built-in trees and format detection | `openapi`, `asyncapi`, `arazzo`, `protoapi`, `graphapi`, `json-schema`, `unknown` | `oas`, `asyncapi`, `arazzo`, `proto`, `gql`, `schema`, `unknown` |
+| the built-in trees and format detection | `openapi`, `asyncapi`, `arazzo`, `protoapi`, `graphapi`, `unknown` | `oas`, `asyncapi`, `arazzo`, `proto`, `gql`, `unknown` |
 | an earlier registered provider | its family | its prefix |
 
 Registration is per process and programmatic: call it before `lint` in the process that lints. Providers are not passed to the worker processes of `Linter.lintFiles` (`workers` above 1), so lint documents of a registered format with `workers: 1` (the default). In 1.0 there is no `aspec-lint.yaml` key that loads a provider module, so the `aspec lint` command line knows only the built-in formats ([stability](stability.md#after-10)).
@@ -119,7 +119,7 @@ Registration is per process and programmatic: call it before `lint` in the proce
 1. Format detection runs first. A document of a built-in family (OpenAPI 2.0–3.2, AsyncAPI 2.x/3.x, Arazzo 1.x, protobuf, GraphQL schemas) is always walked with the built-in tree of its own detected version: **built-in families win**.
 2. A document of no built-in tree (no known family, or a JSON Schema document) is offered to the registered providers **in registration order**; the **first whose `detect` returns true decides**. Its `versionOf(root)` gives the version; `undefined` (a version the provider does not know) means no tree, and the later providers are not asked.
 3. The provider's `tree(version)` is called **once per provider and version** in the process; `undefined` means no tree.
-4. Such a document is recognized (no `unrecognized-format` warning) only when some rule of the run is written for the provider's family: its `families` include it, its `paths` have a tree for it, or a kind target carries the provider's prefix. A ruleset without such a rule (the built-in presets, Spectral rulesets) keeps Spectral's `unrecognized-format` warning for the document, and Spectral rules never run on it.
+4. Such a document is recognized (no `unrecognized-format` warning) only when some rule of the run is written for the provider's family: its `families` include it, its `paths` have a tree for it, or a kind target carries the provider's prefix. A ruleset without such a rule (the built-in presets, for example) gives the document an `unrecognized-format` warning, and no other rule runs on it.
 
 Every document is walked with the kind tree of its own detected format and version, so `node.version` is the document's version (`oas3_0` on an OpenAPI 3.0 document), whatever formats the ruleset declares.
 
@@ -164,7 +164,7 @@ Meta fields (`KindMeta`; every member optional). **Extension point** (user-imple
 | Member | Default | Meaning |
 |---|---|---|
 | `kind` | none | the format kind of the position, prefixed (`ovl:Action`); `""` or absent for a structural map or list |
-| `labels` | none | canonical labels (`Api`, `Operation`, `Input`, `Output`, `Type`, `Field`, `Enum`, `EnumValue`, `Server`, `SecurityScheme`, `Example`, `Service`) and vendor labels in a namespace (`redocly:…`): universal rules that target a label run on the position |
+| `labels` | none | canonical labels (`Api`, `Operation`, `Input`, `Output`, `Type`, `Field`, `Enum`, `EnumValue`, `Server`, `SecurityScheme`, `Example`, `Service`) and labels in a namespace of their own (`<namespace>:…`): universal rules that target a label run on the position |
 | `refLabels` | none | labels of a `$ref` written at this position: the role of the position (`Field`, `Output`) |
 | `scope` | `"inherit"` | how the position changes the request/response scope (`ScopeOp`, below) |
 | `scopeFree` | `false` | no position below changes the scope (schemas): the callback inversion is dropped |

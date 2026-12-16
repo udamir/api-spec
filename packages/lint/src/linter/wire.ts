@@ -1,10 +1,8 @@
-// Values that cross a boundary fast-lint does not control the other side of: result cache entries read from disk and
+// Values that cross a boundary aspec lint does not control the other side of: result cache entries read from disk and
 // messages between the main thread and the lint workers. Each is checked against the exact shape it was written in;
 // anything else (a corrupt or foreign entry, an unexpected message) is rejected, never cast.
 
 import { getProp, isObject, isString, type JsonObject, type Suggestion } from "../core/index.ts"
-import { isCompatMode } from "./compat.ts"
-import { isEngine } from "./engine-choice.ts"
 import type { RunSuppression } from "./ignore.ts"
 import type { LintInput, LintOptions, Result, RuleInfo } from "./types.ts"
 
@@ -22,6 +20,7 @@ const RESULT_KEYS = new Set([
   "related",
   "suggest",
   "canonical",
+  "tool",
 ])
 
 const RELATED_KEYS = new Set(["source", "path", "range", "onKey", "message"])
@@ -59,12 +58,16 @@ const isRelated = (value: unknown): boolean =>
   isPath(value["path"]) &&
   isRange(value["range"])
 
-/** The members of design 13's location conventions and of the catalog: `onKey`, `from`, `related`, `suggest`, `canonical`. */
+/**
+ * The members of design 13's location conventions, of the catalog and of external tools: `onKey`, `from`, `related`,
+ * `suggest`, `canonical`, `tool`.
+ */
 const hasExtraMembers = (value: JsonObject): boolean => {
   const { from, related, suggest } = value
   return (
     isOptionalBoolean(value["onKey"]) &&
     isOptionalString(value["canonical"]) &&
+    isOptionalString(value["tool"]) &&
     (from === undefined || isRelated(from)) &&
     (related === undefined || (Array.isArray(related) && related.every(isRelated))) &&
     (suggest === undefined || isSuggestionList(suggest))
@@ -174,13 +177,6 @@ const pick = <T>(source: JsonObject, key: string, guard: (value: unknown) => val
 
 const isBoolean = (value: unknown): value is boolean => typeof value === "boolean"
 
-const isRemote = (value: unknown): value is boolean | string[] => isBoolean(value) || isStringList(value)
-
-const loaderOf = (value: unknown): Pick<LintOptions, "loader"> => {
-  if (!isObject(value)) return {}
-  return { loader: { ...pick(value, "allowRemote", isRemote), ...pick(value, "ignoreRuleProperties", isStringList) } }
-}
-
 /** The options a worker lints with: the serializable subset of `LintOptions` the main thread sent. */
 export const toOptions = (value: unknown): LintOptions => {
   if (!isObject(value)) return {}
@@ -197,8 +193,5 @@ export const toOptions = (value: unknown): LintOptions => {
     ...pick(value, "cache", isString),
     ...pick(value, "ignoreFiles", isStringList),
     ...pick(value, "applyIgnoreFiles", isBoolean),
-    ...pick(value, "compat", isCompatMode),
-    ...pick(value, "engine", isEngine),
-    ...loaderOf(value["loader"]),
   }
 }

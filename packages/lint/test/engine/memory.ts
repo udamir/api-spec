@@ -1,26 +1,12 @@
 // Test support: in-memory documents, bundles and small rules for unit tests (no parser, deterministic locations).
 
-import type {
-  Format,
-  FunctionContext,
-  FunctionOutput,
-  JsonPath,
-  LintResult,
-  NativeRule,
-  ParsedDocument,
-  Rule,
-  RuleFunction,
-  Ruleset,
-  SpectralRule,
-  ThenClause,
-} from "../../src/core/index.ts"
+import type { Format, JsonPath, LintResult, NativeRule, ParsedDocument, Rule, Ruleset } from "../../src/core/index.ts"
 import { getPath, range } from "../../src/core/index.ts"
 import { bundle, type Bundle } from "../../src/resolve/index.ts"
 
 export interface MemoryOptions {
   readonly diagnostics?: readonly LintResult[]
   readonly directives?: ParsedDocument["directives"]
-  readonly parser?: "json" | "yaml"
   readonly extra?: Record<string, unknown>
 }
 
@@ -41,7 +27,6 @@ export const memoryDocument = (source: string | null, data: unknown, options: Me
     if (depth < path.length && !closest) return undefined
     return { source, range: range(depth, 0, depth, path.length) }
   },
-  ...(options.parser === undefined ? {} : { parser: options.parser }),
   ...(options.directives === undefined ? {} : { directives: options.directives }),
   ...options.extra,
 })
@@ -57,46 +42,12 @@ export const memoryBundle = (
       if (!Object.hasOwn(files, uri)) throw new Error(`ENOENT: no such file or directory, open '${uri}'`)
       return JSON.stringify(files[uri])
     },
-    parse: (text, uri) =>
-      memoryDocument(uri, JSON.parse(text), { parser: "json", diagnostics: diagnostics[uri] ?? [] }),
+    parse: (text, uri) => memoryDocument(uri, JSON.parse(text), { diagnostics: diagnostics[uri] ?? [] }),
   })
 
 /** A format with a display name. */
 export const format = (name: string, test: (data: unknown) => boolean): Format =>
   Object.assign((data: unknown) => test(data), { displayName: name })
-
-export const fn = (
-  name: string,
-  run: (input: unknown, options: unknown, context: FunctionContext) => FunctionOutput | Promise<FunctionOutput>,
-  extra: Record<string, unknown> = {},
-): RuleFunction => Object.assign(Object.defineProperty(run, "name", { value: name }), extra)
-
-export const thenClause = (function_: RuleFunction, extra: Partial<ThenClause> = {}): ThenClause => ({
-  function: function_,
-  functionName: function_.name,
-  ...extra,
-})
-
-export const spectralRule = (
-  name: string,
-  given: string | string[],
-  thens: ThenClause[],
-  extra: Partial<SpectralRule> = {},
-): SpectralRule => ({
-  type: "spectral",
-  name,
-  description: null,
-  message: null,
-  severity: 1,
-  recommended: true,
-  formats: null,
-  documentationUrl: null,
-  given: [{ formats: null, expressions: Array.isArray(given) ? given : [given] }],
-  // oxlint-disable-next-line unicorn/no-thenable -- the IR names the clauses `then`, as Spectral does
-  then: thens,
-  resolved: true,
-  ...extra,
-})
 
 export const nativeRule = (name: string, on: string[], extra: Partial<NativeRule> = {}): NativeRule => ({
   type: "native",
@@ -117,19 +68,22 @@ export const nativeRule = (name: string, on: string[], extra: Partial<NativeRule
 export const ruleset = (rules: Rule[], extra: Partial<Ruleset> = {}): Ruleset => ({
   rules: Object.fromEntries(rules.map((rule) => [rule.name, rule])),
   formats: [],
-  parserOptions: { duplicateKeys: 0, incompatibleValues: 1 },
+  parserOptions: { duplicateKeys: 0 },
   locationOverrides: [],
   ...extra,
 })
-
-/** Spectral's `truthy`. */
-export const truthy = fn("truthy", (input) => (input ? undefined : [{ message: "{{property}} is not truthy" }]))
-
-/** Reports every call, with the path the function was called on. */
-export const always = fn("always", (_input, _options, context) => [{ message: `at ${context.path.join(".")}` }])
 
 /** Short form of the comparable fields of results. */
 export const brief = (results: readonly LintResult[]): string[] =>
   results.map(
     (r) => `${r.code} ${r.severity} ${r.path.join("/")} ${r.message}${r.source === undefined ? "" : ` @${r.source}`}`,
   )
+
+/** A rule that reports at each of `paths` once the document is walked (`at <path>`). */
+export const reportAt = (name: string, paths: readonly JsonPath[], extra: Partial<NativeRule> = {}): NativeRule =>
+  nativeRule(name, ["Api"], {
+    finalize: (_state, context) => {
+      for (const path of paths) context.report({ message: `at ${path.join(".")}`, path })
+    },
+    ...extra,
+  })

@@ -1,15 +1,15 @@
-// Values by need (stage T3, `resolved-values.ts`): the resolved tree the engine materializes from the bundle against
-// the resolver's (`createInventory(bundle).resolved`, api-ref-bundler 1.1's cut-mode
-// dereference): the same tree, and every place of it mapped to the same origin, through the bundle path the port
-// reports (`bundlePath`, then the bundle's mapping) and through Spectral's resolved-path mapping
-// (`inventory.origin(path, true)`). Crafted documents (cycles, chains, aliases, failed and external references, hoisted
-// definitions); the corpora are `scripts/check-resolved-values.ts`' (in `check:walk`).
+// The resolved tree the engine materializes from the bundle (`resolved-values.ts`) against api-ref-bundler's dereference
+// of the bundle (`scripts/dereference.ts`, the oracle of `check-resolved-values`): the same tree, and every place of it
+// mapped to a bundle path that holds the same value, a missing member kept below the place it is missing from. Crafted
+// documents (cycles, chains, aliases, failed and external references, hoisted definitions); the corpora are
+// `scripts/check-resolved-values.ts`' (in `check:walk`).
 
-import type { JsonPath } from "../../src/core/index.ts"
+import { getPath, isObjectLike, type JsonPath } from "../../src/core/index.ts"
 import { parseDocument } from "../../src/parse/index.ts"
 import { resolvedValues } from "../../src/engine/resolved-values.ts"
-import { bundle, createInventory, type Bundle, type InventoryOrigin } from "../../src/resolve/index.ts"
+import { bundle, type Bundle } from "../../src/resolve/index.ts"
 import { describe, expect, it } from "vite-plus/test"
+import { dereferenced } from "../../scripts/dereference.ts"
 
 const ROOT = "/__resolved__"
 
@@ -20,35 +20,50 @@ const bundleOf = async (documents: Readonly<Record<string, string>>, entry: stri
       const text = documents[uri.slice(ROOT.length + 1)]
       return text === undefined ? Promise.reject(new Error(`ENOENT: ${uri}`)) : Promise.resolve(text)
     },
-    parse: (content, uri) => parseDocument(content, uri, { referenced: true }),
+    parse: (content, uri) => parseDocument(content, uri),
     root: "/",
   })
 
-/** Every path of a tree (objects once per place), with a missing member below some of them. */
+/** Every path of a tree (objects once per place). */
 const pathsOf = (tree: unknown, limit: number): JsonPath[] => {
   const paths: JsonPath[] = []
   const stack: [unknown, JsonPath][] = [[tree, []]]
   for (let item = stack.pop(); item !== undefined && paths.length < limit; item = stack.pop()) {
     const [node, path] = item
-    paths.push(path, [...path, "missing", "below"])
+    paths.push(path)
     if (typeof node === "object" && node !== null)
       for (const key of Object.keys(node)) stack.push([Reflect.get(node, key), [...path, key]])
   }
   return paths
 }
 
-const originKey = (origin: InventoryOrigin | null): string =>
-  origin === null ? "null" : JSON.stringify([origin.document.source, origin.path, origin.missing])
+/** A value's shape: a primitive as JSON, an object by its members (those the tree has: the bundle hoists members). */
+const shape = (value: unknown, tree: unknown = value): string => {
+  if (!isObjectLike(value)) return JSON.stringify(value) ?? "undefined"
+  if (Array.isArray(value)) return `[${String(value.length)}]`
+  return `{${Object.keys(value)
+    .filter((key) => !isObjectLike(tree) || Object.hasOwn(tree, key))
+    .join(",")}}`
+}
 
-/** The port's tree equals the resolver's, and each place maps to the resolver's origin. */
+/** The engine's tree equals the dereference, and each place maps to a bundle path that holds the same value. */
 const expectSame = (bundled: Bundle, limit = 20_000): void => {
-  const inventory = createInventory(bundled)
-  const port = resolvedValues(bundled.document.data, bundled.entry.data)
-  expect(port.tree).toEqual(inventory.resolved)
-  const differences = pathsOf(inventory.resolved, limit).flatMap((path) => {
-    const expected = originKey(inventory.origin(path, true))
-    const actual = originKey(inventory.origin(port.bundlePath(path), false))
-    return expected === actual ? [] : [`${path.join("/")}: ${actual} instead of ${expected}`]
+  const values = resolvedValues(bundled.document.data, bundled.entry.data)
+  expect(values.tree).toEqual(dereferenced(bundled))
+  const differences = pathsOf(values.tree, limit).flatMap((path) => {
+    const value = getPath(values.tree, path)
+    const at = values.bundlePath(path)
+    const written = getPath(bundled.document.data, at)
+    const below = values.bundlePath([...path, "missing", "below"])
+    const problems: string[] = []
+    if (shape(value) !== shape(written, value)) problems.push(`${path.join("/")}: ${shape(written)} at ${at.join("/")}`)
+    if (
+      isObjectLike(value) &&
+      !Object.hasOwn(value, "missing") &&
+      below.join("/") !== [...at, "missing", "below"].join("/")
+    )
+      problems.push(`${path.join("/")}/missing/below: ${below.join("/")}`)
+    return problems
   })
   expect(differences).toEqual([])
 }

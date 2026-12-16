@@ -1,10 +1,10 @@
-// Location conventions beyond Spectral's (design 13 F1, F2, F4–F7): missing members kept in result paths, key ranges,
-// the `$ref` as written, the bundle in the native context, related locations, unresolved references per site.
+// Where results are: missing members kept in result paths, key ranges, the `$ref` as written, the bundle in the native
+// context, related locations.
 
 import { range, type JsonPath, type LintResult, type NativeRule, type ParsedDocument } from "../../src/core/index.ts"
 import { oas3 } from "../../src/model/index.ts"
 import { describe, expect, it } from "vite-plus/test"
-import { memoryBundle, memoryDocument, nativeRule, ruleset, spectralRule, thenClause, truthy } from "./memory.ts"
+import { memoryBundle, memoryDocument, nativeRule, ruleset } from "./memory.ts"
 import { lintDocument } from "../../src/engine/embed.ts"
 import { lint } from "../../src/engine/lint.ts"
 import type { LintOptions } from "../../src/engine/types.ts"
@@ -52,53 +52,49 @@ const short = (result: LintResult) => ({
 
 const OPERATION = "paths//pets/get"
 
-describe("missing members (F1) and key ranges (F2)", () => {
-  it("keeps Spectral's conventions by default", async () => {
+describe("missing members and key ranges", () => {
+  it("keeps the member in the path, at the range of the closest node", async () => {
     const results = await run([summary()])
-    expect(results.filter((r) => r.code === "summary").map(short)).toEqual([{ path: OPERATION, range: "3:0-3" }])
-  })
-
-  it("keeps the member and reports on the key when the rule says so", async () => {
-    const rule = summary({ locations: { missingMember: "member", keys: true } })
-    const results = await run([rule])
     expect(results.filter((r) => r.code === "summary").map(short)).toEqual([
-      { path: `${OPERATION}/summary`, range: "3:1-2", onKey: true },
+      { path: `${OPERATION}/summary`, range: "3:0-4" },
     ])
   })
 
-  it("takes the run's conventions for rules without their own", async () => {
-    const results = await run([summary()], { locations: { missingMember: "member" } })
+  it("reports on the key when the rule keeps key ranges", async () => {
+    const results = await run([summary({ locations: { keys: true } })])
     expect(results.filter((r) => r.code === "summary").map(short)).toEqual([
-      { path: `${OPERATION}/summary`, range: "3:0-3" },
+      { path: `${OPERATION}/summary`, range: "4:1-2", onKey: true },
     ])
   })
 })
 
-const spectral = (resolved: boolean) =>
-  spectralRule(`summary-${resolved}`, "$.paths[*].get", [thenClause(truthy, { field: "summary" })], {
-    resolved,
-    locations: { missingMember: "member" },
+const missing = (name: string, on: string, member: string, needs: NativeRule["needs"]) =>
+  nativeRule(name, [on], {
+    needs,
+    check: (_node, context) => context.report({ message: "missing", path: [member] }),
   })
 
 describe("missing members and key ranges in every tree", () => {
-  it("keeps the member of Spectral rules on the unresolved and the resolved tree", async () => {
+  it("keeps the member on the unresolved and the resolved tree", async () => {
     const bundled = await memoryBundle(memoryDocument(SOURCE, entryData()), FILES)
-    const results = await lint(bundled, ruleset([spectral(true), spectral(false)], { formats: [oas3] }))
+    const rules = [
+      missing("summary-raw", "oas:Operation", "summary", "raw"),
+      missing("summary-resolved", "oas:Operation", "summary", "resolved"),
+    ]
+    const results = await lint(bundled, ruleset(rules, { formats: [oas3] }))
     expect(results.filter((r) => r.code.startsWith("summary")).map((r) => `${r.code} ${r.path.join("/")}`)).toEqual([
-      `summary-false ${OPERATION}/summary`,
-      `summary-true ${OPERATION}/summary`,
+      `summary-raw ${OPERATION}/summary`,
+      `summary-resolved ${OPERATION}/summary`,
     ])
   })
 
-  it("keeps the member of a resolved path Spectral does not associate (source-less entry)", async () => {
+  it("keeps the member where the object is written, in a document without a source", async () => {
     const data = { openapi: "3.1.0", info: { title: "t", version: "1" }, paths: { "/p": { $ref: "#/x" } }, x: {} }
-    const through = spectralRule("through", "$.paths[*]", [thenClause(truthy, { field: "missing" })], {
-      locations: { missingMember: "member" },
-    })
     const bundled = await memoryBundle(memoryDocument(null, data))
+    const through = missing("through", "oas:PathItem", "missing", "resolved")
     const results = await lint(bundled, ruleset([through], { formats: [oas3] }))
     expect(results.filter((r) => r.code === "through").map((r) => [r.path.join("/"), r.source])).toEqual([
-      ["paths//p/missing", undefined],
+      ["x/missing", undefined],
     ])
   })
 
@@ -113,21 +109,21 @@ describe("missing members and key ranges in every tree", () => {
     })
     const results = await run([atRoot])
     expect(results.filter((r) => r.code === "root").map(short)).toEqual([
-      { path: "", range: "0:0-0", onKey: true },
-      { path: OPERATION, range: "3:1-2", onKey: true },
+      { path: "", range: "0:0-0" },
+      { path: `${OPERATION}/summary`, range: "4:1-2", onKey: true },
     ])
     const plain = await lint(
       await memoryBundle(memoryDocument(SOURCE, entryData()), FILES),
       ruleset([atRoot], { formats: [oas3] }),
     )
     expect(plain.filter((r) => r.code === "root").map(short)).toEqual([
-      { path: "", range: "0:0-0", onKey: true },
-      { path: OPERATION, range: "3:0-3", onKey: true },
+      { path: "", range: "0:0-0" },
+      { path: `${OPERATION}/summary`, range: "3:0-4" },
     ])
   })
 })
 
-describe("the native context (F4, F5)", () => {
+describe("the native context", () => {
   it("gives the bundle, the `$ref` as written and the reference a node was reached through", async () => {
     const seen: unknown[] = []
     const rule = nativeRule("refs", ["oas:Schema"], {
@@ -178,9 +174,9 @@ const fromRule = (extra: Partial<NativeRule> = {}) =>
     ...extra,
   })
 
-describe("related locations (F6)", () => {
+describe("related locations", () => {
   it("maps `from` and related places to their files when the rule keeps them", async () => {
-    const rule = fromRule({ locations: { related: true, keys: true, missingMember: "member" } })
+    const rule = fromRule({ locations: { related: true, keys: true } })
     const [result] = (await run([rule])).filter((r) => r.code === "from")
     expect(result).toMatchObject({ path: ["type"], source: PET })
     expect(result?.from).toEqual({
@@ -189,10 +185,10 @@ describe("related locations (F6)", () => {
       range: range(8, 0, 8, 8),
     })
     expect(result?.related).toEqual([
-      // pet.json has no key locations: the node's range
-      { source: PET, path: ["properties", "tag"], range: range(2, 0, 2, 2), onKey: true, message: "tag" },
-      { source: SOURCE, path: ["info", "title", "x"], range: range(2, 1, 2, 2), onKey: true },
-      { source: "/elsewhere.json", path: ["a"], range: range(0, 0, 0, 0), onKey: true },
+      // pet.json has no key locations: the node's range, without `onKey`
+      { source: PET, path: ["properties", "tag"], range: range(2, 0, 2, 2), message: "tag" },
+      { source: SOURCE, path: ["info", "title", "x"], range: range(3, 1, 3, 2), onKey: true },
+      { source: "/elsewhere.json", path: ["a"], range: range(0, 0, 0, 0) },
     ])
   })
 
@@ -206,7 +202,7 @@ describe("related locations (F6)", () => {
       range: range(2, 0, 2, 2),
       message: "tag",
     })
-    expect(related?.related?.[1]?.path).toEqual(["info", "title"])
+    expect(related?.related?.[1]?.path).toEqual(["info", "title", "x"])
   })
 
   it("has no `from` for a node written below a schema with `$ref` siblings", async () => {

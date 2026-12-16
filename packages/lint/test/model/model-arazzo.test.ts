@@ -65,7 +65,7 @@ describe("Arazzo kind tree", () => {
       ["arazzo:Criterion", "/workflows/0/steps/0/onSuccess/0/criteria/0", undefined],
       ["arazzo:ReusableObject", "/workflows/0/steps/0/onSuccess/1", undefined],
       ["arazzo:FailureAction", "/workflows/0/steps/0/onFailure/0", "retry"],
-      ["arazzo:ReusableObject", "/workflows/0/steps/0/onFailure/1", undefined],
+      ["arazzo:FailureAction", "/workflows/0/steps/0/onFailure/1", undefined],
       ["arazzo:RequestBody", "/workflows/0/steps/0/requestBody", undefined],
       ["arazzo:Replacement", "/workflows/0/steps/0/requestBody/replacements/0", undefined],
       ["arazzo:SuccessAction", "/workflows/0/successActions/0", "done"],
@@ -97,8 +97,8 @@ describe("Arazzo kind tree", () => {
   })
 
   it("uses the 1.1 tree for Arazzo 1.x without a known minor", () => {
-    expect(buildModel({ arazzo: "1.0.x" }, [arazzo1]).version).toBe("1")
-    expect(kinds({ arazzo: "1.0.x", workflows: [{ workflowId: "w" }] })).toEqual([
+    expect(buildModel({ arazzo: "1.2.0" }, [arazzo1]).version).toBe("1")
+    expect(kinds({ arazzo: "1.2.0", workflows: [{ workflowId: "w" }] })).toEqual([
       ["arazzo:Document", "", undefined],
       ["arazzo:Workflow", "/workflows/0", "w"],
     ])

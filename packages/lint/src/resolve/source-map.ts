@@ -3,7 +3,7 @@
 
 import { fromPointer, getPath, type JsonPath, type ParsedDocument } from "../core/index.ts"
 import type { SourceMap } from "api-ref-bundler"
-import { existingDepth, isRef } from "./walk.ts"
+import { isRef } from "./walk.ts"
 
 /** A location in a document of the bundle, by document id. */
 export interface Located {
@@ -16,8 +16,6 @@ interface Entry {
   readonly tokens: readonly string[]
   /** The `$ref` the content replaced (inlined targets, alias slots); none for a hoisted definition. */
   site: Located | undefined
-  /** A container the bundle created for hoisted definitions (no document writes it). */
-  readonly created: boolean
 }
 
 interface TrieNode {
@@ -30,28 +28,17 @@ const newNode = (): TrieNode => ({ children: new Map(), entry: undefined })
 export class OriginMap {
   readonly #entryId: string
   readonly #root: TrieNode = newNode()
-  /** Bundle paths of hoisted definitions (content no document writes at that place). */
-  readonly hoisted: (readonly string[])[] = []
 
   constructor(entryId: string, sourceMap: SourceMap, documents: ReadonlyMap<string, ParsedDocument>) {
     this.#entryId = entryId
     const entries: [string[], Entry][] = []
     for (const [pointer, location] of sourceMap) {
-      const entry: Entry = { document: location.document, tokens: location.tokens, site: undefined, created: false }
+      const entry: Entry = { document: location.document, tokens: location.tokens, site: undefined }
       const path = fromPointer(pointer)
       this.#insert(path, entry)
       entries.push([path, entry])
     }
-    for (const [path, entry] of entries) {
-      entry.site = this.#siteOf(path, documents)
-      if (entry.site === undefined) this.hoisted.push(path)
-    }
-    const entryData = documents.get(entryId)?.data
-    for (const path of this.hoisted) {
-      const created = path.slice(0, existingDepth(entryData, path) + 1)
-      if (created.length < path.length)
-        this.#insert(created, { document: entryId, tokens: created, site: undefined, created: true })
-    }
+    for (const [path, entry] of entries) entry.site = this.#siteOf(path, documents)
   }
 
   #insert(path: readonly string[], entry: Entry): void {
@@ -96,14 +83,6 @@ export class OriginMap {
     const { entry, depth } = this.#deepest(path)
     if (entry === undefined) return { document: this.#entryId, path }
     return { document: entry.document, path: [...entry.tokens, ...path.slice(depth)] }
-  }
-
-  /** True when the node at a bundle path is written in the entry document. */
-  inEntry(path: JsonPath): boolean {
-    const { entry, depth } = this.#deepest(path)
-    if (entry === undefined) return true
-    if (entry.created) return false
-    return (depth === path.length ? (entry.site?.document ?? entry.document) : entry.document) === this.#entryId
   }
 
   /** Where the node at a bundle path is written: the `$ref` it replaced, or its content's origin. */

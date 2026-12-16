@@ -1,10 +1,9 @@
-// The native rules' runs on the tree engine (design chapter 16 §16.6.1; the only engine of native rules since stage T7,
-// loaded only by a run with native rules): each rule as its tree-rule port (`NativeRule.tree`), else its v1 `check`
-// through the v1 adapter, in one walk of the document's kind tree; the rules of the document route (`route:
-// "document"`) as their v1 form in a walk pruned to their kinds. A v1 rule that reads the kind index
-// (`NativeRuleContext.nodes`) gets it from one more walk of the tree (`tree/nodes.ts`).
+// The native rules' runs on the tree engine (loaded only by a run with native rules): each rule as its tree rule
+// (`NativeRule.tree`), else its v1 `check` through the v1 adapter, in one walk of the document's kind tree; the rules of
+// the document route (`route: "document"`) as their v1 form in a walk pruned to their kinds. A v1 rule that reads the
+// kind index (`NativeRuleContext.nodes`) gets it from one more walk of the tree (`tree/nodes.ts`).
 
-import type { AdapterFacts, BundleFacts, DocumentView, JsonPath, NativeRule } from "../core/index.ts"
+import type { AdapterFacts, BundleFacts, JsonPath, NativeRule, RunDocument } from "../core/index.ts"
 import type { EngineTree } from "../kinds/index.ts"
 import type { Bundle } from "../resolve/index.ts"
 import type { HostSites } from "./resolved-values.ts"
@@ -19,7 +18,7 @@ export interface TreeRouteEnv {
   readonly root: unknown
   readonly bundle: Bundle
   readonly tree: Tree
-  readonly document: DocumentView
+  readonly document: RunDocument
   readonly sink: Sink
   /** The documents an Arazzo entry's source descriptions name, by `url` as written (`LintOptions.sourceDocuments`). */
   readonly sourceDocuments?: ReadonlyMap<string, unknown>
@@ -40,7 +39,7 @@ const factsOf = (env: TreeRouteEnv): BundleFacts => ({
   bundled: env.bundle.bundled,
   writtenRef: (path) => env.bundle.writtenRef(path),
   unresolved: () => env.bundle.unresolved,
-  range: (path) => env.document.getRangeForJsonPath(path, false),
+  range: (path) => env.bundle.document.locate(path, false)?.range,
   ...adapterFactsOf(env.bundle.document.adapterFacts),
 })
 
@@ -86,7 +85,7 @@ export const runNativeOnTree = (rules: readonly NativeRule[], env: TreeRouteEnv)
 }
 
 /**
- * Runs the rules of the document route (`route: "document"`) as their v1 form in a walk pruned to their kinds: the buf
+ * Runs the rules of the document route (`route: "document"`) as their v1 form in a walk pruned to their kinds: the protobuf
  * rules subscribe to the document kind alone, so the walk visits the document node and nothing below it.
  */
 export const runNativeOnDocument = (rules: readonly NativeRule[], env: TreeRouteEnv): void => {

@@ -16,13 +16,6 @@ const snake = (value: unknown): unknown => {
 }
 
 const EXPECTED_DIRECTIVES = [
-  { path: ["files", "shop/v1/pet.proto", "package"], rules: ["PACKAGE_VERSION_SUFFIX"], cascade: true },
-  { path: ["components", "messages", "shop.v1.pet"], rules: ["MESSAGE_PASCAL_CASE"], cascade: true },
-  {
-    path: ["components", "messages", "shop.v1.pet", "properties", "Name"],
-    rules: ["FIELD_LOWER_SNAKE_CASE"],
-    cascade: true,
-  },
   {
     path: ["components", "messages", "shop.v1.pet", "properties", "price"],
     rules: ["protoapi-field-description"],
@@ -46,17 +39,15 @@ describe("loadBufImage", () => {
     expect(doc.directives).toEqual(EXPECTED_DIRECTIVES)
     const pet = (doc.data as { components: { messages: Record<string, { description?: string }> } }).components
       .messages["shop.v1.pet"]
-    expect(pet?.description).toBe("A pet.")
+    expect(pet?.description).toBe("A pet.\nbuf:lint:ignore MESSAGE_PASCAL_CASE")
     expect(doc.diagnostics).toEqual([])
-    expect(doc.lint).toBeUndefined()
   })
 
-  it("reads JSON bytes, snake_case members, and buf comment ignores only when allowed", async () => {
+  it("reads JSON bytes and snake_case members", async () => {
     const fromBytes = await loadBufImage({ data: new TextEncoder().encode(json) })
     expect(fromBytes.ownFiles).toEqual(["shop/v1/pet.proto"])
     const snaked = await loadBufImage({
       data: JSON.stringify(snake(JSON.parse(json))),
-      allowCommentIgnores: false,
       imports: "all",
     })
     expect(snaked.ownFiles).toEqual(["shop/v1/pet.proto"])

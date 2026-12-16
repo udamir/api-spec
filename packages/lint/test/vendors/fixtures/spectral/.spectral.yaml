@@ -1,0 +1,16 @@
+extends: [[spectral:oas, off]]
+functions: [hasOwner, explodes]
+rules:
+  info-contact: warn
+  info-owner:
+    description: The API names its owner
+    message: "{{error}}"
+    severity: error
+    given: $.info
+    then:
+      function: hasOwner
+  boom:
+    given: $.info
+    severity: warn
+    then:
+      function: explodes

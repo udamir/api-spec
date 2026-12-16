@@ -1,105 +1,58 @@
-// Spectral's ruleset validation errors (spectral-core `RulesetValidationError`): a code, a message and the path of
-// the offending value in the ruleset definition, plus the ruleset file and range when the ruleset was read from a
-// YAML or JSON file.
+// Errors of a configuration file: what is wrong with one value (a code and a message), the path of the value in the
+// file, and the file and range when they are known. A loader collects them and rejects with all of them at once.
 
 import type { JsonPath, Range } from "../core/index.ts"
 
-export type RulesetValidationErrorCode =
-  | "generic-validation-error"
-  | "invalid-ruleset-definition"
-  | "invalid-parser-options-definition"
-  | "invalid-alias-definition"
-  | "invalid-extend-definition"
-  | "invalid-rule-definition"
-  | "invalid-override-definition"
-  | "invalid-function-options"
-  | "invalid-given-definition"
+/**
+ * What is wrong: the file is not valid YAML or JSON (`invalid-syntax`), a top-level member (`invalid-configuration`),
+ * a rule definition or setting (`invalid-rule`), an `extends` entry (`invalid-extends`), an `apis` or `overrides`
+ * entry (`invalid-scope`), a severity (`invalid-severity`) or a format name (`invalid-format`).
+ */
+export type ConfigErrorCode =
+  | "invalid-syntax"
+  | "invalid-configuration"
+  | "invalid-rule"
+  | "invalid-extends"
+  | "invalid-scope"
   | "invalid-severity"
   | "invalid-format"
-  | "undefined-function"
-  | "undefined-alias"
 
-const CODES: ReadonlySet<string> = new Set<RulesetValidationErrorCode>([
-  "generic-validation-error",
-  "invalid-ruleset-definition",
-  "invalid-parser-options-definition",
-  "invalid-alias-definition",
-  "invalid-extend-definition",
-  "invalid-rule-definition",
-  "invalid-override-definition",
-  "invalid-function-options",
-  "invalid-given-definition",
-  "invalid-severity",
-  "invalid-format",
-  "undefined-function",
-  "undefined-alias",
-])
-
-/** Where an error is in the ruleset file. */
+/** The file an error is in and its range there. */
 export interface ErrorLocation {
   readonly source?: string | undefined
   readonly range?: Range | undefined
 }
 
-/** One invalid value of a ruleset definition, with Spectral's code, message and path. */
-export class RulesetValidationError extends Error {
-  readonly code: RulesetValidationErrorCode
-  readonly path: string[]
+/** One invalid value of a configuration file. */
+export class ConfigError extends Error {
+  readonly code: ConfigErrorCode
+  /** The path of the value in the file (keys and indexes as strings). */
+  readonly path: readonly string[]
+  /** The file, when known. */
   readonly source: string | undefined
+  /** The value's range in the file, when known. */
   readonly range: Range | undefined
 
-  constructor(code: RulesetValidationErrorCode, message: string, path: readonly string[], location?: ErrorLocation) {
+  constructor(code: ConfigErrorCode, message: string, path: readonly string[], location: ErrorLocation = {}) {
     super(message)
-    this.name = "RulesetValidationError"
+    this.name = "ConfigError"
     this.code = code
     this.path = [...path]
-    this.source = location?.source
-    this.range = location?.range
+    this.source = location.source
+    this.range = location.range
   }
 }
 
-/** Locates paths of the ruleset file (Spectral's `RulesetSourceContext`). */
+/** A configuration file read: its name and the range of the value at a path. */
 export interface SourceContext {
   readonly source: string
   locate(path: JsonPath): Range | undefined
 }
 
-/**
- * True for a `RulesetValidationError` of any package (fast-lint's, the compat facade's, a function's
- * `FunctionOptionsError`): an `Error` with one of Spectral's codes and an array `path`.
- */
-export const isValidationError = (
-  error: unknown,
-): error is Error & { readonly code: RulesetValidationErrorCode; readonly path: readonly string[] } =>
-  error instanceof Error && CODES.has(String(Reflect.get(error, "code"))) && Array.isArray(Reflect.get(error, "path"))
-
-/** The errors of an `AggregateError` (Spectral's `isAggregateError`), or undefined. */
-export const aggregated = (error: unknown): readonly unknown[] | undefined => {
-  if (!(error instanceof Error) || error.constructor.name !== "AggregateError") return undefined
-  const errors: unknown = Reflect.get(error, "errors")
-  return Array.isArray(errors) ? errors : undefined
-}
-
-/** spectral-core `toRulesetValidationError`: `path` prefixed; any other error a generic one at `prefix`. */
-export const prefixed = (error: unknown, prefix: readonly string[]): RulesetValidationError => {
-  if (isValidationError(error)) {
-    const path = [...prefix, ...error.path.map(String)]
-    return new RulesetValidationError(error.code, error.message, path)
-  }
-  const message = error instanceof Error ? error.message : String(error)
-  return new RulesetValidationError("generic-validation-error", message, prefix)
-}
-
-/** spectral-core `wrapError` flattened: the errors a thrown value stands for, prefixed. */
-export const wrapErrors = (error: unknown, prefix: readonly string[]): RulesetValidationError[] => {
-  const inner = aggregated(error)
-  return inner === undefined ? [prefixed(error, prefix)] : inner.map((item) => prefixed(item, prefix))
-}
-
-/** The same error located in the ruleset file (spectral-core `enrichWithLocation`). */
-export const located = (error: RulesetValidationError, context: SourceContext | undefined): RulesetValidationError => {
+/** The error placed in `context`'s file at its path; an error that already names a file or a range is kept. */
+export const located = (error: ConfigError, context: SourceContext | undefined): ConfigError => {
   if (context === undefined || error.source !== undefined || error.range !== undefined) return error
-  return new RulesetValidationError(error.code, error.message, error.path, {
+  return new ConfigError(error.code, error.message, error.path, {
     source: context.source,
     range: context.locate(error.path),
   })

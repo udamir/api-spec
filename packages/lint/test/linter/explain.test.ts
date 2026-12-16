@@ -2,7 +2,9 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
+import { builtinRuleset } from "../../src/linter/builtin.ts"
 import { explain } from "../../src/linter/explain.ts"
+import { asLoaded } from "../../src/linter/index.ts"
 
 let base = ""
 
@@ -14,13 +16,28 @@ const write = (name: string, text: string): string => {
 }
 
 beforeAll(() => {
-  base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-explain-")))
+  base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-explain-")))
   write(
     "spectral/.spectral.yaml",
     "extends: spectral:oas\nrules:\n  operation-tags: off\n  my-rule:\n    given: $\n    then: { function: truthy }\n",
   )
-  write("native/aspec-lint.yaml", "extends: aspec:recommended\nrules:\n  operation-tags: error\n")
-  write("proto/buf.yaml", "version: v1\n")
+  write(
+    "native/aspec-lint.yaml",
+    [
+      "extends: aspec:recommended",
+      "rules:",
+      "  operation-summary: error",
+      "  path-segment-casing: { severity: warn, options: { casing: snake } }",
+      "  my-rule:",
+      "    on: Api",
+      "    then: { property: name, defined: true }",
+      "overrides:",
+      "  - files: ['*.yaml']",
+      "    rules: { operation-summary: off }",
+      "",
+    ].join("\n"),
+  )
+  write("off/aspec-lint.yaml", "extends: aspec:recommended\nrules:\n  operation-summary: off\n")
   mkdirSync(join(base, "empty"))
 })
 
@@ -28,82 +45,112 @@ afterAll(() => rmSync(base, { recursive: true, force: true }))
 
 describe("explain", () => {
   it("explains a rule under the default, aspec:recommended", async () => {
-    const explanation = await explain("operation-tags", { cwd: join(base, "empty") })
-    expect(explanation.query).toBe("operation-tags")
+    const explanation = await explain("operation-summary", { cwd: join(base, "empty") })
+    expect(explanation.query).toBe("operation-summary")
     expect(explanation.custom).toEqual([])
     const [rule] = explanation.rules
     expect(rule).toMatchObject({
-      id: "operation-tags",
-      writtenAs: [],
-      documentation: "docs/rules/operation-tags.md",
-      native: { severity: "warn", recommended: true },
+      id: "operation-summary",
+      category: "docs",
+      pack: null,
+      families: ["openapi"],
+      presets: ["aspec:recommended", "aspec:all"],
+      options: [],
+      documentation: "docs/rules/operation-summary.md",
     })
-    expect(rule?.configuration.kind).toBe("default")
-    expect(rule?.configuration.sources).toEqual(["aspec:recommended"])
-    expect(rule?.configuration.settings[0]?.winner).toMatchObject({
-      layer: "aspec:recommended",
-      severity: "warn",
-      enabled: true,
-      profile: "native",
+    expect(rule?.configuration).toEqual({
+      kind: "default",
+      sources: ["aspec:recommended"],
+      severity: rule?.severity,
+      options: {},
+      settings: [],
     })
-    expect(rule?.presets.map((use) => use.preset)).toContain("spectral:oas")
   })
 
-  it("explains every rule a vendor id names, with the native options", async () => {
-    const explanation = await explain("oas3-api-servers", { discover: false })
-    expect(explanation.rules.map((rule) => [rule.id, rule.writtenAs])).toEqual([
-      ["no-empty-servers", ["spectral", "vacuum"]],
-      ["no-server-trailing-slash", ["vacuum"]],
+  it("lists a rule's options with their defaults, off outside the given preset", async () => {
+    const [rule] = (await explain("path-segment-casing", { ruleset: "aspec:recommended" })).rules
+    expect(rule?.options[0]).toMatchObject({ name: "casing", type: "string", default: "kebab" })
+    expect(rule?.options[0]?.values).toContain("snake")
+    expect(rule?.configuration).toMatchObject({
+      kind: "builtin",
+      sources: ["aspec:recommended"],
+      severity: "off",
+      options: { casing: "kebab" },
+    })
+    const [all] = (await explain("path-segment-casing", { ruleset: "aspec:all" })).rules
+    expect(all?.configuration.severity).not.toBe("off")
+    const [plain] = (await explain("operation-summary", { discover: false })).rules
+    expect(plain?.options).toEqual([])
+    const [none] = (await explain("schema-object-closed", { discover: false })).rules
+    expect(none?.options[0]?.values).toEqual(["requests", "all"])
+    expect(none?.pack).toBe("security")
+  })
+
+  it("takes the configuration file's extends entries and settings, scoped ones too", async () => {
+    const file = join(base, "native/aspec-lint.yaml")
+    const [rule] = (await explain("operation-summary", { cwd: join(base, "native") })).rules
+    expect(rule?.configuration).toMatchObject({ kind: "files", sources: [file], severity: "error" })
+    expect(rule?.configuration.settings).toEqual([
+      { file, pointer: "/extends", preset: "aspec:recommended", severity: null, options: null, scoped: false },
+      { file, pointer: "/rules/operation-summary", preset: null, severity: "error", options: null, scoped: false },
+      {
+        file,
+        pointer: "/overrides/0/rules/operation-summary",
+        preset: null,
+        severity: "off",
+        options: null,
+        scoped: true,
+      },
     ])
-    expect(explanation.rules[1]?.nativeOptions).toEqual([
-      { name: "scope", default: "all", expected: '"root" or "all"' },
+    const [casing] = (await explain("path-segment-casing", { cwd: join(base, "native") })).rules
+    expect(casing?.configuration).toMatchObject({ severity: "warn", options: { casing: "snake" } })
+    expect(casing?.configuration.settings).toEqual([
+      {
+        file,
+        pointer: "/rules/path-segment-casing",
+        preset: null,
+        severity: "warn",
+        options: { casing: "snake" },
+        scoped: false,
+      },
     ])
   })
 
-  it("takes a built-in ruleset's settings", async () => {
-    const [rule] = (await explain("operation-tags", { ruleset: "spectral:oas" })).rules
-    expect(rule?.configuration).toMatchObject({ kind: "builtin", sources: ["spectral:oas"] })
-    expect(rule?.configuration.settings[0]?.winner).toMatchObject({ id: "operation-tags", profile: "spectral" })
-    const [off] = (await explain("operation-4xx-response", { ruleset: "spectral:oas" })).rules
-    expect(off?.configuration.settings).toEqual([])
+  it("gives off for a rule the configuration turns off, and null for options with any value", async () => {
+    const [rule] = (await explain("operation-summary", { cwd: join(base, "off") })).rules
+    expect(rule?.configuration.severity).toBe("off")
+    const [suffix] = (await explain("enum-zero-value-unspecified", { discover: false })).rules
+    expect(suffix?.options[0]).toMatchObject({ name: "suffix", values: null })
   })
 
-  it("takes the configuration files' settings, and their own rules", async () => {
-    const cwd = join(base, "spectral")
-    const [rule] = (await explain("operation-tags", { cwd })).rules
-    expect(rule?.configuration.kind).toBe("files")
-    expect(rule?.configuration.sources).toEqual([join(cwd, ".spectral.yaml")])
-    expect(rule?.configuration.settings[0]?.winner).toMatchObject({ enabled: false, strength: "explicit" })
-    expect(await explain("my-rule", { cwd })).toEqual({
+  it("explains a given ruleset that is not a configuration file", async () => {
+    const ruleset = await builtinRuleset("aspec:spec")
+    const [rule] = (await explain("ref-resolvable", { ruleset: asLoaded(ruleset) })).rules
+    expect(rule?.configuration).toMatchObject({ kind: "files", severity: "error", settings: [] })
+  })
+
+  it("explains a configuration's own rules", async () => {
+    const file = join(base, "native/aspec-lint.yaml")
+    expect(await explain("my-rule", { cwd: join(base, "native") })).toEqual({
       query: "my-rule",
       rules: [],
-      custom: [{ name: "my-rule", layer: join(cwd, ".spectral.yaml") }],
+      custom: [{ name: "my-rule", layer: file }],
     })
-    const [native] = (await explain("operation-tags", { cwd: join(base, "native") })).rules
-    expect(native?.configuration.settings[0]?.winner).toMatchObject({ severity: "error", profile: "native" })
   })
 
-  it("explains protobuf rules under aspec:protoapi and a buf.yaml", async () => {
-    const [rule] = (await explain("FIELD_LOWER_SNAKE_CASE", { discover: false })).rules
-    expect(rule?.id).toBe("protoapi-field-lower-snake-case")
-    expect(rule?.presets).toEqual([
-      { preset: "aspec:protoapi", severities: [{ severity: "error", versions: ["proto"] }] },
-    ])
-    expect(rule?.configuration.settings[0]?.winner).toMatchObject({ layer: "aspec:protoapi", severity: "error" })
-    const [off] = (await explain("protoapi-comment-enum", { ruleset: "aspec:protoapi" })).rules
-    expect(off?.configuration).toMatchObject({ kind: "builtin", sources: ["aspec:protoapi"] })
-    const [legacy] = (await explain("protoapi-comment-enum", { ruleset: "fast-lint:protoapi" })).rules
-    expect(legacy?.configuration).toMatchObject({ kind: "builtin", sources: ["aspec:protoapi"] })
-    expect(off?.configuration.settings[0]?.winner).toMatchObject({ enabled: false, severity: "off" })
-    const buf = join(base, "proto/buf.yaml")
-    const [module] = (await explain("protoapi-comment-enum", { ruleset: buf })).rules
-    expect(module?.configuration).toEqual({ kind: "files", sources: [buf], settings: [] })
+  it("explains configurations external tools run as files with the rule off", async () => {
+    const [rule] = (await explain("operation-summary", { cwd: join(base, "spectral") })).rules
+    expect(rule?.configuration).toMatchObject({
+      kind: "files",
+      sources: [join(base, "spectral/.spectral.yaml")],
+      severity: "off",
+      settings: [],
+    })
   })
 
   it("rejects an id that is neither a catalog rule nor a configuration's rule", async () => {
     await expect(explain("no-such-rule", { discover: false })).rejects.toMatchObject({ code: "unsupported-input" })
-    await expect(explain("no-such-rule", { cwd: join(base, "spectral") })).rejects.toThrow(
-      'Unknown rule "no-such-rule"',
-    )
+    await expect(explain("my-rule", { cwd: join(base, "spectral") })).rejects.toThrow('Unknown rule "my-rule"')
+    await expect(explain("operation-tags", { discover: false })).rejects.toThrow('Unknown rule "operation-tags"')
   })
 })

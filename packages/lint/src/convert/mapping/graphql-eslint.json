@@ -1,0 +1,714 @@
+{
+  "presets": [
+    {
+      "id": "schema-recommended",
+      "native": "recommended",
+      "families": [
+        "graphapi"
+      ]
+    },
+    {
+      "id": "schema-all",
+      "native": "all",
+      "families": [
+        "graphapi"
+      ]
+    },
+    {
+      "id": "schema-relay",
+      "native": "all",
+      "families": [
+        "graphapi"
+      ],
+      "note": "Relay checks are not in the native catalog yet"
+    },
+    {
+      "id": "operations-recommended",
+      "native": "recommended",
+      "families": [],
+      "reason": "out-of-scope"
+    },
+    {
+      "id": "operations-all",
+      "native": "all",
+      "families": [],
+      "reason": "out-of-scope"
+    }
+  ],
+  "rules": [
+    {
+      "id": "alphabetize",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-all"
+      ]
+    },
+    {
+      "id": "description-style",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "input-name",
+      "native": [
+        "input-type-suffix"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "schema-all"
+      ]
+    },
+    {
+      "id": "known-argument-names",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the schema validity check",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "known-directives",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the schema validity check",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "known-type-names",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the schema validity check",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "lone-schema-definition",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the schema validity check",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "naming-convention",
+      "native": [
+        "type-name-pascal",
+        "field-name-camel",
+        "argument-name-camel",
+        "enum-value-upper"
+      ],
+      "fidelity": "similar",
+      "note": "Fixed casings per kind instead of configured ones",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "no-hashtag-description",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "no-root-type",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-all"
+      ]
+    },
+    {
+      "id": "no-scalar-result-type-on-mutation",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-all"
+      ]
+    },
+    {
+      "id": "no-typename-prefix",
+      "native": [
+        "field-no-type-prefix"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "no-unreachable-types",
+      "native": [
+        "type-reachable"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "no-unused-fields",
+      "native": [],
+      "fidelity": "none"
+    },
+    {
+      "id": "possible-type-extension",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the schema validity check",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "provided-required-arguments",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the schema validity check",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "relay-arguments",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-relay"
+      ]
+    },
+    {
+      "id": "relay-connection-types",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-relay"
+      ]
+    },
+    {
+      "id": "relay-edge-types",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-relay"
+      ]
+    },
+    {
+      "id": "relay-page-info",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-relay"
+      ]
+    },
+    {
+      "id": "require-deprecation-date",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-all"
+      ]
+    },
+    {
+      "id": "require-deprecation-reason",
+      "native": [
+        "deprecation-reason-present"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "require-description",
+      "native": [
+        "description-present"
+      ],
+      "fidelity": "similar",
+      "note": "Which definitions need a description is the native option kinds",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "require-field-of-type-query-in-mutation-result",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-all"
+      ]
+    },
+    {
+      "id": "require-nullable-fields-with-oneof",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-all"
+      ]
+    },
+    {
+      "id": "require-nullable-result-in-root",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-all"
+      ]
+    },
+    {
+      "id": "require-type-pattern-with-oneof",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "schema-all"
+      ]
+    },
+    {
+      "id": "strict-id-in-types",
+      "native": [
+        "id-field-present"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "unique-directive-names",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the schema validity check",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "unique-directive-names-per-location",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the schema validity check",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "unique-enum-value-names",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the schema validity check",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "unique-field-definition-names",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the schema validity check",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "unique-operation-types",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the schema validity check",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "unique-type-names",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the schema validity check",
+      "presets": [
+        "schema-recommended",
+        "schema-all"
+      ]
+    },
+    {
+      "id": "executable-definitions",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "fields-on-correct-type",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "fragments-on-composite-type",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "known-fragment-names",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "lone-anonymous-operation",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "lone-executable-definition",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "match-document-filename",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "no-anonymous-operations",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "no-deprecated",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "no-duplicate-fields",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "no-fragment-cycles",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "no-one-place-fragments",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "no-undefined-variables",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "no-unused-fragments",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "no-unused-variables",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "one-field-subscriptions",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "overlapping-fields-can-be-merged",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "possible-fragment-spread",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "require-import-fragment",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "require-selections",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "scalar-leafs",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "selection-set-depth",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "unique-argument-names",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "unique-fragment-name",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "unique-input-field-names",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "unique-operation-name",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "unique-variable-names",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "value-literals-of-correct-type",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "variables-are-input-types",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    },
+    {
+      "id": "variables-in-allowed-position",
+      "native": [],
+      "fidelity": "none",
+      "reason": "out-of-scope",
+      "note": "Checks operation documents",
+      "presets": [
+        "operations-recommended",
+        "operations-all"
+      ]
+    }
+  ]
+}

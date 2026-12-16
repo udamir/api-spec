@@ -1,96 +1,81 @@
-// Spectral 6.17.1 formats (@stoplight/spectral-formats 1.9.0, Apache-2.0) with identical detection semantics, plus
-// ProtoAPI. Every format is a predicate with Spectral's `displayName`; families and versions are kept in a side table.
+// Format detection: the API type (family) and version of a document from the version member at its root, read by the
+// version pattern each specification gives it.
+//
+// - OpenAPI 2.0: `swagger` is the string `2.0`.
+// - OpenAPI 3.x: `openapi` is a string `3.<minor>.<patch>`, with an optional pre-release suffix (`-rc1`).
+// - AsyncAPI 2.x and 3.x: `asyncapi` is a string `<major>.<minor>.<patch>`, with an optional pre-release suffix.
+// - Arazzo 1.x: `arazzo` is a string `1.<minor>.<patch>`, with an optional pre-release suffix.
+// - ProtoAPI and GraphAPI (the documents of `.proto` modules and GraphQL schemas): `protoapi` is a string
+//   `0.<minor>[.<patch>]`, `graphapi` a string `<major>.<minor>[.<patch>]`.
+//
+// Each format is a predicate on the document data with a display name (`Format`); the family and version of a format
+// are kept beside it, so a set of detected formats tells the family and the most specific version.
 
-import type { Format, FormatFamily } from "../core/index.ts"
+import { getProp, isPlainObject, type Format, type FormatFamily } from "../core/index.ts"
 
-type Predicate = (document: unknown) => boolean
-
-interface FormatInfo {
+/** The family and version a format stands for (`null` version: every version of the family). */
+interface FormatFacts {
   readonly family: FormatFamily
   readonly version: string | null
 }
 
-const INFO = new WeakMap<Format, FormatInfo>()
+const FACTS = new WeakMap<Format, FormatFacts>()
 
-const define = (displayName: string, test: Predicate, info: FormatInfo): Format => {
-  const format = Object.assign((document: unknown): boolean => test(document), { displayName })
-  INFO.set(format, info)
+const define = (displayName: string, test: (data: unknown) => boolean, facts: FormatFacts): Format => {
+  const format = Object.assign((data: unknown) => test(data), { displayName })
+  FACTS.set(format, facts)
   return format
 }
 
-/** `@stoplight/json` `isPlainObject`: also accepts objects of another realm whose constructor is `Object`. */
-export const isSpectralPlainObject = (value: unknown): value is Readonly<Record<string, unknown>> => {
-  if (typeof value !== "object" || value === null) return false
-  const proto: unknown = Object.getPrototypeOf(value)
-  if (proto === null || proto === Object.prototype) return true
-  const ctor: unknown = Reflect.get(value, "constructor")
-  return (
-    typeof ctor === "function" && Function.prototype.toString.call(Object) === Function.prototype.toString.call(ctor)
-  )
+/** The string at a root member of a plain-object document; undefined for anything else. */
+const rootString = (data: unknown, member: string): string | undefined => {
+  if (!isPlainObject(data)) return undefined
+  const value = getProp(data, member)
+  return typeof value === "string" ? value : undefined
 }
 
-/** `key in document` and `String(document[key])`, as Spectral reads version members (inherited members included). */
-const memberText = (document: unknown, key: string): string | undefined => {
-  if (!isSpectralPlainObject(document) || !(key in document)) return undefined
-  return String(document[key])
+const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$/
+
+/** Major and minor of a `<major>.<minor>.<patch>` version string at a root member; undefined when it is not one. */
+const semverAt = (data: unknown, member: string): readonly [number, number] | undefined => {
+  const match = SEMVER.exec(rootString(data, member) ?? "")
+  return match === null ? undefined : [Number(match[1]), Number(match[2])]
 }
 
-// OpenAPI -------------------------------------------------------------------------------------------------------
+/** A format of one major version of a family, and optionally one minor. */
+const versioned = (member: string, major: number, minor?: number) => (data: unknown) => {
+  const version = semverAt(data, member)
+  return version !== undefined && version[0] === major && (minor === undefined || version[1] === minor)
+}
 
-const majorIs =
-  (key: string, major: number): Predicate =>
-  (document) => {
-    const text = memberText(document, key)
-    return text !== undefined && Number.parseInt(text) === major
-  }
-
-const isOas2 = majorIs("swagger", 2)
-const isOas3 = majorIs("openapi", 3)
-
-const minorOf =
-  (base: Predicate, key: string, pattern: RegExp): Predicate =>
-  (document) =>
-    base(document) && pattern.test(String(memberText(document, key)))
-
-export const oas2: Format = define("OpenAPI 2.0 (Swagger)", isOas2, { family: "openapi", version: "2.0" })
-export const oas3: Format = define("OpenAPI 3.x", isOas3, { family: "openapi", version: "3" })
-export const oas3_0: Format = define("OpenAPI 3.0.x", minorOf(isOas3, "openapi", /^3\.0(?:\.[0-9]*)?$/), {
+export const oas2: Format = define("OpenAPI 2.0", (data) => rootString(data, "swagger") === "2.0", {
   family: "openapi",
-  version: "3.0",
+  version: "2.0",
 })
-export const oas3_1: Format = define("OpenAPI 3.1.x", minorOf(isOas3, "openapi", /^3\.1(?:\.[0-9]*)?$/), {
-  family: "openapi",
-  version: "3.1",
+export const oas3: Format = define("OpenAPI 3.x", versioned("openapi", 3), { family: "openapi", version: "3" })
+
+const oas3Minor = (minor: number): Format =>
+  define(`OpenAPI 3.${minor}`, versioned("openapi", 3, minor), { family: "openapi", version: `3.${minor}` })
+
+export const oas3_0: Format = oas3Minor(0)
+export const oas3_1: Format = oas3Minor(1)
+export const oas3_2: Format = oas3Minor(2)
+
+export const aas2: Format = define("AsyncAPI 2.x", versioned("asyncapi", 2), {
+  family: "asyncapi",
+  version: "2",
 })
-export const oas3_2: Format = define("OpenAPI 3.2.x", minorOf(isOas3, "openapi", /^3\.2(?:\.[0-9]*)?$/), {
-  family: "openapi",
-  version: "3.2",
+export const aas3: Format = define("AsyncAPI 3.x", versioned("asyncapi", 3), {
+  family: "asyncapi",
+  version: "3",
 })
 
-// AsyncAPI ------------------------------------------------------------------------------------------------------
+const asyncMinor = (major: number, minor: number): Format =>
+  define(`AsyncAPI ${major}.${minor}`, versioned("asyncapi", major, minor), {
+    family: "asyncapi",
+    version: `${major}.${minor}`,
+  })
 
-const matches =
-  (key: string, pattern: RegExp): Predicate =>
-  (document) => {
-    const text = memberText(document, key)
-    return text !== undefined && pattern.test(text)
-  }
-
-const isAas2 = matches("asyncapi", /^2\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/)
-const isAas3 = matches("asyncapi", /^3\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/)
-
-const asyncMinor = (major: 2 | 3, minor: number): Format =>
-  define(
-    `AsyncAPI ${major}.${minor}.x`,
-    minorOf(major === 2 ? isAas2 : isAas3, "asyncapi", new RegExp(`^${major}\\.${minor}(?:\\.[0-9]*)?$`)),
-    { family: "asyncapi", version: `${major}.${minor}` },
-  )
-
-export const aas2: Format = define("AsyncAPI 2.x", isAas2, { family: "asyncapi", version: "2" })
-export const aas3: Format = define("AsyncAPI 3.x", isAas3, { family: "asyncapi", version: "3" })
-/** Spectral's backward-compatible aliases of `aas2`. */
-export const asyncApi2: Format = aas2
-export const asyncapi2: Format = aas2
 export const aas2_0: Format = asyncMinor(2, 0)
 export const aas2_1: Format = asyncMinor(2, 1)
 export const aas2_2: Format = asyncMinor(2, 2)
@@ -101,101 +86,31 @@ export const aas2_6: Format = asyncMinor(2, 6)
 export const aas3_0: Format = asyncMinor(3, 0)
 export const aas3_1: Format = asyncMinor(3, 1)
 
-// JSON Schema ---------------------------------------------------------------------------------------------------
-
-const KNOWN_TYPES: readonly unknown[] = ["array", "boolean", "integer", "null", "number", "object", "string"]
-const COMPOUND_KEYWORDS = ["allOf", "oneOf", "anyOf", "not", "if"]
-const SCHEMA_DRAFT_REGEX =
-  /^https?:\/\/json-schema.org\/(?:draft-0([467])|draft\/(20(?:19-09|20-12)))\/(?:hyper-)?schema#?$/
-
-const schemaUri = (document: unknown): string | undefined => {
-  if (!isSpectralPlainObject(document) || !("$schema" in document)) return undefined
-  const value = document["$schema"]
-  return typeof value === "string" && value.includes("//json-schema.org/") ? value : undefined
-}
-
-const isJsonSchema: Predicate = (document) => schemaUri(document) !== undefined
-
-const hasValidType = (document: Readonly<Record<string, unknown>>): boolean => {
-  if (!("type" in document)) return false
-  const type = document["type"]
-  if (typeof type === "string") return KNOWN_TYPES.includes(type)
-  return Array.isArray(type) && type.every((item: unknown) => KNOWN_TYPES.includes(item))
-}
-
-const hasCompound = (document: Readonly<Record<string, unknown>>): boolean =>
-  COMPOUND_KEYWORDS.some((key) => key in document && typeof document[key] === "object" && document[key] !== null)
-
-const isJsonSchemaLoose: Predicate = (document) =>
-  isSpectralPlainObject(document) &&
-  (isJsonSchema(document) || hasValidType(document) || Array.isArray(document["enum"]) || hasCompound(document))
-
-/** Spectral's `extractDraftVersion`: `draft4`, `draft6`, `draft7`, `draft2019-09`, `draft2020-12` or null. */
-export const extractDraftVersion = ($schema: string): string | null => {
-  const match = SCHEMA_DRAFT_REGEX.exec($schema)
-  return match === null ? null : `draft${String(match[1] ?? match[2])}`
-}
-
-/** Spectral's `detectDialect`: the draft of a JSON Schema document's `$schema`, or null. */
-export const detectDialect = (document: unknown): string | null => {
-  const uri = schemaUri(document)
-  return uri === undefined ? null : extractDraftVersion(uri)
-}
-
-const draft = (name: string, displayName: string): Format =>
-  define(displayName, (document) => detectDialect(document) === name, { family: "json-schema", version: name })
-
-export const jsonSchema: Format = define("JSON Schema", isJsonSchema, { family: "json-schema", version: null })
-export const jsonSchemaLoose: Format = define("JSON Schema (loose)", isJsonSchemaLoose, {
-  family: "json-schema",
-  version: null,
-})
-export const jsonSchemaDraft4: Format = draft("draft4", "JSON Schema Draft 4")
-export const jsonSchemaDraft6: Format = draft("draft6", "JSON Schema Draft 6")
-export const jsonSchemaDraft7: Format = draft("draft7", "JSON Schema Draft 7")
-export const jsonSchemaDraft2019_09: Format = draft("draft2019-09", "JSON Schema Draft 2019-09")
-export const jsonSchemaDraft2020_12: Format = draft("draft2020-12", "JSON Schema Draft 2020-12")
-
-// Arazzo and ProtoAPI -------------------------------------------------------------------------------------------
-
-export const arazzo1_0: Format = define("Arazzo 1.0.x", matches("arazzo", /^1\.0(?:\.[0-9]*)?$/), {
+export const arazzo1: Format = define("Arazzo 1.x", versioned("arazzo", 1), { family: "arazzo", version: "1" })
+export const arazzo1_0: Format = define("Arazzo 1.0", versioned("arazzo", 1, 0), {
   family: "arazzo",
   version: "1.0",
 })
-
-// Not Spectral formats (spectral-formats 1.9.0 has Arazzo 1.0 only): Arazzo 1.1, and Arazzo 1.x for the catalog's
-// `arazzo1` version, which Redocly's `arazzo1` and `arazzo1_1` sections share (`getMajorSpecVersion`).
-
-/** Arazzo 1.1.x: a plain object whose `arazzo` member is `1.1` or starts with `1.1.` (Redocly's `detectSpec`). */
-export const arazzo1_1: Format = define("Arazzo 1.1.x", matches("arazzo", /^1\.1(?:\.|$)/), {
+export const arazzo1_1: Format = define("Arazzo 1.1", versioned("arazzo", 1, 1), {
   family: "arazzo",
   version: "1.1",
 })
 
-/** Arazzo 1.x: an `arazzo` member `1.0` or `1.1`, or one that starts with `1.0.` or `1.1.` (Redocly's `detectSpec`). */
-export const arazzo1: Format = define("Arazzo 1.x", matches("arazzo", /^1\.[01](?:\.|$)/), {
-  family: "arazzo",
-  version: "1",
-})
-
-/** ProtoAPI 0.x: a plain object whose `protoapi` member is a string `0.<minor>[.<patch>]`. */
 export const protoapi: Format = define(
-  "ProtoAPI 0.x",
-  (document) => {
-    const version = isSpectralPlainObject(document) ? document["protoapi"] : undefined
-    return typeof version === "string" && /^0\.\d+(\.\d+)?$/.test(version)
+  "ProtoAPI",
+  (data) => /^0\.\d+(?:\.\d+)?$/.test(rootString(data, "protoapi") ?? ""),
+  {
+    family: "protoapi",
+    version: "0",
   },
-  { family: "protoapi", version: "0" },
 )
-
-/** GraphAPI 1.0 (gqlapi 0.6 documents): a plain object whose `graphapi` member is a string. */
 export const graphapi: Format = define(
-  "GraphAPI 1.x",
-  (document) => isSpectralPlainObject(document) && typeof document["graphapi"] === "string",
+  "GraphAPI",
+  (data) => /^\d+\.\d+(?:\.\d+)?$/.test(rootString(data, "graphapi") ?? ""),
   { family: "graphapi", version: "1.0" },
 )
 
-/** Every known format, most specific last within a family (Spectral's export order, then ProtoAPI and GraphAPI). */
+/** Every format, each family's major formats before its minor ones. */
 export const ALL_FORMATS: readonly Format[] = [
   oas2,
   oas3,
@@ -203,7 +118,6 @@ export const ALL_FORMATS: readonly Format[] = [
   oas3_1,
   oas3_2,
   aas2,
-  aas3,
   aas2_0,
   aas2_1,
   aas2_2,
@@ -211,21 +125,17 @@ export const ALL_FORMATS: readonly Format[] = [
   aas2_4,
   aas2_5,
   aas2_6,
+  aas3,
   aas3_0,
   aas3_1,
-  jsonSchema,
-  jsonSchemaLoose,
-  jsonSchemaDraft4,
-  jsonSchemaDraft6,
-  jsonSchemaDraft7,
-  jsonSchemaDraft2019_09,
-  jsonSchemaDraft2020_12,
+  arazzo1,
   arazzo1_0,
+  arazzo1_1,
   protoapi,
   graphapi,
 ]
 
-/** The formats of `formats` (default: every known format) that match the document, in the order given. */
+/** The formats among `formats` that a document matches, in the order given; empty when none does. */
 export const detectFormats = (
   data: unknown,
   formats: Iterable<Format> = ALL_FORMATS,
@@ -236,79 +146,40 @@ export const detectFormats = (
   return found
 }
 
-/** The root members the formats of this module read (`key in document`, then the member's value). */
-const FORMAT_MEMBERS = [
-  "swagger",
-  "openapi",
-  "asyncapi",
-  "arazzo",
-  "protoapi",
-  "graphapi",
-  "$schema",
-  "type",
-  "enum",
-  ...COMPOUND_KEYWORDS,
-] as const
-
-/** An object a dereference may replace: one with a `$ref` member (own or inherited, of any type: conservative). */
-const mayBeReplaced = (value: unknown): boolean => typeof value === "object" && value !== null && "$ref" in value
+/** The root members the formats read. */
+const VERSION_MEMBERS = ["swagger", "openapi", "asyncapi", "arazzo", "protoapi", "graphapi"] as const
 
 /**
- * True when a dereference may change what a format reads of a member: the member is a `$ref` object, or an array
- * holding one at any depth of arrays (`String` of an array joins its items, `type` tests every item).
+ * True when the formats of a document can be detected on its data as written: its root is an object without `$ref`
+ * and no version member is an object (a `$ref` object there is read only once references are resolved). The formats
+ * of a ruleset are formats of this module, which read only those members.
  */
-const memberChanges = (member: unknown): boolean => {
-  const stack: unknown[] = [member]
-  while (stack.length > 0) {
-    const value = stack.pop()
-    if (mayBeReplaced(value)) return true
-    if (Array.isArray(value)) for (const item of value) stack.push(item)
-  }
-  return false
+export const detectableAsWritten = (data: unknown, _formats?: Iterable<Format>): boolean => {
+  if (!isPlainObject(data) || Object.hasOwn(data, "$ref")) return false
+  return VERSION_MEMBERS.every((member) => typeof getProp(data, member) !== "object" || getProp(data, member) === null)
 }
 
-/**
- * True when `formats` detected on the document as written (the bundle's entry) give the formats Spectral detects on
- * the resolved tree: every format is one of this module's (each reads root members only, never below them), the root
- * is no `$ref` object, and no member a format reads is (or, through arrays, holds) a `$ref` object. The dereference
- * keeps every other object's members and their types, so the predicates see the same values. False for a ruleset's
- * own format functions, which may read anything.
- */
-export const detectableAsWritten = (data: unknown, formats: Iterable<Format>): boolean => {
-  for (const format of formats) if (!INFO.has(format)) return false
-  if (mayBeReplaced(data)) return false
-  if (typeof data !== "object" || data === null) return true
-  for (const key of FORMAT_MEMBERS) if (key in data && memberChanges(Reflect.get(data, key))) return false
-  return true
-}
-
-const FAMILY_ORDER: readonly FormatFamily[] = ["protoapi", "graphapi", "openapi", "asyncapi", "arazzo", "json-schema"]
-
-/**
- * The API family of detected formats: ProtoAPI, GraphAPI, OpenAPI, AsyncAPI, Arazzo, JSON Schema in that priority,
- * else `unknown`.
- */
+/** The family of detected formats: the first family any of them has, else `unknown`. */
 export const familyOf = (formats: Iterable<Format>): FormatFamily => {
-  const families = new Set<FormatFamily>()
   for (const format of formats) {
-    const info = INFO.get(format)
-    if (info !== undefined) families.add(info.family)
+    const facts = FACTS.get(format)
+    if (facts !== undefined) return facts.family
   }
-  return FAMILY_ORDER.find((family) => families.has(family)) ?? "unknown"
+  return "unknown"
 }
 
 /**
- * The most specific known version among the formats of `familyOf(formats)`: `"2.0"`, `"3.1"`, `"2.6"`, ... for a
- * minor-version format, the major (`"3"`) when only the major format matched, null when the family has no version.
+ * The most specific version of detected formats of the family `familyOf` gives: a minor version (`3.1`, `2.6`) when a
+ * minor format matched, else the major (`3`, `2`); null when none of them has a version.
  */
 export const versionOf = (formats: Iterable<Format>): string | null => {
   const list = [...formats]
   const family = familyOf(list)
-  let best: string | null = null
+  let version: string | null = null
   for (const format of list) {
-    const info = INFO.get(format)
-    if (info?.family !== family || info.version === null) continue
-    if (best === null || info.version.length > best.length) best = info.version
+    const facts = FACTS.get(format)
+    if (facts?.family !== family || facts.version === null) continue
+    if (version === null || facts.version.length > version.length) version = facts.version
   }
-  return best
+  return version
 }

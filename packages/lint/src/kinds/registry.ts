@@ -9,15 +9,7 @@ import type { EngineTree } from "./internal-types.ts"
 import type { KindsProvider, KindTree } from "./types.ts"
 
 /** Kind prefixes of the built-in trees: a provider may not take one. */
-const BUILTIN_PREFIXES: ReadonlySet<string> = new Set([
-  "oas",
-  "asyncapi",
-  "arazzo",
-  "proto",
-  "gql",
-  "schema",
-  "unknown",
-])
+const BUILTIN_PREFIXES: ReadonlySet<string> = new Set(["oas", "asyncapi", "arazzo", "proto", "gql", "unknown"])
 /** Families of the built-in trees and of format detection: a provider may not take one. */
 const BUILTIN_FAMILIES: ReadonlySet<string> = new Set([
   "openapi",
@@ -25,7 +17,6 @@ const BUILTIN_FAMILIES: ReadonlySet<string> = new Set([
   "arazzo",
   "protoapi",
   "graphapi",
-  "json-schema",
   "unknown",
 ])
 

@@ -1,4 +1,4 @@
-// Public API of `fast-lint/embed`: the embedding API without Node APIs (no file system, no ruleset files), for hosts
+// Public API of `@api-spec/lint/embed`: the embedding API without Node APIs (no file system, no ruleset files), for hosts
 // that lint documents they have parsed, in a worker or a browser.
 
 export { lintDocument, lintOperation } from "./embed.ts"

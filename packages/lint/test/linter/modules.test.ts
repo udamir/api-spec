@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { moduleFile, recordModules } from "../../src/linter/modules.ts"
 
-const base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-modules-")))
+const base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-modules-")))
 
 afterAll(() => rmSync(base, { recursive: true, force: true }))
 

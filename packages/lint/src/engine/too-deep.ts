@@ -1,18 +1,17 @@
-// Documents nested deeper than the JavaScript stack allows. The query walk, the model crawl and reference resolution
+// Documents nested deeper than the JavaScript stack allows. Format detection, the rule walks and result mapping may
 // recurse once per level; a stack overflow there (outside a rule's function, whose errors are `rule-error` results)
-// would reject the whole run, as it crashes Spectral. Instead the stage stops, the run keeps the results of the other
-// stages (and what the stage reported before it stopped), and the document gets one `document-too-deep` error.
+// would reject the whole run. Instead the stage stops, the run keeps the results of the other stages (and what the
+// stage reported before it stopped), and the document gets one `document-too-deep` error.
 
 import { EMPTY_RANGE, type LintResult, type ParsedDocument } from "../core/index.ts"
 
 export const TOO_DEEP = "document-too-deep"
 
 /** The stages of a run that can stop at the stack limit. */
-export type Stage = "formats" | "spectral" | "native" | "results"
+export type Stage = "formats" | "native" | "results"
 
 const STAGE_NAMES: Readonly<Record<Stage, string>> = {
   formats: "format detection",
-  spectral: "the Spectral rules",
   native: "the native rules",
   results: "result mapping",
 }

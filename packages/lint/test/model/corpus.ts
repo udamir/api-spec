@@ -1,15 +1,16 @@
-// Corpus support: the documents of FAST_LINT_CORPUS and of selected FAST_LINT_TEST_CORPUS suites (every suite with
-// FAST_LINT_FULL=1), parsed once.
+// Corpus support: the documents of ASPEC_LINT_CORPUS and of selected ASPEC_LINT_TEST_CORPUS suites (every suite with
+// ASPEC_LINT_FULL=1), parsed once.
 
-import { parse } from "@stoplight/yaml"
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
+import { parseYaml } from "../../src/parse/index.ts"
+import { TEST_CORPUS } from "../support/siblings.ts"
+
+export { TEST_CORPUS }
 
 export const CORPUS =
-  process.env["FAST_LINT_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache"
-export const TEST_CORPUS =
-  process.env["FAST_LINT_TEST_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/fast-linter-test-corpus"
-export const FULL = process.env["FAST_LINT_FULL"] === "1"
+  process.env["ASPEC_LINT_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache"
+export const FULL = process.env["ASPEC_LINT_FULL"] === "1"
 
 /** Suites of the test corpus that hold whole API documents. */
 const SUITES = [
@@ -45,14 +46,14 @@ export interface CorpusDocument {
 const load = (root: string, path: string): CorpusDocument | undefined => {
   const text = readFileSync(path, "utf8")
   try {
-    const data: unknown = path.endsWith(".json") ? JSON.parse(text) : parse(text)
+    const data: unknown = path.endsWith(".json") ? JSON.parse(text) : parseYaml(text, path).data
     return { name: relative(root, path), data, bytes: text.length }
   } catch {
     return undefined
   }
 }
 
-/** Every parseable corpus document (FAST_LINT_CORPUS, and the test-corpus suites), sorted by path. */
+/** Every parseable corpus document (ASPEC_LINT_CORPUS, and the test-corpus suites), sorted by path. */
 export const corpusDocuments = (): CorpusDocument[] => {
   const files: [string, string][] = []
   if (existsSync(CORPUS)) {

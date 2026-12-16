@@ -1,92 +1,50 @@
 # Migrating from Redocly CLI
 
-aspec lint reads `redocly.yaml` as Redocly CLI 2.87.0 resolves it for `redocly lint`: the presets (`minimal`, `recommended`, `recommended-strict`, `all`, `spec`), every built-in rule with its options, the version sections (`oas2Rules`, `oas3_0Rules`, …, `async2Rules`, `arazzo1Rules`), `apis` with their own rules, configurable rules (`rule/…` assertions), plugin presets and assertion functions, and `.redocly.lint-ignore.yaml`. On Redocly's own tests and on a reference corpus the results are Redocly's (rule, severity, file, pointer, message): Redocly's rule unit tests and `redocly lint` e2e cases run in `packages/cli/test/lint/redocly-parity.test.ts`; the corpus differential per preset is in STATUS.md (recommended: 15,655 of 15,680 problems).
+Your `redocly.yaml` can stay as it is: aspec lint runs it through Redocly's own package. Or you convert it to aspec lint's native rules with `aspec lint convert`. Both are described here; the [overview](README.md) covers what the two have in common.
 
-## Drop-in: keep `redocly.yaml`
+## Keep `redocly.yaml`
 
-1. Install: `npm install --save-dev @api-spec/cli`.
-2. Run aspec lint where you ran Redocly:
+1. Install the command line and Redocly's package as dev dependencies:
 
    ```bash
-   redocly lint openapi.yaml --format=github-actions
-   aspec lint openapi.yaml --compat redocly --format github-actions
+   pnpm add -D @api-spec/cli @redocly/openapi-core
    ```
 
-   Without `--ruleset`, aspec lint finds `redocly.yaml` in the working directory (and `.spectral.*` beside it, if you have both: the two are merged, and a rule they set differently runs once at the stricter severity, D-55). `--ruleset path/to/redocly.yaml` is Redocly's `--config`.
+2. Run `aspec lint` on your documents:
 
-3. **Output.** `--compat redocly` writes `redocly lint`'s output: `codeframe` by default, Redocly's `stylish`, `json`, `markdown`, `github-actions`, `junit`, `checkstyle`, `codeclimate`, `summary` layouts, `--max-problems` (default 100), the `validating …` / `validated in …` lines and Redocly's totals. Without it, a `redocly.yaml` lints with Redocly's rules and results and aspec lint's reporters (`stylish`, `sarif`, …).
+   ```bash
+   aspec lint openapi.yaml                                  # the redocly.yaml of the working directory
+   aspec lint openapi.yaml --ruleset config/redocly.yaml --format github-actions
+   ```
 
-4. **Ignore file.** `.redocly.lint-ignore.yaml` next to `redocly.yaml` (else in the working directory) suppresses problems by file, rule and pointer as in Redocly; `--generate-ignore-file` writes it the way Redocly does, and `--report-unused-suppressions` lists entries that no longer match anything. `--ignore-file <file>` names another one.
+Without `--ruleset` and without an `aspec-lint.yaml`, aspec lint finds the `redocly.yaml` of the working directory and runs it through Redocly (beside a `.spectral.*` file, if there is one too: each runs through its own tool). Everything in the file is Redocly's business: presets, rule options, version sections, `apis`, configurable rules, plugins, and `.redocly.lint-ignore.yaml`, which Redocly reads itself. aspec lint needs the documents on the command line; the `apis` of `redocly.yaml` still apply to the documents you give.
 
-### What is supported
+The results come in aspec lint's output formats, each marked with the tool `redocly`. The exit status follows `--fail-severity` (default `error`).
 
-| Redocly | aspec lint |
-|---|---|
-| built-in rules, presets, per-version sections, `apis.<alias>` with `root` | the same |
-| rule options (`operation-4xx-response: { validateWebhooks: true }`, `boolean-parameter-prefixes: { prefixes: [...] }`, `path-segment-plural`, mime-type rules' `allowedValues`, …) | the same, validated as Redocly does |
-| configurable rules (`rule/…`: `subject`, `where`, `assertions`, `message`, `suggest`) | the same, with Redocly's messages (D-103) |
-| plugins | `configs` (presets) and `assertions` (custom assertion functions) work; **plugin rules (visitors) and preprocessors are refused** with a message: they need Redocly's visitor API, which aspec lint does not run. Decorators only run in `redocly bundle` and are ignored |
-| `extends` of local and remote configuration files | local files; remote ones from allowed hosts only |
-| `redocly lint` options | `--config` → `--ruleset`; `--format`, `--max-problems`, `--generate-ignore-file` the same; `--skip-rule`, `--skip-preprocessor`, `--extends` are not options: set the rules in the configuration |
+To add aspec lint's own rules beside it, write an `aspec-lint.yaml` that imports it (`aspec lint migrate --write` does it) and extend a native preset there:
 
-### Exit status
+```yaml
+# aspec-lint.yaml
+extends: [aspec:recommended]
+import: [redocly.yaml]
+```
 
-0 when there is no error (warnings pass, as in Redocly), 1 with errors (`--fail-severity warn` fails on warnings too), 2 for usage errors and files that cannot be read (Redocly exits 1 for a missing file; D-41).
+Redocly's presets can also be extended from `aspec-lint.yaml` (`extends: [redocly:recommended]`), with rule settings in its `rules` passed to Redocly. Results of Redocly's rules can be accepted in `.aspec-lint-ignore.yaml` as `redocly:<rule>` ([ignore file](../reference/aspec-lint-yaml.md#ignore-file)).
 
-### Known differences
-
-- `aspec lint` needs the documents on the command line: without arguments `redocly lint` lints every `apis.<alias>.root`, aspec lint lints nothing (the `apis` sections still apply to the documents you give).
-- Results come in aspec lint's order, not Redocly's walk order (D-107); every comparison matches problems as sets.
-- `json`'s `version` field is aspec lint's version.
-- The remaining corpus differences per preset (a few dozen problems of 15,680 for `recommended`) are listed with their causes in STATUS.md and `test/support/redocly-differential-known.ts`.
-
-## Native: `aspec lint migrate --native`
+## Convert to native rules
 
 ```bash
-aspec lint migrate --native openapi.yaml    # the new aspec-lint.yaml, what changes per rule, and the results compared
-aspec lint migrate --native --write
+aspec lint convert redocly.yaml                           # the aspec-lint.yaml on stdout, the report on stderr
+aspec lint convert redocly.yaml --verify openapi.yaml     # also lint a document both ways and compare per rule
+aspec lint convert redocly.yaml --keep import --write     # write aspec-lint.yaml; redocly.yaml stays imported
 ```
 
-The new `aspec-lint.yaml` keeps importing `redocly.yaml` and names its ignore file:
+What the converter does with `redocly.yaml`:
 
-```yaml
-import:
-  - redocly.yaml
-rules:
-  document-schema: { severity: error, options: {"validator":"type-tree"} }
-  tag-description: error
-  no-unused-components: warn
-ignoreFiles:
-  - .redocly.lint-ignore.yaml
-```
+- A preset in `extends` (`minimal`, `recommended`, `recommended-strict`, `all`, `spec`; `recommended` when a root file has no `extends`) becomes a native preset with settings that follow the preset's selection; its rules without a native counterpart are reported.
+- Built-in rule settings become settings of the native rules they map to (`operation-4xx-response` → `operation-response-client-error`), with their options where the native rule has the option; the version sections are read with the versions they apply to.
+- Configurable rules (`rule/<name>` with `subject`, `where`, `assertions`, `message`, `severity`) become native declarative rules on the kinds of their subject; a rule that calls plugin assertion functions is reported.
+- `apis` with a `root` become `apis` entries of `aspec-lint.yaml` with their settings.
+- With `--keep import`, a `redocly.yaml` with rules that did not convert is also imported, so Redocly keeps running it.
 
-Every built-in rule `redocly.yaml` enables is set by its aspec lint id (`struct` → `document-schema`, `no-server-example.com` stays, `security-defined` → `operation-security-defined` and `operation-security-required`), with the options that keep Redocly's behaviour (`document-schema`'s Redocly type tree, `no-unused-components` counting discriminator mappings) and aspec lint's messages. Rules stay Redocly's (through the import) when they are set per API (`apis`), set differently per version section, also check OpenAPI 3.0 `x-webhooks` (Redocly-only behaviour, D-57), or have no native implementation; your `rule/…` assertions stay Redocly's too. The ignore file keeps working: its Redocly ids suppress the native rules they are aliases of.
-
-On Redocly's own test configurations, `--native` results are at the same place as Redocly's for 96 % (the rest are rules whose native check differs, listed by the command); identical in every field for 73 % (e2e) and 51 % (unit tests), the others differing in the message wording.
-
-To keep Redocly's results exactly but on aspec lint's configuration, use `aspec lint migrate --write` (no `--native`).
-
-## Configurable rules: `aspec lint convert`
-
-`aspec lint convert redocly.yaml openapi.yaml` writes each `rule/…` configurable rule into `aspec-lint.yaml` in the Redocly dialect (`dialect: redocly`, with the spec versions it is configured for): the same definition compiled by the same dialect, so its problems stay Redocly's. Rules that call plugin assertion functions, that `apis` sets per API, or that version sections configure differently stay in `redocly.yaml` through the import. The conversion is verified on the documents (exit 1 on a difference); see [`aspec lint convert`](convert.md).
-
-## CI (GitHub Actions)
-
-```yaml
-name: API lint
-on: [pull_request]
-jobs:
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - uses: actions/cache@v4
-        with:
-          path: node_modules/.cache/aspec/lint
-          key: aspec-lint-${{ github.head_ref || github.ref_name }}
-      - run: npm install --save-dev @api-spec/cli
-      # was: npx @redocly/cli lint --format=github-actions
-      - run: npx aspec lint openapi.yaml --compat redocly --format github-actions
-```
+The guide to the converter, its options and its report: [`aspec lint convert`](convert.md).

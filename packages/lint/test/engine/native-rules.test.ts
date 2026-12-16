@@ -23,9 +23,9 @@ const document = {
 }
 
 /** Native rules of the v1 API on the default engine (the tree engine's walk through the v1 adapter, stage T7). */
-const run = async (rules: NativeRule[], stats?: LintStats) =>
+const run = async (rules: NativeRule[], stats?: LintStats, data: unknown = document) =>
   lint(
-    await memoryBundle(memoryDocument(SOURCE, document)),
+    await memoryBundle(memoryDocument(SOURCE, data)),
     ruleset(rules, { formats: [oas3] }),
     stats === undefined ? {} : { stats },
   )
@@ -42,17 +42,18 @@ describe("native rules", () => {
   it("runs each rule once per node, also when it subscribes to the format kind and the canonical kind", async () => {
     const seen: string[] = []
     const rule = nativeRule("op", ["oas:Operation", "Operation", "oas:Operation"], {
+      message: "{property} {error}",
       check: (node, context) => {
         seen.push(node.pointer())
-        context.report({ message: `{{property}} ${String(node.get("name"))}` })
+        context.report({ message: String(node.get("name")) })
       },
     })
     const stats: LintStats = { visited: 0, replayed: 0, calls: 0, memoHits: 0, resolved: false }
     const results = await run([rule], stats)
     expect(seen).toEqual(["/paths/~1pets/get", "/paths/~1pets/post"])
     expect(brief(results)).toEqual([
-      `op 1 paths//pets/get get list @${SOURCE}`,
-      `op 1 paths//pets/post post create @${SOURCE}`,
+      `op 1 paths//pets/get "get" list @${SOURCE}`,
+      `op 1 paths//pets/post "post" create @${SOURCE}`,
     ])
   })
 
@@ -106,8 +107,8 @@ describe("native rules", () => {
     ]
     expect(brief(await run(rules))).toEqual([
       `rule-error 0  Rule "a-create": create threw an exception: no state @${SOURCE}`,
-      `rule-error 0  Rule "d-report": report() needs a message string @${SOURCE}`,
       `rule-error 0  Rule "c-finalize": finalize threw an exception: late @${SOURCE}`,
+      `rule-error 0  Rule "d-report": report() needs a message string @${SOURCE}`,
       `rule-error 0 paths//pets/get Rule "b-check": check threw an exception: bad node @${SOURCE}`,
     ])
   })
@@ -157,7 +158,8 @@ describe("native rules", () => {
         seen.push(values?.bundlePath(["paths", "/pets", "get", "responses", "200", "description"]))
       },
     })
-    await run([rule])
+    // a copy: the first resolved tree of this document object is the rule's, built from the reference graph's sites
+    await run([rule], undefined, structuredClone(document))
     expect(seen).toEqual([["components", "responses", "Ok", "description"]])
   })
 })

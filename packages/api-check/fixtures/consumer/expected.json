@@ -99,20 +99,14 @@
     ]
   },
   "@api-spec/lint": [
-    "no-empty-servers 1 /servers",
-    "info-contact 1 /info/contact",
-    "info-license 1 /info/license",
+    "server-url-present 1 ",
     "info-description 1 /info",
-    "operation-description 1 /paths/~1pets/get/description",
-    "operation-summary 1 /paths/~1pets/get/summary",
-    "operation-tag-defined 1 /paths/~1pets/get/tags/0",
-    "operation-4xx-response 1 /paths/~1pets/get/responses",
-    "operation-description 1 /paths/~1pets/post/description",
-    "operation-operationId 1 /paths/~1pets/post/operationId",
-    "operation-summary 1 /paths/~1pets/post/summary",
-    "operation-tag-defined 1 /paths/~1pets/post/tags/0",
-    "operation-4xx-response 1 /paths/~1pets/post/responses",
-    "no-unused-components 1 /components/schemas/Pet",
-    "valid-schema-example 1 /components/schemas/Pet/example"
+    "operation-summary 1 /paths/~1pets/get",
+    "operation-tag-declared 1 /paths/~1pets/get/tags/0",
+    "operation-id-present 1 /paths/~1pets/post",
+    "operation-summary 1 /paths/~1pets/post",
+    "operation-tag-declared 1 /paths/~1pets/post/tags/0",
+    "component-used 0 /components/schemas/Pet",
+    "example-matches-schema 0 /components/schemas/Pet/example"
   ]
 }

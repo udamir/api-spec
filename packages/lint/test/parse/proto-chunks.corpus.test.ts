@@ -1,6 +1,6 @@
 // A module built in chunks is the module built in one piece, on real modules: buf's lint testdata (every module of
-// two files or more, cut into 2, 3 and 7 chunks built in this thread) and, with FAST_LINT_FULL=1, googleapis
-// (FAST_LINT_GOOGLEAPIS, 7,466 files) in 8 worker threads. Skipped when the corpus is not there.
+// two files or more, cut into 2, 3 and 7 chunks built in this thread) and, with ASPEC_LINT_FULL=1, googleapis
+// (ASPEC_LINT_GOOGLEAPIS, 7,466 files) in 8 worker threads. Skipped when the corpus is not there.
 
 import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
@@ -9,14 +9,11 @@ import { buildChunk } from "../../src/parse/proto/chunk.ts"
 import { loadProtoModule } from "../../src/parse/proto/module.ts"
 import { findProtoModules } from "../../src/parse/proto/modules.ts"
 import { expectSame } from "./chunk-helpers.ts"
+import { GOOGLEAPIS_CORPUS, TEST_CORPUS } from "../support/siblings.ts"
 
-const TEST_CORPUS =
-  process.env["FAST_LINT_TEST_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/fast-linter-test-corpus"
 const LINT = join(TEST_CORPUS, "buf/private/bufpkg/bufcheck/testdata/lint")
-const GOOGLEAPIS =
-  process.env["FAST_LINT_GOOGLEAPIS"] ??
-  "/Users/damiryusipov/devProjects/jsProjects/github/fast-lint-bench/corpus/googleapis"
-const FULL = process.env["FAST_LINT_FULL"] === "1"
+const GOOGLEAPIS = process.env["ASPEC_LINT_GOOGLEAPIS"] ?? join(GOOGLEAPIS_CORPUS, "googleapis")
+const FULL = process.env["ASPEC_LINT_FULL"] === "1"
 
 describe.skipIf(!existsSync(LINT))("buf lint testdata in chunks", () => {
   it("gives the documents of one build", async () => {

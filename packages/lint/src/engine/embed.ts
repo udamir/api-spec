@@ -1,4 +1,4 @@
-// `lintDocument` for hosts that have already parsed (and bundled) a document (design 02 §2.12, F19): the data is
+// `lintDocument` for hosts that have already parsed (and bundled) a document: the data is
 // read, not modified; references to other files are read only through the host's `readFile` and `parse`.
 
 import { isObjectLike, type LintResult, type ParsedDocument, type Ruleset } from "../core/index.ts"
@@ -14,7 +14,7 @@ const TERMINATE = { terminate: true }
 export const hasRefs = (data: unknown): boolean => {
   const seen = new WeakSet<object>()
   let found = false
-  // json-crawl with one reused context (D-12): stops at the first `$ref`
+  // json-crawl with one reused context: stops at the first `$ref`
   syncCrawl(
     data,
     (ctx: CrawlContext<{}>) => {

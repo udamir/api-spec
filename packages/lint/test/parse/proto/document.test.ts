@@ -23,7 +23,6 @@ describe("protoDocument", () => {
       sourceMap: result.sourceMap,
       files: new Map([["a.proto", "/r/a.proto"]]),
       own: new Set(["a.proto"]),
-      lint: undefined,
       directives: [],
     })
     expect(doc.diagnostics.map((d) => [d.message, d.severity, d.source, d.range.start.line, d.path])).toEqual([

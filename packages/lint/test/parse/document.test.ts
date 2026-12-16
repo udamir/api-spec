@@ -1,47 +1,18 @@
-import { createRequire } from "node:module"
 import { describe, expect, it } from "vite-plus/test"
-import { parseDocument, spectralParserFor } from "../../src/parse/document.ts"
-import { LineIndex } from "../../src/parse/lines.ts"
+import { isJsonSource, parseDocument } from "../../src/parse/index.ts"
 
-const require = createRequire(import.meta.url)
-const { lineForPosition } = require("@stoplight/yaml/lineForPosition") as {
-  lineForPosition: (position: number, lines: number[]) => number
-}
-
-describe("parser choice", () => {
-  it("parses every linted document as YAML and referenced documents by extension, as Spectral does", () => {
-    expect(spectralParserFor("/a/api.json", false)).toBe("yaml")
-    expect(spectralParserFor("/a/api.json", true)).toBe("json")
-    expect(spectralParserFor("https://x.io/a.json/", true)).toBe("json")
-    expect(spectralParserFor("C:\\a\\b.json", true)).toBe("json")
-    expect(spectralParserFor("/a/b.JSON", true)).toBe("yaml")
-    expect(spectralParserFor("https://x.io/a.json?x=1", true)).toBe("yaml")
-    expect(spectralParserFor("/a/.json", true)).toBe("yaml")
-    expect(spectralParserFor("/a/b", true)).toBe("yaml")
-    expect(spectralParserFor(null, true)).toBe("yaml")
-    expect(parseDocument('{"a": 1,}', "/x.json").parser).toBe("yaml")
-    expect(parseDocument('{"a": 1,}', "/x.json", { referenced: true }).parser).toBe("json")
-    expect(parseDocument("a: 1", "/x.yaml", { referenced: true }).data).toEqual({ a: 1 })
-  })
-})
-
-describe("line indexes", () => {
-  it("count lines as @stoplight/yaml does: only \\n ends a line", () => {
-    for (const text of ["", "a", "a\n", "\n\n", "ab\ncd\r\nef\rg\n", "x\n\ny\nz"]) {
-      const lines = new LineIndex(text)
-      const lineMap = [...lines.starts.slice(1), text.length + 1]
-      for (let offset = 0; offset <= text.length; offset++) {
-        expect(lines.position(offset).line).toBe(lineForPosition(offset, lineMap))
-      }
-      expect(lines.lineMapEntry(lines.starts.length - 1)).toBe(text.length + 1)
-      expect(lines.lineMapEntry(lines.starts.length)).toBeNaN()
-    }
-  })
-
-  it("count \\r\\n and a lone \\r as line ends for JSON", () => {
-    const lines = new LineIndex("a\r\nb\rc\nd", true)
-    expect(lines.starts).toEqual([0, 3, 5, 7])
-    expect(lines.range(3, 6)).toEqual({ start: { line: 1, character: 0 }, end: { line: 2, character: 1 } })
-    expect(new LineIndex("a\nb", true).starts).toEqual([0, 2])
+describe("parseDocument", () => {
+  it("reads a `.json` source as JSON, any other as YAML", () => {
+    expect(isJsonSource("/a/api.json")).toBe(true)
+    expect(isJsonSource("C:\\a\\API.JSON")).toBe(true)
+    expect(isJsonSource("https://example.com/api.json?raw=1#/x")).toBe(true)
+    expect(isJsonSource("https://example.com/api.yaml?as=.json")).toBe(false)
+    expect(isJsonSource("/a/api.json.yaml")).toBe(false)
+    expect(isJsonSource(null)).toBe(false)
+    // a comma after the value: an error in JSON, a flow sequence in YAML
+    expect(parseDocument("[1],", "/a.json").diagnostics).toHaveLength(1)
+    expect(parseDocument("a: 1", "/a.json").diagnostics[0]?.message).toBe("Invalid JSON: an unexpected character")
+    expect(parseDocument("a: 1", "/a.yaml").data).toEqual({ a: 1 })
+    expect(parseDocument('{"a": 1}', null).data).toEqual({ a: 1 })
   })
 })

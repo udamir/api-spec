@@ -41,10 +41,9 @@ const PET = 'type: object\ndescription: ""\n'
 
 const RULES = `rules:
   no-empty-description:
-    given: "$..description"
+    on: [Type, Api]
     severity: error
-    then:
-      function: truthy
+    then: { property: description, minLength: 1 }
 `
 
 const CODE_RULES = `functions: [check]
@@ -97,19 +96,20 @@ const entries = (): string[] => {
   }
 }
 
-const cached = (options: LintOptions = {}) => createLinter({ cwd: base, cache, ruleset: "rules.yaml", ...options })
+const cached = (options: LintOptions = {}) =>
+  createLinter({ cwd: base, cache, ruleset: "native/aspec-lint.yaml", ...options })
 
 const isHit = (results: readonly Result[]): boolean => results[0]?.code === "cached"
 
 beforeAll(async () => {
-  base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-results-")))
+  base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-results-")))
   cache = join(base, ".cache")
   write({
     "api/openapi.yaml": API,
     "api/schemas/pet.yaml": PET,
-    "rules.yaml": RULES,
+    "native/aspec-lint.yaml": RULES,
     "code/rules.yaml": CODE_RULES,
-    "code/functions/check.js": "module.exports = (info) => (info.title ? [] : [{ message: 'no title' }])\n",
+    "code/functions/check.js": "export default (info) => (info.title ? [] : [{ message: 'no title' }])\n",
     "remote.yaml": "",
     "proto/shop/v1/shop.proto": 'syntax = "proto3";\npackage shop.v1;\nmessage Item { string itemName = 1; }\n',
   })
@@ -125,9 +125,9 @@ afterAll(() => {
 
 describe("result cache", () => {
   it("answers an unchanged document from the cache, with the results and rules of a fresh run", async () => {
-    const fresh = createLinter({ cwd: base, ruleset: "rules.yaml" })
+    const fresh = createLinter({ cwd: base, ruleset: "native/aspec-lint.yaml" })
     const expected = await fresh.lint("api/openapi.yaml")
-    expect(expected.map((result) => result.code)).toContain("invalid-ref")
+    expect(expected.map((result) => result.code)).toContain("unresolved-reference")
     const first = cached()
     expect(await first.lint("api/openapi.yaml")).toStrictEqual(expected)
     expect(entries()).toHaveLength(1)
@@ -153,7 +153,7 @@ describe("result cache", () => {
     write({ "api/schemas/later.yaml": "type: string\n" })
     const appeared = await linter.lint("api/openapi.yaml")
     expect(isHit(appeared)).toBe(false)
-    expect(appeared.map((result) => result.code)).not.toContain("invalid-ref")
+    expect(appeared.map((result) => result.code)).not.toContain("unresolved-reference")
     rmSync(join(base, "api/schemas/later.yaml"))
     write({ "api/openapi.yaml": API, "api/schemas/pet.yaml": PET })
   })
@@ -162,16 +162,16 @@ describe("result cache", () => {
     await cached().lint("api/openapi.yaml")
     mark()
     expect(isHit(await cached().lint("api/openapi.yaml"))).toBe(true)
-    write({ "rules.yaml": RULES.replace("severity: error", "severity: warn") })
+    write({ "native/aspec-lint.yaml": RULES.replace("severity: error", "severity: warn") })
     expect(isHit(await cached().lint("api/openapi.yaml"))).toBe(false)
-    write({ "rules.yaml": RULES })
+    write({ "native/aspec-lint.yaml": RULES })
     expect(isHit(await cached({ references: "ignore" }).lint("api/openapi.yaml"))).toBe(false)
     expect(isHit(await cached({ ignoreUnknownFormat: true }).lint("api/openapi.yaml"))).toBe(false)
     const code = { ruleset: "code/rules.yaml" }
     expect((await cached(code).lint("api/openapi.yaml")).map((result) => result.code)).toEqual(["invalid-ref"])
     mark()
     expect(isHit(await cached(code).lint("api/openapi.yaml"))).toBe(true)
-    write({ "code/functions/check.js": "module.exports = () => []\n// edited\n" })
+    write({ "code/functions/check.js": "export default () => []\n// edited\n" })
     expect(isHit(await cached(code).lint("api/openapi.yaml"))).toBe(false)
   })
 
@@ -191,7 +191,7 @@ describe("result cache", () => {
     await cached().lint({ text: API, source: join(base, "api/openapi.yaml") })
     await cached().lint("proto")
     await cached().lint("proto/shop/v1/shop.proto")
-    const ruleset = await createLinter({ cwd: base, ruleset: "rules.yaml" }).ruleset()
+    const ruleset = await createLinter({ cwd: base, ruleset: "native/aspec-lint.yaml" }).ruleset()
     await cached(ruleset === undefined ? {} : { ruleset: asLoaded(ruleset.ruleset) }).lint("api/openapi.yaml")
     expect(entries()).toEqual([])
     write({
@@ -204,13 +204,15 @@ describe("result cache", () => {
 
   it("resolves the cache directory and documents against the working directory by default", async () => {
     const file = join(base, "api/openapi.yaml")
-    const linter = createLinter({ cache, ruleset: join(base, "rules.yaml") })
-    expect(await linter.lint(file)).toStrictEqual(await createLinter({ ruleset: join(base, "rules.yaml") }).lint(file))
+    const linter = createLinter({ cache, ruleset: join(base, "native/aspec-lint.yaml") })
+    expect(await linter.lint(file)).toStrictEqual(
+      await createLinter({ ruleset: join(base, "native/aspec-lint.yaml") }).lint(file),
+    )
   })
 
   it("reports unreadable documents as a run without the cache does", async () => {
     await expect(cached().lint("none.yaml")).rejects.toMatchObject({ code: "document-unreadable" })
-    await expect(lint("none.yaml", { cwd: base, ruleset: "rules.yaml" })).rejects.toMatchObject({
+    await expect(lint("none.yaml", { cwd: base, ruleset: "native/aspec-lint.yaml" })).rejects.toMatchObject({
       code: "document-unreadable",
     })
   })

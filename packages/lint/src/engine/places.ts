@@ -1,6 +1,7 @@
-// Where raw paths are written (spectral-core `processTargetResults`' associated item: resolved path → written node →
-// bundle source map → file), and the location conventions beyond Spectral's (design 13 F1, F2, F6): the missing
-// member kept in a result's path, key ranges, related locations, places in a file of the bundle.
+// Where a rule result is written. A path of the walked data (the bundle, or the resolved tree, whose paths map back to
+// the bundle first) goes through the bundle source map to the file it is written in and the path there; a member
+// that does not exist is kept in the path, while the range is the closest existing node's. A report at the key of a
+// member gets the key's range. A place in a file (`FileLocation`) is located in that file directly.
 
 import {
   EMPTY_RANGE,
@@ -10,136 +11,83 @@ import {
   type ParsedDocument,
   type Range,
   type RelatedLocation,
-  type RuleLocations,
 } from "../core/index.ts"
-import type { Bundle, Inventory } from "../resolve/index.ts"
-import { closestPath, decodePath } from "./print.ts"
+import type { Bundle } from "../resolve/index.ts"
 import type { RawPlace, Tree } from "./sink.ts"
 
 export interface PlaceEnv {
-  /** The entry document: Spectral's unresolved tree and document. */
-  readonly entry: ParsedDocument
-  readonly inventory: Inventory
-  /** The tree resolved rules ran on (Spectral's resolved tree; the entry data when not dereferenced). */
-  readonly resolvedTree: () => unknown
-  /** False for ProtoAPI, which is never dereferenced: resolved paths map like unresolved ones. */
-  readonly dereferenced: boolean
-  /** The documents of the bundle by source, for places in a file. */
+  readonly bundle: Bundle
+  /** The bundle path of a path of the resolved tree. */
+  readonly bundlePath: (path: JsonPath) => JsonPath
+  /** The parsed documents of the bundle by source. */
   readonly bySource: () => ReadonlyMap<string | null, ParsedDocument>
 }
 
-/** Where a raw path is written: Spectral's associated item. */
+/** A place in a file: its source (`null`: source-less), its path there, its range and whether the range is a key's. */
 export interface Located {
-  readonly document: ParsedDocument
-  /** The deepest existing node. */
+  readonly source: string | null
   readonly path: JsonPath
-  /** Spectral's `missingPropertyPath`; undefined when there is no associated item. */
-  readonly missingPropertyPath: JsonPath | undefined
-  /** The requested node in `document`, missing members included (F1). */
-  readonly member: JsonPath
-  /** False when Spectral found no associated item: the result has no source. */
-  readonly sourced: boolean
+  readonly range: Range
+  readonly onKey: boolean
+  /** The place is written in the entry document. */
+  readonly inEntry: boolean
 }
 
-const fromInventory = (env: PlaceEnv, path: JsonPath, resolved: boolean): Located => {
-  const origin = env.inventory.origin(path, resolved)
-  if (origin === null) {
-    const closest = closestPath(env.resolvedTree(), path)
-    return { document: env.entry, path: closest, missingPropertyPath: undefined, member: path, sourced: false }
-  }
-  const missingPropertyPath = origin.missing.length === 0 ? origin.path : [...origin.path, ...origin.missing]
+/** Result paths name every segment as a string (a pointer's tokens). */
+const stringPath = (path: JsonPath): string[] => path.map(String)
+
+/** The location of the key of the member at `path`, when the report is on a key and the document has key ranges. */
+const keyLocation = (document: ParsedDocument | undefined, path: JsonPath, onKey: boolean): Location | undefined =>
+  onKey && path.length > 0 ? document?.locateKey?.(path, true) : undefined
+
+/** A place of the walked data. `onKey`: the range of the member's key, where the document has one. */
+export const locateInTree = (env: PlaceEnv, tree: Tree, raw: JsonPath, onKey: boolean): Located => {
+  const path = tree === "model-resolved" ? env.bundlePath(raw) : raw
+  const { bundle } = env
+  const origin = bundle.origin(path)
+  const document = bundle.document
+  const key = keyLocation(document, path, onKey)
+  const location: Location | undefined = key ?? document.locate(path, true)
   return {
-    document: origin.document,
-    path: origin.path,
-    missingPropertyPath,
-    member: missingPropertyPath,
-    sourced: true,
+    source: location?.source ?? origin.source,
+    path: stringPath(origin.path),
+    range: location?.range ?? EMPTY_RANGE,
+    onKey: key !== undefined,
+    inEntry: origin.source === bundle.entry.source,
   }
 }
 
-/** A raw path of a tree, decoded as Spectral decodes result paths. */
-export const locateInTree = (env: PlaceEnv, tree: Tree, raw: JsonPath): Located => {
-  const path = decodePath(raw)
-  if (tree === "unresolved") {
-    const closest = closestPath(env.entry.data, path)
-    return { document: env.entry, path: closest, missingPropertyPath: path, member: path, sourced: true }
-  }
-  return fromInventory(env, path, tree === "model-raw" ? false : env.dereferenced)
-}
-
-/** The documents of a bundle by source, built on first use (every document of a bundle has its own source). */
+/** The parsed documents of a bundle by source (the first of a source), built on first use. */
 export const sourceIndex = (bundle: Bundle): (() => ReadonlyMap<string | null, ParsedDocument>) => {
   let index: Map<string | null, ParsedDocument> | undefined
-  return () => {
-    if (index !== undefined) return index
-    index = new Map()
-    for (const document of bundle.sources.values()) index.set(document.source, document)
-    return index
+  return () =>
+    (index ??= new Map([...bundle.sources.values()].toReversed().map((document) => [document.source, document])))
+}
+
+/** A place in a file of the bundle, as a report names it. */
+export const locateInFile = (env: PlaceEnv, place: FileLocation, onKey: boolean): Located => {
+  const document = env.bySource().get(place.source)
+  const key = keyLocation(document, place.path, onKey)
+  const location = key ?? document?.locate(place.path, true)
+  return {
+    source: location?.source ?? place.source,
+    path: stringPath(place.path),
+    range: location?.range ?? EMPTY_RANGE,
+    onKey: key !== undefined,
+    inEntry: place.source === env.bundle.entry.source,
   }
 }
 
-/** A document a place names that the bundle does not have: no data, no ranges. */
-const unknownDocument = (source: string | null, entry: ParsedDocument): ParsedDocument => ({
-  source,
-  data: undefined,
-  diagnostics: [],
-  index: entry.index,
-  locate: () => undefined,
-})
-
-/** A place in a file of the bundle (its own path, not the bundle's). */
-export const locateInFile = (env: PlaceEnv, location: FileLocation): Located => {
-  const document = env.bySource().get(location.source) ?? unknownDocument(location.source, env.entry)
-  const path = closestPath(document.data, location.path)
-  return { document, path, missingPropertyPath: location.path, member: location.path, sourced: true }
-}
-
-/**
- * The node's location. Spectral asks for the closest range, which only its `Json` parser honours (adapters README
- * "closest"). A document can span files (a ProtoAPI module), so the source is the location's.
- */
-export const locationOf = (located: Located): Location | undefined => {
-  const { document, path } = located
-  return document.locate(path, document.parser !== "yaml")
-}
-
-/** The result's source: none without an associated item (Spectral), else the file the node is written in. */
-export const sourceOf = (located: Located, location: Location | undefined): string | undefined =>
-  located.sourced ? ((location === undefined ? located.document.source : location.source) ?? undefined) : undefined
-
-/** The range of the key of the closest node (Redocly's `reportOnKey`); the node's own range where it has no key. */
-export const keyRange = (located: Located, location: Location | undefined): Range =>
-  located.document.locateKey?.(located.path, true)?.range ?? location?.range ?? EMPTY_RANGE
-
-/** A result's path under the rule's conventions: the missing member kept (F1) or the closest node (Spectral). */
-export const resultPath = (located: Located, locations: RuleLocations | undefined): JsonPath =>
-  locations?.missingMember === "member" ? located.member : located.path
-
-const relatedLocation = (place: RawPlace, tree: Tree, env: PlaceEnv, locations: RuleLocations): RelatedLocation => {
-  const located = place.location === undefined ? locateInTree(env, tree, place.path) : locateInFile(env, place.location)
-  const location = locationOf(located)
-  const source = sourceOf(located, location)
-  const onKey = place.onKey && locations.keys === true
+/** A related place of a report: in a file, or a path of the same tree as the result's. */
+export const relatedOf = (env: PlaceEnv, tree: Tree, place: RawPlace, keys: boolean): RelatedLocation => {
+  const onKey = keys && place.onKey
+  const located =
+    place.location === undefined ? locateInTree(env, tree, place.path, onKey) : locateInFile(env, place.location, onKey)
   return {
-    ...(source === undefined ? {} : { source }),
-    path: resultPath(located, locations),
-    range: onKey ? keyRange(located, location) : (location?.range ?? EMPTY_RANGE),
-    ...(onKey ? { onKey } : {}),
+    ...(located.source === null ? {} : { source: located.source }),
+    path: located.path,
+    range: located.range,
+    ...(located.onKey ? { onKey: true } : {}),
     ...(place.message === undefined ? {} : { message: place.message }),
-  }
-}
-
-/** `from` and `related` of a result, when the rule keeps related locations (F6). */
-export const relatedOf = (
-  extras: { readonly from: RawPlace | undefined; readonly related: readonly RawPlace[] },
-  tree: Tree,
-  env: PlaceEnv,
-  locations: RuleLocations,
-): { from?: RelatedLocation; related?: RelatedLocation[] } => {
-  const from = extras.from === undefined ? undefined : relatedLocation(extras.from, tree, env, locations)
-  const related = extras.related.map((place) => relatedLocation(place, tree, env, locations))
-  return {
-    ...(from === undefined ? {} : { from }),
-    ...(related.length === 0 ? {} : { related }),
   }
 }

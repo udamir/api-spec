@@ -79,18 +79,14 @@ const planOne = async (session: Session, store: ResultStore | undefined, input: 
 /** Inputs a worker can receive: a parsed document cannot cross threads. */
 const isTransferable = (input: AnyInput): boolean => typeof input === "string" || !("document" in input)
 
-/** Options a worker can be started with: a ruleset object, custom loader IO or built-ins cannot cross threads. */
+/** Options a worker can be started with: a ruleset object or custom loader IO cannot cross threads. */
 const transferableOptions = (options: LintOptions): boolean =>
-  typeof options.ruleset !== "object" && options.loader?.io === undefined && options.loader?.builtins === undefined
+  typeof options.ruleset !== "object" && options.loader?.io === undefined
 
 /** The serializable options of a worker: no signal, no cache without keys. */
 export const workerOptions = (options: LintOptions, keys: CacheKeys | undefined): LintOptions => {
-  const { signal: _signal, cache, workers: _workers, loader, ...rest } = options
-  return {
-    ...rest,
-    ...(cache === undefined || keys === undefined ? {} : { cache }),
-    ...(loader === undefined ? {} : { loader: { ...loader } }),
-  }
+  const { signal: _signal, cache, workers: _workers, loader: _loader, ...rest } = options
+  return { ...rest, ...(cache === undefined || keys === undefined ? {} : { cache }) }
 }
 
 /** A pool for the inputs workers can take, when there is enough work; worker processes start with `spawn.ts`. */

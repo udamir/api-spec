@@ -1,197 +1,228 @@
-// Ignore files through the linter: found next to `redocly.yaml` (else in `cwd`), applied with Redocly's exact
-// pointers and alias-aware rule ids, accounted over own runs, cache hits and worker replies, and generated as Redocly's
-// `--generate-ignore-file` does.
+// The ignore files of a linter: which are read, the results their entries suppress by exact document, rule and
+// pointer, the report of what they did, and the generation of an ignore file from results.
 
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import type { LoadedRuleset } from "../../src/config/index.ts"
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
-import { ignoreFilePaths, Ignores } from "../../src/linter/ignore.ts"
+import { afterAll, describe, expect, it } from "vite-plus/test"
+import type { IgnoreFile } from "../../src/config/index.ts"
+import { ignoreFilePaths, Ignores, loadIgnores, newStats } from "../../src/linter/ignore.ts"
 import { createLinter } from "../../src/linter/lint.ts"
+import { asLoaded } from "../../src/linter/builtin.ts"
 import type { Choice } from "../../src/linter/select.ts"
-import type { LintOptions, Result } from "../../src/linter/types.ts"
 
-let base = ""
-
-const API = (title: string) => `openapi: 3.0.3
-info:
-  title: ${title}
-  version: "1"
-paths:
-  /pets:
-    get:
-      responses:
-        "200":
-          description: ok
-    post:
-      operationId: addPet
-      responses:
-        "200":
-          description: ok
-`
-
-const REDOCLY = "rules:\n  operation-summary: error\n  operation-operationId: error\n  security-defined: off\n"
-
-const IGNORE = `# accepted
-a.yaml:
-  operation-summary:
-    - '#/paths/~1pets/get/summary'
-    - '#/paths/~1pets/nope'
-    - '/paths/~1pets/get/summary'
-  operation-operationId:
-    - '#/paths/~1pets/get/operationId'
-other.yaml:
-  operation-summary:
-    - '#/paths/~1x/get/summary'
-broken.yaml: 3
-`
-
-const write = (files: Record<string, string>): void => {
-  for (const [name, text] of Object.entries(files)) writeFileSync(join(base, name), text)
-}
-
-beforeAll(() => {
-  base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-ignore-")))
-  mkdirSync(join(base, "plain"))
-  write({
-    "redocly.yaml": REDOCLY,
-    ".redocly.lint-ignore.yaml": IGNORE,
-    "a.yaml": API("a"),
-    "b.yaml": API("b"),
-    "plain/a.yaml": API("plain"),
-  })
-})
-
+const base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-ignore-")))
 afterAll(() => rmSync(base, { recursive: true, force: true }))
 
-const brief = (results: readonly Result[]): string[] => results.map((result) => `${result.code} ${result.pointer}`)
+const API = 'openapi: 3.0.3\ninfo:\n  title: t\n  version: "1"\npaths: {}\n'
 
-const SUMMARY = "operation-summary /paths/~1pets/post/summary"
+/** A directory with an API missing its contact and license, linted by a configuration that requires both. */
+const project = (name: string, files: Readonly<Record<string, string>> = {}): string => {
+  const directory = join(base, name)
+  mkdirSync(directory, { recursive: true })
+  writeFileSync(join(directory, "api.yaml"), API)
+  writeFileSync(join(directory, "aspec-lint.yaml"), "rules:\n  info-contact: error\n  info-license: error\n")
+  for (const [file, text] of Object.entries(files)) {
+    mkdirSync(join(directory, file, ".."), { recursive: true })
+    writeFileSync(join(directory, file), text)
+  }
+  return directory
+}
 
-const loaded = (files: string[]): Choice => ({ kind: "loaded", loaded: { files } as unknown as LoadedRuleset })
+const codes = (results: readonly { readonly code: string }[]): string[] => results.map((result) => result.code).sort()
 
-describe("finding ignore files", () => {
-  it("takes the given list, else the files next to the configuration's redocly.yaml, else the one in cwd", () => {
-    expect(ignoreFilePaths({ cwd: "/w", ignoreFiles: ["x.yaml", "/abs.yaml"] }, undefined)).toEqual([
-      "/w/x.yaml",
-      "/abs.yaml",
+const fileOf = (file: string, sources: readonly string[]): IgnoreFile => ({
+  file,
+  notes: [],
+  entries: sources.map((source, index) => ({
+    ignoreFile: file,
+    file: source,
+    source,
+    rule: `r${String(index)}`,
+    pointer: "#",
+    suppression: { source, path: [], rules: [`r${String(index)}`] },
+  })),
+})
+
+const loaded = (source: string | null, ignoreFiles?: readonly string[]): Choice => ({
+  kind: "loaded",
+  loaded: {
+    ...asLoaded({ rules: {}, formats: [], parserOptions: { duplicateKeys: 0 } } as never),
+    source,
+    ...(ignoreFiles === undefined ? {} : { ignoreFiles }),
+  },
+})
+
+describe("finding the ignore files", () => {
+  it("takes the option, else the configuration's list, else the one next to the configuration file, else in cwd", () => {
+    expect(ignoreFilePaths({ cwd: "/w", ignoreFiles: ["a.yaml", "/b.yaml"] }, loaded("/c/aspec-lint.yaml"))).toEqual([
+      "/w/a.yaml",
+      "/b.yaml",
     ])
-    const files = ["/c/redocly.yaml", "/c/base.yaml", "/d/redocly.yaml", "/c/redocly.yaml", "https://h/redocly.yaml"]
-    expect(ignoreFilePaths({ cwd: "/w" }, loaded(files))).toEqual([
-      "/c/.redocly.lint-ignore.yaml",
-      "/d/.redocly.lint-ignore.yaml",
+    expect(ignoreFilePaths({ cwd: "/w" }, loaded("/c/aspec-lint.yaml", ["/c/named.yaml"]))).toEqual(["/c/named.yaml"])
+    expect(ignoreFilePaths({ cwd: "/w" }, loaded("/c/aspec-lint.yaml"))).toEqual(["/c/.aspec-lint-ignore.yaml"])
+    const tools: Choice = {
+      kind: "tools",
+      tools: [{ tool: "redocly", origin: "/t/redocly.yaml", file: "/t/redocly.yaml" }],
+    }
+    expect(ignoreFilePaths({ cwd: "/w" }, tools)).toEqual(["/t/.aspec-lint-ignore.yaml"])
+    expect(ignoreFilePaths({ cwd: "/w" }, loaded(null))).toEqual(["/w/.aspec-lint-ignore.yaml"])
+    expect(ignoreFilePaths({ cwd: "/w" }, loaded("https://example.com/aspec-lint.yaml"))).toEqual([
+      "/w/.aspec-lint-ignore.yaml",
     ])
-    expect(ignoreFilePaths({ cwd: "/w" }, loaded(["/c/.spectral.yaml"]))).toEqual(["/w/.redocly.lint-ignore.yaml"])
-    expect(ignoreFilePaths({ cwd: "/w" }, { kind: "protoapi" })).toEqual(["/w/.redocly.lint-ignore.yaml"])
+    expect(ignoreFilePaths({ cwd: "/w" }, undefined)).toEqual(["/w/.aspec-lint-ignore.yaml"])
     expect(ignoreFilePaths({ cwd: "/w", discover: false }, undefined)).toEqual([])
+    expect(ignoreFilePaths({ cwd: "/w", ignoreFiles: [] }, undefined)).toEqual([])
   })
 
-  it("has no key and nothing to apply without entries", () => {
-    const none = new Ignores([], [], true)
-    expect([none.key, none.suppressions]).toEqual(["", []])
-    expect(none.report()).toEqual({ files: [], entries: 0, suppressed: 0, unused: [], notes: [] })
+  it("reads the files that exist, with their notes", async () => {
+    const directory = project("read", { ".aspec-lint-ignore.yaml": "api.yaml: [r]\n" })
+    const ignores = await loadIgnores(
+      { cwd: directory, ignoreFiles: [".aspec-lint-ignore.yaml", "missing.yaml"] },
+      undefined,
+    )
+    expect(ignores.paths).toEqual([join(directory, ".aspec-lint-ignore.yaml"), join(directory, "missing.yaml")])
+    expect(ignores.report()).toEqual({
+      files: [join(directory, ".aspec-lint-ignore.yaml")],
+      entries: 0,
+      suppressed: 0,
+      unused: [],
+      notes: [`${join(directory, ".aspec-lint-ignore.yaml")}: line 1: "api.yaml": not a mapping of rules to pointers`],
+    })
   })
 })
 
-describe("applying ignore files", () => {
-  it("suppresses results at exactly the entries' pointers and reports what suppressed nothing", async () => {
-    const linter = createLinter({ cwd: base })
-    expect(brief(await linter.lint("a.yaml"))).toEqual([SUMMARY])
-    expect(brief(await linter.lint({ text: API("t"), source: "t.yaml" }))).toHaveLength(3)
-    const report = await linter.suppressions()
-    expect(report).toMatchObject({ files: [join(base, ".redocly.lint-ignore.yaml")], entries: 4, suppressed: 2 })
+describe("the suppressions of a linter", () => {
+  it("apply each distinct entry once, keyed for the result cache; none when not applied", () => {
+    const file = fileOf("/i.yaml", ["/a.yaml", "/b.yaml"])
+    const ignores = new Ignores(["/i.yaml"], [file, file], true)
+    expect(ignores.suppressions).toHaveLength(2)
+    expect(ignores.key).toContain("ignore")
+    const off = new Ignores(["/i.yaml"], [file], false)
+    expect(off.suppressions).toEqual([])
+    expect(off.key).toBe("")
+    expect(new Ignores([], [], true).key).toBe("")
+  })
+
+  it("count what runs suppressed and report the entries that suppressed nothing in the files linted", () => {
+    const file = fileOf("/i.yaml", ["/a.yaml", "/b.yaml", "/c.yaml"])
+    const ignores = new Ignores(["/i.yaml"], [file], true)
+    const tally = { used: new Set<string>(), suppressed: 0 }
+    const [first] = ignores.suppressions
+    ignores.collect({ ...newStats(), usedSuppressions: [first!, { path: [], rules: [] }], suppressed: 2 }, tally)
+    ignores.collect(newStats(), tally)
+    expect(tally.suppressed).toBe(2)
+    ignores.account("/a.yaml", [], { used: [...tally.used], suppressed: tally.suppressed })
+    ignores.account(
+      undefined,
+      [
+        {
+          code: "x",
+          message: "",
+          path: [],
+          severity: 0,
+          source: "/b.yaml",
+          range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
+          pointer: "",
+        },
+        {
+          code: "x",
+          message: "",
+          path: [],
+          severity: 0,
+          range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
+          pointer: "",
+        },
+      ],
+      undefined,
+    )
+    const report = ignores.report()
+    expect(report.suppressed).toBe(2)
+    expect(report.entries).toBe(3)
     expect(report.unused).toEqual([
-      {
-        ignoreFile: join(base, ".redocly.lint-ignore.yaml"),
-        file: "a.yaml",
-        source: join(base, "a.yaml"),
-        rule: "operation-summary",
-        pointer: "#/paths/~1pets/nope",
-      },
-    ])
-    expect(report.notes).toEqual([
-      `${join(base, ".redocly.lint-ignore.yaml")}: 'broken.yaml' maps to number, not to rule ids: ignored`,
+      { ignoreFile: "/i.yaml", file: "/b.yaml", source: "/b.yaml", rule: "r1", pointer: "#" },
     ])
   })
+})
 
-  it("matches the rule by its catalog id under the native profile", async () => {
-    const results = await createLinter({ cwd: base, compat: "native" }).lint("a.yaml")
-    expect(results.map((result) => result.code)).toEqual(["operation-summary"])
-    const many = createLinter({ cwd: base, compat: "native", workers: 2 }).lintFiles(["a.yaml", "b.yaml"])
-    expect((await many.next()).value).toEqual(results)
+describe("linting with an ignore file", () => {
+  it("suppresses results at exactly the entries' document, rule and pointer", async () => {
+    const directory = project("lint", {
+      ".aspec-lint-ignore.yaml":
+        "api.yaml:\n  info-contact: ['#/info']\n  info-license: ['#/info/license']\nother.yaml:\n  info-contact: ['#/info']\n",
+    })
+    const linter = createLinter({ cwd: directory })
+    expect(codes(await linter.lint(join(directory, "api.yaml")))).toEqual(["info-license"])
+    const report = await linter.suppressions()
+    expect(report.suppressed).toBe(1)
+    expect(report.unused.map((entry) => entry.pointer)).toEqual(["#/info/license"])
   })
 
-  it("reads none with an empty list, or the given files; applies none when told not to", async () => {
-    expect(await createLinter({ cwd: base, ignoreFiles: [] }).lint("a.yaml")).toHaveLength(3)
-    expect(await createLinter({ cwd: base, applyIgnoreFiles: false }).lint("a.yaml")).toHaveLength(3)
-    const given = createLinter({ cwd: join(base, "plain"), ruleset: "../redocly.yaml", ignoreFiles: ["../none.yaml"] })
-    expect(await given.lint("a.yaml")).toHaveLength(3)
-    expect((await given.suppressions()).files).toEqual([])
-    const discovered = createLinter({ cwd: join(base, "plain"), ruleset: join(base, "redocly.yaml") })
-    expect(await discovered.lint(join(base, "a.yaml"))).toHaveLength(1)
+  it("reads none with an empty list and suppresses nothing when not applied", async () => {
+    const directory = project("off", { ".aspec-lint-ignore.yaml": "api.yaml:\n  info-contact: ['#/info']\n" })
+    expect(codes(await createLinter({ cwd: directory, ignoreFiles: [] }).lint(join(directory, "api.yaml")))).toEqual([
+      "info-contact",
+      "info-license",
+    ])
+    const off = createLinter({ cwd: directory, applyIgnoreFiles: false })
+    expect(codes(await off.lint(join(directory, "api.yaml")))).toHaveLength(2)
+    expect((await off.suppressions()).entries).toBe(1)
   })
 
-  it("accounts runs answered by the result cache and by worker processes", async () => {
-    const cached: LintOptions = { cwd: base, cache: join(base, ".cache"), workers: 2 }
-    const inputs = ["a.yaml", "b.yaml", "a.yaml"]
-    for (const [round, options] of [cached, cached, { cwd: base, workers: 2 }].entries()) {
-      const linter = createLinter(options)
-      const all: Result[] = []
-      for await (const results of linter.lintFiles(inputs)) all.push(...results)
-      expect([round, all.length]).toEqual([round, 1 + 3 + 1])
-      const report = await linter.suppressions()
-      expect([report.suppressed, report.unused.map((entry) => entry.pointer)]).toEqual([4, ["#/paths/~1pets/nope"]])
+  it("reads the ignore files the configuration names instead of the one found", async () => {
+    const directory = project("named", {
+      "aspec-lint.yaml": "rules:\n  info-contact: error\n  info-license: error\nignoreFiles: [ignore/named.yaml]\n",
+      "ignore/named.yaml": "../api.yaml:\n  info-license: ['#/info']\n",
+      ".aspec-lint-ignore.yaml": "api.yaml:\n  info-contact: ['#/info']\n",
+    })
+    expect(codes(await createLinter({ cwd: directory }).lint(join(directory, "api.yaml")))).toEqual(["info-contact"])
+  })
+
+  it("accounts runs answered by the result cache", async () => {
+    const directory = project("cached", { ".aspec-lint-ignore.yaml": "api.yaml:\n  info-contact: ['#/info']\n" })
+    const cache = join(directory, ".cache")
+    for (let run = 0; run < 2; run += 1) {
+      const linter = createLinter({ cwd: directory, cache })
+      expect(codes(await linter.lint(join(directory, "api.yaml")))).toEqual(["info-license"])
+      expect((await linter.suppressions()).suppressed).toBe(1)
     }
   })
 })
 
 describe("generating an ignore file", () => {
-  it("writes every result next to redocly.yaml, keeping other files' entries; the next lint reports nothing", async () => {
-    const dir = join(base, "gen")
-    mkdirSync(dir)
-    writeFileSync(join(dir, "redocly.yaml"), REDOCLY)
-    writeFileSync(join(dir, "a.yaml"), API("a"))
-    writeFileSync(join(dir, ".redocly.lint-ignore.yaml"), "a.yaml:\n  x: ['#/old']\nkept.yaml:\n  x: ['#/']\n")
-    const linter = createLinter({ cwd: dir, applyIgnoreFiles: false })
-    const results = await linter.lint("a.yaml")
-    expect(await linter.generateIgnoreFile([{ document: "a.yaml", results }])).toEqual({
-      file: join(dir, ".redocly.lint-ignore.yaml"),
-      problems: 3,
+  it("writes every result next to the configuration; the next lint reports nothing", async () => {
+    const directory = project("generate", { ".aspec-lint-ignore.yaml": "kept.yaml:\n  r: ['#']\n" })
+    const linter = createLinter({ cwd: directory, applyIgnoreFiles: false })
+    const results = await linter.lint(join(directory, "api.yaml"))
+    expect(await linter.generateIgnoreFile([{ document: "api.yaml", results }])).toEqual({
+      file: join(directory, ".aspec-lint-ignore.yaml"),
+      problems: 2,
     })
-    expect(readFileSync(join(dir, ".redocly.lint-ignore.yaml"), "utf8").split("\n").slice(2).join("\n")).toBe(
-      [
-        "kept.yaml:",
-        "  x:",
-        "    - '#/'",
-        "a.yaml:",
-        "  operation-operationId:",
-        "    - '#/paths/~1pets/get/operationId'",
-        "  operation-summary:",
-        "    - '#/paths/~1pets/get/summary'",
-        "    - '#/paths/~1pets/post/summary'",
-        "",
-      ].join("\n"),
+    expect(readFileSync(join(directory, ".aspec-lint-ignore.yaml"), "utf8")).toBe(
+      'api.yaml:\n  info-contact:\n    - "#/info"\n  info-license:\n    - "#/info"\nkept.yaml:\n  r:\n    - "#"\n',
     )
-    expect(await createLinter({ cwd: dir }).lint("a.yaml")).toEqual([])
+    expect(await createLinter({ cwd: directory }).lint(join(directory, "api.yaml"))).toEqual([])
   })
 
-  it("writes the first given ignore file, documents relative to the process's directory", async () => {
-    const target = join(base, "given", "ignore.yaml")
-    mkdirSync(join(base, "given"))
-    const linter = createLinter({ ruleset: join(base, "redocly.yaml"), ignoreFiles: [target], applyIgnoreFiles: false })
-    const document = join(base, "a.yaml")
-    const generated = await linter.generateIgnoreFile([{ document, results: await linter.lint(document) }])
-    expect(generated).toEqual({ file: target, problems: 3 })
-    expect(readFileSync(target, "utf8")).toContain("../a.yaml:\n")
+  it("writes into cwd without a configuration file or an ignore file path", async () => {
+    const directory = join(base, "plain")
+    mkdirSync(directory)
+    writeFileSync(join(directory, "api.yaml"), API)
+    const linter = createLinter({ cwd: directory, ruleset: "aspec:all", discover: false })
+    const results = await linter.lint(join(directory, "api.yaml"))
+    const written = await linter.generateIgnoreFile([{ document: "api.yaml", results }])
+    expect(written.file).toBe(join(directory, ".aspec-lint-ignore.yaml"))
+    expect(written.problems).toBe(results.filter((result) => result.source !== undefined).length)
   })
 
-  it("writes into cwd without a redocly.yaml or ignore file path", async () => {
-    const dir = join(base, "empty")
-    mkdirSync(dir)
-    writeFileSync(join(dir, "a.yaml"), API("a"))
-    const linter = createLinter({ cwd: dir, ruleset: join(base, "redocly.yaml"), discover: false, ignoreFiles: [] })
-    const generated = await linter.generateIgnoreFile([{ document: "a.yaml", results: await linter.lint("a.yaml") }])
-    expect(generated).toEqual({ file: join(dir, ".redocly.lint-ignore.yaml"), problems: 3 })
+  it("rejects when the ignore file cannot be read or holds what it cannot read", async () => {
+    const directory = project("broken", { "bad.yaml": "api.yaml: [r]\n" })
+    const linter = createLinter({ cwd: directory, ignoreFiles: ["bad.yaml"] })
+    await expect(linter.generateIgnoreFile([])).rejects.toMatchObject({ code: "unsupported-input" })
+    const folder = createLinter({ cwd: directory, ignoreFiles: ["."] })
+    await expect(folder.generateIgnoreFile([])).rejects.toMatchObject({ code: "EISDIR" })
+    // without cwd: the ignore file by its absolute path
+    const absolute = createLinter({ ignoreFiles: [join(directory, "bad.yaml")], ruleset: "aspec:all", discover: false })
+    await expect(absolute.generateIgnoreFile([])).rejects.toMatchObject({ code: "unsupported-input" })
   })
 })

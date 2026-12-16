@@ -1,7 +1,7 @@
 // Test support for the assertion engine (imported by the tests only): runs a declarative rule over the model crawl
 // as the engine does (each node once per rule, `check` with the rule's state) and lists the reports.
 
-import type { DocumentView, JsonPath, ModelNode, NativeReport, WrittenReference } from "../../src/core/index.ts"
+import type { RunDocument, JsonPath, ModelNode, NativeReport, WrittenReference } from "../../src/core/index.ts"
 import { buildModel, detectFormats } from "../../src/model/index.ts"
 import { declarativeRule, type DeclarativeRuleDefinition } from "../../src/rules/assert/rule.ts"
 
@@ -19,13 +19,14 @@ export const run = (
   const state = rule.create?.()
   const reports: string[] = []
   let current: ModelNode | undefined
-  const document = { formats } as unknown as DocumentView
+  const document = { formats } as unknown as RunDocument
   const context = {
     report: (report: NativeReport) => {
       reports.push(`${pointer([...(current?.path ?? []), ...(report.path ?? [])])} ${report.message}`)
     },
     options: {},
     document,
+    root: data,
     nodes: () => [],
     ...(writtenRef === undefined ? {} : { writtenRef }),
   }

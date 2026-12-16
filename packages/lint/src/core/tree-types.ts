@@ -1,4 +1,4 @@
-// Tree rules (design chapter 16 §16.4): the native rule format of the tree engine. The rule API of `@api-spec/lint/rule`
+// Tree rules: the native rule format of the tree engine. The rule API of `@api-spec/lint/rule`
 // (`RuleDefinition`, the node view, the rule context, reports) and the internal IR (`TreeRule`). Types only.
 //
 // Visitors and predicates are declared with method syntax, so their parameters are bivariant: a rule with its own state
@@ -24,16 +24,8 @@ export type { Family } from "../kinds/index.ts"
 export type Options = Readonly<Record<string, unknown>>
 
 /**
- * The profile whose messages and locations a run uses: native wording, or a vendor's (`redocly`, `spectral`), as the
- * configuration chose (the `compat` option, or the configuration file's dialect). An open string set (extension point,
- * design §16.4.8): new vendor profiles are minor; a rule meets an unknown profile with its native wording (as
- * `ctx.message` does), so exhaustive switches over it are not promised.
- */
-export type Profile = "native" | "redocly" | "spectral" | (string & {})
-
-/**
  * `$ref` handling of path targets: `"written"` (default) sees the `$ref` object and its member and does not enter the
- * target; `"resolved"` sees Spectral's resolved tree (`resolved: true`): at a local `$ref` the path continues into the
+ * target; `"resolved"` sees the resolved tree: at a local `$ref` the path continues into the
  * target (its siblings ignored, the `$ref` object itself not visited), `node.path` is the resolved path (the site's
  * path and the members below it) and `node.writtenPath` where the value is written; a `$ref` on a cycle is kept as
  * written, as the dereference keeps it, and members the bundle hoisted from other files are not part of the tree.
@@ -42,7 +34,7 @@ export type Follow = "written" | "resolved"
 
 /**
  * The `$ref` a node is written as: at a reference site, or where bundling inlined a `$ref` to another file. Sealed
- * (implemented by the engine only): new members are minor (extension point, design §16.4.8).
+ * (implemented by the engine only): new members are minor.
  */
 export interface RefView {
   /** The `$ref` as written in its file (in the bundle when the host does not know the written text). */
@@ -59,7 +51,7 @@ export interface RefView {
 
 /**
  * A kind node above the visited one (its parent chain passes through `$ref` sites). Sealed (implemented by the engine
- * only): new members are minor (extension point, design §16.4.8).
+ * only): new members are minor.
  */
 export interface ParentView {
   /** The node's value (the document's own value: read it, never modify it). */
@@ -81,8 +73,7 @@ export interface ParentView {
 /**
  * What a visitor sees at a node. One object per run, updated in place: valid only during the call, read-only; copy
  * what you keep (`path` and `writtenPath` are fresh arrays per read; `value` is the document's own value). No promise
- * on the identity of the view across calls. Sealed (implemented by the engine only): new members are minor (extension
- * point, design §16.4.8). Kind, label, family and version names are open string sets: new ones are minor.
+ * on the identity of the view across calls. Sealed (implemented by the engine only): new members are minor. Kind, label, family and version names are open string sets: new ones are minor.
  */
 export interface NodeView {
   /** The value at the position (the document's own value: read it, never modify it). */
@@ -126,7 +117,7 @@ export interface ReportPlace {
   readonly at?: JsonPath
   /** A place in a file of the bundle. */
   readonly location?: FileLocation
-  /** The key of the place instead of its value (Redocly's `reportOnKey`); needs the rule's `locations.keys`. */
+  /** The key of the place instead of its value; needs the rule's `locations.keys`. */
   readonly onKey?: boolean
   /** The place's own message (a related location's). */
   readonly message?: string
@@ -135,23 +126,23 @@ export interface ReportPlace {
 /**
  * A problem. `path` is below the visited node (the root in `finalize`), `at` absolute. `onKey`, `from` and `related`
  * are opt-in per rule: they reach the result only when the rule's `locations` keep them (`keys: true` for `onKey`,
- * `related: true` for `from` and `related`); without them the result has the value's range and no related locations,
- * as a Spectral rule's. One options object (extension point, design §16.4.8): new optional fields are minor, their
+ * `related: true` for `from` and `related`); without them the result has the value's range and no related locations.
+ * One options object: new optional fields are minor, their
  * default keeps the previous behaviour.
  */
 export interface Report extends ReportPlace {
-  /** The result's message (`ctx.message(id, args)` gives the rule's template in the run's profile). */
+  /** The result's message (`ctx.message(id, args)` fills a template of the rule's `messages`). */
   readonly message: string
   /**
    * The range in the document's text the result names, instead of the range its path is written at: for adapters whose
    * facts know token positions (a GraphQL name token, `ctx.adapterFacts`). The result's path stays the report's.
    */
   readonly range?: Range
-  /** The `$ref` site the node was reached through (Redocly's `from`): a place, or `"site"` for the visit's own site. */
+  /** The `$ref` site the node was reached through: a place, or `"site"` for the visit's own site. */
   readonly from?: ReportPlace | "site"
-  /** Further places of the problem (Redocly's several locations); kept with the rule's `locations.related`. */
+  /** Further places of the problem; kept with the rule's `locations.related`. */
   readonly related?: readonly ReportPlace[]
-  /** Values the problem's value may have been meant as (Redocly's "Did you mean" lines). */
+  /** Values the problem's value may have been meant as. */
   readonly suggest?: readonly Suggestion[]
   /** The result's severity instead of the rule's. */
   readonly severity?: Severity
@@ -159,21 +150,17 @@ export interface Report extends ReportPlace {
   readonly documentationUrl?: string
 }
 
-/**
- * Message templates by message id, per profile (`native` required, a vendor's wording optional); `{name}` placeholders.
- */
-export type Messages = Readonly<
-  Record<string, { readonly native: string; readonly redocly?: string; readonly spectral?: string }>
->
+/** Message templates by message id, with `{name}` placeholders (`ctx.message(id, args)` fills them). */
+export type Messages = Readonly<Record<string, string>>
 
 /**
  * Options of `RuleContext.examples`: the document's example validator for a semantics, with any parameter of the example
  * engine over its preset (`ExampleParameters` of `@api-spec/jv/examples`: `closed`, `allErrors`, `refSiblings`,
- * `wording`, `items`, …). One options object (extension point, design §16.4.8): new optional fields are minor, their
+ * `wording`, `items`, …). One options object: new optional fields are minor, their
  * default keeps the previous behaviour.
  */
 export interface ExamplesOptions extends ExampleParameters {
-  /** The preset the parameters start from: aspec lint's native wording, Redocly's, Spectral's or a plain Ajv's. */
+  /** The preset of `@api-spec/jv/examples` the parameters start from. */
   readonly semantics: Semantics
   /** The specification version (default: the document's, from its kind tree). */
   readonly version?: ExampleVersion
@@ -182,8 +169,8 @@ export interface ExamplesOptions extends ExampleParameters {
 }
 
 /**
- * @internal What the bundler knows of a run's document beyond its data (the v1 API's `document`, `writtenRef` and
- * `unresolvedReferences`), for the built-in rules ported from the v1 API (stage T2): not part of the public rule API.
+ * @internal What the bundler knows of a run's document beyond its data (the entry as written, `writtenRef` and
+ * `unresolvedReferences`), for the built-in rules: not part of the public rule API.
  */
 export interface BundleFacts {
   /** The entry file (null for a document given as data). */
@@ -203,7 +190,7 @@ export interface BundleFacts {
   unresolved(): readonly UnresolvedReference[]
   /**
    * The range of the node at a path of the bundle as written, without a closest ancestor; undefined where nothing is
-   * written there. Absent where the host knows no positions. Buf's SYNTAX_SPECIFIED and IMPORT_USED read it.
+   * written there. Absent where the host knows no positions.
    */
   range?(path: JsonPath): Range | undefined
   /** The facts the document's adapter recorded, by API family (`RuleContext.adapterFacts`). */
@@ -212,18 +199,16 @@ export interface BundleFacts {
 
 /**
  * The rule's view of one run: one object per (rule, document), created before the walk. Sealed (implemented by the
- * engine only): new members are minor (extension point, design §16.4.8).
+ * engine only): new members are minor.
  */
 export interface RuleContext<S = unknown, O extends Options = Options> {
   /** The rule's options as configured, merged with `options.defaults` by the configuration. */
   readonly options: O
   /** The collector state `create` made (undefined without `create`). */
   state: S
-  /** The run's profile: which wording `message` picks and which vendor conventions results follow. */
-  readonly profile: Profile
   /** Reports a problem at the visited node (at the document root in `finalize`). */
   report(report: Report): void
-  /** A message of the rule's table in the run's profile (the native one when the profile has none), filled in. */
+  /** A message of the rule's `messages`, its `{name}` placeholders filled with `args` (the id when there is none). */
   message(id: string, args?: Readonly<Record<string, unknown>>): string
   /** The parsed document an Arazzo source description's `url` names, when the host loaded it. */
   sourceDocument(url: string): unknown
@@ -233,8 +218,7 @@ export interface RuleContext<S = unknown, O extends Options = Options> {
    */
   examples(options: ExamplesOptions): ExampleValidator
   /**
-   * @internal What the document's adapter knows beyond the document's data, by API family (design §16.4.8, namespaced
-   * additions): `adapterFacts("graphapi")` gives a GraphQL schema's syntax tree (`GraphqlFacts`); undefined for a
+   * @internal What the document's adapter knows beyond the document's data, by API family (namespaced additions): `adapterFacts("graphapi")` gives a GraphQL schema's syntax tree (`GraphqlFacts`); undefined for a
    * document of another family or without facts. Built-in rules only in 1.0: publishing it freezes the syntax tree, so
    * it is published after its own review (a new member of this sealed interface is a minor change).
    */
@@ -254,8 +238,7 @@ export type NodeFilter<S = unknown, O extends Options = Options> = {
 }["when"]
 
 /**
- * A position of a path tree: what runs there. Authored by rules: new optional fields are minor (extension point, design
- * §16.4.8).
+ * A position of a path tree: what runs there. Authored by rules: new optional fields are minor.
  */
 export interface PathNode<S = unknown, O extends Options = Options> {
   /** Runs at every node at this position (that passes `kinds` and `when`). */
@@ -278,7 +261,7 @@ export interface PathTree<S = unknown, O extends Options = Options> extends Path
 }
 
 /**
- * A tree rule as authored (`defineRule`). One options object (extension point, design §16.4.8): new optional fields are
+ * A tree rule as authored (`defineRule`). One options object: new optional fields are
  * minor, their default keeps the previous behaviour. `options.defaults` are the rule's defaults; the configuration
  * that enables the rule merges them with its own options.
  */
@@ -310,7 +293,7 @@ export interface RuleDefinition<S = unknown, O extends Options = Options> {
   /** Kind targets: the visitor of the kinds listed in `kinds` (a `kinds` map has a visitor per kind instead). */
   readonly visit?: Visitor<S, O>
   /**
-   * Kind targets: runs after the node's children were walked (post-order: Redocly's `leave` visitors), with the node
+   * Kind targets: runs after the node's children were walked (post-order), with the node
    * as `visit` saw it; skipped where `once` or `when` skipped the visit.
    */
   readonly leave?: Visitor<S, O>
@@ -326,28 +309,26 @@ export interface RuleDefinition<S = unknown, O extends Options = Options> {
   create?(options: O): S
   /** Collector: reports after the walk. */
   finalize?(ctx: RuleContext<S, O>): void
-  /** Message templates per profile (`ctx.message(id, args)`). */
+  /** Message templates by id (`ctx.message(id, args)`). */
   readonly messages?: Messages
   /**
-   * How results are located (default: Spectral's conventions). `keys: true` is needed for `onKey`, `related: true` for
-   * `from` and `related` of `ctx.report`; `missingMember: "member"` keeps a missing member in the result's path.
+   * Which places results keep (default: none). `keys: true` is needed for `onKey`, `related: true` for `from` and
+   * `related` of `ctx.report`.
    */
   readonly locations?: RuleLocations
 }
 
-// A v1 native rule may carry its port to the tree-rule API (design chapter 16 §16.8.3, stage T1): the tree engine runs
-// the port, the model engine keeps running `check` (the oracle of the engine differential) until T7 removes the v1 API.
-// Declared here, next to `RuleDefinition`, so the two type modules do not import each other.
+// A native rule may carry its tree rule: the tree engine runs it instead of adapting the v1 `check`. Declared here,
+// next to `RuleDefinition`, so the two type modules do not import each other.
 declare module "./ruleset-types.ts" {
   interface NativeRule<S> {
     /** The rule as a tree rule: the tree engine runs it instead of adapting `check`. */
     readonly tree?: RuleDefinition
     /**
-     * Where `engine: "auto"` runs the rule: `"document"` runs its v1 form in a walk pruned to its kinds (the buf rules,
-     * which subscribe to the document kind alone and read its value: their functions share one index per document,
-     * faster than their ports in the walk of the whole tree; stage T6); by default it runs on the tree engine as its
-     * port, else as its `check` through the v1 adapter. `"tree"`: a rule with path targets, which has no v1 form
-     * (declarative `paths`, stage T5).
+     * Where `engine: "auto"` runs the rule: `"document"` runs its v1 form in a walk pruned to its kinds (rules that
+     * subscribe to the document kind alone and read its value); by default it runs on the tree engine as its tree rule,
+     * else as its `check` through the v1 adapter. `"tree"`: a rule with path targets, which has no v1 form (declarative
+     * `paths`).
      */
     readonly route?: "document" | "tree"
   }
@@ -366,7 +347,7 @@ export interface TreeRule extends RuleBase {
   readonly start?: (ctx: RuleContext) => void
   /**
    * More path trees per API type, each a position of its own (not merged with the others, so an exact key of one does
-   * not hide the `"/*"` of another): converted Spectral rules, one tree per `given` expression.
+   * not hide the `"/*"` of another): declarative rules with several path patterns, one tree per pattern.
    */
   readonly roots?: Readonly<Record<string, readonly PathTree[]>>
 }

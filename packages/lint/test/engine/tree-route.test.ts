@@ -31,6 +31,26 @@ describe("the tree route", () => {
     ])
   })
 
+  it("hands rules the bundle's facts: the references as written and the sites that do not resolve", async () => {
+    const port = defineRule({
+      id: "facts",
+      severity: "warn",
+      kinds: ["Api"],
+      visit: (_node, ctx) => {
+        const written = ctx.bundle?.writtenRef(["paths", "/pets", "get", "parameters", 0])
+        const unresolved = ctx.bundle?.unresolved().length
+        const range = ctx.bundle?.range?.(["info"])
+        ctx.report({ message: `${String(written?.ref)} ${String(unresolved)} ${String(range?.start.line)}` })
+      },
+    })
+    const rule = nativeRule("facts", ["Api"], { tree: port })
+    const bundled = await memoryBundle(memoryDocument("/api/openapi.json", document))
+    const results = await lint(bundled, ruleset([rule], { formats: [oas3] }))
+    expect(results.filter((result) => result.code === "facts").map((result) => result.message)).toEqual([
+      "other.json#/limit 1 1",
+    ])
+  })
+
   it('follows references for `follow: "resolved"` path rules in the walk of the bundle', async () => {
     const seen: string[] = []
     const port = defineRule({

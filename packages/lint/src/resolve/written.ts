@@ -1,4 +1,4 @@
-// The `$ref` as written (design 13 F4). Bundling rewrites external references to bundle pointers and replaces inlined
+// The `$ref` as written. Bundling rewrites external references to bundle pointers and replaces inlined
 // and aliased references by their content; the text as written stays in the file the referencing site is in.
 
 import { getPath, getString, type JsonPath, type ParsedDocument, type WrittenReference } from "../core/index.ts"

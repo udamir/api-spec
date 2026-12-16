@@ -7,7 +7,7 @@ import { join } from "node:path"
 import { MessageChannel, type MessagePort } from "node:worker_threads"
 import { afterAll, afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-const base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-chunk-worker-")))
+const base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-chunk-worker-")))
 writeFileSync(join(base, "a.proto"), 'syntax = "proto3";\npackage a;\nmessage A {}\n')
 
 afterAll(() => rmSync(base, { recursive: true, force: true }))

@@ -1,112 +1,176 @@
-// YAML documents as Spectral's `Yaml` parser (`@stoplight/spectral-parsers` → `@stoplight/yaml` `parseWithPointers`
-// with `mergeKeys` and duplicate keys reported) produces them. JSON text takes a fast path with identical results.
+// YAML documents through `@api-spec/yaml`: YAML 1.2 with the core schema, `<<` merge keys (API descriptions use them),
+// aliases as shared values, no depth limit. A key written twice in a mapping is an error and its last value is read
+// (as for JSON). The first syntax error ends the document: its data is then null. JSON text takes the JSON path
+// (json.ts), which reads the same data faster.
 
-import { getPath } from "../core/index.ts"
-import type { JsonPath, Location } from "../core/index.ts"
-import { parse } from "./spectral-yaml/index.ts"
-import { toParserResult } from "./diagnostics.ts"
-import type { RawDiagnostic } from "./diagnostics.ts"
-import { treeDocument, tryJsonParse } from "./json.ts"
-import { scanJson } from "./json-scan.ts"
-import { LineIndex } from "./lines.ts"
+import { parse as parseYamlValue, parseDocument as readYaml } from "@api-spec/yaml"
+import type { Span, YamlDocument, YamlIssue } from "@api-spec/yaml"
+
+import { isObjectLike } from "../core/index.ts"
+import type { JsonPath, Location, Range, Segment } from "../core/index.ts"
+import { checkDepth, dataDepth } from "./depth.ts"
+import { duplicateKeyMessage, parserResults, yamlMessage } from "./diagnostics.ts"
+import type { ParserProblem } from "./diagnostics.ts"
+import { tryJsonParse, validJsonDocument } from "./json.ts"
 import type { TextDocument } from "./types.ts"
-import { yamlErrors } from "./yaml-errors.ts"
+
+const OPTIONS = { merge: true, duplicateKeys: "last" } as const
+
+/** A `$ref` key, written plainly or with an escape of `$`. */
+const REF = /\$ref|\\(?:x24|u0024|U00000024)/
+
+const isBlank = (code: number): boolean => code === 32 || code === 9 || code === 10 || code === 13
+
+const isBreak = (code: number): boolean => code === 10 || code === 13
+
+/** Characters that end an anchor name (and flow indicators): an anchor needs at least one other character. */
+const endsName = (code: number): boolean =>
+  Number.isNaN(code) || isBlank(code) || code === 44 || code === 91 || code === 93 || code === 123 || code === 125
 
 /**
- * JSON text gives the same data, diagnostics and ranges through `JSON.parse` and a scan as through the YAML parser,
- * except with tabs (the YAML parser warns about them) or a `<<` key (a YAML merge key); those take the YAML path, and
- * so does JSON nested deeper than the scan's recursion reaches (the YAML parser has no depth limit, D-178).
+ * True when the text may hold an anchor (`&name` where a node can start): without one a document has no alias, so no
+ * value of its data is shared.
  */
-const parseJsonAsYaml = (text: string, source: string | null): TextDocument | undefined => {
-  if (!/^[ \n\r]*[[{]/.test(text) || text.includes("\t")) return undefined
-  const parsed = tryJsonParse(text)
-  if (parsed === undefined) return undefined
-  const tree = scanned(text)
-  if (tree === undefined || tree.hasMergeKey) return undefined
-  checkDepth(tree.depth)
-  return treeDocument({ text, source, data: parsed.value, tree, flavor: "yaml" })
+const mayHaveAnchor = (text: string): boolean => {
+  for (let at = text.indexOf("&"); at !== -1; at = text.indexOf("&", at + 1)) {
+    const before = at === 0 ? 32 : text.charCodeAt(at - 1)
+    if ((isBlank(before) || before === 44 || before === 91 || before === 123) && !endsName(text.charCodeAt(at + 1))) {
+      return true
+    }
+  }
+  return false
+}
+
+/** The offset after the last character of `[start, end)` that is not a blank or a line break. */
+const contentEnd = (text: string, start: number, end: number): number => {
+  let at = end
+  while (at > start && isBlank(text.charCodeAt(at - 1))) at--
+  return at
 }
 
 /**
- * The deepest nesting of maps and sequences a document read through Spectral's `Yaml` parser may have (D-183). Reading
- * has no depth limit, but what the rules make of a deep document does: a result's path is as long as its depth, so
- * results on every level take memory quadratic in the depth (vacuum's OWASP rules on a `oneOf` chain: 1,250 levels
- * 0.6 s, 2,500 levels 2.1 s and 1.4 GB, 5,000 levels beyond a 4 GB heap).
+ * The range of a span, ending after its last character that is not a blank or a line break (a block collection or a
+ * block scalar ends with the line break of its last line).
  */
-export const MAX_DEPTH = 2_000
+const rangeOf = (text: string, span: Span): Range => {
+  const start = { line: span.line - 1, character: span.column - 1 }
+  const end = contentEnd(text, span.start, span.end)
+  if (end === span.end) return { start, end: { line: span.endLine - 1, character: span.endColumn - 1 } }
+  let line = span.endLine - 1
+  for (let at = end; at < span.end; at++) {
+    const code = text.charCodeAt(at)
+    if (code === 10 || (code === 13 && text.charCodeAt(at + 1) !== 10)) line--
+  }
+  let lineStart = end
+  while (lineStart > 0 && !isBreak(text.charCodeAt(lineStart - 1))) lineStart--
+  return { start, end: { line, character: end - lineStart } }
+}
 
-/** A document nested deeper than `MAX_DEPTH` (a RangeError: the library reports `document-too-deep`). */
-export class DocumentTooDeepError extends RangeError {
-  /** How deep the document nests maps and sequences. */
-  readonly depth: number
+/** True when the first character that is not a blank or a line break opens a JSON object or array. */
+const looksLikeJson = (text: string): boolean => {
+  let at = 0
+  while (isBlank(text.charCodeAt(at))) at++
+  const code = text.charCodeAt(at)
+  return code === 123 || code === 91
+}
 
-  constructor(depth: number) {
-    super(`Document is nested too deeply: ${depth} levels, more than ${MAX_DEPTH}`)
-    this.name = "DocumentTooDeepError"
-    this.depth = depth
+const keysOf = (value: object): readonly Segment[] =>
+  Array.isArray(value) ? value.map((_, index) => index) : Object.keys(value)
+
+/** Where a member or item is written: from its key (if any) to the end of its value. */
+const memberSpan = (document: YamlDocument, path: JsonPath): { start: number; end: number } | undefined => {
+  const value = document.locate(path)
+  if (value === undefined) return undefined
+  const key = document.locate(path, { key: true })
+  return key === undefined ? value : { start: key.start, end: Math.max(key.end, value.end) }
+}
+
+const contains = (span: { start: number; end: number }, offset: number): boolean =>
+  span.start <= offset && (offset < span.end || offset === span.start)
+
+/** The path of the deepest node written around `offset` (the data has no cycle: `checkDepth` refuses one). */
+const pathAt = (document: YamlDocument, offset: number): Segment[] => {
+  const path: Segment[] = []
+  let value: unknown = document.data
+  descend: while (isObjectLike(value)) {
+    for (const segment of keysOf(value)) {
+      const span = memberSpan(document, [...path, segment])
+      if (span === undefined || !contains(span, offset)) continue
+      path.push(segment)
+      value = Reflect.get(value, segment) as unknown
+      continue descend
+    }
+    break
+  }
+  return path
+}
+
+/** The key a repeated-key issue names, from its text. */
+const keyText = (text: string, span: Span): string => {
+  const written = text.slice(span.start, span.end)
+  try {
+    return String(parseYamlValue(written))
+  } catch {
+    return written
   }
 }
 
-const checkDepth = (depth: number): void => {
-  if (depth > MAX_DEPTH) throw new DocumentTooDeepError(depth)
+/** A problem of the reader as a `parser` problem: errors are errors, except that a repeated key is always one. */
+const problemOf = (text: string, document: YamlDocument, issue: YamlIssue, error: boolean): ParserProblem => {
+  const { start, end } = issue.span
+  const range = rangeOf(text, issue.span)
+  const path = pathAt(document, start)
+  if (issue.code !== "duplicate-key") {
+    return { message: yamlMessage(issue.message, error), severity: error ? 0 : 1, path, start, end, range }
+  }
+  // the repeated key whose value is read is the member found; an earlier one is named by its text
+  const member = path.length === 0 ? undefined : document.locate(path, { key: true })
+  const key = member?.start === start ? String(path.at(-1)) : keyText(text, issue.span)
+  return {
+    message: duplicateKeyMessage(key),
+    severity: 0,
+    path: member?.start === start ? path : [...path, key],
+    start,
+    end,
+    range,
+  }
 }
 
-/** The structural scan, or undefined when the text nests deeper than its recursion reaches. */
-const scanned = (text: string): ReturnType<typeof scanJson> | undefined => {
-  try {
-    return scanJson(text)
-  } catch (error) {
-    // the scan reads text JSON.parse accepted: only its recursion throws (a RangeError)
-    /* v8 ignore next */
-    if (!(error instanceof RangeError)) throw error
+/** The document of a YAML text that is not JSON. */
+const yamlDocument = (text: string, source: string | null): TextDocument => {
+  const document = readYaml(text, OPTIONS)
+  checkDepth(dataDepth(document.data, mayHaveAnchor(text)))
+  const problems = [
+    ...document.errors.map((issue) => problemOf(text, document, issue, true)),
+    ...document.warnings.map((issue) => problemOf(text, document, issue, false)),
+  ]
+  /** The longest prefix of `path` that is a node, or undefined when there is no node at all. */
+  const existing = (path: JsonPath): JsonPath | undefined => {
+    for (let length = path.length; length >= 0; length--) {
+      const prefix = length === path.length ? path : path.slice(0, length)
+      if (document.locate(prefix) !== undefined) return prefix
+    }
     return undefined
   }
-}
-
-const sortByLine = (diagnostics: RawDiagnostic[]): RawDiagnostic[] =>
-  diagnostics.sort((a, b) => a.range.start.line - b.range.start.line)
-
-/**
- * yaml-ast-parser loops forever on a `\x`, `\u` or `\U` escape whose hex digits would run past the end of the text
- * (Spectral hangs on `a: "\uZ"`); the text was padded with line breaks so that it reported the escape instead
- * (review R-11). The loader (`spectral-yaml/`) ends there without padding; the padding stays so that such texts keep their
- * diagnostics (D-178).
- */
-const HEX_ESCAPE_AT_END = /\\[xuU]/
-const loadable = (text: string): string => (HEX_ESCAPE_AT_END.test(text.slice(-32)) ? `${text}${"\n".repeat(9)}` : text)
-
-const parseYamlText = (text: string, source: string | null): TextDocument => {
-  const parsed = parse(loadable(text))
-  checkDepth(parsed.depth)
-  const lines = new LineIndex(text)
-  const data = parsed.data
-  const raw: RawDiagnostic[] = parsed.diagnostics.map(({ start, end, ...rest }) => ({
-    ...rest,
-    range: lines.range(start, end),
-  }))
-  for (const error of yamlErrors(parsed.errors, lines)) raw.push(error)
+  const at = (path: JsonPath | undefined, key: boolean): Location | undefined => {
+    const span = path === undefined ? undefined : document.locate(path, { key })
+    return span === undefined ? undefined : { source, range: rangeOf(text, span) }
+  }
   return {
     source,
-    data,
-    diagnostics: sortByLine(raw).map((diagnostic) => toParserResult(diagnostic, source)),
-    index: { hasRefs: parsed.hasRefs },
-    parser: "yaml",
-    nodeCount: parsed.size,
-    locate(path: JsonPath, closest: boolean): Location | undefined {
-      const span = parsed.locate(path, closest)
-      return span === undefined ? undefined : { source, range: lines.range(span.start, span.end) }
-    },
-    locateKey(path: JsonPath, closest: boolean): Location | undefined {
-      const span = parsed.locateKey(path, closest)
-      return span === undefined ? undefined : { source, range: lines.range(span.start, span.end) }
-    },
-    keyOrder: (path: JsonPath) => parsed.keys(getPath(data, path)),
+    data: document.data,
+    diagnostics: parserResults(problems, source),
+    index: { hasRefs: REF.test(text) },
+    locate: (path: JsonPath, closest: boolean): Location | undefined => at(closest ? existing(path) : path, false),
+    locateKey: (path: JsonPath, closest: boolean): Location | undefined => at(closest ? existing(path) : path, true),
   }
 }
 
 /**
- * Parses YAML (or JSON) as Spectral's `Yaml` parser does: what Spectral's CLI uses for every linted file. Aliases are
- * expanded once per anchor and share their value (see README, alias bombs).
+ * Parses YAML 1.2 (core schema, merge keys). Throws `DocumentTooDeepError` for a document nested deeper than
+ * `MAX_DEPTH` or an alias that contains itself.
  */
-export const parseYaml = (text: string, source: string | null): TextDocument =>
-  parseJsonAsYaml(text, source) ?? parseYamlText(text, source)
+export const parseYaml = (text: string, source: string | null): TextDocument => {
+  const json = looksLikeJson(text) ? tryJsonParse(text) : undefined
+  return json === undefined ? yamlDocument(text, source) : validJsonDocument(text, source, json.value)
+}

@@ -1,4 +1,4 @@
-// Severity names and numbers, as Spectral reads them in rulesets.
+// Severity names and numbers, as configurations write them.
 
 import type { SeverityNumber, SeverityOrOff } from "./types.ts"
 
@@ -8,7 +8,7 @@ export type SeverityName = keyof typeof SEVERITY
 
 const NAMES: Readonly<Record<string, SeverityOrOff>> = { ...SEVERITY, off: -1 }
 
-/** Spectral's `getDiagnosticSeverity`: names, numbers and booleans (`true` → warn, `false` → off). */
+/** The severity a configuration value names: names, numbers and booleans (`true` → warn, `false` → off). */
 export const toSeverity = (value: unknown, fallback: SeverityOrOff = 1): SeverityOrOff => {
   if (value === true) return 1
   if (value === false) return -1

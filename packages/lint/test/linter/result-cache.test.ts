@@ -6,7 +6,7 @@ import { sha256 } from "../../src/linter/fingerprint.ts"
 import { ResultStore, resultsDirectory, type CacheKeys, type Run } from "../../src/linter/result-cache.ts"
 import { VERSION } from "../../src/linter/version.ts"
 
-const base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-store-")))
+const base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-store-")))
 const directory = join(base, "results")
 const keys: CacheKeys = { environment: "env", ruleset: "builtin spectral:oas", options: "[]" }
 const range = { start: { line: 0, character: 0 }, end: { line: 0, character: 1 } }
@@ -84,7 +84,7 @@ describe("ResultStore", () => {
     const moved = { ...probe, slot: "moved" }
     writeFileSync(join(directory, "moved"), text)
     expect(await store.read(moved)).toBeUndefined()
-    writeFileSync(join(directory, probe.slot), text.replace('"aspec-lint-results/1"', '"fast-lint-results/0"'))
+    writeFileSync(join(directory, probe.slot), text.replace('"aspec-lint-results/1"', '"aspec-lint-results/0"'))
     expect(await store.read(probe)).toBeUndefined()
   })
 

@@ -10,7 +10,7 @@ export const range = (startLine: number, startChar: number, endLine: number, end
   end: { line: endLine, character: endChar },
 })
 
-/** Which characters end a line: `"any"` is `\n`, `\r\n` and a lone `\r` (JSON, jsonc-parser), `"lf"` is `\n` only (`@stoplight/yaml`). */
+/** Which characters end a line: `"any"` is `\n`, `\r\n` and a lone `\r` (JSON), `"lf"` is `\n` only. */
 export type LineEndings = "any" | "lf"
 
 const LF = 10

@@ -1,2 +1,0 @@
----- swagger.json
-{"swagger": "2.0", "info": "a string", "paths": {}, "schemes": "https", "x-empty": {"$ref": "#/"}}

@@ -1,13 +1,19 @@
 // What `lint` reads: a JSON or YAML document (one unit), a GraphQL schema (`.graphql`, `.gql`, `.graphqls`, or SDL
-// text: one GraphAPI unit), `.proto` files, a `buf.yaml` or a directory (one unit per protobuf module), text, or a
-// document parsed by the host.
+// text: one GraphAPI unit), `.proto` files, a protobuf module or workspace configuration file or a directory (one unit
+// per protobuf module), text, or a document parsed by the host.
 
 import { readFile, stat } from "node:fs/promises"
 import { availableParallelism } from "node:os"
 import { basename, dirname, extname, resolve } from "node:path"
 import { errorMessage, AspecLintError, type ParsedDocument } from "../core/index.ts"
-import { isGraphqlSource, loadProtoModules, looksLikeSdl, parseGraphql, type ProtoDocument } from "../parse/index.ts"
-import { parseText } from "./inline-ignore.ts"
+import {
+  isGraphqlSource,
+  loadProtoModules,
+  looksLikeSdl,
+  parseDocument,
+  parseGraphql,
+  type ProtoDocument,
+} from "../parse/index.ts"
 import type { AnyInput, LintOptions } from "./types.ts"
 
 /** One API unit: an entry document, or the document of one protobuf module. */
@@ -15,21 +21,25 @@ export interface Unit {
   readonly document: ParsedDocument
   /** Set for a protobuf module. */
   readonly proto: ProtoDocument | undefined
+  /** The text the document was parsed from (external tools read it); absent for a document given parsed. */
+  readonly text?: string
 }
 
 /** True for the document of a protobuf module (`src/parse` `ProtoDocument`). */
 export const isProtoDocument = (document: ParsedDocument): document is ProtoDocument =>
   "ownFiles" in document && "sourceMap" in document
 
-export const unitOf = (document: ParsedDocument): Unit => ({
+export const unitOf = (document: ParsedDocument, text?: string): Unit => ({
   document,
   proto: isProtoDocument(document) ? document : undefined,
+  ...(text === undefined ? {} : { text }),
 })
 
-const BUF_FILES = new Set(["buf.yaml", "buf.work.yaml"])
+/** The names of the configuration files of a protobuf module and of a workspace of modules. */
+const MODULE_FILES = new Set(["buf.yaml", "buf.work.yaml"])
 
-/** True for a path linted as protobuf: a `.proto` file or a buf configuration file. */
-export const isProtoPath = (path: string): boolean => extname(path) === ".proto" || BUF_FILES.has(basename(path))
+/** True for a path linted as protobuf: a `.proto` file or a module or workspace configuration file. */
+export const isProtoPath = (path: string): boolean => extname(path) === ".proto" || MODULE_FILES.has(basename(path))
 
 const unreadable = (error: unknown): AspecLintError =>
   new AspecLintError("document-unreadable", errorMessage(error), { cause: error })
@@ -44,11 +54,13 @@ export const MAX_PROTO_WORKERS = 8
 export const protoWorkers = (option: LintOptions["workers"], parallelism = availableParallelism()): number =>
   option === "auto" ? Math.min(parallelism, MAX_PROTO_WORKERS) : (option ?? 1)
 
-/** The protobuf modules of `.proto` files, directories, and the directories of buf configuration files. */
+/** The protobuf modules of `.proto` files, directories, and the directories of module configuration files. */
 export const protoUnits = async (paths: readonly string[], options: LintOptions = {}): Promise<Unit[]> => {
-  const inputs = paths.map((path) => (BUF_FILES.has(basename(path)) ? dirname(path) : path))
+  const inputs = paths.map((path) => (MODULE_FILES.has(basename(path)) ? dirname(path) : path))
   try {
-    return (await loadProtoModules(inputs, { workers: protoWorkers(options.workers) })).map(unitOf)
+    return (await loadProtoModules(inputs, { workers: protoWorkers(options.workers) })).map((document) =>
+      unitOf(document),
+    )
   } catch (error) {
     throw unreadable(error)
   }
@@ -73,7 +85,7 @@ const readPath = async (path: string, options: LintOptions): Promise<Unit[]> => 
   }
   if (directory || isProtoPath(file)) return protoUnits([file], options)
   const text = await readText(file, options.encoding)
-  return [unitOf(isGraphqlSource(file) ? await parseGraphql(text, file) : parseText(text, file))]
+  return [unitOf(isGraphqlSource(file) ? await parseGraphql(text, file) : parseDocument(text, file), text)]
 }
 
 const JSON_OR_YAML = /\.(?:json|ya?ml)$/i
@@ -84,8 +96,8 @@ const JSON_OR_YAML = /\.(?:json|ya?ml)$/i
  */
 const textUnits = async (text: string, source: string | null): Promise<Unit[]> =>
   isGraphqlSource(source) || (!JSON_OR_YAML.test(source ?? "") && looksLikeSdl(text))
-    ? [unitOf(await parseGraphql(text, source))]
-    : [unitOf(parseText(text, source))]
+    ? [unitOf(await parseGraphql(text, source), text)]
+    : [unitOf(parseDocument(text, source), text)]
 
 /** The absolute path of an input named by its path (`"file"`, `{ file }`); undefined for any other input. */
 export const inputPath = (input: AnyInput, options: LintOptions): string | undefined => {

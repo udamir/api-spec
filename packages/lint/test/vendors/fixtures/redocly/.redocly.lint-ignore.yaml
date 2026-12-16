@@ -1,0 +1,3 @@
+api.yaml:
+  rule/operation-owner:
+    - "#/paths/~1pets/get/x-owner"

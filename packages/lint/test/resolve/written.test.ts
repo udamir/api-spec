@@ -67,31 +67,28 @@ describe("Bundle.writtenRef", () => {
 })
 
 describe("Bundle.unresolved", () => {
-  it("lists every failing site, also those Spectral's dedupe by message hides", async () => {
+  it("lists every failing site, in each file", async () => {
     const unit = await splitBundle()
     expect(unit.referenceErrors.map((error) => [error.source, error.path.join("/")])).toEqual([
-      [ENTRY, "paths//b/get/responses/200/content/x/y/schema/$ref"],
       [ENTRY, "components/schemas/Local/$ref"],
+      [ENTRY, "paths//b/get/responses/200/content/x/y/schema/$ref"],
+      [`${ROOT}/pet.json`, "properties/gone/$ref"],
     ])
+    const enoent = `Reference "gone.json" cannot be resolved: ENOENT: no such file or directory, open '${ROOT}/gone.json'`
     expect(unit.unresolved).toEqual([
-      {
-        source: ENTRY,
-        path: ["paths", "/b", "get", "responses", "200", "content", "x/y", "schema"],
-        ref: "gone.json",
-        message: `ENOENT: no such file or directory, open '${ROOT}/gone.json'`,
-      },
-      {
-        source: `${ROOT}/pet.json`,
-        path: ["properties", "gone"],
-        ref: "gone.json",
-        message: `ENOENT: no such file or directory, open '${ROOT}/gone.json'`,
-      },
       {
         source: ENTRY,
         path: ["components", "schemas", "Local"],
         ref: "#/components/schemas/Nothing",
-        message: "'#/components/schemas/Nothing' does not exist",
+        message: `Reference "#/components/schemas/Nothing" cannot be resolved: "${ENTRY}" has nothing at "/components/schemas/Nothing"`,
       },
+      {
+        source: ENTRY,
+        path: ["paths", "/b", "get", "responses", "200", "content", "x/y", "schema"],
+        ref: "gone.json",
+        message: enoent,
+      },
+      { source: `${ROOT}/pet.json`, path: ["properties", "gone"], ref: "gone.json", message: enoent },
     ])
   })
 

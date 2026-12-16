@@ -2,7 +2,7 @@ import type { ModelNode } from "../../src/core/index.ts"
 import { describe, expect, it } from "vite-plus/test"
 import { at, listing } from "./load.ts"
 import { applyScope } from "../../src/model/crawl.ts"
-import { arazzo1_0, jsonSchemaLoose, oas3_1 } from "../../src/model/formats.ts"
+import { arazzo1_0, graphapi, oas3_1 } from "../../src/model/formats.ts"
 import { buildModel } from "../../src/model/model.ts"
 import { Node } from "../../src/model/node.ts"
 import { internals } from "../../src/model/registry.ts"
@@ -48,9 +48,9 @@ describe("documents without a kind tree", () => {
   )
 
   it("uses the formats it is given", () => {
-    expect(buildModel({ openapi: "3.1.0" }, [jsonSchemaLoose]).family).toBe("json-schema")
+    expect(buildModel({ openapi: "3.1.0" }, [graphapi]).family).toBe("graphapi")
     expect(buildModel({ openapi: "3.1.0" }, [arazzo1_0]).root()?.kind).toBe("arazzo:Document")
-    expect(buildModel({ openapi: "3.1.0" }, [jsonSchemaLoose]).root()).toBeUndefined()
+    expect(buildModel({ openapi: "3.1.0" }, [graphapi]).root()).toBeUndefined()
     expect(buildModel({ openapi: "3.1.0" }, new Set([oas3_1])).root()?.kind).toBe("oas:Document")
     expect(treeKey([oas3_1])).toBe("openapi 3.1")
     expect(treeFor("openapi 9.9")).toBeUndefined()

@@ -25,7 +25,7 @@ export const MODULE: Record<string, string> = {
     'import "google/protobuf/duration.proto";',
     "// An A.",
     "message A {",
-    "  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE",
+    "  // aspec:ignore protobuf-field-names",
     "  b.v1.B bValue = 1;",
     "  google.type.Date d = 2;",
     "  google.protobuf.Duration t = 3 [(b.v1.tag) = 'x'];",

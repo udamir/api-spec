@@ -1,18 +1,15 @@
-// The ignore-file API of the package entry: the module that parses and writes ignore files is loaded only when there is
-// a file to parse or write, so a run without one never loads it (or the catalog its rule ids map through).
+// The ignore-file API of the area entry: the module that reads and writes ignore files is loaded only when there is a
+// file to read or write, so a run without one never loads it.
 
 import { errorMessage } from "../../core/index.ts"
 import { defaultIO } from "../io.ts"
 import type { IgnoreReadOptions } from "./index.ts"
 import type { IgnoreFile, LintedDocument } from "./types.ts"
 
-/** The name Redocly reads next to its configuration file (or in the working directory without one). */
-export const REDOCLY_IGNORE_FILE = ".redocly.lint-ignore.yaml"
+/** The name of the ignore file found next to the configuration file, else in the working directory. */
+export const IGNORE_FILE = ".aspec-lint-ignore.yaml"
 
-/**
- * Reads an ignore file into exact-pointer suppressions with alias-aware rule names; undefined when it does not exist.
- * Redocly's `.redocly.lint-ignore.yaml` format (`file → rule id → [pointers]`).
- */
+/** Reads an ignore file into exact suppressions; undefined when it does not exist. */
 export const loadIgnoreFile = async (
   file: string,
   options: IgnoreReadOptions = {},
@@ -22,14 +19,14 @@ export const loadIgnoreFile = async (
     text = await (options.io ?? defaultIO).readFile(file)
   } catch (error) {
     if (error instanceof Error && Reflect.get(error, "code") === "ENOENT") return undefined
-    return { file, format: "redocly", entries: [], notes: [`not read: ${errorMessage(error)}`] }
+    return { file, entries: [], notes: [`not read: ${errorMessage(error)}`] }
   }
-  return (await import("./index.ts")).parseIgnoreFile(file, text, options)
+  return (await import("./index.ts")).parseIgnoreFile(file, text)
 }
 
 /**
- * The text of a generated ignore file (Redocly's `--generate-ignore-file`): the entries of `previous` (the file's
- * current text, if any), each linted document's own entries replaced by the problems of its lint.
+ * The text of a generated ignore file: the entries of `previous` (the file's current text, if any), each linted
+ * document's own entries replaced by the problems of its lint.
  */
 export const ignoreFileText = async (
   file: string,

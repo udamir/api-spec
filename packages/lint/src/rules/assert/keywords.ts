@@ -1,10 +1,16 @@
-// One compiler per assertion keyword: checks the keyword's value (the loader's JSON Schema of `fast-lint.yaml` checks
+// One compiler per assertion keyword: checks the keyword's value (the loader's JSON Schema of `aspec-lint.yaml` checks
 // it first; converters that build checks in memory get the same errors) and builds the native assertion.
 
 import { isPlainObject } from "../../core/index.ts"
-import type { CasingOptions } from "../spectral/core/casing.ts"
 import { memberAssertion, presenceAssertion, type MemberKeyword, type PresenceKeyword } from "./basic.ts"
-import { formatAssertion, refAssertion, referencesAssertion, schemaAssertion, uniqueAssertion } from "./document.ts"
+import {
+  formatAssertion,
+  refAssertion,
+  referencesAssertion,
+  schemaAssertion,
+  schemaIssue,
+  uniqueAssertion,
+} from "./document.ts"
 import { parsePattern } from "./patterns.ts"
 import { countAssertion, definedAtAssertion, isCountOptions } from "./structure.ts"
 import { AssertionDefinitionError, type Assertion } from "./types.ts"
@@ -18,7 +24,9 @@ import {
   maxLengthAssertion,
   minLengthAssertion,
   patternAssertion,
+  patternRegExp,
   sortOrderAssertion,
+  type CasingOptions,
   type LengthRange,
   type SortOrder,
 } from "./values.ts"
@@ -68,16 +76,15 @@ const members =
     return memberAssertion(keyword, value)
   }
 
-const REGEXP_TEXT = /^\/(.+)\/([a-z]*)$/
-
-/** A regular expression as Spectral's `pattern` reads it (`/source/flags` or a source). */
+/** A regular expression (`/source/flags`, or a source compiled with the `u` flag), checked to compile. */
 const regExpText = (value: unknown, context: KeywordContext): string => {
   if (typeof value !== "string") throw invalid(context, "a regular expression (string)")
-  const parts = REGEXP_TEXT.exec(value)
   try {
-    RegExp(parts?.[1] ?? value, parts?.[2])
-  } catch {
-    throw invalid(context, "a valid regular expression")
+    patternRegExp(value)
+  } catch (error) {
+    /* v8 ignore next -- RegExp throws SyntaxError only */
+    const reason = error instanceof Error ? error.message : String(error)
+    throw invalid(context, `a valid regular expression (${reason})`)
   }
   return value
 }
@@ -87,20 +94,15 @@ const pattern =
   (value, context) =>
     patternAssertion(regExpText(value, context), negated)
 
-const isCasingOptions = (value: unknown): value is CasingOptions => {
-  if (!isPlainObject(value) || !oneOf(CASINGS, value["type"])) return false
-  const separator = value["separator"]
-  const digits = value["disallowDigits"]
-  return (
-    (digits === undefined || typeof digits === "boolean") &&
-    (separator === undefined || (isPlainObject(separator) && typeof separator["char"] === "string"))
-  )
-}
+const isCasingOptions = (value: unknown): value is CasingOptions =>
+  isPlainObject(value) &&
+  oneOf(CASINGS, value["type"]) &&
+  (value["digits"] === undefined || typeof value["digits"] === "boolean") &&
+  Object.keys(value).every((key) => key === "type" || key === "digits")
 
 const casing: Compiler = (value, context) => {
   if (oneOf(CASINGS, value)) return casingAssertion({ type: value })
-  if (!isCasingOptions(value))
-    throw invalid(context, `one of ${CASINGS.join(", ")} or { type, disallowDigits, separator }`)
+  if (!isCasingOptions(value)) throw invalid(context, `one of ${CASINGS.join(", ")} or { type, digits }`)
   return casingAssertion(value)
 }
 
@@ -118,13 +120,18 @@ const count =
     return build(value)
   }
 
-const isRange = (value: unknown): value is LengthRange =>
-  isPlainObject(value) &&
-  Object.keys(value).length > 0 &&
-  Object.entries(value).every(([key, item]) => (key === "min" || key === "max") && typeof item === "number")
+const isRange = (value: unknown): value is LengthRange => {
+  if (!isPlainObject(value) || Object.keys(value).length === 0) return false
+  const { min, max } = value
+  return (
+    Object.entries(value).every(([key, item]) => (key === "min" || key === "max") && isCount(item)) &&
+    (typeof min !== "number" || typeof max !== "number" || min <= max)
+  )
+}
 
 const length: Compiler = (value, context) => {
-  if (!isCount(value) && !isRange(value)) throw invalid(context, "a non-negative integer or { min, max }")
+  if (!isCount(value) && !isRange(value))
+    throw invalid(context, "a non-negative integer or { min, max } with min <= max")
   return lengthAssertion(value)
 }
 
@@ -137,6 +144,8 @@ const choice =
 
 const schema: Compiler = (value, context) => {
   if (!isPlainObject(value)) throw invalid(context, "a JSON Schema object")
+  const issue = schemaIssue(value)
+  if (issue !== undefined) throw invalid(context, `a valid JSON Schema (${issue})`)
   return schemaAssertion(value)
 }
 

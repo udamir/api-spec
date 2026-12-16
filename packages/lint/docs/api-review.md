@@ -76,12 +76,12 @@ Final: `defineKinds`, `registerKinds`; `Family`, `KindMeta`, `KindNode`, `KindPr
 
 | Finding | Outcome |
 |---|---|
-| Remove `FastLintError`, `defaultRulesetNotes`, `redoclyApiAlias`, `redoclyLocator`/`RedoclyLocate`/`LineCol`, `clearRulesetCache`, `ENGINES`/`isEngine`/`EngineChoice` | **resolved**: removed, with `configReport` and `COMPAT_MODES`/`isCompatMode`; `LintOptions.engine` is `@internal` (`--engine` is a command-line escape hatch) |
+| Remove `defaultRulesetNotes`, `redoclyApiAlias`, `redoclyLocator`/`RedoclyLocate`/`LineCol`, `clearRulesetCache`, `ENGINES`/`isEngine`/`EngineChoice` | **resolved**: removed, with `configReport` and `COMPAT_MODES`/`isCompatMode`; `LintOptions.engine` is `@internal` (`--engine` is a command-line escape hatch) |
 | The embedding functions exported from both `.` and `/embed` | **resolved**: `/embed` only |
 | `Ruleset` (the IR) accepted by `RulesetInput`, returned by `LoadedRuleset.forSource`/`forProto` | **resolved**: `LoadedRuleset` is an opaque handle (`source`, `files`, `notes`), `RulesetInput = string \| LoadedRuleset`; internal callers wrap a compiled ruleset with `asLoaded` |
 | Leaks (`ParsedDocument`, `Format`, `Rule`, `Catalog`, `LoaderIO`, …) | **resolved**: 0. `LoadOptions` keeps `allowRemote`, `ignoreRuleProperties`, `compat`; the parsed-document input is internal (an `@internal` overload of `Linter.lint`); `explain` returns public view types (`Explanation`, `RuleExplanation`, `RuleOption`, `RuleConfigurationSource`) while the CLI's catalog data stays internal |
 | Node's types in the published declarations | **resolved** (D-169): `AbortSignalLike` and `TextEncoding` are declared by core; `.` and `/embed` compile on TypeScript 5.4 without `@types/node` |
-| fast-lint leftovers in published comments | **resolved** for `.`, `/embed`, `/rule`, `/kinds` (5ffd288); one remains in `/compat`'s `Spectral` class comment and its `run` error message ("fast-lint's own API"), to rename with the next change of `src/compat/core.ts` |
+| aspec lint leftovers in published comments | **resolved** for `.`, `/embed`, `/rule`, `/kinds` (5ffd288); one remains in `/compat`'s `Spectral` class comment and its `run` error message ("aspec lint's own API"), to rename with the next change of `src/compat/core.ts` |
 
 **`/embed`**: leaks (`ParsedDocument`, `Ruleset`, `LoadOptions`, `CompatMode`, `EngineChoice`, the result types, `SuppressionDirective`) **resolved**: it exports the types its signatures use (31 exports, 0 leaks).
 
@@ -129,7 +129,7 @@ Found while documenting the frozen surface; none changes code in TF. Each is rec
 |---|---|
 | `Profile` (`native`, `redocly`, `spectral`) and the profile keys of `Messages` were a closed set, while §16.4.8 rule 3 lists profile names among the open string sets | **resolved**: `Profile` is the open set `"native" \| "redocly" \| "spectral" \| (string & {})`; `ctx.message` gives the native wording for a profile without its own (an unknown one included). `Messages` keeps its three keys (accepting more keys later is a widened input: minor) |
 | `ErrorCode`, `Fidelity`, `Route`, `ConvertDialect`, `VerificationCorpus`, `RuleConfigurationSource.kind` are closed sets callers read | **decided** for `ErrorCode` (5ffd288: closed, a new code is major); the others are documented as closed ([stability: closed sets](reference/stability.md#closed-sets)) |
-| `/compat` still names fast-lint in the `Spectral` class comment and its `run` error | **open**: rename with the next change of `src/compat/core.ts` |
+| `/compat` still names aspec lint in the `Spectral` class comment and its `run` error | **open**: rename with the next change of `src/compat/core.ts` |
 
 ## 9. Decisions taken here
 

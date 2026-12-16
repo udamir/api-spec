@@ -3,7 +3,7 @@
 // it, `extends` entries in order, each file once).
 
 import { getProp, isPlainObject, type JsonPath, type RuleDefinition } from "../../core/index.ts"
-import { located, RulesetValidationError, type SourceContext } from "../errors.ts"
+import { located, ConfigError, type SourceContext } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
 import { extendsEntry, readConfigFile, type ConfigFile, type ExtendsMode } from "./files.ts"
 import { withPath } from "./validate.ts"
@@ -34,9 +34,9 @@ export type Operation =
       readonly options?: Readonly<Record<string, unknown>>
     }
 
-/** A built-in ruleset or a Spectral ruleset file the configuration extends. */
+/** A built-in ruleset or a tool's ruleset file the configuration extends (the tool runs the file). */
 export interface BuiltinUse {
-  /** The built-in name, or the Spectral ruleset's path. */
+  /** The built-in name, or the ruleset file's path. */
   readonly name: string
   readonly kind: "builtin" | "ruleset"
   readonly mode: ExtendsMode
@@ -45,23 +45,23 @@ export interface BuiltinUse {
 
 export interface Collected {
   readonly root: ConfigFile
-  /** Built-in and Spectral rulesets, in `extends` order. */
+  /** Built-in rulesets and tool ruleset files, in `extends` order. */
   readonly builtins: BuiltinUse[]
   readonly operations: Operation[]
   /** Every file read. */
   readonly files: string[]
   /** What `extends` entries got wrong. */
-  readonly errors: RulesetValidationError[]
+  readonly errors: ConfigError[]
 }
 
 /** A located validation error at `path` of a file. */
-export const errorAt = (place: Place, message: string, code: RulesetValidationError["code"]): RulesetValidationError =>
-  located(new RulesetValidationError(code, withPath(place.path, message), place.path.map(String)), place.context)
+export const errorAt = (place: Place, message: string, code: ConfigError["code"]): ConfigError =>
+  located(new ConfigError(code, withPath(place.path, message), place.path.map(String)), place.context)
 
 const listOf = (value: unknown): readonly unknown[] =>
   Array.isArray(value) ? value : value === undefined ? [] : [value]
 
-/** A setting: a severity, `{ severity, options? }`, or ESLint's `[severity, options?]`. */
+/** A setting: a severity, `{ severity, options? }`, or `[severity, options?]`. */
 const setOperation = (name: string, value: unknown, place: Place): Operation => {
   if (Array.isArray(value)) {
     const [severity, options] = value as unknown[]
@@ -73,8 +73,8 @@ const setOperation = (name: string, value: unknown, place: Place): Operation => 
 }
 
 /**
- * A rule definition (it names targets: `on`, `kinds` or `paths`; is a Redocly configurable rule; or names the module
- * that defines it), not a setting.
+ * A rule definition (it names targets: `on`, `kinds` or `paths`, or the module that defines it), not a setting. A
+ * `dialect` member, no longer part of a rule, marks a definition too, so the error names it.
  */
 export const isDefinition = (value: unknown): value is Readonly<Record<string, unknown>> =>
   isPlainObject(value) &&
@@ -100,7 +100,7 @@ interface Session {
   readonly builtins: BuiltinUse[]
   readonly operations: Operation[]
   readonly files: string[]
-  readonly errors: RulesetValidationError[]
+  readonly errors: ConfigError[]
 }
 
 const collectExtends = async (config: ConfigFile, session: Session): Promise<void> => {
@@ -109,7 +109,7 @@ const collectExtends = async (config: ConfigFile, session: Session): Promise<voi
   for (const [index, entry] of entries.entries()) {
     const place = { context: config.context, path: listed ? ["extends", index] : ["extends"] }
     const resolved = await extendsEntry(entry, config.file, session.io)
-    if (resolved.kind === "invalid") session.errors.push(errorAt(place, resolved.message, "invalid-extend-definition"))
+    if (resolved.kind === "invalid") session.errors.push(errorAt(place, resolved.message, "invalid-extends"))
     else if (resolved.kind === "builtin") session.builtins.push({ ...resolved, place })
     else if (resolved.kind === "ruleset")
       session.builtins.push({ kind: "ruleset", name: resolved.file, mode: resolved.mode, place })

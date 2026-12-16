@@ -1,0 +1,1199 @@
+{
+  "presets": [
+    {
+      "id": "spectral:oas",
+      "families": [
+        "openapi"
+      ]
+    },
+    {
+      "id": "spectral:asyncapi",
+      "families": [
+        "asyncapi"
+      ]
+    },
+    {
+      "id": "spectral:arazzo",
+      "families": [
+        "arazzo"
+      ],
+      "note": "The preset's rules are not mapped: its rules are reported as unknown when set"
+    }
+  ],
+  "rules": [
+    {
+      "id": "contact-properties",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:oas"
+      ]
+    },
+    {
+      "id": "duplicated-entry-in-enum",
+      "native": [
+        "schema-enum-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "info-contact",
+      "native": [
+        "info-contact"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "info-description",
+      "native": [
+        "info-description"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "info-license",
+      "native": [
+        "info-license"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas"
+      ]
+    },
+    {
+      "id": "license-url",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:oas"
+      ]
+    },
+    {
+      "id": "no-$ref-siblings",
+      "native": [
+        "ref-no-siblings"
+      ],
+      "fidelity": "similar",
+      "note": "Applies to OpenAPI 2.0 and 3.0 only",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "no-eval-in-markdown",
+      "native": [
+        "markdown-safe"
+      ],
+      "fidelity": "similar",
+      "note": "One rule finds every executable construct in descriptions",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "no-script-tags-in-markdown",
+      "native": [
+        "markdown-safe"
+      ],
+      "fidelity": "similar",
+      "note": "One rule finds every executable construct in descriptions",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "openapi-tags",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:oas"
+      ]
+    },
+    {
+      "id": "openapi-tags-alphabetical",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:oas"
+      ]
+    },
+    {
+      "id": "openapi-tags-uniqueness",
+      "native": [
+        "tag-name-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "operation-description",
+      "native": [
+        "operation-description"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "operation-operationId",
+      "native": [
+        "operation-id-present"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "operation-operationId-unique",
+      "native": [
+        "operation-id-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "operation-operationId-valid-in-url",
+      "native": [
+        "operation-id-url-safe"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "operation-parameters",
+      "native": [
+        "parameter-unique"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "operation-singular-tag",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:oas"
+      ]
+    },
+    {
+      "id": "operation-success-response",
+      "native": [
+        "operation-response-success"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "operation-tags",
+      "native": [
+        "operation-tags-present"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "operation-tag-defined",
+      "native": [
+        "operation-tag-declared"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "path-declarations-must-exist",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "path-keys-no-trailing-slash",
+      "native": [
+        "path-no-trailing-slash"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "path-not-include-query",
+      "native": [
+        "path-no-query"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "path-params",
+      "native": [
+        "parameter-path-declared",
+        "parameter-path-in-template",
+        "parameter-path-required",
+        "path-template-unique"
+      ],
+      "fidelity": "similar",
+      "note": "Split into one rule per check",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "tag-description",
+      "native": [
+        "tag-description"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas"
+      ]
+    },
+    {
+      "id": "typed-enum",
+      "native": [
+        "schema-enum-matches-type"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "array-items",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the schema validity check",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas2-anyOf",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the document structure check",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas2-api-host",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas2-api-schemes",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas2-discriminator",
+      "native": [
+        "discriminator-property-required"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas2-host-not-example",
+      "native": [
+        "server-url-not-example"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:oas"
+      ]
+    },
+    {
+      "id": "oas2-host-trailing-slash",
+      "native": [
+        "server-url-no-trailing-slash"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas2-oneOf",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the document structure check",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas2-operation-formData-consume-check",
+      "native": [
+        "parameter-form-consumes"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas2-operation-security-defined",
+      "native": [
+        "security-scheme-declared"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas2-parameter-description",
+      "native": [
+        "parameter-description"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas"
+      ]
+    },
+    {
+      "id": "oas2-schema",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "note": "Checked against the kind trees, with other messages",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas2-unused-definition",
+      "native": [
+        "component-used"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas2-valid-media-example",
+      "native": [
+        "example-matches-schema"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas2-valid-schema-example",
+      "native": [
+        "example-matches-schema"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas3-api-servers",
+      "native": [
+        "server-url-present"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas3-examples-value-or-externalValue",
+      "native": [
+        "example-value-exclusive"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas3-operation-security-defined",
+      "native": [
+        "security-scheme-declared"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas3-parameter-description",
+      "native": [
+        "parameter-description"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas"
+      ]
+    },
+    {
+      "id": "oas3-schema",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "note": "Checked against the kind trees, with other messages",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas3-server-not-example.com",
+      "native": [
+        "server-url-not-example"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas"
+      ]
+    },
+    {
+      "id": "oas3-server-trailing-slash",
+      "native": [
+        "server-url-no-trailing-slash"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas3-unused-component",
+      "native": [
+        "component-used"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas3-valid-media-example",
+      "native": [
+        "example-matches-schema"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas3-valid-schema-example",
+      "native": [
+        "example-matches-schema"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas3-server-variables",
+      "native": [
+        "server-variable-declared",
+        "server-variable-used",
+        "server-variable-default-allowed"
+      ],
+      "fidelity": "similar",
+      "note": "Split into one rule per check",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas3_callbacks_in_callbacks",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the document structure check",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas3_1-servers-in-webhook",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the document structure check",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas3_1-callbacks-in-webhook",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "note": "Part of the document structure check",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "oas3_2-no-deprecated-xml-attribute",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:oas",
+        "spectral:oas#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-channel-parameters",
+      "native": [
+        "channel-parameter-declared",
+        "channel-parameter-in-address"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-info-contact-properties",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-info-contact",
+      "native": [
+        "info-contact"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-info-description",
+      "native": [
+        "info-description"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-info-license-url",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi"
+      ]
+    },
+    {
+      "id": "asyncapi-info-license",
+      "native": [
+        "info-license"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-latest-version",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-parameter-description",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi"
+      ]
+    },
+    {
+      "id": "asyncapi-servers",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-unused-components-schema",
+      "native": [
+        "component-used"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-unused-components-server",
+      "native": [
+        "component-used"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-schema",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "note": "Checked against the specification's schemas, with other messages",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-server-security",
+      "native": [
+        "security-scheme-declared"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-channel-no-empty-parameter",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-channel-no-query-nor-fragment",
+      "native": [
+        "channel-address-no-query"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-channel-no-trailing-slash",
+      "native": [
+        "channel-address-no-trailing-slash"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-channel-servers",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-headers-schema-type-object",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-message-examples",
+      "native": [
+        "message-example-matches-payload"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-message-messageId-uniqueness",
+      "native": [
+        "message-id-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-operation-description",
+      "native": [
+        "operation-description"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-operation-operationId-uniqueness",
+      "native": [
+        "operation-id-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-operation-operationId",
+      "native": [
+        "operation-id-present"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-operation-security",
+      "native": [
+        "security-scheme-declared"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-payload-default",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-payload-examples",
+      "native": [
+        "message-example-matches-payload"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-payload-unsupported-schemaFormat",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-payload",
+      "native": [
+        "schema-valid"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-schema-default",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-schema-examples",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-server-no-empty-variable",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-server-no-trailing-slash",
+      "native": [
+        "server-url-no-trailing-slash"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-server-not-example-com",
+      "native": [
+        "server-url-not-example"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi"
+      ]
+    },
+    {
+      "id": "asyncapi-server-variables",
+      "native": [
+        "server-variable-declared",
+        "server-variable-used"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-tag-description",
+      "native": [
+        "tag-description"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi"
+      ]
+    },
+    {
+      "id": "asyncapi-tags-alphabetical",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi"
+      ]
+    },
+    {
+      "id": "asyncapi-tags-uniqueness",
+      "native": [
+        "tag-name-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-tags",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-channel-no-empty-parameter",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-channel-no-query-nor-fragment",
+      "native": [
+        "channel-address-no-query"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-channel-no-trailing-slash",
+      "native": [
+        "channel-address-no-trailing-slash"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-channel-servers",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-headers-schema-type-object",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-operation-security",
+      "native": [
+        "security-scheme-declared"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-operation-description",
+      "native": [
+        "operation-description"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-payload-unsupported-schemaFormat",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-server-no-empty-variable",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-server-no-trailing-slash",
+      "native": [
+        "server-url-no-trailing-slash"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-server-not-example-com",
+      "native": [
+        "server-url-not-example"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi"
+      ]
+    },
+    {
+      "id": "asyncapi-3-tag-description",
+      "native": [
+        "tag-description"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "spectral:asyncapi"
+      ]
+    },
+    {
+      "id": "asyncapi-3-tags-alphabetical",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi"
+      ]
+    },
+    {
+      "id": "asyncapi-3-tags-uniqueness",
+      "native": [
+        "tag-name-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-tags",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-document-resolved",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "note": "Checked against the specification's schemas, with other messages",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    },
+    {
+      "id": "asyncapi-3-document-unresolved",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "note": "Checked against the specification's schemas, with other messages",
+      "presets": [
+        "spectral:asyncapi",
+        "spectral:asyncapi#recommended"
+      ]
+    }
+  ]
+}

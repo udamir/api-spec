@@ -1,19 +1,20 @@
 # src/model
 
-Format detection (Spectral's formats plus ProtoAPI and Arazzo 1.1), the model of a document over the kind trees of OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, Arazzo 1.0–1.1 and ProtoAPI 0.1 (their builders and the canonical properties live in `src/model/kinds`, the one source the tree engine walks too), canonical kinds, and the model crawl that follows references, an on-demand library since stage T7: the helpers (`inputFields`, `outputFields`, `typeOf`, `operationsOf`), the embed API (`operationEntries`) and Redocly's 3.0 `x-webhooks` facet use it; the engine runs no model crawl (design 02 §2.6, 03 §3.1–3.3, 04 §4.1–4.3; review R-04, R-17, R-18, R-19, R-48, R-51, Q12–Q14).
+Format detection by the version member of each specification, the model of a document over the kind trees of OpenAPI 2.0–3.2, AsyncAPI 2.0–3.1, Arazzo 1.0–1.1 and ProtoAPI 0.1 (their builders and the canonical properties live in `src/kinds`, the one source the tree engine walks too), canonical kinds, and the model crawl that follows references, an on-demand library: the helpers (`inputFields`, `outputFields`, `typeOf`, `operationsOf`) and the embed API (`operationEntries`) use it; the engine runs no model crawl.
 
 ## Exports
 
 | Export | Semantics |
 |---|---|
-| `oas2`, `oas3`, `oas3_0`, `oas3_1`, `oas3_2`, `aas2`, `aas2_0` … `aas2_6`, `aas3`, `aas3_0`, `aas3_1`, `asyncApi2`, `asyncapi2`, `jsonSchema`, `jsonSchemaLoose`, `jsonSchemaDraft4`, `jsonSchemaDraft6`, `jsonSchemaDraft7`, `jsonSchemaDraft2019_09`, `jsonSchemaDraft2020_12`, `arazzo1_0` | every format of `@stoplight/spectral-formats` 1.9.0 (Spectral 6.17.1) under its name, with the same `displayName` and detection; `asyncApi2` and `asyncapi2` are the same object as `aas2` |
-| `arazzo1`, `arazzo1_1` | not Spectral formats, not in `ALL_FORMATS`: `Arazzo 1.x` (an `arazzo` member `1.0`, `1.1` or starting with `1.0.`, `1.1.`, as Redocly's `detectSpec`; the catalog's `arazzo1` version) and `Arazzo 1.1.x`; `arazzo1_0` is Spectral's (version `1.0`) |
-| `extractDraftVersion($schema)`, `detectDialect(document)` | Spectral's helpers: `draft4` … `draft2020-12` or null |
-| `protoapi` | `ProtoAPI 0.x`: a plain object whose `protoapi` is a string `0.<minor>[.<patch>]` |
-| `ALL_FORMATS` | every format above (Spectral's export order, then `protoapi`) |
-| `detectFormats(data, formats = ALL_FORMATS, source = null): ReadonlySet<Format>` | the formats that match, in the order given; empty when none does (Spectral then sets `document.formats` to null and reports `unrecognized-format`) |
-| `familyOf(formats): FormatFamily` | `protoapi`, `openapi`, `asyncapi`, `arazzo`, `json-schema` in that priority, else `unknown` (custom formats) |
-| `versionOf(formats): string \| null` | the most specific version of the family's formats: `"2.0"`, `"3.1"`, `"2.6"`, `"3.0"`; the major (`"3"`, `"2"`, `"0"`) when only the major format matched; the draft for JSON Schema; null otherwise |
+| `oas2`, `oas3`, `oas3_0`, `oas3_1`, `oas3_2` | `OpenAPI 2.0` (`swagger` is the string `2.0`), `OpenAPI 3.x` and `OpenAPI 3.N` (`openapi` is a string `3.<minor>.<patch>`, an optional pre-release suffix) |
+| `aas2`, `aas2_0` … `aas2_6`, `aas3`, `aas3_0`, `aas3_1` | `AsyncAPI 2.x`, `AsyncAPI 3.x` and their minors (`asyncapi` is a string `<major>.<minor>.<patch>`, an optional pre-release suffix) |
+| `arazzo1`, `arazzo1_0`, `arazzo1_1` | `Arazzo 1.x`, `Arazzo 1.0`, `Arazzo 1.1` (`arazzo` is a string `1.<minor>.<patch>`, an optional pre-release suffix) |
+| `protoapi`, `graphapi` | `ProtoAPI` (`protoapi` is a string `0.<minor>[.<patch>]`) and `GraphAPI` (`graphapi` is a string `<major>.<minor>[.<patch>]`): the documents of `.proto` modules and GraphQL schemas |
+| `ALL_FORMATS` | every format above, each family's major format before its minors |
+| `detectFormats(data, formats = ALL_FORMATS, source = null): ReadonlySet<Format>` | the formats that match, in the order given; empty when none does |
+| `detectableAsWritten(data)` | true when the formats of the data as written are those of its resolved tree: an object root without `$ref` whose version members are not objects |
+| `familyOf(formats): FormatFamily` | the family of the formats (`unknown` for custom formats) |
+| `versionOf(formats): string \| null` | the most specific version of the family's formats (`"2.0"`, `"3.1"`, `"2.6"`); the major (`"3"`) when only the major format matched; null otherwise |
 | `treeKey(formats)` | the tree key of formats (`openapi 3.1`, `asyncapi 2.6`, `protoapi 0`): the kind tree `src/model/kinds` gives for it (`kindRuleFor`, `builtinTree`) |
 | `documentTreeKey(data)` | the tree key of a document from its own detected format and version (every format with a family and version, Arazzo 1.1 and 1.x included), whatever formats a ruleset declares: the engine picks the document's kind tree with it, so `node.version` is the document's |
 | `buildModel(data, formats = detectFormats(data), options = {}): Model` | the model of a raw, bundled document (all references local); the kind tree is chosen by `familyOf`/`versionOf` of `formats` |
@@ -25,13 +26,7 @@ Format detection (Spectral's formats plus ProtoAPI and Arazzo 1.1), the model of
 | `typeOf(field): ModelNode \| undefined` | the definition of a field's type: the target of a reference field or of its `items` reference, the message or enum of a ProtoAPI field (also of a repeated item or a map value); undefined for an inline or scalar type |
 | `firstOfKinds(node, kinds): boolean \| undefined` | true when no node of the same value with one of `kinds` (format or canonical) comes before `node` in crawl order: a rule that checks each value once among those kinds asks this instead of keeping a set of checked values (answered from the memo chain and the crawl ordinal, nothing allocated); undefined for a node this package did not build |
 | `nodesOfKinds(model, kinds): readonly ModelNode[]` | the nodes of several kinds in crawl order, each once (one kind: `model.nodes(kind)` itself) |
-| `casing(name): Casing \| undefined` | the first of `flat`, `camel`, `pascal`, `kebab`, `snake`, `cobol`, `macro` whose Spectral `casing` pattern (digits allowed) matches |
-| `isCasing(name, casing)` | `name` matches Spectral's pattern for `casing` |
-| `convert(name, to: Casing \| FormatFamily)` | `name` in a casing, or in the field-name convention of a family (camel for OpenAPI, AsyncAPI, JSON Schema, Arazzo; snake for ProtoAPI; unchanged for `unknown`) |
-| `words(name)`, `asciiLower`, `asciiUpper` | the word split `convert` uses (ASCII separators, camel boundaries, acronyms: `HTTPServer` → `HTTP`, `Server`) and ASCII-only case mapping |
-| `CanonicalKind`, `CanonicalType`, `Casing` | types |
-
-Naming is ASCII-only and locale-independent (R-48): only `A`–`Z` and `a`–`z` change case, other characters stay as written and belong to the word they are in.
+| `CanonicalKind`, `CanonicalType` | types |
 
 ## The model
 
@@ -46,7 +41,7 @@ Nodes implement the core `ModelNode`: `kind`, `canonical` (a set, R-17), `family
 - The target uses the rule of its own position when that position has the site's kind (a component schema is a `Type`), else the site's rule without position labels (a schema in `x-defs`).
 - Each (value, kind, scope) is visited once (a memo keyed by object identity): a component reached from requests and responses gets one node per scope, a cycle ends where it closes, and an object written at two positions (YAML aliases) is visited at the first one. Inside callbacks and webhooks the state also records the inversion, except in schemas, whose subtree has no scope of its own. `parent()` of a shared node is its first referencing site in crawl order.
 - A reference node answers positional properties itself (`name` from its key, `required` of a field) and value properties from its target unless the reference object writes them (OpenAPI 3.1 `description` overrides). Its canonical kinds are the role of its position only: `Field` for a property, `Output` for a response header; the definition's kinds (`Type`, `Input`, `Server`, …) stay on the target, so a rule on them runs once per definition.
-- JSON Schema 2019-09+ positions (OpenAPI 3.1, 3.2 schemas) treat `$ref` next to other keywords as an applicator: the object is a `Schema` node and the target is visited below it. Elsewhere `$ref` siblings are ignored, as Spectral's resolver ignores them.
+- JSON Schema 2019-09+ positions (OpenAPI 3.1, 3.2 schemas) treat `$ref` next to other keywords as an applicator: the object is a `Schema` node and the target is visited below it. Elsewhere `$ref` siblings are ignored.
 - Unresolvable, external (`other.yaml#/…`) and cyclic references give a reference node without a target; they are still collected.
 - **ProtoAPI is never dereferenced** (03 §3.3, H5): its kinds are positional and every `$ref` (field type, repeated item, map value, method request and response) is only collected, so `references().isReferenced(["components", "messages", fqn])` answers used and unused types. AsyncAPI 3 links that are not containment (`operation.channel`, `reply.channel`, `channel.servers`) are collected, not followed.
 - Payloads whose `schemaFormat` is not a JSON Schema dialect (Avro, RAML, Protobuf) are not mounted; `application/vnd.aai.asyncapi*`, `application/schema+*` and `application/vnd.oai.openapi*` are.
@@ -61,7 +56,7 @@ Version differences are parameters of the tree builders, not runtime branches (0
 | OpenAPI 3.x | the above without Items, plus Server, ServerVariable, RequestBody, MediaType, Encoding, Example, Link, Callback, Components, Discriminator |
 | AsyncAPI 2.x, 3.x | `asyncapi:` Document, Info, Contact, License, Tag, ExternalDocs, Server, ServerVariable, Channel, Operation, OperationTrait, Message, MessageTrait, MessageExample, Parameter, CorrelationId, Schema, Bindings, SecurityScheme, SecurityRequirement (2.x), OAuthFlows, OAuthFlow, Components, Reply and ReplyAddress (3.x), ExampleValue, DefaultValue, EnumValue, Reference |
 | ProtoAPI 0.x | `proto:` Document, File, Service, Method, Request, Response, Message, Field, Oneof, Enum, EnumValue, Extension (R-51) |
-| Arazzo 1.0, 1.1 | `arazzo:` Document, Info, SourceDescription, Workflow, Step, Parameter, ReusableObject, SuccessAction, FailureAction, Criterion, RequestBody, Replacement, Components, Schema (workflow and component inputs, JSON Schema 2020-12) with ExampleValue, DefaultValue, EnumValue, ExternalDocs, Reference; 1.1 adds ActionParameter (action `parameters`) and Selector (Selector Objects as output, parameter and replacement values). A parameter list item with a truthy `reference`, and an action list item without a truthy `type` and `name`, is a ReusableObject (Redocly's typing). Canonical kinds: Api (Document) and the schema labels (Type, Field, Enum, EnumValue); `name`: workflowId, stepId, the `name` member, or the component key of a schema |
+| Arazzo 1.0, 1.1 | `arazzo:` Document, Info, SourceDescription, Workflow, Step, Parameter, ReusableObject, SuccessAction, FailureAction, Criterion, RequestBody, Replacement, Components, Schema (workflow and component inputs, JSON Schema 2020-12) with ExampleValue, DefaultValue, EnumValue, ExternalDocs, Reference, ExpressionType (the Criterion Expression Type Object: a criterion's `type` given as an object; 1.1: also a Selector's `type` and a request body replacement's `targetSelectorType`); 1.1 adds ActionParameter (action `parameters`) and Selector (Selector Objects as output, parameter and replacement values). An item of a list that holds an object or a Reusable Object (workflow and step `parameters`, success and failure actions, action `parameters`) is a ReusableObject when it has a `reference` member, else the listed object. Canonical kinds: Api (Document) and the schema labels (Type, Field, Enum, EnumValue); `name`: workflowId, stepId, the `name` member, or the component key of a schema |
 
 | Version parameter | Effect |
 |---|---|
@@ -144,11 +139,6 @@ Every schema position mounts the same recursive Schema tree of the dialect: para
 - `inputFields(op)`: OpenAPI: parameters by name (path item parameters, then the operation's, which override) and the top-level properties of every request body media type schema (2.0: of the body parameter's schema), through references, `allOf` members and `$ref` with siblings. AsyncAPI: payload properties of the messages the application receives in the operation (its messages for `publish`/`receive`, its reply's for `send`). ProtoAPI: the fields of the request message.
 - `outputFields(op)`: OpenAPI: top-level properties of the body schemas of every 2xx (`2XX`) response. AsyncAPI: payload properties of the messages the application sends. ProtoAPI: the fields of the response message.
 - Field nodes are written nodes (a reference field is the reference node); parameters are their definitions. A name keeps its first definition except for overriding operation parameters.
-
-## Spectral parity
-
-- Formats: identical predicates and display names, including Spectral's quirks: version members are read with `in` (inherited members count) and `String()` (`openapi: 3` is `oas3`; `openapi: [3]` too), `parseInt` for `oas2`/`oas3` (`"3x"` is `oas3`), and `@stoplight/json`'s `isPlainObject` (objects of another realm count, class instances do not). Verified against `@stoplight/spectral-formats` 1.9.0 on Spectral's own format tests, 3,000 generated documents and every corpus document (`test/model/formats.corpus.test.ts`).
-- Spectral detects formats on the resolved document; `detectFormats` takes whatever data the caller passes (the same as the raw root unless the root itself is a `$ref`).
 
 ## Known deviations and limits
 

@@ -7,13 +7,14 @@ import {
   type NodeView,
   type PathTree,
 } from "../../../src/core/index.ts"
-import { bundle, createInventory } from "../../../src/resolve/index.ts"
+import { dereferenceSync } from "api-ref-bundler"
+import { GRAPH_OPTIONS } from "../../../src/resolve/bundle.ts"
+import { bundle } from "../../../src/resolve/index.ts"
 import { describe, expect, it } from "vite-plus/test"
 import { generatedDocuments } from "../../support/followed-documents.ts"
 import { Sink } from "../../../src/engine/sink.ts"
 import type { FollowOptions } from "../../../src/engine/tree/follow-walk.ts"
 import {
-  dirtyObjects,
   documentSites,
   isRefNode,
   localTokens,
@@ -370,14 +371,12 @@ describe("References", () => {
     expect(referenceLoops(root, root.a)).toBe(false)
   })
 
-  it("cache the pointers of local references and the sites and copied objects of a document", () => {
+  it("cache the pointers of local references and the sites of a document", () => {
     for (let i = 0; i < 5000; i++) localTokens(`#/x${i}`)
     expect(localTokens("#/x1")).toEqual(["x1"])
     expect(documentSites(1)).toEqual([])
-    expect(dirtyObjects(1).size).toBe(0)
     const root = { a: { b: { $ref: "#/c" } }, c: {}, d: { e: 1 } }
     expect(documentSites(root, () => [{ location: ["a", "b"], ref: "#/c" }])).toBe(documentSites(root))
-    expect([...dirtyObjects(root)]).toEqual([root, root.a, root.a.b])
   })
 
   it("scan every $ref site once", () => {
@@ -401,14 +400,16 @@ const resolvedNodes = (value: unknown, path: JsonPath, out: string[]): string[] 
   return out
 }
 
-describe("the followed walk against the resolver's dereference", () => {
-  it("meets every node of Spectral's resolved tree on generated documents", async () => {
+describe("the followed walk against a dereference of the bundle", () => {
+  it("meets every node of the dereferenced document on generated documents", async () => {
     for (const [name, data] of generatedDocuments(150)) {
-      const bundled = await bundle(parseDocument(JSON.stringify(data), `/g/${name}.json`), {
+      const id = `/g/${name}.json`
+      const bundled = await bundle(parseDocument(JSON.stringify(data), id), {
         readFile: () => Promise.reject(new Error("no files")),
-        parse: (text, uri) => parseDocument(text, uri, { referenced: true }),
+        parse: (text, uri) => parseDocument(text, uri),
       })
-      const expected = resolvedNodes(createInventory(bundled).resolved, [], [])
+      const dereferenced = dereferenceSync(id, new Map([[id, bundled.document.data]]), GRAPH_OPTIONS)
+      const expected = resolvedNodes(dereferenced, [], [])
       const got = walk(bundled.document.data, everywhere).visits.map((v) => `${v.path} ${describeValue(v.value)}`)
       expect(got, name).toEqual(expected)
     }

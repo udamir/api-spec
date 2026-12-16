@@ -1,18 +1,17 @@
-// The v1 adapter (design chapter 16 §16.8.1, stage T0): a native rule of the v1 API (`NativeRule`: `on`, `when`,
-// `check(node, context, state)`, `create`, `finalize`) as a tree rule, for the rules without a tree-rule port (since
-// stage T7: Arazzo's rules, Redocly's configurable rules, declarative kind rules, the buf rules' document route and
-// third-party v1 rules). Each visit hands the rule the walk's frame of the node, which is a `ModelNode` (one per (value,
-// kind, scope) visit, kept valid after the call); the context is the native one, reporting into the run's sink.
+// The v1 adapter: a native rule of the v1 API (`NativeRule`: `on`, `when`, `check(node, context, state)`, `create`,
+// `finalize`) as a tree rule, for the rules without a tree rule (declarative kind rules, rules of the document route
+// and third-party v1 rules). Each visit hands the rule the walk's frame of the node, which is a `ModelNode` (one per
+// (value, kind, scope) visit, kept valid after the call); the context is the native one, reporting into the run's sink.
 
 import {
   errorMessage,
-  type DocumentView,
   type JsonPath,
   type ModelNode,
   type NativeRule,
   type NativeRuleContext,
   type NodeView,
   type RuleContext,
+  type RunDocument,
   type TreeRule,
 } from "../../core/index.ts"
 import type { Bundle } from "../../resolve/index.ts"
@@ -20,9 +19,9 @@ import { extrasOf, pathOf, placePath, referencedFrom } from "../native-context.t
 import { resolvedValues, type HostSites } from "../resolved-values.ts"
 import { RuleCtx, type ReportEnv } from "./context.ts"
 
-/** What v1 rules read beyond the walk: the document view, the bundle, the model index and the Arazzo sources. */
+/** What v1 rules read beyond the walk: the entry document, the bundle, the model index and the Arazzo sources. */
 export class V1Host {
-  readonly document: DocumentView
+  readonly document: RunDocument
   readonly bundle: Bundle
   /** Every node of a kind: the model's index, built on demand (`NativeRuleContext.nodes`). */
   readonly nodes: (kind: string) => readonly ModelNode[]

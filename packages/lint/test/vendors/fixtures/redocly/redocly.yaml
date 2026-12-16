@@ -1,0 +1,16 @@
+extends: [minimal]
+rules:
+  operation-summary: error
+  rule/operation-owner:
+    subject:
+      type: Operation
+      property: x-owner
+    assertions:
+      defined: true
+    message: Operation names no owner
+    severity: warn
+apis:
+  strict:
+    root: strict.yaml
+    rules:
+      info-license: error

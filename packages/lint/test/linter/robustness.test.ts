@@ -3,8 +3,8 @@
 // mutations of corpus documents, linted with Spectral's rulesets, Redocly's `recommended` and `all`, vacuum's OWASP
 // set and the native presets. Every lint resolves, gives no `rule-error`, and takes less than the budget; documents
 // nested deeper than the stack allows are read (the YAML parser has no depth limit, D-178); deeper than 2,000 levels
-// (`MAX_DEPTH`, D-183: the rules' results would take memory quadratic in the depth) they get `document-too-deep`. FAST_LINT_FULL=1: larger sizes and every JSON document
-// of the corpus (FAST_LINT_CORPUS) mutated; by default two of them. Mutations insert 20,000 items, also an enum on a
+// (`MAX_DEPTH`, D-183: the rules' results would take memory quadratic in the depth) they get `document-too-deep`. ASPEC_LINT_FULL=1: larger sizes and every JSON document
+// of the corpus (ASPEC_LINT_CORPUS) mutated; by default two of them. Mutations insert 20,000 items, also an enum on a
 // schema that may be referenced from hundreds of places: its results are given once per origin, not once per place
 // of the resolved tree (`Inventory#placeKey`). Chains of 3,000 to 20,000 references (plain, composed, through a
 // property, through `allOf`) are linted as files and, since the bundler cannot follow them, also without the reference
@@ -18,13 +18,13 @@ import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 import { chainDocuments, generateDocuments, mutateCorpus, PRESETS, type Outcome } from "../support/robustness.ts"
 
-const FULL = process.env["FAST_LINT_FULL"] === "1"
-const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(import.meta.dirname, "../../../../../speclint-poc/corpus/cache")
+const FULL = process.env["ASPEC_LINT_FULL"] === "1"
+const CORPUS = process.env["ASPEC_LINT_CORPUS"] ?? join(import.meta.dirname, "../../../../../speclint-poc/corpus/cache")
 const RUNNER = join(import.meta.dirname, "../support/robustness.ts")
 /** Per document and preset: a hang is anything far beyond what the largest generated document takes. */
 const BUDGET_MS = FULL ? 30_000 : 15_000
 
-const work = mkdtempSync(join(tmpdir(), "fast-lint-robustness-"))
+const work = mkdtempSync(join(tmpdir(), "aspec-lint-robustness-"))
 afterAll(() => rmSync(work, { recursive: true, force: true }))
 
 const corpusJson = (): string[] => {

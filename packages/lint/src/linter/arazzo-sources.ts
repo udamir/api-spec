@@ -1,65 +1,86 @@
-// The OpenAPI source descriptions of an Arazzo entry, for `spec-step-operationId-resolved` (Redocly CLI 2.87.0
-// `lint.ts` `collectSourceDescriptionOperationIds`, MIT, see NOTICE): each `sourceDescriptions` entry of type `openapi`
-// whose `url` is a relative file path is read with the unit's own reader (so the result cache traces it) and bundled,
-// its own references resolved. The reference policy holds (D-06): only files inside the root directory (the `root`
-// option, else the entry's directory) are read, and no remote source is fetched. A source that cannot be read or
-// parsed is left out, and the rule does not check the steps that name it, as in Redocly. Loaded through `import()`
-// only for an Arazzo entry linted by a ruleset that runs the rule.
+// The source descriptions of an Arazzo document (Arazzo Specification 1.0 and 1.1, `sourceDescriptions`: objects
+// with a `name`, a `url` and an optional `type`, `openapi` or `arazzo`), loaded for the rules that read the documents
+// they describe. A `url` is a URI reference resolved against the Arazzo document's location (RFC 3986 §5). A source is
+// read only where a `$ref` of the linted document could be read: a file inside the root directory (`root`, default the
+// Arazzo document's directory), a remote document on an allowed host. It is parsed and bundled as a linted document is;
+// a source that cannot be read is left out, and the rules leave the steps that use it unchecked.
 
-import { dirname, relative, resolve, sep } from "node:path"
-import { isPlainObject, type ParsedDocument, type Ruleset } from "../core/index.ts"
-import { parseDocument } from "../parse/index.ts"
-import { bundle, type BundleOptions } from "../resolve/index.ts"
+import { dirname, resolve } from "node:path"
+import { fileURLToPath, pathToFileURL } from "node:url"
+import { getArray, isPlainObject, type ParsedDocument, type Ruleset } from "../core/index.ts"
+import { accessError, bundle, createPolicy, type AccessPolicy, type BundleOptions } from "../resolve/index.ts"
 
-const SCHEME = /^[a-z][a-z0-9+.-]+:/i
+/** The catalog rules that read the documents of source descriptions. */
+const READERS: ReadonlySet<string> = new Set(["step-operation-resolvable"])
 
-/** The canonical id of the rule that reads source descriptions. */
-const READER = "spec-step-operationId-resolved"
-
-/** True when the ruleset runs a rule that reads an Arazzo document's source descriptions. */
+/** True when a rule of `ruleset` that runs reads the documents of source descriptions. */
 export const readsSources = (ruleset: Ruleset): boolean =>
   Object.values(ruleset.rules).some(
-    (rule) => rule.canonical === READER && rule.severity !== -1 && rule.enabled !== false,
+    (rule) =>
+      rule.type === "native" && rule.enabled !== false && rule.severity !== -1 && READERS.has(rule.code ?? rule.name),
   )
 
-/** The `url` of every OpenAPI source description written as a relative file path. */
+/**
+ * The `url`s of the source descriptions of an Arazzo document that describe APIs, as written, each once: those of
+ * type `openapi` or without a type (a source of type `arazzo` describes workflows, which no rule reads).
+ */
 export const sourceUrls = (data: unknown): string[] => {
-  const list = isPlainObject(data) ? data["sourceDescriptions"] : undefined
-  if (!Array.isArray(list)) return []
-  return list.flatMap((source: unknown): string[] => {
-    if (!isPlainObject(source) || source["type"] !== "openapi") return []
+  const urls = new Set<string>()
+  for (const source of getArray(data, "sourceDescriptions") ?? []) {
+    if (!isPlainObject(source) || source["type"] === "arazzo") continue
     const url = source["url"]
-    return typeof url === "string" && url !== "" && !SCHEME.test(url) && !url.startsWith("/") ? [url] : []
-  })
+    if (typeof url === "string" && url !== "") urls.add(url)
+  }
+  return [...urls]
 }
 
-const isInside = (path: string, root: string): boolean => {
-  const within = relative(root, path)
-  return within !== ".." && !within.startsWith(`..${sep}`)
+/** The base URI a document's references resolve against: its URL, or the file URL of its path. */
+const baseOf = (source: string | null): URL | undefined => {
+  if (source === null) return undefined
+  return /^[a-z][a-z0-9+.-]+:/i.test(source) ? (URL.parse(source) ?? undefined) : pathToFileURL(resolve(source))
 }
 
-const loadOne = async (file: string, root: string, options: BundleOptions): Promise<unknown> => {
+/**
+ * The id `readFile` reads a source by (a file path or a URL) when the access policy allows reading it; undefined for a
+ * URL that does not parse or a document the policy denies (another scheme, a file outside the root, a host that is not
+ * allowed).
+ */
+export const readableId = (url: string, base: URL | undefined, policy: AccessPolicy): string | undefined => {
+  const target = URL.parse(url, base)
+  if (target === null) return undefined
+  const id = target.protocol === "file:" ? fileURLToPath(target) : target.href
+  return accessError(id, policy) === undefined ? id : undefined
+}
+
+/** A source read, parsed and bundled; undefined when it cannot be read. */
+const load = async (id: string, options: BundleOptions): Promise<unknown> => {
   try {
-    const bundled = await bundle(parseDocument(await options.readFile(file), file), { ...options, root })
-    return bundled.document.data
+    return (await bundle(options.parse(await options.readFile(id), id), options)).document.data
   } catch {
     return undefined
   }
 }
 
-/** The documents the entry's OpenAPI source descriptions name, by `url` as written (those that could be read). */
+/**
+ * The documents of the source descriptions of `entry`, by `url` as written; a source that cannot be read is left out.
+ * `options` are those of the entry's bundle (reading, parsing, root, allowed hosts).
+ */
 export const loadSourceDocuments = async (
   entry: ParsedDocument,
   options: BundleOptions,
 ): Promise<ReadonlyMap<string, unknown>> => {
   const documents = new Map<string, unknown>()
-  if (entry.source === null || SCHEME.test(entry.source)) return documents
-  const base = dirname(resolve(entry.source))
-  const root = resolve(options.root ?? base)
-  for (const url of new Set(sourceUrls(entry.data))) {
-    const file = resolve(base, url.replace(/#.*$/su, ""))
-    if (!isInside(file, root)) continue
-    const data = await loadOne(file, root, options)
+  const base = baseOf(entry.source)
+  const local = base?.protocol === "file:" ? dirname(fileURLToPath(base)) : undefined
+  const root = options.root === undefined ? local : resolve(options.root)
+  const bundling: BundleOptions = root === undefined ? options : { ...options, root }
+  const policy = createPolicy(null, bundling)
+  const loaded = new Map<string, unknown>()
+  for (const url of sourceUrls(entry.data)) {
+    const id = readableId(url, base, policy)
+    if (id === undefined) continue
+    if (!loaded.has(id)) loaded.set(id, await load(id, bundling))
+    const data = loaded.get(id)
     if (data !== undefined) documents.set(url, data)
   }
   return documents

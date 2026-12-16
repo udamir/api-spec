@@ -3,9 +3,8 @@ import { defineConfig } from "vite-plus"
 /**
  * One config for the linter: oxfmt, oxlint (type-aware, with type check), vitest and the one `vp pack` build. Quality
  * gates: cyclomatic complexity <= 10 per function, nesting <= 4, functions <= 60 lines, files <= 400 lines, no `any`, no
- * non-null assertions, no floating promises, 100 % coverage of `src`. Tests live in `test/`, mirroring `src/`; the
- * GraphQL parity suite (`test/graphql-parity`) has its own vitest root (`pnpm test:graphql`). The benchmarks are the
- * project `bench/` (`@api-spec/lint-bench`) with its own checks.
+ * non-null assertions, no floating promises, 100 % coverage of `src`. Tests live in `test/`, mirroring `src/`. The
+ * benchmarks are the project `bench/` (`@api-spec/lint-bench`) with its own checks.
  */
 export default defineConfig({
   resolve: { conditions: ["source"] },
@@ -18,8 +17,6 @@ export default defineConfig({
       "coverage/**",
       "**/*.{md,json,yaml,yml,html,proto}",
       "test/**/fixtures/**",
-      "test/graphql-parity/seeds/**",
-      "src/rules/schemas/**",
       "bench/**",
     ],
   },
@@ -80,7 +77,7 @@ export default defineConfig({
     pool: "forks",
     testTimeout: 120_000,
     include: ["test/**/*.test.ts"],
-    exclude: ["test/graphql-parity/**", "**/node_modules/**"],
+    exclude: ["**/node_modules/**"],
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
@@ -90,8 +87,7 @@ export default defineConfig({
     },
   },
   // One build: the entries of `@api-spec/lint` and the process entries its code starts (pool workers, protobuf chunk
-  // workers, the module hook's loader thread), each next to the chunks that load it; shared code is split into chunks
-  // loaded on first use.
+  // workers), each next to the chunks that load it; shared code is split into chunks loaded on first use.
   pack: {
     entry: {
       index: "src/index.ts",
@@ -99,13 +95,10 @@ export default defineConfig({
       rule: "src/rule.ts",
       kinds: "src/kinds.ts",
       convert: "src/convert.ts",
-      compat: "src/compat.ts",
       reporters: "src/reporters.ts",
-      "reporters-redocly": "src/reporters-redocly.ts",
       internal: "src/internal.ts",
       worker: "src/linter/worker.ts",
       "proto-chunk-worker": "src/parse/proto/chunk-worker.ts",
-      "async-hooks": "src/compat/hook/async-hooks.ts",
     },
     format: ["esm"],
     platform: "node",

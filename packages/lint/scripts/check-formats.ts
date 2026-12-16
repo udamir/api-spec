@@ -1,7 +1,7 @@
-// Gate `check-formats` (stage P-spectral): formats detected on the entry as written equal Spectral's detection on the
-// resolved tree wherever `detectableAsWritten` says so, for every format of `src/model` (Spectral's and the
-// others), on the corpus (OpenAPI and AsyncAPI, the multi-file bundles included) and the JSON and YAML documents of
-// the test corpus (the format suites, rulesets' fixtures, Arazzo). Counts the documents where it holds.
+// Gate `check-formats`: formats detected on the entry as written equal the formats detected on the resolved tree
+// wherever `detectableAsWritten` says so (the engine then skips building the resolved tree for detection), for every
+// format of `src/model`, on the corpus (OpenAPI and AsyncAPI, the multi-file bundles included) and the JSON and YAML
+// documents of the test corpus. Counts the documents where it holds.
 //
 //   node --conditions=source scripts/check-formats.ts [filter]
 
@@ -10,17 +10,18 @@ import { readFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
 import { parseDocument } from "../src/parse/index.ts"
 import * as model from "../src/model/index.ts"
-import { bundle, createInventory, type Bundle } from "../src/resolve/index.ts"
+import { resolvedValues } from "../src/engine/index.ts"
+import { bundle, type Bundle } from "../src/resolve/index.ts"
+import { TEST_CORPUS } from "../test/support/siblings.ts"
 
 const GH = resolve(import.meta.dirname, "../../../..")
-const CORPUS = process.env["FAST_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")
-const TEST_CORPUS = process.env["FAST_LINT_TEST_CORPUS"] ?? join(GH, "fast-linter-test-corpus")
+const CORPUS = process.env["ASPEC_LINT_CORPUS"] ?? join(GH, "speclint-poc/corpus/cache")
 const FILTER = process.argv[2] === undefined ? undefined : new RegExp(process.argv[2])
 /** Documents of the test corpus read at most (its JSON and YAML files, in name order). */
 const TEST_DOCUMENTS = 20_000
 const MAX_SIZE = 4 << 20
 
-const FORMATS = [...model.ALL_FORMATS, model.arazzo1, model.arazzo1_1]
+const FORMATS = model.ALL_FORMATS
 
 const walkFiles = (dir: string, out: string[]): string[] => {
   if (!existsSync(dir)) return out
@@ -50,7 +51,7 @@ const files = (): string[] => {
 const load = async (file: string): Promise<Bundle> =>
   bundle(parseDocument(readFileSync(file, "utf8"), file), {
     readFile: (uri) => (/^https?:/i.test(uri) ? Promise.reject(new Error("remote")) : readFile(uri, "utf8")),
-    parse: (text, uri) => parseDocument(text, uri, { referenced: true }),
+    parse: (text, uri) => parseDocument(text, uri),
   })
 
 const names = (data: unknown): string =>
@@ -72,13 +73,7 @@ for (const file of files()) {
   const entry = bundled.entry.data
   if (!model.detectableAsWritten(entry, FORMATS)) continue
   held++
-  let resolved: unknown
-  try {
-    resolved = createInventory(bundled).resolved
-  } catch {
-    skipped++
-    continue
-  }
+  const resolved = resolvedValues(bundled.document.data, entry, () => bundled.referenceSites()).tree
   const expected = names(resolved)
   const actual = names(entry)
   if (expected !== actual) failures.push(`${file}: [${actual}] instead of [${expected}]`)

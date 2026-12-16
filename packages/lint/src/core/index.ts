@@ -6,7 +6,7 @@ export type * from "./graphql-types.ts"
 export { defineRule } from "./rule.ts"
 export { deprecate, RULE_FIELD_DEPRECATIONS, type Deprecation } from "./deprecation.ts"
 export { itemAt } from "./array.ts"
-export { AspecLintError, errorMessage, isFunctionOptionsError, type ErrorCode } from "./errors.ts"
+export { AspecLintError, errorMessage, type ErrorCode } from "./errors.ts"
 export {
   getArray,
   getObject,
@@ -21,20 +21,18 @@ export {
   setOwn,
   type JsonObject,
 } from "./json.ts"
-export { codePointCompare, compareRanges, numericCollator, sign, textCollator, type Collator } from "./order.ts"
+export { codePointCompare, compareRanges, sign, textCollator, type Collator } from "./order.ts"
 export {
   escapePathKey,
   escapePointerToken,
   fromPointer,
   getPath,
   isPathPrefix,
-  pathToPointer,
-  printDotPath,
   toFragmentPointer,
   toPointer,
   unescapePathKey,
   unescapePointerToken,
 } from "./path.ts"
+export { MAX_QUOTED, quote } from "./quote.ts"
 export { EMPTY_RANGE, LineMap, lineStarts, range, type LineEndings } from "./range.ts"
 export { isSeverityValue, SEVERITY, severityName, toSeverity, type SeverityName } from "./severity.ts"
-export { LEGACY_PRESET_NAMESPACE, PRESET_NAMESPACE, presetName } from "./names.ts"

@@ -1,186 +1,145 @@
-// `explain` (design 14 §14.7 "Explainability", roadmap C10): what a rule is (catalog metadata, the native options, the
-// vendors it comes from, the presets that enable it) and how the configuration a linter with these options would use
-// sets it: the given ruleset, else the discovered files, else `aspec:recommended` (the default), with the winning
-// setting of each cell group, how it won and every file's setting (the layers of `config print`, D-55).
+// `explain`: what a rule of the native catalog is (category, families and versions, presets, default severity, options
+// with their defaults) and how the configuration a linter with these options would use sets it: the given ruleset,
+// else the discovered files, else `aspec:recommended` (the default), with the rule's severity and options for
+// documents no scoped setting changes, and every entry of the configuration files that sets it.
 
-import { presetName, type SeverityOrOff } from "../core/index.ts"
-import { describeConfiguration, type ConfigReport, type ReportRule, type ReportSetting } from "../config/index.ts"
-import type {
-  Catalog,
-  CatalogRule,
-  NativeOption,
-  PresetUse,
-  RuleDescription,
-  RuleMatch,
-  Setting,
-  Vendor,
-} from "../rules/index.ts"
-import { DEFAULT_RULESET, rulesetsModule } from "./builtin.ts"
-import { discoverChoice, loadChoice } from "./select.ts"
+import {
+  AspecLintError,
+  severityName,
+  toPointer,
+  toSeverity,
+  type NativeRule,
+  type Rule,
+  type Ruleset,
+  type SeverityOrOff,
+} from "../core/index.ts"
+import { settingEntries, type SettingEntry } from "../config/index.ts"
+import type { RuleDoc } from "../native/index.ts"
+import type { Explanation, RuleConfiguration, RuleExplanation, RuleOption, RuleSetting } from "../explain-types.ts"
+import { builtinRuleset, DEFAULT_RULESET } from "./builtin.ts"
+import { discoverChoice, loadChoice, type Choice } from "./select.ts"
 import type { LintOptions } from "./types.ts"
 
-/** How the configuration sets a rule. */
-export interface RuleConfiguration {
-  /**
-   * `default`: no configuration (`aspec:recommended`; protobuf modules `aspec:protoapi`); `builtin`: a built-in
-   * ruleset by name; `files`: the given or discovered configuration files.
-   */
-  readonly kind: "default" | "builtin" | "files"
-  /** The built-in ruleset, or the configuration files (highest precedence first). */
+export type { Explanation, RuleConfiguration, RuleExplanation } from "../explain-types.ts"
+
+const severityText = (severity: SeverityOrOff): string => (severity === -1 ? "off" : severityName(severity))
+
+/** What the configuration of the options is: none (the default), a built-in ruleset by name, or files. */
+interface Source {
+  readonly kind: RuleConfiguration["kind"]
   readonly sources: readonly string[]
-  /** Each group of the rule's cells with its winning setting and every file's; empty when nothing sets the rule. */
-  readonly settings: readonly ReportRule[]
+  /** The rules that run for documents no scoped setting changes (none when only external tools lint). */
+  readonly ruleset: Ruleset | undefined
+  /** The entries of a native configuration that set rules. */
+  readonly entries: readonly SettingEntry[]
 }
 
-export interface RuleExplanation extends RuleDescription {
-  /** The vendors whose id the query is; empty for the canonical id. */
-  readonly writtenAs: readonly Vendor[]
-  /** The native implementation's options: defaults and expected values. */
-  readonly nativeOptions: readonly NativeOption[]
-  readonly configuration: RuleConfiguration
-  /** The rule's page of the generated documentation, relative to the repository root. */
-  readonly documentation: string
-}
-
-export interface Explanation {
-  /** The id as asked. */
-  readonly query: string
-  /** The catalog rules the id names (several for a vendor id that covers several rules). */
-  readonly rules: readonly RuleExplanation[]
-  /** The configuration's own rules of that name (not catalog rules), with their files. */
-  readonly custom: readonly { readonly name: string; readonly layer: string }[]
-}
-
-const SEVERITIES: Readonly<Record<SeverityOrOff, ReportSetting["severity"]>> = {
-  [-1]: "off",
-  0: "error",
-  1: "warn",
-  2: "info",
-  3: "hint",
-}
-
-const printed = (layer: string, setting: Setting): ReportSetting => ({
-  layer,
-  enabled: setting.enabled && setting.severity !== -1,
-  severity: SEVERITIES[setting.severity],
-  id: setting.displayId,
-  profile: setting.profile,
-  strength: setting.strength,
-  options: setting.options,
-})
-
-/** A built-in preset's settings of one rule, grouped by facet and setting (as `config print` groups cells). */
-const presetReport = (catalog: Catalog, preset: string, rule: string, presetSettings: PresetSettings): ReportRule[] => {
-  const groups = new Map<string, ReportRule & { versions: ReportRule["versions"][number][] }>()
-  for (const { cell, setting } of presetSettings(catalog, preset)) {
-    if (cell.rule !== rule) continue
-    const winner = printed(preset, setting)
-    const key = JSON.stringify([cell.facet, winner])
-    const known = groups.get(key)
-    if (known === undefined)
-      groups.set(key, {
-        rule,
-        versions: [cell.version],
-        facet: cell.facet,
-        decision: "single",
-        winner,
-        settings: [winner],
-      })
-    else known.versions.push(cell.version)
+const choiceSource = async (choice: Choice): Promise<Source> => {
+  if (choice.kind === "tools")
+    return { kind: "files", sources: choice.tools.map((tool) => tool.origin), ruleset: undefined, entries: [] }
+  const { loaded } = choice
+  return {
+    kind: "files",
+    sources: loaded.files,
+    ruleset: loaded.ruleset,
+    entries: (await settingEntries(loaded)) ?? [],
   }
-  return [...groups.values()]
 }
 
-type PresetSettings = Awaited<ReturnType<typeof rulesetsModule>>["presetSettings"]
-
-/** `aspec:protoapi`'s setting of a protobuf rule, as a report. */
-const protoapiReport = (rule: string, use: PresetUse | undefined): ReportRule[] => {
-  const severity = use?.severities[0]?.severity
-  const winner: ReportSetting = {
-    layer: "aspec:protoapi",
-    enabled: severity !== undefined,
-    severity: severity ?? "off",
-    id: rule,
-    profile: "native",
-    strength: "preset",
-    options: {},
-  }
-  return [{ rule, versions: ["proto"], facet: null, decision: "single", winner, settings: [winner] }]
-}
-
-/** What the configuration of the options is: none (the default), a built-in ruleset by name, or loaded files. */
-type Source =
-  | { readonly kind: "default" }
-  | { readonly kind: "builtin"; readonly name: string }
-  | { readonly kind: "buf"; readonly files: readonly string[] }
-  | { readonly kind: "files"; readonly report: ConfigReport }
-
-const sourceOf = async (options: LintOptions, presets: readonly string[]): Promise<Source> => {
-  const given = typeof options.ruleset === "string" ? presetName(options.ruleset) : options.ruleset
-  if (typeof given === "string" && presets.includes(given)) return { kind: "builtin", name: given }
+const sourceOf = async (options: LintOptions): Promise<Source> => {
+  const given = options.ruleset
+  if (typeof given === "string" && given.startsWith("aspec:"))
+    return { kind: "builtin", sources: [given], ruleset: await builtinRuleset(given), entries: [] }
   const choice =
     given !== undefined
       ? await loadChoice(given, options)
       : options.discover === false
         ? undefined
         : await discoverChoice(options)
-  if (choice === undefined) return { kind: "default" }
-  if (choice.kind === "protoapi") return { kind: "builtin", name: "aspec:protoapi" }
-  // a `buf.yaml` is never discovered: it is the given file
-  if (choice.kind === "buf") return { kind: "buf", files: [given].filter((item) => typeof item === "string") }
-  return { kind: "files", report: await describeConfiguration(choice.loaded, options.loader) }
+  return choice === undefined
+    ? { kind: "default", sources: [DEFAULT_RULESET], ruleset: await builtinRuleset(DEFAULT_RULESET), entries: [] }
+    : choiceSource(choice)
 }
 
-type Module = Awaited<ReturnType<typeof rulesetsModule>>
+/** A catalog rule of the ruleset (it can take options). */
+const isCatalogRule = (rule: Rule): rule is NativeRule => "withOptions" in rule
 
-/** How the configuration sets a rule: a built-in ruleset's settings, or the loaded configuration's report. */
-const configurationOf = (module: Module, catalog: Catalog, source: Source, rule: CatalogRule): RuleConfiguration => {
-  const builtin = (preset: string): ReportRule[] =>
-    rule.versions.includes("proto")
-      ? protoapiReport(rule.id, module.protoapiDefault(rule.id))
-      : presetReport(catalog, preset, rule.id, module.presetSettings)
-  if (source.kind === "default")
-    return { kind: "default", sources: [DEFAULT_RULESET], settings: builtin(DEFAULT_RULESET) }
-  if (source.kind === "builtin") return { kind: "builtin", sources: [source.name], settings: builtin(source.name) }
-  if (source.kind === "buf") return { kind: "files", sources: source.files, settings: [] }
-  return {
-    kind: "files",
-    sources: source.report.layers.map((layer) => layer.file),
-    settings: source.report.rules.filter((item) => item.rule === rule.id),
-  }
+/** The rule's severity and options in the ruleset: its first catalog rule of that id, `off` when none runs. */
+const effective = (ruleset: Ruleset | undefined, doc: RuleDoc): Pick<RuleConfiguration, "severity" | "options"> => {
+  const rule = Object.values(ruleset?.rules ?? {})
+    .filter(isCatalogRule)
+    .find((item) => item.code === doc.id)
+  const defaults = Object.fromEntries(doc.options.map((option) => [option.name, option.default]))
+  if (rule === undefined) return { severity: "off", options: defaults }
+  const severity = rule.enabled === false ? -1 : rule.severity
+  return { severity: severityText(severity), options: { ...rule.options } }
 }
 
-/** The catalog rules an id names; none when it is not a catalog id but the configuration's own rule. */
-const matchesOf = (module: Module, catalog: Catalog, id: string, custom: Explanation["custom"]): RuleMatch[] => {
-  try {
-    return module.rulesNamed(catalog, id)
-  } catch (error) {
-    if (custom.length === 0) throw error
-    return []
-  }
-}
+const presetName = (preset: string): string => `aspec:${preset}`
+
+/** The entries that set the rule: `extends` entries of presets that have it, and settings of its id. */
+const settingsOf = (entries: readonly SettingEntry[], doc: RuleDoc): RuleSetting[] =>
+  entries.flatMap((entry): RuleSetting[] => {
+    const base = { file: entry.file, pointer: toPointer(entry.path), scoped: entry.scoped }
+    if (entry.extends !== undefined)
+      return doc.presets.map(presetName).includes(entry.extends)
+        ? [{ ...base, preset: entry.extends, severity: null, options: null }]
+        : []
+    if (entry.rule !== doc.id || entry.defines === true) return []
+    return [
+      {
+        ...base,
+        preset: null,
+        severity: severityText(toSeverity(entry.value)),
+        options: entry.options ?? null,
+      },
+    ]
+  })
+
+const optionsOf = (doc: RuleDoc): RuleOption[] =>
+  doc.options.map((option) => ({
+    name: option.name,
+    type: option.type,
+    default: option.default,
+    summary: option.summary,
+    values: option.values ?? null,
+  }))
 
 /**
- * Explains the rule `id` (a canonical id or any vendor's id) under the configuration of `options` (`ruleset`, `cwd`,
- * `discover`, `loader`; the default `aspec:recommended` without one). An id that is neither a catalog rule nor a
- * rule of the configuration rejects with `AspecLintError("unsupported-input")`.
+ * Explains the rule `id` of the native catalog under the configuration of `options` (`ruleset`, `cwd`, `discover`,
+ * `loader`; the default `aspec:recommended` without one). An id that is neither a catalog rule nor a rule of the
+ * configuration rejects with `AspecLintError("unsupported-input")`.
  */
 export const explain = async (id: string, options: LintOptions = {}): Promise<Explanation> => {
-  const module = await rulesetsModule()
-  const catalog = await module.loadCatalog()
-  const source = await sourceOf(options, module.PRESET_NAMES)
-  const custom = source.kind === "files" ? source.report.custom.filter((rule) => rule.name === id) : []
-  const rules = await Promise.all(
-    matchesOf(module, catalog, id, custom).map(async ({ rule, vendors }): Promise<RuleExplanation> => {
-      const more = module.protoapiDefault(rule.id)
-      return {
-        ...module.describeRule(catalog, rule, more === undefined ? [] : [more]),
-        writtenAs: vendors,
-        nativeOptions: await module.nativeOptions(rule.id),
-        configuration: configurationOf(module, catalog, source, rule),
-        documentation: `docs/rules/${rule.id}.md`,
-      }
-    }),
-  )
-  return { query: id, rules, custom }
+  const { defaultSeverity, nativeRuleDocs, loadNativeCatalog } = await import("../native/index.ts")
+  const doc = (await nativeRuleDocs()).find((item) => item.id === id)
+  const source = await sourceOf(options)
+  const custom = source.entries
+    .filter((entry) => entry.defines === true && entry.rule === id)
+    .map((entry) => ({ name: id, layer: entry.file }))
+  if (doc === undefined) {
+    if (custom.length === 0) throw new AspecLintError("unsupported-input", `Unknown rule "${id}"`)
+    return { query: id, rules: [], custom }
+  }
+  const [spec] = (await loadNativeCatalog()).byId(id)
+  const rule: RuleExplanation = {
+    id: doc.id,
+    summary: doc.summary,
+    category: doc.category,
+    pack: doc.pack ?? null,
+    families: doc.families,
+    versions: doc.versions,
+    presets: doc.presets.map(presetName),
+    /* v8 ignore next -- a rule page has a spec */
+    severity: spec === undefined ? "warn" : defaultSeverity(spec),
+    options: optionsOf(doc),
+    configuration: {
+      kind: source.kind,
+      sources: source.sources,
+      ...effective(source.ruleset, doc),
+      settings: settingsOf(source.entries, doc),
+    },
+    documentation: `docs/rules/${doc.id}.md`,
+  }
+  return { query: id, rules: [rule], custom }
 }

@@ -1,172 +1,168 @@
-// Assertions that need more than the value: `schema` and `format` (through `@api-spec/jv`, Spectral's `schema`
-// messages), `ref` (the subject as written is a `$ref`), `references` (used, unused, resolvable within the bundle) and
-// `unique` (a collector over the model crawl, per scope).
+// Assertions that read more than the subject's value: `schema` and `format` (JSON Schema validation by
+// `@api-spec/jv`), `ref` (the subject as written is a reference), `references` (the local references of the document
+// that target the subject) and `unique` (values seen across the nodes of a scope, kept in the rule's run state).
 
-import { getProp, getString, isObjectLike, pathToPointer, type JsonPath, type ModelNode } from "../../core/index.ts"
-import { SchemaValidator } from "@api-spec/jv"
-import { patternRegExp } from "../spectral/core/pattern.ts"
-import { printValue } from "../spectral/print.ts"
-import { fail, PROPERTY, valueText } from "./messages.ts"
+import { describeErrors, SchemaValidator, type ValidationError } from "@api-spec/jv"
+import { syncCrawl } from "json-crawl"
+import { fromPointer, getPath, isPlainObject, toPointer, type JsonPath, type ModelNode } from "../../core/index.ts"
+import { quote, unresolved } from "../../native/catalog/messages.ts"
+import { fail, itemsOf, subjectItem, subjectName } from "./messages.ts"
+import { patternRegExp } from "./values.ts"
 import type { Assertion, CheckEnv, RunState, Subject } from "./types.ts"
 
-let validator: SchemaValidator | undefined
+/** One validator for every check: it holds the prepared schemas of the configuration's checks. */
+const validator = new SchemaValidator({ unicodeRegExp: true })
+
+/** Why a schema cannot be used (it does not compile), or undefined. */
+export const schemaIssue = (schema: object): string | undefined => {
+  const outcome = validator.check(schema, null, { allErrors: true })
+  if (outcome === null || Array.isArray(outcome)) return undefined
+  /* v8 ignore next -- standalone schemas never skip: a missing reference is a compile issue */
+  return typeof outcome === "string" ? "it refers to a schema that is not available" : outcome.message
+}
+
+const errorsOf = (schema: object, value: unknown): readonly ValidationError[] => {
+  const outcome = validator.check(schema, value, { allErrors: true })
+  return Array.isArray(outcome) ? outcome : []
+}
 
 /**
- * Spectral's `schema` function on the subject (default dialect detection, first error only), called with the subject's
- * full path as Spectral's is (its messages name the last segment), the result paths made relative to the node again.
+ * `schema`: the subject is valid against the JSON Schema (its `$schema` names the dialect, draft 7 by default). One
+ * failure per invalid place of the value, at that place, with the validator's description of the errors there:
+ * `"x" does not match the schema: Object must have required property "a"`.
  */
 export const schemaAssertion =
   (schema: object): Assertion =>
   (subject, env) => {
-    validator ??= new SchemaValidator()
-    const base = env.node.path.length
-    return validator
-      .results(subject.value, [...env.node.path, ...subject.path], { schema })
-      .map((result) => fail(result.message, result.path.slice(base)))
+    const errors = errorsOf(schema, subject.value)
+    if (errors.length === 0) return []
+    const name = subjectName(subject, env)
+    return describeErrors(errors, [], subject.value).map((description) =>
+      fail(`${name} does not match the schema: ${description.error}`, [
+        ...subject.path,
+        ...fromPointer(description.path),
+      ]),
+    )
   }
 
-/** A string format as JSON Schema's `format` checks it (ajv-formats "full"); other values pass. */
-export const formatAssertion = (format: string): Assertion => schemaAssertion({ format })
+/**
+ * `format`: the subject is valid for the format as JSON Schema's `format` keyword checks it: the number formats
+ * (`int32`, `int64`, `float`, `double`) check numbers, the others strings; a value of another type passes.
+ */
+export const formatAssertion = (format: string): Assertion => {
+  const schema = { format }
+  return (subject, env) =>
+    errorsOf(schema, subject.value).length === 0
+      ? []
+      : [fail(`${subjectItem(subject, env).label} is not a valid ${quote(format)}`, subject.path)]
+}
+
+/** The `$ref` of the subject as written (where the engine knows it), else the `$ref` member of its value. */
+const writtenRefOf = (subject: Subject, env: CheckEnv): string | undefined => {
+  if (!isPlainObject(subject.raw)) return undefined
+  const written = env.writtenRef?.([...env.node.path, ...subject.path])?.ref
+  if (written !== undefined) return written
+  const ref = subject.raw["$ref"]
+  return typeof ref === "string" ? ref : undefined
+}
 
 /**
- * The `$ref` of a subject as written: the engine's `writtenRef` when the subject is a node of the bundle (bundling
- * inlines references and rewrites external ones to bundle pointers), else the `$ref` member of the value.
+ * `ref: true`: the subject as written is a reference object (also one the bundle inlined); `false`: it is not; a
+ * regular expression: it is one whose `$ref` as written in its file matches the expression.
  */
-const writtenRefOf = (subject: Subject, env: CheckEnv): string | undefined =>
-  (isObjectLike(subject.raw) ? env.writtenRef?.([...env.node.path, ...subject.path])?.ref : undefined) ??
-  getString(subject.raw, "$ref")
-
-/**
- * `ref: true` (a reference), `ref: false` (not one), `ref: "<pattern>"` (a reference whose `$ref`, as written,
- * matches).
- */
-export const refAssertion =
-  (condition: boolean | string): Assertion =>
-  (subject, env) => {
+export const refAssertion = (condition: boolean | string): Assertion => {
+  const expression = typeof condition === "string" ? patternRegExp(condition) : undefined
+  return (subject, env) => {
     const ref = writtenRefOf(subject, env)
-    if (condition === true) return ref === undefined ? [fail(`${PROPERTY}must be a reference`, subject.path)] : []
-    if (condition === false) return ref === undefined ? [] : [fail(`${PROPERTY}must not be a reference`, subject.path)]
-    if (ref !== undefined && patternRegExp(condition).test(ref)) return []
-    return [fail(`${PROPERTY}must be a reference matching ${printValue(condition)}`, subject.path)]
-  }
-
-/** The data the model was built on: the root of the node's parent chain. */
-const rootOf = (node: ModelNode): unknown => {
-  let current = node
-  for (let parent = current.parent(); parent !== undefined; parent = current.parent()) current = parent
-  return current.value
-}
-
-const decodeLocal = (ref: string): string | undefined => {
-  if (!ref.startsWith("#")) return undefined
-  try {
-    return decodeURIComponent(ref.slice(1))
-  } catch {
-    return undefined
+    const name = subjectName(subject, env)
+    if (condition === false)
+      return ref === undefined ? [] : [fail(`${name} is a reference to ${quote(ref)}`, subject.path)]
+    if (expression === undefined) return ref === undefined ? [fail(`${name} is not a reference`, subject.path)] : []
+    if (ref === undefined) return [fail(`${name} is not a reference matching ${quote(condition)}`, subject.path)]
+    expression.lastIndex = 0
+    return expression.test(ref)
+      ? []
+      : [fail(`Reference ${quote(ref)} does not match ${quote(condition)}`, subject.path)]
   }
 }
 
-const addTarget = (pointers: Set<string>, pointer: string): void => {
-  const tokens = pointer.split("/")
-  for (let end = 1; end <= tokens.length; end++) pointers.add(tokens.slice(0, end).join("/"))
-}
-
-/** Every pointer a local `$ref` of `root` targets, with all its ancestors (a reference into a node uses it). */
-const referencedPointers = (root: unknown): Set<string> => {
+/** Every pointer a local `$ref` of the document targets, with each of its ancestors (a reference into a node uses it). */
+const referencedPointers = (root: unknown): ReadonlySet<string> => {
   const pointers = new Set<string>()
   const seen = new Set<object>()
-  const stack: unknown[] = [root]
-  while (stack.length > 0) {
-    const value = stack.pop()
-    if (!isObjectLike(value) || seen.has(value)) continue
+  syncCrawl(root, ({ value }) => {
+    if (!isPlainObject(value) && !Array.isArray(value)) return undefined
+    if (seen.has(value)) return { done: true }
     seen.add(value)
-    const pointer = decodeLocal(getString(value, "$ref") ?? "")
-    if (pointer !== undefined) addTarget(pointers, pointer)
-    for (const child of Object.values(value) as unknown[]) stack.push(child)
-  }
+    const ref = isPlainObject(value) ? value["$ref"] : undefined
+    if (typeof ref !== "string" || !ref.startsWith("#")) return undefined
+    const target = fromPointer(ref)
+    for (let length = 0; length <= target.length; length++) pointers.add(toPointer(target.slice(0, length)))
+    return undefined
+  })
   return pointers
 }
 
-/** The model root of the run, found on first use. */
-const rootFor = (env: CheckEnv): unknown => {
-  env.state.root ??= rootOf(env.node)
-  return env.state.root
-}
+const referenced = (state: RunState): ReadonlySet<string> => (state.referenced ??= referencedPointers(state.root))
 
-/** The run's reference index, built on first use. */
-const referenced = (env: CheckEnv): ReadonlySet<string> => {
-  env.state.referenced ??= referencedPointers(rootFor(env))
-  return env.state.referenced
-}
+/** True when a local `$ref` names a place the document has. */
+const resolves = (ref: string, root: unknown): boolean =>
+  ref.startsWith("#") && getPath(root, fromPointer(ref)) !== undefined
 
-const resolves = (root: unknown, pointer: string): boolean => {
-  let current: unknown = root
-  for (const token of pointer.split("/").slice(1))
-    current = getProp(current, token.replaceAll("~1", "/").replaceAll("~0", "~"))
-  return current !== undefined
-}
-
-/** A JSON pointer (`/a/b`, not URI-encoded) of a path. */
-const plainPointer = (path: JsonPath): string =>
-  path.map((segment) => `/${String(segment).replaceAll("~", "~0").replaceAll("/", "~1")}`).join("")
-
-/** `references: used | unused | resolvable`. */
+/**
+ * `references: used`: a local `$ref` of the document targets the subject or a place inside it; `unused`: none does;
+ * `resolvable`: the subject's own `$ref` names a place of the document.
+ */
 export const referencesAssertion =
   (state: "used" | "unused" | "resolvable"): Assertion =>
   (subject, env) => {
+    const name = subjectName(subject, env)
     if (state === "resolvable") {
-      const ref = getString(subject.raw, "$ref")
-      if (ref === undefined) return []
-      const pointer = decodeLocal(ref)
-      if (pointer !== undefined && resolves(rootFor(env), pointer)) return []
-      return [fail(`Reference ${JSON.stringify(ref)} cannot be resolved`, subject.path)]
+      const ref = isPlainObject(subject.raw) ? subject.raw["$ref"] : undefined
+      if (typeof ref !== "string" || resolves(ref, env.state.root)) return []
+      return [fail(unresolved(ref), subject.path)]
     }
-    const used = referenced(env).has(plainPointer([...env.node.path, ...subject.path]))
-    if (used === (state === "used")) return []
-    return [fail(used ? "{{path}} must not be referenced" : "{{path}} is not referenced", subject.path)]
+    const used = referenced(env.state).has(toPointer([...env.node.path, ...subject.path]))
+    if (state === "used") return used ? [] : [fail(`${name} is not referenced`, subject.path)]
+    return used ? [fail(`${name} is referenced`, subject.path)] : []
   }
 
-const SCOPE_WORDS: Readonly<Record<string, string>> = { Api: "API", Service: "service", Type: "type" }
+/** How a message names the scope of `unique`. */
+const SCOPE_WORDS: Readonly<Record<string, string>> = { Api: "the API", Service: "the service", Type: "the type" }
 
-/** The scope's identity (its pointer) for a node: the nearest ancestor of the scope's kind or label. */
-const scopeOf = (node: ModelNode, scope: string): string | undefined =>
-  scope === "Api" ? "" : node.parent(scope)?.pointer()
-
-const seenValues = (state: RunState, id: number, scope: string): Map<string, JsonPath> => {
-  let scopes = state.unique.get(id)
-  if (scopes === undefined) {
-    scopes = new Map<string, Map<string, JsonPath>>()
-    state.unique.set(id, scopes)
-  }
-  let values = scopes.get(scope)
-  if (values === undefined) {
-    values = new Map<string, JsonPath>()
-    scopes.set(scope, values)
-  }
-  return values
+/** The node that bounds a scope: the nearest ancestor of the kind (`Api`: the document); undefined without one. */
+const scopeOf = (node: ModelNode, scope: string): string | undefined => {
+  if (scope === "Api") return ""
+  const parent = node.parent(scope)
+  return parent === undefined ? undefined : toPointer(parent.path)
 }
 
+const isPrimitive = (value: unknown): boolean => value === null || typeof value !== "object"
+
 /**
- * `unique: <kind or label>`: a primitive value appears once in its scope (the node's nearest ancestor of that kind;
- * `Api`: the document); later occurrences are reported.
+ * `unique: <kind>`: each primitive value of the subject (or of its items) appears once among the nodes of the scope
+ * (the nearest ancestor of that kind or label; `Api`: the document). Every later occurrence is reported; a node
+ * without an ancestor of that kind passes. A node reached more than once (through references) counts once.
  */
-export const uniqueAssertion =
-  (scope: string, id: number): Assertion =>
-  (subject, env) => {
-    const value = subject.value
-    const key = scopeOf(env.node, scope)
-    if (key === undefined || value === null || isObjectLike(value)) return []
-    const path = [...env.node.path, ...subject.path]
-    const values = seenValues(env.state, id, key)
-    const valueKey = JSON.stringify(value)
-    const first = values.get(valueKey)
-    if (first === undefined) values.set(valueKey, path)
-    if (first === undefined || pathToPointer(first) === pathToPointer(path)) return []
-    const item = { value, path: subject.path, atValue: subject.atValue }
-    return [
-      fail(
-        `${valueText(item)} must be unique in the ${SCOPE_WORDS[scope] ?? scope} (also at ${pathToPointer(first)})`,
-        subject.path,
-      ),
-    ]
+export const uniqueAssertion = (scope: string, id: number): Assertion => {
+  const where = SCOPE_WORDS[scope] ?? `the enclosing ${quote(scope)}`
+  return (subject, env) => {
+    let scopes = env.state.unique.get(id)
+    if (scopes === undefined) env.state.unique.set(id, (scopes = new Map<string, Map<string, JsonPath>>()))
+    const bound = scopeOf(env.node, scope)
+    if (bound === undefined) return []
+    let seen = scopes.get(bound)
+    if (seen === undefined) scopes.set(bound, (seen = new Map<string, JsonPath>()))
+    const failures = []
+    for (const item of itemsOf(subject, env)) {
+      if (!isPrimitive(item.value)) continue
+      const key = JSON.stringify(item.value)
+      const path: JsonPath = [...env.node.path, ...item.path]
+      const first = seen.get(key)
+      if (first === undefined) seen.set(key, path)
+      else if (toPointer(first) !== toPointer(path))
+        failures.push(fail(`${item.label} is not unique in ${where}`, item.path))
+    }
+    return failures
   }
+}

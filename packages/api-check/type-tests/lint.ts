@@ -25,7 +25,7 @@ export const run = async (): Promise<void> => {
   const loaded = await loadRuleset("aspec-lint.yaml")
   expectTypeOf(loaded).toEqualTypeOf<LoadedRuleset>()
   expectTypeOf(loaded.files).toEqualTypeOf<readonly string[]>()
-  const linter = createLinter({ ruleset: loaded, compat: "redocly", workers: "auto" })
+  const linter = createLinter({ ruleset: loaded, workers: "auto" })
   expectTypeOf(await linter.ruleset()).toEqualTypeOf<LoadedRuleset | undefined>()
   expectTypeOf(await explain("operation-description")).toEqualTypeOf<Explanation>()
   expectTypeOf(new AspecLintError("aborted", "stopped").code).toBeString()

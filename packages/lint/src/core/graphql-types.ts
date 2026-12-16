@@ -167,15 +167,13 @@ export interface GraphqlFacts {
   readonly roots: GqlRoots
   /** Names of the types the document references but does not define (the conversion gave them no component). */
   readonly unknownTypes: readonly string[]
-  /** The lexical tokens of the text, comments included, from the start-of-file token to the end-of-file token. */
-  tokens(): readonly GqlToken[]
   /** Every node of a graphql-js kind, in document order. */
   nodes(kind: string): readonly GqlNode[]
   /** The node a node is written in (undefined for the document). */
   parent(node: GqlNode): GqlNode | undefined
   /** The GraphAPI path of the closest node the GraphAPI document has for a node (the root for others). */
   pathOf(node: GqlNode): readonly (string | number)[]
-  /** The deepest node whose range holds a character offset (ESLint's `getNodeByRangeIndex`). */
+  /** The deepest node whose range holds a character offset . */
   nodeAt(offset: number): GqlNode | undefined
   /** The problems of one graphql-js SDL validation rule (`KnownTypeNamesRule`, …) on the document, computed once. */
   validate(rule: string): readonly GqlValidationError[]

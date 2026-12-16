@@ -8,7 +8,7 @@
 export const FORMAT_NAMES: readonly FormatName[];
 
 // @public
-export type FormatName = "json" | "stylish" | "junit" | "html" | "text" | "teamcity" | "pretty" | "github-actions" | "sarif" | "code-climate" | "gitlab" | "markdown";
+export type FormatName = "json" | "stylish" | "junit" | "text" | "teamcity" | "github-actions" | "sarif" | "code-climate" | "gitlab" | "markdown";
 
 // @public
 export interface FormatOptions {
@@ -16,10 +16,8 @@ export interface FormatOptions {
     readonly cwd?: string | undefined;
     readonly failSeverity?: SeverityNumber | undefined;
     readonly rules?: readonly RuleMeta[] | undefined;
-    readonly spectralCompat?: boolean | undefined;
     readonly toolInformationUri?: string | undefined;
     readonly toolVersion?: string | undefined;
-    readonly width?: number | undefined;
 }
 
 // @public
@@ -45,6 +43,7 @@ export interface LintResult {
     readonly severity: SeverityNumber;
     readonly source?: string;
     readonly suggest?: readonly Suggestion[];
+    readonly tool?: string;
 }
 
 // @public
@@ -74,6 +73,7 @@ export interface RuleMeta {
     readonly documentationUrl?: string | undefined;
     readonly name: string;
     readonly rulesetDocumentationUrl?: string | undefined;
+    readonly tool?: string | undefined;
 }
 
 // @public

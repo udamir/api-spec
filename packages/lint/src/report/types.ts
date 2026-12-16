@@ -2,30 +2,30 @@
 
 import type { SeverityNumber } from "../core/index.ts"
 
-/** The output formats, with Spectral CLI's names (`--format`). `gitlab` is an alias of `code-climate`. */
+/** The output formats (`--format`). `gitlab` is an alias of `code-climate`. */
 export type FormatName =
   | "json"
   | "stylish"
   | "junit"
-  | "html"
   | "text"
   | "teamcity"
-  | "pretty"
   | "github-actions"
   | "sarif"
   | "code-climate"
   | "gitlab"
   | "markdown"
 
-/** What the reporters know about one rule of the ruleset (Spectral reads it from its `Ruleset`). */
+/** What the reporters know about one rule of the configuration. */
 export interface RuleMeta {
   /** The rule name, as results carry it in `code`. */
   readonly name: string
-  /** SARIF `shortDescription`; `No description.` when absent. */
+  /** The tool the rule belongs to, as results carry it in `tool`; absent for a rule of the native engine. */
+  readonly tool?: string | undefined
+  /** One line: what the rule checks (SARIF `shortDescription`, TeamCity inspection type description). */
   readonly description?: string | undefined
   /** The rule's own documentation URL: SARIF `helpUri`, and the link in `markdown` and `github-actions`. */
   readonly documentationUrl?: string | undefined
-  /** The documentation URL of the ruleset that owns the rule: `markdown` and `github-actions` link `<url>#<name>` when the rule has none. */
+  /** The documentation URL of the rule set that owns the rule: the link is `<url>#<name>` when the rule has none. */
   readonly rulesetDocumentationUrl?: string | undefined
 }
 
@@ -34,24 +34,16 @@ export interface RuleMeta {
  * default keeps the previous behaviour.
  */
 export interface FormatOptions {
-  /** `junit` lists the results of this severity or more severe (Spectral's `--fail-severity`). Default 0 (error). */
+  /** `junit` lists the results of this severity or more severe. Default 0 (error). */
   readonly failSeverity?: SeverityNumber | undefined
-  /** Base directory of the relative paths that `github-actions`, `sarif`, `code-climate` and `gitlab` print. Absent: absolute sources stay absolute. */
+  /** Base directory of the paths every format but `json` prints: absolute file paths below it print relative, with `/`. */
   readonly cwd?: string | undefined
-  /** ANSI colours in `stylish` and `pretty` (chalk's output). Default false. */
+  /** ANSI colours in `stylish`. Default false. */
   readonly color?: boolean | undefined
-  /** Terminal width for `pretty` (Spectral reads `process.stdout.columns`). Absent: the layout Spectral prints when stdout is not a terminal. */
-  readonly width?: number | undefined
-  /** The rules of the ruleset in ruleset order: SARIF `rules`, documentation links of `markdown` and `github-actions`. */
+  /** The rules of the configuration: rule descriptions and documentation links. */
   readonly rules?: readonly RuleMeta[] | undefined
-  /** SARIF `tool.driver.version`; omitted when absent. */
+  /** SARIF `tool.driver.version` of the native engine's run; omitted when absent. */
   readonly toolVersion?: string | undefined
-  /** SARIF `tool.driver.informationUri`; omitted when absent. */
+  /** SARIF `tool.driver.informationUri` of the native engine's run; omitted when absent. */
   readonly toolInformationUri?: string | undefined
-  /**
-   * Byte parity with Spectral 6.17.1's formatters (`@stoplight/spectral-formatters` 1.6.0), quirks included: unescaped
-   * sources in `junit` and `teamcity`, Spectral's names, partial workflow-command escaping, the `stylish` digit rewrite,
-   * `markdown`'s padding (README "Spectral compatibility mode"). Default false: correct output.
-   */
-  readonly spectralCompat?: boolean | undefined
 }

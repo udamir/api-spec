@@ -64,7 +64,7 @@ describe("rule modules", () => {
       type: "native",
       name: "a",
       description: "A rule",
-      message: "{{error}}",
+      message: null,
       severity: 1,
       documentationUrl: "https://example.com/a",
       options: { max: 3, min: 0 },
@@ -101,10 +101,10 @@ describe("rule modules", () => {
       },
     )
     const names = (id: string): unknown => rules[id]?.formats?.map((format) => format.displayName) ?? null
-    expect(names("v")).toEqual(["OpenAPI 3.x", "AsyncAPI 2.x", "Arazzo 1.0.x"])
-    expect(names("w")).toEqual(["OpenAPI 3.1.x", "AsyncAPI 3.x", "OpenAPI 2.0 (Swagger)"])
+    expect(names("v")).toEqual(["OpenAPI 3.x", "AsyncAPI 2.x", "Arazzo 1.0"])
+    expect(names("w")).toEqual(["OpenAPI 3.1", "AsyncAPI 3.x", "OpenAPI 2.0"])
     expect(names("x")).toBeNull()
-    expect(names("f")).toEqual(["OpenAPI 2.0 (Swagger)", "OpenAPI 3.x"])
+    expect(names("f")).toEqual(["OpenAPI 2.0", "OpenAPI 3.x"])
     expect(names("g")).toBeNull()
     expect(names("n")).toBeNull()
   })

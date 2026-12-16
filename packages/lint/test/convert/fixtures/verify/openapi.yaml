@@ -1,0 +1,11 @@
+openapi: 3.0.3
+info:
+  title: Pets
+  version: 1.0.0
+paths:
+  /pets/{petId}:
+    get:
+      operationId: GetPet
+      responses:
+        "200":
+          description: ok

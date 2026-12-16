@@ -1983,9 +1983,25 @@
     }
   },
   "test-corpus/redocly-cli/tests/e2e/lint/arazzo-1-1-valid-description/cafe-workflows.yaml": {
-    "nodes": 0,
-    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "kinds": {}
+    "nodes": 45,
+    "sha256": "e60218e5b6cf80008491bb11c7cfad48357c3de1c02871fcb69c31a4f146b2a4",
+    "kinds": {
+      "arazzo:ActionParameter": 2,
+      "arazzo:Criterion": 7,
+      "arazzo:Document": 1,
+      "arazzo:ExpressionType": 5,
+      "arazzo:FailureAction": 1,
+      "arazzo:Info": 1,
+      "arazzo:Parameter": 3,
+      "arazzo:Replacement": 2,
+      "arazzo:RequestBody": 1,
+      "arazzo:Schema": 7,
+      "arazzo:Selector": 4,
+      "arazzo:SourceDescription": 2,
+      "arazzo:Step": 5,
+      "arazzo:SuccessAction": 1,
+      "arazzo:Workflow": 3
+    }
   },
   "test-corpus/redocly-cli/tests/e2e/lint/arazzo-malformed-source-descriptions/cafe-workflows.yaml": {
     "nodes": 6,
@@ -2038,19 +2054,38 @@
     }
   },
   "test-corpus/redocly-cli/tests/e2e/lint/spec-step-mutually-exclusive-fields/arazzo.yaml": {
-    "nodes": 0,
-    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "kinds": {}
+    "nodes": 7,
+    "sha256": "6c298615ee31874615d3a7a2f679f4d2817369227facd90c62b60e767da46d4c",
+    "kinds": {
+      "arazzo:Criterion": 1,
+      "arazzo:Document": 1,
+      "arazzo:Info": 1,
+      "arazzo:SourceDescription": 2,
+      "arazzo:Step": 1,
+      "arazzo:Workflow": 1
+    }
   },
   "test-corpus/vacuum/model/test_files/arazzo/flows.yaml": {
-    "nodes": 0,
-    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "kinds": {}
+    "nodes": 5,
+    "sha256": "0601a3140ab7793e5e70bb30d16178f9c3e51bee417a29410afd8a62da94acaf",
+    "kinds": {
+      "arazzo:Document": 1,
+      "arazzo:Info": 1,
+      "arazzo:SourceDescription": 1,
+      "arazzo:Step": 1,
+      "arazzo:Workflow": 1
+    }
   },
   "test-corpus/vacuum/model/test_files/arazzo/mixed.yaml": {
-    "nodes": 0,
-    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "kinds": {}
+    "nodes": 9,
+    "sha256": "20c37f585866279dc2af9b743eae96f601ae96271cb9692a0e7fadf86908c29e",
+    "kinds": {
+      "arazzo:Document": 1,
+      "arazzo:Info": 1,
+      "arazzo:SourceDescription": 3,
+      "arazzo:Step": 3,
+      "arazzo:Workflow": 1
+    }
   },
   "test-corpus/vacuum/model/test_files/arazzo/workflow.yaml": {
     "nodes": 6,

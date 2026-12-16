@@ -1,0 +1,12 @@
+extends: [[spectral:oas, off]]
+functionsDir: fns
+functions: []
+rules:
+  info-contact: warn
+  title-required:
+    id: title-required
+    given: $.info
+    severity: error
+    then:
+      field: title
+      function: truthy

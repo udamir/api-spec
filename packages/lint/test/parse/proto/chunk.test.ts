@@ -21,10 +21,7 @@ describe("a module built in chunks", () => {
     const own = Object.keys(MODULE)
       .map((file) => [file.slice(3), file] as const)
       .sort((a, b) => codePointCompare(a[0], b[0]))
-    const output = await buildChunk(
-      { entry: ["c/v1/c.proto"], own, searched: ["/m"], imports: "user", allowBuf: true },
-      io,
-    )
+    const output = await buildChunk({ entry: ["c/v1/c.proto"], own, searched: ["/m"], imports: "user" }, io)
     // own files of other chunks are dropped, bundled files referenced through them are kept
     expect(Object.keys(output.document["files"] as object)).toEqual([
       "google/protobuf/duration.proto",

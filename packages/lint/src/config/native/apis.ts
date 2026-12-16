@@ -2,13 +2,20 @@
 // matching document) with their own rule settings, and `overrides` change rule settings for APIs by name pattern or
 // for documents by glob. A document's settings are those of the APIs it belongs to, in `apis` order, then those of the
 // matching overrides, in order; later settings win. The patterns match the document's path relative to the
-// configuration's directory, as Spectral's `overrides` do.
+// configuration's directory.
 
-import { posix } from "node:path"
+import { dirname, posix, relative, sep } from "node:path"
 import { getArray, getString, isPlainObject, type JsonObject } from "../../core/index.ts"
-import { globMatch, relativeTo } from "../definition/overrides.ts"
 import { ruleOperations, type Operation } from "./collect.ts"
 import type { ConfigFile } from "./files.ts"
+
+/** True when the path matches the glob pattern; a pattern without `/` matches the file name. */
+const globMatch = (source: string, pattern: string): boolean =>
+  posix.matchesGlob(pattern.includes("/") ? source : posix.basename(source), pattern)
+
+/** `source` relative to the configuration's directory, with `/` separators. */
+const relativeTo = (configuration: string, source: string): string =>
+  relative(dirname(configuration), source).split(sep).join("/")
 
 /** One API of `apis`. */
 export interface ApiScope {

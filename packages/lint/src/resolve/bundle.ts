@@ -1,53 +1,32 @@
-// Bundling (design 02 §2.3, P11): one document per API unit, every reference local, with a source map back to the
-// files. One reference graph serves the bundle, the reference diagnostics and, for a single file, the dereference.
+// Bundling: one document per API unit, every reference local, with a source map back to the files. One reference
+// graph serves the bundle, the reference errors and, for a single file, the `$ref` sites the engine reads.
 
 import {
   codePointCompare,
   getPath,
   isObject,
   isObjectLike,
-  AspecLintError,
   type JsonPath,
   type LintResult,
   type ParsedDocument,
   type UnresolvedReference,
 } from "../core/index.ts"
 import { type Bundler, type BundlerOptions, createBundler, type ReferenceGraph } from "api-ref-bundler"
-import { createLoader, type Loader } from "./loader.ts"
+import { createLoader } from "./loader.ts"
 import { childOf } from "./paths.ts"
 import { type AccessPolicy, createPolicy } from "./policy.ts"
-import { causeMessage, referenceFailures } from "./ref-errors.ts"
+import { referenceFailures } from "./ref-errors.ts"
 import { OriginMap } from "./source-map.ts"
-import type { Bundle, BundleOptions, Origin } from "./types.ts"
+import type { Bundle, BundleOptions, Origin, ReferenceSite } from "./types.ts"
 import { writtenRefIn } from "./written.ts"
 
-/** Spectral's resolver semantics: json-ref-resolver cycle cuts, `$ref` resolved everywhere, siblings ignored. */
+/** How references are read: a cycle is cut where it closes, `$ref` is a reference everywhere, its siblings ignored. */
 export const GRAPH_OPTIONS: BundlerOptions = {
   cycles: "cut",
   literals: false,
   siblingStrategy: "ignore",
   failedTargets: "raw",
   parallelCrawl: true,
-}
-
-/** What the inventory needs besides the public bundle. */
-export interface BundleState {
-  readonly entryId: string
-  /** The reference graph over the original files, when the entry has references. */
-  readonly bundler: Bundler | null
-  /** The bundle source map, when content of other files was merged. */
-  readonly originMap: OriginMap | null
-  readonly documents: ReadonlyMap<string, ParsedDocument>
-  /** `BundleOptions.references`: with `"ignore"`, `$ref` members are plain data. */
-  readonly ignoresReferences: boolean
-}
-
-const STATES = new WeakMap<Bundle, BundleState>()
-
-export const bundleState = (bundle: Bundle): BundleState => {
-  const state = STATES.get(bundle)
-  if (state === undefined) throw new AspecLintError("internal", "The bundle was not created by bundle()")
-  return state
 }
 
 interface Parts {
@@ -58,7 +37,6 @@ interface Parts {
   readonly errors: readonly LintResult[]
   readonly unresolved: readonly UnresolvedReference[]
   readonly bundler: Bundler | null
-  readonly ignoresReferences: boolean
 }
 
 const ENTRY_NAME = "<entry>"
@@ -102,9 +80,15 @@ const allDiagnostics = (parts: Parts): LintResult[] => {
 const hasExternalTargets = (graph: ReferenceGraph, entryId: string): boolean =>
   graph.sites.some((site) => site.target !== undefined && site.target.document !== entryId)
 
-const register = (bundle: Bundle, state: BundleState): Bundle => {
-  STATES.set(bundle, state)
-  return bundle
+/** The `$ref` objects the reference graph found in the entry, where they are written. */
+const entrySites = (graph: ReferenceGraph | undefined): ReferenceSite[] => {
+  const out: ReferenceSite[] = []
+  for (const site of graph?.sites ?? [])
+    // the sites of a bundle of one file are its `$ref` objects (only a target in another file walks that file)
+    /* v8 ignore next */
+    if (site.kind === "ref" && site.node !== null && site.owner === null)
+      out.push({ location: site.tokens, ref: site.ref })
+  return out
 }
 
 /** A document without content from other files is its own bundle: no copy, only the diagnostics are added. */
@@ -122,16 +106,11 @@ const ownBundle = (parts: Parts): Bundle => {
     referenceErrors: parts.errors,
     unresolved: parts.unresolved,
     origin,
-    isEntryOrigin: () => true,
+    hasReferences: parts.bundler !== null,
+    referenceSites: () => entrySites(parts.bundler?.graph),
     writtenRef: (path) => writtenRefIn(entry, path),
   }
-  return register(bundle, {
-    entryId: parts.entryId,
-    bundler: parts.bundler,
-    originMap: null,
-    documents: parts.documents,
-    ignoresReferences: parts.ignoresReferences,
-  })
+  return bundle
 }
 
 const keyOrderOf =
@@ -184,55 +163,32 @@ const mergedBundle = (parts: Parts, bundler: Bundler): Bundle => {
     referenceErrors: parts.errors,
     unresolved: parts.unresolved,
     origin,
-    isEntryOrigin: (path) => map.inEntry(path),
+    hasReferences: true,
+    referenceSites: () => undefined,
     writtenRef: (path) => {
       const written = map.written(path)
       return writtenRefIn(documents.get(written.document), written.path)
     },
   }
-  return register(bundle, { entryId, bundler, originMap: map, documents, ignoresReferences: false })
-}
-
-/**
- * json-ref-resolver reads the file of an external reference before it parses the pointer; api-ref-bundler rejects the
- * pointer first. The files of external references with an invalid pointer are read here: file → why it failed.
- */
-const pointerFileErrors = async (graph: ReferenceGraph, loader: Loader): Promise<ReadonlyMap<string, string>> => {
-  const files = new Set<string>()
-  for (const { error, document } of graph.sites)
-    if (error?.type === "invalid-pointer" && error.document !== document && !loader.documents.has(error.document))
-      files.add(error.document)
-  const failed = await Promise.all(
-    [...files].map(async (file) => {
-      try {
-        await loader.resolver(file)
-        return []
-      } catch (error) {
-        return [[file, causeMessage(error)] as const]
-      }
-    }),
-  )
-  return new Map(failed.flat())
+  return bundle
 }
 
 /**
  * Bundles an entry document with every document it references. References that cannot be read (missing, outside
- * `root`, remote host not allowed) are kept as written and reported as `invalid-ref` diagnostics. With
+ * `root`, remote host not allowed) are kept as written and reported as `unresolved-reference` results. With
  * `references: "ignore"` the entry is its own bundle and nothing is read or dereferenced.
  */
 export const bundle = async (entry: ParsedDocument, options: BundleOptions): Promise<Bundle> => {
   const policy = createPolicy(entry.source, options)
   const entryId = entryIdOf(entry, policy)
   const data = entry.data
-  const ignoresReferences = options.references === "ignore"
-  const single = { entry, entryId, missing: [], errors: [], unresolved: [], bundler: null, ignoresReferences }
-  if (ignoresReferences || !entry.index.hasRefs || !isObjectLike(data))
+  const single = { entry, entryId, missing: [], errors: [], unresolved: [], bundler: null }
+  if (options.references === "ignore" || !entry.index.hasRefs || !isObjectLike(data))
     return ownBundle({ ...single, documents: new Map([[entryId, entry]]) })
   const loader = createLoader({ entryId, entry, entryData: data, options, policy })
   const bundler = await createBundler(entryId, loader.resolver, GRAPH_OPTIONS)
-  const loadErrors = await pointerFileErrors(bundler.graph, loader)
   const documents = ordered(loader.documents, entryId, entry)
-  const failures = referenceFailures(bundler.graph, documents, loadErrors)
+  const failures = referenceFailures(bundler.graph, documents)
   const parts: Parts = {
     ...single,
     documents,

@@ -1,13 +1,13 @@
 // Test support: fixture documents and a compact listing of model nodes.
 
 import type { ModelNode } from "../../src/core/index.ts"
-import { parse } from "@stoplight/yaml"
 import { readFileSync } from "node:fs"
 import type { Model } from "../../src/model/model.ts"
+import { parseYaml } from "../../src/parse/index.ts"
 
 /** A hand-written fixture document of `test/fixtures/docs` (YAML). */
 export const fixture = (name: string): unknown =>
-  parse(readFileSync(new URL(`./fixtures/docs/${name}`, import.meta.url), "utf8"))
+  parseYaml(readFileSync(new URL(`./fixtures/docs/${name}`, import.meta.url), "utf8"), name).data
 
 /** The ProtoAPI document built by protoapi from `test/fixtures/protoapi/shop.proto`. */
 export const protoFixture = (): unknown =>

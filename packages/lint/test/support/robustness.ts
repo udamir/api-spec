@@ -1,7 +1,7 @@
 // Robustness fuzzing (roadmap stage P): documents no linter should crash or hang on (self-referencing schemas,
 // nesting deeper than any stack, huge arrays, long strings) and seeded mutations of corpus documents, linted with
-// every kind of preset: Spectral's rulesets, Redocly's presets, vacuum's OWASP set and the native presets. Each run
-// must resolve, give no `rule-error` and finish in time.
+// the native presets (presets of external tools run those tools, whose robustness is theirs). Each run must resolve,
+// give no `rule-error` and finish in time.
 //
 //   node --conditions=source test-support/robustness.ts <preset> [--without-graph] <document ...>
 //
@@ -23,12 +23,8 @@ const ROOT = join(import.meta.dirname, "../..")
 export const PRESETS: Readonly<
   Record<string, { readonly ruleset?: string; readonly file?: readonly [string, string] }>
 > = {
-  spectral: { ruleset: join(ROOT, "bench/config/spectral-all.yaml") },
-  "redocly-recommended": { file: ["redocly-recommended/redocly.yaml", "extends: [recommended]\n"] },
-  "redocly-all": { file: ["redocly-all/redocly.yaml", "extends: [all]\n"] },
-  "vacuum-owasp": { file: ["vacuum-owasp.yaml", "extends: [[vacuum:owasp, all]]\n"] },
-  "fast-lint-recommended": { ruleset: "aspec:recommended" },
-  "fast-lint-all": { ruleset: "aspec:all" },
+  "aspec-lint-recommended": { ruleset: "aspec:recommended" },
+  "aspec-lint-all": { ruleset: "aspec:all" },
 }
 
 /** The `ruleset` option of a preset (its configuration file written below `work`). */

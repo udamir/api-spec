@@ -1,16 +1,11 @@
-// Comment directives of `.proto` sources (review R-23, Q22: protoapi 0.1.0 has no directive extraction, so this is the
-// fallback): `// buf:lint:ignore RULE_ID` and `// aspec:ignore rule-id` (formerly `// fast-lint:ignore rule-id`, still
-// honoured) lines in the leading comment of an element
+// Comment directives of `.proto` sources: `// aspec:ignore rule-id reason` lines in the leading comment of an element
 // become suppressions of the element's ProtoAPI path, and are removed from `description` so that they do not count as
-// documentation (buf excludes them from its COMMENT rules the same way).
+// documentation.
 
 import { getObject, getString, isObject, unescapePointerToken } from "../../core/index.ts"
 import type { JsonObject, JsonPath, SuppressionDirective } from "../../core/index.ts"
 
-export const BUF_PREFIX = "buf:lint:ignore"
 export const OWN_PREFIX = "aspec:ignore"
-/** The own directive's name before the linter moved into aspec, still honoured. */
-export const LEGACY_PREFIX = "fast-lint:ignore"
 
 /** A located span of the source map: `file`, 0-based start. */
 export interface SpanStart {
@@ -18,38 +13,26 @@ export interface SpanStart {
   readonly start: { readonly line: number; readonly column: number }
 }
 
-/** The rules a leading comment ignores, by prefix. */
-export interface CommentRules {
-  readonly buf: readonly string[]
-  readonly own: readonly string[]
-}
+/** The rules a leading comment ignores. */
+export type CommentRules = readonly string[]
 
-const DIRECTIVE_LINE = /^(?:buf:lint:ignore|aspec:ignore|fast-lint:ignore)(?:\s|$)/
+const DIRECTIVE_LINE = /^aspec:ignore(?:\s|$)/
 
-/** The rule of one comment line (its text after `//`), as buf matches it: the prefix, a space, then the ID. */
-export const ruleOfLine = (line: string): { readonly buf: boolean; readonly rule: string } | undefined => {
+/** The rule of one comment line (its text after `//`): the prefix, a space, then the rule id up to a blank or comma. */
+export const ruleOfLine = (line: string): string | undefined => {
   const text = line.trim()
-  for (const [prefix, pattern] of [
-    [BUF_PREFIX, /^[A-Z0-9_]+/],
-    [OWN_PREFIX, /^[^\s,]+/],
-    [LEGACY_PREFIX, /^[^\s,]+/],
-  ] as const) {
-    if (!text.startsWith(`${prefix} `)) continue
-    const rule = pattern.exec(text.slice(prefix.length + 1))?.[0]
-    return rule === undefined ? undefined : { buf: prefix === BUF_PREFIX, rule }
-  }
-  return undefined
+  if (!text.startsWith(`${OWN_PREFIX} `)) return undefined
+  return /^[^\s,]+/.exec(text.slice(OWN_PREFIX.length + 1))?.[0]
 }
 
 /** The rules of a leading comment text (lines without their comment markers). */
-export const commentRules = (comment: string): CommentRules => {
-  const buf: string[] = []
-  const own: string[] = []
+export const commentRules = (comment: string): string[] => {
+  const rules: string[] = []
   for (const line of comment.split("\n")) {
-    const found = ruleOfLine(line)
-    if (found !== undefined) (found.buf ? buf : own).push(found.rule)
+    const rule = ruleOfLine(line)
+    if (rule !== undefined) rules.push(rule)
   }
-  return { buf, own }
+  return rules
 }
 
 const COMMENT_LINE = /^\s*\/\//
@@ -109,7 +92,10 @@ const hasPrefixIn = (path: readonly string[], paths: readonly (readonly string[]
 
 const NESTED = ["messages", "enums", "extensions"]
 
-/** Directives for an element and, for a message, for the declarations nested in it (buf's cascade). */
+/**
+ * Directives for an element, covering everything under its path, and for a message also for the messages, enums and
+ * extensions declared in it (their paths are not under the message's: keys are fully qualified names).
+ */
 export const cascade = (path: JsonPath, rules: readonly string[], document: unknown): SuppressionDirective[] => {
   const out: SuppressionDirective[] = [{ path, rules, cascade: true }]
   if (path.length !== 3 || path[0] !== "components" || path[1] !== "messages") return out
@@ -127,8 +113,6 @@ export interface DirectiveInput {
   /** Leading-comment rules by file (as the source map names it), then by position (`line:column`). */
   readonly comments: ReadonlyMap<string, ReadonlyMap<string, CommentRules>>
   readonly sourceMap: Readonly<Record<string, SpanStart>>
-  /** Whether `buf:lint:ignore` applies (`allow_comment_ignores`); `aspec:ignore` (and `fast-lint:ignore`) always does. */
-  readonly allowBuf: boolean
   readonly document: unknown
 }
 
@@ -138,9 +122,7 @@ export const collectDirectives = (input: DirectiveInput): SuppressionDirective[]
   if (input.comments.size === 0) return out
   const elements = elementsByStart(input.sourceMap, new Set(input.comments.keys()))
   for (const [file, byPosition] of input.comments) {
-    for (const [position, found] of byPosition) {
-      const rules = [...(input.allowBuf ? found.buf : []), ...found.own]
-      if (rules.length === 0) continue
+    for (const [position, rules] of byPosition) {
       for (const path of elements.get(file)?.get(position) ?? []) out.push(...cascade(path, rules, input.document))
     }
   }
@@ -164,7 +146,7 @@ export const directiveComments = (text: string): Map<string, CommentRules> => {
   const out = new Map<string, CommentRules>()
   for (const [position, comment] of leadingComments(text)) {
     const rules = commentRules(comment)
-    if (rules.buf.length + rules.own.length > 0) out.set(position, rules)
+    if (rules.length > 0) out.set(position, rules)
   }
   return out
 }

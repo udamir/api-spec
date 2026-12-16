@@ -35,7 +35,7 @@ export interface Bound {
   readonly kinds: ReadonlySet<string> | undefined
   readonly call: CallKind
   /**
-   * The filter's answer depends only on the node's value (a converted Spectral filter, `stableFilter`): a recording
+   * The filter's answer depends only on the node's value (a converted filter, `stableFilter`): a recording
    * below a followed target keeps its outcome, so a replay does not run it again.
    */
   readonly stable: boolean

@@ -118,7 +118,7 @@ export const materialize = (
   documents: Readonly<Record<string, unknown>>,
   bases: Readonly<Record<string, unknown>> = {},
 ): string => {
-  const base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-loader-")))
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-loader-")))
   for (const [name, stored] of Object.entries(documents)) {
     const file = join(base, name)
     mkdirSync(dirname(file), { recursive: true })
@@ -144,7 +144,7 @@ export const lintText = async (
   const entry = parseDocument(text, source)
   const bundled = await bundle(entry, {
     readFile: readText,
-    parse: (content, uri) => parseDocument(content, uri, { referenced: true }),
+    parse: (content, uri) => parseDocument(content, uri),
     ...(root === undefined ? {} : { root }),
     references,
   })

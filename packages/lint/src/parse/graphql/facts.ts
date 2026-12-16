@@ -4,15 +4,7 @@
 // `RuleContext.adapterFacts("graphapi")`; the conversion to GraphAPI loses what they hold (extensions, duplicates, `#`
 // comments, description style, definition order, token positions).
 
-import type {
-  GqlDocument,
-  GqlNode,
-  GqlRoots,
-  GqlToken,
-  GqlValidationError,
-  GraphqlFacts,
-  JsonPath,
-} from "../../core/index.ts"
+import type { GqlDocument, GqlNode, GqlRoots, GqlValidationError, GraphqlFacts, JsonPath } from "../../core/index.ts"
 
 /** Root operation type name → its GraphAPI group (`Query` → `queries`). */
 export type RootGroups = ReadonlyMap<string, readonly [root: string, group: string]>
@@ -126,15 +118,6 @@ export interface FactsInput {
   readonly validate: SdlValidator
 }
 
-/** The tokens of a document, from its start-of-file token. */
-const tokenList = (document: GqlDocument): GqlToken[] => {
-  const out: GqlToken[] = []
-  // the parser locates the document
-  /* v8 ignore next */
-  for (let token = document.loc?.startToken ?? null; token !== null; token = token.next) out.push(token)
-  return out
-}
-
 /** The root operation type names by operation. */
 const rootNames = (roots: RootGroups): GqlRoots => {
   const out: Record<string, string> = {}
@@ -147,13 +130,11 @@ export const graphqlFacts = (input: FactsInput): GraphqlFacts => {
   let built: Index | undefined
   const index = (): Index => (built ??= new Index(input.document, input.roots))
   const validated = new Map<string, readonly GqlValidationError[]>()
-  let tokens: readonly GqlToken[] | undefined
   return {
     text: input.text,
     document: input.document,
     roots: rootNames(input.roots),
     unknownTypes: input.unknownTypes,
-    tokens: () => (tokens ??= tokenList(input.document)),
     nodes: (kind) => index().byKind.get(kind) ?? EMPTY,
     parent: (node) => index().parents.get(node),
     pathOf: (node) => {

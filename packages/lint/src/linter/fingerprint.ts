@@ -7,7 +7,7 @@ import { createHash, randomUUID } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { codePointCompare } from "../core/index.ts"
-import type { LoadedRuleset, LoadOptions } from "../config/index.ts"
+import type { LoadedRuleset } from "../config/index.ts"
 import { isBuiltinName } from "./builtin.ts"
 import { rulesetKey, rulesetModules } from "./cache.ts"
 import type { Choice } from "./select.ts"
@@ -38,14 +38,11 @@ const OPTION_DEFAULTS = {
   references: "follow",
   discover: true,
   defaults: true,
-  compat: "auto",
-  engine: "auto",
 } as const
 
 /** The options that change which files are read and what the results are. */
 export const optionsKey = (options: LintOptions): string => {
   const all = { ...OPTION_DEFAULTS, ...options }
-  const loader = { allowRemote: false, ignoreRuleProperties: [], ...options.loader }
   return JSON.stringify([
     resolve(options.cwd ?? process.cwd()),
     all.encoding,
@@ -55,11 +52,6 @@ export const optionsKey = (options: LintOptions): string => {
     all.references,
     all.discover,
     all.defaults,
-    all.compat,
-    loader.allowRemote,
-    loader.ignoreRuleProperties,
-    // added after the first release of the key: absent for the default, so existing entries stay valid
-    ...(all.engine === "auto" ? [] : [all.engine]),
   ])
 }
 
@@ -76,9 +68,9 @@ const contents = async (file: string): Promise<string> => {
 }
 
 /** A loaded ruleset's files, and for a ruleset with code the modules its loading loaded; undefined when remote. */
-const loadedFingerprint = async (loaded: LoadedRuleset, loader: LoadOptions): Promise<string | undefined> => {
+const loadedFingerprint = async (loaded: LoadedRuleset): Promise<string | undefined> => {
   if (loaded.files.some(isRemote)) return undefined
-  const hash = createHash("sha256").update(await rulesetKey(loaded.files, loader))
+  const hash = createHash("sha256").update(await rulesetKey(loaded.files))
   if (loaded.files.some((file) => CODE_FILE.test(file))) {
     const own = new Set(loaded.files)
     const modules = rulesetModules(loaded).filter((file) => !own.has(file))
@@ -89,15 +81,27 @@ const loadedFingerprint = async (loaded: LoadedRuleset, loader: LoadOptions): Pr
 
 /**
  * The ruleset part of a cache key; undefined when results must not be cached: a compiled ruleset object (its code is
- * unknown), a `buf.yaml` choice, custom loader IO or built-ins, or a ruleset read from the network.
+ * unknown), custom loader IO, or a ruleset read from the network. `tools`: the key of the external tools the
+ * configuration runs (their versions and configuration files).
  */
-export const rulesetFingerprint = (options: LintOptions, choice: Choice | undefined): Promise<string | undefined> => {
+export const rulesetFingerprint = async (
+  options: LintOptions,
+  choice: Choice | undefined,
+  tools?: string,
+): Promise<string | undefined> => {
+  const base = choice?.kind === "tools" ? "tools" : await baseFingerprint(options, choice)
+  return base === undefined || tools === undefined ? base : `${base} tools ${tools}`
+}
+
+/** The fingerprint of the native part: a built-in name, the defaults, or the files of a loaded configuration. */
+const baseFingerprint = (
+  options: LintOptions,
+  choice: Extract<Choice, { kind: "loaded" }> | undefined,
+): Promise<string | undefined> => {
   const input = options.ruleset
   if (typeof input === "object") return Promise.resolve(undefined)
   if (input !== undefined && isBuiltinName(input)) return Promise.resolve(`builtin ${input}`)
   if (choice === undefined) return Promise.resolve(options.defaults === false ? undefined : "defaults")
-  const loader = options.loader ?? {}
-  if (choice.kind !== "loaded" || loader.io !== undefined || loader.builtins !== undefined)
-    return Promise.resolve(undefined)
-  return loadedFingerprint(choice.loaded, loader)
+  if (options.loader?.io !== undefined) return Promise.resolve(undefined)
+  return loadedFingerprint(choice.loaded)
 }

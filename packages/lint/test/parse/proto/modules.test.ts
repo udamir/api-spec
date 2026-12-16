@@ -38,7 +38,7 @@ describe("proto IO", () => {
   })
 
   it("reads the file system", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "fast-lint-proto-"))
+    const dir = mkdtempSync(join(tmpdir(), "aspec-lint-proto-"))
     try {
       mkdirSync(join(dir, "sub"))
       writeFileSync(join(dir, "sub", "a.proto"), "a")
@@ -115,7 +115,6 @@ describe("findProtoModules", () => {
       files: ["/m/a/v1/a.proto", "/m/b/v1/b.proto"],
       importPaths: [],
       config: "/m/buf.yaml",
-      lint: { version: "v1", allowCommentIgnores: true },
     })
     expect((await findProtoModules("/m/a", io))[0]?.files).toEqual(["/m/a/v1/a.proto"])
     expect((await findProtoModules(["/m/b/v1/b.proto", "/m/a/v1/a.proto"], io))[0]?.files).toEqual([
@@ -132,9 +131,9 @@ describe("findProtoModules", () => {
       "/w/deps/d/v1/d.proto": proto("d.v1"),
     })
     const modules = await findProtoModules("/w", io)
-    expect(modules.map((module) => [module.directory, module.importPaths, module.lint?.use])).toEqual([
-      ["/w/api", ["/w/deps"], ["BASIC"]],
-      ["/w/deps", ["/w/api"], undefined],
+    expect(modules.map((module) => [module.directory, module.importPaths])).toEqual([
+      ["/w/api", ["/w/deps"]],
+      ["/w/deps", ["/w/api"]],
     ])
     expect((await findProtoModules("/w/api/a", io)).map((module) => module.directory)).toEqual(["/w/api"])
   })

@@ -1,0 +1,31 @@
+extends:
+  - [spectral:oas, recommended]
+documentationUrl: https://example.com/rules
+aliases:
+  Operations: ["$.paths[*][get,put,post,delete]"]
+formats: [oas3]
+rules:
+  operation-tags: error
+  info-contact: off
+  operation-summary-present:
+    description: Operations have a summary
+    message: "{{property}} is missing {{foo}}"
+    given: "#Operations"
+    severity: warn
+    then:
+      field: summary
+      function: truthy
+  path-params-kebab:
+    given: "$.paths[*]~"
+    then:
+      function: casing
+      functionOptions: { type: kebab }
+  custom-thing:
+    given: $.info
+    then:
+      function: myFunction
+overrides:
+  - files: ["legacy/**"]
+    rules:
+      operation-tags: off
+      custom-thing: off

@@ -1,199 +1,163 @@
-// The results pipeline for rule output (spectral-core `processTargetResults`): origin mapping (resolved path → written
-// node → bundle source map → file), range, message templates, severity with location overrides; the location
-// conventions of the rule (design 13 F1, F2, F6; `places.ts`).
+// A raw result of a rule as a lint result: its place (`places.ts`), its severity (the report's or the rule's, changed
+// by the location overrides of its source; -1 drops it), its message, and what the report adds (key ranges and related
+// places when the rule's `locations` keep them, suggestions, a documentation URL, the canonical id).
+//
+// Messages: a rule without a `message` template gives the report's message as it is. A rule with one (declarative
+// rules) fills it with `{error}` (the report's message, its own placeholders filled first), `{property}` (the name of
+// the result's member in quotes, `The document` at the root), `{value}` (the value there, quoted), `{path}` (the
+// result's pointer, `#/…`) and `{description}` (the rule's).
 
 import {
-  EMPTY_RANGE,
+  getPath,
   isPathPrefix,
-  itemAt,
-  printDotPath,
+  quote,
+  toFragmentPointer,
   type JsonPath,
   type LintResult,
-  type Location,
   type LocationOverride,
-  type ParsedDocument,
+  type RelatedLocation,
   type RuleBase,
   type RuleLocations,
-  type Segment,
+  type SeverityNumber,
   type SeverityOrOff,
 } from "../core/index.ts"
-import {
-  keyRange,
-  locateInFile,
-  locateInTree,
-  locationOf,
-  relatedOf,
-  resultPath,
-  sourceOf,
-  type Located,
-  type PlaceEnv,
-} from "./places.ts"
 import { overrideSeverity } from "./override.ts"
-import { RANGED } from "./prepare.ts"
-import { escapedPointer, lodashGet } from "./print.ts"
-import type { RawExtras, RawResult } from "./sink.ts"
-import { renderError, renderTemplate, type MessageVars } from "./template.ts"
+import { locateInFile, locateInTree, relatedOf, type Located, type PlaceEnv } from "./places.ts"
+import type { RawResult } from "./sink.ts"
+import { fillTemplate } from "./template.ts"
 
 export interface ReportEnv extends PlaceEnv {
   readonly overrides: readonly LocationOverride[]
-  /** Conventions of rules without their own `locations` (`LintOptions.locations`). */
-  readonly locations: RuleLocations | undefined
 }
 
-const locate = (raw: RawResult, env: ReportEnv): Located => {
-  const location = raw.extras?.location
-  return location === undefined ? locateInTree(env, raw.tree, raw.path) : locateInFile(env, location)
+/** A mapped result and whether it is written in the entry document (where inline suppressions apply). */
+export interface Mapped {
+  readonly result: LintResult
+  readonly inEntry: boolean
 }
 
-const propertyOf = ({ path, missingPropertyPath }: Located): Segment => {
-  if (missingPropertyPath !== undefined && missingPropertyPath.length > path.length)
-    return printDotPath(missingPropertyPath.slice(path.length - 1))
-  return path.length > 0 ? itemAt(path, path.length - 1) : ""
-}
+const NO_LOCATIONS: RuleLocations = {}
 
-/** Spectral's `Rule#getSeverityForSource`: the override with the deepest path prefix wins, the last one on ties. */
-export const severityAt = (
-  rule: RuleBase,
-  source: string,
-  path: JsonPath,
+/** The deepest location override of the result's source and path that names the rule (the later one on ties). */
+const overridden = (
   overrides: readonly LocationOverride[],
-): SeverityOrOff => {
-  let severity = rule.severity
+  rule: RuleBase,
+  source: string | null,
+  path: JsonPath,
+): SeverityOrOff | undefined => {
+  let severity: SeverityOrOff | undefined
   let depth = -1
   for (const override of overrides) {
-    if (override.source !== source || override.path.length < depth || !isPathPrefix(override.path, path)) continue
-    const value = overrideSeverity(override.rules, rule)
-    if (value === undefined) continue
-    severity = value
+    if (source === null || override.source !== source || override.path.length < depth) continue
+    if (!isPathPrefix(override.path, path)) continue
+    const set = overrideSeverity(override.rules, rule)
+    if (set === undefined) continue
+    severity = set
     depth = override.path.length
   }
   return severity
 }
 
-const ruleError = (raw: RawResult, located: Located, location: Location | undefined): LintResult => {
-  const source = sourceOf(located, location)
-  return {
-    code: "rule-error",
-    message: raw.message,
-    path: located.path,
-    severity: 0,
-    ...(source === undefined ? {} : { source }),
-    range: location?.range ?? EMPTY_RANGE,
-  }
-}
-
 /**
- * A template reads `name`: a `{{name}}` placeholder names it, and a `#{{expression}}` may compute it. Printing the
- * path costs a URI encoding of every segment, which is linear in the key lengths and was paid for every result.
+ * The severity of a result: an override that turns the rule off at the place drops it; else the report's own severity,
+ * the override's, or the rule's (off when the rule is disabled and runs only for the overrides of other places).
  */
-const reads = (template: string | null, name: string): boolean =>
-  template !== null && template.includes("{{") && (template.includes(name) || template.includes("#{{"))
-
-/**
- * The message without the template variables: the rule's message or description, or the report's, when what is
- * rendered has no placeholder but `{{error}}`, the report's message (Spectral renders the report's message even where
- * the rule's description replaces it; rendering has no effects). Undefined when a template needs the variables.
- */
-const plainMessage = (rule: RuleBase, raw: RawResult): string | undefined => {
-  const error = raw.message.includes("{{") ? undefined : raw.message
-  if (rule.message === null) return rule.description ?? error
-  if (!rule.message.includes("{{")) return rule.message
-  return error === undefined ? undefined : renderError(rule.message, error)
-}
-
-const messageOf = (rule: RuleBase, raw: RawResult, located: Located): string => {
-  const plain = plainMessage(rule, raw)
-  if (plain !== undefined) return plain.trim()
-  const { document, path } = located
-  const wanted = (name: string): boolean => reads(raw.message, name) || reads(rule.message, name)
-  const vars: MessageVars = {
-    property: propertyOf(located),
-    error: raw.message,
-    path: wanted("path") ? escapedPointer(path) : "",
-    description: rule.description,
-    value: !wanted("value") ? undefined : path.length === 0 ? document.data : lodashGet(document.data, path),
-  }
-  vars.error = renderTemplate(raw.message, vars)
-  const message = rule.message === null ? (rule.description ?? vars.error) : renderTemplate(rule.message, vars)
-  return message.trim()
-}
-
-/** A result with the document its path belongs to (suppressions apply to the entry's paths). */
-export interface Mapped {
-  readonly result: LintResult
-  readonly document: ParsedDocument
-}
-
-/**
- * The severity of a result: the rule's with the location overrides, or the one the report forces (Redocly's
- * `forceSeverity`) unless an override turns the rule off.
- */
-const resultSeverity = (raw: RawResult, path: JsonPath, source: string | undefined, env: ReportEnv): SeverityOrOff => {
-  const severity = source === undefined ? raw.rule.severity : severityAt(raw.rule, source, path, env.overrides)
-  return severity === -1 ? -1 : (raw.extras?.severity ?? severity)
-}
-
-type Built = { -readonly [K in keyof LintResult]: LintResult[K] }
-
-/** `from` and `related` when the rule keeps related locations (F6), and the report's `suggest`. */
-const addExtras = (result: Built, raw: RawResult, extras: RawExtras, env: ReportEnv): void => {
-  const locations = raw.rule.locations ?? env.locations
-  if (locations?.related === true) {
-    const { from, related } = relatedOf(extras, raw.tree, env, locations)
-    if (from !== undefined) result.from = from
-    if (related !== undefined) result.related = related
-  }
-  if (extras.suggest.length > 0) result.suggest = extras.suggest
-}
-
-/**
- * The members after the range, in the order Spectral's results have them: `onKey`, the report's documentation URL
- * else the rule's, `from`, `related`, `suggest`, and the canonical id of a catalog rule reported under another id.
- * Assigned in place: no object per member.
- */
-const addFields = (result: Built, raw: RawResult, onKey: boolean, env: ReportEnv): void => {
-  const { rule, extras } = raw
-  if (onKey) result.onKey = true
-  const url = extras?.documentationUrl ?? rule.documentationUrl
-  if (url !== null) result.documentationUrl = url
-  if (extras !== undefined) addExtras(result, raw, extras, env)
-  if (rule.canonical !== undefined && rule.canonical !== result.code) result.canonical = rule.canonical
-}
-
-/** A report on the key, when the rule keeps key ranges (F2): its range is the key's. */
-const onKeyOf = (raw: RawResult, locations: RuleLocations | undefined): boolean =>
-  raw.extras?.onKey === true && locations?.keys === true
-
-const ruleResult = (
-  raw: RawResult,
+export const severityAt = (
+  rule: RuleBase,
+  forced: SeverityNumber | undefined,
+  overrides: readonly LocationOverride[],
   located: Located,
-  location: Location | undefined,
-  env: ReportEnv,
-): LintResult | undefined => {
-  const { rule } = raw
-  const source = sourceOf(located, location)
-  const severity = resultSeverity(raw, located.path, source, env)
-  if (severity === -1) return undefined
-  const locations = rule.locations ?? env.locations
-  const code = rule.code ?? rule.name
-  const message = messageOf(rule, raw, located)
-  const path = resultPath(located, locations)
-  const onKey = onKeyOf(raw, locations)
-  const range = onKey ? keyRange(located, location) : (location?.range ?? EMPTY_RANGE)
-  const result: Built =
-    source === undefined ? { code, message, path, severity, range } : { code, message, path, severity, source, range }
-  addFields(result, raw, onKey, env)
-  return result
+): SeverityOrOff => {
+  const override = overridden(overrides, rule, located.source, located.path)
+  if (override === -1) return -1
+  if (forced !== undefined) return forced
+  if (override !== undefined) return override
+  return rule.enabled === false ? -1 : rule.severity
 }
 
-/** One rule result as Spectral builds it, or undefined when its severity is off. */
+/** The placeholders of a rule's message template at a place. */
+const placeholders = (rule: RuleBase, located: Located, env: ReportEnv): Record<string, string | undefined> => {
+  const { path } = located
+  const last = path.at(-1)
+  const document = env.bySource().get(located.source)
+  const value = document === undefined ? undefined : getPath(document.data, path)
+  return {
+    property: last === undefined ? "The document" : JSON.stringify(String(last)),
+    value: value === undefined ? undefined : quote(value),
+    path: toFragmentPointer(path),
+    description: rule.description ?? undefined,
+  }
+}
+
+const messageOf = (raw: RawResult, located: Located, env: ReportEnv): string => {
+  const rule = raw.rule
+  if (raw.error || rule.message === null) return raw.message
+  const values = placeholders(rule, located, env)
+  return fillTemplate(rule.message, { ...values, error: fillTemplate(raw.message, values) })
+}
+
+const relatedPlaces = (raw: RawResult, env: ReportEnv, locations: RuleLocations): Partial<LintResult> => {
+  const extras = raw.extras
+  if (extras === undefined || locations.related !== true) return {}
+  const keys = locations.keys === true
+  const from = extras.from === undefined ? undefined : relatedOf(env, raw.tree, extras.from, keys)
+  const related: RelatedLocation[] = extras.related.map((place) => relatedOf(env, raw.tree, place, keys))
+  return { ...(from === undefined ? {} : { from }), ...(related.length === 0 ? {} : { related }) }
+}
+
+/** Where a raw result is: the file location its report names, or its path of the walked data. */
+const placeOf = (raw: RawResult, env: ReportEnv, onKey: boolean): Located => {
+  const location = raw.extras?.location
+  return location === undefined ? locateInTree(env, raw.tree, raw.path, onKey) : locateInFile(env, location, onKey)
+}
+
+/** The place, range and key flag of a result. */
+const placeFields = (
+  located: Located,
+  range: LintResult["range"] | undefined,
+): Pick<LintResult, "path" | "range" | "source" | "onKey"> => ({
+  path: located.path,
+  ...(located.source === null ? {} : { source: located.source }),
+  range: range ?? located.range,
+  ...(located.onKey && range === undefined ? { onKey: true } : {}),
+})
+
+/** What a rule's report adds: the documentation URL, related places, suggestions, the canonical id. */
+const reportFields = (raw: RawResult, env: ReportEnv, code: string, locations: RuleLocations): Partial<LintResult> => {
+  const { rule, extras } = raw
+  const documentationUrl = extras?.documentationUrl ?? rule.documentationUrl ?? undefined
+  const suggest = extras?.suggest
+  return {
+    ...(documentationUrl === undefined ? {} : { documentationUrl }),
+    ...relatedPlaces(raw, env, locations),
+    ...(suggest === undefined || suggest.length === 0 ? {} : { suggest }),
+    ...(rule.canonical === undefined || rule.canonical === code ? {} : { canonical: rule.canonical }),
+  }
+}
+
+/** The lint result of a raw result; undefined when its severity drops it. */
 export const toResult = (raw: RawResult, env: ReportEnv): Mapped | undefined => {
-  const located = locate(raw, env)
-  const range = raw.extras?.range
-  const written = locationOf(located)
-  // a report that names its range (`Report.range`) keeps its path and takes that range in the path's file
-  const location = range === undefined ? written : { source: located.document.source, range }
-  const result = raw.error ? ruleError(raw, located, location) : ruleResult(raw, located, location, env)
-  if (result !== undefined && range !== undefined) RANGED.add(result)
-  return result === undefined ? undefined : { result, document: located.document }
+  const { rule, extras } = raw
+  const locations = rule.locations ?? NO_LOCATIONS
+  const located = placeOf(raw, env, locations.keys === true && extras?.onKey === true)
+  if (raw.error) {
+    const result: LintResult = {
+      code: "rule-error",
+      message: raw.message,
+      severity: 0,
+      ...placeFields(located, extras?.range),
+    }
+    return { result, inEntry: located.inEntry }
+  }
+  const severity = severityAt(rule, extras?.severity, env.overrides, located)
+  if (severity === -1) return undefined
+  const code = rule.code ?? rule.name
+  const result: LintResult = {
+    code,
+    message: messageOf(raw, located, env),
+    severity,
+    ...placeFields(located, extras?.range),
+    ...reportFields(raw, env, code, locations),
+  }
+  return { result, inEntry: located.inEntry }
 }

@@ -1,146 +1,108 @@
-// `src/convert` (`@api-spec/lint/convert`): the converter of vendor rules to native tree rules and its
-// verifier (design chapter 16 §16.7). Its own entry, loaded only by `aspec lint convert`, `aspec lint migrate` and
-// callers of `@api-spec/lint/convert`.
+// `src/convert`: the converter of other tools' lint configurations to a native `aspec-lint.yaml` (`convert`), with a
+// report entry per rule, and its verification on documents (`verify`). The tables in `mapping/` hold everything the
+// converter knows of the tools' configuration formats; the native side comes from the catalog (`src/native`) and the
+// declarative rule vocabulary.
 
-import { readFile, rm, writeFile } from "node:fs/promises"
-import { dirname, join } from "node:path"
-import { compatImporter, loadRuleset, loadVendorFiles, type LoadedRuleset } from "../config/index.ts"
-import { convert } from "./convert.ts"
-import { fallbackCorpus } from "./corpus.ts"
-import type { ConvertOptions, ConvertResult, RuleConversion, Verification, VerifyOptions } from "./types.ts"
-import { verify } from "./verify.ts"
+import { resolve } from "node:path"
+import { codePointCompare } from "../core/index.ts"
+import { defaultIO } from "../config/index.ts"
+import { buildConfig } from "./emit/config.ts"
+import { configText } from "./emit/text.ts"
+import { convertFile, discoverFiles, relativePath } from "./input/index.ts"
+import { catalogProblems, MAPPING, tableProblems } from "./mapping/index.ts"
+import { MODULE_OPTIONS } from "./mapping/tools.ts"
+import { catalogFacts, type CatalogFacts, type ConvertContext } from "./settings/context.ts"
+import type { Draft } from "./settings/draft.ts"
+import type { ConversionEntry, ConversionTotals, ConvertOptions, ConvertResult, Outcome } from "./types.ts"
 
-export { convert, RULES_MODULE } from "./convert.ts"
-export { emitConfig } from "./emit.ts"
-export { mutationsOf, type Mutation, type MutationTarget } from "./mutate.ts"
-export { resultKey, unmatched, verify, type Side } from "./verify.ts"
+export { toolOfDialect } from "./mapping/tools.ts"
+export { verify } from "./verify/index.ts"
 export type * from "./types.ts"
 
-/** A conversion and its verification. */
-export interface ConvertRun extends ConvertResult {
-  /** The verification of the configuration written; absent for an ESLint configuration (not verified). */
-  readonly verification?: Verification
-}
-
-/** The original configuration as it runs today: one file by its front end, several merged without an order. */
-export const originalOf = async (result: ConvertResult): Promise<string | LoadedRuleset> => {
-  const files = result.sources.map((source) => source.file)
-  return files.length === 1 ? files.join("") : loadVendorFiles(files)
-}
-
-let written = 0
-
-/**
- * Imports a generated module from its text: written for the import beside where it goes (so its relative imports
- * resolve as they will there), under a name of its own (a module is imported once per file), and removed again.
- */
-const importText = async (module: { readonly file: string; readonly text: string }): Promise<unknown> => {
-  const file = join(dirname(module.file), `.aspec-lint-verify-${String(process.pid)}-${String(written++)}.rules.ts`)
-  await writeFile(file, module.text)
-  try {
-    return await compatImporter(file)
-  } finally {
-    await rm(file, { force: true })
+/** The number of entries per outcome. */
+export const totalsOf = (entries: readonly ConversionEntry[]): ConversionTotals => {
+  const count = (outcome: Outcome): number => entries.filter((entry) => entry.outcome === outcome).length
+  return {
+    rules: entries.length,
+    catalog: count("catalog"),
+    declarative: count("declarative"),
+    approximate: count("approximate"),
+    imported: count("imported"),
+    unconvertible: count("unconvertible"),
   }
 }
 
-/** The converted configuration, read from its text and its module's (nothing needs to be written). */
-export const convertedOf = (result: Pick<ConvertResult, "file" | "text" | "module">): Promise<LoadedRuleset> => {
-  const { module } = result
-  return loadRuleset(result.file, {
-    io: {
-      readFile: (file) => (file === result.file ? Promise.resolve(result.text) : readFile(file, "utf8")),
-      ...(module === undefined
-        ? {}
-        : { importModule: (file: string) => (file === module.file ? importText(module) : compatImporter(file)) }),
-    },
+/** An entry with its targets renamed, and unconvertible when none of its native targets is in the catalog. */
+export const finalEntry = (
+  entry: ConversionEntry,
+  renamed: ReadonlyMap<string, string>,
+  missing: ReadonlySet<string>,
+) => {
+  const target = entry.target?.map((name) => renamed.get(name) ?? name)
+  if (target === undefined) return entry
+  const absent = target.filter((name) => missing.has(name))
+  if (absent.length === 0) return { ...entry, target }
+  const note = [entry.note, `not in the native catalog: ${absent.join(", ")}`].filter(Boolean).join("; ")
+  if (absent.length < target.length) return { ...entry, target, note }
+  return { ...entry, target, outcome: "unconvertible" as const, reason: "no-native-equivalent" as const, note }
+}
+
+/** The context of a conversion: the mapping tables, the loaded native catalog, file access. */
+export const convertContext = async (options: ConvertOptions = {}): Promise<ConvertContext> => {
+  const { loadNativeCatalog } = await import("../native/index.ts")
+  return {
+    cwd: options.cwd ?? process.cwd(),
+    mapping: MAPPING,
+    catalog: await catalogFacts(await loadNativeCatalog()),
+    io: { ...defaultIO, ...options.io },
+  }
+}
+
+/**
+ * Converts configuration files (`options.files`, else the ones found in `options.cwd`) to one `aspec-lint.yaml` over
+ * the native catalog, with a report entry per rule.
+ */
+export const convert = async (options: ConvertOptions = {}): Promise<ConvertResult> => {
+  const context = await convertContext(options)
+  const given = options.files !== undefined && options.files.length > 0
+  const files = given ? options.files : await discoverFiles(context, options.from)
+  const drafts: Draft[] = []
+  for (const file of files) drafts.push(await convertFile(context, file, options.keep ?? "drop", options.from))
+  const ignoreFiles = (options.ignoreFiles ?? []).map((file) => relativePath(context.cwd, resolve(context.cwd, file)))
+  const { config, renamed, missing } = buildConfig(context, drafts, ignoreFiles)
+  const absent = new Set(missing)
+  const entries = drafts.flatMap((draft) => draft.entries.map((entry) => finalEntry(entry, renamed, absent)))
+  const inputs = drafts.map((draft) => ({ file: draft.file, tool: draft.tool }))
+  return {
+    cwd: context.cwd,
+    inputs,
+    config,
+    text: configText(
+      config,
+      inputs.map((input) => input.file),
+    ),
+    entries,
+    totals: totalsOf(entries),
+  }
+}
+
+/**
+ * The problems of the mapping tables: their shape, and every native id or option they name that the native catalog
+ * does not have, as sorted lines.
+ */
+export const checkMapping = async (options: ConvertOptions = {}): Promise<string[]> => {
+  const context = await convertContext(options)
+  const problems = catalogProblems(MAPPING, context.catalog, moduleOptionProblems(context.catalog))
+  return [...tableProblems(MAPPING.tables), ...problems].sort(codePointCompare)
+}
+
+/** The module options whose native rule or option the catalog lacks. */
+export const moduleOptionProblems = (
+  catalog: Pick<CatalogFacts, "optionsOf">,
+  options: Readonly<Record<string, readonly [string, string]>> = MODULE_OPTIONS,
+): string[] =>
+  Object.entries(options).flatMap(([option, [id, native]]) => {
+    const declared = catalog.optionsOf(id)
+    if (declared === undefined) return [`module option ${option} → ${id}: no such native rule`]
+    return declared.includes(native) ? [] : [`module option ${option} → ${id}: no native option "${native}"`]
   })
-}
-
-const verifyResult = async (result: ConvertResult, options: VerifyOptions): Promise<Verification> => {
-  const { ignoreFiles, ...rest } = options
-  const original = {
-    ruleset: await originalOf(result),
-    ...(ignoreFiles === undefined ? {} : { ignoreFiles }),
-  }
-  return verify(
-    original,
-    { ruleset: await convertedOf(result) },
-    {
-      ...rest,
-      targets: result.targets,
-      codes: Object.keys(result.definitions),
-    },
-  )
-}
-
-/** The rule a result is of: its code, or for a `rule-error` the rule its message names (`Rule "x": …`). */
-const ruleOf = (result: { readonly code: string; readonly message: string }): string =>
-  result.code === "rule-error" ? (/^Rule "(.+?)": /.exec(result.message)?.[1] ?? result.code) : result.code
-
-/**
- * Converted rules that go back to the fallback route after a verification: those the verification found differences
- * for, or every one when differences remain that no converted rule's code names (merged with native rules, the
- * imported vendor file runs some of its rules differently, or a document's diagnostics or registered formats change:
- * only the import alone keeps its results). `all`: every converted rule (the last round).
- */
-export const unproven = (result: ConvertResult, verification: Verification, all = false): Map<string, string> => {
-  const converted = result.rules.filter((rule) => rule.route === "tree")
-  const names = new Set(converted.map((rule) => rule.rule))
-  const codes = new Set(verification.differences.map((difference) => ruleOf(difference.result)))
-  const unattributed = [...codes].filter((code) => !names.has(code))
-  if (all || unattributed.length > 0) {
-    const reason = `merged with native rules, the import gives other results (${[...codes].join(", ")})`
-    return new Map(converted.map((rule) => [rule.rule, reason]))
-  }
-  return new Map(
-    converted
-      .filter((rule) => codes.has(rule.rule))
-      .map((rule) => [rule.rule, `${rule.fidelity}, and the verification found differences`]),
-  )
-}
-
-const withVerification = (rules: readonly RuleConversion[], verification: Verification): RuleConversion[] =>
-  rules.map((rule) => {
-    const verified = verification.rules.get(rule.rule)
-    return rule.route === "tree" && verified !== undefined ? { ...rule, verified } : rule
-  })
-
-/** Verifies a conversion on the documents; rules that differ go back to the fallback route (at most twice). */
-const verifyRounds = async (
-  options: ConvertOptions & Partial<VerifyOptions>,
-  first: ConvertResult,
-  verifyOptions: VerifyOptions,
-): Promise<ConvertRun & { readonly verification: Verification }> => {
-  let result = first
-  let verification = await verifyResult(result, verifyOptions)
-  // the rules that differ go back to the import; if differences remain, every converted rule does (the import alone)
-  for (const all of [false, true]) {
-    const keep = unproven(result, verification, all)
-    if (verification.differences.length === 0 || keep.size === 0) break
-    result = await convert({ ...options, keep: new Map([...(options.keep ?? []), ...keep]) })
-    verification = await verifyResult(result, verifyOptions)
-  }
-  return { ...result, rules: withVerification(result.rules, verification), verification }
-}
-
-/**
- * Converts a configuration and verifies it: rules that differ go back to the fallback route and the conversion is
- * verified again (at most twice: the second time every converted rule goes back, which leaves the import alone).
- * Differences that remain fail the conversion. Without documents it is verified on the documents the configuration
- * names in `apis`, else on the built-in sample corpus (`Verification.corpus` says which). ESLint configurations are not
- * verified (aspec lint does not run ESLint).
- */
-export const convertAndVerify = async (options: ConvertOptions & Partial<VerifyOptions> = {}): Promise<ConvertRun> => {
-  const result = await convert(options)
-  if (result.sources.some((source) => source.dialect === "eslint")) return result
-  const { documents = [] } = options
-  if (documents.length > 0) return verifyRounds(options, result, { ...options, documents })
-  const corpus = await fallbackCorpus(result)
-  try {
-    const run = await verifyRounds(options, result, { ...options, documents: corpus.documents })
-    return { ...run, verification: { ...run.verification, corpus: corpus.corpus } }
-  } finally {
-    await corpus.dispose()
-  }
-}

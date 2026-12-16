@@ -14,7 +14,7 @@ export const summaryLength = defineRule({
     if (typeof summary === "string" && summary.length > ctx.options.max)
       ctx.report({ message: ctx.message("long", { max: ctx.options.max }), path: ["summary"] })
   },
-  messages: { long: { native: "Summary is longer than {max} characters" } },
+  messages: { long: "Summary is longer than {max} characters" },
 })
 
 export const uniqueTags = defineRule({

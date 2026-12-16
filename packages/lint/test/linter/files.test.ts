@@ -24,10 +24,9 @@ const doc = (title: string, extra = ""): string =>
 
 const RULES = `rules:
   no-empty-description:
-    given: "$..description"
+    on: [Type, Api]
     severity: error
-    then:
-      function: truthy
+    then: { property: description, minLength: 1 }
 `
 
 const JS_RULES = `const { truthy } = require("@stoplight/spectral-functions")
@@ -73,9 +72,9 @@ const GAMMA = JSON.stringify({ openapi: "3.0.3", info: { title: "gamma", version
 const NAMES = ["a.yaml", "b.yaml", "c.json", "d.yaml", "e.yaml", "f.yaml"]
 
 beforeAll(() => {
-  base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-files-")))
+  base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-files-")))
   write({
-    "rules.yaml": RULES,
+    "native/aspec-lint.yaml": RULES,
     "rules.js": JS_RULES,
     "crash.js": CRASH_RULES,
     "a.yaml": doc("alpha", "components:\n  schemas:\n    Pet:\n      $ref: ./pet.yaml\n"),
@@ -150,9 +149,9 @@ describe("workerCount", () => {
   it("sends workers serializable options only", () => {
     const keys = { environment: "e", ruleset: "r", options: "o" }
     const signal = new AbortController().signal
-    const options: LintOptions = { cwd: "/w", signal, workers: 2, cache: "/c", loader: { allowRemote: true } }
-    expect(workerOptions(options, keys)).toEqual({ cwd: "/w", cache: "/c", loader: { allowRemote: true } })
-    expect(workerOptions(options, undefined)).toEqual({ cwd: "/w", loader: { allowRemote: true } })
+    const options: LintOptions = { cwd: "/w", signal, workers: 2, cache: "/c", loader: { io: {} } }
+    expect(workerOptions(options, keys)).toEqual({ cwd: "/w", cache: "/c" })
+    expect(workerOptions(options, undefined)).toEqual({ cwd: "/w" })
     expect(workerOptions({}, keys)).toEqual({})
   })
 })
@@ -160,9 +159,10 @@ describe("workerCount", () => {
 describe("lintFiles with workers", () => {
   it("gives the results and rules of one thread, in input order", async () => {
     const inputs: LintInput[] = [...NAMES.slice(0, 5), { file: "b.yaml" }, { proto: ["proto"] }, { text: doc("text") }]
-    const single = await collect({ ruleset: "rules.yaml" }, inputs)
+    const single = await collect({ ruleset: "native/aspec-lint.yaml" }, inputs)
+    // the configuration's rules apply to JSON and YAML documents, none to the protobuf module
     expect(single.results.map((results) => results.length)).toEqual([2, 1, 1, 1, 1, 1, 0, 1])
-    expect(await collect({ ruleset: "rules.yaml", workers: 3 }, inputs)).toStrictEqual(single)
+    expect(await collect({ ruleset: "native/aspec-lint.yaml", workers: 3 }, inputs)).toStrictEqual(single)
     const defaults = await collect({}, NAMES.slice(0, 5))
     expect(await collect({ workers: 2 }, NAMES.slice(0, 5))).toStrictEqual(defaults)
   })
@@ -181,14 +181,14 @@ describe("lintFiles with workers", () => {
 
   it("rejects at the first failing input, in input order, with the error of a run in one thread", async () => {
     const inputs = ["a.yaml", "none.yaml", "b.yaml"]
-    const each = createLinter({ cwd: base, ruleset: "rules.yaml", workers: 2 }).lintFiles(inputs)
+    const each = createLinter({ cwd: base, ruleset: "native/aspec-lint.yaml", workers: 2 }).lintFiles(inputs)
     expect((await each.next()).value).toHaveLength(2)
     await expect(each.next()).rejects.toMatchObject({ code: "document-unreadable" })
   })
 
   it("answers cache hits without workers", async () => {
     const cache = join(base, ".cache")
-    const options = { cwd: base, ruleset: "rules.yaml", cache, workers: 2 }
+    const options = { cwd: base, ruleset: "native/aspec-lint.yaml", cache, workers: 2 }
     const first = await collectAll(createLinter(options).lintFiles(NAMES))
     const fake = fakeSpawn()
     const linter = new FileLinter(options)
@@ -206,14 +206,14 @@ describe("lintFiles with workers", () => {
     const fake = fakeSpawn()
     const document = parseDocument(doc("parsed"), join(base, "parsed.yaml"))
     const inputs: AnyInput[] = ["a.yaml", "d.yaml", { document }, "none.yaml", { text: doc("t") }, { proto: ["proto"] }]
-    const linter = new FileLinter({ cwd: base, ruleset: "rules.yaml", workers: 4 })
+    const linter = new FileLinter({ cwd: base, ruleset: "native/aspec-lint.yaml", workers: 4 })
     const each = lintMany(linter, inputs, fake.spawn)
     expect((await each.next()).value).toHaveLength(2)
     expect(fake.received.map((task) => task.index)).toEqual([1, 0, 4, 3, 5])
     expect((await each.next()).value).toHaveLength(1)
     expect((await each.next()).value).toHaveLength(1)
     await expect(each.next()).rejects.toMatchObject({ code: "document-unreadable" })
-    const object = await createLinter({ cwd: base, ruleset: "rules.yaml" }).ruleset()
+    const object = await createLinter({ cwd: base, ruleset: "native/aspec-lint.yaml" }).ruleset()
     if (object === undefined) throw new Error("no ruleset")
     const objects = new FileLinter({ cwd: base, ruleset: object, workers: 4 })
     expect(await collectAll(lintMany(objects, NAMES.slice(0, 4), fake.spawn))).toHaveLength(4)
@@ -222,7 +222,7 @@ describe("lintFiles with workers", () => {
 
   it("lints in this thread the tasks of workers that fail, and stops workers when the caller stops", async () => {
     const failing = fakeSpawn({ fail: true })
-    const options = { cwd: base, ruleset: "rules.yaml", workers: 2 }
+    const options = { cwd: base, ruleset: "native/aspec-lint.yaml", workers: 2 }
     const expected = await collect(options, NAMES.slice(0, 4))
     const linter = new FileLinter(options)
     expect(await collectAll(lintMany(linter, NAMES.slice(0, 4), failing.spawn))).toStrictEqual(expected.results)
@@ -246,13 +246,18 @@ describe("lintFiles with workers", () => {
   it("stops on abort", async () => {
     const controller = new AbortController()
     const fake = fakeSpawn()
-    const linter = new FileLinter({ cwd: base, ruleset: "rules.yaml", workers: 2, signal: controller.signal })
+    const linter = new FileLinter({
+      cwd: base,
+      ruleset: "native/aspec-lint.yaml",
+      workers: 2,
+      signal: controller.signal,
+    })
     const each = lintMany(linter, NAMES.slice(0, 4), fake.spawn)
     controller.abort()
     await expect(each.next()).rejects.toMatchObject({ code: "aborted" })
     const later = new AbortController()
     const held = fakeSpawn({ hold: (task) => task.index !== 0 })
-    const options = { cwd: base, ruleset: "rules.yaml", workers: 2, signal: later.signal }
+    const options = { cwd: base, ruleset: "native/aspec-lint.yaml", workers: 2, signal: later.signal }
     const running = lintMany(new FileLinter(options), ["d.yaml", "a.yaml", "b.yaml"], held.spawn)
     expect((await running.next()).value).toHaveLength(1)
     later.abort()

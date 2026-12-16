@@ -21,7 +21,7 @@ export const inheritedFlags = (flags: readonly string[]): string[] =>
 
 /**
  * A worker's environment: this process's, and `NODE_COMPILE_CACHE` when this process has a compile cache (the command
- * enables one), so a worker loads fast-lint and JavaScript rulesets from the same cache. `directory` is Node's
+ * enables one), so a worker loads aspec lint and JavaScript rulesets from the same cache. `directory` is Node's
  * versioned subdirectory (`module.getCompileCacheDir()`); the variable names its parent, as `enableCompileCache` does.
  */
 export const workerEnvironment = (environment: NodeJS.ProcessEnv, directory: string | undefined): NodeJS.ProcessEnv =>

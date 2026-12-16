@@ -18,7 +18,7 @@ import { discoverChoice, loadChoice, rulesetFor } from "../../src/linter/select.
 let base = ""
 
 beforeAll(() => {
-  base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-select-")))
+  base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-select-")))
   const files: Record<string, string> = {
     "v1/buf.yaml": "version: v1\nlint:\n  use:\n    - MINIMAL\n",
     "v1/a/v1/a.proto": 'syntax = "proto3";\npackage a.v1;\nmessage M { string badName = 1; }\n',
@@ -36,31 +36,34 @@ afterAll(() => rmSync(base, { recursive: true, force: true }))
 const textUnit = () => unitOf(parseYaml("openapi: 3.0.3\n", join(base, "doc.yaml")))
 
 describe("loadChoice and rulesetFor", () => {
-  it("a buf.yaml gives its first module's protoapi ruleset, buf's defaults without a module", async () => {
+  it("a buf.yaml runs its tool; the native rules of a module or document then are the default", async () => {
     const [proto] = await protoUnits([join(base, "v1")])
     if (proto === undefined) throw new Error("no module")
     const v1 = await loadChoice("v1/buf.yaml", { cwd: base })
-    expect(v1.kind).toBe("buf")
-    const forProto = await rulesetFor({ given: v1, discovered: undefined, defaults: false }, proto, [])
-    const enabled = Object.values(forProto.rules).filter((rule) => rule.enabled !== false)
-    expect(enabled.length).toBeGreaterThan(0)
+    expect(v1).toEqual({
+      kind: "tools",
+      tools: [{ tool: "buf", origin: join(base, "v1/buf.yaml"), file: join(base, "v1/buf.yaml") }],
+    })
     const io = { readFile: (path: string) => readFile(path, "utf8") }
-    const v2 = await loadChoice(join(base, "v2/buf.yaml"), { loader: { io } })
-    const fallback = await rulesetFor({ given: v2, discovered: undefined, defaults: false }, textUnit(), [])
-    expect(Object.keys(fallback.rules).length).toBeGreaterThan(0)
-    const fallbackProto = await rulesetFor({ given: v2, discovered: undefined, defaults: false }, proto, [])
-    expect(Object.keys(fallbackProto.rules).length).toBeGreaterThan(0)
+    expect(await loadChoice(join(base, "v1/buf.yaml"), { loader: { io } })).toMatchObject({ kind: "tools" })
+    const forProto = await rulesetFor({ given: v1, discovered: undefined, defaults: false }, proto, [])
+    expect(forProto.rules["package-versioned"]?.code).toBe("package-versioned")
+    const forText = await rulesetFor({ given: v1, discovered: undefined, defaults: true }, textUnit(), [])
+    expect(forText.rules["operation-summary"]?.code).toBe("operation-summary")
+    await expect(rulesetFor({ given: v1, discovered: undefined, defaults: false }, textUnit(), [])).rejects.toThrow(
+      "No ruleset has been found",
+    )
   })
 
-  it("aspec:protoapi for a JSON or YAML document is the default protoapi ruleset", async () => {
-    expect(await loadChoice("fast-lint:protoapi", {})).toEqual(await loadChoice("aspec:protoapi", {}))
-    const choice = await loadChoice("aspec:protoapi", {})
-    const ruleset = await rulesetFor({ given: choice, discovered: undefined, defaults: false }, textUnit(), [])
-    expect(Object.keys(ruleset.rules).some((name) => name.startsWith("protoapi-"))).toBe(true)
+  it("aspec:protoapi is no built-in ruleset", async () => {
+    await expect(loadChoice("aspec:protoapi", {})).rejects.toMatchObject({ code: "ruleset-not-found" })
   })
 
-  it("a remote ruleset needs an allowed host", async () => {
-    await expect(loadChoice("https://example.invalid/rules.yaml", {})).rejects.toThrow()
+  it("a remote or missing configuration is refused", async () => {
+    await expect(loadChoice("https://example.invalid/rules.yaml", {})).rejects.toMatchObject({
+      code: "ruleset-not-found",
+    })
+    await expect(loadChoice("no-such-ruleset.json", {})).rejects.toMatchObject({ code: "ruleset-not-found" })
     await expect(loadChoice("no-such-ruleset.yaml", {})).rejects.toMatchObject({ code: "ruleset-not-found" })
   })
 

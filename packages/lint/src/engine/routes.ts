@@ -1,8 +1,7 @@
-// The route of each native rule on the tree engine (design chapter 16 §16.6.1; the model crawl is gone since stage T7):
-// `engine: "tree"` runs every rule in the walk of the document's kind tree (its tree-rule port, else its v1 `check`
-// through the v1 adapter); `"auto"` (and `"fallback"`) does the same except for rules with `route: "document"`, which
-// run in a walk pruned to their kinds (the buf rules: their v1 functions at the document node, without the walk of the
-// document; stage T6). The lists are cached per rule list (a plan's), because the tree engine compiles one program per
+// The route of each native rule on the tree engine: `engine: "tree"` runs every rule in the walk of the document's kind
+// tree (its tree-rule form, else its v1 `check` through the v1 adapter); `"auto"` (and `"fallback"`) does the same
+// except for rules with `route: "document"`, which run in a walk pruned to their kinds (the protobuf rules: their v1
+// functions at the document node, without the walk of the document). The lists are cached per rule list (a plan's), because the tree engine compiles one program per
 // rule list object.
 
 import type { NativeRule } from "../core/index.ts"

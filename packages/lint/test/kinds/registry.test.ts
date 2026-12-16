@@ -61,7 +61,7 @@ describe("kind-tree providers", () => {
   it("registerKinds rejects built-in and taken families and prefixes", () => {
     expect(() => registerKinds({ ...overlay, prefix: "oas" })).toThrow(/is taken/)
     expect(() => registerKinds({ ...overlay, family: "graphapi" })).toThrow(/is taken/)
-    expect(() => registerKinds({ ...overlay, family: "json-schema" })).toThrow(/is taken/)
+    expect(() => registerKinds({ ...overlay, family: "unknown" })).toThrow(/is taken/)
     registerKinds(overlay)
     expect(() => registerKinds({ ...overlay, family: "other" })).toThrow(/is taken/)
     expect(() => registerKinds({ ...overlay, prefix: "other" })).toThrow(/is taken/)

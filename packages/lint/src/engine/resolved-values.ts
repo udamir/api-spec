@@ -1,25 +1,14 @@
-// Values by need (design chapter 16 §16.5.4 item 7, stage T3): Spectral's resolved tree of a bundle, materialized on
-// first need for the rules that read a value whole (the native ports of the document-schema checks validate the
-// resolved document; deep-reading Spectral functions on the tree route can read it too), instead of the resolver's
-// dereference. The decisions are the followed walk's (`tree/followed.ts`, api-ref-bundler 1.1's cut-mode emit): one
-// output object per object of the bundle, shared by every reference to it, objects above no `$ref` site shared with
-// the bundle as they are, a local `$ref` replaced by its target unless the dereference keeps it as written. The members
-// the bundle hoisted into the entry from other files are removed again (the resolver's `withoutHoisted`). Iterative, so
+// The resolved tree of a bundle, built on first need for the rules that read values whole (`needs: "resolved"`, and
+// `NativeRuleContext.resolvedValues`): one output object per object of the bundle, shared by every reference to it,
+// objects above no `$ref` site shared with the bundle as they are, a local `$ref` replaced by its target unless it lies
+// on a cycle (then kept as written). The decisions are the followed walk's (`tree/followed.ts`). The members the bundle
+// hoisted into the entry from other files are removed again, so the tree has the entry's own structure. Iterative, so
 // document depth cannot overflow the stack. A path of the tree maps to the bundle path where the value is written
-// (`resolved-origin.ts`), which the result pipeline maps to the origin Spectral's mapping gives the resolved path.
+// (`resolved-origin.ts`), which the result pipeline maps to its file.
 
 import { isObject, isObjectLike, setOwn, type JsonPath, type ResolvedValues } from "../core/index.ts"
-import { originPath, targetOf } from "./resolved-origin.ts"
-import {
-  documentSites,
-  isRefNode,
-  localTokens,
-  referenceLoops,
-  References,
-  scanSites,
-  type Followed,
-  type RefSite,
-} from "./tree/followed.ts"
+import { originPath, type Target } from "./resolved-origin.ts"
+import { documentSites, isRefNode, References, scanSites, type RefSite } from "./tree/followed.ts"
 
 /** The reference graph's `$ref` sites of a bundle of one file, found while bundling; undefined for other bundles. */
 export type HostSites = () => readonly RefSite[] | undefined
@@ -78,8 +67,8 @@ class Emitter {
   readonly references: References
   readonly memo = new Map<object, Holder>()
   readonly active = new Set<object>()
-  /** The `$ref` objects kept as written on a cycle (the resolver's `cut`): Spectral's mapping does not follow them. */
-  readonly cut = new Set<object>()
+  /** The `$ref` objects the tree replaced, with where their value comes from (for the path mapping). */
+  readonly targets = new Map<object, Target>()
   readonly frames: Frame[] = []
 
   constructor(root: object, host: HostSites | undefined) {
@@ -129,45 +118,14 @@ class Emitter {
     return out
   }
 
-  /** A `$ref` object: its target's output, or the object as written (kept, or a pointer through a `$ref`'s members). */
+  /** A `$ref` object: its target's output, its target as written (a pointer through a `$ref`'s members), or itself. */
   reference(node: { readonly $ref: string }, loc: Loc): unknown {
     const followed = this.references.follow(node, tokensOf(loc))
-    if (followed === null) {
-      this.keep(node)
-      return node
-    }
-    if (followed.raw) {
-      this.keepInner(node, followed)
-      return followed.value
-    }
-    return this.build(followed.value, locAt(followed.written.map(String)))
+    if (followed === null) return node
+    const tokens = followed.written.map(String)
+    this.targets.set(node, { tokens, node: followed.value, raw: followed.raw })
+    return followed.raw ? followed.value : this.build(followed.value, locAt(tokens))
   }
-
-  /** A `$ref` object kept on a cycle (a target that exists, not a loop of references) is cut. */
-  keep(node: { readonly $ref: string }): void {
-    if (localTokens(node.$ref) !== undefined && targetOf(this.root, node.$ref) !== undefined) this.cut.add(node)
-  }
-
-  /**
-   * A raw value in a `$ref`'s place: a pointer through a `$ref` object's members, or a chain of references whose inner
-   * `$ref` the dereference kept there (on a cycle: that one is cut).
-   */
-  keepInner(node: object, followed: Followed): void {
-    const inner = followed.value
-    if (inner === node || !isRefNode(inner) || crossed(this.root, followed.written) || referenceLoops(this.root, inner))
-      return
-    this.keep(inner)
-  }
-}
-
-/** The pointer passes through a `$ref` object before its end. */
-const crossed = (root: unknown, path: JsonPath): boolean => {
-  let node = root
-  for (const segment of path) {
-    if (isRefNode(node)) return true
-    node = Reflect.get(Object(node), segment)
-  }
-  return false
 }
 
 /** The tree without the members of the entry's structure the entry lacks (hoisted), copying the containers on the way. */
@@ -187,9 +145,9 @@ const withoutHoisted = (tree: unknown, entry: unknown): unknown => {
 const cache = new WeakMap<object, ResolvedValues>()
 
 /**
- * Spectral's resolved tree of a bundle (`root`) whose entry as written is `entry` (the bundle itself for a single
- * file), built on the first call for the bundle, and the map of its paths to the bundle. `sites`: the reference graph's
- * `$ref` sites, which spare a scan of the bundle.
+ * The resolved tree of a bundle (`root`) whose entry as written is `entry` (the bundle itself for a single file),
+ * built on the first call for the bundle, and the map of its paths to the bundle. `sites`: the reference graph's `$ref`
+ * sites, which spare a scan of the bundle.
  */
 export const resolvedValues = (root: unknown, entry: unknown, sites?: HostSites): ResolvedValues => {
   if (!isObjectLike(root)) return { tree: root, bundlePath: (path: JsonPath) => [...path] }
@@ -199,7 +157,7 @@ export const resolvedValues = (root: unknown, entry: unknown, sites?: HostSites)
     const built = emitter.run()
     // a bundle of one file is the entry itself: nothing was hoisted
     const tree = root === entry ? built : withoutHoisted(built, entry)
-    const input = { root, entry, tree, cut: emitter.cut }
+    const input = { root, targets: emitter.targets }
     resolved = { tree, bundlePath: (path) => originPath(input, path) }
     cache.set(root, resolved)
   }

@@ -1,113 +1,95 @@
-// JSON paths and JSON Pointers (RFC 6901), with Spectral's printing rules for messages.
+// Paths and JSON Pointers. A pointer is RFC 6901: `""` is the whole document, every other pointer is a sequence of
+// `/`-prefixed reference tokens in which `~` is written `~0` and `/` is written `~1`. In a URI fragment (RFC 6901
+// section 6) the pointer follows `#` and its characters outside the fragment set of RFC 3986 (section 3.5: unreserved
+// characters, sub-delimiters, `:`, `@`, `/`, `?` and percent-encoded octets) are percent-encoded as UTF-8.
 
-import { hasOwn, isObjectLike } from "./json.ts"
-import type { JsonPath, Segment } from "./types.ts"
+import type { JsonPath } from "./types.ts"
 
-/** Escapes one pointer token: `~` → `~0`, `/` → `~1`. */
+/** A reference token of a pointer: `~` as `~0`, `/` as `~1` (RFC 6901 section 3). */
 export const escapePointerToken = (token: string): string =>
-  token.includes("~") || token.includes("/") ? token.replace(/~/g, "~0").replace(/\//g, "~1") : token
+  token.includes("~") || token.includes("/") ? token.replaceAll("~", "~0").replaceAll("/", "~1") : token
 
-/** Unescapes one pointer token: `~1` → `/`, `~0` → `~`. */
+/** The key a reference token names: `~1` is `/`, then `~0` is `~` (RFC 6901 section 4: in this order). */
 export const unescapePointerToken = (token: string): string =>
-  token.includes("~") ? token.replace(/~1/g, "/").replace(/~0/g, "~") : token
+  token.includes("~") ? token.replaceAll("~1", "/").replaceAll("~0", "~") : token
 
-/**
- * A name as a path-tree key segment (design chapter 16 §16.4.1): JSON-pointer escaped (`~` → `~0`, `/` → `~1`) and
- * `*` → `~2`, so the key of a name can never read as a wildcard (`*`, `**`) or a prefix (`x-*`).
- */
-export const escapePathKey = (name: string): string =>
-  name.includes("~") || name.includes("/") || name.includes("*")
-    ? name.replace(/~/g, "~0").replace(/\//g, "~1").replace(/\*/g, "~2")
-    : name
+/** A key in a path pattern: escaped as a pointer token, and `*` (a wildcard there) as `~2`. */
+export const escapePathKey = (name: string): string => escapePointerToken(name).replaceAll("*", "~2")
 
-/** The name of a path-tree key segment: `~1` → `/`, `~2` → `*`, `~0` → `~` (the inverse of `escapePathKey`). */
+/** The key a path-pattern segment names (`escapePathKey` reversed). */
 export const unescapePathKey = (segment: string): string =>
-  segment.includes("~") ? segment.replace(/~1/g, "/").replace(/~2/g, "*").replace(/~0/g, "~") : segment
+  segment.includes("~") ? segment.replaceAll("~1", "/").replaceAll("~2", "*").replaceAll("~0", "~") : segment
 
-/** Plain JSON Pointer (`/a/b~1c`), empty string for the root. */
+/** The JSON Pointer of a path: `""` for the root, else `/token` per segment. */
 export const toPointer = (path: JsonPath): string => {
-  let out = ""
-  for (const segment of path) out += `/${escapePointerToken(String(segment))}`
-  return out
+  let pointer = ""
+  for (const segment of path) pointer += `/${escapePointerToken(String(segment))}`
+  return pointer
 }
 
-/** Path of a plain JSON Pointer or a `#`-fragment pointer (`#/a/b`); `%`-escapes are decoded in fragments. */
-export const fromPointer = (pointer: string): string[] => {
-  const fragment = pointer.startsWith("#")
-  const body = fragment ? pointer.slice(1) : pointer
-  if (body === "") return []
-  const tokens = body.slice(body.startsWith("/") ? 1 : 0).split("/")
-  return tokens.map((token) => unescapePointerToken(fragment ? safeDecode(token) : token))
-}
-
-const safeDecode = (token: string): string => {
+/** A percent-encoded text decoded; text that is not valid percent-encoded UTF-8 is kept as written. */
+const percentDecoded = (text: string): string => {
+  if (!text.includes("%")) return text
   try {
-    return decodeURIComponent(token)
+    return decodeURIComponent(text)
   } catch {
-    return token
+    return text
   }
 }
 
-/** URI fragment pointer as Spectral prints it (`#/paths/~1pets`), with `encodeURI` and `#` escaped. */
-export const toFragmentPointer = (path: JsonPath): string => {
-  if (path.length === 0) return "#"
-  let out = "#"
-  for (const segment of path) out += `/${encodeURI(escapePointerToken(String(segment))).replace(/#/g, "%23")}`
-  return out
+/**
+ * The path of a pointer, as written in a document (`/a/b`) or as a URI fragment (`#/a/b`, percent-decoded first).
+ * `""` and `#` are the root. A pointer without its leading `/` is read as if it had one.
+ */
+export const fromPointer = (pointer: string): string[] => {
+  const fragment = pointer.startsWith("#")
+  const text = fragment ? percentDecoded(pointer.slice(1)) : pointer
+  if (text === "") return []
+  return (text.startsWith("/") ? text.slice(1) : text).split("/").map(unescapePointerToken)
 }
 
-// `@stoplight/json`'s ENCODABLE_CHAR, en dashes included (`A–Z` and `0–9` are three characters each, not ranges)
-// oxlint-disable-next-line no-misleading-character-class -- copied verbatim for parity
-const URI_ENCODABLE = /[^a-zA–Z0–9_.!~*'()/\-\u{D800}-\u{DFFF}]/gu
+/** Characters a URI fragment holds as written (RFC 3986 section 3.5), besides ASCII letters and digits. */
+const FRAGMENT_SAFE = new Set("-._~!$&'()*+,;=:@/?")
 
-const encodeUriToken = (segment: Segment): string =>
-  typeof segment === "number" ? String(segment) : escapePointerToken(segment).replace(URI_ENCODABLE, encodeURIComponent)
+const isFragmentSafe = (code: number, char: string): boolean =>
+  (code >= 0x30 && code <= 0x39) ||
+  (code >= 0x41 && code <= 0x5a) ||
+  (code >= 0x61 && code <= 0x7a) ||
+  FRAGMENT_SAFE.has(char)
+
+/** A text percent-encoded for a URI fragment: UTF-8 octets of every character outside the fragment set. */
+const encodeFragment = (text: string): string => {
+  let out = ""
+  for (const char of text) {
+    const code = char.charCodeAt(0)
+    if (code < 0x80 && isFragmentSafe(code, char)) out += char
+    // a lone surrogate has no UTF-8 form: the replacement character stands for it
+    else out += char.length === 1 && code >= 0xd800 && code <= 0xdfff ? "%EF%BF%BD" : encodeURIComponent(char)
+  }
+  return out
+}
 
 /**
- * `@stoplight/json` 3.21.7 `pathToPointer`: a URI fragment pointer (`#/paths/~1pets`) whose tokens are escaped (`~0`,
- * `~1`), then every character `encodeURIComponent` encodes (`$`, `:`, `{`, `}`, spaces, non-ASCII, …) is
- * percent-encoded except `_.!~*'()/-`, the en dash and lone surrogates. Spectral prints result paths and matches
- * override paths with it.
+ * The URI fragment of a path (RFC 6901 section 6): `#` and its pointer, percent-encoded per RFC 3986
+ * (`#/paths/~1pets~1%7Bid%7D`).
  */
-export const pathToPointer = (path: JsonPath): string => {
-  if (path.length === 0) return "#"
-  let out = "#"
-  for (const segment of path) out += `/${encodeUriToken(segment)}`
-  return out
-}
+export const toFragmentPointer = (path: JsonPath): string => `#${encodeFragment(toPointer(path))}`
 
-/** Value at `path` (own members only), or `undefined`. */
+/** The value at a path: own members of objects, elements of arrays; undefined where a segment is missing. */
 export const getPath = (root: unknown, path: JsonPath): unknown => {
   let value = root
   for (const segment of path) {
-    if (!isObjectLike(value) || !hasOwn(value, segment)) return undefined
-    value = Reflect.get(value, segment)
+    if (typeof value !== "object" || value === null) return undefined
+    const key = String(segment)
+    if (!Object.hasOwn(value, key)) return undefined
+    value = Reflect.get(value, key)
   }
   return value
 }
 
-/** True when `prefix` is a prefix of `path`; segments compare as strings. */
+/** True when `path` starts with every segment of `prefix` (segments compared as strings). */
 export const isPathPrefix = (prefix: JsonPath, path: JsonPath): boolean => {
   if (prefix.length > path.length) return false
   for (let i = 0; i < prefix.length; i++) if (String(prefix[i]) !== String(path[i])) return false
   return true
-}
-
-const isNumeric = (segment: Segment): boolean => typeof segment === "number" || !Number.isNaN(Number(segment))
-
-const printSegment = (segment: Segment, first: boolean): string => {
-  if (typeof segment === "number") return `[${segment}]`
-  if (segment.length === 0) return "['']"
-  if (/\s/.test(segment)) return `['${segment}']`
-  if (isNumeric(segment)) return `[${segment}]`
-  return first ? segment : `.${segment}`
-}
-
-/** Spectral's `printPath(path, PrintStyle.Dot)`: `paths./pets.get.responses[200]`. */
-export const printDotPath = (path: JsonPath): string => {
-  let out = ""
-  path.forEach((segment, i) => {
-    out += printSegment(segment, i === 0)
-  })
-  return unescapePointerToken(out)
 }

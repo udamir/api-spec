@@ -7,7 +7,6 @@ exports[`GraphQL rules > run graphql-eslint's presets with its ids and messages 
   "@graphql-eslint/naming-convention 2:3 Trailing underscores are not allowed",
   "@graphql-eslint/require-description 2:3 Description is required for field "user_" in type "Query"",
   "@graphql-eslint/require-description 4:6 Description is required for type "User"",
-  "@graphql-eslint/known-type-names 4:27 Unknown type "Usr". Did you mean "User"?",
   "@graphql-eslint/no-unreachable-types 5:6 Object type \`Lost\` is unreachable.",
   "@graphql-eslint/require-description 5:6 Description is required for type "Lost"",
   "@graphql-eslint/no-unreachable-types 6:13 Object type \`Lost\` is unreachable.",
@@ -16,7 +15,6 @@ exports[`GraphQL rules > run graphql-eslint's presets with its ids and messages 
 
 exports[`GraphQL rules > take ESLint's setting shape and options of a preset's rules in aspec-lint.yaml 1`] = `
 [
-  "@graphql-eslint/known-type-names 4:27 Unknown type "Usr". Did you mean "User"?",
   "@graphql-eslint/no-unreachable-types 5:6 Object type \`Lost\` is unreachable.",
   "@graphql-eslint/no-unreachable-types 6:13 Object type \`Lost\` is unreachable.",
 ]

@@ -1,0 +1,5 @@
+"""The root"""
+type Query {
+  """A user"""
+  user_name: String
+}

@@ -24,13 +24,11 @@ describe("document-too-deep for inputs that cannot be read", () => {
     expect(tooDeepRun({ text: "{}" }, {}).results[0]).not.toHaveProperty("source")
   })
 
-  it("lints a document whose alias expands into itself without rejecting", async () => {
+  it("lints a document whose alias contains itself without rejecting", async () => {
     const { lint } = await import("../../src/linter/lint.ts")
-    // `*c` names an alias node carrying an anchor, which leads back into its own expansion
-    const text = "&a \n!foo: \n  .nan: &a \n    - &c *a\n  Null: \n    - \n      - *a\n    - *c\n2001-12-14: -x\n"
-    const results = await lint({ text }, { ruleset: "spectral:oas" })
-    expect(results.map((result) => result.message)).toEqual([
-      "Document is nested too deeply: reading stopped at the stack limit",
+    const results = await lint({ text: "openapi: 3.0.0\nx: &x\n  b: [1, *x]\n" }, { ruleset: "aspec:recommended" })
+    expect(results.map((result) => [result.code, result.message])).toEqual([
+      ["document-too-deep", "Document is nested too deeply: an alias contains itself"],
     ])
   })
 
@@ -49,9 +47,9 @@ describe("document-too-deep for inputs that cannot be read", () => {
     const { lint } = await import("../../src/linter/lint.ts")
     const deep = `${"[".repeat(1_200)}${"]".repeat(1_200)}`
     for (const text of [`openapi: 3.0.0\nx: ${deep}\n`, `{"openapi":"3.0.0","x":${deep}}`]) {
-      const results = await lint({ text }, { ruleset: "spectral:oas" })
+      const results = await lint({ text }, { ruleset: "aspec:recommended" })
       expect(results.map((result) => result.code)).not.toContain("document-too-deep")
-      expect(results.map((result) => result.code)).toContain("oas3-api-servers")
+      expect(results.map((result) => result.code)).toContain("server-url-present")
     }
   })
 })

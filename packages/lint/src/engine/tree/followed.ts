@@ -1,14 +1,13 @@
-// Followed path rules (design chapter 16 §16.5.4): where a `follow: "resolved"` position goes at a `$ref` object of
-// the walked data. Spectral's resolved tree is api-ref-bundler's cut-mode dereference (resolver `resolve.ts`, D-09), so
-// the decisions are that dereference's (`emit-cut.ts` of api-ref-bundler 1.1.0, MIT), taken on the bundle without
-// building the tree: a local `$ref` is replaced by its target (siblings ignored) unless it points at an ancestor of
+// Followed path rules: where a `follow: "resolved"` position goes at a `$ref` object of the walked data. The resolved
+// tree is api-ref-bundler's dereference with cycles cut where they close (the `check-followed` gate compares), so the
+// decisions are that dereference's, taken on the bundle without building the tree: a local `$ref` is replaced by its target (siblings ignored) unless it points at an ancestor of
 // its location, lies on a cycle of the stem graph or points at an object whose dereference is in progress (an open
 // container of the walk); a pointer through a `$ref` object's own members gives that raw value (not dereferenced);
 // any other `$ref` (external, malformed, missing) stays as written.
 
 import { isObjectLike, type Segment } from "../../core/index.ts"
 import { isPrefix, keptAt, Links, type Followed, type Link, type RefObject } from "./links.ts"
-import { isRefNode, localTokens, step } from "./pointer.ts"
+import { isRefNode, localTokens } from "./pointer.ts"
 import { StemGraph } from "./stem.ts"
 
 export { isRefNode, localTokens } from "./pointer.ts"
@@ -48,30 +47,6 @@ export const documentSites = (root: unknown, host?: () => Iterable<RefSite>): re
   let sites = sitesCache.get(root)
   if (sites === undefined) sitesCache.set(root, (sites = host === undefined ? scanSites(root) : [...host()]))
   return sites
-}
-
-const dirtyCache = new WeakMap<object, ReadonlySet<object>>()
-
-/**
- * The objects of a document on the way to a `$ref` site (the root, the containers above every site, the sites): the
- * dereference copies these and shares every other object with the document as it is.
- */
-export const dirtyObjects = (root: unknown, host?: () => Iterable<RefSite>): ReadonlySet<object> => {
-  if (!isObjectLike(root)) return new Set()
-  let dirty = dirtyCache.get(root)
-  if (dirty !== undefined) return dirty
-  const found = new Set<object>([root])
-  for (const { location } of documentSites(root, host)) {
-    let node: unknown = root
-    for (const token of location) {
-      node = step(node, token).value
-      // a site's location leads through objects to the `$ref` object
-      /* v8 ignore next */
-      if (isObjectLike(node)) found.add(node)
-    }
-  }
-  dirtyCache.set(root, (dirty = found))
-  return dirty
 }
 
 /** What decides a reference: the document, its `$ref` sites, and the objects whose dereference is in progress. */

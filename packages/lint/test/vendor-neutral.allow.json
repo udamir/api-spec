@@ -1,0 +1,12 @@
+{
+  "src/config/migration/sources.ts": 5,
+  "src/config/migration/types.ts": 1,
+  "src/config/native/files.ts": 1,
+  "src/config/native/schema.ts": 1,
+  "src/linter/input.ts": 1,
+  "src/parse/README.md": 5,
+  "src/parse/index.ts": 3,
+  "src/parse/proto/buf-config.ts": 9,
+  "src/parse/proto/image.ts": 5,
+  "src/parse/proto/modules.ts": 11
+}

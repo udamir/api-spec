@@ -49,7 +49,7 @@ const searchedOf = (module: ProtoModule): string[] => [...new Set([...module.roo
 export const loadProtoModule = async (module: ProtoModule, options: LoadProtoOptions = {}): Promise<ProtoDocument> => {
   const own = module.files.map((file) => [importPathOf(file, module.roots), file] as const)
   own.sort((a, b) => codePointCompare(a[0], b[0]))
-  const merged = await loadInChunks({ own, searched: searchedOf(module), lint: module.lint }, options)
+  const merged = await loadInChunks({ own, searched: searchedOf(module) }, options)
   if (merged !== undefined) return merged
   const io = options.io ?? nodeProtoIO
   const { sources, files } = await readOwn(io, module)
@@ -72,15 +72,13 @@ export const loadProtoModule = async (module: ProtoModule, options: LoadProtoOpt
     const found = directiveComments(text)
     if (found.size > 0) comments.set(importPath, found)
   }
-  const allowBuf = module.lint?.allowCommentIgnores ?? true
-  const directives = collectDirectives({ comments, sourceMap: result.sourceMap, allowBuf, document: result.document })
+  const directives = collectDirectives({ comments, sourceMap: result.sourceMap, document: result.document })
   stripDirectiveLines(result.document)
   return protoDocument({
     result,
     sourceMap: result.sourceMap,
     files,
     own: new Set(entry),
-    lint: module.lint,
     directives,
   })
 }

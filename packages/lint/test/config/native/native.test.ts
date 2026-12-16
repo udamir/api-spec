@@ -2,12 +2,10 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { AspecLintError, type Ruleset, type SeverityOrOff } from "../../../src/core/index.ts"
-import { truthy } from "../../../src/rules/functions.ts"
-import { oas3 } from "../../../src/model/index.ts"
+import { AspecLintError } from "../../../src/core/index.ts"
 import { describe, expect, it } from "vite-plus/test"
-import { findRuleset, isNativeConfigFile } from "../../../src/config/discover.ts"
-import type { RulesetValidationError } from "../../../src/config/errors.ts"
+import { isNativeConfigFile } from "../../../src/config/discover.ts"
+import type { ConfigError } from "../../../src/config/errors.ts"
 import { defaultIO, type LoaderIO } from "../../../src/config/io.ts"
 import { loadRuleset } from "../../../src/config/load.ts"
 import { codeOf } from "../../../src/config/native/validate.ts"
@@ -25,31 +23,10 @@ const memory = (files: Readonly<Record<string, string>>): Partial<LoaderIO> => (
   },
 })
 
-const rule = (name: string, severity: SeverityOrOff = 1): Ruleset["rules"][string] => ({
-  type: "spectral",
-  name,
-  description: null,
-  message: null,
-  severity,
-  recommended: name !== "not-recommended",
-  formats: [oas3],
-  documentationUrl: null,
-  given: [{ formats: null, expressions: ["$.info"] }],
-  then: [{ function: truthy, functionName: "truthy", field: "contact" }],
-  resolved: false,
-})
-
-const builtin: Ruleset = {
-  rules: { "info-contact": rule("info-contact"), "not-recommended": rule("not-recommended") },
-  formats: [oas3],
-  parserOptions: { duplicateKeys: 0, incompatibleValues: 0 },
-  locationOverrides: [],
-}
-
 const OP_RULE = "    on: Operation\n    then: { field: summary, truthy: true }\n"
 
 const load = (files: Readonly<Record<string, string>>, file = "/p/aspec-lint.yaml") =>
-  loadRuleset(file, { io: memory(files), builtins: { "spectral:test": builtin } })
+  loadRuleset(file, { io: memory(files) })
 
 /** The validation errors a load rejects with: `code path message @line:character`. */
 const errors = async (files: Readonly<Record<string, string>>, file?: string): Promise<string[]> => {
@@ -57,7 +34,7 @@ const errors = async (files: Readonly<Record<string, string>>, file?: string): P
     await load(files, file)
   } catch (error) {
     if (!(error instanceof AggregateError)) throw error
-    return error.errors.map((item: RulesetValidationError) => {
+    return error.errors.map((item: ConfigError) => {
       const start = item.range?.start
       return `${item.code} ${item.path.join("/")} ${item.message}${start === undefined ? "" : ` @${start.line}:${start.character}`}`
     })
@@ -66,17 +43,14 @@ const errors = async (files: Readonly<Record<string, string>>, file?: string): P
 }
 
 describe("aspec-lint.yaml", () => {
-  it("is recognized by name and preferred by discovery", async () => {
+  it("is recognized by name", async () => {
     expect(
-      ["aspec-lint.yaml", ".fast-lint.yml", "fast-lint.json", "a/aspec-lint.yaml"].map(isNativeConfigFile),
+      ["aspec-lint.yaml", ".aspec-lint.yml", "aspec-lint.json", "a/aspec-lint.yaml"].map(isNativeConfigFile),
     ).toEqual([true, true, true, true])
-    expect(isNativeConfigFile("fast-lint.js")).toBe(false)
-    const directory = mkdtempSync(join(tmpdir(), "fast-lint-native-"))
+    expect(isNativeConfigFile("aspec-lint.js")).toBe(false)
+    const directory = mkdtempSync(join(tmpdir(), "aspec-lint-native-"))
     try {
-      writeFileSync(join(directory, ".spectral.yaml"), "rules: {}\n")
-      expect(await findRuleset(directory)).toBe(join(directory, ".spectral.yaml"))
       writeFileSync(join(directory, "aspec-lint.yaml"), "rules: {}\n")
-      expect(await findRuleset(directory)).toBe(join(directory, "aspec-lint.yaml"))
       expect(await defaultIO.listDirectory(directory)).toContain("aspec-lint.yaml")
       expect(await defaultIO.listDirectory(join(directory, "aspec-lint.yaml"))).toBeUndefined()
     } finally {
@@ -98,7 +72,7 @@ describe("aspec-lint.yaml", () => {
     )
     expect(named.ruleset.rules["op-summary"]).toMatchObject({ type: "native" })
     expect(await errors({ "/p/aspec.yaml": "lint:\n  nope: 1\n" }, "/p/aspec.yaml")).toEqual([
-      'invalid-ruleset-definition nope #/nope: unknown member "nope" @1:8',
+      'invalid-configuration nope #/nope: unknown member "nope" @1:8',
     ])
     await expect(load({ "/p/aspec.yaml": "version: 1\n" }, "/p/aspec.yaml")).rejects.toMatchObject({
       code: "ruleset-invalid",
@@ -113,9 +87,9 @@ description: Conventions.
 rules:
   op-summary:
     description: Operations have a summary.
-    message: "{{error}}"
+    message: "{error}"
     on: [Operation]
-    formats: [oas3]
+    formats: [oas3_1, async2]
     when: [{ deprecated: false }]
     then: [{ field: summary, truthy: true }]
     severity: hint
@@ -137,38 +111,41 @@ ${OP_RULE}    category: docs
       severity: 3,
       needs: "resolved",
       description: "Operations have a summary.",
-      message: "{{error}}",
+      message: "{error}",
       documentationUrl: "https://example.com/op-summary",
       categories: ["docs", "style"],
       aliases: ["OP001"],
     })
     expect(loaded.ruleset.rules["one-category"]?.categories).toEqual(["docs"])
-    expect(loaded.ruleset.formats.map((format) => format.displayName)).toContain("ProtoAPI 0.x")
-    expect(loaded.ruleset.parserOptions).toEqual({ duplicateKeys: 0, incompatibleValues: 0 })
+    expect(loaded.ruleset.formats.map((format) => format.displayName)).toContain("ProtoAPI")
+    expect(loaded.ruleset.parserOptions).toEqual({ duplicateKeys: 0 })
     expect(loaded.forSource("/p/api.yaml")).toBe(loaded.ruleset)
   })
 
-  it("extends built-in rulesets with Spectral's modes and changes their severities", async () => {
-    const recommended = await load({
-      "/p/aspec-lint.yaml":
-        "extends: spectral:test\nrules:\n  info-contact: error\n  not-recommended: { severity: warn }\n",
-    })
-    expect(recommended.ruleset.rules["info-contact"]).toMatchObject({ severity: 0, enabled: true })
-    expect(recommended.ruleset.rules["not-recommended"]).toMatchObject({ severity: 1, enabled: true })
-    const all = await load({ "/p/aspec-lint.yaml": "extends: [[spectral:test, all]]\nrules:\n  info-contact: off\n" })
-    expect(all.ruleset.rules["info-contact"]).toMatchObject({ severity: 1, enabled: false })
-    expect(all.ruleset.rules["not-recommended"]?.enabled).toBe(true)
-    const off = await load({ "/p/aspec-lint.yaml": "extends: [[spectral:test, off]]\n" })
-    expect(off.ruleset.rules["info-contact"]?.enabled).toBe(false)
-    expect(off.ruleset.formats[0]).toBe(oas3)
+  it("reads parserOptions, a member it leaves out keeping its default", async () => {
+    const loaded = await load({ "/p/aspec-lint.yaml": "parserOptions:\n  duplicateKeys: warn\n" })
+    expect(loaded.ruleset.parserOptions).toEqual({ duplicateKeys: 1 })
+    const empty = await load({ "/p/aspec-lint.yaml": "parserOptions: {}\n" })
+    expect(empty.ruleset.parserOptions).toEqual({ duplicateKeys: 0 })
   })
 
-  it("loads the built-in rulesets lazily", async () => {
-    const loaded = await loadRuleset("/p/aspec-lint.yaml", {
-      io: memory({ "/p/aspec-lint.yaml": "extends: spectral:oas\nrules:\n  operation-tags: off\n" }),
-    })
-    expect(loaded.ruleset.rules["operation-tags"]?.enabled).toBe(false)
-    expect(loaded.ruleset.rules["info-contact"]?.type).toBe("spectral")
+  it("extends the native presets with a mode and changes their severities", async () => {
+    const recommended = await load({ "/p/aspec-lint.yaml": "extends: aspec:all\n" })
+    const rules = Object.values(recommended.ruleset.rules)
+    expect(rules.every((rule) => rule.enabled === rule.recommended)).toBe(true)
+    const [on = "", off = ""] = rules.map((rule) => rule.name)
+    const set = await load({ "/p/aspec-lint.yaml": `extends: aspec:all\nrules:\n  ${on}: off\n  ${off}: error\n` })
+    expect(set.ruleset.rules[on]?.enabled).toBe(false)
+    expect(set.ruleset.rules[off]).toMatchObject({ severity: 0, enabled: true })
+    const all = await load({ "/p/aspec-lint.yaml": "extends: [[aspec:all, all]]\n" })
+    expect(Object.values(all.ruleset.rules).every((rule) => rule.enabled === true)).toBe(true)
+    const none = await load({ "/p/aspec-lint.yaml": "extends: [[aspec:all, off], aspec:nope]\n" }).catch(
+      (error: unknown) => error,
+    )
+    expect(none).toBeInstanceOf(AggregateError)
+    const disabled = await load({ "/p/aspec-lint.yaml": "extends: [[aspec:all, off]]\n" })
+    expect(Object.values(disabled.ruleset.rules).some((rule) => rule.enabled !== false)).toBe(false)
+    expect(disabled.ruleset.formats.length).toBeGreaterThan(0)
   })
 
   it("extends rule files and directories, each file once, later definitions winning", async () => {
@@ -205,6 +182,8 @@ overrides:
     rules: { r: off }
   - files: ["**/beta/*.yaml"]
     rules: { r: hint }
+  - files: ["*.draft.yaml"]
+    rules: { r: info }
 `,
     })
     expect(loaded.hasOverrides).toBe(true)
@@ -213,12 +192,21 @@ overrides:
     expect(loaded.forSource("/p/specs/orders.yaml")).toBe(orders)
     expect(loaded.forSource("/p/legacy/billing.yaml").rules["r"]?.enabled).toBe(false)
     expect(loaded.forSource("/p/x/beta/a.yaml").rules["r"]?.severity).toBe(3)
+    expect(loaded.forSource("/p/x/y/a.draft.yaml").rules["r"]?.severity).toBe(2)
     expect(loaded.forSource("/p/other.yaml")).toBe(loaded.ruleset)
     expect(loaded.forSource(null)).toBe(loaded.ruleset)
   })
 })
 
 describe("invalid configurations", () => {
+  it("rejects options for a rule the configuration defines", async () => {
+    expect(
+      await errors({
+        "/p/rules.yaml": `rules:\n  r:\n${OP_RULE}  s:\n${OP_RULE}`,
+        "/p/aspec-lint.yaml": "extends: ./rules.yaml\nrules:\n  r: [error, { a: 1 }]\n  s: { severity: warn }\n",
+      }),
+    ).toEqual(["invalid-rule rules/r #/rules/r: options are accepted for catalog rules only @2:5"])
+  })
   it("are rejected with the path, the file and the range of each offending value", async () => {
     expect(
       await errors({
@@ -241,20 +229,20 @@ rules:
 `,
       }),
     ).toEqual([
-      'invalid-ruleset-definition nope #/nope: unknown member "nope" @0:6',
-      "invalid-rule-definition rules/bad-kind/on #/rules/bad-kind/on: must be equal to one of the allowed values @3:8",
-      'invalid-rule-definition rules/bad-check/then/0/nope #/rules/bad-check/then/0/nope: unknown member "nope" @7:19',
-      'invalid-rule-definition rules/bad-check/then/1/casing #/rules/bad-check/then/1/casing: must be equal to one of the allowed values: "flat", "camel", "pascal", "kebab", "cobol", "snake", "macro" @7:34',
+      'invalid-configuration nope #/nope: unknown member "nope" @0:6',
+      "invalid-rule rules/bad-kind/on #/rules/bad-kind/on: must be equal to one of the allowed values @3:8",
+      'invalid-rule rules/bad-check/then/0/nope #/rules/bad-check/then/0/nope: unknown member "nope" @7:19',
+      'invalid-rule rules/bad-check/then/1/casing #/rules/bad-check/then/1/casing: must be equal to one of the allowed values: "flat", "camel", "pascal", "kebab", "snake", "upper-kebab", "upper-snake" @7:34',
       'invalid-severity rules/bad-severity #/rules/bad-severity: must be equal to one of the allowed values: "error", "warn", "info", "hint", "off", 0, 1, 2, 3 @8:16',
-      "invalid-format rules/bad-formats/formats/0 #/rules/bad-formats/formats/0: must be equal to one of the allowed values @11:14",
-      "invalid-rule-definition rules/bad-length/then/minLength #/rules/bad-length/then/minLength: must be integer @15:23",
+      'invalid-format rules/bad-formats/formats/0 #/rules/bad-formats/formats/0: unknown format "oas9": formats are openapi, asyncapi, arazzo, protoapi, graphapi, oas2, oas3_0, oas3_1, oas3_2, async2, async3, arazzo1 (other tools\' format names are converted by "aspec lint convert") @11:14',
+      "invalid-rule rules/bad-length/then/minLength #/rules/bad-length/then/minLength: must be integer @15:23",
     ])
   })
 
   it("report what the compiler, extends and settings reject", async () => {
     expect(
       await errors({
-        "/p/aspec-lint.yaml": `extends: [spectral:nope, [./base.yaml, all]]
+        "/p/aspec-lint.yaml": `extends: [aspec:nope, [./base.yaml, all]]
 rules:
   r:
     on: Api
@@ -268,11 +256,11 @@ apis:
 `,
       }),
     ).toEqual([
-      "invalid-extend-definition extends/1 #/extends/1: only built-in and Spectral rulesets take an extends mode @0:25",
-      'invalid-extend-definition extends/0 #/extends/0: unknown built-in ruleset "spectral:nope" @0:10',
-      'invalid-rule-definition rules/r/when/unique #/rules/r/when/unique: "unique" is only allowed in a top-level "then" item @4:20',
-      'invalid-rule-definition rules/unknown #/rules/unknown: unknown rule "unknown" @6:11',
-      'invalid-rule-definition apis/0/rules/missing #/apis/0/rules/missing: unknown rule "missing" @10:22',
+      "invalid-extends extends/1 #/extends/1: only built-in rulesets and tool ruleset files take an extends mode @0:22",
+      'invalid-extends extends/0 #/extends/0: unknown built-in ruleset "aspec:nope" @0:10',
+      'invalid-rule rules/r/when/unique #/rules/r/when/unique: "unique" is only allowed in a top-level "then" item @4:20',
+      'invalid-rule rules/unknown #/rules/unknown: unknown rule "unknown" @6:11',
+      'invalid-rule apis/0/rules/missing #/apis/0/rules/missing: unknown rule "missing" @10:22',
     ])
   })
 
@@ -284,28 +272,28 @@ apis:
         "/p/rules.yaml": "apis: []\n",
       }),
     ).toEqual([
-      "invalid-override-definition apis/0 #/apis/0: must match exactly one schema in oneOf @2:4",
-      "invalid-override-definition overrides/0 #/overrides/0: must NOT have fewer than 2 properties @4:4",
+      "invalid-scope apis/0 #/apis/0: must match exactly one schema in oneOf @2:4",
+      "invalid-scope overrides/0 #/overrides/0: must NOT have fewer than 2 properties @4:4",
     ])
     expect(await errors({ "/p/aspec-lint.yaml": "extends: ./rules.yaml\n", "/p/rules.yaml": "apis: []\n" })).toEqual([
-      'invalid-ruleset-definition apis #/apis: unknown member "apis" @0:5',
+      'invalid-configuration apis #/apis: unknown member "apis" @0:6',
     ])
   })
 
   it("reject files that do not parse, are not objects or do not exist", async () => {
     expect(await errors({ "/p/aspec-lint.yaml": "rules: [\n" })).toHaveLength(1)
-    expect(await errors({ "/p/fast-lint.json": "[]" }, "/p/fast-lint.json")).toEqual([
-      "invalid-ruleset-definition  #: must be an object @0:0",
+    expect(await errors({ "/p/aspec-lint.json": "[]" }, "/p/aspec-lint.json")).toEqual([
+      "invalid-configuration  #: must be an object @0:0",
     ])
     await expect(load({})).rejects.toThrow(AspecLintError)
   })
 
   it("name the right code for each place", () => {
     expect(codeOf(["rules", "r", "severity"])).toBe("invalid-severity")
-    expect(codeOf(["overrides", "0", "rules", "r"])).toBe("invalid-override-definition")
-    expect(codeOf(["description"])).toBe("invalid-ruleset-definition")
-    expect(codeOf([])).toBe("invalid-ruleset-definition")
-    expect(codeOf(["extends"])).toBe("invalid-extend-definition")
-    expect(codeOf(["rules"])).toBe("invalid-ruleset-definition")
+    expect(codeOf(["overrides", "0", "rules", "r"])).toBe("invalid-scope")
+    expect(codeOf(["description"])).toBe("invalid-configuration")
+    expect(codeOf([])).toBe("invalid-configuration")
+    expect(codeOf(["extends"])).toBe("invalid-extends")
+    expect(codeOf(["rules"])).toBe("invalid-configuration")
   })
 })

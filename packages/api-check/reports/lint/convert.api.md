@@ -5,181 +5,152 @@
 ```ts
 
 // @public
-export const convert: (options?: ConvertOptions & Partial<VerifyOptions>) => Promise<ConvertRun>;
+export const checkMapping: (options?: ConvertOptions) => Promise<string[]>;
 
 // @public
-export type ConvertDialect = "spectral" | "redocly" | "vacuum" | "eslint" | "native" | "buf";
+export interface ConversionEntry {
+    readonly file: string;
+    readonly id: string;
+    readonly note?: string;
+    readonly outcome: Outcome;
+    readonly reason?: Reason;
+    readonly target?: readonly string[];
+    readonly tool: Tool;
+}
+
+// @public
+export type ConversionTotals = Readonly<Record<Outcome | "rules", number>>;
+
+// @public
+export const convert: (options?: ConvertOptions) => Promise<ConvertResult>;
+
+// @public
+export interface ConvertedInput {
+    readonly file: string;
+    readonly tool: Tool;
+}
+
+// @public
+export interface ConvertIO {
+    readonly listDirectory: (path: string) => Promise<readonly string[] | undefined>;
+    readonly readFile: (file: string) => Promise<string>;
+    readonly resolvePackage: (specifier: string, directory: string) => string | undefined;
+}
 
 // @public
 export interface ConvertOptions {
-    readonly acceptApproximate?: boolean;
     readonly cwd?: string;
-    readonly emit?: "yaml" | "ts";
-    readonly file?: string;
     readonly files?: readonly string[];
-    readonly from?: "auto" | "spectral" | "redocly" | "vacuum" | "eslint";
-    readonly native?: boolean;
+    readonly from?: Tool;
+    readonly ignoreFiles?: readonly string[];
+    readonly io?: Partial<ConvertIO>;
+    readonly keep?: KeepMode;
 }
 
 // @public
 export interface ConvertResult {
-    readonly definitions: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
-    readonly file: string;
-    readonly module?: {
-        readonly file: string;
-        readonly text: string;
-    };
-    readonly notes: readonly string[];
-    readonly rules: readonly RuleConversion[];
-    readonly sources: readonly {
-        readonly file: string;
-        readonly dialect: ConvertDialect;
-    }[];
-    readonly targets: readonly MutationTarget[];
+    readonly config: NativeConfig;
+    readonly cwd: string;
+    readonly entries: readonly ConversionEntry[];
+    readonly inputs: readonly ConvertedInput[];
     readonly text: string;
+    readonly totals: ConversionTotals;
 }
 
 // @public
-export interface ConvertRun extends ConvertResult {
-    readonly verification?: Verification;
+export type ExtendsEntry = string | readonly [string, "recommended" | "all" | "off"];
+
+// @public
+export type ImportEntry = string | {
+    readonly file: string;
+    readonly dialect: string;
+    readonly rules?: Readonly<Record<string, "off">>;
+};
+
+// @public
+export type KeepMode = "import" | "drop";
+
+// @public
+export interface NativeApi {
+    readonly entry: string;
+    readonly name: string;
+    readonly rules?: Readonly<Record<string, NativeSetting>>;
 }
 
 // @public
-export interface Difference {
-    readonly mutation?: string;
-    readonly result: Result;
-    readonly side: "original" | "converted";
+export interface NativeConfig {
+    readonly apis?: readonly NativeApi[];
+    readonly extends?: readonly ExtendsEntry[];
+    readonly ignoreFiles?: readonly string[];
+    readonly import?: readonly ImportEntry[];
+    readonly overrides?: readonly NativeOverride[];
+    readonly rules?: Readonly<Record<string, NativeSetting | NativeRule>>;
 }
 
 // @public
-export type Fidelity = "exact" | "exact with options" | "approximate" | "not convertible";
-
-// @public
-export type JsonPath = readonly Segment[];
-
-// @public
-export interface LintResult {
-    readonly canonical?: string;
-    readonly code: string;
-    readonly documentationUrl?: string;
-    readonly from?: RelatedLocation;
-    readonly message: string;
-    readonly onKey?: boolean;
-    readonly path: JsonPath;
-    readonly range: Range;
-    readonly related?: readonly RelatedLocation[];
-    readonly severity: SeverityNumber;
-    readonly source?: string;
-    readonly suggest?: readonly Suggestion[];
-}
-
-// @public
-export interface LoadedRuleset {
+export interface NativeOverride {
     readonly files: readonly string[];
-    readonly notes?: readonly string[];
-    readonly source: string | null;
+    readonly rules: Readonly<Record<string, NativeSetting>>;
 }
 
 // @public
-export interface MutationTarget {
+export type NativeRule = Readonly<Record<string, unknown>>;
+
+// @public
+export type NativeSetting = string | {
+    readonly severity: string;
+    readonly options?: Readonly<Record<string, unknown>>;
+};
+
+// @public
+export type Outcome = "catalog" | "declarative" | "approximate" | "imported" | "unconvertible";
+
+// @public
+export type Reason = "custom-function" | "unknown-rule" | "no-native-equivalent" | "unsupported-path" | "unsupported-option" | "unsupported-message" | "remote-extends" | "out-of-scope";
+
+// @public
+export interface RuleVerification {
+    readonly both: number;
+    readonly id: string;
+    readonly onlyNative: readonly VerifiedResult[];
+    readonly onlyVendor: readonly VerifiedResult[];
+    readonly target: readonly string[];
+    readonly tool: Tool;
+}
+
+// @public
+export type Tool = "spectral" | "redocly" | "graphql-eslint" | "buf";
+
+// @public
+export const toolOfDialect: (dialect: string) => Tool | undefined;
+
+// @public
+export interface Verification {
+    readonly documents: number;
+    readonly duplicated: readonly VerifiedResult[];
+    readonly rules: readonly RuleVerification[];
+    readonly skipped: readonly string[];
+    readonly unmatched: readonly VerifiedResult[];
+}
+
+// @public
+export interface VerifiedResult {
     readonly code: string;
-    readonly fields: readonly (string | undefined)[];
-    readonly patterns: readonly string[];
-}
-
-// @public
-export interface Position {
-    readonly character: number;
-    readonly line: number;
-}
-
-// @public
-export interface Range {
-    readonly end: Position;
-    readonly start: Position;
-}
-
-// @public
-export interface RelatedLocation {
-    readonly message?: string;
-    readonly onKey?: boolean;
-    readonly path: JsonPath;
-    readonly range: Range;
-    readonly source?: string;
-}
-
-// @public
-export interface Result extends LintResult {
+    readonly file: string;
+    readonly message: string;
     readonly pointer: string;
 }
 
 // @public
-export type Route = "tree" | "catalog" | "fallback";
-
-// @public
-export interface RuleConversion {
-    readonly fidelity: Fidelity;
-    readonly output: string;
-    readonly reason?: string;
-    readonly route: Route;
-    readonly rule: string;
-    readonly source: string;
-    readonly verified?: RuleVerification;
-}
-
-// @public
-export type RulesetInput = string | LoadedRuleset;
-
-// @public
-export interface RuleVerification {
-    readonly differences: readonly Difference[];
-    readonly documents: number;
-    readonly fired: number;
-    readonly mutations: number;
-    readonly results: number;
-}
-
-// @public
-export type Segment = string | number;
-
-// @public
-export type SeverityNumber = 0 | 1 | 2 | 3;
-
-// @public
-export interface Side {
-    readonly ignoreFiles?: readonly string[];
-    readonly ruleset: RulesetInput;
-}
-
-// @public
-export type Suggestion = string | number | boolean | null;
-
-// @public
-export interface Verification {
-    readonly converted: number;
-    readonly corpus?: VerificationCorpus;
-    readonly differences: readonly Difference[];
-    readonly documents: number;
-    readonly mutations: number;
-    readonly original: number;
-    readonly rules: ReadonlyMap<string, RuleVerification>;
-}
-
-// @public
-export type VerificationCorpus = "documents" | "apis" | "samples";
-
-// @public
-export const verify: (original: Side, converted: Side, options: VerifyOptions & {
-    readonly targets?: readonly MutationTarget[];
-    readonly codes?: readonly string[];
-}) => Promise<Verification>;
+export const verify: (result: ConvertResult, options: VerifyOptions) => Promise<Verification>;
 
 // @public
 export interface VerifyOptions {
     readonly cwd?: string;
     readonly documents: readonly string[];
-    readonly ignoreFiles?: readonly string[];
-    readonly mutations?: boolean;
+    readonly io?: {
+        readonly readFile?: (file: string) => Promise<string>;
+    };
 }
 
 // (No @packageDocumentation comment for this package)

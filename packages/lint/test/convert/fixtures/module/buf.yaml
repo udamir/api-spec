@@ -1,0 +1,9 @@
+version: v2
+lint:
+  use: [STANDARD]
+  except: [FIELD_LOWER_SNAKE_CASE]
+  enum_zero_value_suffix: _NONE
+  service_suffix: API
+  ignore: [vendor]
+  ignore_only:
+    ENUM_ZERO_VALUE_SUFFIX: [legacy]

@@ -1,13 +1,7 @@
-// Types of imported ignore files (design 13 F8, 14 §14.5): a vendor's file of accepted problems, read into exact-pointer
-// suppressions of `src/core` whose rule names are alias-aware. Types only.
+// Types of the linter's ignore file: accepted results by document, rule and JSON Pointer, read into exact suppressions
+// of `src/core`. Types only.
 
 import type { ExactSuppression, JsonPath } from "../../core/index.ts"
-
-/**
- * The ignore file formats fast-lint reads: Redocly's `.redocly.lint-ignore.yaml` and vacuum's `--ignore-file` (rule id
- * → JSONPaths, for every document: its entries have `file` and `source` `"*"` and pointers as vacuum's JSONPaths).
- */
-export type IgnoreFormat = "redocly" | "vacuum"
 
 /** One entry of an ignore file: the results of `rule` at exactly `pointer` in `source`. */
 export interface IgnoreEntry {
@@ -17,32 +11,33 @@ export interface IgnoreEntry {
   readonly file: string
   /** The document resolved: an absolute path or a URL, as results name their `source`. */
   readonly source: string
-  /** The rule id as written (the vendor's id). */
+  /** The rule as written: a result code, or `<tool>:<code>` for the results of one external tool. */
   readonly rule: string
-  /** The pointer as written (Redocly's `#/paths/~1pets/get/summary`, `#/` for the root). */
+  /** The pointer as written: a JSON Pointer in URI fragment form (`#/paths/~1pets/get`, `#` for the root). */
   readonly pointer: string
-  /** The suppression it applies: the written id and the catalog rules it names, at `source` and the pointer's path. */
+  /** The suppression it applies: `rule` at `source` and the pointer's path. */
   readonly suppression: ExactSuppression
 }
 
 /** An ignore file read. */
 export interface IgnoreFile {
   readonly file: string
-  readonly format: IgnoreFormat
   readonly entries: readonly IgnoreEntry[]
   /** What could not be read (a syntax error, entries of the wrong shape), one line each. */
   readonly notes: readonly string[]
 }
 
-/** A problem written to a generated ignore file: its rule (result code), file and path. */
+/** A result written to a generated ignore file: its code, the tool that reported it, its file and path. */
 export interface IgnoredProblem {
   readonly code: string
+  /** The external tool that reported it; absent for the native rules. */
+  readonly tool?: string | undefined
   /** The file the problem is in (absolute path or URL); problems without one are not written. */
   readonly source?: string | undefined
   readonly path: JsonPath
 }
 
-/** The problems of one linted document (Redocly replaces a document's entries when it lints it again). */
+/** The problems of one linted document: a generated file replaces that document's entries with them. */
 export interface LintedDocument {
   /** The entry document, absolute. */
   readonly document: string

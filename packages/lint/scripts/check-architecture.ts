@@ -9,9 +9,8 @@
 //    `@api-spec/lint` itself, `@api-spec/cli`, or a file outside `src/` but the package's `package.json`.
 // 2. The module import graph of `src/` is acyclic.
 // 3. Startup-path rules (design P7): no Spectral, nimma, lodash or Ajv import in any `src` module, and protoapi,
-//    `@bufbuild/protobuf`, graphql, gqlapi, the native rule ports (`src/rules/native/`), the GraphQL rules
-//    (`src/rules/native/graphql/`) and the Redocly formats (`src/report/redocly/`) only through dynamic `import()`
-//    (type-only imports aside; the entry files are separate load paths).
+//    `@bufbuild/protobuf`, graphql and gqlapi only through dynamic `import()` (type-only imports aside; the entry files
+//    are separate load paths).
 // 4. Browser rule: no module the `@api-spec/lint/embed` entry loads (static or dynamic imports, `@api-spec/jv` and
 //    `@api-spec/yaml` entries followed, type-only imports skipped) imports a Node built-in (`scripts/browser-embed.ts`
 //    runs it in Chromium).
@@ -24,8 +23,7 @@
 //    nothing else. The `aspec` command line (`@api-spec/cli`) imports only the workspace packages it declares, imports
 //    `@api-spec/lint` only from its `lint` command (`src/cli/commands/lint.ts`), the command group
 //    (`src/lint-command/`) and, through `import()`, the lint engine of the engine stage (`src/lint/engine.ts`), so no
-//    other command loads the linter before it lints, and loads `@api-spec/lint/convert` and
-//    `@api-spec/lint/reporters/redocly` only through `import()`.
+//    other command loads the linter before it lints, and loads `@api-spec/lint/convert` only through `import()`.
 //
 // Usage: node scripts/check-architecture.ts
 
@@ -42,37 +40,29 @@ const SCOPE = JSON.parse(readFileSync(join(ROOT, "scope.json"), "utf8")).scope a
 const AREAS: Readonly<Record<string, { readonly areas: readonly string[]; readonly packages: readonly string[] }>> = {
   kinds: { areas: [], packages: [] },
   core: { areas: ["kinds"], packages: ["jv"] },
-  query: { areas: ["core"], packages: [] },
   model: { areas: ["core", "kinds"], packages: [] },
   resolve: { areas: ["core"], packages: [] },
-  parse: { areas: ["core"], packages: [] },
-  engine: { areas: ["core", "kinds", "model", "query", "resolve"], packages: ["jv"] },
-  rules: { areas: ["core", "model", "query"], packages: ["jv"] },
+  parse: { areas: ["core"], packages: ["yaml"] },
+  engine: { areas: ["core", "kinds", "model", "resolve"], packages: ["jv"] },
+  rules: { areas: ["core", "model", "native"], packages: ["jv"] },
   report: { areas: ["core"], packages: [] },
-  compat: { areas: ["core", "engine", "model", "parse", "query", "rules"], packages: ["jv"] },
-  config: { areas: ["compat", "core", "model", "parse", "rules"], packages: ["jv"] },
-  linter: { areas: ["config", "core", "engine", "model", "parse", "query", "resolve", "rules"], packages: ["jv"] },
-  convert: { areas: ["config", "core", "linter", "model", "parse", "query", "rules"], packages: ["jv"] },
+  config: { areas: ["core", "model", "native", "parse", "rules", "vendors"], packages: ["jv", "yaml"] },
+  linter: {
+    areas: ["config", "core", "engine", "model", "native", "parse", "resolve", "rules", "vendors"],
+    packages: ["jv"],
+  },
+  convert: { areas: ["config", "core", "linter", "native", "vendors"], packages: ["yaml"] },
+  native: { areas: ["core", "kinds", "model"], packages: ["jv"] },
+  vendors: { areas: ["core", "parse"], packages: [] },
 }
 
 /** The modules of each area that other areas and the entry files may import (relative to the area's folder). */
 const ENTRIES: Readonly<Record<string, readonly string[]>> = {
   engine: ["index.ts", "tree/index.ts"],
-  rules: [
-    "index.ts",
-    "functions.ts",
-    "assert/index.ts",
-    "native/index.ts",
-    "native/graphql/index.ts",
-    "parser-js/index.ts",
-    "spectral/arazzo/index.ts",
-  ],
+  rules: ["index.ts", "assert/index.ts"],
   linter: ["index.ts", "embedding.ts"],
-  report: ["index.ts", "redocly/index.ts"],
+  native: ["index.ts", "catalog/messages.ts", "catalog/options.ts", "shared/naming/index.ts"],
 }
-
-/** Folders loaded only through `import()` from outside themselves. */
-const LAZY_FOLDERS = ["rules/native/graphql/", "rules/native/", "report/redocly/"]
 
 const errors: string[] = []
 
@@ -132,7 +122,7 @@ const isEntry = (file: string): boolean => {
   return (ENTRIES[area] ?? ["index.ts"]).includes(srcPath(file).slice(area.length + 1))
 }
 
-const checkRelative = (file: string, spec: string, text: string, graph: Map<string, Set<string>>): void => {
+const checkRelative = (file: string, spec: string, graph: Map<string, Set<string>>): void => {
   const where = `src/${srcPath(file)}`
   const target = resolve(dirname(file), spec)
   // the package's version (`src/linter/version.ts`)
@@ -144,15 +134,6 @@ const checkRelative = (file: string, spec: string, text: string, graph: Map<stri
   const from = areaOf(file)
   const to = areaOf(target)
   const path = srcPath(target)
-  const lazyFolder = LAZY_FOLDERS.find((folder) => path.startsWith(folder))
-  if (
-    from !== undefined &&
-    lazyFolder !== undefined &&
-    !srcPath(file).startsWith(lazyFolder) &&
-    staticImports(text).includes(spec) &&
-    !isTypeOnly(text, spec)
-  )
-    errors.push(`${where}: src/${lazyFolder} must be imported lazily with import()`)
   if (to === undefined || from === to) return
   if (!isEntry(target)) errors.push(`${where}: imports src/${path}, which is not an entry of src/${to}`)
   if (from === undefined) return
@@ -213,7 +194,7 @@ const checkSources = (files: readonly string[]): void => {
   for (const file of files) {
     const text = readFileSync(file, "utf8")
     for (const spec of allImports(text))
-      if (spec.startsWith(".")) checkRelative(file, spec, text, areas)
+      if (spec.startsWith(".")) checkRelative(file, spec, areas)
       else checkPackage(file, spec, text, deps)
     modules.set(
       file,
@@ -238,7 +219,6 @@ const checkBrowserSafe = (entry: string): void => {
   const indexOf = new Map([
     [`${SCOPE}/jv`, join(PACKAGES, "jv", "src", "index.ts")],
     [`${SCOPE}/jv/examples`, join(PACKAGES, "jv", "src", "examples.ts")],
-    [`${SCOPE}/jv/internal`, join(PACKAGES, "jv", "src", "internal.ts")],
     [`${SCOPE}/yaml`, join(PACKAGES, "yaml", "src", "index.ts")],
   ])
   const seen = new Set<string>()
@@ -305,8 +285,7 @@ const checkTreeEngine = (): void => {
 
 /**
  * `@api-spec/yaml` (D-184): it imports no package (its own modules only). The writer (`src/emit/`) imports nothing
- * outside `src/emit/`, so the `/emit` entry never loads a parser. (Spectral's YAML loader, once its internal
- * `/spectral` entry, is `src/parse/spectral-yaml/` of this package.)
+ * outside `src/emit/`, so the `/emit` entry never loads a parser.
  */
 const checkYaml = (): void => {
   const src = join(PACKAGES, "yaml", "src")
@@ -333,7 +312,7 @@ const LINT_COMMAND = /[\\/]cli[\\/]commands[\\/]lint\.ts$|[\\/]lint-command[\\/]
 const ENGINE = /[\\/]src[\\/]lint[\\/]engine\.ts$/
 
 /** Entries of `@api-spec/lint` the command line loads only when a run needs them. */
-const CLI_LAZY = [`${SCOPE}/lint/convert`, `${SCOPE}/lint/reporters/redocly`]
+const CLI_LAZY = [`${SCOPE}/lint/convert`]
 
 /** The `aspec` command line: declared workspace packages, the linter only in the lint command and lazily in the engine. */
 const checkCli = (): void => {
@@ -368,11 +347,98 @@ const checkMonorepo = (): void => {
   }
 }
 
+// ---- Vendor packages (lint-native P0) ----
+// Only the vendor adapters (`src/vendors/`) may reference a vendor package, and only through dynamic `import()` or a
+// type-only import, so no other module and no startup path loads one.
+
+const VENDOR_PACKAGES = [
+  /^@stoplight\//,
+  /^@redocly\//,
+  /^@graphql-eslint\//,
+  /^eslint(?:\/|$)/,
+  /^@bufbuild\/buf(?:\/|$)/,
+]
+
+/** Modules outside `src/vendors/` that still import a vendor package, until their area goes; the list only shrinks. */
+const VENDOR_IMPORT_PENDING: ReadonlySet<string> = new Set()
+
+const checkVendorPackages = (): void => {
+  const pending = new Set<string>()
+  for (const file of listFiles(SRC)) {
+    const text = readFileSync(file, "utf8")
+    const where = `src/${srcPath(file)}`
+    const adapter = srcPath(file).startsWith("vendors/")
+    for (const spec of new Set(allImports(text))) {
+      if (!VENDOR_PACKAGES.some((re) => re.test(spec))) continue
+      if (VENDOR_IMPORT_PENDING.has(srcPath(file))) pending.add(srcPath(file))
+      else if (!adapter) errors.push(`${where}: imports the vendor package ${spec} outside src/vendors/`)
+      else if (staticImports(text).includes(spec) && !isTypeOnly(text, spec))
+        errors.push(`${where}: the vendor package ${spec} must be imported lazily with import()`)
+    }
+  }
+  for (const path of VENDOR_IMPORT_PENDING)
+    if (!pending.has(path))
+      errors.push(`src/${path}: imports no vendor package any more: remove it from VENDOR_IMPORT_PENDING`)
+}
+// ---- end vendor packages ----
+
+// ---- Native catalog (lint-native P2-core) ----
+// `src/native` (the native rule catalog) may import `core`, `kinds`, `model` and `@api-spec/jv`; GraphQL and protobuf
+// packages only through `import()` (rule 3). The configuration loader and the linter reach it only through `import()`
+// of `src/native/index.ts` (type-only imports aside), so no startup path loads the catalog. The declarative assertions
+// and the older rule modules of `src/rules` import its message, option and naming helpers statically (small modules
+// with no imports beyond `core`): `NATIVE_STATIC_ENTRIES`, for `src/rules` only.
+
+/** Native modules `src/rules` may import statically (relative to `src/native/`): its entries but `index.ts`. */
+const NATIVE_STATIC_ENTRIES: readonly string[] = (ENTRIES["native"] ?? []).filter((entry) => entry !== "index.ts")
+
+const checkNativeConsumers = (): void => {
+  const native = join(SRC, "native", "")
+  for (const file of listFiles(SRC)) {
+    if (file.startsWith(native)) continue
+    const text = readFileSync(file, "utf8")
+    const area = areaOf(file)
+    for (const spec of new Set(allImports(text))) {
+      const target = resolve(dirname(file), spec)
+      if (!spec.startsWith(".") || !target.startsWith(native)) continue
+      const entry = srcPath(target).slice("native/".length)
+      const eager = staticImports(text).includes(spec) && !isTypeOnly(text, spec)
+      const where = `src/${srcPath(file)}`
+      if (area === "rules" && !NATIVE_STATIC_ENTRIES.includes(entry))
+        errors.push(`${where}: src/rules imports src/native only through ${NATIVE_STATIC_ENTRIES.join(", ")}`)
+      else if (area !== "rules" && eager) errors.push(`${where}: src/native must be imported lazily with import()`)
+    }
+  }
+}
+// ---- end native catalog ----
+
+// ---- External tool runners (lint-native P1) ----
+// `src/vendors` (the runners of external tools) may import `core` and `parse`; the tools' packages are loaded only
+// through `import()` (the P0 block). The configuration loader and the linter reach it only through `import()` of
+// `src/vendors/index.ts` (type-only imports aside), so no startup path loads a runner.
+
+const checkToolRunnerConsumers = (): void => {
+  const vendors = join(SRC, "vendors", "")
+  for (const file of listFiles(SRC)) {
+    if (file.startsWith(vendors)) continue
+    const text = readFileSync(file, "utf8")
+    for (const spec of new Set(allImports(text))) {
+      if (!spec.startsWith(".") || !resolve(dirname(file), spec).startsWith(vendors)) continue
+      if (staticImports(text).includes(spec) && !isTypeOnly(text, spec))
+        errors.push(`src/${srcPath(file)}: src/vendors must be imported lazily with import()`)
+    }
+  }
+}
+// ---- end external tool runners ----
+
 const main = (): void => {
   checkSources(listFiles(SRC))
   checkBrowserSafe(join(SRC, "embed.ts"))
   checkTreeEngine()
   checkMonorepo()
+  checkVendorPackages()
+  checkNativeConsumers()
+  checkToolRunnerConsumers()
   if (errors.length > 0) {
     console.error([...new Set(errors)].join("\n"))
     process.exit(1)

@@ -11,12 +11,11 @@ import {
   type JsonPath,
   type ModelNode,
   type PathTree,
-  type Profile,
   type TreeRule,
   type WrittenReference,
 } from "../../core/index.ts"
 import type { EngineTree } from "../../kinds/index.ts"
-import { FunctionFailure, Sink, type Tree } from "../sink.ts"
+import { Sink, type Tree } from "../sink.ts"
 import { Compiler, STATE_LIMIT } from "./compile.ts"
 import { RuleCtx, type ReportEnv } from "./context.ts"
 import { RunExamples, SCHEMA_POSITIONS } from "./examples.ts"
@@ -42,19 +41,15 @@ export interface TreeRunInput {
   readonly tagServices?: boolean
   /** The canonical `description` falls back to `summary`. */
   readonly summaryFallback?: boolean
-  readonly profile?: Profile
   readonly sourceDocuments?: ReadonlyMap<string, unknown>
   /** The `$ref` as written in its file at a path of the bundle (for `node.ref()`). */
   readonly writtenRef?: (path: JsonPath) => WrittenReference | undefined
   /** Host data for rules on the v1 adapter (read by `v1.ts`). */
   readonly v1?: unknown
-  /** Host data for converted Spectral rules (read by `spectral-route.ts`). */
-  readonly spectral?: unknown
   /** The bundle's facts of the document (`RuleContext.bundle`, built-in rules; the walk of the bundle only). */
   readonly bundle?: BundleFacts
   /**
-   * `follow: "resolved"` positions continue into `$ref` targets as Spectral's resolved tree has them (design chapter 16
-   * §16.5.4); absent: they see every `$ref` object as written (a document that is never dereferenced). Unused by a
+   * `follow: "resolved"` positions continue into `$ref` targets as the resolved tree has them; absent: they see every `$ref` object as written (a document that is never dereferenced). Unused by a
    * program without such positions: its walk follows no reference.
    */
   readonly follow?: FollowOptions
@@ -105,7 +100,6 @@ export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
   readonly tree: Tree
   readonly view: View
   readonly contexts: RuleCtx[]
-  readonly profile: Profile
   readonly sourceDocuments: ReadonlyMap<string, unknown> | undefined
   readonly root: unknown
   readonly tagServices: boolean
@@ -121,7 +115,6 @@ export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
     this.sink = input.sink
     this.tree = input.sinkTree
     this.root = input.root
-    this.profile = input.profile ?? "native"
     this.sourceDocuments = input.sourceDocuments
     this.tagServices = input.tagServices === true
     this.summaryFallback = input.summaryFallback === true
@@ -140,10 +133,6 @@ export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
 
   get v1(): unknown {
     return this.input.v1
-  }
-
-  get spectral(): unknown {
-    return this.input.spectral
   }
 
   get bundle(): BundleFacts | undefined {
@@ -171,12 +160,8 @@ export class TreeRun implements ReportEnv, FrameHost, WalkerEnv {
     this.fail(bound.rule, stage, error)
   }
 
-  /** A rule's failure at a stage; a hosted Spectral function's failure keeps its own message and lint target. */
+  /** A rule's failure at a stage: at the visited node while the walk runs, at the root before and after it. */
   fail(rule: RuleRt, stage: string, error: unknown): void {
-    if (error instanceof FunctionFailure) {
-      this.sink.fail(rule.ir, this.tree, this.walking ? error.path : [], error.message)
-      return
-    }
     const path = this.walking ? this.view.path : []
     this.sink.fail(rule.ir, this.tree, path, `Function "${stage}" threw an exception: ${errorMessage(error)}`)
   }

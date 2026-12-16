@@ -1,60 +1,32 @@
 // `@api-spec/lint/internal` (internal: no compatibility guarantee, may change in any release): what the `aspec lint`
-// command of `@api-spec/cli` needs beyond the public entries: the settings it parses (`--compat`, `--engine`), `config
-// print`, `explain` (with the catalog's version words), `migrate`, a Redocly rule set compiled in memory (the engine stage), the Redocly dialect's locations and progress lines, and two helpers of the linter whose
-// behaviour the command's output must share (`itemAt`, the text collation of targets).
+// command of `@api-spec/cli` needs beyond the public entries: `config print`, `explain`, `migrate`, the converter,
+// native rules selected by id (the engine stage), and the helpers of the linter whose behaviour the command must share
+// (`itemAt`, the text collation of targets, which paths are protobuf inputs, which ruleset names are built in).
 
 import type { ConvertOptions, ConvertResult } from "./convert/index.ts"
-import type * as RedoclyReporters from "./report/redocly/index.ts"
+import { asLoaded, type LoadedRuleset } from "./linter/index.ts"
 
 export { itemAt, textCollator } from "./core/index.ts"
-export {
-  COMPAT_MODES,
-  configReport,
-  defaultRulesetNotes,
-  ENGINES,
-  explain,
-  isCompatMode,
-  isEngine,
-  redoclyApiAlias,
-  redoclyLocator,
-  versionsText,
-} from "./linter/index.ts"
+export { configReport, explain, isBuiltinName, isProtoPath, versionsText } from "./linter/index.ts"
 export type {
-  CompatMode,
   ConfigReport,
-  EngineChoice,
   Explanation,
-  RedoclyLocate,
   ReportRule,
   ReportSetting,
+  RuleConfiguration,
   RuleExplanation,
 } from "./linter/index.ts"
-export {
-  loadRuleset as loadRulesetUncached,
-  loadVendorFiles,
-  migrateConfiguration,
-  redoclyRuleset,
-} from "./config/index.ts"
-export type {
-  LoadedRuleset,
-  MigrateOptions,
-  MigrationDialect,
-  MigrationResult,
-  NativeRuleMigration,
-  RedoclyRuleSeverity,
-  VendorRuleMigration,
-} from "./config/index.ts"
+export type { RuleOption, RuleSetting } from "./explain-types.ts"
+export { loadRuleset as loadRulesetUncached, migrateConfiguration } from "./config/index.ts"
+export type { LoadedRuleset, MigrateOptions, MigrationDialect, MigrationResult } from "./config/index.ts"
 
-/** The Redocly reporters with the command line's progress lines (`validatingLine`, `lintSummary`), loaded on first use. */
-export type RedoclyModule = typeof RedoclyReporters
-export type { ApiLine } from "./report/redocly/index.ts"
-
-/** Loads the Redocly reporters (only a run with a Redocly format or the Redocly dialect needs them). */
-export const loadRedoclyReporters = (): Promise<RedoclyModule> => import("./report/redocly/index.ts")
-
-/**
- * The converter without its verification (`aspec lint migrate --native` verifies on its own documents), loaded on
- * first use.
- */
+/** The converter of other tools' configurations to a native `aspec-lint.yaml` (`aspec lint migrate --native`), loaded on first use. */
 export const convertRules = async (options: ConvertOptions = {}): Promise<ConvertResult> =>
   (await import("./convert/index.ts")).convert(options)
+
+/**
+ * The ruleset of exactly the native rules with the given ids, every one an error (the engine stage of the `aspec`
+ * contract), compiled on first use; an id the catalog does not have rejects with `ruleset-invalid`.
+ */
+export const nativeRuleset = async (ids: readonly string[]): Promise<LoadedRuleset> =>
+  asLoaded(await (await import("./native/index.ts")).loadNativeSelection(ids, "error"))

@@ -176,20 +176,20 @@ describe("the declarative rules of design 04 §4.2", () => {
 
   it("run on OpenAPI", async () => {
     expect(await lintFile("openapi.yaml")).toEqual([
-      "operation-name-camel-case 7:19 paths//pets/get/operationId Operation identifiers are camelCase, so generated clients get idiomatic method names. [0]",
-      "operation-name-camel-case 13:19 paths//pets/post/operationId Operation identifiers are camelCase, so generated clients get idiomatic method names. [0]",
-      'unique-operation-names 13:19 paths//pets/post/operationId "list_pets" must be unique in the API (also at #/paths/~1pets/get/operationId) [1]',
-      "deprecation-has-sunset 15:16 paths//pets/post/x-sunset Deprecated operations announce when they will be removed. [0]",
-      'ids-are-uuids 25:16 components/schemas/Pet/properties/petId/type "type" property must be equal to one of the allowed values: "string". Did you mean "string"? [1]',
-      'everything-documented 26:23 components/schemas/Pet/properties/petId/description "description" property must have a length of at least 10 [1]',
-      "field-name-style 27:18 components/schemas/Pet/properties/nick_name Field names follow the wire convention of the format. [1]",
+      'operation-name-camel-case 7:19 paths//pets/get/operationId Value "list_pets" of "operationId" is not camelCase [0]',
+      'operation-name-camel-case 13:19 paths//pets/post/operationId Value "list_pets" of "operationId" is not camelCase [0]',
+      'unique-operation-names 13:19 paths//pets/post/operationId Value "list_pets" of "operationId" is not unique in the API [1]',
+      'deprecation-has-sunset 15:16 paths//pets/post/x-sunset Value "next year" of "x-sunset" is not a valid "date" [0]',
+      'ids-are-uuids 25:16 components/schemas/Pet/properties/petId/type "type" does not match the schema: String must be equal to one of the allowed values: "string" [1]',
+      'everything-documented 26:23 components/schemas/Pet/properties/petId/description "description" has 6 characters, fewer than 10 [1]',
+      'field-name-style 28:10 components/schemas/Pet/properties/nick_name Key "nick_name" is not camelCase [1]',
     ])
   })
 
   it("run on AsyncAPI", async () => {
     expect(await lintFile("asyncapi.yaml")).toEqual([
-      "field-name-style 13:21 channels/orders/messages/orderCreated/payload/properties/order_id Field names follow the wire convention of the format. [1]",
-      "operation-name-camel-case 17:17 operations/OnOrderCreated Operation identifiers are camelCase, so generated clients get idiomatic method names. [0]",
+      'field-name-style 14:14 channels/orders/messages/orderCreated/payload/properties/order_id Key "order_id" is not camelCase [1]',
+      'operation-name-camel-case 18:4 operations/OnOrderCreated Key "OnOrderCreated" is not camelCase [0]',
     ])
   })
 
@@ -200,10 +200,10 @@ describe("the declarative rules of design 04 §4.2", () => {
     const bundled = await bundle(document, { readFile: async () => "", parse: () => document })
     const results = await lint(bundled, loaded.forSource(document.source))
     expect(brief(results)).toEqual([
-      "rpc-name-pascal-case 6:2 services/shop.v1.ShopService/methods/list_orders must be pascal case [0]",
-      'everything-documented 12:2 components/messages/shop.v1.ListOrdersRequest/properties/pageSize/description "description" property must have a length of at least 10 [1]',
-      "field-name-style 12:2 components/messages/shop.v1.ListOrdersRequest/properties/pageSize Field names follow the wire convention of the format. [1]",
-      'ids-are-uuids 14:2 components/messages/shop.v1.ListOrdersRequest/properties/shop_id/type "type" property must be equal to one of the allowed values: "string". Did you mean "string"? [1]',
+      'rpc-name-pascal-case 6:2 services/shop.v1.ShopService/methods/list_orders Key "list_orders" is not PascalCase [0]',
+      'everything-documented 12:2 components/messages/shop.v1.ListOrdersRequest/properties/pageSize/description "description" has 5 characters, fewer than 10 [1]',
+      'field-name-style 12:2 components/messages/shop.v1.ListOrdersRequest/properties/pageSize Key "pageSize" is not snake_case [1]',
+      'ids-are-uuids 14:2 components/messages/shop.v1.ListOrdersRequest/properties/shop_id/type "type" does not match the schema: String must be equal to one of the allowed values: "string" [1]',
     ])
   })
 })

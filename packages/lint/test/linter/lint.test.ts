@@ -3,7 +3,6 @@ import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { compileRuleset } from "../../src/config/index.ts"
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
 import * as api from "../../src/linter/index.ts"
 import { asLoaded } from "../../src/linter/builtin.ts"
@@ -32,12 +31,11 @@ properties:
     type: string
 `
 
-const RULES = `rules:
+const NATIVE = `rules:
   no-empty-description:
-    given: "$..description"
+    on: [Type, Api]
     severity: error
-    then:
-      function: truthy
+    then: { property: description, minLength: 1 }
 `
 
 const PROTO = `syntax = "proto3";
@@ -60,17 +58,22 @@ const write = (files: Record<string, string>): void => {
 }
 
 beforeAll(async () => {
-  base = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-lib-")))
+  base = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-lib-")))
   write({
     "api/openapi.yaml": API,
     "api/schemas/pet.yaml": PET,
-    "api/.spectral.yaml": RULES,
+    "api/aspec-lint.yaml": NATIVE,
     "api/latin1.yaml": 'openapi: 3.0.3\ninfo:\n  title: caf\u00e9\n  description: ""\n',
     "api/remote.yaml": "",
     "proto/buf.yaml": "version: v1\nlint:\n  use:\n    - MINIMAL\n    - FIELD_LOWER_SNAKE_CASE\n",
     "proto/shop/v1/shop.proto": PROTO,
     "empty/buf.yaml": "version: v2\nmodules: []\n",
-    "rules.yaml": RULES,
+    "native/aspec-lint.yaml": NATIVE,
+    "plain/buf.yaml": "version: v1\n",
+    "mixed/aspec-lint.yaml": "extends: aspec:recommended\n",
+    "mixed/buf.yaml": "version: v1\nlint:\n  use:\n    - FIELD_LOWER_SNAKE_CASE\n",
+    "mixed/shop/v1/shop.proto": PROTO,
+    "plain/shop/v1/shop.proto": PROTO,
     "bad.yaml": "rules: 1\n",
     "notes.txt": "",
   })
@@ -106,8 +109,8 @@ describe("lint", () => {
 
   it("uses aspec:recommended without a ruleset", async () => {
     const results = await lint({ file: join(base, "api/openapi.yaml") }, { discover: false, cwd: base })
-    expect(codes(results)).toContain("no-empty-servers")
-    expect(codes(results)).toContain("info-contact")
+    expect(codes(results)).toContain("server-url-present")
+    expect(codes(results)).toContain("info-description")
   })
 
   it("rejects without any ruleset when defaults are off", async () => {
@@ -119,7 +122,7 @@ describe("lint", () => {
   it("lints text and parsed documents", async () => {
     const text = await lint(
       { text: "openapi: 3.0.3\ninfo:\n  description: ''\n" },
-      { ruleset: join(base, "rules.yaml") },
+      { ruleset: join(base, "native/aspec-lint.yaml") },
     )
     expect(text.map((r) => [r.code, r.source, r.pointer])).toEqual([
       ["no-empty-description", undefined, "/info/description"],
@@ -127,38 +130,65 @@ describe("lint", () => {
     const named = await lint({ text: "a: 1", source: join(base, "x.yaml") }, { ruleset: "spectral:oas" })
     expect(codes(named)).toEqual(["unrecognized-format"])
     const asyncapi = { text: "asyncapi: 2.6.0\n", source: join(base, "y.yaml") }
-    expect(codes(await lint(asyncapi, { discover: false }))).toContain("document-schema")
+    expect(codes(await lint(asyncapi, { discover: false }))).toContain("document-structure")
   })
 
-  it("lints protobuf modules with their buf.yaml", async () => {
+  it("lints protobuf modules with aspec:recommended, and their buf.yaml with buf", async () => {
     const proto = join(base, "proto")
     for (const input of [proto, join(proto, "buf.yaml"), join(proto, "shop/v1/shop.proto"), { proto: ["proto"] }]) {
       const results = await lint(input, { cwd: base })
-      expect(results.map((r) => [r.code, r.source])).toEqual([
-        ["protoapi-field-lower-snake-case", join(proto, "shop/v1/shop.proto")],
+      expect(results.map((r) => [r.code, r.source, r.tool])).toEqual([
+        ["field-name-snake", join(proto, "shop/v1/shop.proto"), undefined],
+        ["FIELD_LOWER_SNAKE_CASE", join(proto, "shop/v1/shop.proto"), "buf"],
       ])
     }
-    const given = await lint(proto, { ruleset: "aspec:protoapi" })
-    expect(codes(given)).toContain("protoapi-field-lower-snake-case")
+    const mixed = await lint(join(base, "mixed"), { ruleset: join(base, "mixed/aspec-lint.yaml") })
+    expect(mixed.map((r) => [r.code, r.tool])).toEqual([
+      ["field-name-snake", undefined],
+      ["FIELD_LOWER_SNAKE_CASE", "buf"],
+    ])
+    const bufOnly = await lint(proto, { ruleset: join(proto, "buf.yaml") })
+    expect(bufOnly.map((r) => [r.code, r.tool])).toEqual([["FIELD_LOWER_SNAKE_CASE", "buf"]])
+    const given = await lint(proto, { ruleset: "aspec:spec" })
+    expect(codes(given)).toEqual(["FIELD_LOWER_SNAKE_CASE"])
     expect(await lint(join(base, "empty"))).toEqual([])
+  })
+
+  it("runs a module configuration an aspec-lint.yaml imports once, with the rules it turns off left out", async () => {
+    write({
+      "imported/aspec-lint.yaml": "extends: aspec:recommended\nimport: [buf.yaml]\n",
+      "imported/buf.yaml": "version: v1\nlint:\n  use:\n    - FIELD_LOWER_SNAKE_CASE\n",
+      "imported/shop/v1/shop.proto": PROTO,
+      "off/aspec-lint.yaml":
+        "extends: aspec:recommended\nimport:\n  - file: buf.yaml\n    dialect: buf\n    rules: { FIELD_LOWER_SNAKE_CASE: 'off' }\n",
+      "off/buf.yaml": "version: v1\nlint:\n  use:\n    - FIELD_LOWER_SNAKE_CASE\n",
+      "off/shop/v1/shop.proto": PROTO,
+    })
+    const imported = await lint(join(base, "imported"), { cwd: join(base, "imported") })
+    expect(imported.map((r) => [r.code, r.tool])).toEqual([
+      ["field-name-snake", undefined],
+      ["FIELD_LOWER_SNAKE_CASE", "buf"],
+    ])
+    const off = await lint(join(base, "off"), { cwd: join(base, "off") })
+    expect(off.map((r) => [r.code, r.tool])).toEqual([["field-name-snake", undefined]])
   })
 
   it("reads references from allowed remote hosts only", async () => {
     const results = await lint(join(base, "api/remote.yaml"), {
-      ruleset: join(base, "rules.yaml"),
+      ruleset: join(base, "native/aspec-lint.yaml"),
       allowRemote: [origin],
       root: join(base, "api"),
       encoding: "utf8",
     })
     expect(results.map((r) => [r.code, r.message.includes("404 Not Found")])).toEqual([
-      ["invalid-ref", true],
+      ["unresolved-reference", true],
       ["no-empty-description", false],
     ])
   })
 
   it("leaves references as plain data with references: ignore", async () => {
     const results = await lint(join(base, "api/remote.yaml"), {
-      ruleset: join(base, "rules.yaml"),
+      ruleset: join(base, "native/aspec-lint.yaml"),
       references: "ignore",
     })
     expect(results).toEqual([])
@@ -186,9 +216,9 @@ describe("lint", () => {
 
 describe("createLinter", () => {
   it("keeps the given ruleset and lists the rules it used", async () => {
-    const linter = createLinter({ ruleset: join(base, "rules.yaml") })
+    const linter = createLinter({ ruleset: join(base, "native/aspec-lint.yaml") })
     const loaded = await linter.ruleset()
-    expect(loaded?.source).toBe(join(base, "rules.yaml"))
+    expect(loaded?.source).toBe(join(base, "native/aspec-lint.yaml"))
     expect(await linter.ruleset()).toBe(loaded)
     await linter.lint({ text: "a: 1" })
     await linter.lint(join(base, "proto"))
@@ -200,22 +230,29 @@ describe("createLinter", () => {
   it("adds the rules of the rulesets chosen per document", async () => {
     const linter = createLinter({ discover: false })
     expect(await linter.ruleset()).toBeUndefined()
-    await linter.lint(join(base, "proto"))
-    await linter.lint(join(base, "proto"))
-    expect(linter.rules().map((rule) => rule.name)).toContain("protoapi-field-lower-snake-case")
+    await linter.lint(join(base, "plain"))
+    await linter.lint(join(base, "plain"))
+    expect(linter.rules().map((rule) => rule.name)).toContain("field-name-snake")
   })
 
   it("takes compiled rulesets and built-in names", async () => {
-    const compiled = compileRuleset({ rules: {} })
+    const compiled = asLoaded({
+      rules: {},
+      formats: [],
+      parserOptions: { duplicateKeys: 0 },
+      locationOverrides: [],
+    })
     expect(await createLinter({ ruleset: compiled }).ruleset()).toBe(compiled)
     expect((await createLinter({ ruleset: asLoaded(compiled.ruleset) }).ruleset())?.ruleset).toBe(compiled.ruleset)
-    expect(await createLinter({ ruleset: "aspec:protoapi" }).ruleset()).toBeUndefined()
+    expect((await createLinter({ ruleset: "aspec:spec" }).ruleset())?.ruleset.rules["schema-valid"]).toBeDefined()
     expect(await createLinter({ cwd: join(base, "proto") }).ruleset()).toBeUndefined()
   })
 
   it("rejects invalid rulesets as the loader does", async () => {
     await expect(createLinter({ ruleset: join(base, "bad.yaml") }).ruleset()).rejects.toThrow()
-    await expect(createLinter({ ruleset: "spectral:nothing" }).ruleset()).rejects.toThrow("Unknown built-in ruleset")
+    await expect(createLinter({ ruleset: "spectral:nothing" }).ruleset()).rejects.toMatchObject({
+      code: "ruleset-not-found",
+    })
   })
 })
 
@@ -223,27 +260,22 @@ describe("index", () => {
   it("exports the library's API (the published entries curate it)", () => {
     expect(Object.keys(api).sort()).toEqual([
       "AspecLintError",
-      "COMPAT_MODES",
       "DEFAULT_RULESET",
-      "ENGINES",
       "VERSION",
       "asLoaded",
       "clearRulesetCache",
       "configReport",
       "countResults",
       "createLinter",
-      "defaultRulesetNotes",
       "explain",
-      "isCompatMode",
-      "isEngine",
+      "isBuiltinName",
+      "isProtoPath",
       "lint",
       "lintDocument",
       "lintOperation",
       "loadRuleset",
       "operationEntries",
       "operationMap",
-      "redoclyApiAlias",
-      "redoclyLocator",
       "referencedPointers",
       "resultsUnder",
       "summarize",

@@ -1,5 +1,5 @@
 // POSIX path functions with node:path's results, without importing it, so the resolver runs in browsers (the
-// `fast-lint/embed` entry). The working directory is Node's `process.cwd()` when there is a `process`, else `/`.
+// `@api-spec/lint/embed` entry). The working directory is Node's `process.cwd()` when there is a `process`, else `/`.
 
 /** The working directory relative paths resolve against. */
 export const workingDirectory = (): string => {

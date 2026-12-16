@@ -75,6 +75,7 @@ export interface LintResult {
     readonly severity: SeverityNumber;
     readonly source?: string;
     readonly suggest?: readonly Suggestion[];
+    readonly tool?: string;
 }
 
 // @public
@@ -85,10 +86,9 @@ export interface LintSummary {
     readonly outsideResults: readonly Result[];
 }
 
-// @public
+// @public (undocumented)
 export interface LoadedRuleset {
     readonly files: readonly string[];
-    readonly notes?: readonly string[];
     readonly source: string | null;
 }
 

@@ -1,4 +1,4 @@
-// Reading `aspec-lint.yaml` (the `lint:` section of `aspec.yaml`, the legacy `fast-lint.yaml`) and the rule files it extends: parse (YAML or JSON), validate against the format's schema,
+// Reading `aspec-lint.yaml` (the `lint:` section of `aspec.yaml`, the legacy `aspec-lint.yaml`) and the rule files it extends: parse (YAML or JSON), validate against the format's schema,
 // and resolve `extends` entries to built-in rulesets or rule files (a directory stands for its YAML and JSON files).
 
 import { basename, dirname, extname, join, resolve } from "node:path"
@@ -7,13 +7,12 @@ import {
   errorMessage,
   AspecLintError,
   isPlainObject,
-  presetName,
   type JsonObject,
   type JsonPath,
   type Range,
 } from "../../core/index.ts"
 import { parseJson, parseYaml } from "../../parse/index.ts"
-import { located, RulesetValidationError, type SourceContext } from "../errors.ts"
+import { located, ConfigError, type SourceContext } from "../errors.ts"
 import { ASPEC_MANIFEST } from "../discover.ts"
 import type { LoaderIO } from "../io.ts"
 import { schemaErrors, withPath } from "./validate.ts"
@@ -33,12 +32,10 @@ const parseConfig = (text: string, file: string): { data: JsonObject; context: S
   const context: SourceContext = { source: file, locate: (path) => parsed.locate(path, false)?.range }
   const syntax = parsed.diagnostics.find((diagnostic) => diagnostic.severity === 0)
   if (syntax !== undefined)
-    throw new AggregateError([
-      located(new RulesetValidationError("generic-validation-error", syntax.message, []), context),
-    ])
+    throw new AggregateError([located(new ConfigError("invalid-syntax", syntax.message, []), context)])
   if (!isPlainObject(parsed.data))
     throw new AggregateError([
-      located(new RulesetValidationError("invalid-ruleset-definition", withPath([], "must be an object"), []), context),
+      located(new ConfigError("invalid-configuration", withPath([], "must be an object"), []), context),
     ])
   return { data: parsed.data, context, locate: (path) => parsed.locate(path, false)?.range }
 }
@@ -83,7 +80,7 @@ export const readConfigFile = async (file: string, root: boolean, io: LoaderIO):
 export type ExtendsMode = "recommended" | "all" | "off"
 
 /**
- * An `extends` entry: a built-in ruleset name with its mode, a Spectral ruleset (by path, with its mode), or rule
+ * An `extends` entry: a built-in ruleset name with its mode, a tool's ruleset file (by path, with its mode), or rule
  * files (a file or the files of a directory).
  */
 export type ExtendsEntry =
@@ -92,25 +89,26 @@ export type ExtendsEntry =
   | { readonly kind: "files"; readonly files: readonly string[] }
 
 const BUILTIN = /^[a-z][a-z0-9-]*:/
-const SPECTRAL_NAME = /(?:^|[\\/])\.?spectral\.(?:ya?ml|json|[cm]?[jt]s)$|\.[cm]?[jt]s$/i
-/** Members only a Spectral ruleset has. */
-const SPECTRAL_MEMBERS = ["functions", "functionsDir", "aliases", "overrides", "parserOptions", "documentationUrl"]
+/** The names of tool ruleset files, and JavaScript or TypeScript modules (always a tool's ruleset). */
+const TOOL_RULESET_NAME = /(?:^|[\\/])\.?spectral\.(?:ya?ml|json|[cm]?[jt]s)$|\.[cm]?[jt]s$/i
+/** Members only a tool ruleset has. */
+const TOOL_RULESET_MEMBERS = ["functions", "functionsDir", "aliases", "overrides", "parserOptions", "documentationUrl"]
 
-/** True when a YAML or JSON file is a Spectral ruleset rather than a rule file: Spectral members or a rule with `given`. */
-const isSpectralData = (data: unknown): boolean => {
+/** True when a YAML or JSON file is a tool ruleset rather than a rule file: a tool ruleset's members or a rule with `given`. */
+const isToolRulesetData = (data: unknown): boolean => {
   if (!isPlainObject(data)) return false
-  if (SPECTRAL_MEMBERS.some((member) => member in data)) return true
+  if (TOOL_RULESET_MEMBERS.some((member) => member in data)) return true
   const rules = data["rules"]
   return isPlainObject(rules) && Object.values(rules).some((rule) => isPlainObject(rule) && "given" in rule)
 }
 
-/** True when an `extends` path names a Spectral ruleset: by its name (`.spectral.*`, JavaScript), or by its content. */
-export const isSpectralRuleset = async (file: string, io: LoaderIO): Promise<boolean> => {
-  if (/^https?:/i.test(file) || SPECTRAL_NAME.test(file)) return true
+/** True when an `extends` path names a tool ruleset: a URL, by its name, or by its content. */
+export const isToolRuleset = async (file: string, io: LoaderIO): Promise<boolean> => {
+  if (/^https?:/i.test(file) || TOOL_RULESET_NAME.test(file)) return true
   if (!RULE_FILE.test(file)) return false
   try {
     const text = await io.readFile(file)
-    return isSpectralData(
+    return isToolRulesetData(
       (extname(file).toLowerCase() === ".json" ? parseJson(text, file) : parseYaml(text, file)).data,
     )
   } catch {
@@ -139,10 +137,10 @@ export const extendsEntry = async (
   const list: readonly unknown[] | undefined = Array.isArray(entry) ? entry : undefined
   const name = String(list === undefined ? entry : list[0])
   const mode = modeOf(list?.[1])
-  if (BUILTIN.test(name) && !/^https?:/i.test(name)) return { kind: "builtin", name: presetName(name), mode }
+  if (BUILTIN.test(name) && !/^https?:/i.test(name)) return { kind: "builtin", name, mode }
   const path = /^https?:/i.test(name) ? name : resolve(dirname(file), name)
-  if (await isSpectralRuleset(path, io)) return { kind: "ruleset", file: path, mode }
+  if (await isToolRuleset(path, io)) return { kind: "ruleset", file: path, mode }
   if (list !== undefined)
-    return { kind: "invalid", message: "only built-in and Spectral rulesets take an extends mode" }
+    return { kind: "invalid", message: "only built-in rulesets and tool ruleset files take an extends mode" }
   return { kind: "files", files: await filesAt(path, io) }
 }

@@ -1,0 +1,1152 @@
+{
+  "presets": [
+    {
+      "id": "recommended",
+      "native": "recommended",
+      "families": [
+        "openapi",
+        "asyncapi",
+        "arazzo"
+      ]
+    },
+    {
+      "id": "recommended-strict",
+      "native": "recommended",
+      "members": "recommended",
+      "families": [
+        "openapi",
+        "asyncapi",
+        "arazzo"
+      ],
+      "note": "Warnings become errors in the original preset"
+    },
+    {
+      "id": "minimal",
+      "native": "spec",
+      "families": [
+        "openapi",
+        "asyncapi",
+        "arazzo"
+      ]
+    },
+    {
+      "id": "spec",
+      "native": "spec",
+      "members": "minimal",
+      "families": [
+        "openapi",
+        "asyncapi",
+        "arazzo"
+      ]
+    },
+    {
+      "id": "all",
+      "native": "all",
+      "families": [
+        "openapi",
+        "asyncapi",
+        "arazzo"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "no-unresolved-refs",
+      "native": [
+        "ref-resolvable"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "minimal",
+        "all"
+      ]
+    },
+    {
+      "id": "no-unsafe-markdown",
+      "native": [
+        "markdown-safe"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-unused-components",
+      "native": [
+        "component-used"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "nullable-type-sibling",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "security-defined",
+      "native": [
+        "security-operation-covered"
+      ],
+      "fidelity": "similar",
+      "note": "The native rule belongs to the security pack",
+      "presets": [
+        "recommended",
+        "minimal",
+        "all"
+      ]
+    },
+    {
+      "id": "security-scopes-defined",
+      "native": [
+        "security-scope-declared"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "struct",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "note": "Checked against the kind trees, with other messages",
+      "presets": [
+        "recommended",
+        "minimal",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-components-invalid-map-name",
+      "native": [
+        "component-name-valid"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "minimal",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-querystring-parameters",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "spec-ref-siblings",
+      "native": [
+        "ref-no-siblings"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-strict-refs",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "info-contact",
+      "native": [
+        "info-contact"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "info-license",
+      "native": [
+        "info-license"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "info-license-strict",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "operation-2xx-response",
+      "native": [
+        "operation-response-success"
+      ],
+      "fidelity": "similar",
+      "note": "A 3xx response also counts as success",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "operation-4xx-response",
+      "native": [
+        "operation-response-client-error"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "operation-4xx-problem-details-rfc7807",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "operation-description",
+      "native": [
+        "operation-description"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "operation-operationId",
+      "native": [
+        "operation-id-present"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "operation-operationId-unique",
+      "native": [
+        "operation-id-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "minimal",
+        "all"
+      ]
+    },
+    {
+      "id": "operation-operationId-url-safe",
+      "native": [
+        "operation-id-url-safe"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "operation-summary",
+      "native": [
+        "operation-summary"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "array-parameter-serialization",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "boolean-parameter-prefixes",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "no-invalid-parameter-examples",
+      "native": [
+        "example-matches-schema"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "operation-parameters-unique",
+      "native": [
+        "parameter-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "minimal",
+        "all"
+      ]
+    },
+    {
+      "id": "parameter-description",
+      "native": [
+        "parameter-description"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "path-declaration-must-exist",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "minimal",
+        "all"
+      ]
+    },
+    {
+      "id": "path-not-include-query",
+      "native": [
+        "path-no-query"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "minimal",
+        "all"
+      ]
+    },
+    {
+      "id": "path-parameters-defined",
+      "native": [
+        "parameter-path-declared",
+        "parameter-path-in-template"
+      ],
+      "fidelity": "similar",
+      "note": "Split into one rule per direction",
+      "presets": [
+        "recommended",
+        "minimal",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-no-invalid-parameter-combinations",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-ambiguous-paths",
+      "native": [
+        "path-template-ambiguous"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-http-verbs-in-paths",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "path-http-verbs-order",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "no-identical-paths",
+      "native": [
+        "path-template-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "minimal",
+        "all"
+      ]
+    },
+    {
+      "id": "no-path-trailing-slash",
+      "native": [
+        "path-no-trailing-slash"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "path-segment-plural",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "paths-kebab-case",
+      "native": [
+        "path-segment-casing"
+      ],
+      "fidelity": "similar",
+      "note": "Set the native option casing to kebab",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "spec-no-invalid-additionalOperations",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "component-name-unique",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "no-duplicated-enum-values",
+      "native": [
+        "schema-enum-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-enum-type-mismatch",
+      "native": [
+        "schema-enum-matches-type"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-example-value-and-externalValue",
+      "native": [
+        "example-value-exclusive"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "no-illogical-composition-keywords",
+      "native": [
+        "schema-composition-satisfiable"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-invalid-media-type-examples",
+      "native": [
+        "example-matches-schema"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-mixed-number-range-constraints",
+      "native": [
+        "schema-range-consistent"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "no-invalid-schema-examples",
+      "native": [
+        "example-matches-schema"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-required-schema-properties-undefined",
+      "native": [
+        "schema-required-declared"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-schema-type-mismatch",
+      "native": [
+        "schema-keywords-match-type"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "request-contains-parameter",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "request-mime-type",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "response-mime-type",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "response-contains-header",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "response-contains-property",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "scalar-property-missing-example",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "spec-discriminator-defaultMapping",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-example-values",
+      "native": [
+        "example-value-exclusive"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-no-invalid-encoding-combinations",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-no-invalid-xml-combinations",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "required-string-property-missing-min-length",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "no-empty-servers",
+      "native": [
+        "server-url-present"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-server-example.com",
+      "native": [
+        "server-url-not-example"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-server-trailing-slash",
+      "native": [
+        "server-url-no-trailing-slash"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-server-variables-empty-enum",
+      "native": [
+        "server-variable-enum-non-empty"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-undefined-server-variable",
+      "native": [
+        "server-variable-declared"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "minimal",
+        "all"
+      ]
+    },
+    {
+      "id": "no-duplicated-tag-names",
+      "native": [
+        "tag-name-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "operation-singular-tag",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "operation-tag-defined",
+      "native": [
+        "operation-tag-declared"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "spec-no-invalid-tag-parents",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "tag-description",
+      "native": [
+        "tag-description"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "tags-alphabetical",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "channels-kebab-case",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "no-channel-trailing-slash",
+      "native": [
+        "channel-address-no-trailing-slash"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "criteria-unique",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-message-expression-without-asyncapi",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-step-requestBody-with-workflowId",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "outputs-defined",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "parameters-unique",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "requestBody-replacements-unique",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "sourceDescription-name-unique",
+      "native": [
+        "source-description-name-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "sourceDescription-type",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-action-mutually-exclusive-fields",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-action-stepId-defined",
+      "native": [
+        "action-target-declared"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-action-workflowId-defined",
+      "native": [
+        "action-target-declared"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-no-invalid-jsonpath-expressions",
+      "native": [
+        "criterion-valid"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-no-invalid-runtime-expressions",
+      "native": [
+        "runtime-expression-valid"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-outputs-invalid-map-name",
+      "native": [
+        "output-name-valid"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-reusableObject-reference-defined",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-sourceDescriptions-defined",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-step-action-asyncapi",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-step-channelPath-asyncapi",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-step-correlationId-receive",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-step-dependsOn-defined",
+      "native": [
+        "depends-on-declared"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-step-mutually-exclusive-fields",
+      "native": [
+        "step-target-exactly-one"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-step-operationId-resolved",
+      "native": [
+        "step-operation-resolvable"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-step-parameters-in-required",
+      "native": [
+        "parameter-in-required"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "spec-step-workflowId-defined",
+      "native": [
+        "step-operation-resolvable"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "step-dependsOn-unique",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "stepId-unique",
+      "native": [
+        "step-id-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "step-onFailure-unique",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "step-onSuccess-unique",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "workflow-dependsOn",
+      "native": [
+        "depends-on-declared"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "workflowId-unique",
+      "native": [
+        "workflow-id-unique"
+      ],
+      "fidelity": "same",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "sourceDescriptions-not-empty",
+      "native": [
+        "document-structure"
+      ],
+      "fidelity": "similar",
+      "presets": [
+        "recommended",
+        "all"
+      ]
+    },
+    {
+      "id": "no-criteria-xpath",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "no-x-security-both-scheme-and-scheme-name",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "no-x-security-scheme-name-without-openapi",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "x-security-scheme-name-reference",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    },
+    {
+      "id": "x-security-scheme-required-values",
+      "native": [],
+      "fidelity": "none",
+      "presets": [
+        "all"
+      ]
+    }
+  ]
+}

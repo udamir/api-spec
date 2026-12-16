@@ -1,5 +1,5 @@
-// Results a document opts out of: inline suppressions (`SuppressionDirective`s from comments, such as buf's
-// `// buf:lint:ignore RULE_ID`) and results outside a protobuf module's own files (D-08).
+// Results a document opts out of: inline suppressions (`SuppressionDirective`s from `aspec:ignore` comments) and results
+// outside a protobuf module's own files.
 
 import {
   isPathPrefix,
@@ -20,7 +20,7 @@ const pathMatches = (directive: SuppressionDirective, result: LintResult): boole
 
 /**
  * Names a directive can use for a result: the rule, its result code and canonical id (catalog rules), its aliases
- * (buf IDs); a `rule-error` only by that code.
+ * (the ids other tools give it); a `rule-error` only by that code.
  */
 const namesOf = (rule: RuleBase, result: LintResult): readonly string[] =>
   result.code === "rule-error"

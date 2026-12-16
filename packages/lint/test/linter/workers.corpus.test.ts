@@ -1,6 +1,6 @@
 // `lintFiles` on corpus documents: worker threads and result cache hits give exactly the results and rules of one
-// thread without a cache, in input order. A sample by default; FAST_LINT_FULL=1 takes every document of
-// FAST_LINT_CORPUS and the multi-file splits. Skipped when the corpus is not there.
+// thread without a cache, in input order. A sample by default; ASPEC_LINT_FULL=1 takes every document of
+// ASPEC_LINT_CORPUS and the multi-file splits. Skipped when the corpus is not there.
 
 import { existsSync, mkdtempSync, readdirSync, realpathSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -16,8 +16,8 @@ const collectAll = async <T>(items: AsyncIterable<T>): Promise<T[]> => {
 }
 
 const CORPUS =
-  process.env["FAST_LINT_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache"
-const FULL = process.env["FAST_LINT_FULL"] === "1"
+  process.env["ASPEC_LINT_CORPUS"] ?? "/Users/damiryusipov/devProjects/jsProjects/github/speclint-poc/corpus/cache"
+const FULL = process.env["ASPEC_LINT_FULL"] === "1"
 
 const SAMPLE = [
   "aas-v2.6.0-streetlights-mqtt.yml",
@@ -43,7 +43,7 @@ const documents = (): string[] => {
   return [...single, ...multi].sort().map((name) => join(CORPUS, name))
 }
 
-const cache = realpathSync(mkdtempSync(join(tmpdir(), "fast-lint-corpus-cache-")))
+const cache = realpathSync(mkdtempSync(join(tmpdir(), "aspec-lint-corpus-cache-")))
 
 afterAll(() => rmSync(cache, { recursive: true, force: true }))
 

@@ -1,6 +1,5 @@
-// Rule contexts (design chapter 16 §16.4.4): one object per (rule, document), created before the walk, so a visit
-// allocates nothing; reports become raw results of the existing pipeline (origin mapping, ranges, suppressions, dedupe
-// and sort happen there, as for native rules).
+// Rule contexts: one object per (rule, document), created before the walk, so a visit allocates nothing; reports
+// become raw results of the result pipeline (places, ranges, suppressions, dedupe and sort happen there).
 
 import type { ExampleValidator } from "@api-spec/jv/examples"
 import {
@@ -10,12 +9,12 @@ import {
   type ExamplesOptions,
   type JsonPath,
   type Options,
-  type Profile,
   type Report,
   type ReportPlace,
   type RuleContext,
 } from "../../core/index.ts"
 import type { RawExtras, RawPlace, Sink, Tree } from "../sink.ts"
+import { fillTemplate } from "../template.ts"
 import type { Frame } from "./frame.ts"
 import type { RuleRt } from "./rules.ts"
 import { Scoped } from "./scoped.ts"
@@ -28,15 +27,12 @@ export interface ReportEnv {
   readonly view: View
   /** True while the walk runs (a report's default place is the visited node; after it, the root). */
   walking: boolean
-  readonly profile: Profile
   /** The documents an Arazzo entry's source descriptions name (by `url` as written). */
   readonly sourceDocuments: ReadonlyMap<string, unknown> | undefined
   /** The data walked. */
   readonly root: unknown
   /** Host data of the v1 adapter (`V1Host`), opaque here. */
   readonly v1: unknown
-  /** Host data of converted Spectral rules (`SpectralHost`), opaque here. */
-  readonly spectral: unknown
   /** The bundle's facts of the document (`RuleContext.bundle`; the walk of the bundle only). */
   readonly bundle: BundleFacts | undefined
   /** The document's example validator for the options (`RuleContext.examples`). */
@@ -97,14 +93,6 @@ const extrasOf = (report: Report, env: ReportEnv): RawExtras | undefined => {
   }
 }
 
-/** `{name}` placeholders of a message template. */
-const fill = (template: string, args: Readonly<Record<string, unknown>> | undefined): string =>
-  args === undefined
-    ? template
-    : template.replace(/\{([A-Za-z_$][\w$]*)\}/g, (all, name: string) =>
-        Object.hasOwn(args, name) ? String(args[name]) : all,
-      )
-
 export class RuleCtx implements RuleContext {
   readonly rule: RuleRt
   readonly env: ReportEnv
@@ -132,10 +120,6 @@ export class RuleCtx implements RuleContext {
     else this.scoped.set(this.env.view, this.env.walking, state)
   }
 
-  get profile(): Profile {
-    return this.env.profile
-  }
-
   report(report: Report): void {
     const env = this.env
     const path = pathOf(report, env)
@@ -153,12 +137,9 @@ export class RuleCtx implements RuleContext {
   }
 
   message(id: string, args?: Readonly<Record<string, unknown>>): string {
-    const entry = this.rule.def.messages?.[id]
-    if (entry === undefined) return id
-    // a profile without its own wording (or an unknown one: profiles are an open set) gets the native message
-    const byProfile: Readonly<Record<string, string | undefined>> = entry
-    const own = Object.hasOwn(entry, this.env.profile) ? byProfile[this.env.profile] : undefined
-    return fill(own ?? entry.native, args)
+    const messages = this.rule.def.messages
+    const template = messages !== undefined && Object.hasOwn(messages, id) ? messages[id] : undefined
+    return template === undefined ? id : fillTemplate(template, args)
   }
 
   sourceDocument(url: string): unknown {

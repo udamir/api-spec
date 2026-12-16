@@ -28,7 +28,6 @@ export class JsonTree {
   /** Members whose key repeats the key of an earlier member of the same object, in text order. */
   readonly duplicates: number[] = []
   hasRefs = false
-  hasMergeKey = false
   /** The deepest nesting of objects and arrays (1 for a flat root). */
   depth = 0
 
@@ -205,10 +204,9 @@ class Scanner {
     const key = decodeKey(text, keyStart, keyEnd)
     this.#at = text.indexOf(":", keyEnd) + 1
     const tree = this.tree
-    // the member's node is the next one; duplicates are recorded before its value, in Spectral's order
+    // the member's node is the next one; duplicates are recorded before its value
     if (this.#seenAt(depth).repeats(key)) tree.duplicates.push(tree.size)
     if (key === "$ref") tree.hasRefs = true
-    else if (key === "<<") tree.hasMergeKey = true
     tree.setKey(this.value(object, depth + 1), keyStart, keyEnd, key)
   }
 

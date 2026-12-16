@@ -55,9 +55,6 @@ export const PACKAGES: readonly PublishedPackage[] = [
     entries: [
       entry(".", "index", "enforce"),
       entry("./examples", "examples", "enforce"),
-      // internal: no compatibility guarantee. The Spectral-kernel helpers `@api-spec/lint` runs on (it pins the exact jv
-      // version); enforced so that every change to it is still reviewed in its report.
-      entry("./internal", "internal", "enforce"),
     ],
     notShipped: NO_NOTICE,
   },
@@ -84,13 +81,13 @@ export const PACKAGES: readonly PublishedPackage[] = [
       entry("./rule", "rule", "enforce"),
       entry("./kinds", "kinds", "enforce"),
       entry("./convert", "convert", "enforce"),
-      entry("./compat", "compat", "enforce"),
       entry("./reporters", "reporters", "enforce"),
-      entry("./reporters/redocly", "reporters-redocly", "enforce"),
       // internal: no compatibility guarantee. What the `aspec lint` command of @api-spec/cli (same version) needs beyond
       // the public entries; not frozen, so no API report
       internal("./internal", "internal"),
     ],
+    // no borrowed code since the native-only rework (vendor tools run from their own packages)
+    notShipped: NO_NOTICE,
   },
 ]
 

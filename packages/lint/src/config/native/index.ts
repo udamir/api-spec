@@ -1,54 +1,49 @@
-// The native configuration front end (design 04 §4.2, §4.4): `aspec-lint.yaml` with declarative rules, the rule files,
-// built-in rulesets and Spectral rulesets it extends, severity settings, API scoping, top-level `formats` and
-// `parserOptions`, compiled to the IR of `src/core`. A configuration that names catalog rules its IR does not
-// have, or imports vendor files (`import:`), is merged with them as layers (design 14 §14.5, `./layered.ts`, loaded on
-// first use). Loaded through `import()` by `loadRuleset`, so Spectral rulesets never load it.
+// The native configuration front end (design 04 §4.2, §4.4): `aspec-lint.yaml` with declarative rules, the rule files
+// and built-in rulesets it extends, severity settings, API scoping, top-level `formats` and `parserOptions`, compiled to
+// the IR of `src/core`. Presets and ruleset files of external tools and `import:` entries run those tools
+// (`./tools.ts`); `aspec:*` presets and settings that name rules of the native catalog compile from `src/native`
+// (`./presets.ts`), and a setting that names no rule is an error unless an extended tool takes it. Loaded through
+// `import()` by `loadRuleset`.
 
 import { dirname, resolve } from "node:path"
-import type { ParserOptions, Rule, Ruleset } from "../../core/index.ts"
-import { errorMessage, toSeverity } from "../../core/index.ts"
-import type { Catalog, CompatMode, ImplementationProvider } from "../../rules/index.ts"
-import type { LoadedRuleset } from "../definition/compile.ts"
-import type { CatalogSetting } from "../layers/ir.ts"
-import type { RulesetValidationError } from "../errors.ts"
+import type { JsonPath, ParserOptions, Rule, Ruleset } from "../../core/index.ts"
+import { toSeverity } from "../../core/index.ts"
+import type { ConfigError } from "../errors.ts"
 import type { LoaderIO } from "../io.ts"
+import type { LoadedRuleset, ToolSettings } from "../loaded.ts"
+import type { ToolConfig, ToolRuleSetting } from "../../vendors/index.ts"
 import { allSettings, scopesOf, settingsFor, type Scopes } from "./apis.ts"
-import { applySettings, extendBuiltins, formatsOf, setsPresetOptions } from "./build.ts"
-import { collect, errorAt, type Collected, type Operation } from "./collect.ts"
+import { applySettings, extendBuiltins, formatsOf, unknownRule } from "./build.ts"
+import { collect, type BuiltinUse, type Collected, type Operation } from "./collect.ts"
 import { loadRuleModules } from "./modules.ts"
 import type { ConfigFile } from "./files.ts"
-import { withNativePresets } from "./presets.ts"
-import { protoRuleset } from "./proto.ts"
+import { withCatalogFormats, withCatalogRules, withNativePresets } from "./presets.ts"
 
 export interface NativeLoadOptions {
   readonly io: LoaderIO
-  /** The built-in rulesets `extends` can name. */
-  readonly builtins: () => Promise<Readonly<Record<string, Ruleset>>>
-  /** Spectral rulesets `extends` names by path, loaded with Spectral's semantics. */
-  readonly loadSpectral: (file: string) => Promise<LoadedRuleset>
-  /** The rule catalog (loaded only when the configuration names catalog rules or imports vendor files). */
-  readonly catalog: () => Promise<Catalog>
-  /** Hosts remote Redocly configurations may be read from (`import:`). */
-  readonly allowRemote?: boolean | readonly string[]
-  /** Native rule implementations for catalog cells (C4; loaded only when the configuration is merged with layers). */
-  readonly implementations: () => Promise<readonly ImplementationProvider[]>
-  /** `--compat` for the merged cells. */
-  readonly compat?: CompatMode | undefined
 }
 
-const throwIfAny = (errors: readonly RulesetValidationError[], file: string): void => {
+const throwIfAny = (errors: readonly ConfigError[], file: string): void => {
   if (errors.length > 0) throw new AggregateError(errors, `Invalid aspec lint configuration ${file}`)
 }
 
-/** What a layer needs of the configuration for one document. */
-export interface NativeParts {
-  readonly key: string
-  /** The IR with the document's settings applied. */
-  readonly ruleset: Ruleset
-  /** Names the configuration file itself (and its matching scopes) sets. */
-  readonly explicit: ReadonlySet<string>
-  /** Settings naming catalog rules the IR does not have, in order. */
-  readonly settings: readonly CatalogSetting[]
+/** One entry of a configuration that can set a rule: an `extends` entry naming a built-in ruleset, or a setting. */
+export interface SettingEntry {
+  /** The file the entry is written in. */
+  readonly file: string
+  /** Where in the file. */
+  readonly path: JsonPath
+  /** The built-in ruleset an `extends` entry names; undefined for a setting. */
+  readonly extends?: string
+  /** The rule a setting names; undefined for an `extends` entry. */
+  readonly rule?: string
+  /** The severity a setting gives as written; undefined for an `extends` entry or a definition. */
+  readonly value?: unknown
+  readonly options?: Readonly<Record<string, unknown>>
+  /** The setting is one of `apis` or `overrides`: it applies to some documents only. */
+  readonly scoped: boolean
+  /** The entry defines the rule (a rule of the configuration) instead of setting it. */
+  readonly defines?: boolean
 }
 
 export class NativeRuleset implements LoadedRuleset {
@@ -56,29 +51,24 @@ export class NativeRuleset implements LoadedRuleset {
   readonly files: readonly string[]
   readonly hasOverrides: boolean
   readonly ruleset: Ruleset
-  /** The file writes `parserOptions` (else, merged as a layer, the parser options of its imports apply). */
-  readonly ownParserOptions: boolean
   readonly ignoreFiles?: readonly string[]
+  /** The external tools the configuration runs besides its native rules. */
+  tools?: readonly ToolConfig[]
+  /** The tool settings of the scoped settings, by setting. */
+  #toolScoped: ReadonlyMap<Operation, ToolRuleSetting> = new Map()
   readonly #scopes: Scopes
   readonly #root: readonly Operation[]
-  readonly #protoNames: ((name: string) => readonly string[]) | undefined
+  readonly #extended: readonly BuiltinUse[]
   readonly #bySettings = new Map<string, Ruleset>()
 
-  /** `protoNames`: the protobuf rule names a catalog id or alias names (given when the catalog is loaded). */
-  constructor(
-    collected: Collected,
-    ruleset: Ruleset,
-    scopes: Scopes,
-    protoNames?: (name: string) => readonly string[],
-  ) {
+  constructor(collected: Collected, ruleset: Ruleset, scopes: Scopes) {
     this.source = collected.root.file
     this.files = collected.files
     this.ruleset = ruleset
     this.#scopes = scopes
     this.#root = collected.operations
-    this.#protoNames = protoNames
+    this.#extended = [...collected.builtins]
     this.hasOverrides = allSettings(scopes).length > 0
-    this.ownParserOptions = collected.root.data["parserOptions"] !== undefined
     const ignoreFiles = ignoreFilesOf(collected.root)
     if (ignoreFiles !== undefined) this.ignoreFiles = ignoreFiles
   }
@@ -96,43 +86,63 @@ export class NativeRuleset implements LoadedRuleset {
     return ruleset
   }
 
-  /** The parts a layer of this configuration needs for a document. */
-  parts(source: string | null): NativeParts {
-    const scoped = source === null || !this.hasOverrides ? undefined : settingsFor(this.#scopes, this.source, source)
-    const own = this.#root.filter((operation) => operation.place.context.source === this.source)
-    const operations = [...this.#root, ...(scoped?.settings ?? [])]
-    const ruleset = this.forSource(source)
-    return {
-      key: scoped?.key ?? "",
-      ruleset,
-      explicit: new Set([...own, ...(scoped?.settings ?? [])].map((operation) => operation.name)),
-      settings: operations.flatMap((operation) =>
-        operation.kind === "set" && isCatalogSetting(ruleset, operation)
-          ? [{ id: operation.name, value: operation.value, options: operation.options }]
-          : [],
-      ),
-    }
+  /** Every scoped setting the extended tools take. */
+  get scopedToolSettings(): readonly ToolRuleSetting[] {
+    return [...this.#toolScoped.values()]
   }
 
-  /** A protobuf module's ruleset (its `buf.yaml` layer, `base`) with this configuration's rules and settings on top. */
-  forProto(base: Ruleset, source: string | null): Ruleset {
-    const own = this.forSource(source)
-    return protoRuleset({ base, own, operations: this.operationsFor(source), protoNames: this.#protoNames })
+  /** Sets the tool settings of the scoped settings. */
+  scopeToolSettings(settings: ReadonlyMap<Operation, ToolRuleSetting>): void {
+    this.#toolScoped = settings
   }
 
-  /** Every setting that applies to a document, in order. */
-  operationsFor(source: string | null): readonly Operation[] {
-    if (source === null || !this.hasOverrides) return this.#root
-    return [...this.#root, ...settingsFor(this.#scopes, this.source, source).settings]
+  /** The tool settings of the APIs and overrides the document belongs to; undefined when there are none. */
+  toolSettingsFor(source: string | null): ToolSettings | undefined {
+    if (source === null || this.#toolScoped.size === 0) return undefined
+    const { key, settings } = settingsFor(this.#scopes, this.source, source)
+    // the map holds every scoped setting in scope order, of which the document's are a subsequence
+    const matching = new Set(settings)
+    const own = [...this.#toolScoped].filter(([operation]) => matching.has(operation)).map(([, setting]) => setting)
+    return own.length === 0 ? undefined : { key, settings: own }
+  }
+
+  /** The `extends` entries of built-in rulesets, then every setting (the top level's, then the scoped ones), in order. */
+  entries(): SettingEntry[] {
+    return [
+      ...this.#extended.map((use) => ({
+        file: use.place.context.source,
+        path: use.place.path,
+        extends: use.name,
+        scoped: false,
+      })),
+      ...this.#root.flatMap((operation) => settingEntry(operation, false)),
+      ...allSettings(this.#scopes).flatMap((operation) => settingEntry(operation, true)),
+    ]
   }
 }
 
-/**
- * A setting the catalog compiles: one naming no rule of the IR, or giving options to a catalog rule an extended preset
- * has (`applySettings` leaves both to the layers).
- */
-const isCatalogSetting = (ruleset: Ruleset, operation: Operation & { readonly kind: "set" }): boolean =>
-  !Object.hasOwn(ruleset.rules, operation.name) || setsPresetOptions(ruleset.rules, operation)
+/** The entry of one setting or definition. */
+const settingEntry = (operation: Operation, scoped: boolean): SettingEntry[] =>
+  operation.kind === "define"
+    ? [
+        {
+          file: operation.place.context.source,
+          path: operation.place.path,
+          rule: operation.name,
+          scoped,
+          defines: true,
+        },
+      ]
+    : [
+        {
+          file: operation.place.context.source,
+          path: operation.place.path,
+          rule: operation.name,
+          value: operation.value,
+          ...(operation.options === undefined ? {} : { options: operation.options }),
+          scoped,
+        },
+      ]
 
 /** The `ignoreFiles` of a configuration (validated by the schema), relative to its directory. */
 export const ignoreFilesOf = (root: ConfigFile): readonly string[] | undefined => {
@@ -150,67 +160,54 @@ const withSettings = (ruleset: Ruleset, settings: readonly Operation[]): Ruleset
 const parserOptionsOf = (data: Readonly<Record<string, unknown>>, base: ParserOptions): ParserOptions => {
   const options = data["parserOptions"]
   if (typeof options !== "object" || options === null) return base
-  const value = (name: "duplicateKeys" | "incompatibleValues") => {
-    const given: unknown = Reflect.get(options, name)
-    return given === undefined ? base[name] : toSeverity(given)
-  }
-  return { duplicateKeys: value("duplicateKeys"), incompatibleValues: value("incompatibleValues") }
-}
-
-/** The Spectral rulesets `extends` names by path, loaded; a failure is an error at the entry. */
-const loadRulesets = async (collected: Collected, options: NativeLoadOptions, errors: RulesetValidationError[]) => {
-  const rulesets = new Map<string, Ruleset>()
-  for (const use of collected.builtins.filter((item) => item.kind === "ruleset")) {
-    try {
-      const loaded = await options.loadSpectral(use.name)
-      rulesets.set(use.name, loaded.ruleset)
-      collected.files.push(...loaded.files.filter((file) => !collected.files.includes(file)))
-    } catch (error) {
-      errors.push(
-        errorAt(use.place, `Spectral ruleset ${use.name}: ${errorMessage(error)}`, "invalid-extend-definition"),
-      )
-    }
-  }
-  return rulesets
-}
-
-/** Members that leave a configuration of one `import:` entry the imported file itself. */
-const SOLE_IMPORT_MEMBERS = new Set(["import", "ignoreFiles", "description"])
-
-/** True for a configuration that only imports one vendor file (with its ignore files): that file lints unchanged. */
-const isSoleImport = (data: Readonly<Record<string, unknown>>): boolean => {
-  const imports = data["import"]
-  return (
-    Array.isArray(imports) &&
-    imports.length === 1 &&
-    Object.keys(data).every((key) => SOLE_IMPORT_MEMBERS.has(key) || key.startsWith("x-"))
-  )
+  const given: unknown = Reflect.get(options, "duplicateKeys")
+  return { duplicateKeys: given === undefined ? base.duplicateKeys : toSeverity(given) }
 }
 
 /** Loads a `aspec-lint.yaml` (or `.json`) configuration. */
 export const loadNativeConfig = async (file: string, options: NativeLoadOptions): Promise<LoadedRuleset> => {
   const collected = await collect(file, options.io)
-  if (isSoleImport(collected.root.data)) return (await import("./sole-import.ts")).loadSoleImport(collected, options)
-  const errors: RulesetValidationError[] = [...collected.errors]
+  // tool presets, tool ruleset files and `import:` entries run their tools (`./tools.ts`)
+  const { scopedToolSettings, splitTools, withToolSettings } = await import("./tools.ts")
+  const tools = await splitTools(collected)
+  const errors: ConfigError[] = [...collected.errors]
   // rules defined in modules: each module imported once, before the rules compile
   if (collected.operations.some((operation) => operation.kind === "define" && "module" in operation.definition))
-    collected.operations.splice(0, Infinity, ...(await loadRuleModules(collected.operations, options.io, errors)))
-  const builtins = collected.builtins.some((use) => use.kind === "builtin")
-    ? await withNativePresets(collected.builtins, await options.builtins(), options)
-    : {}
-  const base = extendBuiltins(collected.builtins, builtins, errors, await loadRulesets(collected, options, errors))
+    collected.operations.splice(
+      0,
+      Infinity,
+      ...(await loadRuleModules(collected.operations, options.io, errors, collected.files)),
+    )
+  const base = extendBuiltins(collected.builtins, await withNativePresets(collected.builtins), errors)
   const rules: Record<string, Rule> = { ...base.rules }
-  const unknown: Operation[] = []
-  applySettings(rules, collected.operations, errors, unknown)
-  const parserOptions = parserOptionsOf(collected.root.data, base.parserOptions)
-  const ruleset: Ruleset = { ...base, rules, formats: formatsOf(base), parserOptions }
+  const root: Operation[] = []
+  applySettings(rules, collected.operations, errors, root)
   const scopes = scopesOf(collected.root)
-  applySettings({ ...ruleset.rules }, allSettings(scopes), errors, unknown)
-  const imports = collected.root.data["import"]
-  if (unknown.length === 0 && imports === undefined) {
-    throwIfAny(errors, file)
-    return new NativeRuleset(collected, ruleset, scopes)
+  const scoped: Operation[] = []
+  applySettings({ ...rules }, allSettings(scopes), errors, scoped)
+  // settings of rules the IR does not have: rules of the native catalog, else rules of the extended tools
+  const unknown = await withCatalogRules(rules, { root, scoped }, (target, operations) =>
+    applySettings(target, operations, errors, []),
+  )
+  if (!tools.some((tool) => tool.extends !== undefined))
+    errors.push(...unknown.map((operation) => unknownRule(operation)))
+  throwIfAny(errors, file)
+  const parserOptions = parserOptionsOf(collected.root.data, base.parserOptions)
+  const ruleset: Ruleset = { ...base, rules, formats: withCatalogFormats(formatsOf(base), rules), parserOptions }
+  const native = new NativeRuleset(collected, ruleset, scopes)
+  if (tools.length > 0) {
+    // the settings of `apis` and `overrides` reach the tools only for their documents (`toolSettingsFor`)
+    const known = root.filter((operation) => !unknown.includes(operation))
+    native.tools = withToolSettings(
+      tools,
+      unknown.filter((operation) => !scoped.includes(operation)),
+      known,
+    )
+    native.scopeToolSettings(scopedToolSettings(allSettings(scopes), unknown))
   }
-  const { layeredNative } = await import("./layered.ts")
-  return layeredNative({ collected, ruleset, scopes, unknown, errors, options })
+  return native
 }
+
+/** The entries of a native configuration that can set rules; undefined for any other loaded ruleset. */
+export const settingEntriesOf = (loaded: LoadedRuleset): SettingEntry[] | undefined =>
+  loaded instanceof NativeRuleset ? loaded.entries() : undefined

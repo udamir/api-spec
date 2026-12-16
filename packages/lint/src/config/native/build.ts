@@ -1,49 +1,48 @@
-// Builds the IR of a native configuration: the extended built-in rulesets compiled with Spectral's `extends` semantics
-// (modes, `recommended`), then each declarative rule compiled by `src/rules/assert` and each severity setting
-// applied, in file order. Errors carry the path of the offending value and its place in the file.
+// Builds the IR of a native configuration: the extended presets merged in order (each with its mode: `recommended`
+// and `all` enable its rules, `off` disables them), then each declarative rule compiled by `src/rules/assert` and each
+// severity setting applied, in file order. Errors carry the path of the offending value and its place in the file.
 
 import type { ParserOptions, Rule, Ruleset } from "../../core/index.ts"
 import { toSeverity } from "../../core/index.ts"
-import {
-  AssertionDefinitionError,
-  declarativeRule,
-  FORMATS,
-  RedoclyAssertionError,
-  redoclyRule,
-  type RedoclyVersion,
-} from "../../rules/assert/index.ts"
-import { compileRuleset } from "../definition/compile.ts"
-import { CompiledInput } from "../definition/ruleset.ts"
-import type { RulesetValidationError } from "../errors.ts"
+import { AssertionDefinitionError, declarativeRule, FAMILY_FORMATS, FORMATS } from "../../rules/index.ts"
+import type { ConfigError } from "../errors.ts"
 import { errorAt, type BuiltinUse, type Operation } from "./collect.ts"
 import { moduleRule } from "./modules.ts"
+import { applyPresetSetting, isPresetRule } from "./presets.ts"
 
-const DEFAULT_PARSER_OPTIONS: ParserOptions = { duplicateKeys: 0, incompatibleValues: 0 }
+const DEFAULT_PARSER_OPTIONS: ParserOptions = { duplicateKeys: 0 }
 
 const EMPTY: Ruleset = { rules: {}, formats: [], parserOptions: DEFAULT_PARSER_OPTIONS, locationOverrides: [] }
 
+/** A rule of an extended preset under the `extends` mode. */
+const extendedRule = (rule: Rule, mode: BuiltinUse["mode"]): Rule => ({
+  ...rule,
+  enabled: mode === "all" || (mode === "recommended" && rule.recommended),
+})
+
 /**
- * The built-in and Spectral rulesets the configuration extends, compiled together as one Spectral `extends` list
- * (`rulesets`: the Spectral rulesets by path, loaded; one that failed to load is left out).
+ * The presets the configuration extends, merged in order: a later preset's rule replaces an earlier one of the same
+ * name, formats are joined, the parser options are the last preset's (presets and ruleset files of external tools are
+ * taken out before, `./tools.ts`).
  */
 export const extendBuiltins = (
   uses: readonly BuiltinUse[],
   builtins: Readonly<Record<string, Ruleset>>,
-  errors: RulesetValidationError[],
-  rulesets: ReadonlyMap<string, Ruleset> = new Map(),
+  errors: ConfigError[],
 ): Ruleset => {
-  const entries = uses.flatMap((use) => {
-    const builtin = Object.hasOwn(builtins, use.name) ? builtins[use.name] : undefined
-    const ruleset = use.kind === "ruleset" ? rulesets.get(use.name) : builtin
+  let merged = EMPTY
+  for (const use of uses) {
+    const ruleset = Object.hasOwn(builtins, use.name) ? builtins[use.name] : undefined
     if (ruleset === undefined) {
-      if (use.kind === "builtin")
-        errors.push(errorAt(use.place, `unknown built-in ruleset "${use.name}"`, "invalid-extend-definition"))
-      return []
+      errors.push(errorAt(use.place, `unknown built-in ruleset "${use.name}"`, "invalid-extends"))
+      continue
     }
-    const input = new CompiledInput(ruleset, use.name)
-    return [use.mode === "recommended" ? input : [input, use.mode]]
-  })
-  return entries.length === 0 ? EMPTY : compileRuleset({ extends: entries }).ruleset
+    const rules: Record<string, Rule> = { ...merged.rules }
+    for (const rule of Object.values(ruleset.rules)) rules[rule.name] = extendedRule(rule, use.mode)
+    const formats = [...merged.formats, ...ruleset.formats.filter((format) => !merged.formats.includes(format))]
+    merged = { ...ruleset, rules, formats }
+  }
+  return merged
 }
 
 /** A rule with a severity setting: `off` disables it (keeping its severity), a severity sets it and enables it. */
@@ -58,45 +57,8 @@ const stringsOf = (value: unknown): readonly string[] | undefined =>
 
 const optionalString = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined)
 
-/** Redocly's spec versions: what a `dialect: redocly` rule without `versions` is configured for. */
-export const REDOCLY_VERSIONS: readonly RedoclyVersion[] = [
-  "oas2",
-  "oas3_0",
-  "oas3_1",
-  "oas3_2",
-  "async2",
-  "async3",
-  "arazzo1",
-]
-
-const isVersion = (value: unknown): value is RedoclyVersion => REDOCLY_VERSIONS.some((version) => version === value)
-
-/**
- * A Redocly configurable rule written in `aspec-lint.yaml` (`dialect: redocly`, what `aspec lint convert` writes for
- * `rule/…` of a `redocly.yaml`): compiled by the Redocly dialect as `redocly.yaml`'s rules are, with Redocly's messages
- * and locations, for the spec versions of `versions` (default: all). A rule whose severity is `off` compiles to none.
- */
-const defineRedocly = (
-  operation: Extract<Operation, { kind: "define" }>,
-  errors: RulesetValidationError[],
-): Rule | undefined => {
-  const { dialect: _dialect, versions, ...definition } = operation.definition
-  try {
-    const list = Array.isArray(versions) ? versions.filter(isVersion) : REDOCLY_VERSIONS
-    return redoclyRule({ id: operation.name, definition, versions: list }).rule
-  } catch (error) {
-    /* v8 ignore next -- redoclyRule throws RedoclyAssertionError only */
-    if (!(error instanceof RedoclyAssertionError)) throw error
-    errors.push(errorAt(operation.place, error.message, "invalid-rule-definition"))
-    return undefined
-  }
-}
-
 /** Compiles a declarative rule definition (validated by the schema). */
-const define = (
-  operation: Extract<Operation, { kind: "define" }>,
-  errors: RulesetValidationError[],
-): Rule | undefined => {
+const define = (operation: Extract<Operation, { kind: "define" }>, errors: ConfigError[]): Rule | undefined => {
   const { definition, name, place } = operation
   try {
     return declarativeRule({
@@ -105,7 +67,6 @@ const define = (
       kinds: definition["kinds"],
       paths: definition["paths"],
       follow: definition["follow"],
-      dialect: definition["dialect"],
       formats: stringsOf(definition["formats"]) ?? stringsOf(operation.formats),
       when: definition["when"],
       // oxlint-disable-next-line unicorn/no-thenable -- the rule member `then`
@@ -121,35 +82,27 @@ const define = (
   } catch (error) {
     /* v8 ignore next -- declarativeRule throws AssertionDefinitionError only */
     if (!(error instanceof AssertionDefinitionError)) throw error
-    errors.push(errorAt({ ...place, path: [...place.path, ...error.path] }, error.message, "invalid-rule-definition"))
+    errors.push(errorAt({ ...place, path: [...place.path, ...error.path] }, error.message, "invalid-rule"))
     return undefined
   }
 }
 
 /**
  * A rule definition: a module's tree rule (`rule`: `loadRuleModules` gives it to every `module:` definition and drops
- * one whose module did not load, so no module definition comes here without it), a Redocly configurable rule, or
- * declarative.
+ * one whose module did not load, so no module definition comes here without it), or declarative.
  */
-const defineOne = (operation: Extract<Operation, { kind: "define" }>, errors: RulesetValidationError[]) => {
-  if (operation.rule !== undefined) return moduleRule(operation, operation.rule)
-  return operation.definition["dialect"] === "redocly" ? defineRedocly(operation, errors) : define(operation, errors)
-}
-
-/** The rules a setting names: the rule of that name, else every rule with that result code (`x`, `x#2`, …). */
-export const namedRules = (rules: Readonly<Record<string, Rule>>, name: string): Rule[] => {
-  const rule = Object.hasOwn(rules, name) ? rules[name] : undefined
-  return rule === undefined ? Object.values(rules).filter((item) => item.code === name) : [rule]
-}
+const defineOne = (operation: Extract<Operation, { kind: "define" }>, errors: ConfigError[]) =>
+  operation.rule === undefined ? define(operation, errors) : moduleRule(operation, operation.rule)
 
 /**
- * A setting with options of native catalog rules an extended preset compiled (their options come from the catalog's
- * implementations, so the catalog compiles the setting, as a layer).
+ * The rules a setting names: the rule of that name (with the further specs of a native catalog id, `x#2`, …), else
+ * every rule with that result code.
  */
-export const setsPresetOptions = (rules: Readonly<Record<string, Rule>>, operation: Operation): boolean => {
-  if (operation.kind !== "set" || operation.options === undefined) return false
-  const named = namedRules(rules, operation.name)
-  return named.length > 0 && named.every((rule) => rule.type === "native" && rule.canonical !== undefined)
+export const namedRules = (rules: Readonly<Record<string, Rule>>, name: string): Rule[] => {
+  const rule = Object.hasOwn(rules, name) ? rules[name] : undefined
+  if (rule === undefined) return Object.values(rules).filter((item) => item.code === name)
+  if (!isPresetRule(rule)) return [rule]
+  return Object.values(rules).filter((item) => item === rule || (isPresetRule(item) && item.code === name))
 }
 
 /**
@@ -159,7 +112,7 @@ export const setsPresetOptions = (rules: Readonly<Record<string, Rule>>, operati
 export const applySettings = (
   rules: Record<string, Rule>,
   operations: readonly Operation[],
-  errors: RulesetValidationError[],
+  errors: ConfigError[],
   unknown: Operation[],
 ): void => {
   for (const operation of operations) {
@@ -169,21 +122,19 @@ export const applySettings = (
       continue
     }
     const named = namedRules(rules, operation.name)
-    if (setsPresetOptions(rules, operation)) unknown.push(operation)
-    else {
-      for (const rule of named) rules[rule.name] = withSetting(rule, operation.value)
-      if (named.length === 0) unknown.push(operation)
-      else if (operation.options !== undefined)
-        errors.push(errorAt(operation.place, "options are accepted for catalog rules only", "invalid-rule-definition"))
-    }
+    for (const rule of named)
+      rules[rule.name] = isPresetRule(rule)
+        ? applyPresetSetting(rule, operation, errors)
+        : withSetting(rule, operation.value)
+    if (named.length === 0) unknown.push(operation)
+    else if (operation.options !== undefined && !named.every(isPresetRule))
+      errors.push(errorAt(operation.place, "options are accepted for catalog rules only", "invalid-rule"))
   }
 }
 
 /** The `unknown rule` error of a setting. */
-export const unknownRule = (
-  operation: Operation,
-  message = `unknown rule "${operation.name}"`,
-): RulesetValidationError => errorAt(operation.place, message, "invalid-rule-definition")
+export const unknownRule = (operation: Operation, message = `unknown rule "${operation.name}"`): ConfigError =>
+  errorAt(operation.place, message, "invalid-rule")
 
 /**
  * The ruleset's formats: those of the extended rulesets, then every format declarative rules can see but GraphAPI
@@ -191,5 +142,7 @@ export const unknownRule = (
  */
 export const formatsOf = (base: Ruleset): Ruleset["formats"] => [
   ...base.formats,
-  ...Object.values(FORMATS).filter((format) => format !== FORMATS["graphapi"] && !base.formats.includes(format)),
+  ...[...new Set([...Object.values(FAMILY_FORMATS).flat(), ...Object.values(FORMATS)])].filter(
+    (format) => format !== FORMATS["graphapi"] && !base.formats.includes(format),
+  ),
 ]

@@ -8,34 +8,22 @@ import type {
   Location,
   ParsedDocument,
   ReadFile,
-  RuleLocations,
   SuppressionDirective,
 } from "../core/index.ts"
 
 /** Options of one lint run. */
 export interface LintOptions {
-  /** Spectral's `ignoreUnknownFormat`: no `unrecognized-format` result when no format matches. */
+  /** No `unrecognized-format` result when no format of the ruleset matches the document. */
   readonly ignoreUnknownFormat?: boolean
   /** Model options for native rules. */
   readonly model?: { readonly tagServices?: boolean; readonly summaryFallback?: boolean }
-  /** Replay `given` matches below subtrees shared in the resolved tree instead of walking them again (default true). */
+  /** Replay recorded calls below a followed `$ref` target visited again instead of walking it again (default true). */
   readonly replay?: boolean
   /** Checked between stages: an aborted run rejects with `AspecLintError("aborted")`. With a signal the run yields there. */
   readonly signal?: AbortSignalLike
   /** Counters of the run, filled in when given. */
   readonly stats?: LintStats
-  /**
-   * Location conventions of rules without their own `locations` (a profile for the whole run): missing members kept
-   * in result paths, key ranges, related locations (design 13 F1, F2, F6). Default: Spectral's.
-   */
-  readonly locations?: RuleLocations
-  /**
-   * `"spectral"` (default): Spectral's `invalid-ref` diagnostics, one per distinct message (D-20). `"none"`: no
-   * reference diagnostics; a rule reports unresolved references per site (`NativeRuleContext.unresolvedReferences`,
-   * design 13 F7) with its own severity.
-   */
-  readonly referenceDiagnostics?: "spectral" | "none"
-  /** Exact-pointer suppressions (ignore files; design 13 F8), applied to rule results and diagnostics. */
+  /** Exact-pointer suppressions (ignore files), applied to rule results and diagnostics. */
   readonly suppressions?: readonly ExactSuppression[]
   /**
    * The documents the host loaded for an Arazzo entry's source descriptions, by `url` as written (the data, references
@@ -43,21 +31,18 @@ export interface LintOptions {
    */
   readonly sourceDocuments?: ReadonlyMap<string, unknown>
   /**
-   * The engine choice (design chapter 16 §16.6.1): native rules always run on the tree engine (the model crawl is gone
-   * since stage T7). `"auto"` (default) runs each rule as its tree-rule port, else its v1 `check` through the v1 adapter,
-   * and the rules of the document route (`route: "document"`, the buf rules) as their v1 form in a walk pruned to their
-   * kinds; `"tree"` runs every rule's port (the buf rules' too), and the Spectral rules whose every `given` is certified
-   * on the tree route; the other choices run Spectral rules on the fallback route (the query automaton, measured faster
-   * for them); `"fallback"` routes native rules as `"auto"`.
+   * How native rules run on the tree engine. `"auto"` (default) runs each rule as its tree rule, else its v1 `check`
+   * through the v1 adapter, and the rules of the document route (`route: "document"`) as their v1 form in a walk pruned
+   * to their kinds; `"tree"` runs every rule in the walk of the whole tree; `"fallback"` is `"auto"`.
    */
   readonly engine?: "tree" | "auto" | "fallback"
 }
 
 /** Counters of one run (not part of the results, so the output stays deterministic). */
 export interface LintStats {
-  /** Nodes visited by the `given` walks. */
+  /** Nodes visited by the walks. */
   visited: number
-  /** Matches replayed below shared subtrees instead of walked. */
+  /** Calls replayed below shared subtrees instead of walked. */
   replayed: number
   /** Rule function calls. */
   calls: number
@@ -80,7 +65,7 @@ export interface DocumentInput {
   readonly source?: string | null
   /** Location of the node at `path` (with `closest`, of its deepest existing ancestor); without it ranges are 0:0. */
   readonly locate?: (path: JsonPath, closest: boolean) => Location | undefined
-  /** Location of the key of the member at `path` (key ranges, design 13 F2); without it reports on keys use `locate`. */
+  /** Location of the key of the member at `path` (key ranges); without it reports on keys use `locate`. */
   readonly locateKey?: (path: JsonPath, closest: boolean) => Location | undefined
   /** Parser diagnostics the host wants reported (duplicate keys, syntax errors). */
   readonly diagnostics?: readonly LintResult[]

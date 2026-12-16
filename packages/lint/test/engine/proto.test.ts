@@ -1,8 +1,9 @@
 // A protobuf module end to end: adapters (protoapi build, directives, own files), resolver, engine with a native rule
-// on ProtoAPI kinds. Results in context files are dropped (D-08); `// buf:lint:ignore` suppresses by the buf rule ID.
+// on ProtoAPI kinds. Results in context files are dropped; `// aspec:ignore` suppresses by the rule name.
 
 import type { ModelNode } from "../../src/core/index.ts"
-import { isCasing, protoapi } from "../../src/model/index.ts"
+import { protoapi } from "../../src/model/index.ts"
+import { isCasing } from "../../src/native/shared/naming/index.ts"
 import { bundle } from "../../src/resolve/index.ts"
 import { describe, expect, it } from "vite-plus/test"
 import { loadProtoModule, memoryProtoIO } from "../../src/parse/index.ts"
@@ -16,7 +17,7 @@ import "common/v1/money.proto";
 
 message Pet {
   string petName = 1;
-  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+  // aspec:ignore field-lower-snake-case
   string ownerName = 2;
   common.v1.Money price = 3;
 }
@@ -33,7 +34,7 @@ message Money {
 const snakeCase = nativeRule("field-lower-snake-case", ["proto:Field"], {
   aliases: ["FIELD_LOWER_SNAKE_CASE"],
   families: ["protoapi"],
-  message: "Field name {{error}} should be lower_snake_case.",
+  message: "Field name {error} should be lower_snake_case.",
   check: (node: ModelNode, context) => {
     const name = node.get("name")
     if (typeof name === "string" && !isCasing(name, "snake")) context.report({ message: name })
@@ -41,7 +42,7 @@ const snakeCase = nativeRule("field-lower-snake-case", ["proto:Field"], {
 })
 
 describe("protobuf module", () => {
-  it("lints own files only and honours buf comment ignores", async () => {
+  it("lints own files only and honours `aspec:ignore` comments", async () => {
     const io = memoryProtoIO(files)
     const module = { directory: "/ws", roots: ["/ws"], files: ["/ws/shop/v1/shop.proto"], importPaths: ["/ctx"] }
     const document = await loadProtoModule(module, { io })

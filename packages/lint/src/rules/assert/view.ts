@@ -4,7 +4,7 @@
 // environment of the visit.
 
 import {
-  pathToPointer,
+  toFragmentPointer,
   type Format,
   type FormatFamily,
   type JsonPath,
@@ -16,7 +16,7 @@ import {
 import { ALL_FORMATS, detectFormats } from "../../model/index.ts"
 import type { CheckEnv, RunState } from "./types.ts"
 
-const FAMILIES: readonly FormatFamily[] = ["openapi", "asyncapi", "protoapi", "graphapi", "arazzo", "json-schema"]
+const FAMILIES: readonly FormatFamily[] = ["openapi", "asyncapi", "protoapi", "graphapi", "arazzo"]
 
 const familyOf = (family: string): FormatFamily => FAMILIES.find((known) => known === family) ?? "unknown"
 
@@ -32,7 +32,7 @@ const parentNode = (view: ParentView | undefined, family: FormatFamily): ModelNo
     key: view.key,
     scope: null,
     path,
-    pointer: () => pathToPointer(path),
+    pointer: () => toFragmentPointer(path),
     parent: (kind) => parentNode(view.parent(kind), family),
     get: () => undefined,
   }
@@ -50,7 +50,7 @@ export const modelNode = (node: NodeView): ModelNode => {
     key: node.key,
     scope: node.scope,
     path,
-    pointer: () => pathToPointer(path),
+    pointer: () => toFragmentPointer(path),
     parent: (kind) => parentNode(node.parent(kind), family),
     get: (property) => node.prop(property),
   }

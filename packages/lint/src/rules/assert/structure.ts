@@ -3,8 +3,8 @@
 // `count` (the number of places a relative path pattern matches below the subject).
 
 import { isObjectLike, isPlainObject } from "../../core/index.ts"
-import { printValue } from "../spectral/print.ts"
-import { fail, itemsOf, PROPERTY, valueText } from "./messages.ts"
+import { notDefined, quote } from "../../native/catalog/messages.ts"
+import { fail, itemsOf, subjectName } from "./messages.ts"
 import { matchPattern, parsePattern } from "./patterns.ts"
 import type { Assertion, DefinedAt, Failure, RunState } from "./types.ts"
 
@@ -26,9 +26,9 @@ export const definedAtAssertion = (text: string, id: number, message: string | u
   const valuesIn = (root: unknown): readonly unknown[] => matchPattern(root, pattern).map((match) => match.value)
   return (subject, env) => {
     const entry = definedEntry(env.state, id, () => ({ text, valuesIn, message, items: [] }))
-    for (const item of itemsOf(subject))
+    for (const item of itemsOf(subject, env))
       if (item.value !== null && !isObjectLike(item.value))
-        entry.items.push({ value: item.value, path: [...env.node.path, ...item.path], atValue: item.atValue })
+        entry.items.push({ value: item.value, path: [...env.node.path, ...item.path] })
     return []
   }
 }
@@ -40,7 +40,7 @@ export const definedFailures = (state: RunState, root: unknown): Failure[] => {
     const defined = new Set(entry.valuesIn(root).map((value) => JSON.stringify(value)))
     for (const item of entry.items)
       if (!defined.has(JSON.stringify(item.value)))
-        failures.push(fail(entry.message ?? `${valueText(item)} is not defined at ${entry.text}`, item.path))
+        failures.push(fail(entry.message ?? notDefined("Value", item.value, quote(entry.text)), item.path))
   }
   return failures
 }
@@ -52,20 +52,23 @@ export interface CountOptions {
   readonly max?: number
 }
 
-const plural = (n: number): string => (n === 1 ? "place" : "places")
+const places = (n: number): string => `${String(n)} ${n === 1 ? "place" : "places"}`
 
 /** `count`: the subject has between `min` and `max` places matching `path` (an absent subject has none). */
 export const countAssertion = (options: CountOptions): Assertion => {
   const pattern = parsePattern(options.path)
   const { min, max } = options
-  const where = printValue(options.path)
-  return (subject) => {
+  const where = quote(options.path)
+  return (subject, env) => {
     const count = subject.value === undefined ? 0 : matchPattern(subject.value, pattern).length
-    if (min !== undefined && count < min)
-      return [fail(`${PROPERTY}must have at least ${String(min)} ${plural(min)} matching ${where}`, subject.path)]
-    if (max !== undefined && count > max)
-      return [fail(`${PROPERTY}must have at most ${String(max)} ${plural(max)} matching ${where}`, subject.path)]
-    return []
+    const bound =
+      min !== undefined && count < min
+        ? `fewer than ${String(min)}`
+        : max !== undefined && count > max
+          ? `more than ${String(max)}`
+          : undefined
+    if (bound === undefined) return []
+    return [fail(`${subjectName(subject, env)} has ${places(count)} matching ${where}, ${bound}`, subject.path)]
   }
 }
 
